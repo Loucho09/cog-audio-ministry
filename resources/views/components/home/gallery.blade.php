@@ -6,8 +6,8 @@
     // Only real photos open in the lightbox; placeholders stay plain images.
     $viewable = $images->reject(fn ($i) => $i['placeholder'])->values();
     $viewIndex = 0;
-    $controlClasses = 'rounded-console border border-text/20 bg-surface p-2.5 text-text transition-colors duration-200 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark focus-visible:ring-offset-2';
-    $tileClasses = 'aspect-[4/3] w-full rounded-console border border-text/10';
+    $controlClasses = 'rounded-console border border-border bg-surface p-2.5 text-text transition-colors duration-200 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+    $tileClasses = 'aspect-[4/3] w-full rounded-console border border-border';
 @endphp
 
 <x-section id="gallery">
@@ -25,14 +25,14 @@
          Mobile: a normal two-column grid. --}}
     @if ($images->isEmpty())
         <div class="mt-12 lg:mt-16">
-            <p class="font-mono text-sm text-text/70">Photos coming soon.</p>
+            <p class="font-mono text-sm text-body">Photos coming soon.</p>
             {{-- TODO: owner to add real ministry photos in Filament (Gallery). --}}
             {{-- Placeholders are a plain grid on every screen size; only real photos pin and scroll sideways. --}}
             <ul class="mt-6 grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-8">
                 @foreach (range(1, 4) as $n)
-                    <li class="flex aspect-[4/3] flex-col items-start justify-end gap-1 rounded-console border border-dashed border-text/20 bg-surface p-4">
-                        <span class="t-label text-text/60">Photo pending</span>
-                        <span class="font-mono text-xs text-text/70">Crew at the board</span>
+                    <li class="flex aspect-[4/3] flex-col items-start justify-end gap-1 rounded-console border border-dashed border-border bg-surface p-4">
+                        <span class="t-label text-muted">Photo pending</span>
+                        <span class="font-mono text-xs text-body">Crew at the board</span>
                     </li>
                 @endforeach
             </ul>
@@ -113,13 +113,13 @@
                         @endphp
                         <li class="aspect-[4/3] lg:w-[26rem] lg:shrink-0 lg:snap-start">
                             @if ($image['placeholder'])
-                                <x-skeleton-image src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" class="h-full w-full rounded-console border border-text/10"/>
+                                <x-skeleton-image src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" class="h-full w-full rounded-console border border-border"/>
                             @else
                                 <button
                                     type="button"
                                     x-on:click="show({{ $viewIndex++ }}, $el)"
                                     aria-label="View larger photo: {{ $image['alt'] }}"
-                                    class="photo-tone group relative block h-full w-full rounded-console border border-text/10 bg-text/5 transition-colors duration-300 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                    class="photo-tone group relative block h-full w-full rounded-console border border-border bg-text/5 transition-colors duration-300 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
                                     {{-- Grid uses the WebP thumbnails; the full photo is only loaded by the lightbox. Lazy: far below the fold. --}}
                                     @if ($image['thumb'])
@@ -157,9 +157,9 @@
                             <figure class="flex flex-col items-center">
                                 {{-- Only rendered while open, so the full-size photo is not downloaded before anyone opens the viewer. --}}
                                 <template x-if="open">
-                                    <img x-bind:src="images[current]?.url" x-bind:alt="images[current]?.alt ?? ''" class="max-h-[70dvh] w-auto max-w-full rounded-lg object-contain">
+                                    <img x-bind:src="images[current]?.url" x-bind:alt="images[current]?.alt ?? ''" class="max-h-[70dvh] w-auto max-w-full rounded-lg object-contain dark:brightness-90">
                                 </template>
-                                <figcaption id="gallery-caption" aria-live="polite" class="mt-3 text-center text-sm text-surface dark:text-text" x-text="images[current]?.title || images[current]?.alt"></figcaption>
+                                <figcaption id="gallery-caption" aria-live="polite" class="mt-3 text-center text-sm text-white dark:text-text" x-text="images[current]?.title || images[current]?.alt"></figcaption>
                             </figure>
 
                             @if ($viewable->count() > 1)

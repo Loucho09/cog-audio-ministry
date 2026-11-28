@@ -1,7 +1,7 @@
 @php
-    $field = 'mt-1 block w-full min-h-11 rounded-lg border border-text/25 bg-surface px-3 py-2 text-base text-text placeholder:text-text/50 focus:border-primary-dark focus:outline-none focus:ring-2 focus:ring-primary-dark';
+    $field = 'mt-1 block w-full min-h-11 rounded-lg border border-text/25 bg-surface px-3 py-2 text-base text-text placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary';
     $label = 'block text-sm font-semibold text-text';
-    $hint = 'mt-1 text-sm text-text/70';
+    $hint = 'mt-1 text-sm text-body';
 @endphp
 
 <x-public-layout
@@ -11,7 +11,7 @@
 >
     <section class="mx-auto w-full max-w-2xl px-4 pb-16 pt-28 sm:px-6">
         <h1 class="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">Join the Audio Ministry</h1>
-        <p class="mt-3 text-base text-text/80">
+        <p class="mt-3 text-base text-body">
             Thank you for your heart to serve. Fill in the form below and the leaders of the branch you choose will review your application. If you are approved, you will receive an email to set up your account.
             Fields marked * are required.
         </p>
@@ -76,7 +76,7 @@
 
             <div>
                 <label for="consent" class="flex cursor-pointer items-start gap-3 text-base text-text">
-                    <input type="checkbox" id="consent" name="consent" value="1" required @checked(old('consent')) class="mt-1 size-5 shrink-0 rounded border-text/40 text-primary-dark focus:ring-2 focus:ring-primary-dark" @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror>
+                    <input type="checkbox" id="consent" name="consent" value="1" required @checked(old('consent')) class="mt-1 size-5 shrink-0 rounded border-text/40 text-primary-dark focus:ring-2 focus:ring-primary" @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror>
                     <span>I agree that the ministry may contact me about my application using the details above. *</span>
                 </label>
                 <x-input-error id="consent-error" :messages="$errors->get('consent')" class="mt-1" />

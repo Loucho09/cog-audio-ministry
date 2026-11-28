@@ -27,7 +27,7 @@
     @if ($count > 0)
         <div class="mt-12 flex flex-col gap-6 lg:mt-16 lg:gap-8" data-fx="strips">
             @if ($master)
-                <article data-strip class="grid gap-6 rounded-console border border-text/10 bg-surface p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
+                <article data-strip class="grid gap-6 rounded-console border border-border bg-surface p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
                     <div class="flex items-start gap-5 lg:col-span-5">
                         <div role="img" aria-label="Church of God logo: We Exalt You Jesus" class="h-16 w-16 shrink-0 overflow-hidden rounded-console">
                             <x-skeleton-image
@@ -41,19 +41,19 @@
                             />
                         </div>
                         <div class="min-w-0">
-                            <p class="t-label text-text/60">Strip 01 · Master</p>
+                            <p class="t-label text-muted">Strip 01 · Master</p>
                             <h3 class="mt-2 break-words text-2xl font-semibold tracking-tight lg:text-3xl">{{ $master->name }}</h3>
                             <p class="mt-2 inline-block rounded-console border border-primary/40 px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-primary">Main church</p>
                         </div>
                     </div>
 
                     <div class="lg:col-span-5 lg:col-start-7">
-                        <p class="t-label text-text/60">Address</p>
+                        <p class="t-label text-muted">Address</p>
                         @if (filled($master->address))
                             <p class="mt-2 leading-relaxed">{{ $master->address }}</p>
                         @else
                             {{-- TODO: add the address in Filament (Branches). --}}
-                            <p class="mt-2 font-mono text-sm text-text/70">Address to be added.</p>
+                            <p class="mt-2 font-mono text-sm text-body">Address to be added.</p>
                         @endif
 
                         @if ($master->safeFacebookUrl())
@@ -81,16 +81,16 @@
             @if ($others->isNotEmpty())
                 <ul class="flex flex-wrap gap-6 lg:gap-8">
                     @foreach ($others as $church)
-                        <li data-strip class="flex min-w-[15rem] flex-1 basis-60 justify-between gap-4 rounded-console border border-text/10 bg-surface p-6">
+                        <li data-strip class="flex min-w-[15rem] flex-1 basis-60 justify-between gap-4 rounded-console border border-border bg-surface p-6">
                             <div class="flex min-w-0 flex-col">
-                                <p class="t-label text-text/60">Strip {{ str_pad((string) ($loop->index + 2), 2, '0', STR_PAD_LEFT) }}</p>
+                                <p class="t-label text-muted">Strip {{ str_pad((string) ($loop->index + 2), 2, '0', STR_PAD_LEFT) }}</p>
                                 <h3 class="mt-2 break-words text-xl font-semibold tracking-tight">{{ $church->name }}</h3>
 
                                 @if (filled($church->address))
-                                    <p class="mt-3 text-sm leading-relaxed text-text/70">{{ $church->address }}</p>
+                                    <p class="mt-3 text-sm leading-relaxed text-body">{{ $church->address }}</p>
                                 @else
                                     {{-- TODO: add the address in Filament (Branches). --}}
-                                    <p class="mt-3 font-mono text-xs text-text/70">Address to be added.</p>
+                                    <p class="mt-3 font-mono text-xs text-body">Address to be added.</p>
                                 @endif
 
                                 @if ($church->safeFacebookUrl())

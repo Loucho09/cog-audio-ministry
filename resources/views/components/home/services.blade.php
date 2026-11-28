@@ -41,13 +41,13 @@
     </div>
 
     @if ($soon->isEmpty() && $weekly->isEmpty())
-        <p class="mt-12 max-w-xl text-text/70 lg:mt-16">Service times will be posted soon.</p>
+        <p class="mt-12 max-w-xl text-body lg:mt-16">Service times will be posted soon.</p>
     @else
         <div class="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
             {{-- Coming up: server-rendered dates with Today / Tomorrow badges. Works without JS. --}}
             @if ($soon->isNotEmpty())
                 <div class="lg:col-span-4">
-                    <p class="t-label text-text/60">Coming up</p>
+                    <p class="t-label text-muted">Coming up</p>
                     <ul class="mt-6">
                         @foreach ($soon as $day)
                             @include('components.home.partials.service-day', ['day' => $day, 'badge' => $day['badge']])
@@ -65,12 +65,12 @@
             @if ($slots->isNotEmpty())
                 <div class="{{ $soon->isNotEmpty() ? 'lg:col-span-8' : 'lg:col-span-12' }}">
                     <div class="flex items-center justify-between gap-4">
-                        <h3 class="t-label text-text/60">Weekly schedule</h3>
-                        <p class="t-label text-text/60">Times in Manila</p>
+                        <h3 class="t-label text-muted">Weekly schedule</h3>
+                        <p class="t-label text-muted">Times in Manila</p>
                     </div>
 
                     @if ($weekdaySlots->isNotEmpty())
-                        <ul class="mt-6 divide-y divide-text/10 border-y border-text/10" data-fx="meters">
+                        <ul class="mt-6 divide-y divide-text/10 border-y border-border" data-fx="meters">
                             @foreach ($weekdaySlots as $slot)
                                 @php $isToday = $slot['day'] === $todayName; @endphp
                                 <li
@@ -79,12 +79,12 @@
                                     data-name="{{ $slot['name'] }}"
                                     @class(['relative grid grid-cols-[auto_1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 data-[state]:bg-primary/5 sm:grid-cols-[7rem_8rem_1fr_auto]', 'bg-primary/5' => $isToday])
                                 >
-                                    <p class="t-label text-text/70">{{ $slot['day'] }}@if ($isToday)<span class="sr-only"> (today)</span>@endif</p>
+                                    <p class="t-label text-body">{{ $slot['day'] }}@if ($isToday)<span class="sr-only"> (today)</span>@endif</p>
                                     <p class="font-mono text-2xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
                                     <div class="col-span-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1">
                                         <span class="font-medium">{{ $slot['name'] }}</span>
                                         @if ($slot['note'])
-                                            <span class="font-mono text-xs uppercase tracking-[0.12em] text-text/60">{{ $slot['note'] }}</span>
+                                            <span class="font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $slot['note'] }}</span>
                                         @endif
                                         <span class="js-led items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-signal"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
                                     </div>
@@ -94,7 +94,7 @@
                                             href="{{ $slot['url'] }}"
                                             title="Add to calendar"
                                             aria-label="Add {{ $slot['name'] }} {{ $slot['day'] }} {{ $slot['time'] }} to calendar"
-                                            class="col-start-3 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end self-center rounded-console text-text/60 transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:col-start-auto sm:row-start-auto sm:self-auto dark:hover:text-primary"
+                                            class="col-start-3 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end self-center rounded-console text-muted transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:col-start-auto sm:row-start-auto sm:self-auto dark:hover:text-primary"
                                         >
                                             <x-tabler-icon name="calendar" class="h-5 w-5" />
                                         </a>
@@ -106,9 +106,9 @@
 
                     @if ($sundaySlots->isNotEmpty())
                         <div class="mt-8">
-                            <p class="t-label text-text/70">Sunday @if ($todayName === 'Sunday')<span class="sr-only"> (today)</span>@endif</p>
+                            <p class="t-label text-body">Sunday @if ($todayName === 'Sunday')<span class="sr-only"> (today)</span>@endif</p>
                             {{-- One row per Sunday start: a single even column, so no ragged grid of cards. --}}
-                            <ul class="mt-4 divide-y divide-text/10 border-y border-text/10" data-fx="strips">
+                            <ul class="mt-4 divide-y divide-text/10 border-y border-border" data-fx="strips">
                                 @foreach ($sundaySlots as $slot)
                                     <li
                                         data-day="0"
@@ -120,7 +120,7 @@
                                         <p class="min-w-0 flex-1 text-sm font-medium">
                                             {{ $slot['name'] }}
                                             @if ($slot['note'])
-                                                <span class="ml-2 font-mono text-xs uppercase tracking-[0.12em] text-text/60">{{ $slot['note'] }}</span>
+                                                <span class="ml-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $slot['note'] }}</span>
                                             @endif
                                         </p>
                                         <span class="js-led items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-signal"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
@@ -129,7 +129,7 @@
                                                 href="{{ $slot['url'] }}"
                                                 title="Add to calendar"
                                                 aria-label="Add {{ $slot['name'] }} Sunday {{ $slot['time'] }} to calendar"
-                                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text/60 transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary"
+                                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-muted transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary"
                                             >
                                                 <x-tabler-icon name="calendar" class="h-5 w-5" />
                                             </a>

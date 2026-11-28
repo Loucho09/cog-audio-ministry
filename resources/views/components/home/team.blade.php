@@ -30,15 +30,15 @@
                     <x-card class="gap-4">
                         <div class="photo-tone aspect-square w-full overflow-hidden rounded-console bg-background">
                             @if ($member->photo_url)
-                                <x-skeleton-image src="{{ $member->photo_url }}" alt="{{ $member->name }}" width="400" height="400" class="h-full w-full" img-class="object-cover"/>
+                                <x-skeleton-image src="{{ $member->photo_url }}" alt="{{ $member->name }}" width="400" height="400" class="h-full w-full" img-class="object-cover dark:brightness-90"/>
                             @else
-                                <span aria-hidden="true" class="flex h-full w-full items-center justify-center font-mono text-4xl font-medium text-text/40">{{ $initials($member->name) }}</span>
+                                <span aria-hidden="true" class="flex h-full w-full items-center justify-center font-mono text-4xl font-medium text-muted">{{ $initials($member->name) }}</span>
                             @endif
                         </div>
                         <div>
                             <h3 class="break-words text-lg font-semibold tracking-tight">{{ $member->name }}</h3>
                             @if ($member->role_title)
-                                <p class="t-label mt-1 text-text/60">{{ $member->role_title }}</p>
+                                <p class="t-label mt-1 text-muted">{{ $member->role_title }}</p>
                             @endif
                         </div>
                     </x-card>
@@ -49,11 +49,11 @@
                     <li data-cascade-item>
                         <x-card class="gap-4 border-dashed">
                             <div class="flex aspect-square w-full items-center justify-center rounded-console bg-background">
-                                <span class="font-mono text-xs uppercase tracking-[0.12em] text-text/70">Photo pending</span>
+                                <span class="font-mono text-xs uppercase tracking-[0.12em] text-body">Photo pending</span>
                             </div>
                             <div>
-                                <h3 class="text-lg font-semibold tracking-tight text-text/70">TODO: team member</h3>
-                                <p class="t-label mt-1 text-text/70">Role to be added</p>
+                                <h3 class="text-lg font-semibold tracking-tight text-body">TODO: team member</h3>
+                                <p class="t-label mt-1 text-body">Role to be added</p>
                             </div>
                         </x-card>
                     </li>

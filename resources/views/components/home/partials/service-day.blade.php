@@ -3,9 +3,9 @@
     $dateLabel = $day['date']->format('l, M j');
 @endphp
 
-<li class="border-t border-text/10 py-5 first:border-t-0 first:pt-0">
+<li class="border-t border-border py-5 first:border-t-0 first:pt-0">
     <div class="flex items-center gap-3">
-        <h3 class="t-label text-text/70">{{ $dateLabel }}</h3>
+        <h3 class="t-label text-body">{{ $dateLabel }}</h3>
         @if ($badge)
             <span class="rounded-console border border-primary/40 px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-primary">{{ $badge }}</span>
         @endif
@@ -21,7 +21,7 @@
                     href="{{ route('services.calendar', $item['service']) }}"
                     title="Add to calendar"
                     aria-label="Add {{ $item['service']->name }} {{ $dateLabel }} {{ $item['starts_at']->format('g:i A') }} to calendar"
-                    class="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text/60 transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary"
+                    class="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-muted transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary"
                 >
                     <x-tabler-icon name="calendar" class="h-5 w-5" />
                 </a>

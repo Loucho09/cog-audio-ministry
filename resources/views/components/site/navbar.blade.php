@@ -19,13 +19,13 @@
 
     // Colours follow the header's data-solid state: text-text on a solid bar, white over the transparent hero.
     // The header is the `group`, so these group-data variants apply to every child.
-    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-text/80 transition-colors duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-white/85 group-data-[solid=false]:hover:text-white group-data-[solid=false]:focus-visible:ring-white';
+    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-white/85 group-data-[solid=false]:hover:text-white group-data-[solid=false]:focus-visible:ring-white';
 
     $iconButtonClasses = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-white group-data-[solid=false]:hover:bg-white/10 group-data-[solid=false]:focus-visible:ring-white';
 @endphp
 
 <header
-    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-text/10 data-[solid=true]:bg-background/90 data-[solid=true]:backdrop-blur-sm data-[dark=true]:border-white/10 data-[dark=true]:bg-console/90 data-[dark=true]:backdrop-blur-sm {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
+    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/90 data-[solid=true]:backdrop-blur-sm data-[dark=true]:border-white/10 data-[dark=true]:bg-console/90 data-[dark=true]:backdrop-blur-sm {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{
@@ -68,13 +68,13 @@
                 {{-- Placeholder until public/images/logo.png is added --}}
                 <span
                     aria-hidden="true"
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-dark text-xs font-semibold tracking-wide text-surface"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-dark text-xs font-semibold tracking-wide text-white"
                 >COG</span>
             @endif
 
             <span class="min-w-0 leading-tight">
                 <span class="block truncate text-[0.8125rem] font-bold tracking-tight text-text group-data-[solid=false]:text-white sm:text-base">{{ config('ministry.name') }}</span>
-                <span class="block truncate font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-text/70 group-data-[solid=false]:text-white/75">{{ config('ministry.subheader') }}</span>
+                <span class="block truncate font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted group-data-[solid=false]:text-white/75">{{ config('ministry.subheader') }}</span>
             </span>
         </a>
 
@@ -130,7 +130,7 @@
         x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-text/10 bg-background xl:hidden"
+        class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background xl:hidden"
     >
         <nav aria-label="Mobile" class="mx-auto max-w-7xl px-5 py-4 sm:px-6">
             <ul class="flex flex-col gap-1">
@@ -145,7 +145,7 @@
                 @endforeach
             </ul>
 
-            <div class="mt-4 border-t border-text/10 pt-4">
+            <div class="mt-4 border-t border-border pt-4">
                 <x-site.button :href="$authUrl" size="lg" class="w-full">{{ $authLabel }}</x-site.button>
             </div>
         </nav>
