@@ -98,26 +98,35 @@ function afterIdleAndInteraction() {
     return loaded.then(idle).then(() => Promise.race([interaction, timeout]));
 }
 
+/** The hero copy is visible in the markup. JS hides it only here, then reveals it once the brand fonts are in. */
+const FONT_WAIT_MS = 1500; // if the fonts are slow, the copy still appears after this
+
 function initTitle(hero) {
     const title = hero.querySelector('[data-hero-title]');
     const content = hero.querySelector('[data-hero-content]');
     const cta = hero.querySelector('[data-hero-cta]');
     if (!title) return;
 
-    // The CSS fade-up keeps its end state (fill-mode), which would beat GSAP's inline styles. GSAP takes over.
-    content?.classList.remove('motion-safe:animate-fade-up');
     const all = [...(content ? Array.from(content.children) : [title]), cta].filter(Boolean);
     const lines = all.filter((el) => el !== title);
-    const rise = { y: 28, autoAlpha: 0, duration: 1, stagger: 0.09, delay: 0.35, ease: 'power3.out', clearProps: 'transform' };
+    // Intro = 0.06s stagger x 5 gaps + 0.7s rise = 1.0s on desktop (phones add one more line: 1.06s).
+    const rise = { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: 'power3.out', clearProps: 'transform', immediateRender: false };
+    const fontsReady = Promise.race([
+        document.fonts?.ready ?? Promise.resolve(),
+        new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
+    ]);
 
     if (desktopMotion()) {
-        // Desktop: the headline splits into masked lines. It stays hidden until the plugin has loaded (then shown).
+        // Desktop: the headline splits into masked lines (effects.js splitHeading shows it when ready). The rest of
+        // the copy waits, hidden by JS, until the fonts are in.
         gsap.set(title, { autoAlpha: 0 });
+        gsap.set(lines, { autoAlpha: 0, y: 28 });
         splitHeading(title, { delay: 0.15 }).catch(() => gsap.set(title, { autoAlpha: 1 }));
-        gsap.from(lines, rise);
+        fontsReady.then(() => gsap.fromTo(lines, { autoAlpha: 0, y: 28 }, rise));
     } else {
         // Phones and tablets: no SplitText download, the whole block rises together.
-        gsap.from(all, rise);
+        gsap.set(all, { autoAlpha: 0, y: 28 });
+        fontsReady.then(() => gsap.fromTo(all, { autoAlpha: 0, y: 28 }, rise));
     }
 }
 
@@ -311,12 +320,10 @@ function startDesk(hero, host, loader, story, tier) {
     timeout = setTimeout(onTimeout, CHECK_TIMEOUT_MS);
 
     const start = async () => {
-        const readout = loader?.querySelector('[data-hero-percent]');
         const bar = loader?.querySelector('[data-hero-meter]');
         const load = { value: 0 };
         const showLoad = (value) => {
             load.value = Math.max(load.value, value);
-            if (readout) readout.textContent = String(Math.round(load.value * 100)).padStart(3, '0');
             if (bar) gsap.set(bar, { scaleX: load.value });
         };
 

@@ -79,10 +79,9 @@ it('renders the hero poster as a decorative picture: desktop and phone renders p
     $img = $xpath->query($picture.'/img');
 
     expect($xpath->query('//section[@aria-labelledby="hero-title"]//picture')->length)->toBe(1)
-        ->and($sources->length)->toBe(2)
-        ->and($sources->item(0)->getAttribute('media'))->toBe('(min-width: 1024px)')
+        ->and($sources->length)->toBe(1)
+        ->and($sources->item(0)->getAttribute('media'))->toBe('')
         ->and($sources->item(0)->getAttribute('srcset'))->toBe(asset('images/hero-console-1600.webp'))
-        ->and($sources->item(1)->getAttribute('srcset'))->toBe(asset('images/hero-console-800.webp'))
         ->and($img->length)->toBe(1)
         ->and($img->item(0)->getAttribute('src'))->toBe(asset('images/hero-console-1600.jpg'))
         ->and($img->item(0)->getAttribute('width'))->toBe('1600')

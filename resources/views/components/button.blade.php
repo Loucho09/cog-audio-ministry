@@ -3,6 +3,8 @@
     'href' => null,
     // primary: solid blue. ghost: hairline outline on light/dark surfaces. on-dark: outline for console bands.
     'variant' => 'primary',
+    // Fader underline on hover (real pointers only, see app.css .btn-underline). Off for the hero's See Service Times.
+    'underline' => true,
 ])
 
 @php
@@ -21,15 +23,23 @@
     ];
 @endphp
 
+@php
+    // Fader underline: scales in from the left on hover (CSS .btn-underline, gated to real pointers). Transform only.
+    $underlineClass = 'btn-underline pointer-events-none absolute inset-x-6 bottom-2 h-0.5 origin-left scale-x-0 bg-current transition-transform duration-[600ms] ease-out motion-reduce:transition-none';
+@endphp
+
 @if (filled($href))
     <a href="{{ $href }}" {{ $attributes->class($classes) }}>
         {{ $slot }}
-        {{-- Fader underline: scales in from the left on hover. Transform only. --}}
-        <span aria-hidden="true" class="pointer-events-none absolute inset-x-6 bottom-2 h-0.5 origin-left scale-x-0 bg-current transition-transform duration-[600ms] ease-out group-hover:scale-x-100 motion-reduce:transition-none"></span>
+        @if ($underline)
+            <span aria-hidden="true" class="{{ $underlineClass }}"></span>
+        @endif
     </a>
 @else
     <button {{ $attributes->class($classes)->merge(['type' => 'button']) }}>
         {{ $slot }}
-        <span aria-hidden="true" class="pointer-events-none absolute inset-x-6 bottom-2 h-0.5 origin-left scale-x-0 bg-current transition-transform duration-[600ms] ease-out group-hover:scale-x-100 motion-reduce:transition-none"></span>
+        @if ($underline)
+            <span aria-hidden="true" class="{{ $underlineClass }}"></span>
+        @endif
     </button>
 @endif

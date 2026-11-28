@@ -39,8 +39,11 @@ export function initJoinButton(wrap) {
     const rings = Array.from(wrap.querySelectorAll('[data-join-ring]'));
     const bursts = Array.from(wrap.querySelectorAll('[data-join-burst]'));
     const text = label.textContent.trim();
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const fineQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const fine = fineQuery.matches;
     const undo = [];
+    let scrollTimer = 0;
+    let isScrolling = false;
     const listen = (target, type, handler, options) => {
         target.addEventListener(type, handler, options);
         undo.push(() => target.removeEventListener(type, handler, options));
@@ -80,6 +83,11 @@ export function initJoinButton(wrap) {
         if (!border) return;
         const w = button.offsetWidth;
         const h = button.offsetHeight;
+        // The svg is the button's exact px box (1 unit = 1px), so the rect coordinates below are real pixels.
+        const svg = border.ownerSVGElement;
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.style.width = `${w}px`;
+        svg.style.height = `${h}px`;
         border.setAttribute('x', BORDER_INSET);
         border.setAttribute('y', BORDER_INSET);
         border.setAttribute('width', Math.max(0, w - BORDER_INSET * 2));
@@ -104,14 +112,45 @@ export function initJoinButton(wrap) {
     });
     observer.observe(wrap);
 
-    // Hover and magnet (fine pointers only) ---------------------------------------------------------------
-    const scramble = (value, duration = 0.6) =>
-        gsap.to(label, { duration, scrambleText: { text: value, chars: CHARS, speed: 0.6 }, overwrite: true });
+    // Scroll guard: a pointer that enters while the page scrolls (or within 150ms after) does not start a scramble.
+    const onScroll = () => {
+        isScrolling = true;
+        clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+            isScrolling = false;
+        }, 150);
+    };
+    listen(window, 'scroll', onScroll, { passive: true });
+    listen(window, 'wheel', onScroll, { passive: true });
 
+    // Label scramble. Only one runs at a time: a new one kills the old one, then starts from the original text. Every
+    // scramble ends on its exact target text (onComplete), and an interrupted one falls back to the original.
+    let scrambleTween = null;
+    const setLabel = (value, duration) => {
+        scrambleTween?.kill();
+        label.textContent = text;
+        scrambleTween = gsap.to(label, {
+            duration,
+            ease: 'none',
+            scrambleText: { text: value, chars: CHARS, speed: 0.6 },
+            onComplete: () => {
+                label.textContent = value;
+            },
+            onInterrupt: () => {
+                label.textContent = text;
+            },
+        });
+    };
+
+    // Hover and magnet (fine pointers only) ---------------------------------------------------------------
     if (fine) {
+        // Scramble only for a mouse on a fine pointer, and never while the page is scrolling. Touch never scrambles.
+        listen(button, 'pointerenter', (event) => {
+            if (event.pointerType !== 'mouse' || isScrolling || !fineQuery.matches) return;
+            setLabel(text, 0.4);
+        });
         listen(button, 'mouseenter', () => {
             hover = true;
-            scramble(text);
             gsap.to(arrow, { x: 5, duration: 0.3, ease: 'power3.out' });
             gsap.to(button, { scale: 1.04, duration: 0.3, ease: 'power3.out' });
         });
@@ -183,7 +222,7 @@ export function initJoinButton(wrap) {
         bursts.forEach((burst, i) =>
             gsap.fromTo(burst, { scale: 0.5, opacity: 0.85 }, { scale: 3.2 + i * 1.1, opacity: 0, duration: 0.7, delay: i * 0.08, ease: 'power2.out' }),
         );
-        scramble("Let's go", 0.35);
+        setLabel("Let's go", 0.35);
         navigateTimer = window.setTimeout(() => window.location.assign(button.href), 400);
     });
 
@@ -194,6 +233,7 @@ export function initJoinButton(wrap) {
         leaving = false;
         pressed = false;
         // Tweens frozen mid-run by the cache would resume and undo the reset, so kill them first.
+        scrambleTween?.kill();
         gsap.killTweensOf([button, label, arrow, ...bursts].filter(Boolean));
         gsap.set(button, { scale: 1 });
         if (arrow) gsap.set(arrow, { x: 0 });
@@ -203,8 +243,10 @@ export function initJoinButton(wrap) {
 
     return () => {
         stopMeters();
+        scrambleTween?.kill();
         gsap.killTweensOf([button, label, arrow, ...bursts].filter(Boolean));
         clearTimeout(navigateTimer);
+        clearTimeout(scrollTimer);
         sonar.kill();
         observer.disconnect();
         sizing?.disconnect();
