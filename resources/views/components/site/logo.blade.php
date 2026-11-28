@@ -16,6 +16,6 @@
 @else
     <span
         aria-hidden="true"
-        {{ $attributes->class('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-dark text-xs font-semibold tracking-wide text-surface') }}
+        {{ $attributes->class('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-dark text-xs font-semibold tracking-wide text-white') }}
     >COG</span>
 @endif

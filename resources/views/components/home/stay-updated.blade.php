@@ -9,7 +9,7 @@
         <x-site.section-backdrop variant="vignette" />
 
         <div class="relative mx-auto max-w-7xl px-5 text-center sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-4xl rounded-3xl border border-text/15 bg-surface p-8 shadow-sm sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:p-12">
+            <div class="mx-auto max-w-4xl rounded-3xl border border-border bg-surface p-8 shadow-sm sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:p-12">
                 <div class="lg:min-w-0 lg:flex-1">
                     <x-site.section-header
                         id="updates-title"

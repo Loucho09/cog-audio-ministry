@@ -39,6 +39,6 @@
     >{{ $title }}</h2>
 
     @if (filled($lead))
-        <p class="mt-4 text-base leading-relaxed sm:text-lg {{ $stage ? 'text-white/90' : 'text-text/80' }}">{{ $lead }}</p>
+        <p class="mt-4 text-base leading-relaxed sm:text-lg {{ $stage ? 'text-white/90' : 'text-body' }}">{{ $lead }}</p>
     @endif
 </div>

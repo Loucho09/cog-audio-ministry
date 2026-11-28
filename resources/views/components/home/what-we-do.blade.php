@@ -26,9 +26,9 @@
     </div>
 
     <div class="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-12 lg:gap-8" data-fx="patch-rows">
-        <article data-patch-row class="fx-spot relative flex flex-col overflow-hidden rounded-console border border-text/10 bg-background transition-colors hover:border-primary/40 lg:col-span-5">
+        <article data-patch-row class="fx-spot relative flex flex-col overflow-hidden rounded-console border border-border bg-background transition-colors hover:border-primary/40 lg:col-span-5">
             {{-- Real photo of the board fills the lead card, so it has no empty field on desktop. --}}
-            <div class="photo-tone relative aspect-[16/10] w-full border-b border-text/10 lg:aspect-auto lg:min-h-72 lg:flex-1">
+            <div class="photo-tone relative aspect-[16/10] w-full border-b border-border lg:aspect-auto lg:min-h-72 lg:flex-1">
                 <img
                     src="{{ asset('images/gallery/02-sound-console.webp') }}"
                     alt="The sound console the audio team mixes from"
@@ -43,21 +43,21 @@
             <div class="p-6 lg:p-8">
                 <div class="flex items-start justify-between gap-4">
                     <x-tabler-icon :name="$lead['icon']" class="h-10 w-10 text-primary-dark dark:text-primary" />
-                    <p class="t-label text-text/60">CH {{ $lead['n'] }}</p>
+                    <p class="t-label text-muted">CH {{ $lead['n'] }}</p>
                 </div>
                 <h3 class="mt-6 text-3xl font-semibold tracking-tight lg:text-4xl">{{ $lead['title'] }}</h3>
-                <p class="mt-4 max-w-md leading-relaxed text-text/70">{{ $lead['text'] }}</p>
+                <p class="mt-4 max-w-md leading-relaxed text-body">{{ $lead['text'] }}</p>
             </div>
         </article>
 
-        <ul class="divide-y divide-text/10 border-y border-text/10 lg:col-span-7">
+        <ul class="divide-y divide-text/10 border-y border-border lg:col-span-7">
             @foreach ($roles as $role)
                 <li data-patch-row class="fx-spot relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 py-6 sm:grid-cols-[auto_auto_1fr] sm:items-start sm:gap-x-6 lg:py-7">
-                    <p class="t-label pt-1 text-text/60">{{ $role['n'] }}</p>
+                    <p class="t-label pt-1 text-muted">{{ $role['n'] }}</p>
                     <x-tabler-icon :name="$role['icon']" class="hidden h-7 w-7 text-primary-dark sm:block dark:text-primary" />
                     <div class="col-start-2 sm:col-start-3">
                         <h3 class="text-xl font-semibold tracking-tight">{{ $role['title'] }}</h3>
-                        <p class="mt-2 max-w-xl leading-relaxed text-text/70">{{ $role['text'] }}</p>
+                        <p class="mt-2 max-w-xl leading-relaxed text-body">{{ $role['text'] }}</p>
                     </div>
                 </li>
             @endforeach

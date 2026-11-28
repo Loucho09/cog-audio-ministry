@@ -12,9 +12,13 @@
 :root {
     --color-background: 248 250 252; /* #F8FAFC */
     --color-surface: 255 255 255; /* #FFFFFF */
-    --color-text: 15 23 42; /* #0F172A */
-    --color-primary: 2 132 199; /* #0284C7 */
-    --color-primary-dark: 3 105 161; /* #0369A1 */
+    --color-border: 226 232 240; /* #E2E8F0 */
+    --color-text: 15 23 42; /* #0F172A (headings) */
+    --color-body: 51 65 85; /* #334155 */
+    --color-muted: 100 116 139; /* #64748B (4.5:1 on background) */
+    --color-primary: 2 132 199; /* #0284C7 (links, focus rings, decorative) */
+    --color-primary-dark: 3 105 161; /* #0369A1 (small text links in light, alias of button) */
+    --color-button: 3 105 161; /* #0369A1 (filled buttons, both themes) */
     --color-signal: 14 165 233; /* #0EA5E9 (LED accent: live, active, next) */
     --color-console: 15 23 42; /* #0F172A (dark bands, both themes) */
     --color-accent: 225 29 72; /* #E11D48 (legacy stage red, non-homepage only) */
@@ -29,12 +33,17 @@
     color-scheme: light;
 }
 
+/* Dark: navy (brain/Decisions/dark-palette-navy.md). Headings are #E2E8F0, never #FFF. */
 .dark {
-    --color-background: 7 8 13; /* #07080D */
-    --color-surface: 17 19 27; /* #11131B */
-    --color-text: 241 245 249; /* #F1F5F9 */
+    --color-background: 11 17 32; /* #0B1120 */
+    --color-surface: 17 24 39; /* #111827 */
+    --color-border: 30 41 59; /* #1E293B */
+    --color-text: 226 232 240; /* #E2E8F0 */
+    --color-body: 203 213 225; /* #CBD5E1 */
+    --color-muted: 148 163 184; /* #94A3B8 (7:1 on background) */
     --color-primary: 56 189 248; /* #38BDF8 */
-    --color-primary-dark: 56 189 248; /* #38BDF8 */
+    --color-primary-dark: 3 105 161; /* #0369A1 */
+    --color-button: 3 105 161; /* #0369A1 */
     --color-signal: 56 189 248; /* #38BDF8 */
     --color-accent: 244 63 94; /* #F43F5E */
     --color-accent-text: 251 113 133; /* #FB7185 */
@@ -906,4 +915,24 @@
         background: rgb(var(--color-signal));
         box-shadow: 0 0 0 4px rgb(var(--color-signal) / 0.18);
     }
+}
+
+/* Theme switch (components/site/theme-toggle): html.theme-transition is added for ~450ms after a user
+   toggle, so colours tween (~400ms). It is never present on first load, so there is no flash. */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease, fill 400ms ease, stroke 400ms ease !important;
+}
+
+/* Dark mode body copy is regular weight (no light or medium body text on navy). */
+.dark .text-body {
+    font-weight: 400;
+}
+
+/* Photos sit a little darker in dark mode (brightness 0.9). Covers photo-tone tiles; team and gallery
+   modal images carry dark:brightness-90 directly. */
+.dark .photo-tone img {
+    filter: saturate(0.82) contrast(1.03) brightness(0.9);
 }

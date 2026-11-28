@@ -14,8 +14,16 @@
             });
         },
         apply(dark) {
+            const root = document.documentElement;
             this.dark = dark;
-            document.documentElement.classList.toggle('dark', dark);
+            // Short colour tween (~400ms). Class is removed after 450ms; never set on first load.
+            root.classList.add('theme-transition');
+            clearTimeout(window.__themeTransitionTimer);
+            window.__themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 450);
+            root.classList.toggle('dark', dark);
+            root.style.colorScheme = dark ? 'dark' : 'light';
+            // Lets slice 5 tween the 3D lights with the page.
+            window.dispatchEvent(new CustomEvent('theme-change', { detail: { dark } }));
         },
         toggle() {
             this.apply(!this.dark);
@@ -26,7 +34,7 @@
     aria-label="Dark mode"
     aria-pressed="false"
     :aria-pressed="dark.toString()"
-    {{ $attributes->class('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark group-data-[solid=false]:text-white group-data-[solid=false]:hover:bg-white/10 group-data-[solid=false]:focus-visible:ring-white') }}
+    {{ $attributes->class('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary group-data-[solid=false]:text-white group-data-[solid=false]:hover:bg-white/10 group-data-[solid=false]:focus-visible:ring-white') }}
 >
     {{-- Sun (shown in dark mode) --}}
     <svg x-show="dark" x-cloak class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">

@@ -16,8 +16,8 @@
 @php
     $isSplit = $align === 'split';
     $isConsole = $tone === 'console';
-    $labelColor = $isConsole ? 'text-white/60' : 'text-text/60';
-    $descColor = $isConsole ? 'text-white/70' : 'text-text/70';
+    $labelColor = $isConsole ? 'text-white/60' : 'text-muted';
+    $descColor = $isConsole ? 'text-white/70' : 'text-body';
     $label = collect([filled($channel) ? 'CH '.$channel : null, $eyebrow])->filter()->implode(' — ');
 @endphp
 

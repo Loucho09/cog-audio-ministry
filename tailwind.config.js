@@ -19,8 +19,17 @@ export default {
             colors: {
                 background: 'rgb(var(--color-background) / <alpha-value>)',
                 surface: 'rgb(var(--color-surface) / <alpha-value>)',
+                // Headings (light #0F172A, dark #E2E8F0). Never pure white in dark.
                 text: 'rgb(var(--color-text) / <alpha-value>)',
+                // Body copy (light #334155, dark #CBD5E1).
+                body: 'rgb(var(--color-body) / <alpha-value>)',
+                // Secondary copy, labels and captions (light #64748B, dark #94A3B8). Passes AA on background and surface.
+                muted: 'rgb(var(--color-muted) / <alpha-value>)',
+                // Hairlines and card borders (light #E2E8F0, dark #1E293B).
+                border: 'rgb(var(--color-border) / <alpha-value>)',
                 primary: 'rgb(var(--color-primary) / <alpha-value>)',
+                // Filled buttons (#0369A1 in both themes, white text passes AA). Same value as `button`.
+                button: 'rgb(var(--color-button) / <alpha-value>)',
                 'primary-dark': 'rgb(var(--color-primary-dark) / <alpha-value>)',
                 // Blue LED accent for live, active and next states (homepage).
                 signal: 'rgb(var(--color-signal) / <alpha-value>)',

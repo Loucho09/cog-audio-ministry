@@ -35,7 +35,7 @@ it('applies the secondary variant classes', function () {
 it('falls back to the primary variant for an unknown variant', function () {
     $html = Blade::render('<x-site.button variant="does-not-exist">Go</x-site.button>');
 
-    expect($html)->toContain('bg-primary-dark text-surface')
+    expect($html)->toContain('bg-primary-dark text-white')
         ->and($html)->toContain('<button type="button"');
 });
 
@@ -45,10 +45,10 @@ it('falls back to the default size for an unknown size', function () {
     expect($html)->toContain('px-4 py-2 text-sm');
 });
 
-it('uses the primary-dark focus ring', function () {
+it('uses the primary focus ring', function () {
     $html = Blade::render('<x-site.button>Go</x-site.button>');
 
-    expect($html)->toContain('focus-visible:ring-primary-dark')
+    expect($html)->toContain('focus-visible:ring-primary')
         ->and($html)->not->toContain('focus-visible:ring-accent');
 });
 
