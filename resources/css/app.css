@@ -503,10 +503,10 @@
         transition-duration: 0.4s;
     }
 
-    /* The live desk draws the poster's 1600x1000 frame and is cropped exactly like the poster (object-position 50% 60%). */
+    /* The live desk draws the poster's 1600x1000 frame and is contained exactly like the poster (whole frame, centred). */
     .hero-stage canvas {
-        object-fit: cover;
-        object-position: 50% 60%;
+        object-fit: contain;
+        object-position: 50% 50%;
     }
 }
 
@@ -591,6 +591,43 @@
 @media (min-width: 640px) and (max-width: 1023.98px) {
     .hero-chapter-line {
         font-size: 26px;
+    }
+}
+
+/* Hero layout (brain/Features/hero-master-fix.md, section B). The hero is exactly 100svh. Phones: header 56px,
+   copy auto, desk flex (min 34svh), 48px clear, chevron 40px. Tablets: same rows, roomier (min 40svh). */
+.hero-wordmark {
+    font-size: clamp(52px, 17vw, 76px);
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .hero-wordmark {
+        font-size: clamp(64px, 11vw, 96px);
+    }
+}
+
+/* Contact shadow under the desk (phones and tablets). Normal blend, so it sits beneath the screen-blended stage. */
+.hero-shadow {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0));
+}
+
+/* Short phones (height under 700px): no tagline, wordmark 10% smaller, Join us and See Service Times side by side. */
+@media (max-width: 767.98px) and (max-height: 699px) {
+    .hero-wordmark {
+        font-size: calc(clamp(52px, 17vw, 76px) * 0.9);
+    }
+
+    .hero-tagline {
+        display: none;
+    }
+
+    .hero-cta {
+        flex-direction: row;
+    }
+
+    .hero-cta > * {
+        flex: 1 1 0;
+        min-width: 0;
     }
 }
 

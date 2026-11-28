@@ -25,7 +25,7 @@
     ];
 @endphp
 
-<section data-hero data-home-fx aria-labelledby="hero-title" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-console text-white">
+<section data-hero data-home-fx aria-labelledby="hero-title" class="relative isolate flex h-[100svh] flex-col overflow-hidden bg-console text-white">
     {{-- Background: two red streaks from the top right, one blue from the lower left, grain, channel hairlines. --}}
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
         <span class="hero-streak hero-streak-red"></span>
@@ -41,17 +41,23 @@
         </div>
     </div>
 
-    {{-- The desk. Its own box on phones (above the copy); the whole hero on desktop, framed to the right. --}}
+    {{-- The desk. Phones and tablets: its own box below the copy (flex-1, takes the rows left over by the copy and
+         the chevron). Desktop: the wrapper is display:contents and the stage fills the whole hero, framed to the right.
+         The wrapper is not blended; only the stage is (screen), so the contact shadow sits beneath the desk. --}}
+    <div class="relative order-last flex min-h-[34svh] flex-1 flex-col md:min-h-[40svh] lg:contents">
+        <div aria-hidden="true" class="hero-shadow pointer-events-none absolute inset-x-[14%] bottom-[12%] h-[14%] lg:hidden"></div>
+
     <div
         data-hero-stage
         @if ($glb) data-glb="{{ $glb }}" @endif
         @if (app()->isLocal()) data-dev-3d @endif
         aria-hidden="true"
-        class="hero-stage relative order-last -z-10 h-[42svh] w-full shrink-0 lg:absolute lg:inset-0 lg:h-auto"
+        class="hero-stage absolute inset-0 lg:-z-10 lg:inset-auto lg:bottom-36 lg:left-[40%] lg:right-0 lg:top-0 xl:inset-0"
     >
         {{-- Poster: still render of the same desk at the "Silence" shot (black ground, so it screens onto the
              background like the canvas). One 1600x1000 (1.6:1) frame at every width: the live canvas buffer uses the
-             same aspect below lg, so the crossfade swaps two identical framings. --}}
+             same aspect below lg, so the crossfade swaps two identical framings. Below lg the frame is contained
+             (whole frame visible, centred), identical for the canvas (app.css). --}}
         <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 block lg:top-0">
             <source type="image/webp" srcset="{{ asset('images/hero-console-1600.webp') }}">
             <img
@@ -61,7 +67,7 @@
                 height="1000"
                 fetchpriority="high"
                 decoding="async"
-                class="h-full w-full object-cover object-center max-lg:object-[50%_60%] lg:object-right-bottom"
+                class="h-full w-full object-contain object-center lg:object-right-bottom xl:object-cover"
             >
         </picture>
 
@@ -78,7 +84,7 @@
                         width="1600"
                         height="1000"
                         decoding="async"
-                        class="absolute inset-0 h-full w-full object-cover object-center opacity-0 max-lg:object-[50%_60%] lg:object-right-bottom"
+                        class="absolute inset-0 h-full w-full object-contain object-center opacity-0 lg:object-right-bottom xl:object-cover"
                     >
                 @endif
             @endforeach
@@ -97,13 +103,14 @@
             </div>
         </div>
     </div>
+    </div>
 
     {{-- Desktop scrim: keeps the copy column readable when the camera moves in and the desk fills the frame. --}}
     <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-console/90 via-console/50 to-transparent lg:block"></div>
 
     {{-- Phones and tablets: the copy sits on top (order-first) and the desk below it. --}}
-    <div class="relative order-first mx-auto flex w-full max-w-7xl flex-1 flex-col justify-start px-5 pb-4 pt-20 max-lg:pt-[5.5rem] sm:px-6 lg:justify-center lg:px-8 lg:pb-28 lg:pt-28">
-        <div class="lg:max-w-[34rem] xl:max-w-[38rem]">
+    <div class="relative order-first mx-auto flex w-full max-w-7xl flex-none flex-col justify-start px-5 pb-3 pt-14 sm:px-6 md:px-8 lg:flex-1 lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
+        <div class="md:max-w-[560px] lg:max-w-[460px] xl:max-w-[38rem]">
             {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
             <div class="grid">
                 <div data-hero-panel data-hero-content class="[grid-area:1/1]">
@@ -119,10 +126,10 @@
                          wordmark image shows beside it, aria-hidden. From lg the name is the visible headline. The image is
                          cropped to the wordmark (sizes in em; 1em = the height of "COG", 17.5vw clamped). It is a transparent
                          derivative of the official logo (public/images/logo-full-alpha.webp), so it needs no blend mode. --}}
-                    <h1 id="hero-title" data-hero-title class="hero-title t-display break-words font-semibold tracking-[-0.035em] sr-only lg:not-sr-only lg:mt-6">{{ config('ministry.name') }}</h1>
+                    <h1 id="hero-title" data-hero-title class="hero-title t-display break-words font-semibold tracking-[-0.035em] sr-only lg:not-sr-only lg:mt-6 lg:text-[clamp(72px,8vw,110px)] xl:text-[clamp(2.75rem,1.75rem+4.2vw,5.5rem)]">{{ config('ministry.name') }}</h1>
 
-                    <div aria-hidden="true" class="mt-4 lg:hidden">
-                        <span class="relative block h-[2.16em] w-[5em] overflow-hidden text-[clamp(56px,17.5vw,84px)]">
+                    <div aria-hidden="true" class="mt-3 lg:hidden">
+                        <span class="hero-wordmark relative block h-[2.16em] w-[5em] overflow-hidden">
                             {{-- Lazy on purpose: a display:none image (desktop) is not fetched, so the wordmark file costs nothing there. --}}
                             <img
                                 src="{{ asset('images/logo-full-alpha.webp') }}"
@@ -137,12 +144,12 @@
                         <span class="mt-1 block text-[13px] font-medium uppercase leading-none tracking-[0.35em] text-white">Ministry</span>
                     </div>
 
-                    <p class="t-lead mt-4 font-semibold text-white lg:mt-5">{{ config('ministry.tagline') }}</p>
+                    <p class="hero-tagline t-lead mt-3 font-semibold text-white lg:mt-5">{{ config('ministry.tagline') }}</p>
 
                     {{-- Theme verse (from config). Hidden when no verse text is set. Tablets and desktop only; phones read it in About. --}}
                     @if (filled(config('ministry.verse.text')))
-                        <figure class="mt-7 hidden max-w-xl border-l border-signal/70 pl-5 md:block">
-                            <blockquote class="text-base italic leading-relaxed text-white/90 sm:text-lg">
+                        <figure class="mt-5 hidden max-w-xl border-l border-signal/70 pl-5 md:block lg:mt-7">
+                            <blockquote class="text-base italic leading-snug text-white/90 sm:text-lg lg:leading-relaxed">
                                 <p>&ldquo;{{ config('ministry.verse.text') }}&rdquo;</p>
                             </blockquote>
                             @if (filled(config('ministry.verse.reference')))
@@ -173,15 +180,15 @@
                 </div>
             </div>
 
-            <div data-hero-cta class="mt-14 flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center md:gap-4">
+            <div data-hero-cta class="hero-cta mt-12 flex w-full flex-col gap-2.5 md:mt-10 md:w-auto lg:mt-14 md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('join.create')" />
-                <x-button :href="route('home').'#services'" variant="on-dark" :underline="false" class="w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
+                <x-button :href="route('home').'#services'" variant="on-dark" :underline="false" class="min-h-12 w-full md:w-auto md:whitespace-nowrap">See Service Times</x-button>
             </div>
         </div>
     </div>
 
     {{-- Bottom readout rail: mono channel names, like the scribble strip under a desk's faders. Decorative. --}}
-    <div aria-hidden="true" class="relative order-last z-10 hidden border-t border-white/10 sm:block">
+    <div aria-hidden="true" class="relative order-last z-10 hidden border-t border-white/10 lg:block">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/50 lg:px-8">
             <span>01 Front of house</span>
             <span>02 Monitors</span>
@@ -200,7 +207,7 @@
         href="#about"
         data-hero-cue
         aria-label="Scroll to About"
-        class="relative order-last z-10 mx-auto mb-4 mt-6 flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-console motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-14 lg:mt-0 lg:mb-0"
+        class="relative order-last z-10 mx-auto mb-0 mt-12 flex h-10 w-10 shrink-0 items-center justify-center rounded-console text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-console motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-3 lg:mt-0 lg:mb-0"
     >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
