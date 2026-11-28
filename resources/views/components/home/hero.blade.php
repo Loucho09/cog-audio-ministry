@@ -3,8 +3,9 @@
      Stage: the live Three.js desk (resources/js/home/console-scene.js) on the right / lower right, blended over the
      background. The poster is a still render of the same desk: it shows with no JS, with reduced motion, and on
      devices that do not run the 3D. It is decorative, so alt is empty.
-     Copy: panel 0 (the headline block, always readable) plus four chapter panels for the desktop scroll story
-     (decorative, aria-hidden). The CTA row is shared by the headline and the last chapter.
+     Copy: panel 0 (the headline block, always readable) plus four chapter panels for the scroll story on every size
+     (decorative, aria-hidden; below lg they crossfade in the same cell as the headline). The CTA row is shared by the
+     headline and the last chapter.
      Red here is the scoped hero exception (brain/Decisions/hero-join-brand-exception.md). --}}
 @props(['sundayServices' => 0])
 
@@ -63,6 +64,25 @@
                 class="h-full w-full object-cover object-center max-lg:object-[50%_60%] lg:object-right-bottom"
             >
         </picture>
+
+        {{-- Chapter frames 1-4 (poster mode only): the same 1600x1000 framing as the poster, one per chapter. The story
+             (hero.js) crossfades them in order over the poster. No src in the markup: hero.js fetches them after load
+             and idle, so they cost nothing on the first paint. Frames that are not in public/images yet are skipped. --}}
+        <div data-hero-frames aria-hidden="true" class="pointer-events-none absolute inset-0 block">
+            @foreach ([1, 2, 3, 4] as $frame)
+                @if (file_exists(public_path("images/hero-ch{$frame}.webp")))
+                    <img
+                        data-hero-frame
+                        data-src="{{ asset("images/hero-ch{$frame}.webp") }}"
+                        alt=""
+                        width="1600"
+                        height="1000"
+                        decoding="async"
+                        class="absolute inset-0 h-full w-full object-cover object-center opacity-0 max-lg:object-[50%_60%] lg:object-right-bottom"
+                    >
+                @endif
+            @endforeach
+        </div>
 
         <canvas class="block h-full w-full"></canvas>
 
@@ -136,18 +156,19 @@
                     </p>
                 </div>
 
-                {{-- Chapters 1-3 (desktop scroll story only). --}}
+                {{-- Chapters 1-3. Below lg they crossfade in the same cell as the headline (opacity, from hero.js), at the
+                     top of the copy block; from lg they sit centred, as before. --}}
                 @foreach ($chapters as $chapter)
-                    <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-center [grid-area:1/1] lg:invisible lg:flex">
+                    <div data-hero-panel aria-hidden="true" class="flex flex-col justify-start [grid-area:1/1] max-lg:opacity-0 lg:invisible lg:flex lg:justify-center">
                         <p class="t-label text-white/70">{{ $chapter['label'] }}</p>
-                        <p data-hero-line class="t-display mt-6 font-semibold tracking-[-0.035em]">{{ $chapter['line'] }}</p>
+                        <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">{{ $chapter['line'] }}</p>
                     </div>
                 @endforeach
 
                 {{-- Chapter 4, The room: sits right above the shared CTA row. --}}
-                <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-end [grid-area:1/1] lg:invisible lg:flex">
+                <div data-hero-panel aria-hidden="true" class="flex flex-col justify-start [grid-area:1/1] max-lg:opacity-0 lg:invisible lg:flex lg:justify-end">
                     <p class="t-label text-white/70">CH 04 — The room</p>
-                    <p data-hero-line class="t-display mt-6 font-semibold tracking-[-0.035em]">We serve behind the sound.</p>
+                    <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">We serve behind the sound.</p>
                     <p class="t-lead mt-5 text-white/80">Serve with us. Halina at sumama sa amin!</p>
                 </div>
             </div>

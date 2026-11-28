@@ -29,7 +29,19 @@ import { initHero } from './hero';
 gsap.registerPlugin(ScrollTrigger);
 // Phones: the address bar showing or hiding is not a resize, so pins are not re-measured for it. Rotation is, so refresh then.
 ScrollTrigger.config({ ignoreMobileResize: true });
-window.addEventListener('orientationchange', () => ScrollTrigger.refresh());
+// Rotation and width changes re-measure the pins (debounced). Height-only resizes (the mobile address bar) are ignored.
+let refreshTimer = 0;
+const refreshSoon = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
+};
+let lastWidth = window.innerWidth;
+window.addEventListener('orientationchange', refreshSoon);
+window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    refreshSoon();
+});
 
 // Section top lands 80px below the viewport top (fixed 64px navbar plus a gap). Measured, not Lenis offset, because
 // Lenis resolves element offsets against its cached layout. Phones use the same gap as CSS scroll-margin-top.
