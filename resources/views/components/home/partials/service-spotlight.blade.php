@@ -7,14 +7,14 @@
 @endphp
 
 <article class="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 dark:bg-background shadow-sm sm:p-8">
-    <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-accent"></span>
+    <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-primary"></span>
 
     <div class="flex items-start gap-3">
         {{-- Heading is the full date for screen readers; the visual block is aria-hidden and placed first with CSS order. --}}
         <h3 class="sr-only">{{ $dateLabel }}</h3>
 
         @if ($badge)
-            <span class="order-last ml-auto shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent-text ring-1 ring-inset ring-accent/30">{{ $badge }}</span>
+            <span class="order-last ml-auto shrink-0 rounded-full bg-signal/15 px-3 py-1 text-xs font-semibold text-primary-dark dark:text-signal ring-1 ring-inset ring-signal/40">{{ $badge }}</span>
         @endif
 
         <div aria-hidden="true" class="order-first min-w-0">

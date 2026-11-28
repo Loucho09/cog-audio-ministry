@@ -21,8 +21,8 @@
 @if (count($stats) > 0)
     <section id="impact" data-reveal aria-labelledby="impact-title" class="relative isolate overflow-hidden bg-background py-20 sm:py-24 lg:py-32">
 
-        {{-- Thin primary-to-accent light bar on the top edge, and a subtle backdrop. Decorative. --}}
-        <span aria-hidden="true" class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary to-accent"></span>
+        {{-- Thin primary light bar on the top edge, and a subtle backdrop. Decorative. --}}
+        <span aria-hidden="true" class="absolute inset-x-0 top-0 h-0.5 bg-primary"></span>
         <x-site.section-backdrop variant="vignette" />
 
         <div class="relative mx-auto max-w-7xl px-5 text-center sm:px-6 lg:px-8">
@@ -38,7 +38,7 @@
                 @foreach ($stats as $stat)
                     {{-- Stat card: white in light mode, with a thin stage-colour bar on top. --}}
                     <div data-tilt class="relative flex flex-col-reverse items-center gap-1 overflow-hidden rounded-3xl border border-border bg-surface px-3 py-6 shadow-sm sm:px-6 sm:py-7 dark:bg-surface/60 {{ $lgCard }}">
-                        <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-accent"></span>
+                        <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-signal"></span>
                         <dt class="text-xs font-semibold uppercase tracking-wider text-body sm:text-sm">{{ $stat['label'] }}</dt>
                         <dd
                             x-data="{ shown: 0, target: {{ $stat['value'] }} }"

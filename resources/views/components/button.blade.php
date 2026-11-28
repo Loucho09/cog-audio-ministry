@@ -11,7 +11,7 @@
 @php
     $variantClasses = match ($variant) {
         // primary-dark passes AA with white text on light; dark theme uses the light blue, so text flips to console.
-        'ghost' => 'border border-border text-text hover:border-primary',
+        'ghost' => 'border border-control text-text hover:border-primary',
         'on-dark' => 'border border-white/25 text-white hover:border-white/60',
         'hero-outline' => 'border border-hero-outline text-hero-ink hover:border-hero-ink/60',
         default => 'bg-primary-dark text-white hover:brightness-110',

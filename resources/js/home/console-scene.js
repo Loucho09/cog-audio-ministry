@@ -56,14 +56,15 @@ const PIXEL_RATIO = { desktop: 1.5, medium: 1.5, light: 1.25 };
 const BLOOM = { desktop: 0.2, medium: 0.12, light: 0.06 };
 const BLOOM_THRESHOLD = 1.4;
 const LIGHT_BLOOM = 0.4;
-// Framing: how much room the desk leaves around it (higher = smaller desk). Desktop unchanged; tablets and phones tuned.
-const FRAME = { desktop: 1.55, medium: 1.31, light: 1.85 };
-// Tuned against the phone/tablet poster (hero-console-800.webp): bright-pixel box and mean luminance, see the report.
-// Vertical view offset (fraction of the height, desktop 0.05 as before) and exposure per quality.
-const VIEW_Y = { desktop: 0.05, medium: 0.035, light: 0.04 };
-const EXPOSURE = { desktop: 1.0, medium: 1.12, light: 1.0 };
-// Below lg the drawing buffer is the poster's frame (hero-console-1600: 1.6:1) and CSS object-fit covers it (app.css),
-// so the crop, the desk size and the angle match the poster the crossfade starts from.
+// Framing: how much room the desk leaves around it (higher = smaller desk). One framing for every size: the poster and
+// the chapter frames are renders of this same 1.6:1 frame, so the live desk and the poster match at any breakpoint.
+// At FRAME 1.65 the desk is about two thirds of the frame width, centred, with both screens and the right edge inside.
+const FRAME = 1.65;
+// Vertical view offset (fraction of the height; positive moves the desk down the frame).
+const VIEW_Y = 0.05;
+const EXPOSURE = 1.0;
+// The drawing area is the poster's frame (1600x1000). CSS object-fit: contain puts it in the stage box with the same
+// position as the poster (app.css), so the crossfade swaps two identical framings.
 const POSTER_ASPECT = 1600 / 1000;
 const MAX_TILT = MathUtils.degToRad(3.5);
 
@@ -141,7 +142,7 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
     // ground stays exactly white and multiplies to the page colour (see setTheme).
     const startDark = document.documentElement.classList.contains('dark');
     renderer.toneMapping = startDark ? ACESFilmicToneMapping : NoToneMapping;
-    renderer.toneMappingExposure = EXPOSURE[quality] ?? 1.0;
+    renderer.toneMappingExposure = EXPOSURE;
     renderer.outputColorSpace = SRGBColorSpace;
 
     const scene = new Scene();
@@ -219,7 +220,6 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
         shot: 0, // 0..5 camera position along the story (see buildShots)
         pastor: 0, // 0..1 the PASTOR fader move (chapter 2)
         mix: 0, // 0..1 the other channels joining (chapter 3)
-        shift: desktop ? 0.17 : 0, // share of the canvas width the desk sits right of centre (text is on the left)
         pointerX: 0,
         pointerY: 0,
     };
@@ -236,17 +236,17 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
     function resize() {
         const boxW = canvas.clientWidth || 1;
         const boxH = canvas.clientHeight || 1;
-        // Below lg the buffer is the poster's 1.6:1 frame, at least the box in both directions (no upscaling blur;
-        // the DPR cap still applies). CSS object-fit covers it, so the crop and the framing stay the poster's.
-        height = desktop ? boxH : Math.max(boxH, Math.round(boxW / POSTER_ASPECT));
-        width = desktop ? boxW : Math.round(height * POSTER_ASPECT);
+        // The largest 1.6:1 frame that fits the box (CSS object-fit: contain draws it, centred below lg, bottom right on lg+).
+        // Every size uses this aspect, so the framing never depends on the box shape.
+        width = Math.max(1, Math.round(Math.min(boxW, boxH * POSTER_ASPECT)));
+        height = Math.round(width / POSTER_ASPECT);
         renderer.setSize(width, height, false);
         composer.setSize(width, height);
         bloom.resolution.set(width / 2, height / 2);
         camera.aspect = width / height;
-        // The view offset is re-applied every frame (it follows state.shift); this keeps the projection current.
+        // The view offset is re-applied every frame (updateCamera); this keeps the projection current.
         camera.updateProjectionMatrix();
-        shots = buildShots(width / height, deskWidth, anchors, FRAME[quality] ?? FRAME.light);
+        shots = buildShots(width / height, deskWidth, anchors, FRAME);
     }
 
     function updateCamera(time) {
@@ -266,8 +266,8 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
         look.copy(tmpLook);
         camera.lookAt(look);
 
-        // Desk sits right of centre (and a little low), leaving the left of the hero for the copy.
-        camera.setViewOffset(width, height, -width * state.shift, -height * (VIEW_Y[quality] ?? VIEW_Y.light), width, height);
+        // The desk is centred in the frame and a little low. The stage sits right of the copy (hero.blade.php).
+        camera.setViewOffset(width, height, 0, -height * VIEW_Y, width, height);
 
         // Pointer parallax: the desk tilts at most 3.5 degrees toward the cursor, with inertia.
         rig.rotation.y += (state.pointerX * MAX_TILT - rig.rotation.y) * 0.04;

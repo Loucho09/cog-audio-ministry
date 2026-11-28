@@ -27,6 +27,8 @@ export default {
                 muted: 'rgb(var(--color-muted) / <alpha-value>)',
                 // Hairlines and card borders (light #E2E8F0, dark #1E293B).
                 border: 'rgb(var(--color-border) / <alpha-value>)',
+                // Outline button edge (ghost): stronger than the hairline border (light #CBD5E1, dark #334155).
+                control: 'rgb(var(--color-control) / <alpha-value>)',
                 primary: 'rgb(var(--color-primary) / <alpha-value>)',
                 // Filled buttons (#0369A1 in both themes, white text passes AA). Same value as `button`.
                 button: 'rgb(var(--color-button) / <alpha-value>)',
