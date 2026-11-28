@@ -2,6 +2,7 @@
     // When set, renders an <a>. Otherwise renders a <button type="button"> (override type via attributes).
     'href' => null,
     // primary: solid blue. ghost: hairline outline on light/dark surfaces. on-dark: outline for console bands.
+    // hero-outline: outline on the hero surface (ink in light and dark, see app.css hero tokens).
     'variant' => 'primary',
     // Fader underline on hover (real pointers only, see app.css .btn-underline). Off for the hero's See Service Times.
     'underline' => true,
@@ -12,6 +13,7 @@
         // primary-dark passes AA with white text on light; dark theme uses the light blue, so text flips to console.
         'ghost' => 'border border-border text-text hover:border-primary',
         'on-dark' => 'border border-white/25 text-white hover:border-white/60',
+        'hero-outline' => 'border border-hero-outline text-hero-ink hover:border-hero-ink/60',
         default => 'bg-primary-dark text-white hover:brightness-110',
     };
 

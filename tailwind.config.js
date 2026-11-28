@@ -35,6 +35,16 @@ export default {
                 signal: 'rgb(var(--color-signal) / <alpha-value>)',
                 // Dark band / dark hero surface. Same value in both themes.
                 console: 'rgb(var(--color-console) / <alpha-value>)',
+                // Hero surface and ink (scoped hero theme: studio grey in light, console navy in dark). See app.css.
+                'hero-bg': 'rgb(var(--color-hero-bg) / <alpha-value>)',
+                'hero-ink': 'rgb(var(--color-hero-ink) / <alpha-value>)',
+                'hero-body': 'rgb(var(--color-hero-body) / <alpha-value>)',
+                'hero-muted': 'rgb(var(--color-hero-muted) / <alpha-value>)',
+                'hero-line': 'rgb(var(--color-hero-line) / <alpha-value>)',
+                'hero-grid': 'rgb(var(--color-hero-grid) / <alpha-value>)',
+                'hero-chip': 'rgb(var(--color-hero-chip) / <alpha-value>)',
+                'hero-chip-line': 'rgb(var(--color-hero-chip-line) / <alpha-value>)',
+                'hero-outline': 'rgb(var(--color-hero-outline) / <alpha-value>)',
                 // Legacy stage red (dashboard and other non-homepage pages). Not used on the homepage.
                 accent: 'rgb(var(--color-accent) / <alpha-value>)',
                 // Deeper/lighter red for small text (eyebrows) so it passes AA on both backgrounds.

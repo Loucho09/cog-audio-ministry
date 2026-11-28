@@ -1,4 +1,6 @@
-{{-- CH 00. Console hero (spec: brain/Features/hero-console-story.md). Always dark, so text uses white in both themes.
+{{-- CH 00. Console hero (spec: brain/Features/hero-console-story.md). Two themes (brain/Features/hero-master-fix.md, C):
+     light is a studio grey with the desk lit by a bright room; dark is console navy. Colours are hero-* tokens (app.css).
+     The poster and chapter frames come in a dark and a light render; CSS shows one per theme (.dark on html).
      Background: CSS red/blue streaks, grain and channel hairlines (the look of the cover photo, without its flat console).
      Stage: the live Three.js desk (resources/js/home/console-scene.js) on the right / lower right, blended over the
      background. The poster is a still render of the same desk: it shows with no JS, with reduced motion, and on
@@ -25,7 +27,7 @@
     ];
 @endphp
 
-<section data-hero data-home-fx aria-labelledby="hero-title" class="relative isolate flex h-[100svh] flex-col overflow-hidden bg-console text-white">
+<section data-hero data-home-fx aria-labelledby="hero-title" class="relative isolate flex h-[100svh] flex-col overflow-hidden bg-hero-bg text-hero-ink">
     {{-- Background: two red streaks from the top right, one blue from the lower left, grain, channel hairlines. --}}
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
         <span class="hero-streak hero-streak-red"></span>
@@ -33,9 +35,9 @@
         <span class="hero-streak hero-streak-blue"></span>
         <span class="hero-grain absolute inset-0"></span>
         <div class="absolute inset-0 hidden lg:block">
-            <div class="mx-auto grid h-full max-w-7xl grid-cols-12 border-r border-white/[0.04] px-8">
+            <div class="mx-auto grid h-full max-w-7xl grid-cols-12 border-r border-hero-grid px-8">
                 @for ($i = 0; $i < 12; $i++)
-                    <span class="border-l border-white/[0.04]"></span>
+                    <span class="border-l border-hero-grid"></span>
                 @endfor
             </div>
         </div>
@@ -58,36 +60,59 @@
              background like the canvas). One 1600x1000 (1.6:1) frame at every width: the live canvas buffer uses the
              same aspect below lg, so the crossfade swaps two identical framings. Below lg the frame is contained
              (whole frame visible, centred), identical for the canvas (app.css). --}}
-        <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 block lg:top-0">
-            <source type="image/webp" srcset="{{ asset('images/hero-console-1600.webp') }}">
-            <img
-                src="{{ asset('images/hero-console-1600.jpg') }}"
-                alt=""
-                width="1600"
-                height="1000"
-                fetchpriority="high"
-                decoding="async"
-                class="h-full w-full object-contain object-center lg:object-right-bottom xl:object-cover"
-            >
-        </picture>
+        {{-- Poster art: the poster pair and the chapter frames share one wrapper. On a theme change hero.js dips the
+             wrapper and swaps the frames, so a light render never shows over the dark hero (or the reverse). --}}
+        <div data-hero-art class="pointer-events-none absolute inset-0">
+            {{-- Poster: two renders of the same desk at the "Silence" shot, one per theme (same 1600x1000 framing).
+                 CSS shows the light one in light mode and the dark one in dark mode. Both are lazy: a display:none image
+                 is not fetched, so only the visible render downloads. --}}
+            <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 block dark:hidden lg:top-0">
+                <source type="image/webp" srcset="{{ asset('images/hero-console-1600-light.webp') }}">
+                <img
+                    src="{{ asset('images/hero-console-1600-light.jpg') }}"
+                    alt=""
+                    width="1600"
+                    height="1000"
+                    loading="lazy"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="h-full w-full object-contain object-center lg:object-right-bottom xl:object-cover"
+                >
+            </picture>
+            <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 hidden dark:block lg:top-0">
+                <source type="image/webp" srcset="{{ asset('images/hero-console-1600.webp') }}">
+                <img
+                    src="{{ asset('images/hero-console-1600.jpg') }}"
+                    alt=""
+                    width="1600"
+                    height="1000"
+                    loading="lazy"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="h-full w-full object-contain object-center lg:object-right-bottom xl:object-cover"
+                >
+            </picture>
 
-        {{-- Chapter frames 1-4 (poster mode only): the same 1600x1000 framing as the poster, one per chapter. The story
-             (hero.js) crossfades them in order over the poster. No src in the markup: hero.js fetches them after load
-             and idle, so they cost nothing on the first paint. Frames that are not in public/images yet are skipped. --}}
-        <div data-hero-frames aria-hidden="true" class="pointer-events-none absolute inset-0 block">
-            @foreach ([1, 2, 3, 4] as $frame)
-                @if (file_exists(public_path("images/hero-ch{$frame}.webp")))
-                    <img
-                        data-hero-frame
-                        data-src="{{ asset("images/hero-ch{$frame}.webp") }}"
-                        alt=""
-                        width="1600"
-                        height="1000"
-                        decoding="async"
-                        class="absolute inset-0 h-full w-full object-contain object-center opacity-0 lg:object-right-bottom xl:object-cover"
-                    >
-                @endif
-            @endforeach
+            {{-- Chapter frames 1-4 (poster mode only): the same 1600x1000 framing as the poster, one per chapter, in both
+                 themes. The story (hero.js) crossfades them in order over the poster. No src in the markup: data-src is the
+                 dark render, data-src-light the light one; hero.js picks by theme and fetches them after load and idle.
+                 A frame is only rendered when both of its files exist. --}}
+            <div data-hero-frames aria-hidden="true" class="pointer-events-none absolute inset-0 block">
+                @foreach ([1, 2, 3, 4] as $frame)
+                    @if (file_exists(public_path("images/hero-ch{$frame}.webp")) && file_exists(public_path("images/hero-ch{$frame}-light.webp")))
+                        <img
+                            data-hero-frame
+                            data-src="{{ asset("images/hero-ch{$frame}.webp") }}"
+                            data-src-light="{{ asset("images/hero-ch{$frame}-light.webp") }}"
+                            alt=""
+                            width="1600"
+                            height="1000"
+                            decoding="async"
+                            class="absolute inset-0 h-full w-full object-contain object-center opacity-0 lg:object-right-bottom xl:object-cover"
+                        >
+                    @endif
+                @endforeach
+            </div>
         </div>
 
         <canvas class="block h-full w-full"></canvas>
@@ -95,9 +120,9 @@
         {{-- Loader: a small overlay in the bottom-left corner of the stage (never takes layout space). Hidden until
              the 3D work starts (hero.js); without JS it never appears. --}}
         <div data-hero-loader hidden class="pointer-events-none absolute bottom-3 left-5 w-36 sm:left-6 lg:bottom-20 lg:left-[44%] lg:right-8 lg:w-auto">
-            <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white/70">
+            <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-hero-muted">
                 <span class="shrink-0">Loading</span>
-                <span class="relative h-px flex-1 overflow-hidden bg-white/20">
+                <span class="relative h-px flex-1 overflow-hidden bg-hero-line">
                     <span data-hero-meter class="absolute inset-0 origin-left bg-signal"></span>
                 </span>
             </div>
@@ -106,15 +131,15 @@
     </div>
 
     {{-- Desktop scrim: keeps the copy column readable when the camera moves in and the desk fills the frame. --}}
-    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-console/90 via-console/50 to-transparent lg:block"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-hero-bg/95 via-hero-bg/75 to-transparent lg:block"></div>
 
     {{-- Phones and tablets: the copy sits on top (order-first) and the desk below it. --}}
-    <div class="relative order-first mx-auto flex w-full max-w-7xl flex-none flex-col justify-start px-5 pb-3 pt-14 sm:px-6 md:px-8 lg:flex-1 lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
+    <div class="relative z-10 order-first mx-auto flex w-full max-w-7xl flex-none flex-col justify-start px-5 pb-3 pt-14 sm:px-6 md:px-8 lg:flex-1 lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
         <div class="md:max-w-[560px] lg:max-w-[460px] xl:max-w-[38rem]">
             {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
             <div class="grid">
                 <div data-hero-panel data-hero-content class="[grid-area:1/1]">
-                    <p class="t-label flex items-center gap-3 text-white/70">
+                    <p class="t-label flex items-center gap-3 text-hero-muted">
                         <span class="relative flex h-2 w-2 shrink-0">
                             <span class="absolute inset-0 rounded-full bg-signal opacity-60 motion-safe:animate-ping"></span>
                             <span class="relative h-2 w-2 rounded-full bg-signal"></span>
@@ -141,24 +166,24 @@
                                 class="absolute left-[-1.46em] top-[-2.9em] h-[7.87em] w-[7.87em] max-w-none"
                             >
                         </span>
-                        <span class="mt-1 block text-[13px] font-medium uppercase leading-none tracking-[0.35em] text-white">Ministry</span>
+                        <span class="mt-1 block text-[13px] font-medium uppercase leading-none tracking-[0.35em] text-hero-body">Ministry</span>
                     </div>
 
-                    <p class="hero-tagline t-lead mt-3 font-semibold text-white lg:mt-5">{{ config('ministry.tagline') }}</p>
+                    <p class="hero-tagline t-lead mt-3 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
 
                     {{-- Theme verse (from config). Hidden when no verse text is set. Tablets and desktop only; phones read it in About. --}}
                     @if (filled(config('ministry.verse.text')))
                         <figure class="mt-5 hidden max-w-xl border-l border-signal/70 pl-5 md:block lg:mt-7">
-                            <blockquote class="text-base italic leading-snug text-white/90 sm:text-lg lg:leading-relaxed">
+                            <blockquote class="text-base italic leading-snug text-hero-body sm:text-lg lg:leading-relaxed">
                                 <p>&ldquo;{{ config('ministry.verse.text') }}&rdquo;</p>
                             </blockquote>
                             @if (filled(config('ministry.verse.reference')))
-                                <figcaption class="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-white/60">{{ config('ministry.verse.reference') }}</figcaption>
+                                <figcaption class="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-hero-muted">{{ config('ministry.verse.reference') }}</figcaption>
                             @endif
                         </figure>
                     @endif
 
-                    <p class="mt-6 hidden max-w-xl text-base leading-relaxed text-white/75 lg:block sm:text-lg">
+                    <p class="mt-6 hidden max-w-xl text-base leading-relaxed text-hero-body lg:block sm:text-lg">
                         We serve our church through sound. Whether you mix, stream, or set up the stage, there is a place for you to serve with us.
                     </p>
                 </div>
@@ -167,36 +192,36 @@
                      top of the copy block; from lg they sit centred, as before. --}}
                 @foreach ($chapters as $chapter)
                     <div data-hero-panel aria-hidden="true" class="flex flex-col justify-start [grid-area:1/1] max-lg:opacity-0 lg:invisible lg:flex lg:justify-center">
-                        <p class="t-label text-white/70">{{ $chapter['label'] }}</p>
+                        <p class="t-label text-hero-muted">{{ $chapter['label'] }}</p>
                         <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">{{ $chapter['line'] }}</p>
                     </div>
                 @endforeach
 
                 {{-- Chapter 4, The room: sits right above the shared CTA row. --}}
                 <div data-hero-panel aria-hidden="true" class="flex flex-col justify-start [grid-area:1/1] max-lg:opacity-0 lg:invisible lg:flex lg:justify-end">
-                    <p class="t-label text-white/70">CH 04 — The room</p>
+                    <p class="t-label text-hero-muted">CH 04 — The room</p>
                     <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">We serve behind the sound.</p>
-                    <p class="t-lead mt-5 text-white/80">Serve with us. Halina at sumama sa amin!</p>
+                    <p class="t-lead mt-5 text-hero-body">Serve with us. Halina at sumama sa amin!</p>
                 </div>
             </div>
 
             <div data-hero-cta class="hero-cta mt-12 flex w-full flex-col gap-2.5 md:mt-10 md:w-auto lg:mt-14 md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('join.create')" />
-                <x-button :href="route('home').'#services'" variant="on-dark" :underline="false" class="min-h-12 w-full md:w-auto md:whitespace-nowrap">See Service Times</x-button>
+                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="min-h-12 w-full md:w-auto md:whitespace-nowrap">See Service Times</x-button>
             </div>
         </div>
     </div>
 
     {{-- Bottom readout rail: mono channel names, like the scribble strip under a desk's faders. Decorative. --}}
-    <div aria-hidden="true" class="relative order-last z-10 hidden border-t border-white/10 lg:block">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/50 lg:px-8">
+    <div aria-hidden="true" class="relative order-last z-10 hidden border-t border-hero-line lg:block">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-hero-muted lg:px-8">
             <span>01 Front of house</span>
             <span>02 Monitors</span>
             <span class="hidden md:inline">03 Livestream</span>
             <span class="hidden md:inline">04 Recording</span>
             <span class="hidden md:inline">05 Stage &amp; Patching</span>
             @if ($sundayServices > 0)
-                <span class="hidden text-white/70 lg:inline">{{ $sundayServices }} Sunday {{ \Illuminate\Support\Str::plural('service', $sundayServices) }}</span>
+                <span class="hidden text-hero-muted lg:inline">{{ $sundayServices }} Sunday {{ \Illuminate\Support\Str::plural('service', $sundayServices) }}</span>
             @endif
         </div>
     </div>
@@ -207,7 +232,7 @@
         href="#about"
         data-hero-cue
         aria-label="Scroll to About"
-        class="relative order-last z-10 mx-auto mb-0 mt-12 flex h-10 w-10 shrink-0 items-center justify-center rounded-console text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-console motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-3 lg:mt-0 lg:mb-0"
+        class="relative order-last z-10 mx-auto mb-0 mt-12 flex h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-3 lg:mt-0 lg:mb-0"
     >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />

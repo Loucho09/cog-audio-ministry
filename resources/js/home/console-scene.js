@@ -13,6 +13,7 @@
  *
  * The caller owns the loop, visibility and scroll; this module only builds and draws.
  */
+import gsap from 'gsap';
 import {
     ACESFilmicToneMapping,
     AmbientLight,
@@ -23,6 +24,7 @@ import {
     HalfFloatType,
     LoadingManager,
     MathUtils,
+    NoToneMapping,
     PerspectiveCamera,
     PMREMGenerator,
     PointLight,
@@ -49,7 +51,11 @@ import { buildSurface } from './dlive-surface';
 const VERTICAL_FOV = 35;
 const DESK_WIDTH = { desktop: 8.2, medium: 8.2, light: 8.2 };
 const PIXEL_RATIO = { desktop: 1.5, medium: 1.5, light: 1.25 };
-const BLOOM = { desktop: 0.38, medium: 0.22, light: 0.1 };
+// Bloom is low on the dark desk and only catches LEDs and screens: the threshold sits above the chassis highlights
+// (LED material 2.5, screens 1.5). The light look keeps a fraction of it (LIGHT_BLOOM).
+const BLOOM = { desktop: 0.2, medium: 0.12, light: 0.06 };
+const BLOOM_THRESHOLD = 1.4;
+const LIGHT_BLOOM = 0.4;
 // Framing: how much room the desk leaves around it (higher = smaller desk). Desktop unchanged; tablets and phones tuned.
 const FRAME = { desktop: 1.55, medium: 1.31, light: 1.85 };
 // Tuned against the phone/tablet poster (hero-console-800.webp): bright-pixel box and mean luminance, see the report.
@@ -131,19 +137,23 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     // DPR cap: 1.5 on desktop and tablets, 1.25 on phones (the canvas is large; more pixels cost more than they show).
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PIXEL_RATIO[quality] ?? 1.25));
-    renderer.toneMapping = ACESFilmicToneMapping;
+    // The theme at creation (the html class is set before paint). Dark: ACES filmic. Light: no tone mapping, so the white
+    // ground stays exactly white and multiplies to the page colour (see setTheme).
+    const startDark = document.documentElement.classList.contains('dark');
+    renderer.toneMapping = startDark ? ACESFilmicToneMapping : NoToneMapping;
     renderer.toneMappingExposure = EXPOSURE[quality] ?? 1.0;
     renderer.outputColorSpace = SRGBColorSpace;
 
     const scene = new Scene();
-    // Black, not the console colour: the stage is blended with mix-blend-mode: screen over the hero background,
-    // so black shows the CSS streaks and grain exactly (no tone-mapped seam).
-    scene.background = new Color(0, 0, 0);
+    // The ground is the blend's neutral: black in dark (screen, the CSS streaks show through), white in light
+    // (multiply, the CSS studio grey shows through). Both are invisible under their blend, so the ground can snap.
+    const groundValue = startDark ? 0 : 1;
+    scene.background = new Color(groundValue, groundValue, groundValue);
 
     const pmrem = new PMREMGenerator(renderer);
     const environmentTarget = pmrem.fromScene(new RoomEnvironment(), 0.04); // a render target: disposed in dispose()
     scene.environment = environmentTarget.texture;
-    scene.environmentIntensity = 0.18;
+    scene.environmentIntensity = startDark ? 0.18 : 0.55;
     pmrem.dispose();
 
     const camera = new PerspectiveCamera(VERTICAL_FOV, 1, 0.1, 80);
@@ -191,13 +201,17 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
     const bokeh = desktop ? new BokehPass(scene, camera, { focus: 10, aperture: 0.00005, maxblur: 0.003 }) : null;
     if (bokeh) composer.addPass(bokeh);
     // Threshold: only LED and screen highlights above 1.0 (in HDR) bloom; the rest of the desk stays crisp.
-    const bloom = new UnrealBloomPass(new Vector2(1, 1), BLOOM[quality] ?? BLOOM.light, 0.4, 1.0);
+    const bloom = new UnrealBloomPass(new Vector2(1, 1), BLOOM[quality] ?? BLOOM.light, 0.4, BLOOM_THRESHOLD);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
     const smaa = desktop ? new SMAAPass() : null;
     if (smaa) composer.addPass(smaa);
 
     // State (driven from outside by GSAP) ----------------------------------------------------------------------
+    // Theme look: 0 = dark (console at night), 1 = light (bright room). setTheme tweens it; updateLights reads it.
+    const mix = { t: startDark ? 0 : 1 };
+    let themeTween = null;
+
     const state = {
         power: 0, // 0..1 lights, screens and meters (the hero idles at a low standby level before chapter 1)
         boot: 0, // 0..1 motorised fader self-test sweep (chapter 1)
@@ -261,13 +275,37 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
     }
 
     function updateLights() {
-        const power = state.power;
-        ambient.intensity = 0.02 + 0.04 * power;
-        key.intensity = 0.08 + 0.3 * power;
+        const p = state.power;
+        const t = mix.t;
+        const blend = (dark, light) => dark + (light - dark) * t;
+        // Dark: a low key and the coloured lights raking the chassis. Light: a bright room (key, ambient and
+        // environment up); the desk stays black because its material is black, and the coloured lights go down.
+        ambient.intensity = blend(0.02 + 0.04 * p, 0.12 + 0.06 * p);
+        key.intensity = blend(0.08 + 0.3 * p, 0.45 + 0.2 * p);
         // The coloured lights are there even in "Silence" (the desk reads as a shape in the streaks).
-        redLight.intensity = 3 + 2 * power;
-        blueLight.intensity = 1 + 0.8 * power;
-        meterGlow.intensity = 0.8 * power;
+        redLight.intensity = blend(3 + 2 * p, 0.8 + 0.3 * p);
+        blueLight.intensity = blend(1 + 0.8 * p, 0.35 + 0.15 * p);
+        meterGlow.intensity = blend(0.8 * p, 0.25 * p);
+        scene.environmentIntensity = blend(0.18, 0.2);
+        bloom.strength = (BLOOM[quality] ?? BLOOM.light) * blend(1, LIGHT_BLOOM);
+    }
+
+    /**
+     * Switches the desk between the dark and the light look. The ground and the tone mapping snap (both are invisible
+     * under the blend that goes with each theme, and tone mapping cannot be tweened); the lights, the environment and
+     * the bloom tween over `duration` seconds. duration 0 applies at once.
+     */
+    function setTheme(dark, duration = 0.4) {
+        const target = dark ? 0 : 1;
+        themeTween?.kill();
+        scene.background.setRGB(target, target, target);
+        renderer.toneMapping = dark ? ACESFilmicToneMapping : NoToneMapping;
+        if (duration <= 0) {
+            mix.t = target;
+            themeTween = null;
+            return;
+        }
+        themeTween = gsap.to(mix, { t: target, duration, ease: 'power2.inOut', overwrite: true });
     }
 
     let last = 0;
@@ -316,6 +354,7 @@ export function createConsoleScene(canvas, { quality = 'desktop', glbUrl = null,
         ready,
         resize,
         render,
+        setTheme,
         /**
          * Releases everything this scene allocated on the GPU: meshes, materials and their textures (canvas screens,
          * LCDs, the contact shadow), the post passes and their render targets, the environment target, then the WebGL

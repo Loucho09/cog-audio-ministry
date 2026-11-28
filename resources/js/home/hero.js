@@ -145,6 +145,13 @@ const FRAME_WINDOWS = [
     [6.4, 7.0],
 ];
 
+const THEME_TWEEN = 0.4; // seconds: the 3D look and the hero colours change together (console-scene.js setTheme)
+const isDark = () => document.documentElement.classList.contains('dark');
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The chapter frame for the current theme: data-src is the dark render, data-src-light the light one. */
+const frameSrc = (img) => (isDark() ? img.dataset.src : img.dataset.srcLight);
+
 /**
  * Chapter frames (poster mode only; the live desk covers them). Fetched after load and idle, never preloaded.
  * A frame that has not arrived is transparent, so the poster shows underneath.
@@ -152,9 +159,8 @@ const FRAME_WINDOWS = [
 function loadFrames(frames) {
     const fetchFrames = () =>
         frames.forEach((img) => {
-            if (!img.dataset.src) return;
-            img.src = img.dataset.src;
-            delete img.dataset.src;
+            if (img.getAttribute('src') || !img.dataset.src) return;
+            img.src = frameSrc(img);
         });
     const whenIdle = () => {
         if ('requestIdleCallback' in window) requestIdleCallback(fetchFrames, { timeout: 3000 });
@@ -326,10 +332,11 @@ const CHECK_GRACE_MS = 250; // after frame 3, shader compile hitches are not cou
 function startDesk(hero, host, loader, story, tier) {
     const canvas = host.querySelector('canvas');
     const override = forced(host);
-    const handle = { dead: false, tier, teardown: () => {} };
+    const handle = { dead: false, tier, teardown: () => {}, setTheme: () => {} };
 
     let stopped = false;
     let scene = null;
+    handle.setTheme = (dark) => scene?.setTheme(dark, THEME_TWEEN);
     let tick = null;
     let introTl = null;
     let timeout = 0;
@@ -555,8 +562,12 @@ function initStage(hero, story) {
         frame = requestAnimationFrame(reconcile);
     };
 
+    // The live desk follows the theme: its lights, environment and bloom tween, its ground snaps (console-scene.js).
+    const onTheme = (event) => current?.setTheme(Boolean(event.detail?.dark));
+
     hero.dataset.desk3dStatus = 'waiting';
     mediaQueries.forEach((mq) => mq.addEventListener('change', onBreakpoint));
+    window.addEventListener('theme-change', onTheme);
     afterIdleAndInteraction().then(() => {
         armed = true;
         reconcile();
@@ -566,8 +577,34 @@ function initStage(hero, story) {
         stopped = true;
         cancelAnimationFrame(frame);
         mediaQueries.forEach((mq) => mq.removeEventListener('change', onBreakpoint));
+        window.removeEventListener('theme-change', onTheme);
         current?.teardown('poster');
         current = null;
+    };
+}
+
+/**
+ * Poster art on a theme change: the chapter frames already on the page switch to the other render, and the art dips
+ * for the length of the page tween, so the light and the dark renders never show over the wrong background.
+ * Reduced motion: the switch is instant (no dip).
+ */
+function initArtTheme(hero) {
+    const art = hero.querySelector('[data-hero-art]');
+    const frames = Array.from(hero.querySelectorAll('[data-hero-frame]'));
+    let timer = 0;
+    const onTheme = () => {
+        frames.forEach((img) => {
+            if (img.getAttribute('src')) img.src = frameSrc(img);
+        });
+        if (!art || reducedMotion()) return;
+        art.classList.add('is-theme-swap');
+        clearTimeout(timer);
+        timer = setTimeout(() => art.classList.remove('is-theme-swap'), (THEME_TWEEN * 1000) + 20);
+    };
+    window.addEventListener('theme-change', onTheme);
+    return () => {
+        clearTimeout(timer);
+        window.removeEventListener('theme-change', onTheme);
     };
 }
 
@@ -582,5 +619,10 @@ export function initHero(hero, ctx, disposers = []) {
     const join = hero.querySelector('[data-join-cta]');
     // The button lives until a real unload (it must keep working after a back-forward cache restore).
     if (join) disposers.push(initJoinButton(join));
-    return initStage(hero, story);
+    const stopArt = initArtTheme(hero);
+    const stopStage = initStage(hero, story);
+    return () => {
+        stopArt();
+        stopStage();
+    };
 }
