@@ -1,5 +1,5 @@
 # Mobile pass (375–430px portrait, then 768px)
-Status: planned (owner brief 2026-11-27, waiting for go-ahead on slices)
+Status: in progress (owner brief 2026-11-27; slices 1-2 done, see [[mobile-pass-tasks]])
 Phase: 1 (homepage rework)
 Goal: the homepage feels built for phones first: stacked console hero with its own short chapter story, a full-screen menu, one even rhythm across sections, no horizontal scroll, smooth scrolling.
 Users: visitor (phones and tablets)
