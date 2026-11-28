@@ -111,3 +111,4 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Confirm the service length for the LIVE window (default 90 minutes; see [[homepage-redesign]]).
   - Real GPU desktop check and phone check of the 3D hero and the motion layer (owner).
   - Confirm `accent` token state app-wide (see [[homepage-console-brand]]).
+- Mobile pass leftover (added 2026-11-29; see [[mobile-pass-tasks]], [[mobile-pass]]): on a mouse-primary laptop with a touchscreen, a finger tap still fires mouseenter hover scramble/scale on Join us. Not fixed.

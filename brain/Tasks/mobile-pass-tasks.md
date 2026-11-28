@@ -3,12 +3,19 @@ Spec: [[mobile-pass]]
 
 Order agreed by owner 2026-11-28:
 1. Commit slice 1 (includes iPad hero fixes and tablet 3D, see [[3d-on-tablets-and-phones]]).
-2. Then the light/dark eye-comfort feature (see [[dark-mode]]).
+2. Light/dark eye-comfort feature (see [[dark-mode]]): skipped by owner 2026-11-29 for now.
 3. Then mobile slices 2–4.
 
 v1 (hero + nav):
-- [ ] 1. Mobile hero layout: stacked, wordmark, hidden quote/paragraph (quote into About on mobile), stacked buttons, short tooltip. + md tablet extras (quote visible, side-by-side buttons).
-- [ ] 2. Join us on touch: tap sequence, sonar every 5s, no hover-only effects.
+- [x] 1. Mobile hero layout: stacked, wordmark, hidden quote/paragraph (quote into About on mobile), stacked buttons, short tooltip. + md tablet extras (quote visible, side-by-side buttons). Committed b41d8e1 (2026-11-28).
+- [x] 2. Join us on touch: tap sequence, sonar every 5s, no hover-only effects. Done 2026-11-29 (commit ebe9e4b).
+  - Hover colour gated to `(hover:hover)` and `(pointer:fine)`.
+  - Touch press scale on pointerdown (pointerType filter, so touch laptops too). Springs back on pointercancel/leave.
+  - Sonar 5s on touch, 4s on desktop.
+  - Tap highlight off + `touch-action: manipulation`.
+  - bfcache restore kills tweens.
+  - Verified on emulated iPhone 13: tap -> "Let's go" -> /join, no sticky hover.
+  - Known leftover, not fixed (see [[Backlog]]): on a mouse-primary laptop with a touchscreen, a finger tap still fires mouseenter hover scramble/scale.
 - [ ] 3. Mobile 3D + chapters: lighter scene, portrait shots, 250vh pin, chapter text top third, poster fallback with text, iOS pin safety.
 - [ ] 4. Mobile navigation: full-screen menu, member login inside, hide-on-scroll header. + md: Member login in header.
 
