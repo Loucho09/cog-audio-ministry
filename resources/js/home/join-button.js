@@ -2,7 +2,9 @@
  * The hero's Join us button (spec: brain/Features/hero-console-story.md). Markup: components/home/join-cta.blade.php.
  *
  * - Meter bars: five bars bounce like a live signal (random heights every ~160ms, ~90ms on hover).
- * - Sonar: every 4s two rings ripple out, 350ms apart. The running border light is CSS (app.css .join-border).
+ * - Sonar: every 4s (5s on touch, brain/Features/mobile-pass.md) two rings ripple out, 350ms apart. The running
+ *   border light is CSS (app.css .join-border).
+ * - Touch (no fine pointer): no hover effects; the press scale starts on touch-down so the tap feels instant.
  * - Off-screen (IntersectionObserver): sonar, meters and the border light pause.
  * - Hover (fine pointer): the label scrambles and settles on "Join Us", the arrow slides 5px, the button scales to 1.04.
  * - Magnet (fine pointer): within ~160px the button leans toward the cursor (max 15px), elastic return on leave.
@@ -60,7 +62,8 @@ export function initJoinButton(wrap) {
 
     // Sonar: two rings, 350ms apart, once every 4 seconds. The rings grow evenly (no vertical stretch), so they stay a
     // halo around the button and never read as a separate line under it.
-    const sonar = gsap.timeline({ repeat: -1, repeatDelay: 4 - 1.75, paused: true });
+    const sonarEvery = fine ? 4 : 5;
+    const sonar = gsap.timeline({ repeat: -1, repeatDelay: sonarEvery - 1.75, paused: true });
     rings.forEach((ring, i) =>
         sonar.fromTo(ring, { scale: 1, opacity: 0.6 }, { scale: 1.12, opacity: 0, duration: 1.4, ease: 'power2.out' }, i * 0.35),
     );
@@ -147,8 +150,24 @@ export function initJoinButton(wrap) {
         );
     }
 
-    // Click: press, burst, "Let's go", then open the form -----------------------------------------------------
+    // Touch press: the click only fires on release, so start the press scale on touch-down; a cancelled touch
+    // (scroll, drag off) springs back. Filtered by pointerType, not `fine`, so touch laptops get it too.
     let leaving = false;
+    let pressed = false;
+    listen(button, 'pointerdown', (event) => {
+        if (event.pointerType === 'mouse' || leaving) return;
+        pressed = true;
+        gsap.to(button, { scale: 0.95, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
+    });
+    const release = () => {
+        if (!pressed || leaving) return;
+        pressed = false;
+        gsap.to(button, { scale: 1, duration: 0.25, ease: 'power3.out', overwrite: 'auto' });
+    };
+    listen(button, 'pointercancel', release);
+    listen(button, 'pointerleave', release);
+
+    // Click: press, burst, "Let's go", then open the form -----------------------------------------------------
     let navigateTimer = 0;
     listen(button, 'click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -156,6 +175,8 @@ export function initJoinButton(wrap) {
         if (leaving) return;
         leaving = true;
 
+        // A touch tap fires pointerleave (spring back) just before click: stop it so the press sequence owns scale.
+        gsap.killTweensOf(button, 'scale');
         gsap.timeline()
             .to(button, { scale: 0.95, duration: 0.08, ease: 'power2.out' })
             .to(button, { scale: 1.04, duration: 0.25, ease: 'back.out(3)' });
@@ -171,12 +192,18 @@ export function initJoinButton(wrap) {
         if (!event.persisted) return;
         clearTimeout(navigateTimer);
         leaving = false;
+        pressed = false;
+        // Tweens frozen mid-run by the cache would resume and undo the reset, so kill them first.
+        gsap.killTweensOf([button, label, arrow, ...bursts].filter(Boolean));
         gsap.set(button, { scale: 1 });
+        if (arrow) gsap.set(arrow, { x: 0 });
+        gsap.set(bursts, { opacity: 0 });
         label.textContent = text;
     });
 
     return () => {
         stopMeters();
+        gsap.killTweensOf([button, label, arrow, ...bursts].filter(Boolean));
         clearTimeout(navigateTimer);
         sonar.kill();
         observer.disconnect();
