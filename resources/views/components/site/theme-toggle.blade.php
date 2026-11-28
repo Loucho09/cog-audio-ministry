@@ -34,7 +34,7 @@
     aria-label="Dark mode"
     aria-pressed="false"
     :aria-pressed="dark.toString()"
-    {{ $attributes->class('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary group-data-[solid=false]:text-white group-data-[solid=false]:hover:bg-white/10 group-data-[solid=false]:focus-visible:ring-white') }}
+    {{ $attributes->class('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary group-data-[solid=false]:text-hero-ink group-data-[solid=false]:hover:bg-hero-line/60 group-data-[solid=false]:focus-visible:ring-hero-ink') }}
 >
     {{-- Sun (shown in dark mode) --}}
     <svg x-show="dark" x-cloak class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">

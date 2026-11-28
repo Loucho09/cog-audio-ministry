@@ -19,9 +19,9 @@
 
     // Colours follow the header's data-solid state: text-text on a solid bar, white over the transparent hero.
     // The header is the `group`, so these group-data variants apply to every child.
-    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-white/85 group-data-[solid=false]:hover:text-white group-data-[solid=false]:focus-visible:ring-white';
+    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-body group-data-[solid=false]:hover:text-hero-ink group-data-[solid=false]:focus-visible:ring-hero-ink';
 
-    $iconButtonClasses = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-white group-data-[solid=false]:hover:bg-white/10 group-data-[solid=false]:focus-visible:ring-white';
+    $iconButtonClasses = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-ink group-data-[solid=false]:hover:bg-hero-line/60 group-data-[solid=false]:focus-visible:ring-hero-ink';
 @endphp
 
 <header
@@ -73,8 +73,8 @@
             @endif
 
             <span class="min-w-0 leading-tight">
-                <span class="block truncate text-[0.8125rem] font-bold tracking-tight text-text group-data-[solid=false]:text-white sm:text-base">{{ config('ministry.name') }}</span>
-                <span class="block truncate font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted group-data-[solid=false]:text-white/75">{{ config('ministry.subheader') }}</span>
+                <span class="block truncate text-[0.8125rem] font-bold tracking-tight text-text group-data-[solid=false]:text-hero-ink sm:text-base">{{ config('ministry.name') }}</span>
+                <span class="block truncate font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted group-data-[solid=false]:text-hero-muted">{{ config('ministry.subheader') }}</span>
             </span>
         </a>
 

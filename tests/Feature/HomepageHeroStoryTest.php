@@ -24,7 +24,8 @@ it('keeps the chapter panels in the copy block below lg, hidden until the story 
 
 it('ships the four chapter frames and only fetches them by script (no src in the markup)', function () {
     foreach (range(1, 4) as $frame) {
-        expect(file_exists(public_path("images/hero-ch{$frame}.webp")))->toBeTrue();
+        expect(file_exists(public_path("images/hero-ch{$frame}.webp")))->toBeTrue()
+            ->and(file_exists(public_path("images/hero-ch{$frame}-light.webp")))->toBeTrue();
     }
 
     $html = $this->get('/')->assertOk()->getContent();
@@ -33,5 +34,7 @@ it('ships the four chapter frames and only fetches them by script (no src in the
         ->and(preg_match_all('/\sdata-hero-frame[\s>]/', $html))->toBe(4)
         ->and($html)->toContain('data-src="'.asset('images/hero-ch1.webp').'"')
         ->and($html)->toContain('data-src="'.asset('images/hero-ch4.webp').'"')
+        ->and($html)->toContain('data-src-light="'.asset('images/hero-ch1-light.webp').'"')
+        ->and($html)->toContain('data-src-light="'.asset('images/hero-ch4-light.webp').'"')
         ->and(preg_match_all('/<img[^>]*data-hero-frame[^>]*\ssrc=/', $html))->toBe(0);
 });
