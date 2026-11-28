@@ -2,6 +2,7 @@
 Date: 2026-11-27
 Approved by: owner
 Status: accepted
+Updated 2026-11-29: dark background value #07080D is replaced by navy #0B1120, see [[dark-palette-navy]].
 Supersedes: [[typography-matches-logo]], [[stage-palette]] (both obsolete). Part of [[homepage-redesign]].
 
 ## Decision

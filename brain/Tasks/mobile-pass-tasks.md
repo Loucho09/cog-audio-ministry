@@ -3,7 +3,7 @@ Spec: [[mobile-pass]]
 
 Order agreed by owner 2026-11-28:
 1. Commit slice 1 (includes iPad hero fixes and tablet 3D, see [[3d-on-tablets-and-phones]]).
-2. Light/dark eye-comfort feature (see [[dark-mode]]): skipped by owner 2026-11-29 for now.
+2. Light/dark eye-comfort feature (see [[dark-mode]]): skipped by owner 2026-11-29 for now; absorbed by [[hero-master-fix]] (slices 4-5).
 3. Then mobile slices 2–4.
 
 v1 (hero + nav):
@@ -16,7 +16,7 @@ v1 (hero + nav):
   - bfcache restore kills tweens.
   - Verified on emulated iPhone 13: tap -> "Let's go" -> /join, no sticky hover.
   - Known leftover, not fixed (see [[Backlog]]): on a mouse-primary laptop with a touchscreen, a finger tap still fires mouseenter hover scramble/scale.
-- [ ] 3. Mobile 3D + chapters: lighter scene, portrait shots, 250vh pin, chapter text top third, poster fallback with text, iOS pin safety.
+- [ ] 3. (Absorbed 2026-11-29 by [[hero-master-fix]] slices 2-3; do there.) Mobile 3D + chapters: lighter scene, portrait shots, 250vh pin, chapter text top third, poster fallback with text, iOS pin safety.
 - [ ] 4. Mobile navigation: full-screen menu, member login inside, hide-on-scroll header. + md: Member login in header.
 
 v2 (sections + checks):
