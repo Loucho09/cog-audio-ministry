@@ -477,7 +477,8 @@
 }
 
 .hero-stage canvas,
-[data-hero-poster] {
+[data-hero-poster],
+[data-hero-frames] {
     transition: opacity 1.4s ease-out;
 }
 
@@ -489,14 +490,16 @@
     opacity: 1;
 }
 
-[data-hero].is-3d [data-hero-poster] {
+[data-hero].is-3d [data-hero-poster],
+[data-hero].is-3d [data-hero-frames] {
     opacity: 0;
 }
 
 /* Tablets and phones: the poster-to-desk crossfade is 0.4s (desktop keeps 1.4s). */
 @media (max-width: 1023.98px) {
     .hero-stage canvas,
-    [data-hero-poster] {
+    [data-hero-poster],
+    [data-hero-frames] {
         transition-duration: 0.4s;
     }
 
@@ -571,9 +574,23 @@
     }
 
     /* The desk's top edge fades into the background (the poster is black, so the fade only softens its top rows). */
-    .hero-stage [data-hero-poster] {
+    .hero-stage [data-hero-poster],
+    .hero-stage [data-hero-frames] {
         -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0) 12%);
         mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0) 12%);
+    }
+
+    /* Chapter lines below lg: 22px, 26px from 640px. Desktop keeps .t-display. */
+    .hero-chapter-line {
+        font-size: 22px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    .hero-chapter-line {
+        font-size: 26px;
     }
 }
 

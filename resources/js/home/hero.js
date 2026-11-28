@@ -9,10 +9,10 @@
  *   Tiers and settings: brain/Decisions/3d-on-tablets-and-phones.md and console-scene.js.
  * - Idle (always, subtle): the desk comes up to a low standby, meters play a fake signal, faders drift, the camera
  *   drifts slowly; on fine pointers the desk tilts up to 3.5 degrees toward the cursor.
- * - Story (desktop only): the hero pins for five screens. 0 Silence (headline) -> 1 Power on -> 2 The fader
- *   (PASTOR) -> 3 The mix -> 4 The room (CTA back), then it unpins into About. Each chapter line is split with
- *   SplitText and enters / exits on the same scrubbed timeline as the camera. Without the 3D (software GL, etc.)
- *   the story still runs over the poster.
+ * - Story (every size, reduced motion off): the hero pins for five screens (400vh desktop, 300vh tablet, 200vh
+ *   phone). 0 Silence (headline) -> 1 Power on -> 2 The fader (PASTOR) -> 3 The mix -> 4 The room (CTA back), then it
+ *   unpins into About. Desktop splits each chapter line with SplitText; tablets and phones fade them up. Without the
+ *   live 3D the story still runs over the poster, crossfading the pre-rendered chapter frames (hero-ch1..4.webp).
  * - Context loss: on webglcontextlost the poster comes back and drawing stops. A restored context is not rebuilt.
  * - GLB: if the server rendered data-glb (only when public/models/dlive.glb exists), the model replaces the
  *   procedural desk. Only Meshopt is decoded (no Draco or KTX2 decoder files are shipped).
@@ -130,97 +130,170 @@ function initTitle(hero) {
     }
 }
 
+/** Pin length per layout (desktop 400vh, tablet 300vh, phone 200vh). Each layout is one gsap.matchMedia branch. */
+const STORY_LAYOUTS = [
+    { query: '(min-width: 1024px)', pin: '+=400%', split: true },
+    { query: '(min-width: 768px) and (max-width: 1023.98px)', pin: '+=300%', split: false },
+    { query: '(max-width: 767.98px)', pin: '+=200%', split: false },
+];
+const MOTION = '(prefers-reduced-motion: no-preference)'; // reduced motion: no pin, the static hero stays
+/** Timeline seconds (0-10) over which chapter frame 1..4 crossfades in. Frame 0 is the poster. */
+const FRAME_WINDOWS = [
+    [0.4, 1.0],
+    [2.2, 2.8],
+    [4.0, 4.6],
+    [6.4, 7.0],
+];
+
 /**
- * The pinned chapter story (desktop). SplitText is loaded first, so the timeline is built a moment after the rest
- * of the page; refreshPriority keeps the hero pin measured before every trigger below it.
+ * Chapter frames (poster mode only; the live desk covers them). Fetched after load and idle, never preloaded.
+ * A frame that has not arrived is transparent, so the poster shows underneath.
+ */
+function loadFrames(frames) {
+    const fetchFrames = () =>
+        frames.forEach((img) => {
+            if (!img.dataset.src) return;
+            img.src = img.dataset.src;
+            delete img.dataset.src;
+        });
+    const whenIdle = () => {
+        if ('requestIdleCallback' in window) requestIdleCallback(fetchFrames, { timeout: 3000 });
+        else setTimeout(fetchFrames, 300);
+    };
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
+}
+
+/**
+ * One layout's scroll story: the pin, the copy, the chapter frames and the 3D values (story). Desktop splits the
+ * chapter lines with SplitText (masked rise). Tablets and phones fade them up (no SplitText). Both share the timeline,
+ * so the 3D desk and the frames move together. The CTA fades out during chapters 1-3 and returns at chapter 4 (inert
+ * while hidden) on every layout.
+ */
+function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText }) {
+    const [head, ...chapters] = panels;
+    const masked = Boolean(split && SplitText);
+    const parts = new Map(
+        chapters.map((panel) => {
+            const line = panel.querySelector('[data-hero-line]');
+            const extras = Array.from(panel.children).filter((el) => el !== line);
+            if (!masked) return [panel, { words: [line], extras, masked: false }];
+            const lines = SplitText.create(line, { type: 'lines,words', mask: 'lines', linesClass: 'split-line' });
+            lines.masks?.forEach((mask) => mask.classList.add('split-word-mask'));
+            return [panel, { words: lines.words, extras, masked: true }];
+        }),
+    );
+
+    const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: pin,
+            scrub: 1,
+            pin: true,
+            pinSpacing: true,
+            pinReparent: false,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
+            // While the CTA row is faded out it must not be clickable or focusable. The headline stays in the
+            // accessibility tree (only its opacity changes).
+            onUpdate: (self) => {
+                if (cta) cta.inert = self.progress > 0.04 && self.progress < 0.8;
+            },
+        },
+    });
+
+    const enter = (panel, at) => {
+        const { words, extras, masked: isMasked } = parts.get(panel);
+        tl.set(panel, { autoAlpha: 1 }, at);
+        tl.fromTo(extras, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, at);
+        if (isMasked) {
+            tl.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.04, ease: 'power3.out', immediateRender: false }, at + 0.05);
+        } else {
+            tl.fromTo(words, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, at + 0.05);
+        }
+    };
+    const exit = (panel, at) => {
+        const { words, extras, masked: isMasked } = parts.get(panel);
+        if (isMasked) tl.to(words, { yPercent: -110, duration: 0.35, stagger: 0.025, ease: 'power2.in' }, at);
+        else tl.to(words, { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in' }, at);
+        tl.to(extras, { autoAlpha: 0, duration: 0.3 }, at);
+        tl.set(panel, { autoAlpha: 0 }, at + 0.6);
+    };
+    const move = (prop, from, to, at, duration) =>
+        tl.fromTo(story, { [prop]: from }, { [prop]: to, duration, immediateRender: false }, at);
+
+    const [power, fader, mix, room] = chapters;
+
+    // 0 -> 1 Silence to Power on: the headline and CTA leave as the desk boots and the camera pushes in.
+    tl.to([head, cta], { opacity: 0, y: -24, duration: 0.5, ease: 'power2.in' }, 0.1);
+    move('power', STANDBY, 1, 0.3, 1.6);
+    move('boot', 0, 1, 0.5, 1.8);
+    move('shot', 0, 1, 0, 2.2);
+    enter(power, 0.7);
+    exit(power, 2.1);
+
+    // 2 The fader: close on PASTOR, its fader rises, the waveform grows into speech.
+    move('shot', 1, 2, 2.3, 1.3);
+    move('pastor', 0, 1, 2.6, 1.7);
+    enter(fader, 2.8);
+    exit(fader, 4.3);
+
+    // 3 The mix: the other channels join one by one; the camera glides along the bay, then pulls wide.
+    move('shot', 2, 3, 4.4, 0.8);
+    move('shot', 3, 4, 5.2, 1.4);
+    move('mix', 0, 1, 4.6, 2.0);
+    enter(mix, 4.8);
+    exit(mix, 6.5);
+
+    // 4 The room: back to the full desk, the last line and the CTA return, then the hero unpins.
+    move('shot', 4, 5, 6.8, 1.4);
+    enter(room, 7.4);
+    tl.fromTo(cta, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 7.9);
+
+    // Poster mode: each chapter frame fades in over the one before it and stays (the poster is the base layer).
+    frames.forEach((img, i) => {
+        const range = FRAME_WINDOWS[i];
+        if (!range) return;
+        const [start, end] = range;
+        tl.fromTo(img, { opacity: 0 }, { opacity: 1, duration: end - start, ease: 'power1.inOut', immediateRender: false }, start);
+    });
+
+    tl.to({}, { duration: 1.1 }, 8.9); // a short hold before the unpin
+    return () => {
+        if (cta) cta.inert = false;
+    };
+}
+
+/**
+ * The pinned chapter story, on every size where reduced motion is off. The timeline is built per layout (gsap.matchMedia
+ * rebuilds it when a breakpoint is crossed). SplitText is loaded first only for a desktop-wide window, so phones and
+ * tablets never download it. refreshPriority keeps the hero pin measured before every trigger below it.
  */
 async function initStory(hero, story, ctx) {
     const panels = Array.from(hero.querySelectorAll('[data-hero-panel]'));
     const cta = hero.querySelector('[data-hero-cta]');
-    // Decided at load: a window that starts narrow and is widened later keeps the static hero (accepted trade-off,
-    // so phones never download SplitText).
-    if (panels.length < 5 || !desktopMotion()) return;
+    const frames = Array.from(hero.querySelectorAll('[data-hero-frame]'));
+    if (panels.length < 5) return;
 
-    const { SplitText } = await import('gsap/SplitText');
-    gsap.registerPlugin(SplitText);
+    // Decided at load: a window that starts narrow and is widened later keeps plain fades for its chapter lines.
+    let SplitText = null;
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+        ({ SplitText } = await import('gsap/SplitText'));
+        gsap.registerPlugin(SplitText);
+    }
     // Split only once the brand fonts are in, so the masked lines break where the reader sees them.
     await document.fonts?.ready;
+    loadFrames(frames);
 
     ctx.add(() => {
-        gsap.matchMedia().add('(min-width: 1024px)', () => {
-            const [head, ...chapters] = panels;
-            const parts = new Map(
-                chapters.map((panel) => {
-                    const line = panel.querySelector('[data-hero-line]');
-                    const split = SplitText.create(line, { type: 'lines,words', mask: 'lines', linesClass: 'split-line' });
-                    split.masks?.forEach((mask) => mask.classList.add('split-word-mask'));
-                    const extras = Array.from(panel.children).filter((el) => el !== line);
-                    return [panel, { words: split.words, extras }];
-                }),
+        const mm = gsap.matchMedia();
+        STORY_LAYOUTS.forEach((layout) => {
+            mm.add(`${layout.query} and ${MOTION}`, () =>
+                buildStory({ hero, story, panels, cta, frames, split: layout.split, pin: layout.pin, SplitText }),
             );
-
-            const tl = gsap.timeline({
-                defaults: { ease: 'none' },
-                scrollTrigger: {
-                    trigger: hero,
-                    start: 'top top',
-                    end: '+=500%',
-                    scrub: 1,
-                    pin: true,
-                    anticipatePin: 1,
-                    invalidateOnRefresh: true,
-                    refreshPriority: 1,
-                    // While the CTA row is faded out it must not be clickable or focusable. The headline stays in the
-                    // accessibility tree (only its opacity changes).
-                    onUpdate: (self) => {
-                        if (cta) cta.inert = self.progress > 0.04 && self.progress < 0.8;
-                    },
-                },
-            });
-
-            const enter = (panel, at) => {
-                const { words, extras } = parts.get(panel);
-                tl.set(panel, { autoAlpha: 1 }, at);
-                tl.fromTo(extras, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, at);
-                tl.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.04, ease: 'power3.out', immediateRender: false }, at + 0.05);
-            };
-            const exit = (panel, at) => {
-                const { words, extras } = parts.get(panel);
-                tl.to(words, { yPercent: -110, duration: 0.35, stagger: 0.025, ease: 'power2.in' }, at);
-                tl.to(extras, { autoAlpha: 0, duration: 0.3 }, at);
-                tl.set(panel, { autoAlpha: 0 }, at + 0.6);
-            };
-            const move = (prop, from, to, at, duration) =>
-                tl.fromTo(story, { [prop]: from }, { [prop]: to, duration, immediateRender: false }, at);
-
-            const [power, fader, mix, room] = chapters;
-
-            // 0 -> 1 Silence to Power on: the headline and CTA leave as the desk boots and the camera pushes in.
-            tl.to([head, cta], { opacity: 0, y: -24, duration: 0.5, ease: 'power2.in' }, 0.1);
-            move('power', STANDBY, 1, 0.3, 1.6);
-            move('boot', 0, 1, 0.5, 1.8);
-            move('shot', 0, 1, 0, 2.2);
-            enter(power, 0.7);
-            exit(power, 2.1);
-
-            // 2 The fader: close on PASTOR, its fader rises, the waveform grows into speech.
-            move('shot', 1, 2, 2.3, 1.3);
-            move('pastor', 0, 1, 2.6, 1.7);
-            enter(fader, 2.8);
-            exit(fader, 4.3);
-
-            // 3 The mix: the other channels join one by one; the camera glides along the bay, then pulls wide.
-            move('shot', 2, 3, 4.4, 0.8);
-            move('shot', 3, 4, 5.2, 1.4);
-            move('mix', 0, 1, 4.6, 2.0);
-            enter(mix, 4.8);
-            exit(mix, 6.5);
-
-            // 4 The room: back to the full desk, the last line and the CTA return, then the hero unpins.
-            move('shot', 4, 5, 6.8, 1.4);
-            enter(room, 7.4);
-            tl.fromTo(cta, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 7.9);
-            tl.to({}, { duration: 1.1 }, 8.9); // a short hold before the unpin
         });
     });
 
