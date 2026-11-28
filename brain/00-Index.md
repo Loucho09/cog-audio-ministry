@@ -64,8 +64,10 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[duty-availability-decision]]: AM/PM availability blocks with 15:00 cutoff; open-offer swaps and self-approval rule (2026-11-26)
 - [[admins-manage-not-serve]]: admins only manage; cannot be assigned, claim swaps, or mark availability (2026-11-26)
 - [[3d-on-tablets-and-phones]]: live 3D desk on tablets (768px+) and capable phones, behind a capability check; supersedes desktop-only 3D (2026-11-28)
+- [[dark-palette-navy]]: dark mode switches to navy #0B1120, headings #E2E8F0 (2026-11-29)
 
 ## Features
+- [[hero-master-fix]]: hero bug fixes, 100svh per breakpoint, light/dark palette site-wide (Phase 1 follow-up, in progress 2026-11-29; tasks in [[hero-master-fix-tasks]]; absorbs mobile-pass slice 3)
 - [[homepage-redesign]]: "console at night, but clean" homepage: 3D dLive-style hero, CH 01 to CH 07 sections, GSAP/Lenis motion (Phase 1 rework, done 2026-11-27, owner browser check pending)
 - [[public-layout]]: navbar, footer, theme tokens, placeholder home page (Phase 1, done)
 - [[homepage-sections]]: ~~homepage sections as Blade components~~ (superseded 2026-11-27 by [[homepage-redesign]]) (Phase 1; tasks in [[homepage-sections-tasks]])
