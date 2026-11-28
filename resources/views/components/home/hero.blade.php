@@ -54,7 +54,7 @@
         @if ($glb) data-glb="{{ $glb }}" @endif
         @if (app()->isLocal()) data-dev-3d @endif
         aria-hidden="true"
-        class="hero-stage absolute inset-0 lg:-z-10 lg:inset-auto lg:bottom-36 lg:left-[40%] lg:right-0 lg:top-0 xl:inset-0"
+        class="hero-stage absolute inset-0 lg:-z-10 lg:inset-auto lg:bottom-36 lg:left-[40%] lg:right-0 lg:top-0"
     >
         {{-- Poster: still render of the same desk at the "Silence" shot (black ground, so it screens onto the
              background like the canvas). One 1600x1000 (1.6:1) frame at every width: the live canvas buffer uses the
@@ -76,7 +76,7 @@
                     loading="lazy"
                     fetchpriority="high"
                     decoding="async"
-                    class="h-full w-full object-contain object-center lg:object-right-bottom xl:object-cover"
+                    class="h-full w-full object-contain object-center lg:object-right-bottom"
                 >
             </picture>
             <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 hidden dark:block lg:top-0">
@@ -89,7 +89,7 @@
                     loading="lazy"
                     fetchpriority="high"
                     decoding="async"
-                    class="h-full w-full object-contain object-center lg:object-right-bottom xl:object-cover"
+                    class="h-full w-full object-contain object-center lg:object-right-bottom"
                 >
             </picture>
 
@@ -108,7 +108,7 @@
                             width="1600"
                             height="1000"
                             decoding="async"
-                            class="absolute inset-0 h-full w-full object-contain object-center opacity-0 lg:object-right-bottom xl:object-cover"
+                            class="absolute inset-0 h-full w-full object-contain object-center opacity-0 lg:object-right-bottom"
                         >
                     @endif
                 @endforeach
@@ -207,7 +207,7 @@
 
             <div data-hero-cta class="hero-cta mt-12 flex w-full flex-col gap-2.5 md:mt-10 md:w-auto lg:mt-14 md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('join.create')" />
-                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="min-h-12 w-full md:w-auto md:whitespace-nowrap">See Service Times</x-button>
+                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
             </div>
         </div>
     </div>
@@ -232,7 +232,7 @@
         href="#about"
         data-hero-cue
         aria-label="Scroll to About"
-        class="relative order-last z-10 mx-auto mb-0 mt-12 flex h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-3 lg:mt-0 lg:mb-0"
+        class="relative order-last z-10 mx-auto mb-0 mt-12 flex h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-[3.75rem] lg:mt-0 lg:mb-0"
     >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />

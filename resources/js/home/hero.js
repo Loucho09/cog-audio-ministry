@@ -238,25 +238,26 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText })
     move('power', STANDBY, 1, 0.3, 1.6);
     move('boot', 0, 1, 0.5, 1.8);
     move('shot', 0, 1, 0, 2.2);
-    enter(power, 0.7);
+    // Each chapter enters while the previous one is still leaving (crossfade), so no moment is left without chapter text.
+    enter(power, 0.4);
     exit(power, 2.1);
 
     // 2 The fader: close on PASTOR, its fader rises, the waveform grows into speech.
     move('shot', 1, 2, 2.3, 1.3);
     move('pastor', 0, 1, 2.6, 1.7);
-    enter(fader, 2.8);
+    enter(fader, 2.4);
     exit(fader, 4.3);
 
     // 3 The mix: the other channels join one by one; the camera glides along the bay, then pulls wide.
     move('shot', 2, 3, 4.4, 0.8);
     move('shot', 3, 4, 5.2, 1.4);
     move('mix', 0, 1, 4.6, 2.0);
-    enter(mix, 4.8);
-    exit(mix, 6.5);
+    enter(mix, 4.2);
+    exit(mix, 6.2);
 
     // 4 The room: back to the full desk, the last line and the CTA return, then the hero unpins.
     move('shot', 4, 5, 6.8, 1.4);
-    enter(room, 7.4);
+    enter(room, 6.5);
     tl.fromTo(cta, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 7.9);
 
     // Poster mode: each chapter frame fades in over the one before it and stays (the poster is the base layer).
