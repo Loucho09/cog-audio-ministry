@@ -585,10 +585,16 @@
 .join-btn {
     background: rgb(var(--color-hero-cta));
     transition: background-color 0.25s ease;
+    /* Touch: no grey tap flash, no double-tap zoom delay (the tap sequence in join-button.js is the feedback). */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
-.join-btn:hover {
-    background: rgb(var(--color-hero-cta-hover));
+/* Hover colour only for real pointers: on touch, :hover sticks after a tap. */
+@media (hover: hover) and (pointer: fine) {
+    .join-btn:hover {
+        background: rgb(var(--color-hero-cta-hover));
+    }
 }
 
 /* Five mini level-meter bars. Static heights here (no JS / reduced motion); JS bounces them. */
