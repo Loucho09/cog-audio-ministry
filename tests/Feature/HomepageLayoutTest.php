@@ -167,11 +167,11 @@ it('shows the logo image with empty alt when the logo file exists', function () 
 it('uses the WebP wordmark in the hero and preloads it only below lg', function () {
     $response = $this->get('/')->assertOk();
 
-    $response->assertSee('src="'.asset('images/logo-full.webp').'"', false);
+    $response->assertSee('src="'.asset('images/logo-full-alpha.webp').'"', false);
     $response->assertDontSee('images/logo-full.png', false);
 
-    if (file_exists(public_path('images/logo-full.webp'))) {
-        $response->assertSee('rel="preload" as="image" href="'.asset('images/logo-full.webp').'"', false)
+    if (file_exists(public_path('images/logo-full-alpha.webp'))) {
+        $response->assertSee('rel="preload" as="image" href="'.asset('images/logo-full-alpha.webp').'"', false)
             ->assertSee('media="(max-width: 1023px)"', false);
     }
 });

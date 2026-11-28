@@ -10,7 +10,7 @@
     ];
 @endphp
 
-<div data-marquee data-fx="marquee" aria-hidden="true" class="relative isolate select-none overflow-hidden border-y border-white/10 bg-console py-8 text-white sm:py-10">
+<div data-marquee data-fx="marquee" aria-hidden="true" class="relative isolate select-none overflow-hidden border-t border-white/10 bg-console pt-8 text-white sm:pt-10">
     {{-- dB scale along the top edge, like the meter bridge on a desk. --}}
     <div class="absolute inset-x-0 top-0 flex h-2 justify-between px-5 opacity-30 sm:px-8">
         @for ($tick = 0; $tick < 48; $tick++)
@@ -36,4 +36,9 @@
             @endfor
         </div>
     @endforeach
+
+    {{-- Bottom edge: a 140px fade from the console band into the page background (theme tokens, so it works in light
+         and dark). It is the only gradient here: a transition, so the dark band does not cut hard into About. --}}
+    <div aria-hidden="true" class="h-8 sm:h-10"></div>
+    <div aria-hidden="true" class="pointer-events-none h-[140px] bg-gradient-to-b from-console to-background"></div>
 </div>

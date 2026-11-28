@@ -460,18 +460,14 @@
 /* Homepage motion layer (resources/js/home). Everything here is progressive: without JS, without WebGL,
    or with reduced motion, the hero shows the console poster and the page reads exactly as rendered. */
 
-/* Hero title: hidden only until SplitText has run, so the words do not flash before they animate in.
-   Failsafe: if the motion chunk never arrives, the title shows by itself after 3s. */
-@media screen and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    .js .hero-title:not(.is-split) {
-        visibility: hidden;
-        animation: hero-title-failsafe 0s 3s forwards;
-    }
-}
+/* Hero copy is visible in the markup. hero.js hides it only for its own intro (gsap.set, then reveal), so no CSS
+   hides text and a missing script never leaves the hero blank. */
 
-@keyframes hero-title-failsafe {
-    to {
-        visibility: visible;
+/* Button fader underline (components/button.blade.php): grows on hover for real pointers only, so a tap on touch
+   leaves no line behind. */
+@media (hover: hover) and (pointer: fine) {
+    .group:hover > .btn-underline {
+        transform: scaleX(1);
     }
 }
 
