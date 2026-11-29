@@ -21,6 +21,31 @@
             </nav>
         </section>
 
+        <section data-reveal aria-labelledby="announcements-heading" class="{{ $card }}">
+            <h2 id="announcements-heading" class="text-lg font-semibold text-text">{{ __('Announcements') }}</h2>
+
+            @if ($announcements->isEmpty())
+                <p class="mt-3 text-sm text-text/70">{{ __('No announcements right now. We will post news here.') }}</p>
+            @else
+                <ul class="mt-4 divide-y divide-text/10">
+                    @foreach ($announcements as $announcement)
+                        <li class="py-4 first:pt-0 last:pb-0">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <h3 class="min-w-0 break-words font-medium text-text">{{ $announcement->title }}</h3>
+                                @if ($announcement->is_pinned)
+                                    <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">{{ __('Pinned') }}</span>
+                                @endif
+                            </div>
+                            <p class="mt-0.5 font-mono text-xs text-text/70">
+                                <time datetime="{{ $announcement->publish_at->toIso8601String() }}">{{ $announcement->publish_at->timezone(config('app.timezone'))->format('M j, Y') }}</time>
+                            </p>
+                            <p class="mt-2 break-words text-sm text-text/80">{!! nl2br(e($announcement->body)) !!}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
         @if (session('error'))
             <p role="alert" class="rounded-xl border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
         @endif

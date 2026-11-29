@@ -47,10 +47,10 @@ it('caps upcoming duties at five behind a show all disclosure', function () {
     $this->actingAs($me)->get('/dashboard')->assertOk()->assertSee('Show all (7)');
 });
 
-it('no longer shows the announcements placeholder and has one h1', function () {
+it('shows the real announcements card (not the placeholder) and has one h1', function () {
     $html = $this->actingAs(User::factory()->member(Branch::factory()->create())->create())
         ->get('/dashboard')->assertOk()
-        ->assertDontSee('Announcements')
+        ->assertSee('Announcements')
         ->assertDontSee('Coming soon')
         ->getContent();
 
