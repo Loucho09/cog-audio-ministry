@@ -117,6 +117,11 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Desktop chapter story still pins for 400vh when the 3D desk cannot run (the console keeps drifting, nothing else changes with scroll). Consider skipping the pin in that case.
 - Mobile Lighthouse perf to 90+ (85 as of 2026-11-29, Phase 7; options: content-visibility below the fold (+4, risky), drop Alpine on the homepage, render only the visible channels on phones, a real nginx/php-fpm host (+2)) (added 2026-11-29; see [[hero-css-console]], [[self-hosted-fonts]])
 - Revisit the 3D desk with framing matched to the CSS console (added 2026-11-29; see [[hero-css-console]])
-- Decide the light-mode console: light surface, or keep the dark slab (it fades through grey) (added 2026-11-29; still open 2026-11-29; see [[hero-css-console]])
+- ~~Decide the light-mode console: light surface, or keep the dark slab (it fades through grey)~~ **Resolved 2026-11-29:** light silver console (see [[homepage-full-improvement-decisions]], [[hero-css-console]]) (added 2026-11-29)
 - Hard colour steps between alternating homepage sections below About (added 2026-11-29; see [[homepage-redesign]])
 - Delete unused poster/frame images (same item as the 2026-11-29 entry above; owner OK first) (added 2026-11-29; see [[hero-css-console]])
+- Lighthouse mobile on `artisan serve` (no gzip) is about 73 (median of 73/52/74); gzip static snapshot is 85. Consider precompressed assets or a perf pass in Phase 7 (added 2026-11-29; see [[homepage-full-improvement]], [[homepage-full-improvement-decisions]])
+- Join form success copy "We'll message you within the week" needs owner confirmation (added 2026-11-29; see [[homepage-full-improvement]])
+- Pending content TODOs from the homepage improvement (added 2026-11-29; see [[homepage-full-improvement]]): vision and mission (`ministry.vision`, `ministry.mission`), team list, `years_serving` stat, Messenger link, address, real photos
+- `/join` without JavaScript has no services checkboxes (added 2026-11-29; see [[homepage-full-improvement]])
+- Console strips under the desktop headline copy are not clickable (acceptable for now) (added 2026-11-29; see [[hero-css-console]])
