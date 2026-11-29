@@ -10,9 +10,11 @@
     ];
 @endphp
 
-<div data-marquee data-fx="marquee" aria-hidden="true" class="relative isolate select-none overflow-hidden border-t border-white/10 bg-console pt-8 text-white sm:pt-10">
+<div data-marquee data-fx="marquee" aria-hidden="true" class="relative isolate select-none overflow-hidden bg-console pt-24 text-white sm:pt-28">
+    {{-- Top edge: eased fade from the hero background into the console band (tokens, so both themes). --}}
+    <div aria-hidden="true" class="band-fade-in pointer-events-none absolute inset-x-0 top-0 h-24 sm:h-28"></div>
     {{-- dB scale along the top edge, like the meter bridge on a desk. --}}
-    <div class="absolute inset-x-0 top-0 flex h-2 justify-between px-5 opacity-30 sm:px-8">
+    <div class="absolute inset-x-0 top-24 flex h-2 justify-between px-5 opacity-30 sm:top-28 sm:px-8">
         @for ($tick = 0; $tick < 48; $tick++)
             <span class="w-px bg-white {{ $tick % 6 === 0 ? 'h-2' : 'h-1' }}"></span>
         @endfor
@@ -37,8 +39,8 @@
         </div>
     @endforeach
 
-    {{-- Bottom edge: a 140px fade from the console band into the page background (theme tokens, so it works in light
-         and dark). It is the only gradient here: a transition, so the dark band does not cut hard into About. --}}
+    {{-- Bottom edge: an eased fade from the console band into the page background (theme tokens, both themes), so the
+         dark band does not cut into About. --}}
     <div aria-hidden="true" class="h-8 sm:h-10"></div>
-    <div aria-hidden="true" class="pointer-events-none h-[140px] bg-gradient-to-b from-console to-background"></div>
+    <div aria-hidden="true" class="band-fade-out pointer-events-none h-[180px]"></div>
 </div>

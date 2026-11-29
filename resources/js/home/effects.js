@@ -91,9 +91,11 @@ export function countUp(readout) {
     if (!value || !Number.isFinite(target) || target <= 0) return;
 
     const counter = { n: 0 };
-    value.textContent = '0';
-
-    revealWhen(readout, 'top 88%', () =>
+    let done = false;
+    const play = () => {
+        if (done) return;
+        done = true;
+        io?.disconnect();
         gsap.to(counter, {
             n: target,
             duration: 1.2,
@@ -101,8 +103,36 @@ export function countUp(readout) {
             onUpdate: () => {
                 value.textContent = String(Math.round(counter.n));
             },
-        }),
-    );
+            onComplete: () => {
+                value.textContent = String(target);
+            },
+        });
+    };
+
+    // Two independent triggers so a mis-measured pin can never leave the readout stuck at 0: the ScrollTrigger (re-checked
+    // on every refresh) and an IntersectionObserver (plain geometry, no pin maths). Whichever sees it first plays the count.
+    const io =
+        'IntersectionObserver' in window
+            ? new IntersectionObserver((entries) => {
+                  if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top < 0)) play();
+              })
+            : null;
+    const rect = readout.getBoundingClientRect();
+    // Already on screen or above it (e.g. a deep link): show the final number, no count.
+    if (rect.top < window.innerHeight * 0.88) {
+        done = true;
+        return;
+    }
+    value.textContent = '0';
+    io?.observe(readout);
+    ScrollTrigger.create({
+        trigger: readout,
+        start: 'top 88%',
+        onEnter: play,
+        onRefresh: (self) => {
+            if (self.progress > 0) play();
+        },
+    });
 }
 
 /** React Bits SpotlightCard: a radial light follows the pointer (--mx / --my, see .fx-spot in app.css). */

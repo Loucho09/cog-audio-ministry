@@ -36,7 +36,7 @@ import { initJoinButton } from './join-button';
  */
 const DESK_3D = false;
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
-const STANDBY = 0.4; // desk power before chapter 1: dim LEDs and screens, meters still moving
+const STANDBY = 0.75; // desk power before chapter 1: dim LEDs and screens, meters still moving
 const MIN_FPS = 45; // the live desk must reach this over its first second of rendering, or the console stays
 const MIN_MEMORY_GB = 4; // navigator.deviceMemory, where the browser reports it (Safari and Firefox do not)
 // Every query the desk's tier depends on. Crossing one tears the desk down and re-checks the device (reduced motion
