@@ -132,3 +132,12 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - `/join` page: the shared join form uses an `h3` step title directly under the page `h1` (fine on the homepage, where it sits under an `h2`). Add a heading-level prop to `x-join.form`.
   - Filament `/admin` dark mode uses Filament's default near-black, not the site navy (#0B1120). Decide if the panel should follow [[dark-palette-navy]].
   - Chrome logs "Transition was aborted because of invalid state. ViewTransition opt-in disabled" after form POST + redirect (login). Harmless (cross-document view transitions skip that navigation), but it shows as a console error.
+- Controllable console hero follow-ups (added 2026-11-30; see [[hero-controllable-console]]):
+  - Hold-vs-off: hidden tab or off-screen hero now holds the AudioContext instead of switching sound OFF. Owner sign-off needed.
+  - JOIN US meter bars still run on their own GSAP timer (`join-button.js`), not the console meter loop.
+  - LCD touch target is 24px (overflow hidden).
+  - `fit()` shrink loop forces layout on each step; compute the overshoot once.
+  - `planeScale()` measured at pointerdown may misread during the GSAP entrance.
+  - Cleanup function does not cancel `sceneFrame` or close the AudioContext.
+  - At 1024x768 the taller console sits behind the SEE SERVICE TIMES button edge. Buttons stay clickable and on top.
+  - MAIN cap partly fades off the right edge on desktop (by design, full-bleed).
