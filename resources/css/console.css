@@ -155,8 +155,8 @@ html.theme-transition .cx .cx-knob i {
 
 .cx-plane {
     position: absolute;
-    left: 6px;
-    right: 6px;
+    left: 18px;
+    right: 18px;
     top: 0;
     height: var(--planeH, 580px);
     display: flex;
@@ -227,8 +227,9 @@ html.theme-transition .cx .cx-knob i {
     box-shadow: inset -1px 0 0 var(--pll), inset 1px 0 0 var(--plh);
 }
 
+/* MAIN keeps 16px clear on the right so its fader slot sits inside the stage (fit-to-height in ui.js). */
 .cx-mst {
-    padding: 0 3px;
+    padding: 0 16px 0 3px;
 }
 
 .cx-num {
@@ -349,6 +350,7 @@ html.theme-transition .cx .cx-knob i {
 }
 
 .cx-key {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -364,6 +366,13 @@ html.theme-transition .cx .cx-knob i {
     color: var(--bt) !important;
     background: linear-gradient(180deg, var(--k1), var(--k2));
     box-shadow: 0 2px 3px var(--sh), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Finger target of the keys: about 32px tall, the drawn key stays small. */
+.cx-key::before {
+    content: '';
+    position: absolute;
+    inset: -8px -2px;
 }
 
 .cx-mmute {
@@ -419,14 +428,18 @@ html.theme-transition .cx .cx-knob i {
     transition: none;
 }
 
-.cx-met i.is-on {
-    background: #0ea5e9;
-    box-shadow: 0 0 5px #0ea5e9;
+/* Lit segments take currentColor (blue #0EA5E9, the top three red) with a 5px glow. Unlit ones are the neutral --led-off. */
+.cx-met {
+    color: #0ea5e9;
 }
 
-.cx-met i.cx-red.is-on {
-    background: #ef4444;
-    box-shadow: 0 0 5px #ef4444;
+.cx-met i.cx-red {
+    color: #ef4444;
+}
+
+.cx-met i.is-on {
+    background: currentColor;
+    box-shadow: 0 0 5px currentColor;
 }
 
 .cx-slot {
@@ -446,7 +459,7 @@ html.theme-transition .cx .cx-knob i {
     border-radius: 4px;
     cursor: grab;
     touch-action: none;
-    transition: box-shadow 0.2s;
+    transition: none;
     will-change: transform;
     background: repeating-linear-gradient(180deg, transparent 0 4px, rgba(0, 0, 0, 0.12) 4px 5px), linear-gradient(180deg, var(--cap1), var(--cap2) 55%, var(--cap3));
     box-shadow: 0 10px 14px var(--sh), 0 2px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
@@ -686,18 +699,12 @@ html.theme-transition .cx .cx-knob i {
     }
 }
 
-.cx-chal {
-    left: 12px;
-    bottom: 4px;
-    margin: 0;
-    padding: 3px 9px;
-    border-radius: 99px;
-    font-size: 8.5px;
-    letter-spacing: 0.04em;
+/* Challenge pill: lives in the hero CTA row (not on the console). Base look is in the Blade classes. */
+.hero-dock .cx-chal {
     pointer-events: none;
 }
 
-.cx-chal.is-done {
+.hero-dock .cx-chal.is-done {
     border-color: #0369a1;
     background: #0369a1;
     color: #fff;
@@ -945,10 +952,6 @@ html.theme-transition .cx .cx-knob i {
         left: 12%;
     }
 
-    .cx-chal {
-        left: 12%;
-    }
-
     .cx-status {
         width: auto;
         height: auto;
@@ -1092,7 +1095,6 @@ html.dark [data-hero-next][data-state='live'] {
     }
 
     .hero-dock .hero-pill {
-        margin-bottom: 8px;
         min-height: 32px;
     }
 }
@@ -1105,7 +1107,7 @@ html.dark [data-hero-next][data-state='live'] {
     }
 
     .hero-copy .hero-wordmark {
-        --k: 0.62;
+        --k: 0.82;
         margin-top: 0;
     }
 
@@ -1142,10 +1144,6 @@ html.dark [data-hero-next][data-state='live'] {
     .hero-copy [data-hero-next] {
         min-height: 26px;
         margin-top: 6px;
-    }
-
-    .cx-chal {
-        font-size: 8px;
     }
 
     /* Tighter strip top so the faders keep real travel on short phones. */
