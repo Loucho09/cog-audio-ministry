@@ -68,6 +68,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[dark-palette-navy]]: dark mode switches to navy #0B1120, headings #E2E8F0 (2026-11-29)
 
 ## Features
+- [[hero-css-console]]: CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])
 - [[hero-master-fix]]: hero bug fixes, 100svh per breakpoint, light/dark palette site-wide (Phase 1 follow-up, in progress 2026-11-29; tasks in [[hero-master-fix-tasks]]; absorbs mobile-pass slice 3)
 - [[homepage-redesign]]: "console at night, but clean" homepage: 3D dLive-style hero, CH 01 to CH 07 sections, GSAP/Lenis motion (Phase 1 rework, done 2026-11-27, owner browser check pending)
 - [[public-layout]]: navbar, footer, theme tokens, placeholder home page (Phase 1, done)
