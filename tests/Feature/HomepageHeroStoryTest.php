@@ -24,6 +24,19 @@ it('renders the chapter panels for the desktop story only (hidden below lg)', fu
         ->and($xpath->query($hero.'//*[@data-hero-cta]')->length)->toBe(1);
 });
 
+it('labels the hero chapters as scenes, has a dock wrapper and no visible loader', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('SCENE 01 — POWER ON')
+        ->and($html)->toContain('SCENE 02 — THE FADER')
+        ->and($html)->toContain('SCENE 03 — THE MIX')
+        ->and($html)->toContain('SCENE 04 — THE ROOM')
+        ->and($html)->not->toContain('CH 04 — The room')
+        ->and($html)->not->toContain('data-hero-loader')
+        ->and($html)->toContain('data-hero-dock')
+        ->and($html)->toContain('CH 01 — About');
+});
+
 it('no longer renders the poster pictures or chapter frames', function () {
     $html = $this->get('/')->assertOk()->getContent();
 

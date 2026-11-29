@@ -828,6 +828,17 @@ html:not(.dark) .hero-sscr {
     }
 }
 
+/* Story (hero.js + hero-console.js): --cp is the console power (0 dark, 1 lit; 1 when there is no story). The dim layer is
+   inside the masked stage, so its edge fades with the console. --cr brightens the scene screen in scene 4. */
+.hc-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: rgb(var(--color-console));
+    opacity: calc(0.78 * (1 - var(--cp, 1)));
+}
+
 .hc-plane {
     position: absolute;
     left: 50%;
@@ -907,6 +918,7 @@ html:not(.dark) .hero-sscr {
     letter-spacing: 0.04em;
     white-space: nowrap;
     overflow: hidden;
+    filter: brightness(calc(1 + 0.45 * var(--cr, 0)));
 }
 
 .hc-scr-white {

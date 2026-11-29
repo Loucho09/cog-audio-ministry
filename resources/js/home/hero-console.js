@@ -8,6 +8,10 @@
  *   The PLAYBK channel is muted, so its meter stays at 0.
  * - Everything pauses when the hero is off-screen, the tab is hidden, or the live 3D desk covers the console (.is-3d).
  *   The CSS camera drift pauses too (data-paused).
+ * - Story (desktop scroll story, hero.js): when story.on, the scene values drive the console. power dims the whole
+ *   console (--cp, 0 dark to 1 lit), pastor lifts the PASTOR fader from the bottom to its working position, mix raises
+ *   the other meters from silence, room (--cr) brightens the scene screen. The values are written every frame while
+ *   the story is on (a CSS variable write, cheap).
  * - Reduced motion: nothing runs. The preference is watched: switching it on stops the loop at once, switching it off
  *   starts it again.
  */
@@ -15,7 +19,7 @@ const METER_MS = 80; // about 12 updates a second
 const FADER_MS = 33; // about 30 writes a second
 const CAP_PX = 34; // fader cap height (app.css .hc-cap)
 
-export function initHeroConsole(hero) {
+export function initHeroConsole(hero, story = null) {
     const root = hero.querySelector('[data-hero-console]');
     if (!root) return () => {};
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,9 +68,21 @@ export function initHeroConsole(hero) {
 
     const run = () => onScreen && !document.hidden && !reduced.matches && !hero.classList.contains('is-3d');
 
+    // Story values -> CSS variables, only when they change (scene 1 dims and lights the console, scene 4 brightens the screen).
+    let lastCp = '';
+    let lastCr = '';
+    const applyStory = () => {
+        const on = Boolean(story?.on);
+        const cp = on ? story.power.toFixed(3) : '1';
+        const cr = on ? story.room.toFixed(3) : '0';
+        if (cp !== lastCp) root.style.setProperty('--cp', (lastCp = cp));
+        if (cr !== lastCr) root.style.setProperty('--cr', (lastCr = cr));
+    };
+
     const step = (now) => {
         frame = 0;
         if (!run()) return;
+        applyStory();
         t += 0.03;
         const faders = now - lastFader > FADER_MS;
         const meters = now - lastMeter > METER_MS;
@@ -77,12 +93,17 @@ export function initHeroConsole(hero) {
         if (faders) lastFader = now;
         if (meters) lastMeter = now;
 
+        const on = Boolean(story?.on);
         for (const c of active) {
-            const pos = (c.pos = c.pastor ? 0.22 + Math.sin(t * 0.7) * 0.17 : c.base + Math.sin(t * 0.25 + c.i) * 0.02);
+            // In the story PASTOR's fader starts low (scene 1) and rises to its working position (scene 2); its wobble grows with it.
+            const lift = on ? story.pastor : 1;
+            const pos = (c.pos = c.pastor ? 0.78 - (0.78 - 0.22) * lift + Math.sin(t * 0.7) * 0.17 * lift : c.base + Math.sin(t * 0.25 + c.i) * 0.02);
             if (faders) place(c, pos);
             if (!meters) continue;
             // Louder when the fader is up (small pos), PASTOR the loudest. Muted channels stay at 0.
-            const target = c.muted ? 0 : (c.pastor ? 0.4 : 0.24) + (1 - pos) * 0.15 + Math.abs(Math.sin(t * 3 + c.i * 1.7)) * (c.pastor ? 0.3 : 0.2) + Math.random() * 0.05;
+            let target = c.muted ? 0 : (c.pastor ? 0.4 : 0.24) + (1 - pos) * 0.15 + Math.abs(Math.sin(t * 3 + c.i * 1.7)) * (c.pastor ? 0.3 : 0.2) + Math.random() * 0.05;
+            // Story: the console is dark and quiet in scene 1, PASTOR speaks in scene 2, the others join in scene 3, full level in scene 4.
+            if (on) target *= c.pastor ? 0.08 + 0.92 * story.pastor : story.mix * (0.85 + 0.15 * story.room);
             c.level = Math.max(Math.min(target, 1), c.level - 0.07);
             c.met.style.setProperty('--lv', c.level.toFixed(3));
         }
@@ -90,6 +111,7 @@ export function initHeroConsole(hero) {
     };
 
     const update = () => {
+        applyStory();
         root.toggleAttribute('data-paused', !run());
         if (run() && !frame) frame = requestAnimationFrame(step);
     };
