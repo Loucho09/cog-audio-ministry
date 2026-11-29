@@ -1,6 +1,6 @@
 # Join form fields trimmed
 Date: 2026-11-25
-Status: decided (owner)
+Status: decided (owner); superseded in part 2026-11-29 by [[homepage-full-improvement-decisions]] (role, experience and availability return to the join form; the rest still stands)
 
 Decision: the owner decided to keep the join form short. Removed:
 - "Where would you like to serve?" (`interests`)
