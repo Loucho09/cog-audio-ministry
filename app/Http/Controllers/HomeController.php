@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\UpcomingServices;
+use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\GalleryImage;
 use App\Models\Service;
@@ -48,7 +49,11 @@ class HomeController extends Controller
         // Weekly services of the main branch (one count query; occurrences above are capped at 4).
         $servicesPerWeek = $branch ? Service::query()->active()->where('branch_id', $branch->id)->count() : 0;
 
+        // One cheap query: public, live, pinned first (branch names come from $churches).
+        $announcements = Announcement::query()->live()->where('is_public', true)->ordered()->limit(3)->get();
+
         return view('welcome', [
+            'announcements' => $announcements,
             'servicesPerWeek' => $servicesPerWeek,
             'churches' => $churches,
             'branch' => $branch,
