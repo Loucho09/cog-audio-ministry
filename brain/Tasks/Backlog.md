@@ -115,8 +115,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 
 - Hero poster and chapter-frame images are unused since the CSS console replaced them (2026-11-29): `public/images/hero-console-*.{jpg,webp}` and `hero-ch1..4(-light).webp`. Safe to delete once the owner confirms the CSS console stays. Not deleted yet. See [[hero-css-console]].
 - Desktop chapter story still pins for 400vh when the 3D desk cannot run (the console keeps drifting, nothing else changes with scroll). Consider skipping the pin in that case.
-- Mobile Lighthouse perf to 90+ (now 79; trace Style & Layout ~1.7s in `hero-console.js` / GSAP; Phase 7) (added 2026-11-29; see [[hero-css-console]])
+- Mobile Lighthouse perf to 90+ (85 as of 2026-11-29, Phase 7; options: content-visibility below the fold (+4, risky), drop Alpine on the homepage, render only the visible channels on phones, a real nginx/php-fpm host (+2)) (added 2026-11-29; see [[hero-css-console]], [[self-hosted-fonts]])
 - Revisit the 3D desk with framing matched to the CSS console (added 2026-11-29; see [[hero-css-console]])
-- Decide the light-mode console: light surface, or keep the dark slab (it fades through grey) (added 2026-11-29; see [[hero-css-console]])
+- Decide the light-mode console: light surface, or keep the dark slab (it fades through grey) (added 2026-11-29; still open 2026-11-29; see [[hero-css-console]])
 - Hard colour steps between alternating homepage sections below About (added 2026-11-29; see [[homepage-redesign]])
 - Delete unused poster/frame images (same item as the 2026-11-29 entry above; owner OK first) (added 2026-11-29; see [[hero-css-console]])

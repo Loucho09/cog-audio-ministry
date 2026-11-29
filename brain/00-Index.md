@@ -66,6 +66,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[admins-manage-not-serve]]: admins only manage; cannot be assigned, claim swaps, or mark availability (2026-11-26)
 - [[3d-on-tablets-and-phones]]: live 3D desk on tablets (768px+) and capable phones, behind a capability check; supersedes desktop-only 3D (2026-11-28)
 - [[dark-palette-navy]]: dark mode switches to navy #0B1120, headings #E2E8F0 (2026-11-29)
+- [[self-hosted-fonts]]: fonts served from `public/fonts/ministry`, Bunny removed, preloads in the public layout (2026-11-29)
 
 ## Features
 - [[hero-css-console]]: CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])

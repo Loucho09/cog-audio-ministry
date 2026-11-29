@@ -13,6 +13,7 @@ Decision:
 - Mrs Saint Delafield as the script accent (closest free match to "Audio"). Monsieur La Doulaise was compared and rejected as too ornate.
 - Tailwind `font-script` is a decorative accent only. Today it is only the word "Audio" in the hero h1. Never use it for body text.
 - Fonts load from fonts.bunny.net. No new packages.
+- Update 2026-11-29: fonts self-hosted, see [[self-hosted-fonts]].
 - Breeze auth pages are unchanged.
 
 Open points:
