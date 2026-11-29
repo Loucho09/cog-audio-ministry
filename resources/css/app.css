@@ -727,6 +727,349 @@ html:not(.dark) .hero-shadow {
     transition-duration: 120ms;
 }
 
+/* The hero's CSS console (home/partials/hero-console.blade.php). Hardware: it keeps the dark console surface in both
+   themes; the top fade and the scrims use the hero background token. Phones: bottom 48% of the hero, 640px plane, 8
+   channels. Tablets: bottom 52%, 960px, 12. From lg: the wide layout, from 26% down, 1500px (18) and 2000px from xl (20).
+   Tilt and the slow camera drift are CSS; JS (hero-console.js) moves meters and faders. */
+.hero-console {
+    position: absolute;
+    inset: auto 0 0;
+    height: 48%;
+    z-index: -10;
+    pointer-events: none;
+    transition: opacity 1.4s ease-out;
+}
+
+@media (min-width: 768px) {
+    .hero-console {
+        height: 52%;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero-console {
+        top: 26%;
+        height: auto;
+    }
+}
+
+[data-hero].is-3d .hero-console {
+    opacity: 0;
+}
+
+.hc-stage {
+    --pw: 640px;
+    --ph: 520px;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    perspective: 1000px;
+    perspective-origin: 50% -10%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgb(0 0 0 / 0.6) 11%, #000 22%);
+    mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgb(0 0 0 / 0.6) 11%, #000 22%);
+}
+
+@media (min-width: 768px) {
+    .hc-stage {
+        --pw: 960px;
+        --ph: 560px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hc-stage {
+        --pw: 1500px;
+        --ph: 100svh;
+    }
+}
+
+@media (min-width: 1280px) {
+    .hc-stage {
+        --pw: 2000px;
+    }
+}
+
+.hc-plane {
+    position: absolute;
+    left: 50%;
+    top: -1%;
+    width: var(--pw);
+    height: var(--ph);
+    margin-left: calc(var(--pw) / -2);
+    display: flex;
+    gap: 6px;
+    padding: 64px 24px 20px;
+    box-sizing: border-box;
+    transform-origin: 50% 0;
+    transform: rotateX(35deg);
+    background-color: #121926;
+    background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    animation: hc-cam 11s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes hc-cam {
+    0% {
+        transform: rotateX(34deg) translateX(0) translateY(0);
+    }
+    100% {
+        transform: rotateX(37deg) translateX(-34px) translateY(-24px);
+    }
+}
+
+[data-hero-console][data-paused] .hc-plane {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hc-plane {
+        animation: none;
+        will-change: auto;
+    }
+}
+
+/* Breakpoint windows (PASTOR is in all of them): data-tier is the first tier that shows the channel. */
+@media (max-width: 767.98px) {
+    .hc-ch:not([data-tier='0']) {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .hc-ch[data-tier='2'],
+    .hc-ch[data-tier='3'] {
+        display: none;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+    .hc-ch[data-tier='3'] {
+        display: none;
+    }
+}
+
+.hc-scr {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 10px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 14px;
+    background: #05080f;
+    border: 1px solid #1e293b;
+    border-radius: 3px;
+    color: rgb(var(--color-signal-glow));
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.hc-scr-white {
+    color: #fff;
+}
+
+.hc-onair {
+    color: rgb(var(--color-signal));
+}
+
+.hc-led {
+    animation: hc-blink 2.5s ease-in-out infinite;
+}
+
+@keyframes hc-blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hc-led {
+        animation: none;
+    }
+}
+
+.hc-scr-out {
+    margin-left: auto;
+    color: #94a3b8;
+}
+
+.hc-ch {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-right: 6px;
+    border-right: 1px solid #1b2433;
+}
+
+.hc-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.hc-ss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 32px;
+    border-radius: 2px;
+    background: #0b2a3d;
+    color: #bae6fd;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hc-ch.is-sel .hc-ss {
+    background: rgb(var(--color-button));
+    color: #fff;
+}
+
+.hc-kn {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1f2937;
+    border: 2px solid #2f3b4f;
+}
+
+.hc-kn::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 2px;
+    height: 8px;
+    margin-left: -1px;
+    background: #cbd5e1;
+}
+
+.hc-btns {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+}
+
+.hc-mute,
+.hc-solo {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    border-radius: 2px;
+    background: #273246;
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* Muted channel (PLAYBK): the mute button is red, the one red control here (hero exception). */
+.hc-ch.is-mu .hc-mute {
+    background: rgb(var(--color-hero-red));
+    color: #fff;
+}
+
+.hc-rail {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+}
+
+.hc-scl {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 4px 0;
+    box-sizing: border-box;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.hc-slot {
+    position: relative;
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: #04070d;
+}
+
+/* Fader cap: metallic (hero exception, kept subtle). Server position uses --f (0 top, 1 bottom); the script moves it
+   with a transform. */
+.hc-cap {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--f, 0.5) * (100% - 34px));
+    width: 24px;
+    height: 34px;
+    margin-left: -12px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #d6dde6, #9aa5b4 45%, #c3ccd7);
+    box-shadow: 0 6px 10px rgb(0 0 0 / 0.6);
+}
+
+.hc-cap::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 50%;
+    height: 2px;
+    background: #334155;
+}
+
+/* Meter: 9px cells with 2px gaps (a repeating mask), blue with the top ~12% red (peak). --lv is the level 0-1: the
+   lit part is the bottom lv of the bar, drawn by sliding a clip box up and the colour bar back down. */
+.hc-met {
+    position: relative;
+    flex: none;
+    width: 8px;
+    height: 100%;
+    overflow: hidden;
+    background:
+        linear-gradient(to top, rgb(var(--color-signal) / 0.14) 0 88%, rgb(239 68 68 / 0.14) 88% 100%),
+        #04070d;
+    -webkit-mask-image: repeating-linear-gradient(to top, #000 0 9px, transparent 9px 11px);
+    mask-image: repeating-linear-gradient(to top, #000 0 9px, transparent 9px 11px);
+}
+
+.hc-lvl {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translateY(calc((1 - var(--lv, 0)) * 100%));
+}
+
+.hc-grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(var(--color-signal)) 0 88%, #ef4444 88% 100%);
+    transform: translateY(calc((var(--lv, 0) - 1) * 100%));
+}
+
 /* Join us (hero only): the one attention-seeking control. Motion in resources/js/home/join-button.js. */
 .join-btn {
     background: rgb(var(--color-hero-cta));
