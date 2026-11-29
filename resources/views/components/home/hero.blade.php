@@ -17,9 +17,9 @@
     // Written out in full so Tailwind sees every class. Fades the outer ~10% on each side, both themes, all sizes.
     $artMask = '[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]';
     $chapters = [
-        ['label' => 'CH 01 — Power on', 'line' => 'Every Sunday, before the first word is spoken…'],
-        ['label' => 'CH 02 — The fader', 'line' => '…someone makes sure it’s heard.'],
-        ['label' => 'CH 03 — The mix', 'line' => 'Every voice. Every instrument. In balance.'],
+        ['label' => 'SCENE 01 — POWER ON', 'line' => 'Every Sunday, before the first word is spoken…'],
+        ['label' => 'SCENE 02 — THE FADER', 'line' => '…someone makes sure it’s heard.'],
+        ['label' => 'SCENE 03 — THE MIX', 'line' => 'Every voice. Every instrument. In balance.'],
     ];
 @endphp
 
@@ -43,8 +43,8 @@
          from 26% down; it fades out when the live desk is up (.is-3d). --}}
     <x-home.partials.hero-console :label="$nextService['label'] ?? null" />
 
-    {{-- The live desk (desktop only; hidden below lg, where it never runs). Its canvas fades in over the console. The
-         loader is a small overlay in the stage corner (never takes layout space), shown only while the 3D loads. --}}
+    {{-- The live desk (desktop only; hidden below lg, where it never runs). Switched off for now (DESK_3D in hero.js:
+         the 3D camera did not match the CSS console framing), so the console stays. No visible loader. --}}
     <div
         data-hero-stage
         @if ($glb) data-glb="{{ $glb }}" @endif
@@ -53,15 +53,6 @@
         class="hero-stage absolute hidden lg:-z-10 lg:block lg:bottom-36 lg:left-[40%] lg:right-0 lg:top-0"
     >
         <canvas class="block h-full w-full {{ $artMask }}"></canvas>
-
-        <div data-hero-loader hidden class="pointer-events-none absolute lg:bottom-20 lg:left-[44%] lg:right-8">
-            <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-hero-muted">
-                <span class="shrink-0">Loading</span>
-                <span class="relative h-px flex-1 overflow-hidden bg-hero-line">
-                    <span data-hero-meter class="absolute inset-0 origin-left bg-signal"></span>
-                </span>
-            </div>
-        </div>
     </div>
 
     {{-- Below lg: the console fades into the hero background at the bottom, so the CTAs sit on it. From lg: a left-to-right
@@ -133,7 +124,7 @@
 
                 {{-- Chapter 4, The room: sits right above the shared CTA row. --}}
                 <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-start [grid-area:1/1] lg:invisible lg:flex lg:justify-end">
-                    <p class="t-label text-hero-muted">CH 04 — The room</p>
+                    <p class="t-label text-hero-muted">SCENE 04 — THE ROOM</p>
                     <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">We serve behind the sound.</p>
                     <p class="t-lead mt-5 text-hero-body">Serve with us. Halina at sumama sa amin!</p>
                 </div>
@@ -141,7 +132,7 @@
 
         </div>
 
-        <div class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[460px] lg:pt-0 xl:max-w-[38rem]">
+        <div data-hero-dock class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[460px] lg:pt-0 xl:max-w-[38rem]">
             <p class="hero-pill mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mb-0">
                 <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
                 <span class="min-w-0">Volunteers needed &mdash; sound, stream, stage</span>
