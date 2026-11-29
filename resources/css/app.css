@@ -819,7 +819,7 @@ html:not(.dark) .hero-grain {
     text-transform: uppercase;
 }
 
-/* Short desktop screens (1280x720 and similar): the copy column must clear the readout rail, so the wordmark and the
+/* Short desktop screens (1280x720 and similar): the copy column must fit above the fold, so the wordmark and the
    spacing shrink with the height. Nothing is hidden. */
 @media (min-width: 1024px) and (max-height: 800px) {
     .hero-wordmark {

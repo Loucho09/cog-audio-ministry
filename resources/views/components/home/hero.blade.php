@@ -8,7 +8,7 @@
      Copy: the headline block (always readable) plus four chapter panels for the desktop scroll story (decorative,
      aria-hidden, not shown below lg). Red here is the scoped hero exception
      (brain/Decisions/hero-join-brand-exception.md). --}}
-@props(['sundayServices' => 0, 'nextService' => null])
+@props(['nextService' => null])
 {{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'live' => bool] from ServiceSchedule::nextOccurrence(). --}}
 
 @php
@@ -142,26 +142,12 @@
         </div>
     </div>
 
-    {{-- Bottom readout rail: mono channel names, like the scribble strip under a desk's faders. Decorative. --}}
-    <div aria-hidden="true" class="relative z-10 hidden border-t border-hero-line bg-hero-bg lg:block">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-hero-muted lg:px-8">
-            <span>01 Front of house</span>
-            <span>02 Monitors</span>
-            <span class="hidden md:inline">03 Livestream</span>
-            <span class="hidden md:inline">04 Recording</span>
-            <span class="hidden md:inline">05 Stage &amp; Patching</span>
-            @if ($sundayServices > 0)
-                <span class="hidden text-hero-muted lg:inline">{{ $sundayServices }} Sunday {{ \Illuminate\Support\Str::plural('service', $sundayServices) }}</span>
-            @endif
-        </div>
-    </div>
-
     {{-- Scroll cue: a real link to the next section. Desktop only (below lg the CTAs own the bottom of the hero). --}}
     <a
         href="#about"
         data-hero-cue
         aria-label="Scroll to About"
-        class="relative z-10 mx-auto mb-0 mt-12 hidden h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-[3.75rem] lg:mt-0 lg:mb-0 lg:flex"
+        class="relative z-10 mx-auto mb-0 mt-12 hidden h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-6 lg:mt-0 lg:mb-0 lg:flex"
     >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />

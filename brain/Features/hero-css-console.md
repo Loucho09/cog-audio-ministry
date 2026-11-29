@@ -59,3 +59,4 @@ Changes to the 3D desk itself, other homepage sections, new packages (Allison is
 
 Tasks: [[hero-css-console-tasks]]
 Notes / decisions: [[hero-join-brand-exception]], [[homepage-console-brand]], [[hero-master-fix]], [[mobile-pass]]
+- 2026-11-29: owner removed the hero readout rail (01 Front of house ... Sunday services); the console now runs to the bottom of the hero.
