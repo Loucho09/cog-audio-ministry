@@ -1,33 +1,26 @@
 /**
- * Hero: title reveal, the 3D desk, the chapter scroll story (desktop), the CSS console and the Join us button.
- * Specs: brain/Features/hero-console-story.md, brain/Features/hero-css-console.md.
+ * Hero: title reveal, the 3D desk (switched off) and the Join us button.
+ * Spec: brain/Features/hero-controllable-console.md (the console itself lives in resources/js/console).
  *
- * - Visual below 1024px: the CSS console only (hero-console.js). No 3D, no pin, no chapters: one screen.
+ * - Visual: the controllable console (resources/js/console) on every size. No pin, no chapters: one screen.
  * - Title: the visible copy (wordmark, tagline, verse, CTAs) rises in. The sr-only h1 is never hidden or split, so it
  *   stays readable for screen readers.
  * - 3D (desktop, 1024px and up with a fine pointer): a dynamic import after load, idle and the first interaction (or
- *   2.5s). Gated by canRun3D() and an FPS check over the first second of drawing (startDesk). The CSS console shows
- *   first; the canvas fades in over it when the check passes (.is-3d). When the desk cannot run (reduced motion,
- *   save-data, low memory, software GPU, failed check, lost context) the console stays.
+ *   2.5s). Gated by canRun3D() and an FPS check over the first second of drawing (startDesk). Switched off: the
+ *   controllable console is the visual. If re-enabled, the canvas fades in when the check passes (.is-3d); when the
+ *   desk cannot run (reduced motion, save-data, low memory, software GPU, failed check, lost context) it never shows.
  * - Idle (always, subtle): the desk comes up to a low standby, meters play a fake signal, faders drift, the camera
  *   drifts slowly; on fine pointers the desk tilts up to 3.5 degrees toward the cursor.
- * - Story (desktop, reduced motion off): the hero pins for five screens (400vh) whether the live desk is up or the CSS
- *   console is showing. Silence (headline) -> Scene 01 Power on -> 02 The fader (PASTOR) -> 03 The mix -> 04 The room
- *   (dock back), then it unpins into About. On the CSS console the same timeline drives story.* values that
- *   hero-console.js reads (dim -> lit, PASTOR fader rises, meters come alive, full level). Scene windows never overlap:
- *   each line is fully out before the next one starts.
- * - The 3D desk is switched off (DESK_3D below): the CSS console is the visual everywhere.
+ * - The 3D desk is switched off (DESK_3D below): the controllable console is the visual everywhere.
  * - Context loss: on webglcontextlost the console comes back and drawing stops. A restored context is not rebuilt.
  * - A desk that failed, was lost or errored is never started again on this page (deskFailed).
  * - GLB: if the server rendered data-glb (only when public/models/dlive.glb exists), the model replaces the
  *   procedural desk. Only Meshopt is decoded (no Draco or KTX2 decoder files are shipped).
  *
- * Reduced motion never reaches this file (app.js checks first): the static console and the static page remain.
+ * Reduced motion never reaches this file (app.js checks first); the console still loads (its own module).
  */
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { desktopMotion } from './effects';
-import { initHeroConsole } from './hero-console';
 import { initJoinButton } from './join-button';
 
 /**
@@ -36,7 +29,7 @@ import { initJoinButton } from './join-button';
  */
 const DESK_3D = false;
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
-const STANDBY = 0.92; // desk power before chapter 1: dim LEDs and screens, meters still moving
+const STANDBY = 0.92; // desk power at rest: dim LEDs and screens, meters still moving
 const MIN_FPS = 45; // the live desk must reach this over its first second of rendering, or the console stays
 const MIN_MEMORY_GB = 4; // navigator.deviceMemory, where the browser reports it (Safari and Firefox do not)
 // Every query the desk's tier depends on. Crossing one tears the desk down and re-checks the device (reduced motion
@@ -140,215 +133,7 @@ function initTitle(hero) {
     fontsReady.then(() => gsap.fromTo(all, { autoAlpha: 0, y: 28 }, rise));
 }
 
-/** The story is desktop only: below 1024px there is no pin and no chapters (one screen). */
-const STORY_LAYOUTS = [{ query: '(min-width: 1024px)', pin: '+=400%', split: true }];
-const MOTION = '(prefers-reduced-motion: no-preference)'; // reduced motion: no pin, the static hero stays
-/** Timeline length in seconds (the last hold ends at 10). Scroll progress times this gives the timeline second. */
-const STORY_SECONDS = 10;
-/** The dock (volunteers pill + CTA row): fades out at CTA_OUT.at, back at CTA_IN.at. Inert from fully hidden until fully shown. */
-const CTA_OUT = { at: 0.1, duration: 0.4 };
-const CTA_IN = { at: 7.9, duration: 0.5 };
-const CTA_HIDDEN_FROM = CTA_OUT.at + CTA_OUT.duration;
-const CTA_SHOWN_AT = CTA_IN.at + CTA_IN.duration;
-/** Scene windows (timeline seconds). Each scene is fully out before the next one starts: no two lines are ever visible together. */
-const SCENE_IN = [0.6, 2.6, 4.6, 6.6];
-const SCENE_OUT = [2.0, 4.0, 6.0]; // the last scene stays until the unpin
-const SCENE_HIDE = 0.55; // a scene's panel is hidden this long after its out starts (its words are gone by then)
-const FADE = 0.3;
-
 const THEME_TWEEN = 0.4; // seconds: the 3D look and the hero colours change together (console-scene.js setTheme)
-
-/**
- * One layout's scroll story: the pin, the copy and the values the console (story) reads. The scene lines split with
- * SplitText (masked rise); without it they fade up. The dock fades out during scenes 1-3 and returns at scene 4 (inert
- * while hidden). Every tween is a fromTo with explicit autoAlpha and no immediate render, so the state at any scroll
- * position (fast scroll, scroll-back, a refresh while scrolled) comes from the timeline alone, never from a captured value.
- */
-function buildStory({ hero, story, panels, dock, split, pin, SplitText }) {
-    const [head, ...chapters] = panels;
-    const masked = Boolean(split && SplitText);
-    const parts = new Map(
-        chapters.map((panel) => {
-            const line = panel.querySelector('[data-hero-line]');
-            const extras = Array.from(panel.children).filter((el) => el !== line);
-            if (!masked) return [panel, { words: [line], extras, masked: false }];
-            const lines = SplitText.create(line, { type: 'lines,words', mask: 'lines', linesClass: 'split-line' });
-            lines.masks?.forEach((mask) => mask.classList.add('split-word-mask'));
-            return [panel, { words: lines.words, extras, masked: true }];
-        }),
-    );
-
-    const setInert = (progress) => {
-        const t = progress * STORY_SECONDS;
-        if (dock) dock.inert = t >= CTA_HIDDEN_FROM && t < CTA_SHOWN_AT;
-    };
-    const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: pin,
-            scrub: 1,
-            pin: true,
-            pinSpacing: true,
-            pinReparent: false,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            refreshPriority: 1,
-            // While the dock is faded out it must not be clickable or focusable. It is never inert at the top.
-            onUpdate: (self) => setInert(self.progress),
-            onRefresh: (self) => setInert(self.progress),
-            onLeaveBack: () => setInert(0),
-        },
-    });
-
-    // A scene's panel is shown only inside its window (see enforce below), never by a tween of its own. Its label and
-    // lead fade, its words rise in and out inside the window.
-    const enter = (panel, at) => {
-        const { words, extras, masked: isMasked } = parts.get(panel);
-        tl.fromTo(extras, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: FADE, ease: 'power2.out', immediateRender: false }, at);
-        if (isMasked) {
-            tl.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.04, ease: 'power3.out', immediateRender: false }, at + 0.05);
-        } else {
-            tl.fromTo(words, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, at + 0.05);
-        }
-    };
-    const exit = (panel, at) => {
-        const { words, extras, masked: isMasked } = parts.get(panel);
-        if (isMasked) tl.fromTo(words, { yPercent: 0 }, { yPercent: -110, duration: 0.3, stagger: 0.02, ease: 'power2.in', immediateRender: false }, at);
-        else tl.fromTo(words, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -12, duration: 0.3, ease: 'power2.in', immediateRender: false }, at);
-        tl.fromTo(extras, { autoAlpha: 1 }, { autoAlpha: 0, duration: FADE, immediateRender: false }, at);
-    };
-    const move = (prop, from, to, at, duration) =>
-        tl.fromTo(story, { [prop]: from }, { [prop]: to, duration, immediateRender: false }, at);
-
-    const [power, fader, mix, room] = chapters;
-    story.on = true;
-    story.power = STANDBY;
-
-    // Silence -> Scene 01: the headline and the dock leave (fully gone by 0.5), then the console powers on.
-    tl.fromTo(head, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -24, duration: CTA_OUT.duration, ease: 'power2.in', immediateRender: false }, CTA_OUT.at);
-    tl.fromTo(dock, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -24, duration: CTA_OUT.duration, ease: 'power2.in', immediateRender: false }, CTA_OUT.at);
-    move('power', STANDBY, 1, 0.7, 1.6); // dim -> lit (CSS console), desk power (3D)
-    move('boot', 0, 1, 0.9, 1.8);
-    move('shot', 0, 1, 0.5, 1.7);
-    enter(power, SCENE_IN[0]);
-    exit(power, SCENE_OUT[0]);
-
-    // Scene 02 The fader: PASTOR's fader rises.
-    move('shot', 1, 2, 2.4, 1.3);
-    move('pastor', 0, 1, 2.7, 1.2);
-    enter(fader, SCENE_IN[1]);
-    exit(fader, SCENE_OUT[1]);
-
-    // Scene 03 The mix: the other channels' meters come alive.
-    move('shot', 2, 3, 4.1, 0.8);
-    move('shot', 3, 4, 4.9, 1.2);
-    move('mix', 0, 1, 4.7, 1.3);
-    enter(mix, SCENE_IN[2]);
-    exit(mix, SCENE_OUT[2]);
-
-    // Scene 04 The room: full level on the scene screen, the last line and the dock return, then the hero unpins.
-    move('shot', 4, 5, 6.5, 1.3);
-    move('room', 0, 1, 6.7, 1.0);
-    enter(room, SCENE_IN[3]);
-    tl.fromTo(dock, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: CTA_IN.duration, ease: 'power2.out', immediateRender: false }, CTA_IN.at);
-
-    tl.to({}, { duration: 1.1 }, 8.9); // a short hold before the unpin
-
-    // Who is on screen at a timeline second. The windows never overlap (each scene is fully out before the next starts),
-    // and the last scene stays until the unpin. enforce() runs on every timeline render, scrubbed forwards, backwards or
-    // in one jump, and writes a panel only when its state changes. So no tween state can leave two scenes visible, and
-    // the headline (wordmark included) is back at full opacity at the top. Tweens cover the motion inside each window.
-    const windows = new Map([
-        [power, [SCENE_IN[0], SCENE_OUT[0] + SCENE_HIDE]],
-        [fader, [SCENE_IN[1], SCENE_OUT[1] + SCENE_HIDE]],
-        [mix, [SCENE_IN[2], SCENE_OUT[2] + SCENE_HIDE]],
-        [room, [SCENE_IN[3], Infinity]],
-    ]);
-    const shown = new Map(); // element -> the state last written (no write while it is unchanged)
-    const setShown = (el, on) => {
-        if (!el || shown.get(el) === on) return;
-        shown.set(el, on);
-        gsap.set(el, { autoAlpha: on ? 1 : 0 });
-    };
-    const enforce = (t) => {
-        windows.forEach(([from, to], panel) => setShown(panel, t >= from && t < to));
-        // Headline: fully visible before scene 1 starts, gone from the time it has faded out (its own tween runs between).
-        if (t < CTA_OUT.at) setShown(head, true);
-        else if (t >= CTA_OUT.at + CTA_OUT.duration) setShown(head, false);
-        // Dock: visible before it fades out and again once it fades back in; hidden in between (its tweens run at the edges).
-        if (dock) {
-            if (t < CTA_OUT.at || t >= CTA_SHOWN_AT) setShown(dock, true);
-            else if (t >= CTA_HIDDEN_FROM && t < CTA_IN.at) setShown(dock, false);
-        }
-    };
-    tl.eventCallback('onUpdate', () => enforce(tl.time()));
-
-    // Scroll may land mid-story (a breakpoint crossing rebuilds it): apply the current position now, not after the next scroll.
-    tl.scrollTrigger?.update();
-    enforce(tl.time());
-    return () => {
-        if (dock) dock.inert = false;
-        // The chapter panels go back to their CSS state (hidden on desktop until the story shows them).
-        chapters.forEach((panel) => gsap.set(panel, { clearProps: 'opacity,visibility' }));
-        // The reverted story must not leave values behind: the console and the live desk read these every frame.
-        Object.assign(story, { on: false, power: 0, boot: 0, shot: 0, pastor: 0, mix: 0, room: 0 });
-    };
-}
-
-/**
- * The pinned chapter story (desktop, motion allowed), on the live desk or the CSS console. start() builds it, stop() kills
- * it. The timeline is built per layout (gsap.matchMedia rebuilds it when a breakpoint is crossed). SplitText is loaded
- * only for a desktop-wide window, so phones and tablets never download it. refreshPriority keeps the hero pin measured
- * before every trigger below it.
- */
-function createStory(hero, story, ctx) {
-    const panels = Array.from(hero.querySelectorAll('[data-hero-panel]'));
-    // The story animates the dock (the CTA row's wrapper), never the CTA itself: the title reveal owns the CTA's own opacity.
-    const dock = hero.querySelector('[data-hero-dock]');
-    let mm = null;
-    let token = 0; // bumped by stop(): a start() that was waiting on a download gives up
-    let SplitText = null;
-
-    const start = async () => {
-        if (mm || !dock || panels.length < 5) return;
-        // The reader already scrolled past the top: pinning now would shift the page under them. No story then.
-        if (window.scrollY > 80) return;
-        const mine = ++token;
-        if (!SplitText && window.matchMedia('(min-width: 1024px)').matches) {
-            ({ SplitText } = await import('gsap/SplitText'));
-            gsap.registerPlugin(SplitText);
-        }
-        // Split only once the brand fonts are in, so the masked lines break where the reader sees them.
-        await document.fonts?.ready;
-        if (mine !== token || mm) return; // stopped (or already built) meanwhile
-
-        ctx.add(() => {
-            mm = gsap.matchMedia();
-            STORY_LAYOUTS.forEach((layout) => {
-                mm.add(`${layout.query} and ${MOTION}`, () =>
-                    buildStory({ hero, story, panels, dock, split: layout.split, pin: layout.pin, SplitText }),
-                );
-            });
-        });
-        ScrollTrigger.sort();
-        ScrollTrigger.refresh();
-    };
-
-    const stop = () => {
-        token += 1;
-        if (!mm) return;
-        mm.revert(); // kills the pin and the timeline, undoes the tweens, runs the cleanup in buildStory
-        mm = null;
-        // Never leave the dock hidden or inert once the story is gone.
-        if (dock) dock.inert = false;
-        gsap.set([panels[0], dock].filter(Boolean), { autoAlpha: 1, y: 0, clearProps: 'transform' });
-        ScrollTrigger.refresh();
-    };
-
-    return { start, stop };
-}
 
 /** Statuses that mean this device cannot run the desk: it is never started again on this page. */
 const FAILED_STATUSES = ['failed', 'lost', 'error'];
@@ -505,7 +290,7 @@ function startDesk(hero, host, loader, story, tier) {
             );
         }
 
-        // Load-in: the desk comes up to standby after the crossfade; the story (scroll) takes it from there.
+        // Load-in: the desk comes up to standby after the crossfade.
         const intro = { power: 0 };
         let lastFrame = 0;
         const reveal = () => {
@@ -639,23 +424,14 @@ function initStage(hero, story) {
 }
 
 /**
- * Returns the teardown for the 3D stage and the console driver. The title and story live in the caller's gsap
- * context; the Join us button's teardown goes into `disposers` (released on a real unload).
+ * Returns the teardown for the 3D stage. The Join us button's teardown goes into `disposers` (released on a real unload).
+ * `story` holds the desk's scene values (power, faders); they stay at rest now that the hero no longer scrolls a story.
  */
-export function initHero(hero, ctx, disposers = []) {
+export function initHero(hero, disposers = []) {
     const story = { on: false, power: 0, boot: 0, shot: 0, pastor: 0, mix: 0, room: 0 };
     initTitle(hero);
-    // The story runs on the live desk or on the CSS console alike (matchMedia inside: desktop and motion allowed only).
-    const chapters = createStory(hero, story, ctx);
-    chapters.start().catch((error) => console.error(error));
     const join = hero.querySelector('[data-join-cta]');
     // The button lives until a real unload (it must keep working after a back-forward cache restore).
     if (join) disposers.push(initJoinButton(join));
-    const stopConsole = initHeroConsole(hero, story);
-    const stopStage = initStage(hero, story);
-    return () => {
-        chapters.stop();
-        stopConsole();
-        stopStage();
-    };
+    return initStage(hero, story);
 }

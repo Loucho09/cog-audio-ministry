@@ -123,9 +123,6 @@ function updateHero(hero, liveMinutes) {
     } else {
         ['href', 'target', 'rel'].forEach((a) => hero.removeAttribute(a));
     }
-
-    const screen = document.querySelector('[data-hero-screen]');
-    if (screen) screen.textContent = `${best.slot.label} SERVICE`;
 }
 
 export function initNextService() {

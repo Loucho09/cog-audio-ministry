@@ -1,29 +1,19 @@
-{{-- CH 00. Console hero (specs: brain/Features/hero-console-story.md, brain/Features/hero-css-console.md). Two themes
-     (brain/Features/hero-master-fix.md, C): light is a studio grey, dark is console navy. Colours are hero-* tokens (app.css).
-     Visual: the CSS mixing console (home/partials/hero-console) on every size. Phones and tablets: bottom half of the
-     hero, no 3D, no scroll story, CTAs over a bottom fade. Desktop (lg and up): text left over a scrim, the console
-     behind it; on capable desktops the live Three.js desk (resources/js/home/console-scene.js) fades in over the console
-     (hero.js adds .is-3d) and the chapter story pins the hero. When the desk cannot run (reduced motion, save-data, low
-     memory, software GPU, failed FPS check) the console stays. The old poster and chapter frames are no longer used.
-     Copy: the headline block (always readable) plus four chapter panels for the desktop scroll story (decorative,
-     aria-hidden, not shown below lg). Red here is the scoped hero exception
-     (brain/Decisions/hero-join-brand-exception.md). --}}
+{{-- CH 00. Console hero (spec: brain/Features/hero-controllable-console.md). Two themes (light studio grey, dark navy);
+     colours are hero-* tokens (app.css) and the console's own tokens (console.css).
+     Phones and tablets: one screen, a flex column: copy (top, no vertical centring), the controllable console filling the
+     leftover height (fit-to-height in resources/js/console/ui.js), then the volunteers chip and the CTAs.
+     Desktop (lg and up): copy and CTAs in the left column, the console full-bleed behind and to the right, fading on every
+     edge. The 3D desk stage stays switched off (DESK_3D in hero.js). Red and amber here are the scoped hero exception. --}}
 @props(['nextService' => null, 'slots' => []])
 {{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'live' => bool] from ServiceSchedule::nextOccurrence(). --}}
 
 @php
     $glb = file_exists(public_path('models/dlive.glb')) ? asset('models/dlive.glb') : null;
-    // Soft edge on the live desk canvas: the 1.6:1 frame never reads as a hard box.
-    // Written out in full so Tailwind sees every class. Fades the outer ~10% on each side, both themes, all sizes.
+    // Soft edge on the live desk canvas (switched off for now): written out in full so Tailwind sees every class.
     $artMask = '[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]';
-    $chapters = [
-        ['label' => 'SCENE 01 — POWER ON', 'line' => 'Every Sunday, before the first word is spoken…'],
-        ['label' => 'SCENE 02 — THE FADER', 'line' => '…someone makes sure it’s heard.'],
-        ['label' => 'SCENE 03 — THE MIX', 'line' => 'Every voice. Every instrument. In balance.'],
-    ];
 @endphp
 
-<section data-hero data-home-fx aria-labelledby="hero-title" class="relative isolate flex h-[100svh] flex-col overflow-hidden bg-hero-bg text-hero-ink">
+<section data-hero data-home-fx aria-labelledby="hero-title" class="relative isolate flex h-screen h-[100svh] flex-col overflow-hidden bg-hero-bg text-hero-ink lg:justify-center">
     {{-- Background: two red streaks from the top right, one blue from the lower left, grain, channel hairlines. --}}
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
         <span class="hero-streak hero-streak-red"></span>
@@ -39,12 +29,7 @@
         </div>
     </div>
 
-    {{-- The CSS console: the visual on every size. Phones and tablets: bottom half of the hero. Desktop: behind the copy,
-         from 26% down; it fades out when the live desk is up (.is-3d). --}}
-    <x-home.partials.hero-console :label="$nextService['label'] ?? null" />
-
-    {{-- The live desk (desktop only; hidden below lg, where it never runs). Switched off for now (DESK_3D in hero.js:
-         the 3D camera did not match the CSS console framing), so the console stays. No visible loader. --}}
+    {{-- The live desk (desktop only; hidden below lg, where it never runs). Switched off for now (DESK_3D in hero.js). --}}
     <div
         data-hero-stage
         @if ($glb) data-glb="{{ $glb }}" @endif
@@ -55,92 +40,70 @@
         <canvas class="block h-full w-full {{ $artMask }}"></canvas>
     </div>
 
-    {{-- Below lg: the console fades into the hero background at the bottom, so the CTAs sit on it. From lg: a left-to-right
-         scrim keeps the copy column readable over the console and the desk. --}}
-    <div aria-hidden="true" class="hero-fade pointer-events-none absolute inset-0 lg:hidden"></div>
-    <div aria-hidden="true" class="hero-sscr pointer-events-none absolute inset-0 hidden lg:block"></div>
+    {{-- Copy. Phones and tablets: top of the column, tight 4-6px rhythm (console.css). Desktop: the left column. --}}
+    <div class="hero-copy relative z-10 mx-auto w-full max-w-7xl flex-none px-5 pt-[68px] md:px-11 md:pt-[96px] lg:px-8 lg:pt-0">
+        <div data-hero-content class="md:max-w-[560px] lg:max-w-[420px] xl:max-w-[470px] min-[1440px]:max-w-[560px]">
+            <p class="hero-eyebrow t-label flex items-center gap-3 uppercase text-hero-muted">
+                <span class="relative flex h-2 w-2 shrink-0">
+                    <span class="absolute inset-0 rounded-full bg-signal opacity-60 motion-safe:animate-ping"></span>
+                    <span class="relative h-2 w-2 rounded-full bg-signal"></span>
+                </span>
+                <span>CH 00 — Church of God · {{ config('ministry.subheader') }}</span>
+            </p>
 
-    {{-- Copy. Phones and tablets: the text block on top, the pill and CTAs pushed to the bottom (over the console).
-         Desktop: all of it centred in the left column. --}}
-    <div class="hero-copy relative z-10 mx-auto flex w-full max-w-7xl min-h-0 flex-1 flex-col px-6 pb-6 pt-[84px] md:px-11 md:pb-9 md:pt-[104px] lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
-        <div class="md:max-w-[560px] lg:max-w-[470px] min-[1440px]:max-w-[560px]">
-            {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
-            <div class="grid">
-                <div data-hero-panel data-hero-content class="[grid-area:1/1]">
-                    <p class="t-label flex items-center gap-3 uppercase text-hero-muted">
-                        <span class="relative flex h-2 w-2 shrink-0">
-                            <span class="absolute inset-0 rounded-full bg-signal opacity-60 motion-safe:animate-ping"></span>
-                            <span class="relative h-2 w-2 rounded-full bg-signal"></span>
-                        </span>
-                        <span>CH 00 — Church of God · {{ config('ministry.subheader') }}</span>
-                    </p>
+            {{-- The h1 keeps the full name as plain text for screen readers. The visible wordmark is a text lockup,
+                 aria-hidden: "COG" Montserrat 800, "Audio" Allison overlapping and tilted, "MINISTRY" spaced out below
+                 (brain/Decisions/hero-wordmark-fonts.md). Sizes: .hero-wordmark in app.css, phones in console.css. --}}
+            <h1 id="hero-title" data-hero-title class="sr-only">{{ config('ministry.name') }}</h1>
 
-                    {{-- The h1 keeps the full name as plain text for screen readers (hero.js splits its text). The visible
-                         wordmark is a text lockup, aria-hidden: "COG" Montserrat 800, "Audio" Allison overlapping and tilted,
-                         "MINISTRY" spaced out below (brain/Decisions/hero-wordmark-fonts.md). Sizes: .hero-wordmark in app.css. --}}
-                    <h1 id="hero-title" data-hero-title class="sr-only">{{ config('ministry.name') }}</h1>
-
-                    <div aria-hidden="true" class="hero-wordmark">
-                        <div class="hero-wordmark-box">
-                            <span class="hero-wordmark-cog block font-logo font-extrabold text-hero-ink">COG</span>
-                            <span class="hero-wordmark-audio block font-script text-hero-body">Audio</span>
-                        </div>
-                        <span class="hero-wordmark-ministry block text-hero-body">Ministry</span>
-                    </div>
-
-                    <p class="hero-tagline t-lead mt-3 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
-
-                    {{-- Theme verse (from config), all sizes. Hidden when no verse text is set. --}}
-                    @if (filled(config('ministry.verse.text')))
-                        <figure class="hero-verse mt-3 max-w-xl border-l-2 border-signal/70 pl-4 md:mt-5 md:pl-5 lg:mt-7">
-                            <blockquote class="text-base italic leading-snug text-hero-body lg:text-lg lg:leading-relaxed">
-                                <p>&ldquo;{{ config('ministry.verse.text') }}&rdquo;</p>
-                            </blockquote>
-                            @if (filled(config('ministry.verse.reference')))
-                                <figcaption class="mt-1.5 font-mono text-xs uppercase tracking-[0.12em] text-hero-muted">{{ config('ministry.verse.reference') }}</figcaption>
-                            @endif
-                        </figure>
-                    @endif
-
-                    @if ($nextService)
-                        @php($live = $nextService['live'])
-                        <a data-hero-next data-slots='@json($slots)' data-live-minutes="{{ \App\Support\ServiceSchedule::LIVE_MINUTES }}" data-state="{{ $live ? 'live' : 'next' }}" data-watch-url="{{ config('ministry.livestream_url') }}" @if ($live && config('ministry.livestream_url')) href="{{ config('ministry.livestream_url') }}" target="_blank" rel="noopener noreferrer" @endif class="-mb-3.5 mt-0.5 flex min-h-11 w-fit items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-hero-body">
-                            <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal data-[state=live]:bg-live-dot motion-safe:data-[state=live]:animate-pulse" data-hero-next-dot data-state="{{ $live ? 'live' : 'next' }}"></span>
-                            <span data-hero-next-text>{{ $live ? 'LIVE NOW · '.$nextService['clock'].' SERVICE'.(config('ministry.livestream_url') ? ' · WATCH →' : '') : 'NEXT · '.$nextService['label'] }}</span>
-                        </a>
-                    @endif
-
+            <div aria-hidden="true" class="hero-wordmark">
+                <div class="hero-wordmark-box">
+                    <span class="hero-wordmark-cog block font-logo font-extrabold text-hero-ink">COG</span>
+                    <span class="hero-wordmark-audio block font-script text-hero-body">Audio</span>
                 </div>
-
-                {{-- Chapters 1-3: desktop scroll story only (hidden below lg, where there is no story). They sit centred. --}}
-                @foreach ($chapters as $chapter)
-                    <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-start [grid-area:1/1] lg:invisible lg:flex lg:justify-center">
-                        <p class="t-label text-hero-muted">{{ $chapter['label'] }}</p>
-                        <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">{{ $chapter['line'] }}</p>
-                    </div>
-                @endforeach
-
-                {{-- Chapter 4, The room: sits right above the shared CTA row. --}}
-                <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-start [grid-area:1/1] lg:invisible lg:flex lg:justify-end">
-                    <p class="t-label text-hero-muted">SCENE 04 — THE ROOM</p>
-                    <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">We serve behind the sound.</p>
-                    <p class="t-lead mt-5 text-hero-body">Serve with us. Halina at sumama sa amin!</p>
-                </div>
+                <span class="hero-wordmark-ministry block text-hero-body">Ministry</span>
             </div>
 
-        </div>
+            <p class="hero-tagline t-lead mt-3 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
 
-        <div data-hero-dock class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[470px] lg:pt-0 min-[1440px]:max-w-[560px]">
+            {{-- Theme verse (from config), all sizes. Hidden when no verse text is set. --}}
+            @if (filled(config('ministry.verse.text')))
+                <figure class="hero-verse mt-3 max-w-xl border-l-2 border-signal/70 pl-4 md:mt-5 md:pl-5 lg:mt-7">
+                    <blockquote class="text-base italic leading-snug text-hero-body lg:text-lg lg:leading-relaxed">
+                        <p>&ldquo;{{ config('ministry.verse.text') }}&rdquo;</p>
+                    </blockquote>
+                    @if (filled(config('ministry.verse.reference')))
+                        <figcaption class="mt-1.5 font-mono text-xs uppercase tracking-[0.12em] text-hero-muted">{{ config('ministry.verse.reference') }}</figcaption>
+                    @endif
+                </figure>
+            @endif
+
+            @if ($nextService)
+                @php($live = $nextService['live'])
+                <a data-hero-next data-slots='@json($slots)' data-live-minutes="{{ \App\Support\ServiceSchedule::LIVE_MINUTES }}" data-state="{{ $live ? 'live' : 'next' }}" data-watch-url="{{ config('ministry.livestream_url') }}" @if ($live && config('ministry.livestream_url')) href="{{ config('ministry.livestream_url') }}" target="_blank" rel="noopener noreferrer" @endif class="mt-2 flex min-h-11 w-fit items-center gap-2.5 whitespace-nowrap font-mono text-xs uppercase tracking-[0.14em] text-hero-body lg:mt-6">
+                    <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal data-[state=live]:bg-live-dot motion-safe:data-[state=live]:animate-pulse" data-hero-next-dot data-state="{{ $live ? 'live' : 'next' }}"></span>
+                    <span data-hero-next-text>{{ $live ? 'LIVE NOW · '.$nextService['clock'].' SERVICE'.(config('ministry.livestream_url') ? ' · WATCH →' : '') : 'NEXT · '.$nextService['label'] }}</span>
+                </a>
+            @endif
+        </div>
+    </div>
+
+    {{-- The controllable console: fills the leftover height below lg; behind and right of the copy from lg. --}}
+    <x-hero.console />
+
+    {{-- Dock: the volunteers chip and the CTAs. Phones: full width under the console. Desktop: under the copy. --}}
+    <div data-hero-dock class="hero-dock relative z-10 mx-auto w-full max-w-7xl flex-none px-5 pb-4 md:px-11 md:pb-9 lg:px-8 lg:pb-0 lg:pt-10">
+        <div class="md:max-w-[560px] lg:max-w-[420px] xl:max-w-[470px] min-[1440px]:max-w-[560px]">
             {{-- Links to the volunteers section (smooth scroll: index.js). Phones show the short line only. --}}
-            <a href="#join" class="hero-pill mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg lg:mb-0">
+            <a href="#join" class="hero-pill mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg lg:mb-4">
                 <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
                 <span class="min-w-0 md:hidden">Volunteers needed</span>
                 <span class="hidden min-w-0 md:inline">Volunteers needed &mdash; sound, stream, stage</span>
             </a>
 
-            <div data-hero-cta class="hero-cta mt-3 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
+            <div data-hero-cta class="hero-cta flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('home').'#join'" />
-                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="hero-ghost min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
+                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="hero-ghost min-h-12 w-full whitespace-nowrap md:w-auto"><span class="hero-ghost-see">See</span> Service Times</x-button>
             </div>
         </div>
     </div>

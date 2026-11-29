@@ -22,6 +22,17 @@ Alpine.start();
     }
 });
 
+// The controllable hero console (resources/js/console): its own chunk, on every device and with reduced motion too (the
+// controls work without motion). Fetched after the hero paints, so the hero text is never blocked.
+const consoleRoot = document.querySelector('[data-console]');
+if (consoleRoot) {
+    const startConsole = () =>
+        import('./console/index')
+            .then(({ initConsole }) => initConsole(consoleRoot))
+            .catch((error) => console.error(error));
+    requestAnimationFrame(() => setTimeout(startConsole, 0));
+}
+
 // Homepage motion layer (GSAP, Lenis, Three.js): its own chunk, fetched only on pages that opt in,
 // and never with reduced motion. If it fails, the server-rendered page is already complete.
 if (document.querySelector('[data-home-fx]') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

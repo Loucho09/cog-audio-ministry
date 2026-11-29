@@ -95,7 +95,7 @@ it('uses Manila time whatever zone the clock is in', function () {
     expect($slot['live'])->toBeFalse()->and($slot['starts_at']->format('Y-m-d H:i'))->toBe('2026-11-29 09:00');
 });
 
-it('shows the next service on the homepage and in the scene screen', function () {
+it('shows the next service in the hero badge', function () {
     $this->travelTo(manila('2026-11-28 10:00'));
     $branch = Branch::factory()->create(['is_main' => true]);
     Service::factory()->create(['branch_id' => $branch->id, 'day_of_week' => 0, 'start_time' => '09:00:00', 'name' => 'Sunday Service', 'is_active' => true, 'starts_on' => null, 'ends_on' => null]);
@@ -103,7 +103,7 @@ it('shows the next service on the homepage and in the scene screen', function ()
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)->toContain('NEXT · SUN 9:00 AM')
-        ->and($html)->toMatch('/SCENE 03<\/span>\s*<span data-hero-screen>SUN 9:00 AM SERVICE<\/span>/');
+        ->and($html)->not->toContain('data-hero-screen');
 });
 
 it('shows Live now while the service is in its window', function () {
@@ -114,14 +114,14 @@ it('shows Live now while the service is in its window', function () {
     $this->get('/')->assertOk()->assertSee('LIVE NOW · 9:00 AM SERVICE · WATCH →', false);
 });
 
-it('shows no next-service line and SUNDAY SERVICE on the scene screen with an empty schedule', function () {
+it('shows no next-service line with an empty schedule', function () {
     Branch::factory()->create(['is_main' => true]);
 
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)->not->toContain('NEXT · ')
         ->and($html)->not->toContain('LIVE NOW')
-        ->and($html)->toMatch('/SCENE 03<\/span>\s*<span data-hero-screen>SUNDAY SERVICE<\/span>/');
+        ->and($html)->not->toContain('data-hero-next');
 });
 
 it('shows LIVE NOW with the livestream link at Sunday 5:32 PM for the 5:30 PM service', function () {
