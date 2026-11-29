@@ -150,7 +150,6 @@ it('renders a mailto link for the ministry email', function () {
 it('shows the text logo placeholder when no logo file exists', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('>COG</span>', false)
         ->assertDontSee('images/logo-40.webp', false);
 })->skip(fn () => file_exists(public_path('images/logo-40.webp')), 'public/images/logo-40.webp exists, so the placeholder is not rendered.');
 
@@ -160,20 +159,14 @@ it('shows the logo image with empty alt when the logo file exists', function () 
         ->assertSee('src="'.asset('images/logo-40.webp').'"', false)
         ->assertSee(asset('images/logo-80.webp').' 2x', false)
         ->assertSee(asset('images/logo-120.webp').' 3x', false)
-        ->assertSee('alt=""', false)
-        ->assertDontSee('>COG</span>', false);
+        ->assertSee('alt=""', false);
 })->skip(fn () => ! file_exists(public_path('images/logo-40.webp')), 'public/images/logo-40.webp does not exist yet.');
 
-it('uses the WebP wordmark in the hero and preloads it only below lg', function () {
-    $response = $this->get('/')->assertOk();
-
-    $response->assertSee('src="'.asset('images/logo-full-alpha.webp').'"', false);
-    $response->assertDontSee('images/logo-full.png', false);
-
-    if (file_exists(public_path('images/logo-full-alpha.webp'))) {
-        $response->assertSee('rel="preload" as="image" href="'.asset('images/logo-full-alpha.webp').'"', false)
-            ->assertSee('media="(max-width: 1023px)"', false);
-    }
+it('renders the hero wordmark as text with no logo image or preload', function () {
+    $this->get('/')->assertOk()
+        ->assertDontSee('logo-full-alpha.webp', false)
+        ->assertSee('font-logo', false)
+        ->assertSee('font-script', false);
 });
 
 it('no longer has the retired join form URL config key', function () {

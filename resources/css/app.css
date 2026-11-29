@@ -670,6 +670,12 @@ html:not(.dark) .hero-grain {
     }
 }
 
+@media (min-width: 1024px) {
+    .hero-wordmark {
+        font-size: clamp(72px, 8vw, 110px);
+    }
+}
+
 /* Contact shadow under the desk (phones and tablets). Normal blend, so it sits beneath the screen-blended stage. */
 .hero-shadow {
     background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0));
@@ -705,13 +711,9 @@ html:not(.dark) .hero-grain {
 }
 
 /* Hero theme (light and dark). Colours are hero-* tokens; these rules only change what the tokens cannot express:
-   the light render of the wordmark (the logo is white glyphs, so it is made black), the contact shadow tone, and the
+   the contact shadow tone, and the
    poster dip. The dip (hero.js, on theme-change) hides the poster art for a moment while the hero background tweens,
    so a light render never shows through the dark background (or the reverse). */
-html:not(.dark) .hero-wordmark img {
-    filter: brightness(0) opacity(0.92);
-}
-
 html:not(.dark) .hero-shadow {
     background: radial-gradient(closest-side, rgb(var(--color-hero-ink) / 0.22), rgb(var(--color-hero-ink) / 0));
 }

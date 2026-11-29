@@ -7,7 +7,7 @@ it('loads the Schibsted Grotesk, JetBrains Mono, Montserrat 800 and Allison font
         ->assertDontSee('family=inter', false);
 });
 
-it('sets the hero title as plain text with no script accent', function () {
+it('keeps the hero h1 as plain text and the script wordmark aria-hidden', function () {
     $dom = new DOMDocument;
     @$dom->loadHTML($this->get('/')->assertOk()->getContent());
     $xpath = new DOMXPath($dom);
@@ -16,5 +16,6 @@ it('sets the hero title as plain text with no script accent', function () {
 
     expect(trim($h1->textContent))->toBe(config('ministry.name'))
         ->and($xpath->query('//h1[@id="hero-title"]//*')->length)->toBe(0)
-        ->and($xpath->query('//*[contains(@class, "font-script")]')->length)->toBe(0);
+        ->and($xpath->query('//*[contains(@class, "font-script")]')->length)->toBe(1)
+        ->and($xpath->query('//*[@aria-hidden="true"]//*[contains(@class, "font-script")]')->length)->toBe(1);
 });
