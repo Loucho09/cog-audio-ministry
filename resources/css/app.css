@@ -88,6 +88,10 @@
     --color-hero-chip: 15 23 42; /* tooltip pill at 80% */
     --color-hero-chip-line: 51 65 85; /* #334155 */
     --color-hero-outline: 71 85 105; /* #475569 See Service Times border */
+    /* The console surface sits on the same navy as the hero here, so it is lifted a little to stay clearly readable at load. */
+    --color-hw-plane: 27 37 56; /* #1B2538 */
+    --color-hw-div: 40 52 74; /* #28344A */
+    --color-hw-dim: 126 142 166; /* #7E8EA6 */
     color-scheme: dark;
 }
 
@@ -551,52 +555,44 @@ html:not(.dark) .hero-stage {
     -webkit-text-stroke: 1px rgb(255 255 255 / 0.35);
 }
 
-/* Hero background: the cover photo's look rebuilt in CSS. Diagonal light streaks (two red from the top right,
-   one blue from the lower left) and film grain. Static, decorative. */
+/* Hero background: the cover photo's look rebuilt in CSS. Three soft light washes (two red from the top right, one blue from
+   the lower left) and film grain. Each is a big ellipse with a radial gradient that eases to transparent, so there is
+   no edge to see: no filter, no mask, nothing to cut. Static, decorative. Red is the scoped hero exception. */
 .hero-streak {
     position: absolute;
-    width: 150vw;
     border-radius: 9999px;
     transform: rotate(-33deg);
     transform-origin: center;
-    filter: blur(36px);
 }
 
 .hero-streak-red {
-    top: 6%;
-    left: -12vw;
-    height: 18vh;
-    background: linear-gradient(90deg, transparent 18%, rgb(var(--color-hero-red) / 0.5) 52%, rgb(var(--color-hero-red) / 0.2) 78%, transparent);
+    left: 42vw;
+    top: -6vh;
+    width: 76vw;
+    height: 34vh;
+    background: radial-gradient(closest-side, rgb(var(--color-hero-red) / 0.5), rgb(var(--color-hero-red) / 0.36) 26%, rgb(var(--color-hero-red) / 0.16) 58%, rgb(var(--color-hero-red) / 0.04) 82%, rgb(var(--color-hero-red) / 0));
 }
 
 .hero-streak-red-thin {
-    top: 34%;
-    left: 4vw;
-    height: 7vh;
-    filter: blur(22px);
-    background: linear-gradient(90deg, transparent 22%, rgb(var(--color-hero-red) / 0.38) 55%, transparent 85%);
+    left: 56vw;
+    top: 28vh;
+    width: 54vw;
+    height: 16vh;
+    background: radial-gradient(closest-side, rgb(var(--color-hero-red) / 0.4), rgb(var(--color-hero-red) / 0.26) 30%, rgb(var(--color-hero-red) / 0.1) 62%, rgb(var(--color-hero-red) / 0));
 }
 
 .hero-streak-blue {
-    bottom: -6%;
-    left: -70vw;
-    height: 16vh;
-    background: linear-gradient(90deg, transparent 20%, rgb(var(--color-primary-dark) / 0.32) 60%, transparent 90%);
+    left: -30vw;
+    bottom: -12vh;
+    width: 100vw;
+    height: 30vh;
+    background: radial-gradient(closest-side, rgb(var(--color-primary-dark) / 0.34), rgb(var(--color-primary-dark) / 0.2) 34%, rgb(var(--color-primary-dark) / 0.06) 70%, rgb(var(--color-primary-dark) / 0));
 }
 
 .hero-grain {
     opacity: 0.14;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-/* Desktop: the red streaks fade out before the copy column (left third), so the headline sits on clean ground. */
-@media (min-width: 1024px) {
-    .hero-streak-red,
-    .hero-streak-red-thin {
-        -webkit-mask-image: linear-gradient(to right, transparent 34%, rgb(0 0 0) 66%);
-        mask-image: linear-gradient(to right, transparent 34%, rgb(0 0 0) 66%);
-    }
 }
 
 /* Dark desktop: all streaks at 40% of their light-era strength (hero-master-fix, C). Light: streaks at about 15%. */
@@ -614,22 +610,25 @@ html:not(.dark) .hero-grain {
     opacity: 0.05;
 }
 
-/* Below lg (tablet and phone), the hero's red streaks are 40% as strong, deeper (#7F1D1D) and moved off the wordmark,
-   to the right and behind the desk. Desktop streaks are unchanged. */
+/* Below lg (tablet and phone), the red washes are 40% as strong, deeper (#7F1D1D) and moved off the wordmark, to the
+   right and behind the console. Desktop washes are unchanged. */
 @media (max-width: 1023.98px) {
     .hero-streak-red {
-        top: 54%;
-        left: 22vw;
-        height: 14vh;
+        top: 42vh;
+        left: 28vw;
+        width: 100vw;
+        height: 28vh;
         opacity: 0.4;
-        background: linear-gradient(90deg, transparent 18%, rgb(var(--color-hero-red-deep) / 0.5) 52%, rgb(var(--color-hero-red-deep) / 0.2) 78%, transparent);
+        background: radial-gradient(closest-side, rgb(var(--color-hero-red-deep) / 0.5), rgb(var(--color-hero-red-deep) / 0.36) 26%, rgb(var(--color-hero-red-deep) / 0.16) 58%, rgb(var(--color-hero-red-deep) / 0.04) 82%, rgb(var(--color-hero-red-deep) / 0));
     }
 
     .hero-streak-red-thin {
-        top: 66%;
-        left: 40vw;
+        top: 62vh;
+        left: 44vw;
+        width: 80vw;
+        height: 14vh;
         opacity: 0.4;
-        background: linear-gradient(90deg, transparent 22%, rgb(var(--color-hero-red-deep) / 0.38) 55%, transparent 85%);
+        background: radial-gradient(closest-side, rgb(var(--color-hero-red-deep) / 0.4), rgb(var(--color-hero-red-deep) / 0.26) 30%, rgb(var(--color-hero-red-deep) / 0.1) 62%, rgb(var(--color-hero-red-deep) / 0));
     }
 }
 
@@ -687,6 +686,27 @@ html:not(.dark) .hero-grain {
     text-transform: uppercase;
 }
 
+/* Short desktop screens (1280x720 and similar): the copy column must clear the readout rail, so the wordmark and the
+   spacing shrink with the height. Nothing is hidden. */
+@media (min-width: 1024px) and (max-height: 800px) {
+    .hero-wordmark {
+        --k: 1.12;
+    }
+
+    .hero-copy {
+        padding-top: 84px;
+        padding-bottom: 4rem;
+    }
+
+    .hero-copy .hero-tagline {
+        margin-top: 0.75rem;
+    }
+
+    .hero-copy .hero-verse {
+        margin-top: 1rem;
+    }
+}
+
 /* Short phones (height under 700px): no tagline or verse, wordmark smaller, Join us and See Service Times side by side. */
 @media (max-width: 767.98px) and (max-height: 699px) {
     .hero-wordmark {
@@ -725,8 +745,9 @@ html:not(.dark) .hero-grain {
 /* Hero scrims (design .sscr). Below lg a bottom fade lets the CTAs sit on the console; from lg a left-to-right scrim keeps
    the copy readable over the console and the desk. Both use the hero background token, so each theme fades into itself. */
 .hero-fade {
-    /* Dark console navy in both themes: the CTAs always sit on dark (design .ob / .pill are dark pieces). */
-    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 0) 66%, rgb(var(--color-console) / 0.78) 84%, rgb(var(--color-console) / 0.95) 100%);
+    /* Dark console navy in both themes: the CTAs always sit on dark (design .ob / .pill are dark pieces). Eased (smoothstep)
+       stops, so there is no visible band. */
+    background: linear-gradient(180deg, rgb(var(--color-console) / 0.000) 60%, rgb(var(--color-console) / 0.027) 64%, rgb(var(--color-console) / 0.099) 68%, rgb(var(--color-console) / 0.205) 72%, rgb(var(--color-console) / 0.334) 76%, rgb(var(--color-console) / 0.475) 80%, rgb(var(--color-console) / 0.616) 84%, rgb(var(--color-console) / 0.745) 88%, rgb(var(--color-console) / 0.851) 92%, rgb(var(--color-console) / 0.923) 96%, rgb(var(--color-console) / 0.950) 100%);
 }
 
 /* The dock: See Service Times and the volunteers pill below lg, light on dark in both themes. */
@@ -742,27 +763,6 @@ html:not(.dark) .hero-grain {
         background: rgb(var(--color-hero-pill));
         color: rgb(var(--color-hero-dock-ink));
     }
-}
-
-/* Left-to-right scrim from lg (design .sscr). Stops sit past the copy column (it ends near 50% at every width) so the
-   text is never over the console. Dark .96 > .88 > .4 > 0, light 1 > .97 > .6 > 0. */
-.hero-sscr {
-    --s1: 0.96;
-    --s2: 0.9;
-    --s3: 0.4;
-    --p2: 46%;
-    --p3: 56%;
-    --p4: 68%;
-    background: linear-gradient(90deg, rgb(var(--color-hero-bg) / var(--s1)) 0%, rgb(var(--color-hero-bg) / var(--s2)) var(--p2), rgb(var(--color-hero-bg) / var(--s3)) var(--p3), rgb(var(--color-hero-bg) / 0) var(--p4));
-}
-
-html:not(.dark) .hero-sscr {
-    --s1: 1;
-    --s2: 0.97;
-    --s3: 0.6;
-    --p2: 50%;
-    --p3: 60%;
-    --p4: 72%;
 }
 
 /* The hero's CSS console (home/partials/hero-console.blade.php). Hardware: it keeps the dark console surface in both
@@ -787,8 +787,12 @@ html:not(.dark) .hero-sscr {
 @media (min-width: 1024px) {
     .hero-console {
         top: 26%;
-        left: 36%;
+        left: 47%;
         height: auto;
+        /* The console itself fades out to the left (eased, smoothstep stops), so it blends into the hero background in both
+           themes with no scrim painted over it. It starts clear of the copy column (which ends near 48-50% of the width); the box starts at 47%. */
+        -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.000) 3.0%, rgb(0 0 0 / 0.028) 5.7%, rgb(0 0 0 / 0.104) 8.4%, rgb(0 0 0 / 0.216) 11.1%, rgb(0 0 0 / 0.352) 13.8%, rgb(0 0 0 / 0.500) 16.5%, rgb(0 0 0 / 0.648) 19.2%, rgb(0 0 0 / 0.784) 21.9%, rgb(0 0 0 / 0.896) 24.6%, rgb(0 0 0 / 0.972) 27.3%, rgb(0 0 0 / 1.000) 30.0%);
+        mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.000) 3.0%, rgb(0 0 0 / 0.028) 5.7%, rgb(0 0 0 / 0.104) 8.4%, rgb(0 0 0 / 0.216) 11.1%, rgb(0 0 0 / 0.352) 13.8%, rgb(0 0 0 / 0.500) 16.5%, rgb(0 0 0 / 0.648) 19.2%, rgb(0 0 0 / 0.784) 21.9%, rgb(0 0 0 / 0.896) 24.6%, rgb(0 0 0 / 0.972) 27.3%, rgb(0 0 0 / 1.000) 30.0%);
     }
 }
 
@@ -804,8 +808,8 @@ html:not(.dark) .hero-sscr {
     overflow: hidden;
     perspective: 1000px;
     perspective-origin: 50% -10%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgb(0 0 0 / 0.6) 11%, #000 22%);
-    mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgb(0 0 0 / 0.6) 11%, #000 22%);
+    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.000) 0.0%, rgb(0 0 0 / 0.000) 2.0%, rgb(0 0 0 / 0.028) 4.4%, rgb(0 0 0 / 0.104) 6.8%, rgb(0 0 0 / 0.216) 9.2%, rgb(0 0 0 / 0.352) 11.6%, rgb(0 0 0 / 0.500) 14.0%, rgb(0 0 0 / 0.648) 16.4%, rgb(0 0 0 / 0.784) 18.8%, rgb(0 0 0 / 0.896) 21.2%, rgb(0 0 0 / 0.972) 23.6%, rgb(0 0 0 / 1.000) 26.0%);
+    mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.000) 0.0%, rgb(0 0 0 / 0.000) 2.0%, rgb(0 0 0 / 0.028) 4.4%, rgb(0 0 0 / 0.104) 6.8%, rgb(0 0 0 / 0.216) 9.2%, rgb(0 0 0 / 0.352) 11.6%, rgb(0 0 0 / 0.500) 14.0%, rgb(0 0 0 / 0.648) 16.4%, rgb(0 0 0 / 0.784) 18.8%, rgb(0 0 0 / 0.896) 21.2%, rgb(0 0 0 / 0.972) 23.6%, rgb(0 0 0 / 1.000) 26.0%);
 }
 
 @media (min-width: 768px) {
@@ -1426,4 +1430,14 @@ html.theme-transition *::after {
    modal images carry dark:brightness-90 directly. */
 .dark .photo-tone img {
     filter: saturate(0.82) contrast(1.03) brightness(0.9);
+}
+
+/* Marquee band edges (home/marquee): eased fades between the page and the dark console band, in both themes. The top one
+   comes from the hero background, the bottom one goes to the page background (smoothstep stops, no visible band). */
+.band-fade-in {
+    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 1.000) 0%, rgb(var(--color-hero-bg) / 0.972) 10%, rgb(var(--color-hero-bg) / 0.896) 20%, rgb(var(--color-hero-bg) / 0.784) 30%, rgb(var(--color-hero-bg) / 0.648) 40%, rgb(var(--color-hero-bg) / 0.500) 50%, rgb(var(--color-hero-bg) / 0.352) 60%, rgb(var(--color-hero-bg) / 0.216) 70%, rgb(var(--color-hero-bg) / 0.104) 80%, rgb(var(--color-hero-bg) / 0.028) 90%, rgb(var(--color-hero-bg) / 0.000) 100%);
+}
+
+.band-fade-out {
+    background: linear-gradient(180deg, rgb(var(--color-background) / 0.000) 0%, rgb(var(--color-background) / 0.028) 10%, rgb(var(--color-background) / 0.104) 20%, rgb(var(--color-background) / 0.216) 30%, rgb(var(--color-background) / 0.352) 40%, rgb(var(--color-background) / 0.500) 50%, rgb(var(--color-background) / 0.648) 60%, rgb(var(--color-background) / 0.784) 70%, rgb(var(--color-background) / 0.896) 80%, rgb(var(--color-background) / 0.972) 90%, rgb(var(--color-background) / 1.000) 100%);
 }

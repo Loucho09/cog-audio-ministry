@@ -22,9 +22,14 @@
 
     {{-- One editorial block: the statement runs cols 1-7; vision and mission stack in cols 9-12 with a hairline. --}}
     <div class="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
-        <p class="text-xl leading-relaxed text-body sm:text-2xl lg:col-span-7 lg:text-[1.75rem] lg:leading-snug">
-            The Audio Ministry cares for the sound, stage, and livestream of our services in Dasmariñas, so worship can be heard and shared by everyone in the room and at home.
-        </p>
+        <div class="lg:col-span-7">
+            <p class="t-lead max-w-xl text-muted">
+                We serve our church through sound. Whether you mix, stream, or set up the stage, there is a place for you to serve with us.
+            </p>
+            <p class="mt-6 text-xl leading-relaxed text-body sm:text-2xl lg:text-[1.75rem] lg:leading-snug">
+                The Audio Ministry cares for the sound, stage, and livestream of our services in Dasmariñas, so worship can be heard and shared by everyone in the room and at home.
+            </p>
+        </div>
 
         <div class="grid gap-8 border-t border-border pt-8 sm:grid-cols-2 sm:gap-6 lg:col-span-4 lg:col-start-9 lg:block lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <article aria-labelledby="vision-title" class="lg:border-b lg:border-border lg:pb-8">

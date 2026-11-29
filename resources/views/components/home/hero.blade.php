@@ -58,11 +58,10 @@
     {{-- Below lg: the console fades into the hero background at the bottom, so the CTAs sit on it. From lg: a left-to-right
          scrim keeps the copy column readable over the console and the desk. --}}
     <div aria-hidden="true" class="hero-fade pointer-events-none absolute inset-0 lg:hidden"></div>
-    <div aria-hidden="true" class="hero-sscr pointer-events-none absolute inset-0 hidden lg:block"></div>
 
     {{-- Copy. Phones and tablets: the text block on top, the pill and CTAs pushed to the bottom (over the console).
          Desktop: all of it centred in the left column. --}}
-    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pb-6 pt-[84px] md:px-11 md:pb-9 md:pt-[104px] lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
+    <div class="hero-copy relative z-10 mx-auto flex w-full max-w-7xl min-h-0 flex-1 flex-col px-6 pb-6 pt-[84px] md:px-11 md:pb-9 md:pt-[104px] lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
         <div class="md:max-w-[560px] lg:max-w-[460px] xl:max-w-[38rem]">
             {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
             <div class="grid">
@@ -109,9 +108,6 @@
                         </p>
                     @endif
 
-                    <p class="mt-6 hidden max-w-xl text-base leading-relaxed text-hero-body lg:block sm:text-lg">
-                        We serve our church through sound. Whether you mix, stream, or set up the stage, there is a place for you to serve with us.
-                    </p>
                 </div>
 
                 {{-- Chapters 1-3: desktop scroll story only (hidden below lg, where there is no story). They sit centred. --}}
