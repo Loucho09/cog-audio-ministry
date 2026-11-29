@@ -92,7 +92,7 @@ it('renders the hero poster as two decorative pictures, one per theme, each with
             ->and($img->item(0)->getAttribute('src'))->toBe(asset($expected['jpg']))
             ->and($img->item(0)->getAttribute('width'))->toBe('1600')
             ->and($img->item(0)->getAttribute('height'))->toBe('1000')
-            ->and($img->item(0)->getAttribute('loading'))->toBe('lazy')
+            ->and($img->item(0)->getAttribute('loading'))->toBe('')
             ->and($img->item(0)->getAttribute('alt'))->toBe('');
     }
 });
