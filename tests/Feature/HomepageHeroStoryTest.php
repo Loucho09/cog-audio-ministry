@@ -82,7 +82,7 @@ it('renders the CSS console as the hero visual: decorative, PASTOR present, no g
 it('shows SUNDAY SERVICE on the console scene screen when there is no schedule', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toMatch('/SCENE 03<\/span>\s*<span>SUNDAY SERVICE<\/span>\s*<span class="hc-onair">/');
+    expect($html)->toMatch('/SCENE 03<\/span>\s*<span data-hero-screen>SUNDAY SERVICE<\/span>\s*<span class="hc-onair">/');
 });
 
 it('hides the 3D stage below lg, so the canvas never runs in the phone and tablet layout', function () {

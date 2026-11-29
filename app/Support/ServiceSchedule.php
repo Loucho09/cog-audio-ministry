@@ -53,7 +53,7 @@ class ServiceSchedule
      * in Manila time. Slots with a malformed day or time are skipped. Null when nothing usable is scheduled.
      *
      * @param  iterable<int, array{day?: mixed, times?: mixed}>  $weekly  The 'weekly' lines from build().
-     * @return array{label: string, live: bool, starts_at: CarbonImmutable}|null label is e.g. "SUN 9:00 AM".
+     * @return array{label: string, clock: string, live: bool, starts_at: CarbonImmutable}|null label is e.g. "SUN 9:00 AM".
      */
     public static function nextOccurrence(iterable $weekly, CarbonImmutable $now, int $liveMinutes = self::LIVE_MINUTES): ?array
     {
@@ -85,6 +85,7 @@ class ServiceSchedule
                 if ($best === null || $when->lessThan($best['starts_at'])) {
                     $best = [
                         'label' => strtoupper(substr(self::WEEKDAYS[$dow], 0, 3)).' '.$at->format('g:i A'),
+                        'clock' => $at->format('g:i A'),
                         'live' => $when->lessThanOrEqualTo($now),
                         'starts_at' => $when,
                     ];
@@ -93,6 +94,42 @@ class ServiceSchedule
         }
 
         return $best;
+    }
+
+    /**
+     * Weekly slots as plain data for the hero's client-side refresh: day 0-6 (Sunday = 0), 24h time, labels.
+     *
+     * @param  iterable<int, array{day?: mixed, times?: mixed}>  $weekly
+     * @return array<int, array{day: int, time: string, label: string, clock: string}>
+     */
+    public static function slots(iterable $weekly): array
+    {
+        $slots = [];
+
+        foreach ($weekly as $line) {
+            $dow = array_search($line['day'] ?? null, self::WEEKDAYS, true);
+            if ($dow === false || ! is_iterable($line['times'] ?? null)) {
+                continue;
+            }
+
+            foreach ($line['times'] as $time) {
+                try {
+                    $at = CarbonImmutable::createFromFormat('!g:i A', trim((string) $time), self::TIMEZONE);
+                } catch (\Throwable) {
+                    continue;
+                }
+                if ($at instanceof CarbonImmutable) {
+                    $slots[] = [
+                        'day' => $dow,
+                        'time' => $at->format('H:i'),
+                        'label' => strtoupper(substr(self::WEEKDAYS[$dow], 0, 3)).' '.$at->format('g:i A'),
+                        'clock' => $at->format('g:i A'),
+                    ];
+                }
+            }
+        }
+
+        return $slots;
     }
 
     public static function badge(CarbonImmutable $date, CarbonImmutable $today): ?string

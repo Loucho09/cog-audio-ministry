@@ -102,8 +102,8 @@ it('shows the next service on the homepage and in the scene screen', function ()
 
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toContain('Next service &middot; SUN 9:00 AM')
-        ->and($html)->toMatch('/SCENE 03<\/span>\s*<span>SUN 9:00 AM SERVICE<\/span>/');
+    expect($html)->toContain('NEXT · SUN 9:00 AM')
+        ->and($html)->toMatch('/SCENE 03<\/span>\s*<span data-hero-screen>SUN 9:00 AM SERVICE<\/span>/');
 });
 
 it('shows Live now while the service is in its window', function () {
@@ -111,7 +111,7 @@ it('shows Live now while the service is in its window', function () {
     $branch = Branch::factory()->create(['is_main' => true]);
     Service::factory()->create(['branch_id' => $branch->id, 'day_of_week' => 0, 'start_time' => '09:00:00', 'name' => 'Sunday Service', 'is_active' => true, 'starts_on' => null, 'ends_on' => null]);
 
-    $this->get('/')->assertOk()->assertSee('Live now &middot; SUN 9:00 AM', false);
+    $this->get('/')->assertOk()->assertSee('LIVE NOW · 9:00 AM SERVICE · WATCH →', false);
 });
 
 it('shows no next-service line and SUNDAY SERVICE on the scene screen with an empty schedule', function () {
@@ -119,7 +119,22 @@ it('shows no next-service line and SUNDAY SERVICE on the scene screen with an em
 
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->not->toContain('Next service &middot;')
-        ->and($html)->not->toContain('Live now &middot;')
-        ->and($html)->toMatch('/SCENE 03<\/span>\s*<span>SUNDAY SERVICE<\/span>/');
+    expect($html)->not->toContain('NEXT · ')
+        ->and($html)->not->toContain('LIVE NOW')
+        ->and($html)->toMatch('/SCENE 03<\/span>\s*<span data-hero-screen>SUNDAY SERVICE<\/span>/');
+});
+
+it('shows LIVE NOW with the livestream link at Sunday 5:32 PM for the 5:30 PM service', function () {
+    config(['ministry.livestream_url' => 'https://www.facebook.com/COGAudioDasma/live']);
+    $this->travelTo(manila('2026-11-29 17:32'));
+    $branch = Branch::factory()->create(['is_main' => true]);
+    foreach (['17:30:00', '19:30:00'] as $time) {
+        Service::factory()->create(['branch_id' => $branch->id, 'day_of_week' => 0, 'start_time' => $time, 'name' => 'Sunday Service', 'is_active' => true, 'starts_on' => null, 'ends_on' => null]);
+    }
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('LIVE NOW · 5:30 PM SERVICE · WATCH →')
+        ->and($html)->toContain('href="https://www.facebook.com/COGAudioDasma/live"')
+        ->and($html)->toContain('data-hero-next');
 });

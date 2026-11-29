@@ -46,15 +46,59 @@ function update(slots, liveMinutes) {
     if (label) label.textContent = best.live ? 'LIVE NOW' : 'NEXT';
 }
 
+// Hero badge + console screen: same live/next rule, from the JSON slots the server rendered.
+function updateHero(hero, liveMinutes) {
+    let slots;
+    try {
+        slots = JSON.parse(hero.dataset.slots || '[]');
+    } catch {
+        return;
+    }
+
+    const now = manilaNow();
+    let best = null;
+
+    slots.forEach((slot) => {
+        const [h, m] = slot.time.split(':').map(Number);
+        const start = slot.day * 1440 + h * 60 + m;
+        const live = (now - start + WEEK_MINUTES) % WEEK_MINUTES < liveMinutes;
+        const distance = live ? -1 : (start - now + WEEK_MINUTES) % WEEK_MINUTES;
+        if (best === null || distance < best.distance) best = { slot, distance, live };
+    });
+
+    if (!best) return;
+
+    const url = hero.dataset.watchUrl;
+    const state = best.live ? 'live' : 'next';
+    hero.dataset.state = state;
+    hero.querySelector('[data-hero-next-dot]')?.setAttribute('data-state', state);
+    hero.querySelector('[data-hero-next-text]').textContent = best.live
+        ? `LIVE NOW · ${best.slot.clock} SERVICE${url ? ' · WATCH →' : ''}`
+        : `NEXT · ${best.slot.label}`;
+
+    if (best.live && url) {
+        hero.setAttribute('href', url);
+        hero.setAttribute('target', '_blank');
+        hero.setAttribute('rel', 'noopener');
+    } else {
+        ['href', 'target', 'rel'].forEach((a) => hero.removeAttribute(a));
+    }
+
+    const screen = document.querySelector('[data-hero-screen]');
+    if (screen) screen.textContent = `${best.slot.label} SERVICE`;
+}
+
 export function initNextService() {
     const root = document.getElementById('services');
-    if (!root) return;
+    const hero = document.querySelector('[data-hero-next]');
+    const slots = root ? [...root.querySelectorAll('[data-day][data-time]')] : [];
+    if (slots.length === 0 && !hero) return;
 
-    const slots = [...root.querySelectorAll('[data-day][data-time]')];
-    if (slots.length === 0) return;
-
-    const liveMinutes = Number(root.dataset.liveMinutes) || DEFAULT_LIVE_MINUTES;
-    const refresh = () => update(slots, liveMinutes);
+    const liveMinutes = Number(root?.dataset.liveMinutes || hero?.dataset.liveMinutes) || DEFAULT_LIVE_MINUTES;
+    const refresh = () => {
+        if (slots.length) update(slots, liveMinutes);
+        if (hero) updateHero(hero, liveMinutes);
+    };
     let timer = 0;
 
     // Refreshes once a minute, only while the tab is visible. Coming back refreshes at once.

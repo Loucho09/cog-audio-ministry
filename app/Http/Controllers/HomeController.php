@@ -54,6 +54,7 @@ class HomeController extends Controller
             'branch' => $branch,
             'schedule' => $schedule,
             'nextService' => ServiceSchedule::nextOccurrence($schedule['weekly'], $now),
+            'nextServiceSlots' => ServiceSchedule::slots($schedule['weekly']),
             'galleryImages' => $galleryImages,
             'teamMembers' => $teamMembers,
         ]);
