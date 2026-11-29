@@ -23,7 +23,8 @@ function light(meter, level) {
 export function createMeters(root, model, audio, ui, { reduced }) {
     const bank = root.querySelector('[data-cx-bank]');
     const warn = root.querySelector('[data-cx-warn]');
-    const chal = root.querySelector('[data-cx-challenge]');
+    // The challenge pill sits in the hero's CTA row (outside the console plane), so it is looked up on the page.
+    const chal = document.querySelector('[data-cx-challenge]');
     const toast = root.querySelector('[data-cx-toast]');
     let t = 0;
     let last = 0;
@@ -49,7 +50,6 @@ export function createMeters(root, model, audio, ui, { reduced }) {
         t += 0.13;
         const sound = model.soundOn && audio.ready;
         const wob = (i, k) => (reduced ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(t * 2.2 + i * k)));
-        const jitter = () => (reduced ? 0 : Math.random() * 0.04);
         const ml = sound ? audio.masterLevels() : null;
         const mainL = ml ? dbm(ml[0]) : 0;
         let sum = 0;
@@ -58,12 +58,12 @@ export function createMeters(root, model, audio, ui, { reduced }) {
         model.ch.forEach((c, i) => {
             let v;
             if (i === STREAM) {
-                v = sound ? (model.aud(STREAM) ? mainL * c.f ** 1.5 * 1.4 : 0) : model.chG(i) * IDLE[i] * 2.6 * wob(i, 1);
+                // No audio node: the stream send follows the MAIN level, scaled by its own fader.
+                v = sound ? (model.aud(STREAM) ? mainL * c.f ** 1.5 * 1.4 : 0) : model.chG(i) * IDLE[i] * 3.4 * wob(i, 1);
             } else if (sound) {
                 v = dbm((audio.level(i) ?? 0) * (i === FX ? 1.6 : 1));
             } else {
-                const g = model.chG(i);
-                v = g * IDLE[i] * 3.4 * wob(i, 1.7) + (g > 0 ? jitter() : 0);
+                v = model.chG(i) * IDLE[i] * 3.4 * wob(i, 1.7);
             }
             if (!Number.isFinite(v)) v = 0;
             c.lvl = c.lvl * 0.5 + v * 0.5;
@@ -94,7 +94,7 @@ export function createMeters(root, model, audio, ui, { reduced }) {
         if (feedback && !warned) ui.say('Feedback! Bring the PASTOR fader down.', true);
         warned = feedback;
 
-        if (!model.done) {
+        if (!model.done && !model.easing && chal) {
             const bandOk = BAND.filter((i) => model.aud(i)).every((i) => model.ch[i].f < 0.5 || model.ch[i].f < pastor.f - 0.25);
             if (model.aud(PASTOR) && pastor.f > 0.62 && pastor.f <= 0.9 && bandOk && (model.scene !== 'MESSAGE' || model.edited)) {
                 model.done = true;

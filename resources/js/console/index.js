@@ -26,7 +26,10 @@ export function initConsole(root) {
         spk.setAttribute('aria-pressed', String(model.soundOn));
         label.textContent = model.soundOn ? 'ON' : 'HEAR IT';
     };
+    let inView = true;
     async function setSound(on) {
+        // A tap while the tab is hidden or the hero is off-screen stays held until the page is back.
+        model.held = document.hidden || !inView;
         model.soundOn = on;
         setSpk();
         try {
@@ -46,25 +49,58 @@ export function initConsole(root) {
         setSound(!model.soundOn);
     });
 
-    // Hidden tab or hero scrolled away: the sound stops (the visitor taps HEAR IT again to resume).
-    const onHidden = () => {
-        if (document.hidden && model.soundOn) setSound(false);
-    };
-    document.addEventListener('visibilitychange', onHidden);
+    /* Held: the page pauses the sound (tab hidden, hero scrolled away) and resumes it when the page is back. The ON
+       label stays on; only a tap on the pill turns the sound off. */
+    async function setHeld(held) {
+        if (model.held === held) return;
+        model.held = held;
+        if (!model.soundOn) return;
+        try {
+            if (held) await audio.stop();
+            else await audio.start();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+    const syncHeld = () => setHeld(document.hidden || !inView);
+    document.addEventListener('visibilitychange', syncHeld);
     const io = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting && model.soundOn) setSound(false);
+        inView = entry.isIntersecting;
+        syncHeld();
     });
     io.observe(root);
 
-    // QA hook (spec §11.4): only with ?consoleDebug in the URL. Exposes state and analyser reads, nothing else.
+    // QA hook (spec §11): only with ?consoleDebug in the URL. Read-only: analyser handles and a copy of the state.
     if (new URLSearchParams(window.location.search).has('consoleDebug')) {
-        window.__console = { model, audio, ui, meters, setSound };
+        window.__console = {
+            get context() {
+                return audio.nodes()?.context ?? null;
+            },
+            /** AnalyserNodes: channels[0..13] (post-fader per channel), fx (reverb return), masterL, masterR. */
+            nodes: () => audio.nodes(),
+            state: () => ({
+                soundOn: model.soundOn,
+                held: model.held,
+                scene: model.scene,
+                edited: model.edited,
+                challengeDone: model.done,
+                selected: model.sel,
+                masterFader: model.master.f,
+                masterMute: model.master.mute,
+                faders: model.ch.map((c) => c.f),
+                gains: model.ch.map((c) => c.g),
+                pans: model.ch.map((c) => c.p),
+                eq: model.ch.map((c) => [...c.eq]),
+                mutes: model.ch.map((c) => c.mute),
+                solos: model.ch.map((c) => c.solo),
+            }),
+        };
     }
 
     return () => {
         meters.stop();
         io.disconnect();
-        document.removeEventListener('visibilitychange', onHidden);
+        document.removeEventListener('visibilitychange', syncHeld);
         if (model.soundOn) setSound(false);
     };
 }

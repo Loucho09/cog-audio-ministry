@@ -45,6 +45,19 @@ Users: visitor
 - MUTE/SOLO keys 14-17px tall (under the 32px target; stacked keys cannot each reach 32px). See [[Backlog]].
 - Unused `--color-hw-*` tokens remain in `app.css` (backlog).
 
+## 2026-11-30 gap-fix pass (commit 1768963)
+Owner brief "Controllable Console Hero (Full Build + Light/Dark Polish)". Status stays done.
+- Verified against brief: theme tokens, EQ graph, formulas already matched. The brief's console-reference.html was not provided; built from brief text.
+- Sound: AG saw pluck. CHOIR R same register and level, detuned x1.004, +30ms, formants 360/940. EG sine swell with triangle fifth. HOST/PASTOR speech: first syllable group always sounds.
+- Hold instead of off: hidden tab or hero off-screen now HOLDS (suspends AudioContext, ON label stays, resumes when back). A tap while held stays held. Previously it switched sound OFF. Behaviour change, owner sign-off pending (see [[Backlog]]).
+- fit(): brief formula clamp(64, (stageH-24)/0.9-236, 250) plus 6px shrink. MAIN-inside-stage rule only below 1024px (on desktop it shrank every fader to 96px).
+- Challenge check skipped while a scene recall eases (model.easing). MESSAGE to PRAYER easing passed through a "clear" mix and completed the challenge by itself.
+- Challenge pill moved off the console into the hero CTA row beside the Volunteers chip (one nowrap row). Visible chip text is "Volunteers needed" at every size; roles "sound, stream, stage" kept as sr-only. Phone chip 10px, 0.04em tracking. Compact phones (<720px tall) still hide the chip by earlier design, so the pill sits alone there.
+- TILT = 1/(scale*0.9) from measured plane scale.
+- data-role hooks on all controls. `?consoleDebug` exposes read-only `window.__console` (context, nodes() analysers, state()).
+- Verified: Pest 1067 pass / 1 skip; npm run build ok; pint ok. Playwright real-time audio check 106/106 (drives the real UI, reads AnalyserNodes, measures windows in AudioContext time). Screenshots 6 sizes x 2 themes, phone fit checks at 360x640, 375x667, 390x844, 412x915, 430x932: 138/138 (gaps <=16px, JOIN US visible, every cap incl MAIN hittable at 0 and full, no NaN, no console errors).
+- Open items: see [[Backlog]] (2026-11-30 console entries).
+
 Permissions: public, no auth.
 Out of scope: audio files, 3D desk (stays off).
 Tasks: none (single build).
