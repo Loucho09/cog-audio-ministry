@@ -1,3 +1,5 @@
+Obsolete 2026-11-29: replaced by [[hero-controllable-console]]
+
 # Hero console story + attention-seeking Join us button
 
 > Superseded in part 2026-11-29 by [[hero-css-console]] (3D desk off, CSS console, chapters as SCENEs, desktop only).

@@ -4,6 +4,8 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+- Remove unused --color-hw-* tokens from app.css (left after console hero rebuild, 2026-11-29)
+- Hero console MUTE/SOLO keys under 32px tap target; consider one larger toggle per strip on phones (2026-11-29; see [[hero-controllable-console]])
 - Decide what to do with the stray nested `COG_AUDIO/` Obsidian vault folder in the project root (Welcome.md, create a link.md); owner to confirm
 - Revisit Spatie teams feature before Phase 2 if owner wants it (current plan: `branch_id` + Policies + query scopes, no teams)
 - Tests depend on nothing built now (`withoutVite`); consider a CI workflow later (added 2026-11-24)

@@ -68,10 +68,12 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[dark-palette-navy]]: dark mode switches to navy #0B1120, headings #E2E8F0 (2026-11-29)
 - [[self-hosted-fonts]]: fonts served from `public/fonts/ministry`, Bunny removed, preloads in the public layout (2026-11-29)
 - [[homepage-full-improvement-decisions]]: 3D desk stays off, branch labels, join recipients, role/experience back in the join form, hero console colour exception, Lighthouse both ways (2026-11-29)
+- [[console-hero-color-exception]]: controllable console may use amber and red, no green; hero console only; scroll chapters removed (2026-11-29)
 
 ## Features
 - [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done pending owner check and push 2026-11-29; branch `homepage-hero-redesign`; tasks in [[homepage-full-improvement-tasks]])
-- [[hero-css-console]]: CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])
+- [[hero-controllable-console]]: playable 16-channel mixing desk hero with Web Audio "Amazing Grace", scenes, EQ, challenge (Phase 1 follow-up, done pending push 2026-11-29; replaces [[hero-css-console]] and [[hero-console-story]])
+- ~~[[hero-css-console]]~~ (obsolete 2026-11-29): CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])
 - [[hero-master-fix]]: hero bug fixes, 100svh per breakpoint, light/dark palette site-wide (Phase 1 follow-up, in progress 2026-11-29; tasks in [[hero-master-fix-tasks]]; absorbs mobile-pass slice 3)
 - [[homepage-redesign]]: "console at night, but clean" homepage: 3D dLive-style hero, CH 01 to CH 07 sections, GSAP/Lenis motion (Phase 1 rework, done 2026-11-27, owner browser check pending)
 - [[public-layout]]: navbar, footer, theme tokens, placeholder home page (Phase 1, done)
