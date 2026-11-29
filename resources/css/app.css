@@ -40,6 +40,27 @@
     --color-hero-chip: 255 255 255; /* tooltip pill */
     --color-hero-chip-line: 226 232 240; /* #E2E8F0 tooltip border */
     --color-hero-outline: 203 213 225; /* #CBD5E1 See Service Times border */
+    /* Console hardware and the phone/tablet dock (hero only). The mixing console stays dark in both themes. */
+    --color-hw-plane: 18 25 38; /* #121926 console surface */
+    --color-hw-screen: 5 8 15; /* #05080F scene screen */
+    --color-hw-line: 30 41 59; /* #1E293B screen border */
+    --color-hw-div: 27 36 51; /* #1B2433 channel divider */
+    --color-hw-dim: 100 116 139; /* #64748B channel numbers, dB scale */
+    --color-hw-muted: 148 163 184; /* #94A3B8 MAIN L/R, MUTE and SOLO labels */
+    --color-hw-strip: 11 42 61; /* #0B2A3D scribble strip */
+    --color-hw-strip-ink: 186 230 253; /* #BAE6FD scribble strip text */
+    --color-hw-knob: 31 41 55; /* #1F2937 */
+    --color-hw-knob-line: 47 59 79; /* #2F3B4F */
+    --color-hw-knob-mark: 203 213 225; /* #CBD5E1 */
+    --color-hw-btn: 39 50 70; /* #273246 MUTE and SOLO */
+    --color-hw-well: 4 7 13; /* #04070D fader slot, meter well */
+    --color-hw-cap-1: 214 221 230; /* #D6DDE6 fader cap */
+    --color-hw-cap-2: 154 165 180; /* #9AA5B4 */
+    --color-hw-cap-3: 195 204 215; /* #C3CCD7 */
+    --color-hero-dock-ink: 226 232 240; /* #E2E8F0 text on the dark dock below lg (both themes), 12:1 on #0F172A */
+    --color-hero-dock-line: 100 116 139; /* #64748B button border on the dock */
+    --color-hero-pill: 30 41 59; /* #1E293B volunteers pill below lg */
+    --color-hero-pill-line: 51 65 85; /* #334155 */
     color-scheme: light;
 }
 
@@ -704,26 +725,44 @@ html:not(.dark) .hero-grain {
 /* Hero scrims (design .sscr). Below lg a bottom fade lets the CTAs sit on the console; from lg a left-to-right scrim keeps
    the copy readable over the console and the desk. Both use the hero background token, so each theme fades into itself. */
 .hero-fade {
-    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 0) 70%, rgb(var(--color-hero-bg) / 0.75) 86%, rgb(var(--color-hero-bg) / 0.94) 100%);
+    /* Dark console navy in both themes: the CTAs always sit on dark (design .ob / .pill are dark pieces). */
+    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 0) 66%, rgb(var(--color-console) / 0.78) 84%, rgb(var(--color-console) / 0.95) 100%);
 }
 
+/* The dock: See Service Times and the volunteers pill below lg, light on dark in both themes. */
+@media (max-width: 1023.98px) {
+    .hero-cta .hero-ghost {
+        border-color: rgb(var(--color-hero-dock-line));
+        background: rgb(var(--color-console) / 0.6);
+        color: rgb(var(--color-hero-dock-ink));
+    }
+
+    .hero-pill {
+        border-color: rgb(var(--color-hero-pill-line));
+        background: rgb(var(--color-hero-pill));
+        color: rgb(var(--color-hero-dock-ink));
+    }
+}
+
+/* Left-to-right scrim from lg (design .sscr). Stops sit past the copy column (it ends near 50% at every width) so the
+   text is never over the console. Dark .96 > .88 > .4 > 0, light 1 > .97 > .6 > 0. */
 .hero-sscr {
     --s1: 0.96;
-    --s2: 0.85;
-    --s3: 0.35;
-    --p2: 26%;
-    --p3: 42%;
-    --p4: 56%;
+    --s2: 0.9;
+    --s3: 0.4;
+    --p2: 46%;
+    --p3: 56%;
+    --p4: 68%;
     background: linear-gradient(90deg, rgb(var(--color-hero-bg) / var(--s1)) 0%, rgb(var(--color-hero-bg) / var(--s2)) var(--p2), rgb(var(--color-hero-bg) / var(--s3)) var(--p3), rgb(var(--color-hero-bg) / 0) var(--p4));
 }
 
 html:not(.dark) .hero-sscr {
     --s1: 1;
     --s2: 0.97;
-    --s3: 0.55;
-    --p2: 32%;
-    --p3: 46%;
-    --p4: 60%;
+    --s3: 0.6;
+    --p2: 50%;
+    --p3: 60%;
+    --p4: 72%;
 }
 
 /* The hero's CSS console (home/partials/hero-console.blade.php). Hardware: it keeps the dark console surface in both
@@ -748,6 +787,7 @@ html:not(.dark) .hero-sscr {
 @media (min-width: 1024px) {
     .hero-console {
         top: 26%;
+        left: 36%;
         height: auto;
     }
 }
@@ -801,7 +841,7 @@ html:not(.dark) .hero-sscr {
     box-sizing: border-box;
     transform-origin: 50% 0;
     transform: rotateX(35deg);
-    background-color: #121926;
+    background-color: rgb(var(--color-hw-plane));
     background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     animation: hc-cam 11s ease-in-out infinite alternate;
@@ -858,8 +898,8 @@ html:not(.dark) .hero-sscr {
     align-items: center;
     gap: 18px;
     padding: 0 14px;
-    background: #05080f;
-    border: 1px solid #1e293b;
+    background: rgb(var(--color-hw-screen));
+    border: 1px solid rgb(var(--color-hw-line));
     border-radius: 3px;
     color: rgb(var(--color-signal-glow));
     font-size: 12px;
@@ -899,7 +939,7 @@ html:not(.dark) .hero-sscr {
 
 .hc-scr-out {
     margin-left: auto;
-    color: #94a3b8;
+    color: rgb(var(--color-hw-muted));
 }
 
 .hc-ch {
@@ -910,13 +950,13 @@ html:not(.dark) .hero-sscr {
     align-items: center;
     gap: 10px;
     padding-right: 6px;
-    border-right: 1px solid #1b2433;
+    border-right: 1px solid rgb(var(--color-hw-div));
 }
 
 .hc-num {
     font-size: 11px;
     font-weight: 600;
-    color: #64748b;
+    color: rgb(var(--color-hw-dim));
 }
 
 .hc-ss {
@@ -926,8 +966,8 @@ html:not(.dark) .hero-sscr {
     width: 100%;
     height: 32px;
     border-radius: 2px;
-    background: #0b2a3d;
-    color: #bae6fd;
+    background: rgb(var(--color-hw-strip));
+    color: rgb(var(--color-hw-strip-ink));
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
@@ -944,8 +984,8 @@ html:not(.dark) .hero-sscr {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #1f2937;
-    border: 2px solid #2f3b4f;
+    background: rgb(var(--color-hw-knob));
+    border: 2px solid rgb(var(--color-hw-knob-line));
 }
 
 .hc-kn::after {
@@ -956,7 +996,7 @@ html:not(.dark) .hero-sscr {
     width: 2px;
     height: 8px;
     margin-left: -1px;
-    background: #cbd5e1;
+    background: rgb(var(--color-hw-knob-mark));
 }
 
 .hc-btns {
@@ -973,8 +1013,8 @@ html:not(.dark) .hero-sscr {
     justify-content: center;
     height: 20px;
     border-radius: 2px;
-    background: #273246;
-    color: #94a3b8;
+    background: rgb(var(--color-hw-btn));
+    color: rgb(var(--color-hw-muted));
     font-size: 9px;
     font-weight: 700;
 }
@@ -1002,7 +1042,7 @@ html:not(.dark) .hero-sscr {
     height: 100%;
     padding: 4px 0;
     box-sizing: border-box;
-    color: #64748b;
+    color: rgb(var(--color-hw-dim));
     font-size: 9px;
     font-weight: 600;
     text-align: right;
@@ -1013,7 +1053,7 @@ html:not(.dark) .hero-sscr {
     width: 4px;
     height: 100%;
     border-radius: 2px;
-    background: #04070d;
+    background: rgb(var(--color-hw-well));
 }
 
 /* Fader cap: metallic (hero exception, kept subtle). Server position uses --f (0 top, 1 bottom); the script moves it
@@ -1026,8 +1066,9 @@ html:not(.dark) .hero-sscr {
     height: 34px;
     margin-left: -12px;
     border-radius: 4px;
-    background: linear-gradient(180deg, #d6dde6, #9aa5b4 45%, #c3ccd7);
+    background: linear-gradient(180deg, rgb(var(--color-hw-cap-1)), rgb(var(--color-hw-cap-2)) 45%, rgb(var(--color-hw-cap-3)));
     box-shadow: 0 6px 10px rgb(0 0 0 / 0.6);
+    will-change: transform;
 }
 
 .hc-cap::after {
@@ -1037,7 +1078,7 @@ html:not(.dark) .hero-sscr {
     right: 3px;
     top: 50%;
     height: 2px;
-    background: #334155;
+    background: rgb(var(--color-hero-pill-line));
 }
 
 /* Meter: 9px cells with 2px gaps (a repeating mask), blue with the top ~12% red (peak). --lv is the level 0-1: the
@@ -1050,7 +1091,7 @@ html:not(.dark) .hero-sscr {
     overflow: hidden;
     background:
         linear-gradient(to top, rgb(var(--color-signal) / 0.14) 0 88%, rgb(239 68 68 / 0.14) 88% 100%),
-        #04070d;
+        rgb(var(--color-hw-well));
     -webkit-mask-image: repeating-linear-gradient(to top, #000 0 9px, transparent 9px 11px);
     mask-image: repeating-linear-gradient(to top, #000 0 9px, transparent 9px 11px);
 }

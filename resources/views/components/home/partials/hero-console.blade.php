@@ -24,7 +24,7 @@
         <div class="hc-plane">
             <div class="hc-scr">
                 <span class="hc-scr-white">SCENE 03</span>
-                <span>{{ $label ?: 'SUNDAY SERVICE' }}</span>
+                <span>{{ $label ? $label.' SERVICE' : 'SUNDAY SERVICE' }}</span>
                 <span class="hc-onair"><span class="hc-led">&#9679;</span> ON AIR</span>
                 <span class="hc-scr-out">MAIN L/R&nbsp; -6 dB</span>
             </div>

@@ -53,18 +53,23 @@ it('renders the CSS console as the hero visual: decorative, PASTOR present, no g
         ->and($xpath->evaluate('string('.$console.'//*[contains(@class,"hc-scr")])'))->toContain('SCENE 03')->toContain('ON AIR')->toContain('MAIN L/R');
 
     $markup = $dom->saveHTML($xpath->query($console)->item(0));
-    expect($markup)->not->toMatch('/(green|emerald|lime|amber|yellow)-?\d*/i');
+    expect($markup)->not->toMatch('/(green|emerald|lime|amber|yellow)/i');
 
-    // The stylesheet source: the console CSS uses neither green nor amber (#22c55e, #f59e0b).
-    $css = file_get_contents(resource_path('css/app.css'));
-    expect($css)->not->toContain('#22c55e')->and($css)->not->toContain('#f59e0b');
+    // The console CSS block (hero scrims to the Join us button) uses no green, lime, emerald, amber or yellow.
+    $css = strtolower(file_get_contents(resource_path('css/app.css')));
+    $start = strpos($css, '/* hero scrims');
+    $block = substr($css, $start, strpos($css, '/* join us (hero only)') - $start);
+    expect($block)->not->toBeEmpty()
+        ->and($block)->not->toMatch('/green|emerald|lime|amber|yellow/')
+        ->and($css)->not->toContain('#22c55e')
+        ->and($css)->not->toContain('#10b981')
+        ->and($css)->not->toContain('#f59e0b');
 });
 
-it('shows the next service in the console scene screen when the schedule has one, else SUNDAY SERVICE', function () {
-    $this->get('/')->assertOk()->assertSee('SCENE 03', false);
-    $html = $this->get('/')->getContent();
+it('shows SUNDAY SERVICE on the console scene screen when there is no schedule', function () {
+    $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toMatch('/SCENE 03<\/span>\s*<span>[^<]+<\/span>/');
+    expect($html)->toMatch('/SCENE 03<\/span>\s*<span>SUNDAY SERVICE<\/span>\s*<span class="hc-onair">/');
 });
 
 it('hides the 3D stage below lg, so the canvas never runs in the phone and tablet layout', function () {
