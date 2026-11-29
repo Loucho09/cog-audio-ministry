@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\JoinExperience;
+use App\Enums\JoinRole;
 use App\Models\JoinApplication;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +14,8 @@ class StoreJoinApplicationRequest extends FormRequest
 {
     public const DUPLICATE_MESSAGE = 'We could not accept an application with this email. If you have already applied or have an account, please wait for our reply or contact us.';
 
+    public const SUCCESS_MESSAGE = "Salamat! We'll message you within the week.";
+
     public function authorize(): bool
     {
         return true;
@@ -21,7 +25,11 @@ class StoreJoinApplicationRequest extends FormRequest
     {
         // Honeypot first: bots get the thank-you page before any validation or database lookup.
         if ($this->isBot()) {
-            throw new HttpResponseException(redirect()->route('join.thanks'));
+            throw new HttpResponseException(
+                $this->expectsJson()
+                    ? response()->json(['ok' => true, 'message' => self::SUCCESS_MESSAGE], 201)
+                    : redirect()->route('join.thanks')
+            );
         }
 
         $this->merge([
@@ -35,11 +43,16 @@ class StoreJoinApplicationRequest extends FormRequest
     {
         return [
             'full_name' => ['required', 'string', 'max:120'],
-            'age' => ['required', 'integer', 'min:1', 'max:120'],
+            'age' => ['nullable', 'integer', 'min:1', 'max:120'],
             'contact_number' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'facebook_url' => ['nullable', 'url:https', 'max:255'],
             'branch_id' => ['required', 'integer', Rule::exists('branches', 'id')],
+            'role' => ['required', Rule::enum(JoinRole::class)],
+            'experience' => ['required', Rule::enum(JoinExperience::class)],
+            'available_services' => ['nullable', 'array', 'max:50'],
+            'available_services.*' => ['integer', 'distinct', Rule::exists('services', 'id')->where('is_active', true)],
+            'message' => ['nullable', 'string', 'max:1000'],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string'],
         ];
@@ -49,6 +62,8 @@ class StoreJoinApplicationRequest extends FormRequest
     {
         return [
             'consent.accepted' => 'Please tick the box to let us contact you about your application.',
+            'role.required' => 'Please choose where you would like to serve.',
+            'experience.required' => 'Please tell us your experience level.',
             'branch_id.required' => 'Please choose a branch.',
             'branch_id.exists' => 'Please choose a branch from the list.',
         ];

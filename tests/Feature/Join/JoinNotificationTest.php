@@ -4,6 +4,7 @@ use App\Actions\NotifyStaffOfJoinApplication;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\Branch;
 use App\Models\JoinApplication;
+use App\Models\Service;
 use App\Models\User;
 use App\Notifications\NewJoinApplication;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,7 +29,8 @@ function submission(Branch $branch, array $overrides = []): array
 {
     return array_merge([
         'full_name' => 'Juan Dela Cruz',
-        'age' => 22,
+        'role' => 'livestream',
+        'experience' => 'none',
         'contact_number' => '09171234567',
         'email' => 'juan@example.com',
         'branch_id' => $branch->id,
@@ -40,6 +42,7 @@ function submission(Branch $branch, array $overrides = []): array
 beforeEach(function () {
     RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
     Notification::fake();
+    config(['ministry.email' => null]);
     $this->branch = Branch::factory()->create(['name' => 'Branch Alpha']);
     $this->other = Branch::factory()->create();
 });
@@ -117,7 +120,7 @@ it('is a queued mail notification', function () {
     $notification = new NewJoinApplication($app);
 
     expect($notification)->toBeInstanceOf(ShouldQueue::class)
-        ->and($notification->via(new User))->toBe(['mail']);
+        ->and($notification->via(new User))->toBe(['mail', 'database']);
 });
 
 it('renders the mail with escaped applicant details', function () {
@@ -135,6 +138,67 @@ it('renders the mail with escaped applicant details', function () {
         ->and($html)->not->toContain('<script>alert(1)')
         ->and($html)->toContain('Trece &lt;b&gt;Branch')
         ->and($html)->toContain(JoinApplicationResource::getUrl('view', ['record' => $app], panel: 'admin'));
+});
+
+it('sends mail and database to recipients and the ministry inbox once', function () {
+    config(['ministry.email' => 'inbox@example.test']);
+    $head = staff('branch-admin', $this->branch);
+    $otherHead = staff('branch-admin', $this->other);
+
+    $this->post(route('join.store'), submission($this->branch))->assertRedirect(route('join.thanks'));
+
+    Notification::assertSentTo($head, NewJoinApplication::class, fn ($n, $channels) => $channels === ['mail', 'database']);
+    Notification::assertNotSentTo($otherHead, NewJoinApplication::class);
+    Notification::assertSentOnDemandTimes(NewJoinApplication::class, 1);
+    Notification::assertSentOnDemand(NewJoinApplication::class, fn ($n, $channels, $notifiable) => $channels === ['mail']
+        && $notifiable->routes['mail'] === 'inbox@example.test');
+});
+
+it('skips the ministry inbox when it is already a recipient', function () {
+    $head = staff('branch-admin', $this->branch);
+    config(['ministry.email' => strtoupper($head->email)]);
+
+    $this->post(route('join.store'), submission($this->branch));
+
+    Notification::assertSentOnDemandTimes(NewJoinApplication::class, 0);
+    Notification::assertSentToTimes($head, NewJoinApplication::class, 1);
+});
+
+it('sends to the ministry inbox even with no staff', function () {
+    config(['ministry.email' => 'inbox@example.test']);
+
+    $this->post(route('join.store'), submission($this->branch));
+
+    Notification::assertSentOnDemandTimes(NewJoinApplication::class, 1);
+});
+
+it('builds a bell payload like the duty notifications', function () {
+    $app = JoinApplication::factory()->create(['branch_id' => $this->branch->id, 'full_name' => 'Ana Reyes']);
+
+    $data = (new NewJoinApplication($app))->toArray(new User);
+
+    expect($data)->toHaveKeys(['type', 'message', 'application_id'])
+        ->and($data['type'])->toBe('join_application')
+        ->and($data['message'])->toContain('Ana Reyes')->toContain('Branch Alpha');
+});
+
+it('includes role, experience, services and an escaped message in the mail', function () {
+    $service = Service::factory()->create(['name' => 'Sunday Worship']);
+    $app = JoinApplication::factory()->create([
+        'branch_id' => $this->branch->id,
+        'role' => 'stage',
+        'experience' => 'experienced',
+        'available_services' => [$service->id],
+        'message' => '<script>alert(1)</script>',
+    ]);
+
+    $html = (string) (new NewJoinApplication($app))->toMail(new User)->render();
+
+    expect($html)->toContain('Stage / patching')
+        ->and($html)->toContain('Experienced')
+        ->and($html)->toContain('Sunday Worship')
+        ->and($html)->not->toContain('<script>alert(1)')
+        ->and($html)->toContain('&lt;script&gt;');
 });
 
 it('exposes recipients through the action', function () {

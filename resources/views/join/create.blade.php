@@ -37,17 +37,10 @@
                 <x-input-error id="full_name-error" :messages="$errors->get('full_name')" class="mt-1" />
             </div>
 
-            <div class="grid gap-6 sm:grid-cols-2">
-                <div>
-                    <label for="age" class="{{ $label }}">Age *</label>
-                    <input type="number" inputmode="numeric" id="age" name="age" value="{{ old('age') }}" required min="1" max="120" class="{{ $field }}" @error('age') aria-invalid="true" aria-describedby="age-error" @enderror>
-                    <x-input-error id="age-error" :messages="$errors->get('age')" class="mt-1" />
-                </div>
-                <div>
-                    <label for="contact_number" class="{{ $label }}">Contact number *</label>
-                    <input type="tel" id="contact_number" name="contact_number" value="{{ old('contact_number') }}" required maxlength="30" autocomplete="tel" class="{{ $field }}" @error('contact_number') aria-invalid="true" aria-describedby="contact_number-error" @enderror>
-                    <x-input-error id="contact_number-error" :messages="$errors->get('contact_number')" class="mt-1" />
-                </div>
+            <div>
+                <label for="contact_number" class="{{ $label }}">Contact number *</label>
+                <input type="tel" id="contact_number" name="contact_number" value="{{ old('contact_number') }}" required maxlength="30" autocomplete="tel" class="{{ $field }}" @error('contact_number') aria-invalid="true" aria-describedby="contact_number-error" @enderror>
+                <x-input-error id="contact_number-error" :messages="$errors->get('contact_number')" class="mt-1" />
             </div>
 
             <div>
@@ -72,6 +65,34 @@
                     @endforeach
                 </select>
                 <x-input-error id="branch_id-error" :messages="$errors->get('branch_id')" class="mt-1" />
+            </div>
+
+            <div>
+                <label for="role" class="{{ $label }}">Where would you like to serve? *</label>
+                <select id="role" name="role" required class="{{ $field }}" @error('role') aria-invalid="true" aria-describedby="role-error" @enderror>
+                    <option value="">Choose one</option>
+                    @foreach (\App\Enums\JoinRole::options() as $value => $text)
+                        <option value="{{ $value }}" @selected(old('role') === $value)>{{ $text }}</option>
+                    @endforeach
+                </select>
+                <x-input-error id="role-error" :messages="$errors->get('role')" class="mt-1" />
+            </div>
+
+            <div>
+                <label for="experience" class="{{ $label }}">Your experience *</label>
+                <select id="experience" name="experience" required class="{{ $field }}" @error('experience') aria-invalid="true" aria-describedby="experience-error" @enderror>
+                    <option value="">Choose one</option>
+                    @foreach (\App\Enums\JoinExperience::options() as $value => $text)
+                        <option value="{{ $value }}" @selected(old('experience') === $value)>{{ $text }}</option>
+                    @endforeach
+                </select>
+                <x-input-error id="experience-error" :messages="$errors->get('experience')" class="mt-1" />
+            </div>
+
+            <div>
+                <label for="message" class="{{ $label }}">Anything you would like us to know?</label>
+                <textarea id="message" name="message" rows="3" maxlength="1000" class="{{ $field }}">{{ old('message') }}</textarea>
+                <x-input-error id="message-error" :messages="$errors->get('message')" class="mt-1" />
             </div>
 
             <div>

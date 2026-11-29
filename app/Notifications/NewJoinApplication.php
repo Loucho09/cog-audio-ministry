@@ -6,6 +6,7 @@ use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\JoinApplication;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -35,7 +36,20 @@ class NewJoinApplication extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $notifiable instanceof AnonymousNotifiable ? ['mail'] : ['mail', 'database'];
+    }
+
+    /** @return array<string, mixed> Same shape as the duty notifications (type + message) for the bell. */
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'type' => 'join_application',
+            'application_id' => $this->application->id,
+            'branch_id' => $this->application->branch_id,
+            'name' => $this->application->full_name,
+            'role' => $this->application->roleLabel(),
+            'message' => "{$this->application->full_name} applied to join {$this->branchName}.",
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -51,6 +65,10 @@ class NewJoinApplication extends Notification implements ShouldQueue
                 'name' => self::escapeMarkdown($application->full_name),
                 'branch' => self::escapeMarkdown($this->branchName),
                 'submitted' => $submitted,
+                'role' => self::escapeMarkdown((string) $application->roleLabel()),
+                'experience' => self::escapeMarkdown((string) $application->experienceLabel()),
+                'services' => array_map(self::escapeMarkdown(...), $application->availableServiceNames()),
+                'note' => $application->message ? self::escapeMarkdown(str_replace(["\r", "\n"], ' ', $application->message)) : null,
                 // Panel passed explicitly: a queue worker has no current panel.
                 'url' => JoinApplicationResource::getUrl('view', ['record' => $application], panel: 'admin'),
             ]);

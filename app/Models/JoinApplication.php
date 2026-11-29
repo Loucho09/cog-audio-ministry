@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\JoinExperience;
+use App\Enums\JoinRole;
 use App\Models\Concerns\BelongsToBranch;
 use Database\Factories\JoinApplicationFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -24,13 +26,14 @@ class JoinApplication extends Model
     /** status, reviewed_by, reviewed_at and user_id are set by the review action only. */
     protected $fillable = [
         'branch_id', 'full_name', 'age', 'contact_number', 'email', 'facebook_url',
-        'consented_at',
+        'consented_at', 'role', 'experience', 'available_services', 'message',
     ];
 
     protected function casts(): array
     {
         return [
             'age' => 'integer',
+            'available_services' => 'array',
             'consented_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
@@ -73,6 +76,24 @@ class JoinApplication extends Model
     public function scopePending(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PENDING);
+    }
+
+    public function roleLabel(): ?string
+    {
+        return JoinRole::tryFrom((string) $this->role)?->label();
+    }
+
+    public function experienceLabel(): ?string
+    {
+        return JoinExperience::tryFrom((string) $this->experience)?->label();
+    }
+
+    /** @return array<int, string> Names of the services the applicant ticked. */
+    public function availableServiceNames(): array
+    {
+        $ids = $this->available_services ?? [];
+
+        return $ids === [] ? [] : Service::whereIn('id', $ids)->orderBy('sort_order')->pluck('name')->all();
     }
 
     public function isPending(): bool

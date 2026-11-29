@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\JoinExperience;
+use App\Enums\JoinRole;
 use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Models\User;
@@ -15,10 +17,13 @@ class JoinApplicationFactory extends Factory
         return [
             'branch_id' => Branch::factory(),
             'full_name' => fake()->name(),
-            'age' => fake()->numberBetween(15, 45),
             'contact_number' => '09'.fake()->numerify('#########'),
             'email' => fake()->unique()->safeEmail(),
             'facebook_url' => null,
+            'role' => fake()->randomElement(array_column(JoinRole::cases(), 'value')),
+            'experience' => fake()->randomElement(array_column(JoinExperience::cases(), 'value')),
+            'available_services' => [],
+            'message' => fake()->boolean() ? fake()->sentence() : null,
             'consented_at' => now(),
         ];
     }

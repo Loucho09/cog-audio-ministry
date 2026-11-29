@@ -4,6 +4,7 @@ namespace App\Filament\Resources\JoinApplications;
 
 use App\Actions\ApproveJoinApplication;
 use App\Actions\RejectJoinApplication;
+use App\Enums\JoinRole;
 use App\Exceptions\JoinApplicationReviewException;
 use App\Filament\Resources\JoinApplications\Pages\ListJoinApplications;
 use App\Filament\Resources\JoinApplications\Pages\ViewJoinApplication;
@@ -215,7 +216,29 @@ class JoinApplicationResource extends Resource
                                 )
                                 ->extraAttributes(['rel' => 'noopener noreferrer nofollow']),
                             TextEntry::make('age')
-                                ->icon(Heroicon::OutlinedCake),
+                                ->icon(Heroicon::OutlinedCake)
+                                ->visible(fn (JoinApplication $record) => $record->age !== null),
+                        ]),
+                    Section::make('Service interest')
+                        ->description('Where they would like to serve and when.')
+                        ->icon(Heroicon::OutlinedClipboardDocumentList)
+                        ->columns(2)
+                        ->schema([
+                            TextEntry::make('role_label')
+                                ->label('Role')
+                                ->state(fn (JoinApplication $record) => $record->roleLabel())
+                                ->placeholder('Not provided'),
+                            TextEntry::make('experience_label')
+                                ->label('Experience')
+                                ->state(fn (JoinApplication $record) => $record->experienceLabel())
+                                ->placeholder('Not provided'),
+                            TextEntry::make('services_label')
+                                ->label('Available services')
+                                ->state(fn (JoinApplication $record) => implode(', ', $record->availableServiceNames()))
+                                ->placeholder('Not provided'),
+                            TextEntry::make('message')
+                                ->placeholder('No message')
+                                ->columnSpanFull(),
                         ]),
                     Section::make('Application')
                         ->description('When they applied and agreed to be contacted.')
@@ -336,6 +359,10 @@ class JoinApplicationResource extends Resource
                     ->icon(Heroicon::OutlinedBuildingLibrary)
                     ->iconColor('gray')
                     ->visibleFrom('md'),
+                TextColumn::make('role')
+                    ->label('Role')
+                    ->formatStateUsing(fn (?string $state) => JoinRole::tryFrom((string) $state)?->label())
+                    ->visibleFrom('lg'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
