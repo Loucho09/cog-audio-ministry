@@ -1,4 +1,6 @@
-﻿# Hero CSS console
+﻿Obsolete 2026-11-29: replaced by [[hero-controllable-console]]
+
+# Hero CSS console
 Status: done (2026-11-29, pushed)
 Phase: 1 (homepage redesign, branch `feature/homepage-redesign`)
 Goal: Owner design 2026-11-29 (`cog_hero_all_breakpoints_readable_channels.html`): a tilted CSS mixing console (readable channels) as the hero visual on phones and tablets, plus a new hero text block on every size. The three.js desk stays on capable desktops.
