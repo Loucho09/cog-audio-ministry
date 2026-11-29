@@ -9,6 +9,7 @@
      aria-hidden, not shown below lg). Red here is the scoped hero exception
      (brain/Decisions/hero-join-brand-exception.md). --}}
 @props(['sundayServices' => 0, 'nextService' => null])
+{{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'live' => bool] from ServiceSchedule::nextOccurrence(). --}}
 
 @php
     $glb = file_exists(public_path('models/dlive.glb')) ? asset('models/dlive.glb') : null;
@@ -40,7 +41,7 @@
 
     {{-- The CSS console: the visual on every size. Phones and tablets: bottom half of the hero. Desktop: behind the copy,
          from 26% down; it fades out when the live desk is up (.is-3d). --}}
-    <x-home.partials.hero-console :label="$nextService" />
+    <x-home.partials.hero-console :label="$nextService['label'] ?? null" />
 
     {{-- The live desk (desktop only; hidden below lg, where it never runs). Its canvas fades in over the console. The
          loader is a small overlay in the stage corner (never takes layout space), shown only while the 3D loads. --}}
@@ -113,7 +114,7 @@
                     @if ($nextService)
                         <p class="mt-4 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-hero-body">
                             <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
-                            <span>Next service &middot; {{ $nextService }}</span>
+                            <span>{{ $nextService['live'] ? 'Live now' : 'Next service' }} &middot; {{ $nextService['label'] }}</span>
                         </p>
                     @endif
 
@@ -141,20 +142,20 @@
         </div>
 
         <div class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[460px] lg:pt-0 xl:max-w-[38rem]">
-            <p class="mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mb-0">
+            <p class="hero-pill mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mb-0">
                 <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
                 <span class="min-w-0">Volunteers needed &mdash; sound, stream, stage</span>
             </p>
 
             <div data-hero-cta class="hero-cta mt-3 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('join.create')" />
-                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
+                <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="hero-ghost min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
             </div>
         </div>
     </div>
 
     {{-- Bottom readout rail: mono channel names, like the scribble strip under a desk's faders. Decorative. --}}
-    <div aria-hidden="true" class="relative z-10 hidden border-t border-hero-line lg:block">
+    <div aria-hidden="true" class="relative z-10 hidden border-t border-hero-line bg-hero-bg lg:block">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-hero-muted lg:px-8">
             <span>01 Front of house</span>
             <span>02 Monitors</span>

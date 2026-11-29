@@ -3,16 +3,20 @@
  * Specs: brain/Features/hero-console-story.md, brain/Features/hero-css-console.md.
  *
  * - Visual below 1024px: the CSS console only (hero-console.js). No 3D, no pin, no chapters: one screen.
- * - Title: desktop only, SplitText lines rise out of a mask (effects.js splitHeading). Phones and tablets fade the block up.
+ * - Title: the visible copy (wordmark, tagline, verse, CTAs) rises in. The sr-only h1 is never hidden or split, so it
+ *   stays readable for screen readers.
  * - 3D (desktop, 1024px and up with a fine pointer): a dynamic import after load, idle and the first interaction (or
  *   2.5s). Gated by canRun3D() and an FPS check over the first second of drawing (startDesk). The CSS console shows
  *   first; the canvas fades in over it when the check passes (.is-3d). When the desk cannot run (reduced motion,
  *   save-data, low memory, software GPU, failed check, lost context) the console stays.
  * - Idle (always, subtle): the desk comes up to a low standby, meters play a fake signal, faders drift, the camera
  *   drifts slowly; on fine pointers the desk tilts up to 3.5 degrees toward the cursor.
- * - Story (desktop, reduced motion off): the hero pins for five screens (400vh). 0 Silence (headline) -> 1 Power on
- *   -> 2 The fader (PASTOR) -> 3 The mix -> 4 The room (CTA back), then it unpins into About.
+ * - Story (desktop, reduced motion off): built only once the desk is live (data-desk3d-status="live"); the hero then
+ *   pins for five screens (400vh). 0 Silence (headline) -> 1 Power on -> 2 The fader (PASTOR) -> 3 The mix -> 4 The
+ *   room (CTA back), then it unpins into About. If the desk ends (failed, lost, error, torn down) the story is killed and
+ *   the CTA is restored (visible, not inert). Without a live desk there is never a pin and the CTA never hides.
  * - Context loss: on webglcontextlost the console comes back and drawing stops. A restored context is not rebuilt.
+ * - A desk that failed, was lost or errored is never started again on this page (deskFailed).
  * - GLB: if the server rendered data-glb (only when public/models/dlive.glb exists), the model replaces the
  *   procedural desk. Only Meshopt is decoded (no Draco or KTX2 decoder files are shipped).
  *
@@ -20,7 +24,7 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { desktopMotion, splitHeading } from './effects';
+import { desktopMotion } from './effects';
 import { initHeroConsole } from './hero-console';
 import { initJoinButton } from './join-button';
 
@@ -111,27 +115,19 @@ function initTitle(hero) {
     const cta = hero.querySelector('[data-hero-cta]');
     if (!title) return;
 
-    const all = [...(content ? Array.from(content.children) : [title]), cta].filter(Boolean);
-    const lines = all.filter((el) => el !== title);
-    // Intro = 0.06s stagger x 5 gaps + 0.7s rise = 1.0s on desktop (phones add one more line: 1.06s).
+    // The sr-only h1 (the full name as text) is left alone: no hiding, no splitting. The visible wordmark is part of
+    // the copy that rises in.
+    const all = [...(content ? Array.from(content.children) : []), cta].filter((el) => el && el !== title);
+    if (all.length === 0) return;
     const rise = { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: 'power3.out', clearProps: 'transform', immediateRender: false };
     const fontsReady = Promise.race([
         document.fonts?.ready ?? Promise.resolve(),
         new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
     ]);
 
-    if (desktopMotion()) {
-        // Desktop: the headline splits into masked lines (effects.js splitHeading shows it when ready). The rest of
-        // the copy waits, hidden by JS, until the fonts are in.
-        gsap.set(title, { autoAlpha: 0 });
-        gsap.set(lines, { autoAlpha: 0, y: 28 });
-        splitHeading(title, { delay: 0.15 }).catch(() => gsap.set(title, { autoAlpha: 1 }));
-        fontsReady.then(() => gsap.fromTo(lines, { autoAlpha: 0, y: 28 }, rise));
-    } else {
-        // Phones and tablets: no SplitText download, the whole block rises together.
-        gsap.set(all, { autoAlpha: 0, y: 28 });
-        fontsReady.then(() => gsap.fromTo(all, { autoAlpha: 0, y: 28 }, rise));
-    }
+    // Hidden by JS only now, shown again once the fonts are in (or after FONT_WAIT_MS).
+    gsap.set(all, { autoAlpha: 0, y: 28 });
+    fontsReady.then(() => gsap.fromTo(all, { autoAlpha: 0, y: 28 }, rise));
 }
 
 /** The story is desktop only: below 1024px there is no pin and no chapters (one screen). */
@@ -249,36 +245,60 @@ function buildStory({ hero, story, panels, cta, split, pin, SplitText }) {
 }
 
 /**
- * The pinned chapter story, on every size where reduced motion is off. The timeline is built per layout (gsap.matchMedia
- * rebuilds it when a breakpoint is crossed). SplitText is loaded first only for a desktop-wide window, so phones and
+ * The pinned chapter story. Built by start() only once the live desk is up, and killed by stop() when it ends, so the
+ * hero never pins (and the CTA never hides) without a live desk. The timeline is built per layout (gsap.matchMedia
+ * rebuilds it when a breakpoint is crossed). SplitText is loaded only for a desktop-wide window, so phones and
  * tablets never download it. refreshPriority keeps the hero pin measured before every trigger below it.
  */
-async function initStory(hero, story, ctx) {
+function createStory(hero, story, ctx) {
     const panels = Array.from(hero.querySelectorAll('[data-hero-panel]'));
     const cta = hero.querySelector('[data-hero-cta]');
-    if (panels.length < 5) return;
-
-    // Decided at load: a window that starts narrow and is widened later keeps plain fades for its chapter lines.
+    let mm = null;
+    let token = 0; // bumped by stop(): a start() that was waiting on a download gives up
     let SplitText = null;
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-        ({ SplitText } = await import('gsap/SplitText'));
-        gsap.registerPlugin(SplitText);
-    }
-    // Split only once the brand fonts are in, so the masked lines break where the reader sees them.
-    await document.fonts?.ready;
 
-    ctx.add(() => {
-        const mm = gsap.matchMedia();
-        STORY_LAYOUTS.forEach((layout) => {
-            mm.add(`${layout.query} and ${MOTION}`, () =>
-                buildStory({ hero, story, panels, cta, split: layout.split, pin: layout.pin, SplitText }),
-            );
+    const start = async () => {
+        if (mm || panels.length < 5) return;
+        // The reader already scrolled past the top: pinning now would shift the page under them. Keep the live desk, no story.
+        if (window.scrollY > 80) return;
+        const mine = ++token;
+        if (!SplitText && window.matchMedia('(min-width: 1024px)').matches) {
+            ({ SplitText } = await import('gsap/SplitText'));
+            gsap.registerPlugin(SplitText);
+        }
+        // Split only once the brand fonts are in, so the masked lines break where the reader sees them.
+        await document.fonts?.ready;
+        if (mine !== token || mm) return; // stopped (or already built) meanwhile
+
+        ctx.add(() => {
+            mm = gsap.matchMedia();
+            STORY_LAYOUTS.forEach((layout) => {
+                mm.add(`${layout.query} and ${MOTION}`, () =>
+                    buildStory({ hero, story, panels, cta, split: layout.split, pin: layout.pin, SplitText }),
+                );
+            });
         });
-    });
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+    };
 
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
+    const stop = () => {
+        token += 1;
+        if (!mm) return;
+        mm.revert(); // kills the pin and the timeline, undoes the tweens, runs the cleanup in buildStory
+        mm = null;
+        // Never leave the CTA hidden or inert without a live desk.
+        if (cta) cta.inert = false;
+        gsap.set([panels[0], cta].filter(Boolean), { autoAlpha: 1, y: 0, clearProps: 'transform' });
+        ScrollTrigger.refresh();
+    };
+
+    return { start, stop };
 }
+
+/** Statuses that mean this device cannot run the desk: it is never started again on this page. */
+const FAILED_STATUSES = ['failed', 'lost', 'error'];
+let deskFailed = false;
 
 const CHECK_TIMEOUT_MS = 8000; // the desk must pass the FPS check within this much visible time, or the console stays
 const CHECK_GRACE_MS = 250; // after frame 3, shader compile hitches are not counted
@@ -345,6 +365,7 @@ function startDesk(hero, host, loader, story, tier) {
         if (handle.dead) return;
         handle.dead = true;
         stopped = true;
+        if (FAILED_STATUSES.includes(status)) deskFailed = true;
         introTl?.kill();
         stopRendering();
         scene?.dispose(); // GPU objects, then the WebGL context (console-scene.js)
@@ -368,7 +389,7 @@ function startDesk(hero, host, loader, story, tier) {
             timeout = setTimeout(onTimeout, 1000);
             return;
         }
-        teardown('poster');
+        teardown('failed');
     };
     timeout = setTimeout(onTimeout, CHECK_TIMEOUT_MS);
 
@@ -520,7 +541,7 @@ function initStage(hero, story) {
 
     const reconcile = () => {
         frame = 0;
-        if (stopped || !armed) return;
+        if (stopped || !armed || deskFailed) return;
         const tier = canRun3D(host);
         if (alive() && current.tier === tier) return; // same tier: keep the desk running
         current?.teardown('poster');
@@ -564,13 +585,19 @@ function initStage(hero, story) {
 export function initHero(hero, ctx, disposers = []) {
     const story = { power: 0, boot: 0, shot: 0, pastor: 0, mix: 0 };
     initTitle(hero);
-    initStory(hero, story, ctx).catch((error) => console.error(error));
+    const chapters = createStory(hero, story, ctx);
+    // The story follows the desk: pinned while it is live, gone as soon as it is anything else.
+    const syncStory = () => (hero.dataset.desk3dStatus === 'live' ? chapters.start().catch((error) => console.error(error)) : chapters.stop());
+    const statusWatch = new MutationObserver(syncStory);
+    statusWatch.observe(hero, { attributes: true, attributeFilter: ['data-desk3d-status'] });
     const join = hero.querySelector('[data-join-cta]');
     // The button lives until a real unload (it must keep working after a back-forward cache restore).
     if (join) disposers.push(initJoinButton(join));
     const stopConsole = initHeroConsole(hero);
     const stopStage = initStage(hero, story);
     return () => {
+        statusWatch.disconnect();
+        chapters.stop();
         stopConsole();
         stopStage();
     };

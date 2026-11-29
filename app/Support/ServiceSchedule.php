@@ -17,6 +17,11 @@ class ServiceSchedule
     /** Days before this many days from today are "soon"; later days are tucked away. */
     private const SOON_DAYS = 7;
 
+    /** How long a service counts as live after it starts (same default as the services section, data-live-minutes). */
+    public const LIVE_MINUTES = 90;
+
+    private const TIMEZONE = 'Asia/Manila';
+
     /**
      * @param  Collection<int, array{service: Service, starts_at: CarbonImmutable}>  $occurrences
      * @return array{soon: Collection, later: Collection, weekly: Collection}
@@ -41,6 +46,53 @@ class ServiceSchedule
             'later' => $days->filter(fn (array $d) => $d['date']->greaterThanOrEqualTo($cutoff))->values(),
             'weekly' => self::weekly($branch, $today),
         ];
+    }
+
+    /**
+     * The weekly slot the hero should show: the one that is live now (start up to LIVE_MINUTES ago), else the next one,
+     * in Manila time. Slots with a malformed day or time are skipped. Null when nothing usable is scheduled.
+     *
+     * @param  iterable<int, array{day?: mixed, times?: mixed}>  $weekly  The 'weekly' lines from build().
+     * @return array{label: string, live: bool, starts_at: CarbonImmutable}|null label is e.g. "SUN 9:00 AM".
+     */
+    public static function nextOccurrence(iterable $weekly, CarbonImmutable $now, int $liveMinutes = self::LIVE_MINUTES): ?array
+    {
+        $now = $now->setTimezone(self::TIMEZONE);
+        $weekStart = $now->startOfWeek(CarbonImmutable::SUNDAY)->startOfDay();
+        $best = null;
+
+        foreach ($weekly as $line) {
+            $dow = array_search($line['day'] ?? null, self::WEEKDAYS, true);
+            if ($dow === false || ! is_iterable($line['times'] ?? null)) {
+                continue;
+            }
+
+            foreach ($line['times'] as $time) {
+                try {
+                    $at = CarbonImmutable::createFromFormat('!g:i A', trim((string) $time), self::TIMEZONE);
+                } catch (\Throwable) {
+                    continue;
+                }
+                if (! $at instanceof CarbonImmutable) {
+                    continue;
+                }
+
+                $when = $weekStart->addDays($dow)->setTime($at->hour, $at->minute);
+                if ($when->addMinutes($liveMinutes)->lessThanOrEqualTo($now)) {
+                    $when = $when->addWeek();
+                }
+
+                if ($best === null || $when->lessThan($best['starts_at'])) {
+                    $best = [
+                        'label' => strtoupper(substr(self::WEEKDAYS[$dow], 0, 3)).' '.$at->format('g:i A'),
+                        'live' => $when->lessThanOrEqualTo($now),
+                        'starts_at' => $when,
+                    ];
+                }
+            }
+        }
+
+        return $best;
     }
 
     public static function badge(CarbonImmutable $date, CarbonImmutable $today): ?string
