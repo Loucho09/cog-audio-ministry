@@ -9,14 +9,7 @@
      (decorative, aria-hidden; below lg they crossfade in the same cell as the headline). The CTA row is shared by the
      headline and the last chapter.
      Red here is the scoped hero exception (brain/Decisions/hero-join-brand-exception.md). --}}
-@props(['sundayServices' => 0])
-
-@push('head')
-    {{-- Below lg the wordmark is above the fold (likely the LCP): preload it there only. Desktop never fetches it. --}}
-    @if (file_exists(public_path('images/logo-full-alpha.webp')))
-        <link rel="preload" as="image" href="{{ asset('images/logo-full-alpha.webp') }}" type="image/webp" media="(max-width: 1023px)" fetchpriority="high">
-    @endif
-@endpush
+@props(['sundayServices' => 0, 'nextService' => null])
 
 @php
     $glb = file_exists(public_path('models/dlive.glb')) ? asset('models/dlive.glb') : null;
@@ -149,40 +142,38 @@
                         <span>CH 00 — Church of God · {{ config('ministry.subheader') }}</span>
                     </p>
 
-                    {{-- Phones and tablets: the name is sr-only (screen readers still get "COG Audio Ministry") and the
-                         wordmark image shows beside it, aria-hidden. From lg the name is the visible headline. The image is
-                         cropped to the wordmark (sizes in em; 1em = the height of "COG", 17.5vw clamped). It is a transparent
-                         derivative of the official logo (public/images/logo-full-alpha.webp), so it needs no blend mode. --}}
-                    <h1 id="hero-title" data-hero-title class="hero-title t-display break-words font-semibold tracking-[-0.035em] sr-only lg:not-sr-only lg:mt-6 lg:text-[clamp(72px,8vw,110px)] xl:text-[clamp(2.75rem,1.75rem+4.2vw,5.5rem)]">{{ config('ministry.name') }}</h1>
+                    {{-- The h1 keeps the full name as plain text for screen readers (hero.js splits its text). The visible
+                         wordmark is a text lockup, aria-hidden: "COG" Montserrat 800, "Audio" Allison overlapping and tilted,
+                         "MINISTRY" spaced out below (brain/Decisions/hero-wordmark-fonts.md). 1em = the size of "COG". --}}
+                    <h1 id="hero-title" data-hero-title class="sr-only">{{ config('ministry.name') }}</h1>
 
-                    <div aria-hidden="true" class="mt-3 lg:hidden">
-                        <span class="hero-wordmark relative block h-[2.16em] w-[5em] overflow-hidden">
-                            {{-- Lazy on purpose: a display:none image (desktop) is not fetched, so the wordmark file costs nothing there. --}}
-                            <img
-                                src="{{ asset('images/logo-full-alpha.webp') }}"
-                                alt=""
-                                width="512"
-                                height="512"
-                                loading="lazy"
-                                decoding="async"
-                                class="absolute left-[-1.46em] top-[-2.9em] h-[7.87em] w-[7.87em] max-w-none"
-                            >
+                    <div aria-hidden="true" class="hero-wordmark mt-3 lg:mt-6">
+                        <span class="relative inline-block leading-none">
+                            <span class="block font-logo font-extrabold leading-[0.9] tracking-[-0.045em] text-hero-ink">COG</span>
+                            <span class="absolute -bottom-[0.2em] left-[0.78em] block -rotate-[7deg] whitespace-nowrap font-script text-[0.9em] leading-none text-hero-body">Audio</span>
                         </span>
-                        <span class="mt-1 block text-[13px] font-medium uppercase leading-none tracking-[0.35em] text-hero-body">Ministry</span>
+                        <span class="mt-[0.3em] block text-[0.17em] font-medium uppercase leading-none tracking-[0.42em] text-hero-body">Ministry</span>
                     </div>
 
-                    <p class="hero-tagline t-lead mt-3 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
+                    <p class="hero-tagline t-lead mt-4 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
 
-                    {{-- Theme verse (from config). Hidden when no verse text is set. Tablets and desktop only; phones read it in About. --}}
+                    {{-- Theme verse (from config), all sizes. Hidden when no verse text is set. --}}
                     @if (filled(config('ministry.verse.text')))
-                        <figure class="mt-5 hidden max-w-xl border-l border-signal/70 pl-5 md:block lg:mt-7">
-                            <blockquote class="text-base italic leading-snug text-hero-body sm:text-lg lg:leading-relaxed">
+                        <figure class="mt-4 max-w-xl border-l-2 border-signal/70 pl-4 md:mt-5 md:pl-5 lg:mt-7">
+                            <blockquote class="text-sm italic leading-snug text-hero-body sm:text-base lg:text-lg lg:leading-relaxed">
                                 <p>&ldquo;{{ config('ministry.verse.text') }}&rdquo;</p>
                             </blockquote>
                             @if (filled(config('ministry.verse.reference')))
-                                <figcaption class="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-hero-muted">{{ config('ministry.verse.reference') }}</figcaption>
+                                <figcaption class="mt-1.5 font-mono text-xs uppercase tracking-[0.12em] text-hero-muted">{{ config('ministry.verse.reference') }}</figcaption>
                             @endif
                         </figure>
+                    @endif
+
+                    @if ($nextService)
+                        <p class="mt-4 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-hero-body">
+                            <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
+                            <span>Next service &middot; {{ $nextService }}</span>
+                        </p>
                     @endif
 
                     <p class="mt-6 hidden max-w-xl text-base leading-relaxed text-hero-body lg:block sm:text-lg">
@@ -207,7 +198,12 @@
                 </div>
             </div>
 
-            <div data-hero-cta class="hero-cta mt-12 flex w-full flex-col gap-2.5 md:mt-10 md:w-auto lg:mt-14 md:flex-row md:items-center md:gap-4">
+            <p class="mt-8 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mt-10">
+                <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
+                <span class="min-w-0">Volunteers needed &mdash; sound, stream, stage</span>
+            </p>
+
+            <div data-hero-cta class="hero-cta mt-4 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('join.create')" />
                 <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
             </div>
