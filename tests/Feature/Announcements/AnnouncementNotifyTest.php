@@ -3,13 +3,18 @@
 use App\Filament\Resources\Announcements\Pages\CreateAnnouncement;
 use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Jobs\NotifyAnnouncementRecipients;
+use App\Jobs\SendAnnouncementChunk;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\User;
 use App\Notifications\AnnouncementPosted;
+use Carbon\Carbon;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -91,13 +96,143 @@ it('sends mail only when the post asks for it and the member has email on', func
     Notification::assertSentTo($emailOff, AnnouncementPosted::class, fn ($n, $channels) => $channels === ['database']);
 });
 
-it('escapes nothing into the bell payload beyond plain text keys', function () {
+it('builds the bell payload with the exact message and dashboard url', function () {
     $a = Announcement::factory()->create(['branch_id' => $this->trece->id, 'title' => 'Sound check']);
 
     $data = (new AnnouncementPosted($a))->toArray($this->treceMember);
 
-    expect($data)->toMatchArray(['type' => 'announcement', 'announcement_id' => $a->id, 'title' => 'Sound check'])
-        ->and($data['message'])->toBe('New announcement: Sound check');
+    expect($data)->toBe([
+        'type' => 'announcement',
+        'announcement_id' => $a->id,
+        'title' => 'Sound check',
+        'url' => route('dashboard'),
+        'message' => 'New announcement: Sound check',
+    ]);
+});
+
+it('escapes Markdown in mail so admin text never becomes a link', function () {
+    $a = Announcement::factory()->create([
+        'branch_id' => $this->trece->id,
+        'send_email' => true,
+        'title' => '[Click](http://evil.test/t)',
+        'body' => "Visit [here](http://evil.test/b) now\n![img](http://evil.test/i.png)\n<http://evil.test/auto>",
+    ]);
+
+    $html = (string) (new AnnouncementPosted($a))->toMail($this->treceMember)->render();
+
+    expect($html)->not->toContain('href="http://evil.test')
+        ->and($html)->not->toContain('<img')
+        ->and($html)->toContain('[Click]')
+        ->and($html)->toContain('Visit [here]');
+});
+
+it('queues chunk jobs that together cover every recipient exactly once', function () {
+    $members = User::factory()->member($this->trece)->count(4)->create()->push($this->treceMember);
+    $author = User::factory()->branchAdmin($this->trece)->create();
+    $a = Announcement::factory()->create(['branch_id' => $this->trece->id, 'user_id' => $author->id]);
+    Queue::fake();
+    NotifyAnnouncementRecipients::$chunkSize = 2;
+
+    try {
+        expect((new NotifyAnnouncementRecipients($a->id))->handle())->toBe(5);
+    } finally {
+        NotifyAnnouncementRecipients::$chunkSize = 200;
+    }
+
+    $ids = [];
+    Queue::assertPushed(SendAnnouncementChunk::class, 3);
+    Queue::assertPushed(SendAnnouncementChunk::class, function ($job) use (&$ids, $a) {
+        $ids = array_merge($ids, $job->userIds);
+
+        return $job->announcementId === $a->id && count($job->userIds) <= 2;
+    });
+    expect($ids)->toEqualCanonicalizing($members->pluck('id')->all())
+        ->and($ids)->not->toContain($author->id)
+        ->and($ids)->not->toContain($this->silangMember->id);
+});
+
+it('does not queue chunks twice for a double dispatch and sets tries and timeout', function () {
+    $a = Announcement::factory()->create(['branch_id' => $this->trece->id]);
+    Queue::fake();
+
+    (new NotifyAnnouncementRecipients($a->id))->handle();
+    (new NotifyAnnouncementRecipients($a->id))->handle();
+
+    Queue::assertPushed(SendAnnouncementChunk::class, 1);
+    expect((new NotifyAnnouncementRecipients($a->id))->tries)->toBe(1)
+        ->and((new NotifyAnnouncementRecipients($a->id))->timeout)->toBeGreaterThan(0)
+        ->and((new SendAnnouncementChunk($a->id, []))->tries)->toBe(1)
+        ->and((new SendAnnouncementChunk($a->id, []))->timeout)->toBeGreaterThan(0);
+});
+
+it('logs the post and chunk when a chunk job fails', function () {
+    Log::spy();
+
+    (new SendAnnouncementChunk(7, [1, 2]))->failed(new RuntimeException('boom'));
+
+    Log::shouldHaveReceived('error')->withArgs(fn ($msg, $ctx) => $ctx['announcement_id'] === 7 && $ctx['user_ids'] === [1, 2]);
+});
+
+it('keeps a branch-admin branch on edit even if the form is tampered', function () {
+    Filament::setCurrentPanel('admin');
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+    $own = Announcement::factory()->create(['branch_id' => $this->trece->id]);
+
+    Livewire::test(EditAnnouncement::class, ['record' => $own->getRouteKey()])
+        ->set('data.branch_id', $this->silang->id)
+        ->call('save');
+    Livewire::test(EditAnnouncement::class, ['record' => $own->getRouteKey()])
+        ->fillForm(['branch_id' => null, 'title' => 'Tampered'])
+        ->call('save');
+
+    expect($own->fresh()->branch_id)->toBe($this->trece->id)
+        ->and($own->fresh()->title)->toBe('Tampered');
+});
+
+it('is live exactly at publish_at and not live exactly at expires_at, in the app timezone', function () {
+    $tz = config('app.timezone');
+    $a = Announcement::factory()->create([
+        'branch_id' => $this->trece->id,
+        'publish_at' => Carbon::parse('2026-12-01 09:00:00', $tz),
+        'expires_at' => Carbon::parse('2026-12-01 10:00:00', $tz),
+    ]);
+
+    Carbon::setTestNow(Carbon::parse('2026-12-01 08:59:59', $tz));
+    expect(Announcement::live()->count())->toBe(0)->and($a->fresh()->status())->toBe('scheduled');
+
+    Carbon::setTestNow(Carbon::parse('2026-12-01 09:00:00', $tz));
+    expect(Announcement::live()->count())->toBe(1)->and($a->fresh()->status())->toBe('live');
+
+    Carbon::setTestNow(Carbon::parse('2026-12-01 09:59:59', $tz));
+    expect(Announcement::live()->count())->toBe(1);
+
+    Carbon::setTestNow(Carbon::parse('2026-12-01 10:00:00', $tz));
+    expect(Announcement::live()->count())->toBe(0)->and($a->fresh()->status())->toBe('expired');
+
+    Carbon::setTestNow();
+});
+
+it('shows a user with no branch only all-branch posts', function () {
+    $all = Announcement::factory()->allBranches()->create();
+    Announcement::factory()->create(['branch_id' => $this->trece->id]);
+    $noBranch = User::factory()->create(['branch_id' => null]);
+
+    expect(Announcement::forMember($noBranch)->pluck('id')->all())->toBe([$all->id]);
+});
+
+it('renders a script title escaped in the bell dropdown', function () {
+    $a = Announcement::factory()->create(['branch_id' => $this->trece->id, 'title' => '<script>alert(1)</script>', 'body' => '<script>alert(2)</script>']);
+    $this->treceMember->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => AnnouncementPosted::class,
+        'data' => (new AnnouncementPosted($a))->toArray($this->treceMember),
+    ]);
+
+    $this->actingAs($this->treceMember)->get('/dashboard')
+        ->assertOk()
+        ->assertDontSee('<script>alert(1)</script>', false)
+        ->assertDontSee('<script>alert(2)</script>', false)
+        ->assertSee('New announcement: &lt;script&gt;alert(1)&lt;/script&gt;', false);
 });
 
 it('skips sending when the post was deleted or expired before delivery', function () {

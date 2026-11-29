@@ -21,7 +21,7 @@
                     <x-card class="flex w-full flex-col">
                         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                             <p class="t-label text-muted">
-                                <time datetime="{{ $announcement->publish_at->toIso8601String() }}">{{ $announcement->publish_at->timezone(config('app.timezone'))->format('M j, Y') }}</time>
+                                <time datetime="{{ $announcement->publish_at->toIso8601String() }}">{{ $announcement->publish_at->format('M j, Y') }}</time>
                             </p>
                             @if ($announcement->is_pinned)
                                 <p class="t-label text-primary-dark dark:text-signal">Pinned</p>
@@ -29,7 +29,7 @@
                         </div>
                         <h3 class="mt-4 break-words text-xl font-semibold tracking-tight">{{ $announcement->title }}</h3>
                         <p class="mt-3 break-words leading-relaxed text-body">{!! nl2br(e($announcement->body)) !!}</p>
-                        <p class="t-label mt-auto pt-6 text-muted">{{ $announcement->branch_id ? ($branchNames[$announcement->branch_id] ?? '') : 'All churches' }}</p>
+                        <p class="t-label mt-auto pt-6 text-muted">{{ $announcement->branch_id ? ($branchNames[$announcement->branch_id] ?? $announcement->branch?->name ?? '') : 'All churches' }}</p>
                     </x-card>
                 </li>
             @endforeach

@@ -23,6 +23,8 @@ class EditAnnouncement extends EditRecord
     /** A draft or scheduled post saved as live is announced; the job's atomic claim makes edits of notified posts a no-op. */
     protected function afterSave(): void
     {
+        $this->record->refresh();
+
         if ($this->record->status() === Announcement::STATUS_LIVE && $this->record->notified_at === null) {
             NotifyAnnouncementRecipients::dispatch($this->record->id);
         }

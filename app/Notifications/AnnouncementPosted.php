@@ -26,9 +26,7 @@ class AnnouncementPosted extends Notification implements ShouldQueue
     /** Last check at send time: a deleted, unpublished or expired post is not announced. */
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        $fresh = Announcement::query()->live()->whereKey($this->announcement->getKey())->first();
-
-        return $fresh !== null;
+        return Announcement::query()->live()->whereKey($this->announcement->getKey())->exists();
     }
 
     /** @return array<int, string> */
@@ -44,15 +42,21 @@ class AnnouncementPosted extends Notification implements ShouldQueue
         $mail = (new MailMessage)
             ->subject('Announcement: '.$this->announcement->title)
             ->greeting('Hello '.$notifiable->name.',')
-            ->line($this->announcement->title);
+            ->line(self::plain($this->announcement->title));
 
         foreach (preg_split('/\R/', (string) $this->announcement->body) ?: [] as $line) {
             if (trim($line) !== '') {
-                $mail->line($line);
+                $mail->line(self::plain($line));
             }
         }
 
         return $mail->action('Open my dashboard', route('dashboard'));
+    }
+
+    /** Mail lines are Markdown: backslash-escape specials so admin text can never become a link, image or heading. */
+    public static function plain(string $text): string
+    {
+        return preg_replace('/([\\`*_{}\[\]()<>#!|~&])/', '\\\\$1', $text) ?? $text;
     }
 
     /** @return array<string, mixed> */
