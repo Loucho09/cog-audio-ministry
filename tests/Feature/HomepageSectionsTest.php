@@ -45,9 +45,18 @@ it('links the hero buttons to the join form and #services', function () {
     $hero = '//section[@aria-labelledby="hero-title"]';
 
     expect($xpath->evaluate("string($hero//a[normalize-space()='Join Us']/@href)"))
-        ->toBe(route('join.create'))
+        ->toBe(route('home').'#join')
         ->and($xpath->evaluate("string($hero//a[normalize-space()='See Service Times']/@href)"))
         ->toBe(route('home').'#services');
+});
+
+it('links the hero volunteers pill to #join and shows the short line on phones only', function () {
+    $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
+    $hero = '//section[@aria-labelledby="hero-title"]';
+
+    expect($xpath->evaluate("string($hero//a[contains(@class,'hero-pill')]/@href)"))->toBe('#join')
+        ->and($xpath->query($hero.'//a[contains(@class,"hero-pill")]//span[contains(@class,"md:hidden")][normalize-space()="Volunteers needed"]')->length)->toBe(1)
+        ->and(homepageText($xpath, $hero.'//a[contains(@class,"hero-pill")]'))->toContain('sound, stream, stage');
 });
 
 it('renders the about section as an anchor target with its heading and the what-we-do section with five roles', function () {
@@ -64,7 +73,7 @@ it('renders the about section as an anchor target with its heading and the what-
 it('shows the vision and mission placeholders in the about section', function () {
     $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
 
-    $placeholders = $xpath->query('//section[@id="about"]//p[normalize-space()="Coming soon."]');
+    $placeholders = $xpath->query('//section[@id="about"]//p[normalize-space()="Coming soon"]');
 
     expect(homepageText($xpath, '//section[@id="about"]//h3[@id="vision-title"]'))->toBe('Our Vision')
         ->and(homepageText($xpath, '//section[@id="about"]//h3[@id="mission-title"]'))->toBe('Our Mission')
