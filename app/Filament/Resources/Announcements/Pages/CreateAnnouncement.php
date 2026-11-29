@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Announcements\Pages;
 
 use App\Filament\Concerns\ReturnsToResourceList;
 use App\Filament\Resources\Announcements\AnnouncementResource;
+use App\Jobs\NotifyAnnouncementRecipients;
 use App\Models\Announcement;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -24,5 +25,13 @@ class CreateAnnouncement extends CreateRecord
         $announcement->save();
 
         return $announcement;
+    }
+
+    /** Published now: send the bell/email fan-out. Scheduled posts are picked up by announcements:publish-due. */
+    protected function afterCreate(): void
+    {
+        if ($this->record->status() === Announcement::STATUS_LIVE) {
+            NotifyAnnouncementRecipients::dispatch($this->record->id);
+        }
     }
 }

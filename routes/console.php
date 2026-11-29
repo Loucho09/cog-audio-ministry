@@ -22,3 +22,6 @@ Artisan::command('gallery:thumbnails', function () {
 
 // Duty reminders (day before and shortly before). Needs the scheduler cron + a queue worker.
 Schedule::command('duty:send-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+// Announcements that went live (scheduled ones especially) get their bell/email fan-out here.
+Schedule::command('announcements:publish-due')->everyFiveMinutes()->withoutOverlapping();
