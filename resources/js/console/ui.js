@@ -4,7 +4,6 @@
  */
 import { CHANNELS, RED_SEGMENTS, SCENES, SEGMENTS, STREAM, clamp01, dbOf } from './config';
 
-const TILT = 1 / 0.9; // the plane is tilted 24deg (cos ≈ .91): finger travel maps 1:1 to cap travel
 const GAIN_PX = 90;
 const EQ_PX = 80;
 const BANDS = ['LOW', 'MID', 'HIGH'];
@@ -23,7 +22,7 @@ const meterHtml = (attrs) =>
     `<div class="cx-met" ${attrs}>${Array.from({ length: SEGMENTS }, (_, k) => `<i class="${k >= SEGMENTS - RED_SEGMENTS ? 'cx-red' : ''}"></i>`).join('')}</div>`;
 
 function knobHtml(i, kind, label) {
-    return `<div class="cx-knob" data-i="${i}" data-k="${kind}" role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
+    return `<div class="cx-knob" data-i="${i}" data-k="${kind}" data-role="${kind === 'g' ? 'gain' : 'pan'}" role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
 }
 
 function stripHtml(i, model) {
@@ -31,10 +30,10 @@ function stripHtml(i, model) {
     const c = model.ch[i];
     return `<div class="cx-ch" data-ch="${i}">
 <div class="cx-num">${pad(i)}<span class="cx-clip" data-i="${i}"></span></div>
-<button type="button" class="cx-lcd${name.length > 5 ? ' is-long' : ''}${i === model.sel ? ' is-sel' : ''}" data-i="${i}" aria-label="CH ${pad(i)} ${esc(name)}: open EQ" aria-controls="cx-card">${esc(name)}</button>
+<button type="button" class="cx-lcd${name.length > 5 ? ' is-long' : ''}${i === model.sel ? ' is-sel' : ''}" data-i="${i}" data-role="lcd" aria-label="CH ${pad(i)} ${esc(name)}: open EQ" aria-controls="cx-card">${esc(name)}</button>
 ${knobHtml(i, 'g', `${name} gain`)}${knobHtml(i, 'p', `${name} pan`)}
-<div class="cx-keys"><button type="button" class="cx-key cx-mute${c.mute ? ' is-on' : ''}" data-i="${i}" aria-pressed="${c.mute}" aria-label="${esc(name)} mute">MUTE</button><button type="button" class="cx-key cx-solo${c.solo ? ' is-on' : ''}" data-i="${i}" aria-pressed="${c.solo}" aria-label="${esc(name)} solo">SOLO</button></div>
-<div class="cx-rail">${meterHtml(`data-i="${i}"`)}<div class="cx-slot"><div class="cx-cap" data-i="${i}" role="slider" tabindex="0" aria-label="${esc(name)} fader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span class="cx-dbt"></span></div></div></div>
+<div class="cx-keys"><button type="button" class="cx-key cx-mute${c.mute ? ' is-on' : ''}" data-i="${i}" data-role="mute" aria-pressed="${c.mute}" aria-label="${esc(name)} mute">MUTE</button><button type="button" class="cx-key cx-solo${c.solo ? ' is-on' : ''}" data-i="${i}" data-role="solo" aria-pressed="${c.solo}" aria-label="${esc(name)} solo">SOLO</button></div>
+<div class="cx-rail">${meterHtml(`data-i="${i}"`)}<div class="cx-slot"><div class="cx-cap" data-i="${i}" data-role="fader" role="slider" tabindex="0" aria-label="${esc(name)} fader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span class="cx-dbt"></span></div></div></div>
 </div>`;
 }
 
@@ -42,8 +41,8 @@ const MASTER_HTML = `<div class="cx-ch cx-mst">
 <div class="cx-num">MST</div>
 <div class="cx-lcd cx-lcd-main">MAIN</div>
 <div class="cx-knob-gap"></div>
-<button type="button" class="cx-key cx-mute cx-mmute" aria-pressed="false" aria-label="Main mute">MUTE</button>
-<div class="cx-rail">${meterHtml('data-m="0"')}${meterHtml('data-m="1"')}<div class="cx-slot"><div class="cx-cap cx-capm" role="slider" tabindex="0" aria-label="Main fader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span class="cx-dbt"></span></div></div></div>
+<button type="button" class="cx-key cx-mute cx-mmute" data-role="main-mute" aria-pressed="false" aria-label="Main mute">MUTE</button>
+<div class="cx-rail">${meterHtml('data-m="0"')}${meterHtml('data-m="1"')}<div class="cx-slot"><div class="cx-cap cx-capm" data-role="main-fader" role="slider" tabindex="0" aria-label="Main fader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span class="cx-dbt"></span></div></div></div>
 </div>`;
 
 export function createUI(root, model, audio, { reduced }) {
@@ -151,14 +150,23 @@ export function createUI(root, model, audio, { reduced }) {
         });
     }
 
+    /** Vertical scale of the tilted plane (projected height / layout height). TILT = 1 / (scale * 0.9). */
+    function planeScale() {
+        const h = plane.offsetHeight;
+        const s = h ? plane.getBoundingClientRect().height / h : 0;
+        return Number.isFinite(s) && s > 0.3 ? s : Math.cos((24 * Math.PI) / 180);
+    }
+
     function capControl(cap, get, set) {
         const tip = cap.firstElementChild;
         let hide = 0;
+        let tilt = 1 / (planeScale() * 0.9);
         drag(cap, (dy, ctx) => {
             if (dy === null) {
                 clearTimeout(hide);
                 cap.classList.add('is-touch');
                 tip.classList.add('is-show');
+                tilt = 1 / (planeScale() * 0.9);
                 return get();
             }
             if (dy === 'end') {
@@ -166,7 +174,7 @@ export function createUI(root, model, audio, { reduced }) {
                 hide = setTimeout(() => tip.classList.remove('is-show'), 900);
                 return undefined;
             }
-            set(clamp01(ctx - (dy * TILT) / range));
+            set(clamp01(ctx - (dy * tilt) / range));
             return undefined;
         });
         cap.addEventListener('keydown', (e) => {
@@ -401,7 +409,9 @@ export function createUI(root, model, audio, { reduced }) {
                 placeCap(i);
             });
             if (k < 1) sceneFrame = requestAnimationFrame(step);
+            else model.easing = false;
         };
+        model.easing = true;
         sceneFrame = requestAnimationFrame(step);
     }
     sceneButtons.forEach((b) =>
@@ -501,22 +511,29 @@ export function createUI(root, model, audio, { reduced }) {
         root.style.setProperty('--planeH', `${86 + 150 + slotH + 30}px`);
         range = slotH - 32;
     };
+    /* Fit: start from the height formula, then shrink in 6px steps until every fader slot ends 40px above the stage
+       bottom (the fade) and the MAIN slot's right edge + 12px is inside the stage. The tilt projects differently per
+       width, so the measurement is the only reliable check. Desktop allows taller faders (480px). */
     function fit() {
         const sh = stage.clientHeight;
         if (!sh) return;
-        // Phones and tablets: up to 250px. Desktop: the plane may run to the bottom fade (no visible plate edge).
-        let slotH = Math.round(Math.max(96, Math.min(wide.matches ? 480 : 250, (sh - 24) / 0.9 - 236)));
+        const min = wide.matches ? 96 : 64;
+        const max = wide.matches ? 480 : 250;
+        let slotH = Math.round(Math.min(max, Math.max(min, (sh - 24) / 0.9 - 236)));
         setSlot(slotH);
-        // The tilt projects differently per width: measure the real slot bottom and pull it up so it ends above the
-        // challenge pill (bottom 28px of the stage). Never shorter than 64px.
-        const slot = bank.querySelector('.cx-slot');
-        if (slot) {
-            const r = slot.getBoundingClientRect();
-            const limit = stage.getBoundingClientRect().bottom - 28;
-            if (r.bottom > limit && r.height > 0) {
-                slotH = Math.max(64, Math.floor(slotH - (r.bottom - limit) / (r.height / slotH)));
-                setSlot(slotH);
-            }
+        const sr = stage.getBoundingClientRect();
+        const fits = () => {
+            const slots = [...root.querySelectorAll('.cx-slot')];
+            const bottomOk = slots.every((s) => s.getBoundingClientRect().bottom <= sr.bottom - 40);
+            const main = root.querySelector('.cx-capm')?.closest('.cx-slot');
+            // MAIN-inside-stage rule is for phones and tablets (§9a); from lg the console is full-bleed and fades off
+            // the right edge, and a shorter slot cannot pull MAIN in anyway, so it would only shrink every fader.
+            const mainOk = wide.matches || !main || main.getBoundingClientRect().right + 12 <= sr.right;
+            return bottomOk && mainOk;
+        };
+        for (let guard = 0; guard < 80 && slotH > min && !fits(); guard++) {
+            slotH = Math.max(min, slotH - 6);
+            setSlot(slotH);
         }
         model.ch.forEach((_, i) => placeCap(i));
         placeMaster();

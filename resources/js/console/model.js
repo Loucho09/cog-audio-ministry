@@ -10,7 +10,11 @@ export function createModel() {
         edited: false,
         sel: 5,
         soundOn: false,
+        /** Sound paused by the page (hero off-screen or tab hidden). soundOn stays true, so it resumes by itself. */
+        held: false,
         done: false,
+        /** A scene recall is easing the faders: the challenge waits, so a passing in-between mix never counts. */
+        easing: false,
         /** Any channel soloed (STREAM ignores solo). */
         anySolo() {
             return model.ch.some((c, j) => c.solo && j !== STREAM);

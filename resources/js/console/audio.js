@@ -132,7 +132,8 @@ export function createAudio(model) {
     // Random formant syllables: reads as speech from across the room.
     function speech(bt, dest, base) {
         for (let s = 0; s < 3; s++) {
-            if (Math.random() >= 0.8) continue;
+            // The first group of every speech bar always sounds (HOST and PASTOR never go silent for a whole bar).
+            if (s > 0 && Math.random() >= 0.8) continue;
             const sy = bt + s * BEAT + Math.random() * 0.15;
             const n = 2 + Math.floor(Math.random() * 3);
             for (let y = 0; y < n; y++) {
@@ -173,9 +174,12 @@ export function createAudio(model) {
             osc('sine', midi(ROOTS[c]), bt, 0.02, 3 * BEAT * 0.95, 0.5, inputs[2], 300);
             osc('triangle', midi(ROOTS[c]), bt, 0.02, 3 * BEAT * 0.9, 0.15, inputs[2], 500);
             // AG: fingerpicked eighths.
-            [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24, ch[2] + 12, ch[1] + 12].forEach((m, j) =>
-                osc('triangle', midi(m), bt + (j * BEAT) / 2, 0.003, BEAT * 1.2, 0.12, inputs[3], 3200),
-            );
+            [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24, ch[2] + 12, ch[1] + 12].forEach((m, j) => {
+                const t = bt + (j * BEAT) / 2;
+                osc('triangle', midi(m), t, 0.003, BEAT * 1.2, 0.1, inputs[3], 3200);
+                // Short saw pluck on top, so the HIGH band has real energy above 2.5 kHz.
+                osc('sawtooth', midi(m), t, 0.002, BEAT * 0.25, 0.05, inputs[3], 7000);
+            });
             // KEYS
             ch.forEach((m) => {
                 osc('triangle', midi(m + 12), bt, 0.005, 3 * BEAT * 0.9, 0.12, inputs[4]);
@@ -185,12 +189,15 @@ export function createAudio(model) {
             [ch[0] + 24, ch[2] + 24, ch[1] + 24].forEach((m, j) => osc('sine', midi(m), bt + j * BEAT, 0.002, BEAT * 0.9, 0.1, inputs[12]));
             if (bar % 2 === 0) {
                 ch.forEach((m) => {
+                    // CHOIR L and R share register and level; R is detuned ×1.004, 30ms later, with a different vowel.
                     vox(midi(m + 12), bt, 6 * BEAT * 0.95, 0.12, inputs[8], [[300, 8, 1], [870, 9, 0.3]]);
-                    vox(midi(m + 19 > 79 ? m + 7 : m + 19), bt, 6 * BEAT * 0.95, 0.09, inputs[9], [[300, 8, 1], [870, 9, 0.3]]);
+                    vox(midi(m + 12) * 1.004, bt + 0.03, 6 * BEAT * 0.95, 0.12, inputs[9], [[360, 8, 1], [940, 9, 0.3]]);
                     osc('sawtooth', midi(m), bt, 1.5, 6 * BEAT, 0.03, inputs[11], 700);
                     osc('sine', midi(m + 12), bt, 1.5, 6 * BEAT, 0.04, inputs[11]);
                 });
-                osc('sine', midi(ch[2] + 24), bt, 1.2, 6 * BEAT, 0.06, inputs[10], 2000);
+                // EG: a sine swell with a triangle fifth above it.
+                osc('sine', midi(ch[0] + 12), bt, 1.2, 6 * BEAT, 0.1, inputs[10], 2000);
+                osc('triangle', midi(ch[0] + 19), bt, 1.2, 6 * BEAT, 0.05, inputs[10]);
             }
             speech(bt, inputs[5], 110);
             if (bar % 4 === 2) speech(bt, inputs[13], 180);
@@ -274,7 +281,9 @@ export function createAudio(model) {
 
     // Queue the next verse 4s before the current one ends, only while the sound is on.
     const pump = () => {
-        if (model.soundOn && ac && ac.state === 'running' && ac.currentTime > nextT - 4) nextT = schedule(Math.max(nextT, ac.currentTime + 0.05));
+        if (model.soundOn && !model.held && ac && ac.state === 'running' && ac.currentTime > nextT - 4) {
+            nextT = schedule(Math.max(nextT, ac.currentTime + 0.05));
+        }
     };
 
     const buf = new Float32Array(256);
@@ -296,7 +305,7 @@ export function createAudio(model) {
             if (!ac) build();
             await ac.resume();
             // Turned off (tap, hidden tab, hero out of view) while resume() was pending: stay silent.
-            if (!model.soundOn) {
+            if (!model.soundOn || model.held) {
                 if (ac.state !== 'suspended') await ac.suspend();
                 return;
             }
@@ -319,12 +328,10 @@ export function createAudio(model) {
         masterLevels() {
             return ac ? [rms(anL), rms(anR)] : null;
         },
-        /** Spectrum of a channel (debug and QA only). */
-        spectrum(i) {
-            if (!ac || !analysers[i]) return null;
-            const out = new Float32Array(analysers[i].frequencyBinCount);
-            analysers[i].getFloatFrequencyData(out);
-            return out;
+        /** Read-only handles for QA (window.__console): the context and the AnalyserNodes, or null before the first tap. */
+        nodes() {
+            if (!ac) return null;
+            return { context: ac, channels: analysers.slice(0, 14), fx: analysers[FX], masterL: anL, masterR: anR };
         },
     };
 }
