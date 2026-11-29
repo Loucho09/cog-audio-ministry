@@ -1,19 +1,18 @@
-{{-- CH 00. Console hero (spec: brain/Features/hero-console-story.md). Two themes (brain/Features/hero-master-fix.md, C):
-     light is a studio grey with the desk lit by a bright room; dark is console navy. Colours are hero-* tokens (app.css).
-     The poster and chapter frames come in a dark and a light render; CSS shows one per theme (.dark on html).
-     Background: CSS red/blue streaks, grain and channel hairlines (the look of the cover photo, without its flat console).
-     Stage: the live Three.js desk (resources/js/home/console-scene.js) on the right / lower right, blended over the
-     background. The poster is a still render of the same desk: it shows with no JS, with reduced motion, and on
-     devices that do not run the 3D. It is decorative, so alt is empty.
-     Copy: panel 0 (the headline block, always readable) plus four chapter panels for the scroll story on every size
-     (decorative, aria-hidden; below lg they crossfade in the same cell as the headline). The CTA row is shared by the
-     headline and the last chapter.
-     Red here is the scoped hero exception (brain/Decisions/hero-join-brand-exception.md). --}}
+{{-- CH 00. Console hero (specs: brain/Features/hero-console-story.md, brain/Features/hero-css-console.md). Two themes
+     (brain/Features/hero-master-fix.md, C): light is a studio grey, dark is console navy. Colours are hero-* tokens (app.css).
+     Visual: the CSS mixing console (home/partials/hero-console) on every size. Phones and tablets: bottom half of the
+     hero, no 3D, no scroll story, CTAs over a bottom fade. Desktop (lg and up): text left over a scrim, the console
+     behind it; on capable desktops the live Three.js desk (resources/js/home/console-scene.js) fades in over the console
+     (hero.js adds .is-3d) and the chapter story pins the hero. When the desk cannot run (reduced motion, save-data, low
+     memory, software GPU, failed FPS check) the console stays. The old poster and chapter frames are no longer used.
+     Copy: the headline block (always readable) plus four chapter panels for the desktop scroll story (decorative,
+     aria-hidden, not shown below lg). Red here is the scoped hero exception
+     (brain/Decisions/hero-join-brand-exception.md). --}}
 @props(['sundayServices' => 0, 'nextService' => null])
 
 @php
     $glb = file_exists(public_path('models/dlive.glb')) ? asset('models/dlive.glb') : null;
-    // Soft edge on the desk art (poster, chapter frames, live canvas): the 1.6:1 frame never reads as a hard box.
+    // Soft edge on the live desk canvas: the 1.6:1 frame never reads as a hard box.
     // Written out in full so Tailwind sees every class. Fades the outer ~10% on each side, both themes, all sizes.
     $artMask = '[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]';
     $chapters = [
@@ -39,82 +38,22 @@
         </div>
     </div>
 
-    {{-- The desk. Phones and tablets: its own box below the copy (flex-1, takes the rows left over by the copy and
-         the chevron). Desktop: the wrapper is display:contents and the stage fills the whole hero, framed to the right.
-         The wrapper is not blended; only the stage is (screen), so the contact shadow sits beneath the desk. --}}
-    <div class="relative order-last flex min-h-[34svh] flex-1 flex-col md:min-h-[40svh] lg:contents">
-        <div aria-hidden="true" class="hero-shadow pointer-events-none absolute inset-x-[14%] bottom-[12%] h-[14%] lg:hidden"></div>
+    {{-- The CSS console: the visual on every size. Phones and tablets: bottom half of the hero. Desktop: behind the copy,
+         from 26% down; it fades out when the live desk is up (.is-3d). --}}
+    <x-home.partials.hero-console :label="$nextService" />
 
+    {{-- The live desk (desktop only; hidden below lg, where it never runs). Its canvas fades in over the console. The
+         loader is a small overlay in the stage corner (never takes layout space), shown only while the 3D loads. --}}
     <div
         data-hero-stage
         @if ($glb) data-glb="{{ $glb }}" @endif
         @if (app()->isLocal()) data-dev-3d @endif
         aria-hidden="true"
-        class="hero-stage absolute inset-0 lg:-z-10 lg:inset-auto lg:bottom-36 lg:left-[40%] lg:right-0 lg:top-0"
+        class="hero-stage absolute hidden lg:-z-10 lg:block lg:bottom-36 lg:left-[40%] lg:right-0 lg:top-0"
     >
-        {{-- Poster: still render of the same desk at the "Silence" shot (black ground, so it screens onto the
-             background like the canvas). One 1600x1000 (1.6:1) frame at every width: the live canvas buffer uses the
-             same aspect below lg, so the crossfade swaps two identical framings. Below lg the frame is contained
-             (whole frame visible, centred), identical for the canvas (app.css). --}}
-        {{-- Poster art: the poster pair and the chapter frames share one wrapper. On a theme change hero.js dips the
-             wrapper and swaps the frames, so a light render never shows over the dark hero (or the reverse). --}}
-        <div data-hero-art class="pointer-events-none absolute inset-0 {{ $artMask }}">
-            {{-- Poster: two renders of the same desk at the "Silence" shot, one per theme (same 1600x1000 framing).
-                 CSS shows the light one in light mode and the dark one in dark mode. Neither is lazy: the poster is the
-                 LCP image. Known cost: the hidden theme's render is also fetched (display:none does not stop a
-                 non-lazy download). A single <picture> per theme would need a class-based source switch; not done here. --}}
-            <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 block dark:hidden lg:top-0">
-                <source type="image/webp" srcset="{{ asset('images/hero-console-1600-light.webp') }}">
-                <img
-                    src="{{ asset('images/hero-console-1600-light.jpg') }}"
-                    alt=""
-                    width="1600"
-                    height="1000"
-                    fetchpriority="high"
-                    decoding="async"
-                    class="h-full w-full object-contain object-center lg:object-right-bottom"
-                >
-            </picture>
-            <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 hidden dark:block lg:top-0">
-                <source type="image/webp" srcset="{{ asset('images/hero-console-1600.webp') }}">
-                <img
-                    src="{{ asset('images/hero-console-1600.jpg') }}"
-                    alt=""
-                    width="1600"
-                    height="1000"
-                    fetchpriority="high"
-                    decoding="async"
-                    class="h-full w-full object-contain object-center lg:object-right-bottom"
-                >
-            </picture>
-
-            {{-- Chapter frames 1-4 (poster mode only): the same 1600x1000 framing as the poster, one per chapter, in both
-                 themes. The story (hero.js) crossfades them in order over the poster. No src in the markup: data-src is the
-                 dark render, data-src-light the light one; hero.js picks by theme and fetches them after load and idle.
-                 A frame is only rendered when both of its files exist. --}}
-            <div data-hero-frames aria-hidden="true" class="pointer-events-none absolute inset-0 block">
-                @foreach ([1, 2, 3, 4] as $frame)
-                    @if (file_exists(public_path("images/hero-ch{$frame}.webp")) && file_exists(public_path("images/hero-ch{$frame}-light.webp")))
-                        <img
-                            data-hero-frame
-                            data-src="{{ asset("images/hero-ch{$frame}.webp") }}"
-                            data-src-light="{{ asset("images/hero-ch{$frame}-light.webp") }}"
-                            alt=""
-                            width="1600"
-                            height="1000"
-                            decoding="async"
-                            class="absolute inset-0 h-full w-full object-contain object-center opacity-0 lg:object-right-bottom"
-                        >
-                    @endif
-                @endforeach
-            </div>
-        </div>
-
         <canvas class="block h-full w-full {{ $artMask }}"></canvas>
 
-        {{-- Loader: a small overlay in the bottom-left corner of the stage (never takes layout space). Hidden until
-             the 3D work starts (hero.js); without JS it never appears. --}}
-        <div data-hero-loader hidden class="pointer-events-none absolute bottom-3 left-5 w-36 sm:left-6 lg:bottom-20 lg:left-[44%] lg:right-8 lg:w-auto">
+        <div data-hero-loader hidden class="pointer-events-none absolute lg:bottom-20 lg:left-[44%] lg:right-8">
             <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-hero-muted">
                 <span class="shrink-0">Loading</span>
                 <span class="relative h-px flex-1 overflow-hidden bg-hero-line">
@@ -123,13 +62,15 @@
             </div>
         </div>
     </div>
-    </div>
 
-    {{-- Desktop scrim: keeps the copy column readable when the camera moves in and the desk fills the frame. --}}
-    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-hero-bg/95 via-hero-bg/75 to-transparent lg:block"></div>
+    {{-- Below lg: the console fades into the hero background at the bottom, so the CTAs sit on it. From lg: a left-to-right
+         scrim keeps the copy column readable over the console and the desk. --}}
+    <div aria-hidden="true" class="hero-fade pointer-events-none absolute inset-0 lg:hidden"></div>
+    <div aria-hidden="true" class="hero-sscr pointer-events-none absolute inset-0 hidden lg:block"></div>
 
-    {{-- Phones and tablets: the copy sits on top (order-first) and the desk below it. --}}
-    <div class="relative z-10 order-first mx-auto flex w-full max-w-7xl flex-none flex-col justify-start px-5 pb-3 pt-20 sm:px-6 md:px-8 lg:flex-1 lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
+    {{-- Copy. Phones and tablets: the text block on top, the pill and CTAs pushed to the bottom (over the console).
+         Desktop: all of it centred in the left column. --}}
+    <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pb-6 pt-[84px] md:px-11 md:pb-9 md:pt-[104px] lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
         <div class="md:max-w-[560px] lg:max-w-[460px] xl:max-w-[38rem]">
             {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
             <div class="grid">
@@ -144,22 +85,22 @@
 
                     {{-- The h1 keeps the full name as plain text for screen readers (hero.js splits its text). The visible
                          wordmark is a text lockup, aria-hidden: "COG" Montserrat 800, "Audio" Allison overlapping and tilted,
-                         "MINISTRY" spaced out below (brain/Decisions/hero-wordmark-fonts.md). 1em = the size of "COG". --}}
+                         "MINISTRY" spaced out below (brain/Decisions/hero-wordmark-fonts.md). Sizes: .hero-wordmark in app.css. --}}
                     <h1 id="hero-title" data-hero-title class="sr-only">{{ config('ministry.name') }}</h1>
 
-                    <div aria-hidden="true" class="hero-wordmark mt-3 lg:mt-6">
-                        <span class="relative inline-block leading-none">
-                            <span class="block font-logo font-extrabold leading-[0.9] tracking-[-0.045em] text-hero-ink">COG</span>
-                            <span class="absolute -bottom-[0.2em] left-[0.78em] block -rotate-[7deg] whitespace-nowrap font-script text-[0.9em] leading-none text-hero-body">Audio</span>
-                        </span>
-                        <span class="mt-[0.3em] block text-[0.17em] font-medium uppercase leading-none tracking-[0.42em] text-hero-body">Ministry</span>
+                    <div aria-hidden="true" class="hero-wordmark">
+                        <div class="hero-wordmark-box">
+                            <span class="hero-wordmark-cog block font-logo font-extrabold text-hero-ink">COG</span>
+                            <span class="hero-wordmark-audio block font-script text-hero-body">Audio</span>
+                        </div>
+                        <span class="hero-wordmark-ministry block text-hero-body">Ministry</span>
                     </div>
 
-                    <p class="hero-tagline t-lead mt-4 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
+                    <p class="hero-tagline t-lead mt-3 font-semibold text-hero-ink lg:mt-5">{{ config('ministry.tagline') }}</p>
 
                     {{-- Theme verse (from config), all sizes. Hidden when no verse text is set. --}}
                     @if (filled(config('ministry.verse.text')))
-                        <figure class="mt-4 max-w-xl border-l-2 border-signal/70 pl-4 md:mt-5 md:pl-5 lg:mt-7">
+                        <figure class="hero-verse mt-3 max-w-xl border-l-2 border-signal/70 pl-4 md:mt-5 md:pl-5 lg:mt-7">
                             <blockquote class="text-sm italic leading-snug text-hero-body sm:text-base lg:text-lg lg:leading-relaxed">
                                 <p>&ldquo;{{ config('ministry.verse.text') }}&rdquo;</p>
                             </blockquote>
@@ -181,29 +122,31 @@
                     </p>
                 </div>
 
-                {{-- Chapters 1-3. Below lg they crossfade in the same cell as the headline (opacity, from hero.js), at the
-                     top of the copy block; from lg they sit centred, as before. --}}
+                {{-- Chapters 1-3: desktop scroll story only (hidden below lg, where there is no story). They sit centred. --}}
                 @foreach ($chapters as $chapter)
-                    <div data-hero-panel aria-hidden="true" class="flex flex-col justify-start [grid-area:1/1] max-lg:opacity-0 lg:invisible lg:flex lg:justify-center">
+                    <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-start [grid-area:1/1] lg:invisible lg:flex lg:justify-center">
                         <p class="t-label text-hero-muted">{{ $chapter['label'] }}</p>
                         <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">{{ $chapter['line'] }}</p>
                     </div>
                 @endforeach
 
                 {{-- Chapter 4, The room: sits right above the shared CTA row. --}}
-                <div data-hero-panel aria-hidden="true" class="flex flex-col justify-start [grid-area:1/1] max-lg:opacity-0 lg:invisible lg:flex lg:justify-end">
+                <div data-hero-panel aria-hidden="true" class="hidden flex-col justify-start [grid-area:1/1] lg:invisible lg:flex lg:justify-end">
                     <p class="t-label text-hero-muted">CH 04 — The room</p>
                     <p data-hero-line class="hero-chapter-line t-display mt-3 font-semibold tracking-[-0.035em] lg:mt-6">We serve behind the sound.</p>
                     <p class="t-lead mt-5 text-hero-body">Serve with us. Halina at sumama sa amin!</p>
                 </div>
             </div>
 
-            <p class="mt-8 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mt-10">
+        </div>
+
+        <div class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[460px] lg:pt-0 xl:max-w-[38rem]">
+            <p class="mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mb-0">
                 <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
                 <span class="min-w-0">Volunteers needed &mdash; sound, stream, stage</span>
             </p>
 
-            <div data-hero-cta class="hero-cta mt-4 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
+            <div data-hero-cta class="hero-cta mt-3 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('join.create')" />
                 <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
             </div>
@@ -211,7 +154,7 @@
     </div>
 
     {{-- Bottom readout rail: mono channel names, like the scribble strip under a desk's faders. Decorative. --}}
-    <div aria-hidden="true" class="relative order-last z-10 hidden border-t border-hero-line lg:block">
+    <div aria-hidden="true" class="relative z-10 hidden border-t border-hero-line lg:block">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-hero-muted lg:px-8">
             <span>01 Front of house</span>
             <span>02 Monitors</span>
@@ -224,13 +167,12 @@
         </div>
     </div>
 
-    {{-- Scroll cue: a real link to the next section. Below lg it sits in the flow under the desk (never over it);
-         from lg it is absolute at the bottom, as before. --}}
+    {{-- Scroll cue: a real link to the next section. Desktop only (below lg the CTAs own the bottom of the hero). --}}
     <a
         href="#about"
         data-hero-cue
         aria-label="Scroll to About"
-        class="relative order-last z-10 mx-auto mb-0 mt-12 flex h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-[3.75rem] lg:mt-0 lg:mb-0"
+        class="relative z-10 mx-auto mb-0 mt-12 hidden h-10 w-10 shrink-0 items-center justify-center rounded-console text-hero-body transition-colors duration-200 hover:text-hero-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg motion-safe:animate-nudge lg:absolute lg:inset-x-0 lg:bottom-[3.75rem] lg:mt-0 lg:mb-0 lg:flex"
     >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />

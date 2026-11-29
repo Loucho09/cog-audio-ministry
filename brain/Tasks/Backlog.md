@@ -112,3 +112,6 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Real GPU desktop check and phone check of the 3D hero and the motion layer (owner).
   - Confirm `accent` token state app-wide (see [[homepage-console-brand]]).
 - Mobile pass leftover (added 2026-11-29; see [[mobile-pass-tasks]], [[mobile-pass]]): on a mouse-primary laptop with a touchscreen, a finger tap still fires mouseenter hover scramble/scale on Join us. Not fixed.
+
+- Hero poster and chapter-frame images are unused since the CSS console replaced them (2026-11-29): `public/images/hero-console-*.{jpg,webp}` and `hero-ch1..4(-light).webp`. Safe to delete once the owner confirms the CSS console stays. Not deleted yet. See [[hero-css-console]].
+- Desktop chapter story still pins for 400vh when the 3D desk cannot run (the console keeps drifting, nothing else changes with scroll). Consider skipping the pin in that case.

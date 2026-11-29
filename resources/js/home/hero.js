@@ -1,41 +1,36 @@
 /**
- * Hero: title reveal, the 3D desk, the five-chapter scroll story, and the Join us button.
- * Spec: brain/Features/hero-console-story.md.
+ * Hero: title reveal, the 3D desk, the chapter scroll story (desktop), the CSS console and the Join us button.
+ * Specs: brain/Features/hero-console-story.md, brain/Features/hero-css-console.md.
  *
- * - Title: desktop only, SplitText lines rise out of a mask (effects.js splitHeading). Phones fade the block up.
- * - 3D: a dynamic import after load, idle and the first interaction (or 2.5s). Gated by canRun3D() (tier: desktop,
- *   medium for tablets, light for phones) and an FPS check over the first second of drawing (startDesk). Tablets
- *   and phones get the stage box only (no scroll pin yet). A failed check or a missing WebGL2 keeps the poster.
- *   Tiers and settings: brain/Decisions/3d-on-tablets-and-phones.md and console-scene.js.
+ * - Visual below 1024px: the CSS console only (hero-console.js). No 3D, no pin, no chapters: one screen.
+ * - Title: desktop only, SplitText lines rise out of a mask (effects.js splitHeading). Phones and tablets fade the block up.
+ * - 3D (desktop, 1024px and up with a fine pointer): a dynamic import after load, idle and the first interaction (or
+ *   2.5s). Gated by canRun3D() and an FPS check over the first second of drawing (startDesk). The CSS console shows
+ *   first; the canvas fades in over it when the check passes (.is-3d). When the desk cannot run (reduced motion,
+ *   save-data, low memory, software GPU, failed check, lost context) the console stays.
  * - Idle (always, subtle): the desk comes up to a low standby, meters play a fake signal, faders drift, the camera
  *   drifts slowly; on fine pointers the desk tilts up to 3.5 degrees toward the cursor.
- * - Story (every size, reduced motion off): the hero pins for five screens (400vh desktop, 300vh tablet, 200vh
- *   phone). 0 Silence (headline) -> 1 Power on -> 2 The fader (PASTOR) -> 3 The mix -> 4 The room (CTA back), then it
- *   unpins into About. Desktop splits each chapter line with SplitText; tablets and phones fade them up. Without the
- *   live 3D the story still runs over the poster, crossfading the pre-rendered chapter frames (hero-ch1..4.webp).
- * - Context loss: on webglcontextlost the poster comes back and drawing stops. A restored context is not rebuilt.
+ * - Story (desktop, reduced motion off): the hero pins for five screens (400vh). 0 Silence (headline) -> 1 Power on
+ *   -> 2 The fader (PASTOR) -> 3 The mix -> 4 The room (CTA back), then it unpins into About.
+ * - Context loss: on webglcontextlost the console comes back and drawing stops. A restored context is not rebuilt.
  * - GLB: if the server rendered data-glb (only when public/models/dlive.glb exists), the model replaces the
  *   procedural desk. Only Meshopt is decoded (no Draco or KTX2 decoder files are shipped).
  *
- * Reduced motion never reaches this file (app.js checks first): the poster and the static page remain.
+ * Reduced motion never reaches this file (app.js checks first): the static console and the static page remain.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { desktopMotion, splitHeading } from './effects';
+import { initHeroConsole } from './hero-console';
 import { initJoinButton } from './join-button';
 
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
 const STANDBY = 0.4; // desk power before chapter 1: dim LEDs and screens, meters still moving
-const MIN_FPS = 45; // the live desk must reach this over its first second of rendering, or the poster stays
+const MIN_FPS = 45; // the live desk must reach this over its first second of rendering, or the console stays
 const MIN_MEMORY_GB = 4; // navigator.deviceMemory, where the browser reports it (Safari and Firefox do not)
-const TABLET_QUERY = '(min-width: 768px)';
 // Every query the desk's tier depends on. Crossing one tears the desk down and re-checks the device (reduced motion
 // switching on stops a live desk at once).
-const BREAKPOINTS = ['(min-width: 768px)', '(min-width: 1024px)', '(pointer: fine)', '(prefers-reduced-motion: reduce)'];
-// Desk statuses where the poster is the hero, so the chapter frames are needed. 'waiting' and 'loading' are not
-// listed: a desk may still go live, and its frames would be wasted bytes.
-const FRAME_STATES = ['poster', 'failed', 'error', 'lost'];
-
+const BREAKPOINTS = ['(min-width: 1024px)', '(pointer: fine)', '(prefers-reduced-motion: reduce)'];
 /** Dev-only override: ?force3d=1 on a page rendered with APP_ENV=local (hero.blade.php sets data-dev-3d). */
 function forced(host) {
     return host.hasAttribute('data-dev-3d') && new URLSearchParams(window.location.search).get('force3d') === '1';
@@ -59,24 +54,24 @@ function probeGpu() {
 }
 
 /**
- * The live desk a device gets, or false: the poster stays and three.js is never requested. These checks run
- * before the chunk loads. The FPS gate runs once the desk is drawing (see startDesk).
- * - 'desktop': 1024px and up with a fine pointer. The full desk, as before (needs 5+ cores).
- * - 'medium': tablets (768px and up, or a coarse pointer from 1024px). The full desk at medium quality.
- * - 'light': phones below 768px. The same desk, lighter (pixel ratio 1.25, almost no bloom, no master section).
- * Shared: no reduced motion, no save-data, WebGL2 on a hardware renderer, deviceMemory >= 4 where reported.
+ * Whether this device gets the live desk: the console stays and three.js is never requested otherwise. These checks
+ * run before the chunk loads. The FPS gate runs once the desk is drawing (see startDesk).
+ * Desktop only: 1024px and up with a fine pointer and 5+ cores. Never below 1024px (the CSS console is the visual
+ * there). No reduced motion, no save-data, WebGL2 on a hardware renderer, deviceMemory >= 4 where reported.
+ * Returns the tier ('desktop') or false.
  */
 function canRun3D(host) {
     const matches = (query) => window.matchMedia(query).matches;
+    if (!matches('(min-width: 1024px)')) return false;
     if (matches('(prefers-reduced-motion: reduce)')) return false;
     if (navigator.connection?.saveData) return false;
     const override = forced(host);
     if (navigator.deviceMemory !== undefined && navigator.deviceMemory < MIN_MEMORY_GB && !override) return false;
-    const tier = desktopMotion() ? 'desktop' : matches(TABLET_QUERY) ? 'medium' : 'light';
-    if (tier === 'desktop' && (navigator.hardwareConcurrency || 0) < 5 && !override) return false;
+    if (!desktopMotion() && !override) return false;
+    if ((navigator.hardwareConcurrency || 0) < 5 && !override) return false;
     const gpu = probeGpu();
     if (gpu === 'none') return false;
-    return gpu === 'hardware' || override ? tier : false;
+    return gpu === 'hardware' || override ? 'desktop' : false;
 }
 
 /**
@@ -139,21 +134,9 @@ function initTitle(hero) {
     }
 }
 
-/** Pin length per layout (desktop 400vh, tablet 300vh, phone 200vh). Each layout is one gsap.matchMedia branch. */
-const STORY_LAYOUTS = [
-    { query: '(min-width: 1024px)', pin: '+=400%', split: true },
-    { query: '(min-width: 768px) and (max-width: 1023.98px)', pin: '+=300%', split: false },
-    { query: '(max-width: 767.98px)', pin: '+=200%', split: false },
-];
+/** The story is desktop only: below 1024px there is no pin and no chapters (one screen). */
+const STORY_LAYOUTS = [{ query: '(min-width: 1024px)', pin: '+=400%', split: true }];
 const MOTION = '(prefers-reduced-motion: no-preference)'; // reduced motion: no pin, the static hero stays
-/** Timeline seconds (0-10) over which chapter frame 1..4 crossfades in. Frame 0 is the poster. */
-const FRAME_WINDOWS = [
-    [0.4, 1.0],
-    [2.2, 2.8],
-    [4.0, 4.6],
-    [6.4, 7.0],
-];
-
 /** Timeline length in seconds (the last hold ends at 10). Scroll progress times this gives the timeline second. */
 const STORY_SECONDS = 10;
 /** The CTA row: fades out at CTA_OUT.at, back at CTA_IN.at. It is inert from fully hidden until fully shown. */
@@ -163,52 +146,13 @@ const CTA_HIDDEN_FROM = CTA_OUT.at + CTA_OUT.duration;
 const CTA_SHOWN_AT = CTA_IN.at + CTA_IN.duration;
 
 const THEME_TWEEN = 0.4; // seconds: the 3D look and the hero colours change together (console-scene.js setTheme)
-const isDark = () => document.documentElement.classList.contains('dark');
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** The chapter frame for the current theme: data-src is the dark render, data-src-light the light one. */
-const frameSrc = (img) => (isDark() ? img.dataset.src : img.dataset.srcLight);
 
 /**
- * Chapter frames (poster mode only; the live desk covers them). Never preloaded. Returns `request`, which fetches the
- * frames once, after load and idle, when the desk is in a poster state (FRAME_STATES) or the story reaches chapter 1.
- * A live desk never triggers the fetch. A frame that has not arrived is transparent, so the poster shows underneath.
+ * One layout's scroll story: the pin, the copy and the 3D values (story). The chapter lines split with SplitText
+ * (masked rise); without it they fade up. The CTA fades out during chapters 1-3 and returns at chapter 4 (inert while
+ * hidden).
  */
-function watchFrames(hero, frames) {
-    let queued = false;
-    let done = false;
-    let observer = null;
-    const fetchFrames = () => {
-        frames.forEach((img) => {
-            if (img.getAttribute('src') || !img.dataset.src) return;
-            img.src = frameSrc(img);
-        });
-        done = true;
-        observer?.disconnect();
-    };
-    const whenIdle = () => {
-        if ('requestIdleCallback' in window) requestIdleCallback(fetchFrames, { timeout: 3000 });
-        else setTimeout(fetchFrames, 300);
-    };
-    const request = () => {
-        if (done || queued || !FRAME_STATES.includes(hero.dataset.desk3dStatus)) return;
-        queued = true;
-        if (document.readyState === 'complete') whenIdle();
-        else window.addEventListener('load', whenIdle, { once: true });
-    };
-    observer = new MutationObserver(request);
-    observer.observe(hero, { attributes: true, attributeFilter: ['data-desk3d-status'] });
-    request();
-    return request;
-}
-
-/**
- * One layout's scroll story: the pin, the copy, the chapter frames and the 3D values (story). Desktop splits the
- * chapter lines with SplitText (masked rise). Tablets and phones fade them up (no SplitText). Both share the timeline,
- * so the 3D desk and the frames move together. The CTA fades out during chapters 1-3 and returns at chapter 4 (inert
- * while hidden) on every layout.
- */
-function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText, requestFrames }) {
+function buildStory({ hero, story, panels, cta, split, pin, SplitText }) {
     const [head, ...chapters] = panels;
     const masked = Boolean(split && SplitText);
     const parts = new Map(
@@ -241,8 +185,6 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText, r
                 // Inert only while the CTA is fully hidden: from the end of its fade-out to the end of its fade-in.
                 const t = self.progress * STORY_SECONDS;
                 if (cta) cta.inert = t >= CTA_HIDDEN_FROM && t < CTA_SHOWN_AT;
-                // Chapter 1 onwards: the story needs the frames (no-op while the desk is live or they are loaded).
-                if (self.progress > 0) requestFrames();
             },
         },
     });
@@ -296,14 +238,6 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText, r
     enter(room, 6.5);
     tl.fromTo(cta, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: CTA_IN.duration, ease: 'power2.out', immediateRender: false }, CTA_IN.at);
 
-    // Poster mode: each chapter frame fades in over the one before it and stays (the poster is the base layer).
-    frames.forEach((img, i) => {
-        const range = FRAME_WINDOWS[i];
-        if (!range) return;
-        const [start, end] = range;
-        tl.fromTo(img, { opacity: 0 }, { opacity: 1, duration: end - start, ease: 'power1.inOut', immediateRender: false }, start);
-    });
-
     tl.to({}, { duration: 1.1 }, 8.9); // a short hold before the unpin
     // Scroll may land mid-story (a breakpoint crossing rebuilds it): apply the current position now, not after the next scroll.
     tl.scrollTrigger?.update();
@@ -322,7 +256,6 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText, r
 async function initStory(hero, story, ctx) {
     const panels = Array.from(hero.querySelectorAll('[data-hero-panel]'));
     const cta = hero.querySelector('[data-hero-cta]');
-    const frames = Array.from(hero.querySelectorAll('[data-hero-frame]'));
     if (panels.length < 5) return;
 
     // Decided at load: a window that starts narrow and is widened later keeps plain fades for its chapter lines.
@@ -333,13 +266,12 @@ async function initStory(hero, story, ctx) {
     }
     // Split only once the brand fonts are in, so the masked lines break where the reader sees them.
     await document.fonts?.ready;
-    const requestFrames = watchFrames(hero, frames);
 
     ctx.add(() => {
         const mm = gsap.matchMedia();
         STORY_LAYOUTS.forEach((layout) => {
             mm.add(`${layout.query} and ${MOTION}`, () =>
-                buildStory({ hero, story, panels, cta, frames, split: layout.split, pin: layout.pin, SplitText, requestFrames }),
+                buildStory({ hero, story, panels, cta, split: layout.split, pin: layout.pin, SplitText }),
             );
         });
     });
@@ -348,7 +280,7 @@ async function initStory(hero, story, ctx) {
     ScrollTrigger.refresh();
 }
 
-const CHECK_TIMEOUT_MS = 8000; // the desk must pass the FPS check within this much visible time, or the poster stays
+const CHECK_TIMEOUT_MS = 8000; // the desk must pass the FPS check within this much visible time, or the console stays
 const CHECK_GRACE_MS = 250; // after frame 3, shader compile hitches are not counted
 
 /**
@@ -363,7 +295,7 @@ const CHECK_GRACE_MS = 250; // after frame 3, shader compile hitches are not cou
  * - Frames 1 and 2 are ignored (shader upload and first-frame warm-up).
  * - From frame 3, a 250ms grace period is skipped (shader compile hitches are not counted).
  * - Then a 1000 ms window: each rendered frame is counted; fps = counted frames / elapsed seconds.
- * - Below MIN_FPS the desk is torn down and the poster stays.
+ * - Below MIN_FPS the desk is torn down and the console stays.
  * - Paused frames (hero off-screen, tab hidden) are not counted, and the check restarts when the desk is back on screen.
  * - Hard timeout: 8s of visible time without a pass tears the desk down to the poster and hides the loader.
  * - The canvas stays hidden while the check runs; the crossfade starts when the check passes.
@@ -462,7 +394,7 @@ function startDesk(hero, host, loader, story, tier) {
             // A failed GLB keeps the procedural desk, so the error is swallowed here on purpose.
             await scene.ready.catch(() => {});
         } catch {
-            // No WebGL, or the chunk failed to load: the poster stays.
+            // No WebGL, or the chunk failed to load: the console stays.
             teardown('error');
             return;
         }
@@ -470,7 +402,7 @@ function startDesk(hero, host, loader, story, tier) {
         const live = scene;
         showLoad(0.95);
 
-        // Context loss: the poster comes back and nothing is rebuilt (the desk is re-checked on the next breakpoint).
+        // Context loss: the console comes back and nothing is rebuilt (the desk is re-checked on the next breakpoint).
         listen(canvas, 'webglcontextlost', (event) => {
             event.preventDefault();
             teardown('lost');
@@ -626,49 +558,8 @@ function initStage(hero, story) {
 }
 
 /**
- * Poster art on a theme change: the chapter frames already on the page switch to the other render, and the art dips
- * for the length of the page tween, so the light and the dark renders never show over the wrong background.
- * Reduced motion: the switch is instant (no dip).
- */
-function initArtTheme(hero) {
-    const art = hero.querySelector('[data-hero-art]');
-    const frames = Array.from(hero.querySelectorAll('[data-hero-frame]'));
-    let timer = 0;
-    const onTheme = () => {
-        frames.forEach((img) => {
-            if (!img.getAttribute('src')) return; // not fetched yet: fetchFrames picks the current theme's render
-            const url = frameSrc(img);
-            if (img.getAttribute('src') === url) return;
-            // A frame at opacity 0 is invisible, so switching it cannot blink.
-            if (Number(getComputedStyle(img).opacity) === 0) {
-                img.src = url;
-                return;
-            }
-            // A visible frame: decode the new render first, then swap, so the old render stays until the new is ready.
-            const next = new Image();
-            next.src = url;
-            next
-                .decode()
-                .then(() => {
-                    if (frameSrc(img) === url) img.src = url; // a second theme change may have won the race
-                })
-                .catch(() => {});
-        });
-        if (!art || reducedMotion()) return;
-        art.classList.add('is-theme-swap');
-        clearTimeout(timer);
-        timer = setTimeout(() => art.classList.remove('is-theme-swap'), (THEME_TWEEN * 1000) + 20);
-    };
-    window.addEventListener('theme-change', onTheme);
-    return () => {
-        clearTimeout(timer);
-        window.removeEventListener('theme-change', onTheme);
-    };
-}
-
-/**
- * Returns the teardown for the 3D stage. The title and story live in the caller's gsap context; the Join us
- * button's teardown goes into `disposers` (released on a real unload).
+ * Returns the teardown for the 3D stage and the console driver. The title and story live in the caller's gsap
+ * context; the Join us button's teardown goes into `disposers` (released on a real unload).
  */
 export function initHero(hero, ctx, disposers = []) {
     const story = { power: 0, boot: 0, shot: 0, pastor: 0, mix: 0 };
@@ -677,10 +568,10 @@ export function initHero(hero, ctx, disposers = []) {
     const join = hero.querySelector('[data-join-cta]');
     // The button lives until a real unload (it must keep working after a back-forward cache restore).
     if (join) disposers.push(initJoinButton(join));
-    const stopArt = initArtTheme(hero);
+    const stopConsole = initHeroConsole(hero);
     const stopStage = initStage(hero, story);
     return () => {
-        stopArt();
+        stopConsole();
         stopStage();
     };
 }
