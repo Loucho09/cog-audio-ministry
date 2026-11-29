@@ -37,7 +37,7 @@
                                 @endif
                             </div>
                             <p class="mt-0.5 font-mono text-xs text-text/70">
-                                <time datetime="{{ $announcement->publish_at->toIso8601String() }}">{{ $announcement->publish_at->timezone(config('app.timezone'))->format('M j, Y') }}</time>
+                                <time datetime="{{ $announcement->publish_at->toIso8601String() }}">{{ $announcement->publish_at->format('M j, Y') }}</time>
                             </p>
                             <p class="mt-2 break-words text-sm text-text/80">{!! nl2br(e($announcement->body)) !!}</p>
                         </li>

@@ -80,13 +80,11 @@ class AnnouncementResource extends Resource
                 ->helperText('Plain text. Line breaks are kept.'),
             DateTimePicker::make('publish_at')
                 ->label('Publish at')
-                ->timezone(config('app.timezone'))
                 ->seconds(false)
                 ->default(fn () => now())
                 ->helperText('A time now or earlier publishes right away; a later time schedules it. Clear it to keep a draft.'),
             DateTimePicker::make('expires_at')
                 ->label('Expires at (optional)')
-                ->timezone(config('app.timezone'))
                 ->seconds(false)
                 ->rules([fn (Get $get) => self::expiryRule($get('publish_at'))]),
             Toggle::make('is_pinned')->label('Pin to top'),
