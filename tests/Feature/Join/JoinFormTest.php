@@ -176,6 +176,7 @@ it('renders field errors accessibly after a failed submit', function () {
     $this->followingRedirects()->from(route('join.create'))
         ->post(route('join.store'), joinPayload(['email' => 'not-an-email']))
         ->assertOk()
-        ->assertSee('id="email-error"', false)
-        ->assertSee('aria-invalid="true"', false);
+        ->assertSee('Please check the form')
+        // The shared form reads the server errors from its Alpine config and opens on the step that owns the field.
+        ->assertSee('\u0022serverErrors\u0022:{\u0022email\u0022:', false);
 });

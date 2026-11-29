@@ -69,6 +69,10 @@ return [
     // "Meet the Team" section and nav link. Default OFF.
     'show_team' => filter_var(env('MINISTRY_SHOW_TEAM', false), FILTER_VALIDATE_BOOLEAN),
 
+    // TODO: owner to provide the vision and mission text (About section). Null shows "Coming soon".
+    'vision' => env('MINISTRY_VISION') ?: null,
+    'mission' => env('MINISTRY_MISSION') ?: null,
+
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,
 

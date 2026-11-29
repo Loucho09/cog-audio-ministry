@@ -15,6 +15,9 @@
         <span class="min-w-0 flex-1">
             @if ($unread)<span class="sr-only">{{ __('Unread') }}: </span>@endif
             <span class="block break-words text-sm text-text {{ $unread ? 'font-semibold' : 'font-normal text-text/80' }}">{{ $data['message'] ?? '' }}</span>
+            @if (($data['type'] ?? null) === 'join_application' && filled($data['role'] ?? null))
+                <span class="mt-0.5 block text-xs text-text/70">{{ __('Wants to serve in') }}: {{ $data['role'] }}</span>
+            @endif
             <span class="mt-0.5 block text-xs text-text/70">{{ $notification->created_at->diffForHumans() }}</span>
         </span>
         @if ($unread)

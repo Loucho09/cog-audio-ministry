@@ -84,18 +84,39 @@ export async function splitHeading(element, { delay = 0.15 } = {}) {
     });
 }
 
-/** React Bits CountUp: the visible number counts up; the sr-only copy keeps the final value. */
+/**
+ * React Bits CountUp: the visible number counts up; the sr-only copy keeps the final value.
+ * The server already renders the real number, so the readout is only reset to 0 when it is still below the fold, and
+ * three independent triggers (scroll position check, IntersectionObserver, ScrollTrigger refresh) can start the count.
+ * If the tween is ever killed, the final value is written back (a stat must never stay at 0).
+ */
 export function countUp(readout) {
     const value = readout.querySelector('[data-count-value]');
     const target = Number(readout.dataset.count);
     if (!value || !Number.isFinite(target) || target <= 0) return;
 
+    const final = () => {
+        value.textContent = String(target);
+    };
+    const rect = readout.getBoundingClientRect();
+    // Already on screen or above it (e.g. a deep link): keep the real number, no count.
+    if (rect.top < window.innerHeight * 0.92) return final();
+
     const counter = { n: 0 };
     let done = false;
+    let io = null;
+    const check = () => {
+        if (!done && readout.getBoundingClientRect().top < window.innerHeight * 0.92) play();
+    };
+    const stop = () => {
+        io?.disconnect();
+        window.removeEventListener('scroll', check);
+        window.removeEventListener('resize', check);
+    };
     const play = () => {
         if (done) return;
         done = true;
-        io?.disconnect();
+        stop();
         gsap.to(counter, {
             n: target,
             duration: 1.2,
@@ -103,36 +124,29 @@ export function countUp(readout) {
             onUpdate: () => {
                 value.textContent = String(Math.round(counter.n));
             },
-            onComplete: () => {
-                value.textContent = String(target);
-            },
+            onComplete: final,
+            onInterrupt: final,
         });
     };
 
-    // Two independent triggers so a mis-measured pin can never leave the readout stuck at 0: the ScrollTrigger (re-checked
-    // on every refresh) and an IntersectionObserver (plain geometry, no pin maths). Whichever sees it first plays the count.
-    const io =
-        'IntersectionObserver' in window
-            ? new IntersectionObserver((entries) => {
-                  if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top < 0)) play();
-              })
-            : null;
-    const rect = readout.getBoundingClientRect();
-    // Already on screen or above it (e.g. a deep link): show the final number, no count.
-    if (rect.top < window.innerHeight * 0.88) {
-        done = true;
-        return;
-    }
     value.textContent = '0';
-    io?.observe(readout);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top < 0)) play();
+        });
+        io.observe(readout);
+    }
     ScrollTrigger.create({
         trigger: readout,
-        start: 'top 88%',
+        start: 'top 92%',
         onEnter: play,
-        onRefresh: (self) => {
-            if (self.progress > 0) play();
-        },
+        onRefresh: check,
     });
+    // Page restored below/at the stat, or layout settled after setup: one more look.
+    requestAnimationFrame(check);
+    return stop;
 }
 
 /** React Bits SpotlightCard: a radial light follows the pointer (--mx / --my, see .fx-spot in app.css). */

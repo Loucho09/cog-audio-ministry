@@ -36,6 +36,13 @@ const refreshSoon = () => {
     refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
 };
 window.addEventListener('orientationchange', refreshSoon);
+// Width changes (desktop window resize, tablet split view) re-measure too; height-only changes are ignored (address bar).
+let lastWidth = window.innerWidth;
+window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    refreshSoon();
+});
 
 // Section top lands 80px below the viewport top (fixed 64px navbar plus a gap). Measured, not Lenis offset, because
 // Lenis resolves element offsets against its cached layout. Phones use the same gap as CSS scroll-margin-top.
@@ -90,10 +97,21 @@ async function initSmoothScroll() {
 
         event.preventDefault();
         history.pushState(null, '', '#' + target.id);
-        lenis.scrollTo(targetY(target), {
-            duration: 1.4,
-            onComplete: () => focusSection(target),
-        });
+        // Pin spacers below the hero are built lazily and grow the page while we glide, so the target measured at click
+        // time can be short. Re-measure on arrival and glide again (a few times at most) until within 4px.
+        let tries = 0;
+        const glide = () =>
+            lenis.scrollTo(targetY(target), {
+                duration: tries === 0 ? 1.4 : 0.5,
+                onComplete: () => {
+                    if (tries++ < 3 && Math.abs(targetY(target) - window.scrollY) > 4) {
+                        ScrollTrigger.refresh();
+                        glide();
+                    } else focusSection(target);
+                },
+            });
+        ScrollTrigger.refresh();
+        glide();
     });
 
     // The gallery lightbox locks the page with overflow-hidden on <body>: pause smooth scroll while it is open.

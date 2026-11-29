@@ -35,14 +35,22 @@
             <article aria-labelledby="vision-title" class="lg:border-b lg:border-border lg:pb-8">
                 <p aria-hidden="true" class="t-label text-muted">V — 01</p>
                 <h3 id="vision-title" class="mt-3 text-xl font-semibold tracking-tight">Our Vision</h3>
-                {{-- TODO: vision/mission from the Audio Head --}}
-                <p class="mt-3 leading-relaxed text-body">Coming soon.</p>
+                {{-- TODO: vision/mission from the Audio Head (config/ministry.php). --}}
+                @if (filled(config('ministry.vision')))
+                    <p class="mt-3 leading-relaxed text-body">{{ config('ministry.vision') }}</p>
+                @else
+                    <p class="mt-3 font-mono text-sm uppercase tracking-[0.12em] text-muted">Coming soon</p>
+                @endif
             </article>
             <article aria-labelledby="mission-title" class="lg:pt-8">
                 <p aria-hidden="true" class="t-label text-muted">M — 02</p>
                 <h3 id="mission-title" class="mt-3 text-xl font-semibold tracking-tight">Our Mission</h3>
-                {{-- TODO: vision/mission from the Audio Head --}}
-                <p class="mt-3 leading-relaxed text-body">Coming soon.</p>
+                {{-- TODO: vision/mission from the Audio Head (config/ministry.php). --}}
+                @if (filled(config('ministry.mission')))
+                    <p class="mt-3 leading-relaxed text-body">{{ config('ministry.mission') }}</p>
+                @else
+                    <p class="mt-3 font-mono text-sm uppercase tracking-[0.12em] text-muted">Coming soon</p>
+                @endif
             </article>
         </div>
     </div>

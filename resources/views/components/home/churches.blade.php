@@ -13,7 +13,7 @@
     $levels = [72, 58, 66, 48, 62, 54];
 @endphp
 
-<x-section id="churches">
+<x-section id="churches" tone="surface">
     <div data-fx="fader-heading">
         <x-section-heading
             id="churches"

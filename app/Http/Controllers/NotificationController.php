@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ class NotificationController extends Controller
         $notification = $request->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
 
-        $url = $notification->data['url'] ?? null;
+        $url = $notification->data['url'] ?? $this->joinApplicationUrl($notification->data);
 
         return redirect()->to($this->safeUrl($url) ?? route('dashboard'));
     }
@@ -32,6 +33,16 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
         return back(fallback: route('notifications.index'));
+    }
+
+    /** Join application rows link to the application in the admin panel (built now, so the host is never stale). */
+    private function joinApplicationUrl(array $data): ?string
+    {
+        if (($data['type'] ?? null) !== 'join_application' || ! is_numeric($data['application_id'] ?? null)) {
+            return null;
+        }
+
+        return JoinApplicationResource::getUrl('view', ['record' => (int) $data['application_id']], isAbsolute: false, panel: 'admin');
     }
 
     /** Only same-app URLs: a relative path (not protocol-relative) or one under APP_URL. */

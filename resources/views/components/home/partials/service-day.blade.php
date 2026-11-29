@@ -16,15 +16,10 @@
             <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <time datetime="{{ $item['starts_at']->format('c') }}" class="font-mono text-2xl font-medium tabular-nums tracking-tight">{{ $item['starts_at']->format('g:i A') }}</time>
                 <span class="font-medium">{{ $item['service']->name }}</span>
-                {{-- Compact icon button: the label lives in aria-label (and a tooltip), so rows stay quiet. --}}
                 <a
                     href="{{ route('services.calendar', $item['service']) }}"
-                    title="Add to calendar"
-                    aria-label="Add {{ $item['service']->name }} {{ $dateLabel }} {{ $item['starts_at']->format('g:i A') }} to calendar"
-                    class="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-muted transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary"
-                >
-                    <x-tabler-icon name="calendar" class="h-5 w-5" />
-                </a>
+                    class="inline-flex min-h-11 w-full items-center gap-1.5 rounded-console font-mono text-xs font-medium uppercase tracking-[0.12em] text-primary-dark underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:text-primary"
+                >+ Add to calendar<span class="sr-only">: {{ $item['service']->name }} {{ $dateLabel }} {{ $item['starts_at']->format('g:i A') }}</span></a>
             </li>
         @endforeach
     </ul>

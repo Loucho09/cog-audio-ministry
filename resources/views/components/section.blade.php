@@ -1,13 +1,13 @@
 @props([
     // Anchor id. Also drives aria-labelledby ("{id}-title") that section-heading uses for its h2.
     'id' => null,
-    // light: page background. surface: white/dark card layer. console: dark band (both themes).
+    // light: page background (#EEF2F7 / #0B1120). surface: alternate band (#F8FAFC / #0F172A); cards inside are bg-surface. console: dark band (both themes).
     'tone' => 'light',
 ])
 
 @php
     $toneClasses = match ($tone) {
-        'surface' => 'bg-surface text-text',
+        'surface' => 'bg-section text-text',
         'console' => 'bg-console text-white',
         default => 'bg-background text-text',
     };

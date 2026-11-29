@@ -5,8 +5,10 @@ import { initSubmitGuard } from './submit-guard';
 import { initPageProgress } from './page-progress';
 import { initReveal } from './reveal';
 import { initNextService } from './home/next-service';
+import joinForm from './join-form';
 
 window.Alpine = Alpine;
+Alpine.data('joinForm', joinForm);
 
 Alpine.start();
 

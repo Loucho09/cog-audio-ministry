@@ -10,7 +10,7 @@ it('renders the section wrapper with its id, labelled-by and container', functio
         ->toContain('aria-labelledby="about-title"')
         ->toContain('py-24')
         ->toContain('lg:py-32')
-        ->toContain('bg-surface')
+        ->toContain('bg-section')
         ->toContain('mx-auto max-w-7xl px-6 lg:px-8')
         ->toContain('<p>Body</p>');
 });
