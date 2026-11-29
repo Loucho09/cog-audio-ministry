@@ -207,11 +207,22 @@ export function initJoinButton(wrap) {
     listen(button, 'pointercancel', release);
     listen(button, 'pointerleave', release);
 
-    // Click: press, burst, "Let's go", then open the form -----------------------------------------------------
+    // Click: press, burst, "Let's go"; then the join form opens. The link is not prevented: its #join anchor is handled by
+    // the page's same-page scroll (index.js, Lenis or instant on phones), so the glide and the press run together.
+    // The 'join:open' event (no detail needed) is dispatched after the press. The form may lock the page scroll
+    // (body overflow-hidden), which would stop the smooth scroll to #join mid-way, so on desktop the event waits for
+    // the Lenis glide (about 1.4s, index.js). Phones scroll instantly.
     let navigateTimer = 0;
+    const openJoin = () => {
+        window.dispatchEvent(new CustomEvent('join:open'));
+        // Back to the resting button, so the next press works once the form is closed.
+        leaving = false;
+        gsap.to(button, { scale: 1, duration: 0.25, ease: 'power3.out', overwrite: 'auto' });
+        label.textContent = text;
+    };
+    const SCROLL_WAIT_MS = 1600;
     listen(button, 'click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
         if (leaving) return;
         leaving = true;
 
@@ -224,7 +235,8 @@ export function initJoinButton(wrap) {
             gsap.fromTo(burst, { scale: 0.5, opacity: 0.85 }, { scale: 3.2 + i * 1.1, opacity: 0, duration: 0.7, delay: i * 0.08, ease: 'power2.out' }),
         );
         setLabel("Let's go", 0.35);
-        navigateTimer = window.setTimeout(() => window.location.assign(button.href), 400);
+        const wait = window.matchMedia('(min-width: 1024px)').matches ? SCROLL_WAIT_MS : 400;
+        navigateTimer = window.setTimeout(openJoin, wait);
     });
 
     // A page restored from the back-forward cache must be clickable again.

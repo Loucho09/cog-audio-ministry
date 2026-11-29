@@ -63,11 +63,11 @@
     {{-- Copy. Phones and tablets: the text block on top, the pill and CTAs pushed to the bottom (over the console).
          Desktop: all of it centred in the left column. --}}
     <div class="hero-copy relative z-10 mx-auto flex w-full max-w-7xl min-h-0 flex-1 flex-col px-6 pb-6 pt-[84px] md:px-11 md:pb-9 md:pt-[104px] lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
-        <div class="md:max-w-[560px] lg:max-w-[460px] xl:max-w-[38rem]">
+        <div class="md:max-w-[560px] lg:max-w-[470px] min-[1440px]:max-w-[560px]">
             {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
             <div class="grid">
                 <div data-hero-panel data-hero-content class="[grid-area:1/1]">
-                    <p class="t-label flex items-center gap-3 text-hero-muted">
+                    <p class="t-label flex items-center gap-3 uppercase text-hero-muted">
                         <span class="relative flex h-2 w-2 shrink-0">
                             <span class="absolute inset-0 rounded-full bg-signal opacity-60 motion-safe:animate-ping"></span>
                             <span class="relative h-2 w-2 rounded-full bg-signal"></span>
@@ -130,14 +130,16 @@
 
         </div>
 
-        <div data-hero-dock class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[460px] lg:pt-0 xl:max-w-[38rem]">
-            <p class="hero-pill mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body lg:mb-0">
+        <div data-hero-dock class="mt-auto pt-4 md:max-w-[560px] lg:mt-10 lg:max-w-[470px] lg:pt-0 min-[1440px]:max-w-[560px]">
+            {{-- Links to the volunteers section (smooth scroll: index.js). Phones show the short line only. --}}
+            <a href="#join" class="hero-pill mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg lg:mb-0">
                 <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
-                <span class="min-w-0">Volunteers needed &mdash; sound, stream, stage</span>
-            </p>
+                <span class="min-w-0 md:hidden">Volunteers needed</span>
+                <span class="hidden min-w-0 md:inline">Volunteers needed &mdash; sound, stream, stage</span>
+            </a>
 
             <div data-hero-cta class="hero-cta mt-3 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
-                <x-home.join-cta :href="route('join.create')" />
+                <x-home.join-cta :href="route('home').'#join'" />
                 <x-button :href="route('home').'#services'" variant="hero-outline" :underline="false" class="hero-ghost min-h-12 w-full whitespace-nowrap md:w-auto">See Service Times</x-button>
             </div>
         </div>

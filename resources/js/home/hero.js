@@ -153,6 +153,7 @@ const CTA_SHOWN_AT = CTA_IN.at + CTA_IN.duration;
 /** Scene windows (timeline seconds). Each scene is fully out before the next one starts: no two lines are ever visible together. */
 const SCENE_IN = [0.6, 2.6, 4.6, 6.6];
 const SCENE_OUT = [2.0, 4.0, 6.0]; // the last scene stays until the unpin
+const SCENE_HIDE = 0.55; // a scene's panel is hidden this long after its out starts (its words are gone by then)
 const FADE = 0.3;
 
 const THEME_TWEEN = 0.4; // seconds: the 3D look and the hero colours change together (console-scene.js setTheme)
@@ -201,11 +202,10 @@ function buildStory({ hero, story, panels, dock, split, pin, SplitText }) {
         },
     });
 
-    // A panel is shown by a set at its window start and hidden by a set at its window end (zero-length tweens: no
-    // half-faded state can be captured). Its label and lead fade, its words rise in and out inside the window.
+    // A scene's panel is shown only inside its window (see enforce below), never by a tween of its own. Its label and
+    // lead fade, its words rise in and out inside the window.
     const enter = (panel, at) => {
         const { words, extras, masked: isMasked } = parts.get(panel);
-        tl.set(panel, { autoAlpha: 1 }, at);
         tl.fromTo(extras, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: FADE, ease: 'power2.out', immediateRender: false }, at);
         if (isMasked) {
             tl.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.04, ease: 'power3.out', immediateRender: false }, at + 0.05);
@@ -218,7 +218,6 @@ function buildStory({ hero, story, panels, dock, split, pin, SplitText }) {
         if (isMasked) tl.fromTo(words, { yPercent: 0 }, { yPercent: -110, duration: 0.3, stagger: 0.02, ease: 'power2.in', immediateRender: false }, at);
         else tl.fromTo(words, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -12, duration: 0.3, ease: 'power2.in', immediateRender: false }, at);
         tl.fromTo(extras, { autoAlpha: 1 }, { autoAlpha: 0, duration: FADE, immediateRender: false }, at);
-        tl.set(panel, { autoAlpha: 0 }, at + 0.55); // before the next scene's window opens (at least 0.6 later)
     };
     const move = (prop, from, to, at, duration) =>
         tl.fromTo(story, { [prop]: from }, { [prop]: to, duration, immediateRender: false }, at);
@@ -256,10 +255,43 @@ function buildStory({ hero, story, panels, dock, split, pin, SplitText }) {
     tl.fromTo(dock, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: CTA_IN.duration, ease: 'power2.out', immediateRender: false }, CTA_IN.at);
 
     tl.to({}, { duration: 1.1 }, 8.9); // a short hold before the unpin
+
+    // Who is on screen at a timeline second. The windows never overlap (each scene is fully out before the next starts),
+    // and the last scene stays until the unpin. enforce() runs on every timeline render, scrubbed forwards, backwards or
+    // in one jump, and writes a panel only when its state changes. So no tween state can leave two scenes visible, and
+    // the headline (wordmark included) is back at full opacity at the top. Tweens cover the motion inside each window.
+    const windows = new Map([
+        [power, [SCENE_IN[0], SCENE_OUT[0] + SCENE_HIDE]],
+        [fader, [SCENE_IN[1], SCENE_OUT[1] + SCENE_HIDE]],
+        [mix, [SCENE_IN[2], SCENE_OUT[2] + SCENE_HIDE]],
+        [room, [SCENE_IN[3], Infinity]],
+    ]);
+    const shown = new Map(); // element -> the state last written (no write while it is unchanged)
+    const setShown = (el, on) => {
+        if (!el || shown.get(el) === on) return;
+        shown.set(el, on);
+        gsap.set(el, { autoAlpha: on ? 1 : 0 });
+    };
+    const enforce = (t) => {
+        windows.forEach(([from, to], panel) => setShown(panel, t >= from && t < to));
+        // Headline: fully visible before scene 1 starts, gone from the time it has faded out (its own tween runs between).
+        if (t < CTA_OUT.at) setShown(head, true);
+        else if (t >= CTA_OUT.at + CTA_OUT.duration) setShown(head, false);
+        // Dock: visible before it fades out and again once it fades back in; hidden in between (its tweens run at the edges).
+        if (dock) {
+            if (t < CTA_OUT.at || t >= CTA_SHOWN_AT) setShown(dock, true);
+            else if (t >= CTA_HIDDEN_FROM && t < CTA_IN.at) setShown(dock, false);
+        }
+    };
+    tl.eventCallback('onUpdate', () => enforce(tl.time()));
+
     // Scroll may land mid-story (a breakpoint crossing rebuilds it): apply the current position now, not after the next scroll.
     tl.scrollTrigger?.update();
+    enforce(tl.time());
     return () => {
         if (dock) dock.inert = false;
+        // The chapter panels go back to their CSS state (hidden on desktop until the story shows them).
+        chapters.forEach((panel) => gsap.set(panel, { clearProps: 'opacity,visibility' }));
         // The reverted story must not leave values behind: the console and the live desk read these every frame.
         Object.assign(story, { on: false, power: 0, boot: 0, shot: 0, pastor: 0, mix: 0, room: 0 });
     };
