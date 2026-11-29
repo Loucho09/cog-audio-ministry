@@ -500,7 +500,8 @@
     }
 }
 
-/* Stage: the poster is the visual; the live canvas fades in over it after its first frame (hero.js). */
+/* Stage (desktop only, hidden below lg): the live 3D desk. The CSS console (.hero-console) shows first and whenever the
+   desk cannot run; the canvas fades in over it after its first checked frame (hero.js adds .is-3d) and the console fades out. */
 .hero-stage {
     mix-blend-mode: screen;
 }
@@ -511,43 +512,16 @@ html:not(.dark) .hero-stage {
     mix-blend-mode: multiply;
 }
 
-.hero-stage canvas,
-[data-hero-poster],
-[data-hero-frames] {
-    transition: opacity 1.4s ease-out;
-}
-
 .hero-stage canvas {
     opacity: 0;
-    /* The live desk draws the poster's 1600x1000 frame. Contained and positioned exactly like the poster (hero.blade.php),
-       so the crossfade swaps two identical framings at every size. */
+    transition: opacity 1.4s ease-out;
+    /* The live desk draws a 1600x1000 (1.6:1) frame, contained and anchored bottom right. */
     object-fit: contain;
-    object-position: 50% 50%;
-}
-
-@media (min-width: 1024px) {
-    .hero-stage canvas {
-        object-position: 100% 100%;
-    }
+    object-position: 100% 100%;
 }
 
 [data-hero].is-3d .hero-stage canvas {
     opacity: 1;
-}
-
-[data-hero].is-3d [data-hero-poster],
-[data-hero].is-3d [data-hero-frames] {
-    opacity: 0;
-}
-
-/* Tablets and phones: the poster-to-desk crossfade is 0.4s (desktop keeps 1.4s). */
-@media (max-width: 1023.98px) {
-    .hero-stage canvas,
-    [data-hero-poster],
-    [data-hero-frames] {
-        transition-duration: 0.4s;
-    }
-
 }
 
 /* Marquee outline row: hollow letters on the dark console band (home/marquee). */
@@ -636,58 +610,70 @@ html:not(.dark) .hero-grain {
         opacity: 0.4;
         background: linear-gradient(90deg, transparent 22%, rgb(var(--color-hero-red-deep) / 0.38) 55%, transparent 85%);
     }
-
-    /* The desk's top edge fades into the background (the poster is black, so the fade only softens its top rows). */
-    .hero-stage [data-hero-poster],
-    .hero-stage [data-hero-frames] {
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0) 12%);
-        mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0) 12%);
-    }
-
-    /* Chapter lines below lg: 22px, 26px from 640px. Desktop keeps .t-display. */
-    .hero-chapter-line {
-        font-size: 22px;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-    }
 }
 
-@media (min-width: 640px) and (max-width: 1023.98px) {
-    .hero-chapter-line {
-        font-size: 26px;
-    }
-}
-
-/* Hero layout (brain/Features/hero-master-fix.md, section B). The hero is exactly 100svh. Phones: header 56px,
-   copy auto, desk flex (min 34svh), 48px clear, chevron 40px. Tablets: same rows, roomier (min 40svh). */
+/* Hero wordmark (design: cog_hero_all_breakpoints_readable_channels.html). --k scales every part together:
+   COG 82px, "Audio" (Allison) 104px at left 130px / top -6px of COG, rotated -7deg, MINISTRY 11px at .42em. */
 .hero-wordmark {
-    font-size: clamp(52px, 17vw, 76px);
+    --k: 1;
+    margin-top: calc(12px * var(--k));
 }
 
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (min-width: 500px) {
     .hero-wordmark {
-        font-size: clamp(64px, 11vw, 96px);
+        --k: 1.25;
     }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1000px) {
     .hero-wordmark {
-        font-size: clamp(72px, 8vw, 110px);
+        --k: 1.15;
     }
 }
 
-/* Contact shadow under the desk (phones and tablets). Normal blend, so it sits beneath the screen-blended stage. */
-.hero-shadow {
-    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0));
+@media (min-width: 1200px) {
+    .hero-wordmark {
+        --k: 1.4;
+    }
 }
 
-/* Short phones (height under 700px): no tagline, wordmark 10% smaller, Join us and See Service Times side by side. */
+.hero-wordmark-box {
+    position: relative;
+    height: calc(92px * var(--k));
+}
+
+.hero-wordmark-cog {
+    font-size: calc(82px * var(--k));
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.hero-wordmark-audio {
+    position: absolute;
+    left: calc(130px * var(--k));
+    top: calc(-6px * var(--k));
+    font-size: calc(104px * var(--k));
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(-7deg);
+}
+
+.hero-wordmark-ministry {
+    font-size: calc(11px * var(--k));
+    font-weight: 500;
+    letter-spacing: 0.42em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+/* Short phones (height under 700px): no tagline or verse, wordmark smaller, Join us and See Service Times side by side. */
 @media (max-width: 767.98px) and (max-height: 699px) {
     .hero-wordmark {
-        font-size: calc(clamp(52px, 17vw, 76px) * 0.9);
+        --k: 0.85;
     }
 
-    .hero-tagline {
+    .hero-tagline,
+    .hero-verse {
         display: none;
     }
 
@@ -695,7 +681,7 @@ html:not(.dark) .hero-grain {
         flex-direction: row;
     }
 
-    .hero-cta > a {
+    .hero-cta > * {
         flex: 1 1 0;
         min-width: 0;
     }
@@ -703,28 +689,41 @@ html:not(.dark) .hero-grain {
 
 /* 360px phones: the two buttons share one row (about 155px each), so the labels are set tighter to stay on one line. */
 @media (max-width: 380px) and (max-height: 699px) {
-    .hero-cta > a {
+    .hero-cta a {
         font-size: 12px;
         letter-spacing: 0.04em;
         padding-inline: 0.5rem;
     }
 }
 
-/* Hero theme (light and dark). Colours are hero-* tokens; these rules only change what the tokens cannot express:
-   the contact shadow tone, and the
-   poster dip. The dip (hero.js, on theme-change) hides the poster art for a moment while the hero background tweens,
-   so a light render never shows through the dark background (or the reverse). */
-html:not(.dark) .hero-shadow {
-    background: radial-gradient(closest-side, rgb(var(--color-hero-ink) / 0.22), rgb(var(--color-hero-ink) / 0));
+/* The volunteers pill above the buttons says what the Join us tooltip used to: the tooltip would sit on top of it. */
+.hero-cta .join-tip {
+    display: none;
 }
 
-[data-hero-art] {
-    transition: opacity 300ms ease-out;
+/* Hero scrims (design .sscr). Below lg a bottom fade lets the CTAs sit on the console; from lg a left-to-right scrim keeps
+   the copy readable over the console and the desk. Both use the hero background token, so each theme fades into itself. */
+.hero-fade {
+    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 0) 70%, rgb(var(--color-hero-bg) / 0.75) 86%, rgb(var(--color-hero-bg) / 0.94) 100%);
 }
 
-[data-hero-art].is-theme-swap {
-    opacity: 0;
-    transition-duration: 120ms;
+.hero-sscr {
+    --s1: 0.96;
+    --s2: 0.85;
+    --s3: 0.35;
+    --p2: 26%;
+    --p3: 42%;
+    --p4: 56%;
+    background: linear-gradient(90deg, rgb(var(--color-hero-bg) / var(--s1)) 0%, rgb(var(--color-hero-bg) / var(--s2)) var(--p2), rgb(var(--color-hero-bg) / var(--s3)) var(--p3), rgb(var(--color-hero-bg) / 0) var(--p4));
+}
+
+html:not(.dark) .hero-sscr {
+    --s1: 1;
+    --s2: 0.97;
+    --s3: 0.55;
+    --p2: 32%;
+    --p3: 46%;
+    --p4: 60%;
 }
 
 /* The hero's CSS console (home/partials/hero-console.blade.php). Hardware: it keeps the dark console surface in both
@@ -1362,10 +1361,6 @@ html.theme-transition *::after {
     html.theme-transition *::before,
     html.theme-transition *::after {
         transition: none !important;
-    }
-
-    [data-hero-art] {
-        transition: none;
     }
 }
 

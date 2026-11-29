@@ -71,41 +71,6 @@ it('shows the vision and mission placeholders in the about section', function ()
         ->and($placeholders->length)->toBe(2);
 });
 
-it('renders the hero poster as two decorative pictures, one per theme, each with a webp source and a jpg fallback', function () {
-    $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
-
-    $posters = [
-        'light' => ['webp' => 'images/hero-console-1600-light.webp', 'jpg' => 'images/hero-console-1600-light.jpg', 'class' => 'dark:hidden'],
-        'dark' => ['webp' => 'images/hero-console-1600.webp', 'jpg' => 'images/hero-console-1600.jpg', 'class' => 'dark:block'],
-    ];
-
-    expect($xpath->query('//section[@aria-labelledby="hero-title"]//picture[@data-hero-poster]')->length)->toBe(2);
-
-    foreach ($posters as $theme => $expected) {
-        $picture = "//section[@aria-labelledby=\"hero-title\"]//picture[@data-hero-poster][contains(@class,\"{$expected['class']}\")]";
-        $sources = $xpath->query($picture.'/source');
-        $img = $xpath->query($picture.'/img');
-
-        expect($sources->length)->toBe(1, $theme)
-            ->and($sources->item(0)->getAttribute('srcset'))->toBe(asset($expected['webp']))
-            ->and($img->length)->toBe(1, $theme)
-            ->and($img->item(0)->getAttribute('src'))->toBe(asset($expected['jpg']))
-            ->and($img->item(0)->getAttribute('width'))->toBe('1600')
-            ->and($img->item(0)->getAttribute('height'))->toBe('1000')
-            ->and($img->item(0)->getAttribute('loading'))->toBe('')
-            ->and($img->item(0)->getAttribute('alt'))->toBe('');
-    }
-});
-
-it('ships the hero poster renders for both themes in public/images', function () {
-    foreach (['hero-console-1600', 'hero-console-1600-light'] as $name) {
-        expect(file_exists(public_path("images/{$name}.jpg")))->toBeTrue()
-            ->and(file_exists(public_path("images/{$name}.webp")))->toBeTrue();
-    }
-
-    expect(file_exists(public_path('images/hero-console-800.webp')))->toBeTrue();
-});
-
 it('renders the four decorative chapter panels and the attention-seeking join button in the hero', function () {
     $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
     $hero = '//section[@aria-labelledby="hero-title"]';
