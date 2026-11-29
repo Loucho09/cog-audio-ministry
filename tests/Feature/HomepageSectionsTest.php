@@ -80,12 +80,12 @@ it('shows the vision and mission placeholders in the about section', function ()
         ->and($placeholders->length)->toBe(2);
 });
 
-it('renders the four decorative chapter panels and the attention-seeking join button in the hero', function () {
+it('renders the controllable console and the attention-seeking join button in the hero', function () {
     $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
     $hero = '//section[@aria-labelledby="hero-title"]';
 
-    expect($xpath->query($hero.'//*[@data-hero-panel][@aria-hidden="true"]')->length)->toBe(4)
-        ->and(homepageText($xpath, $hero.'//*[@data-hero-panel][last()]//p[@data-hero-line]'))->toBe('We serve behind the sound.')
+    expect($xpath->query($hero.'//*[@data-hero-panel]')->length)->toBe(0)
+        ->and($xpath->query($hero.'//*[@data-console]')->length)->toBe(1)
         ->and($xpath->query($hero.'//*[@data-join-cta]//a[@data-join-button]')->length)->toBe(1)
         ->and($xpath->query($hero.'//*[@data-join-meter]/i')->length)->toBe(5)
         ->and(homepageText($xpath, $hero.'//*[@data-join-tip]'))->toContain('Volunteers needed');

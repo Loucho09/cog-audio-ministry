@@ -206,16 +206,16 @@ const yieldToMain = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yi
 export async function initHome() {
     const hero = document.querySelector('[data-hero]');
     const root = document.getElementById('main') ?? document.body;
-    // One context owns every tween, pin and trigger on the page, the hero copy story included.
+    // One context owns every tween, pin and trigger on the page, the hero title reveal included.
     const ctx = gsap.context(() => {}, root);
     // Undo functions for window listeners (see initSections). Released on a real unload, see pagehide below.
     const disposers = [];
 
-    // The hero pin goes first: its spacer changes every position below it, so later triggers must measure after it.
+    // The hero goes first, so later triggers measure the page as it settles.
     let stopHeroStage = () => {};
     if (hero) {
         ctx.add(() => {
-            stopHeroStage = initHero(hero, ctx, disposers);
+            stopHeroStage = initHero(hero, disposers);
         });
     }
 
