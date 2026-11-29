@@ -14,7 +14,8 @@
         ['label' => 'Join', 'id' => 'join', 'led' => true],
         ['label' => 'Contact', 'id' => 'contact'],
     ])->filter(fn ($link) => (bool) $link)
-        ->map(fn ($link) => $link + ['href' => route('home').'#'.$link['id']])
+        // Join: the on-page form on the homepage, the /join page from any other page.
+        ->map(fn ($link) => $link + ['href' => $link['id'] === 'join' && ! request()->routeIs('home') ? route('join.create') : route('home').'#'.$link['id']])
         ->values();
 
     $authUrl = auth()->check() ? route('dashboard') : route('login');
@@ -22,7 +23,7 @@
 
     // Colours follow the header's data-solid state: text-text on a solid bar, white over the transparent hero.
     // The header is the `group`, so these group-data variants apply to every child.
-    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text aria-[current=location]:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-body group-data-[solid=false]:aria-[current=location]:text-hero-ink group-data-[solid=false]:hover:text-hero-ink group-data-[solid=false]:focus-visible:ring-hero-ink';
+    $linkClasses = 'link-fader relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-1 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text aria-[current=location]:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-body group-data-[solid=false]:aria-[current=location]:text-hero-ink group-data-[solid=false]:hover:text-hero-ink group-data-[solid=false]:focus-visible:ring-hero-ink';
 
     $iconButtonClasses = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-ink group-data-[solid=false]:hover:bg-hero-line/60 group-data-[solid=false]:focus-visible:ring-hero-ink';
 @endphp

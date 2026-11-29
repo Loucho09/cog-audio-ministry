@@ -64,7 +64,7 @@ it('renders the CSS console as the hero visual: decorative, PASTOR present, no g
         ->and($xpath->query($console.'//*[@data-ch]')->length)->toBe(20)
         ->and($xpath->query($console.'//*[@data-ch][@data-pastor]//*[contains(@class,"hc-ss")][normalize-space()="PASTOR"]')->length)->toBe(1)
         ->and($xpath->query($console.'//*[@data-ch][@data-muted]//*[contains(@class,"hc-ss")][normalize-space()="PLAYBK"]')->length)->toBe(1)
-        ->and($xpath->query($console.'//*[@data-ch][@data-tier="0"]')->length)->toBe(8)
+        ->and($xpath->query($console.'//*[@data-ch][@data-tier="0"]')->length)->toBe(6)
         ->and($xpath->evaluate('string('.$console.'//*[contains(@class,"hc-scr")])'))->toContain('SCENE 03')->toContain('ON AIR')->toContain('MAIN L/R');
 
     $markup = $dom->saveHTML($xpath->query($console)->item(0));

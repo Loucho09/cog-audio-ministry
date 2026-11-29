@@ -8,7 +8,7 @@
         ['label' => 'Services', 'href' => route('home').'#services'],
         ['label' => 'Gallery', 'href' => route('home').'#gallery'],
         config('ministry.show_team') ? ['label' => 'Team', 'href' => route('home').'#team'] : null,
-        ['label' => 'Join', 'href' => route('join.create')],
+        ['label' => 'Join', 'href' => request()->routeIs('home') ? '#join' : route('join.create')],
         ['label' => 'Contact', 'href' => route('home').'#contact'],
     ])->filter()->values();
 

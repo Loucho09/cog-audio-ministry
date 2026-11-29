@@ -17,7 +17,8 @@ class JoinFormOptions
     private const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
     /**
-     * Marilag is COG Dasma's subdivision, not a branch, so the main branch reads "Dasma · Marilag".
+     * Labels come from config('ministry.join_branch_labels') by branch slug (Marilag is COG Dasma's subdivision, not a
+     * branch, so the main branch reads "Dasma · Marilag"); other branches use their name.
      *
      * @param  iterable<int, Branch>|null  $branches  Already-loaded branches (the homepage has them); null queries.
      * @return array<int, array{id: int, label: string}>
@@ -28,7 +29,7 @@ class JoinFormOptions
 
         return collect($branches)->map(fn (Branch $branch) => [
             'id' => $branch->id,
-            'label' => $branch->slug === 'dasma' ? 'Dasma · Marilag' : $branch->name,
+            'label' => config('ministry.join_branch_labels.'.$branch->slug) ?? $branch->name,
         ])->values()->all();
     }
 
@@ -42,10 +43,15 @@ class JoinFormOptions
     public static function services(?iterable $weekly = null, ?int $branchId = null): array
     {
         if ($weekly !== null) {
+            // No main branch yet: there are no services to offer (never a branch id of 0).
+            if ($branchId === null) {
+                return [];
+            }
+
             return collect($weekly)->flatMap(function (array $line) use ($branchId) {
                 return collect($line['times'] ?? [])->map(fn (string $time, int $i) => isset($line['service_ids'][$i]) ? [
                     'id' => $line['service_ids'][$i],
-                    'branch_id' => (int) $branchId,
+                    'branch_id' => $branchId,
                     'label' => $line['day'].' · '.$time.' · '.$line['name'],
                     'sort' => array_search($line['day'], self::WEEKDAYS, true) * 10000 + (int) CarbonImmutable::parse($time)->format('Hi'),
                 ] : null);

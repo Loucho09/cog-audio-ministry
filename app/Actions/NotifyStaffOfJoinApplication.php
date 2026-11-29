@@ -32,13 +32,21 @@ class NotifyStaffOfJoinApplication
 
     public function handle(JoinApplication $application): void
     {
+        // Never break the applicant's redirect because someone could not be notified. The staff send and the inbox
+        // send are separate, so one failing does not stop the other.
+        $recipients = new Collection;
+
         try {
             $recipients = $this->recipients($application);
 
             if ($recipients->isNotEmpty()) {
                 Notification::send($recipients, new NewJoinApplication($application));
             }
+        } catch (Throwable $e) {
+            report($e);
+        }
 
+        try {
             // The shared ministry inbox gets one copy, unless it is already a recipient.
             $inbox = config('ministry.email');
 
@@ -46,7 +54,6 @@ class NotifyStaffOfJoinApplication
                 Notification::route('mail', $inbox)->notify(new NewJoinApplication($application));
             }
         } catch (Throwable $e) {
-            // Never break the applicant's redirect because staff could not be notified.
             report($e);
         }
     }

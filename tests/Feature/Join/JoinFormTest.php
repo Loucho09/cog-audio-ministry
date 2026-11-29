@@ -86,8 +86,9 @@ it('honeypot short-circuits before validation and lookups', function () {
 });
 
 it('saves the step 2 and 3 fields and accepts a missing age', function () {
-    $service = Service::factory()->create(['is_active' => true]);
-    $payload = joinPayload(['available_services' => [$service->id], 'message' => 'Hello <b>team</b>']);
+    $branch = Branch::factory()->create();
+    $service = Service::factory()->create(['is_active' => true, 'branch_id' => $branch->id]);
+    $payload = joinPayload(['branch_id' => $branch->id, 'available_services' => [$service->id], 'message' => 'Hello <b>team</b>']);
 
     $this->post(route('join.store'), $payload)->assertRedirect(route('join.thanks'));
 
@@ -101,10 +102,23 @@ it('saves the step 2 and 3 fields and accepts a missing age', function () {
 });
 
 it('rejects an inactive service', function () {
-    $service = Service::factory()->create(['is_active' => false]);
+    $branch = Branch::factory()->create();
+    $service = Service::factory()->create(['is_active' => false, 'branch_id' => $branch->id]);
 
-    $this->post(route('join.store'), joinPayload(['available_services' => [$service->id]]))
+    $this->post(route('join.store'), joinPayload(['branch_id' => $branch->id, 'available_services' => [$service->id]]))
         ->assertSessionHasErrors('available_services.0');
+});
+
+it('rejects a service that belongs to another branch (422 for json)', function () {
+    $chosen = Branch::factory()->create();
+    $service = Service::factory()->create(['is_active' => true, 'branch_id' => Branch::factory()->create()->id]);
+    $payload = joinPayload(['branch_id' => $chosen->id, 'available_services' => [$service->id]]);
+
+    $this->postJson(route('join.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('available_services.0');
+
+    expect(JoinApplication::count())->toBe(0);
 });
 
 it('returns 201 json for json submissions', function () {

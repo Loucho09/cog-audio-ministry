@@ -24,7 +24,7 @@
             <p class="t-label text-muted">Email</p>
             @if ($email)
                 {{-- <wbr> after "@" lets a long address wrap at a clean point on small phones. The email is escaped first. --}}
-                <a href="mailto:{{ $email }}" class="link-fader mt-4 block break-words font-mono text-xl font-medium tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:text-3xl lg:text-5xl">{!! str_replace('@', '@<wbr>', e($email)) !!}</a>
+                <a href="mailto:{{ $email }}" class="link-fader mt-2 block min-h-11 break-words py-2.5 font-mono text-xl font-medium tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:text-3xl lg:text-5xl">{!! str_replace('@', '@<wbr>', e($email)) !!}</a>
             @else
                 {{-- TODO: set MINISTRY_EMAIL in config/ministry.php. --}}
                 <p class="mt-4 font-mono text-lg text-body">Email to be added.</p>
