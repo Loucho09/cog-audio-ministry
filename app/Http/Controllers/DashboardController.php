@@ -9,6 +9,7 @@ use App\Enums\DutyStatus;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
+use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
@@ -144,7 +145,11 @@ class DashboardController extends Controller
             ->filter(fn (DutyAssignment $duty) => $duty->status === DutyStatus::Declined)
             ->values();
 
+        // One query: own-branch + all-branch live posts, pinned first then newest.
+        $announcements = Announcement::query()->live()->forMember($user)->ordered()->limit(5)->get();
+
         return view('dashboard', [
+            'announcements' => $announcements,
             'availability' => $availability,
             'duties' => $duties,
             'needsReply' => $needsReply,
