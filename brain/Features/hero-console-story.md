@@ -1,4 +1,7 @@
 # Hero console story + attention-seeking Join us button
+
+> Superseded in part 2026-11-29 by [[hero-css-console]] (3D desk off, CSS console, chapters as SCENEs, desktop only).
+
 Status: in progress
 Phase: 1 (homepage rework, 2026-11-27)
 Goal: the hero keeps the cover-photo background (dark, grid lines, red/blue streaks, grain) and adds the live Three.js dLive S5000-style desk on the right/lower-right (3/4 angle, partly in shadow). Scrolling plays a 5-chapter story. The Join us button becomes the one attention-seeking control on the page.
