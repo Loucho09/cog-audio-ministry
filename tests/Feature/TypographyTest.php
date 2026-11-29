@@ -1,9 +1,8 @@
 <?php
 
-it('loads the Schibsted Grotesk and JetBrains Mono fonts from Bunny', function () {
+it('loads the Schibsted Grotesk, JetBrains Mono, Montserrat 800 and Allison fonts from Bunny', function () {
     $this->get('/')->assertOk()
-        ->assertSee('family=schibsted-grotesk:400,500,600,700,800|jetbrains-mono:400,500', false)
-        ->assertDontSee('montserrat', false)
+        ->assertSee('family=schibsted-grotesk:400,500,600,700,800|jetbrains-mono:400,500|montserrat:800|allison:400', false)
         ->assertDontSee('mrs-saint-delafield', false)
         ->assertDontSee('family=inter', false);
 });

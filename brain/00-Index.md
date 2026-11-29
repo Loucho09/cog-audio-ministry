@@ -17,6 +17,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[package-filament]]: admin panel framework, approved 2026-11-23
 - [[package-spatie-permission]]: roles and permissions, approved 2026-11-23
 - [[package-breeze]]: authentication scaffolding, approved 2026-11-23
+- [[hero-wordmark-fonts]]: Montserrat 800 for "COG" and Allison for "Audio", hero wordmark only (2026-11-29)
 - [[package-pest]]: testing framework, approved 2026-11-23
 - [[tailwind-v3-with-breeze]]: Breeze 2.4 needs Tailwind v3; kept v3 while Laravel 13 ships v4 (2026-11-24)
 - [[primary-dark-contrast-token]]: `primary-dark` token for white text on filled backgrounds, WCAG AA (2026-11-24)

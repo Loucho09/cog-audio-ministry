@@ -85,6 +85,9 @@ export default {
                 sans: ['"Schibsted Grotesk"', ...defaultTheme.fontFamily.sans],
                 // Labels and data readouts: JetBrains Mono.
                 mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
+                // Hero wordmark only: Montserrat 800 for "COG", Allison for "Audio" (see brain/Decisions/hero-wordmark-fonts.md).
+                logo: ['Montserrat', ...defaultTheme.fontFamily.sans],
+                script: ['Allison', 'cursive'],
             },
         },
     },
