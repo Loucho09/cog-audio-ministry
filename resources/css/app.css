@@ -1,3 +1,77 @@
+/* Self-hosted fonts (latin subsets, OFL; files in public/fonts/ministry, originally from Bunny Fonts). Same origin, so no
+   third-party connection, and the home page preloads the ones it shows first (public-layout, hero). */
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/ministry/schibsted-grotesk-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/ministry/schibsted-grotesk-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/ministry/schibsted-grotesk-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('/fonts/ministry/schibsted-grotesk-latin-800-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/ministry/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/ministry/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('/fonts/ministry/montserrat-latin-800-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Allison';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/ministry/allison-latin-400-normal.woff2') format('woff2');
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,6 +85,11 @@
  */
 :root {
     --color-background: 248 250 252; /* #F8FAFC */
+    --color-marquee-bg: 241 245 249; /* #F1F5F9 word band */
+    --color-marquee-ink: 15 23 42; /* #0F172A solid words */
+    --color-marquee-stroke: 203 213 225; /* #CBD5E1 outline words */
+    --color-marquee-line: 226 232 240; /* #E2E8F0 hairlines */
+    --color-marquee-dot: 2 132 199; /* #0284C7 */
     --color-surface: 255 255 255; /* #FFFFFF */
     --color-border: 226 232 240; /* #E2E8F0 */
     --color-control: 203 213 225; /* #CBD5E1 outline button edge (site-wide, non-hero) */
@@ -67,6 +146,11 @@
 /* Dark: navy (brain/Decisions/dark-palette-navy.md). Headings are #E2E8F0, never #FFF. */
 .dark {
     --color-background: 11 17 32; /* #0B1120 */
+    --color-marquee-bg: 11 17 32; /* #0B1120 */
+    --color-marquee-ink: 226 232 240; /* #E2E8F0 */
+    --color-marquee-stroke: 51 65 85; /* #334155 */
+    --color-marquee-line: 30 41 59; /* #1E293B */
+    --color-marquee-dot: 56 189 248; /* #38BDF8 */
     --color-surface: 17 24 39; /* #111827 */
     --color-border: 30 41 59; /* #1E293B */
     --color-control: 51 65 85; /* #334155 outline button edge (site-wide, non-hero) */
@@ -549,10 +633,59 @@ html:not(.dark) .hero-stage {
     opacity: 1;
 }
 
-/* Marquee outline row: hollow letters on the dark console band (home/marquee). */
+/* Marquee band (home/marquee): theme tokens, crisp hairlines top and bottom, two rows looped with transform only. */
+.marquee-band {
+    background: rgb(var(--color-marquee-bg));
+    border-block: 1px solid rgb(var(--color-marquee-line));
+}
+
+.marquee-solid {
+    color: rgb(var(--color-marquee-ink));
+}
+
 .marquee-outline {
     color: transparent;
-    -webkit-text-stroke: 1px rgb(255 255 255 / 0.35);
+    -webkit-text-stroke: 1px rgb(var(--color-marquee-stroke));
+}
+
+.marquee-dot {
+    background: rgb(var(--color-marquee-dot));
+}
+
+.marquee-row {
+    will-change: transform;
+    animation: marquee-left 24s linear infinite;
+}
+
+.marquee-right {
+    animation-name: marquee-right;
+}
+
+.marquee-band:hover .marquee-row,
+.marquee-band[data-paused] .marquee-row {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-left {
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes marquee-right {
+    from {
+        transform: translate3d(-50%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-row {
+        animation: none;
+        will-change: auto;
+    }
 }
 
 /* Hero background: the cover photo's look rebuilt in CSS. Three soft light washes (two red from the top right, one blue from
@@ -786,14 +919,33 @@ html:not(.dark) .hero-grain {
 
 @media (min-width: 1024px) {
     .hero-console {
+        /* Full width, from 26% of the hero down to its bottom edge (design desktop layout): the console runs behind the
+           copy column; .hero-sscr (below) keeps the copy readable. */
         top: 26%;
-        left: 47%;
+        left: 0;
+        right: 0;
         height: auto;
-        /* The console itself fades out to the left (eased, smoothstep stops), so it blends into the hero background in both
-           themes with no scrim painted over it. It starts clear of the copy column (which ends near 48-50% of the width); the box starts at 47%. */
-        -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.000) 3.0%, rgb(0 0 0 / 0.028) 5.7%, rgb(0 0 0 / 0.104) 8.4%, rgb(0 0 0 / 0.216) 11.1%, rgb(0 0 0 / 0.352) 13.8%, rgb(0 0 0 / 0.500) 16.5%, rgb(0 0 0 / 0.648) 19.2%, rgb(0 0 0 / 0.784) 21.9%, rgb(0 0 0 / 0.896) 24.6%, rgb(0 0 0 / 0.972) 27.3%, rgb(0 0 0 / 1.000) 30.0%);
-        mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.000) 3.0%, rgb(0 0 0 / 0.028) 5.7%, rgb(0 0 0 / 0.104) 8.4%, rgb(0 0 0 / 0.216) 11.1%, rgb(0 0 0 / 0.352) 13.8%, rgb(0 0 0 / 0.500) 16.5%, rgb(0 0 0 / 0.648) 19.2%, rgb(0 0 0 / 0.784) 21.9%, rgb(0 0 0 / 0.896) 24.6%, rgb(0 0 0 / 0.972) 27.3%, rgb(0 0 0 / 1.000) 30.0%);
     }
+}
+
+/* Desktop scrim over the whole hero (design .sscr): left to right, the hero background token, so each theme fades into itself. */
+.hero-sscr {
+    --s1: 0.96;
+    --s2: 0.85;
+    --s3: 0.35;
+    --p2: 26%;
+    --p3: 42%;
+    --p4: 56%;
+    background: linear-gradient(90deg, rgb(var(--color-hero-bg) / var(--s1)) 0%, rgb(var(--color-hero-bg) / var(--s2)) var(--p2), rgb(var(--color-hero-bg) / var(--s3)) var(--p3), rgb(var(--color-hero-bg) / 0) var(--p4));
+}
+
+html:not(.dark) .hero-sscr {
+    --s1: 1;
+    --s2: 0.97;
+    --s3: 0.55;
+    --p2: 32%;
+    --p3: 46%;
+    --p4: 60%;
 }
 
 [data-hero].is-3d .hero-console {
@@ -1049,6 +1201,15 @@ html:not(.dark) .hero-grain {
     justify-content: center;
     width: 100%;
     min-height: 0;
+}
+
+/* Wide layout: the fader track is a fixed 460px (design: 330 x 1.4), so the caps and the lit meters stay inside the
+   first screen however tall the hero is. */
+@media (min-width: 1024px) {
+    .hc-rail {
+        flex: none;
+        height: 460px;
+    }
 }
 
 .hc-scl {
@@ -1430,14 +1591,4 @@ html.theme-transition *::after {
    modal images carry dark:brightness-90 directly. */
 .dark .photo-tone img {
     filter: saturate(0.82) contrast(1.03) brightness(0.9);
-}
-
-/* Marquee band edges (home/marquee): eased fades between the page and the dark console band, in both themes. The top one
-   comes from the hero background, the bottom one goes to the page background (smoothstep stops, no visible band). */
-.band-fade-in {
-    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 1.000) 0%, rgb(var(--color-hero-bg) / 0.972) 10%, rgb(var(--color-hero-bg) / 0.896) 20%, rgb(var(--color-hero-bg) / 0.784) 30%, rgb(var(--color-hero-bg) / 0.648) 40%, rgb(var(--color-hero-bg) / 0.500) 50%, rgb(var(--color-hero-bg) / 0.352) 60%, rgb(var(--color-hero-bg) / 0.216) 70%, rgb(var(--color-hero-bg) / 0.104) 80%, rgb(var(--color-hero-bg) / 0.028) 90%, rgb(var(--color-hero-bg) / 0.000) 100%);
-}
-
-.band-fade-out {
-    background: linear-gradient(180deg, rgb(var(--color-background) / 0.000) 0%, rgb(var(--color-background) / 0.028) 10%, rgb(var(--color-background) / 0.104) 20%, rgb(var(--color-background) / 0.216) 30%, rgb(var(--color-background) / 0.352) 40%, rgb(var(--color-background) / 0.500) 50%, rgb(var(--color-background) / 0.648) 60%, rgb(var(--color-background) / 0.784) 70%, rgb(var(--color-background) / 0.896) 80%, rgb(var(--color-background) / 0.972) 90%, rgb(var(--color-background) / 1.000) 100%);
 }

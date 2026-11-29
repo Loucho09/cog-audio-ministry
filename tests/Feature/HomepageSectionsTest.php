@@ -148,4 +148,9 @@ it('renders every homepage section in the console order with its channel label',
 
     // The word band under the hero is decorative.
     expect($xpath->query('//*[@data-marquee][@aria-hidden="true"]')->length)->toBe(1);
+
+    // No channel labels in the band; two rows with the accent dot between words.
+    expect($xpath->query('//*[@data-marquee][contains(., "CH ")]')->length)->toBe(0)
+        ->and($xpath->query('//*[@data-marquee]//*[@data-marquee-row]')->length)->toBe(2)
+        ->and($xpath->query('//*[@data-marquee]//*[contains(@class, "marquee-dot")]')->length)->toBeGreaterThan(0);
 });

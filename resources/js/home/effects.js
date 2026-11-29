@@ -164,12 +164,13 @@ export function faderHeading(wrapper) {
     holder.append(cap);
 
     gsap.set(holder, { position: 'relative' });
-    gsap.set(heading, { x: -56, autoAlpha: 0 });
+    // opacity, not autoAlpha: visibility:hidden would also hide the heading from screen readers (and the outline) until it plays.
+    gsap.set(heading, { x: -56, opacity: 0 });
     gsap.set(cap, { autoAlpha: 0 });
 
     const tl = gsap
         .timeline({ paused: true, defaults: { ease: 'expo.out' } })
-        .to(heading, { x: 0, autoAlpha: 1, duration: 0.9 })
+        .to(heading, { x: 0, opacity: 1, duration: 0.9 })
         .to(cap, { autoAlpha: 1, duration: 0.2 }, 0.1)
         .to(cap, { x: () => Math.max(0, holder.offsetWidth - cap.offsetWidth), duration: 0.9, ease: 'power3.inOut' }, 0.1)
         .to(cap, { autoAlpha: 0, duration: 0.4 }, '>-0.1');
@@ -338,47 +339,20 @@ export function signalLine(line) {
 }
 
 /**
- * Word band under the hero. Each row drifts at its base speed; scrolling speeds it up and leans it (skew), then it
- * eases back. Rows hold two identical copies, so wrapping at half the width is seamless. Runs only while visible.
- * Returns a teardown that removes the ticker callback.
+ * Word band under the hero. The rows loop with a CSS transform animation (app.css, .marquee-row); this only pauses it
+ * while the band is off-screen or the tab is hidden. Returns a teardown.
  */
 export function velocityMarquee(band) {
-    const rows = Array.from(band.querySelectorAll('[data-marquee-row]')).map((row) => ({
-        row,
-        direction: Number(row.dataset.direction) || 1,
-        speed: Number(row.dataset.speed) || 40, // px per second
-        x: 0,
-        skew: gsap.quickTo(row, 'skewX', { duration: 0.5, ease: 'power3.out' }),
-        setX: gsap.quickSetter(row, 'x', 'px'),
-    }));
-
-    let velocity = 0;
-    let sign = 1;
-    let visible = false;
-
-    ScrollTrigger.create({
-        trigger: band,
-        start: 'top bottom',
-        end: 'bottom top',
-        onToggle: (self) => (visible = self.isActive),
-        onUpdate: (self) => {
-            velocity = self.getVelocity();
-            if (Math.abs(velocity) > 20) sign = velocity > 0 ? 1 : -1;
-        },
+    let onScreen = false;
+    const sync = () => band.toggleAttribute('data-paused', !onScreen || document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
     });
-
-    const tick = (time, deltaTime) => {
-        velocity *= 0.92; // back to base speed once scrolling stops
-        if (!visible || document.hidden) return;
-        const boost = 1 + Math.min(Math.abs(velocity) / 300, 6);
-        rows.forEach((r) => {
-            const half = r.row.scrollWidth / 2;
-            r.x -= r.speed * r.direction * sign * boost * (deltaTime / 1000);
-            r.x = gsap.utils.wrap(-half, 0, r.x);
-            r.setX(r.x);
-            r.skew(gsap.utils.clamp(-8, 8, (velocity / -320) * r.direction));
-        });
+    observer.observe(band);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', sync);
     };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
 }

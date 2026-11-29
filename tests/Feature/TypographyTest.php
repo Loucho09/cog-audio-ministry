@@ -1,10 +1,17 @@
 <?php
 
-it('loads the Schibsted Grotesk, JetBrains Mono, Montserrat 800 and Allison fonts from Bunny', function () {
+it('self-hosts the Schibsted Grotesk, JetBrains Mono, Montserrat 800 and Allison fonts and preloads the first-screen ones', function () {
     $this->get('/')->assertOk()
-        ->assertSee('family=schibsted-grotesk:400,500,600,700,800|jetbrains-mono:400,500|montserrat:800|allison:400', false)
+        ->assertSee('rel="preload"', false)
+        ->assertSee('fonts/ministry/montserrat-latin-800-normal.woff2', false)
+        ->assertSee('fonts/ministry/allison-latin-400-normal.woff2', false)
+        ->assertDontSee('fonts.bunny.net', false)
         ->assertDontSee('mrs-saint-delafield', false)
         ->assertDontSee('family=inter', false);
+
+    foreach (['schibsted-grotesk-latin-400', 'schibsted-grotesk-latin-500', 'schibsted-grotesk-latin-600', 'schibsted-grotesk-latin-700', 'schibsted-grotesk-latin-800', 'jetbrains-mono-latin-400', 'jetbrains-mono-latin-500', 'montserrat-latin-800', 'allison-latin-400'] as $file) {
+        expect(public_path("fonts/ministry/{$file}-normal.woff2"))->toBeFile();
+    }
 });
 
 it('keeps the hero h1 as plain text and the script wordmark aria-hidden', function () {

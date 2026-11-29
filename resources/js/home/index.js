@@ -182,7 +182,10 @@ function initSections(root, ctx, disposers) {
     setups.forEach((_, el) => observer.observe(el));
 }
 
-export function initHome() {
+// Gives the browser a turn between set-up steps, so no single task runs long (page stays responsive while this loads).
+const yieldToMain = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
+
+export async function initHome() {
     const hero = document.querySelector('[data-hero]');
     const root = document.getElementById('main') ?? document.body;
     // One context owns every tween, pin and trigger on the page, the hero copy story included.
@@ -198,7 +201,9 @@ export function initHome() {
         });
     }
 
+    await yieldToMain();
     initSections(root, ctx, disposers);
+    await yieldToMain();
 
     // Set once Lenis has loaded (desktop only). Phones keep native scrolling, so this stays null there.
     let lenis = null;

@@ -45,11 +45,12 @@
         <meta name="twitter:description" content="{{ $metaDescription }}">
         <meta name="twitter:image" content="{{ asset('images/cover-1200.webp') }}">
 
-        <!-- Fonts: Schibsted Grotesk (headings, body) and JetBrains Mono (labels, readouts) -->
-        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-        {{-- Loaded without blocking first paint (media swap); the page falls back to the system sans until the fonts arrive. --}}
-        <link href="https://fonts.bunny.net/css?family=schibsted-grotesk:400,500,600,700,800|jetbrains-mono:400,500|montserrat:800|allison:400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-        <noscript><link href="https://fonts.bunny.net/css?family=schibsted-grotesk:400,500,600,700,800|jetbrains-mono:400,500|montserrat:800|allison:400&display=swap" rel="stylesheet" /></noscript>
+        <!-- Fonts: self-hosted (see app.css). The first-screen ones are preloaded so the text does not reflow when they arrive. -->
+        <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/jetbrains-mono-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/montserrat-latin-800-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/allison-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         <!-- Scripts / Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
