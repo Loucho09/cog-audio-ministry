@@ -9,9 +9,10 @@ use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceCalendarController;
+use App\Http\Middleware\MinifyHtml;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->name('home');
+Route::get('/', HomeController::class)->middleware(MinifyHtml::class)->name('home');
 
 Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
     ->whereNumber('service')

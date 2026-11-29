@@ -52,3 +52,20 @@ it('is not live exactly at start plus 90 minutes', function () {
     // 17:30 + 90 min = 19:00 sharp: the 5:30 PM service is over, the 7:30 PM one is next.
     expect($slot['label'])->toBe('SUN 7:30 PM')->and($slot['live'])->toBeFalse();
 });
+
+it('keeps a late Saturday slot live across midnight into the new week', function () {
+    // 2026-11-29 is a Sunday. The Saturday 11:30 PM slot started 40 minutes ago and runs 90 minutes.
+    $weekly = [['day' => 'Saturday', 'times' => ['11:30 PM']], ['day' => 'Sunday', 'times' => ['5:30 AM']]];
+    $slot = ServiceSchedule::nextOccurrence($weekly, at('2026-11-29 00:10'), 90);
+
+    expect($slot['label'])->toBe('SAT 11:30 PM')
+        ->and($slot['live'])->toBeTrue()
+        ->and($slot['starts_at']->format('Y-m-d H:i'))->toBe('2026-11-28 23:30');
+});
+
+it('moves on once the late Saturday slot has finished', function () {
+    $weekly = [['day' => 'Saturday', 'times' => ['11:30 PM']], ['day' => 'Sunday', 'times' => ['5:30 AM']]];
+    $slot = ServiceSchedule::nextOccurrence($weekly, at('2026-11-29 01:10'), 90);
+
+    expect($slot['label'])->toBe('SUN 5:30 AM')->and($slot['live'])->toBeFalse();
+});

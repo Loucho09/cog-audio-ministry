@@ -77,8 +77,10 @@ class ServiceSchedule
                     continue;
                 }
 
-                $when = $weekStart->addDays($dow)->setTime($at->hour, $at->minute);
-                if ($when->addMinutes($liveMinutes)->lessThanOrEqualTo($now)) {
+                // Start from last week's occurrence: a late slot (Sat 23:30) can still be live across midnight into the
+                // new week (Sun 00:10). Step forward until the occurrence has not finished yet.
+                $when = $weekStart->addDays($dow)->setTime($at->hour, $at->minute)->subWeek();
+                while ($when->addMinutes($liveMinutes)->lessThanOrEqualTo($now)) {
                     $when = $when->addWeek();
                 }
 

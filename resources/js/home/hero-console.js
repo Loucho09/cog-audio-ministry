@@ -3,7 +3,7 @@
  *
  * The console is complete without this file (static meter levels and fader positions come from the server). Here:
  * - Meters (transforms on the bar layers and the lit glow) update about 12 times a second. Attack is instant, release falls a little each update.
- * - Faders (a transform on the cap) are written about 30 times a second: the PASTOR fader rides up and down, the others
+ * - Faders (a transform on the cap) are written about 20 times a second: the PASTOR fader rides up and down, the others
  *   drift gently. Only channels that are visible at the current breakpoint are animated (hidden ones measure 0).
  *   The PLAYBK channel is muted, so its meter stays at 0.
  * - Everything pauses when the hero is off-screen, the tab is hidden, or the live 3D desk covers the console (.is-3d).
@@ -19,7 +19,7 @@
  *   sits above the hero copy. LEARN THIS ROLE dispatches join:open with the role.
  */
 const METER_MS = 80; // about 12 updates a second
-const FADER_MS = 33; // about 30 writes a second
+const FADER_MS = 50; // about 20 writes a second
 const CAP_PX = 34; // fader cap height (app.css .hc-cap)
 const CARD_TOP = 76; // the card's top edge, px below the console's top edge (under the scene screen)
 
@@ -72,8 +72,9 @@ export function initHeroConsole(hero, story = null) {
     let lastFader = 0;
     let frame = 0;
     let onScreen = true;
+    let started = false; // the loop (and the CSS camera drift) wait for load and an idle moment, so the first paint is not shared with it
 
-    const run = () => onScreen && !document.hidden && !reduced.matches && !hero.classList.contains('is-3d');
+    const run = () => started && onScreen && !document.hidden && !reduced.matches && !hero.classList.contains('is-3d');
 
     // Story values -> CSS variables, only when they change (scene 1 dims and lights the console, scene 4 brightens the screen).
     let lastCp = '';
@@ -143,13 +144,27 @@ export function initHeroConsole(hero, story = null) {
     document.addEventListener('visibilitychange', update);
     // Reduced motion switched on or off while the page is open: stop or start the loop (caps keep their last position).
     reduced.addEventListener('change', update);
-    update();
+    update(); // not started yet: marks the console paused
+    let idle = 0;
+    let loadHook = null;
+    const begin = () => {
+        started = true;
+        update();
+    };
+    const whenIdle = () => {
+        if ('requestIdleCallback' in window) idle = requestIdleCallback(begin, { timeout: 2500 });
+        else idle = setTimeout(begin, 600);
+    };
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', (loadHook = whenIdle), { once: true });
 
     const stopCards = initChannelCards(root);
 
     return () => {
         cancelAnimationFrame(frame);
         frame = 0;
+        if (idle) ('cancelIdleCallback' in window ? cancelIdleCallback(idle) : clearTimeout(idle));
+        if (loadHook) window.removeEventListener('load', loadHook);
         intersection.disconnect();
         classWatch.disconnect();
         resize.disconnect();

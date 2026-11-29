@@ -18,11 +18,14 @@ const formatter = new Intl.DateTimeFormat('en-US', {
 function manilaNow() {
     const parts = Object.fromEntries(formatter.formatToParts(new Date()).map((p) => [p.type, p.value]));
 
-    return DAYS.indexOf(parts.weekday) * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
+    const day = DAYS.indexOf(parts.weekday);
+    // An unexpected weekday label (a locale quirk): no answer, so callers leave the page as the server rendered it.
+    return day === -1 ? null : day * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
 }
 
 function update(slots, liveMinutes, card) {
     const now = manilaNow();
+    if (now === null) return;
     const today = Math.floor(now / 1440);
     let best = null;
 
@@ -92,6 +95,7 @@ function updateHero(hero, liveMinutes) {
     }
 
     const now = manilaNow();
+    if (now === null) return;
     let best = null;
 
     slots.forEach((slot) => {
@@ -115,7 +119,7 @@ function updateHero(hero, liveMinutes) {
     if (best.live && url) {
         hero.setAttribute('href', url);
         hero.setAttribute('target', '_blank');
-        hero.setAttribute('rel', 'noopener');
+        hero.setAttribute('rel', 'noopener noreferrer');
     } else {
         ['href', 'target', 'rel'].forEach((a) => hero.removeAttribute(a));
     }

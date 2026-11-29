@@ -38,7 +38,12 @@ class StoreJoinApplicationRequest extends FormRequest
         ]);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * available_services must belong to the chosen branch (the form only lists the main branch's services, and hides
+     * the field for other branches, so a service id from another branch is a tampered request).
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -51,7 +56,7 @@ class StoreJoinApplicationRequest extends FormRequest
             'role' => ['required', Rule::enum(JoinRole::class)],
             'experience' => ['required', Rule::enum(JoinExperience::class)],
             'available_services' => ['nullable', 'array', 'max:50'],
-            'available_services.*' => ['integer', 'distinct', Rule::exists('services', 'id')->where('is_active', true)],
+            'available_services.*' => ['integer', 'distinct', Rule::exists('services', 'id')->where('is_active', true)->where('branch_id', $this->integer('branch_id'))],
             'message' => ['nullable', 'string', 'max:1000'],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string'],

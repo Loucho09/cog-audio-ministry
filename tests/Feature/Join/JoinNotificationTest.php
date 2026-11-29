@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Notifications\NewJoinApplication;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Exceptions;
@@ -112,6 +113,24 @@ it('still redirects when queueing fails', function () {
 
     Exceptions::assertReported(RuntimeException::class);
 
+    expect(JoinApplication::count())->toBe(1);
+});
+
+it('still notifies the ministry inbox when finding or sending to staff fails', function () {
+    config(['ministry.email' => 'inbox@example.test']);
+    Exceptions::fake();
+    $this->app->bind(NotifyStaffOfJoinApplication::class, fn () => new class extends NotifyStaffOfJoinApplication
+    {
+        public function recipients(JoinApplication $application): Collection
+        {
+            throw new RuntimeException('staff lookup failed');
+        }
+    });
+
+    $this->post(route('join.store'), submission($this->branch))->assertRedirect(route('join.thanks'));
+
+    Exceptions::assertReported(RuntimeException::class);
+    Notification::assertSentOnDemandTimes(NewJoinApplication::class, 1);
     expect(JoinApplication::count())->toBe(1);
 });
 

@@ -4,16 +4,16 @@
      (top layer), filled by resources/js/home/hero-console.js. Meters, faders, knob arcs and pointers are set here as CSS
      variables (--lv meter, --f fader, --arc knob arc, --r knob pointer) and then moved by the JS.
      Channels: a window centred on PASTOR. The widest window (20) is rendered; data-tier hides the extras per breakpoint
-     (phone 8, tablet 12, 1024px 18, 1280px and up 20). Colours are the hw-* tokens in app.css (light silver, dark black
+     (phone 6, tablet 12, 1024px 18, 1280px and up 20). Colours are the hw-* tokens in app.css (light silver, dark black
      anodized). PLAYBK is muted (red key). Only the hero console uses these. --}}
 @props(['label' => null])
 
 @php
     $names = ['TB', 'CLICK', 'AMB L', 'AMB R', 'PERC', 'OH L', 'OH R', 'TOM', 'HAT', 'KICK', 'SNARE', 'BASS', 'AG', 'KEYS', 'PASTOR', 'WL 1', 'WL 2', 'CHOIR', 'PLAYBK', 'STREAM', 'HOST', 'EG', 'PAD', 'FX 1', 'FX 2'];
-    // Channel index -> the first breakpoint tier that shows it: 0 phone (8, 10..17), 1 tablet (12, 8..19),
+    // Channel index -> the first breakpoint tier that shows it: 0 phone (6, 14..19: PASTOR, WL 1, WL 2, CHOIR, PLAYBK, STREAM), 1 tablet (12, 8..19),
     // 2 from 1024px (18, 3..20), 3 from 1280px (20, 2..21). PASTOR (14) is in every window.
     $tier = fn (int $j): int => match (true) {
-        $j >= 10 && $j <= 17 => 0,
+        $j >= 14 && $j <= 19 => 0,
         $j >= 8 && $j <= 19 => 1,
         $j >= 3 && $j <= 20 => 2,
         default => 3,
@@ -66,7 +66,7 @@
                     $arcA = number_format(0.35 + (($j * 29) % 50) / 100, 2, '.', '');
                     $arcB = number_format(0.3 + (($j * 41) % 55) / 100, 2, '.', '');
                 @endphp
-                <div data-ch data-tier="{{ $tier($j) }}" @if ($pastor) data-pastor @endif @if ($muted) data-muted @endif class="hc-ch{{ $pastor ? ' is-sel' : '' }}{{ $muted ? ' is-mu' : '' }}">
+                <div data-ch data-tier="{{ $tier($j) }}" style="--ci:{{ abs($j - 14) }}" @if ($pastor) data-pastor @endif @if ($muted) data-muted @endif class="hc-ch{{ $pastor ? ' is-sel' : '' }}{{ $muted ? ' is-mu' : '' }}">
                     {{-- The decorative face of the strip. Hidden from assistive tech: the button below carries the name. --}}
                     <span aria-hidden="true" class="hc-face">
                         <span class="hc-num">{{ $num }}</span>

@@ -87,6 +87,7 @@
     --color-background: 238 242 247; /* #EEF2F7 page */
     --color-section: 248 250 252; /* #F8FAFC alternate section band */
     --color-live: 185 28 28; /* #B91C1C LIVE badge text (6.5:1 on the tint) */
+    --color-live-dot: 220 38 38; /* #DC2626 the pulsing red LED dot (a dot, not text: red in both themes) */
     --color-live-tint: 254 226 226; /* #FEE2E2 soft red tint behind the LIVE badge */
     --color-marquee-bg: 241 245 249; /* #F1F5F9 word band */
     --color-marquee-ink: 15 23 42; /* #0F172A solid words */
@@ -151,6 +152,7 @@
     --color-background: 11 17 32; /* #0B1120 page */
     --color-section: 15 23 42; /* #0F172A alternate section band */
     --color-live: 254 202 202; /* #FECACA LIVE badge text */
+    --color-live-dot: 239 68 68; /* #EF4444 */
     --color-live-tint: 127 29 29; /* #7F1D1D soft red tint behind the LIVE badge (used at low alpha) */
     --color-marquee-bg: 11 17 32; /* #0B1120 */
     --color-marquee-ink: 226 232 240; /* #E2E8F0 */
@@ -900,6 +902,13 @@ html:not(.dark) .hero-grain {
         color: rgb(var(--color-hero-dock-ink));
     }
 
+    /* Light theme: the silver console is light, so the ghost button is dark ink on a light scrim (AA), not light on dark. */
+    html:not(.dark) .hero-cta .hero-ghost {
+        border-color: rgb(var(--color-hero-outline));
+        background: rgb(var(--color-hero-bg) / 0.88);
+        color: rgb(var(--color-hero-ink));
+    }
+
     .hero-pill {
         border-color: rgb(var(--color-hero-pill-line));
         background: rgb(var(--color-hero-pill));
@@ -909,7 +918,7 @@ html:not(.dark) .hero-grain {
 
 
 /* Hero console tokens (hw-*). Light: brushed silver. Dark: black anodized. Every colour is a registered <color>, so it can
-   tween: the :root transition below runs the theme switch in 400ms (no transition on first load). Only the hero console
+   tween: html.theme-transition (end of this file, added only by the theme toggle for ~450ms) runs the switch in 400ms; nothing transitions on load. Only the hero console
    (.hero-console) uses these; the site colours stay on the theme tokens above. */
 @property --hw-plane-top { syntax: '<color>'; inherits: true; initial-value: rgb(238 241 245); }
 @property --hw-plane-bot { syntax: '<color>'; inherits: true; initial-value: rgb(207 214 223); }
@@ -1001,51 +1010,6 @@ html:not(.dark) .hero-grain {
     --hw-scr-edge: rgb(148 163 184); /* screen frame */
     --hw-scr-glow: rgb(255 255 255 / 0.9); /* screen glow when the room is lit */
     --hw-onair: rgb(2 132 199); /* #0284C7 ON AIR (primary: readable on the light LCD) */
-    transition:
-        --hw-plane-top 400ms ease,
-        --hw-plane-bot 400ms ease,
-        --hw-brush 400ms ease,
-        --hw-sheen 400ms ease,
-        --hw-vig 400ms ease,
-        --hw-engrave 400ms ease,
-        --hw-engrave-lt 400ms ease,
-        --hw-num 400ms ease,
-        --hw-ink 400ms ease,
-        --hw-strip 400ms ease,
-        --hw-strip-ink 400ms ease,
-        --hw-strip-glow 400ms ease,
-        --hw-strip-edge 400ms ease,
-        --hw-pastor 400ms ease,
-        --hw-pastor-ink 400ms ease,
-        --hw-pastor-glow 400ms ease,
-        --hw-knob-hi 400ms ease,
-        --hw-knob-mid 400ms ease,
-        --hw-knob-lo 400ms ease,
-        --hw-knob-ring 400ms ease,
-        --hw-knob-mark 400ms ease,
-        --hw-led 400ms ease,
-        --hw-track 400ms ease,
-        --hw-key-hi 400ms ease,
-        --hw-key-lo 400ms ease,
-        --hw-key-lip 400ms ease,
-        --hw-key-ink 400ms ease,
-        --hw-red 400ms ease,
-        --hw-red-hi 400ms ease,
-        --hw-red-glow 400ms ease,
-        --hw-slot 400ms ease,
-        --hw-slot-lt 400ms ease,
-        --hw-meter 400ms ease,
-        --hw-cap-hi 400ms ease,
-        --hw-cap-lo 400ms ease,
-        --hw-ridge 400ms ease,
-        --hw-cap-line 400ms ease,
-        --hw-cap-shadow 400ms ease,
-        --hw-scr 400ms ease,
-        --hw-scr-ink 400ms ease,
-        --hw-scr-sub 400ms ease,
-        --hw-scr-edge 400ms ease,
-        --hw-scr-glow 400ms ease,
-        --hw-onair 400ms ease;
 }
 
 /* Dark: black anodized (refined from the earlier dark console; the navy hero shows through the edges). */
@@ -1095,7 +1059,7 @@ html:not(.dark) .hero-grain {
 }
 
 /* The hero's CSS console (home/partials/hero-console.blade.php). Hardware: it keeps the dark console surface in both
-   themes; the top fade and the scrims use the hero background token. Phones: bottom 48% of the hero, 640px plane, 8
+   themes; the top fade and the scrims use the hero background token. Phones: bottom 48% of the hero, a plane just wider than the screen, 6
    channels. Tablets: bottom 52%, 960px, 12. From lg: the wide layout, from 26% down, 1500px (18) and 2000px from xl (20).
    Tilt and the slow camera drift are CSS; JS (hero-console.js) moves meters and faders. */
 .hero-console {
@@ -1105,6 +1069,7 @@ html:not(.dark) .hero-grain {
     z-index: -10;
     pointer-events: none;
     transition: opacity 1.4s ease-out;
+    contain: layout style;
 }
 
 @media (min-width: 768px) {
@@ -1149,7 +1114,9 @@ html:not(.dark) .hero-sscr {
 }
 
 .hc-stage {
-    --pw: 640px;
+    /* Phones: 6 channels (PASTOR to STREAM). The perspective enlarges the plane about 1.2x near the bottom, so a plane a
+       little narrower than the screen shows all six strips, each wide enough to tap. */
+    --pw: max(300px, calc(100vw - 72px));
     --ph: 520px;
     position: absolute;
     inset: 0;
@@ -1171,6 +1138,10 @@ html:not(.dark) .hero-sscr {
     .hc-stage {
         --pw: 1500px;
         --ph: 100svh;
+        /* A shorter top fade than on small screens: the far-end screen (SCENE 03 ... ON AIR) sits in the first 60px of the
+           stage and has to show through, softly, in both themes. */
+        -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 1.2%, rgb(0 0 0 / 0.22) 3%, rgb(0 0 0 / 0.5) 5%, rgb(0 0 0 / 0.76) 7.5%, rgb(0 0 0 / 0.92) 10%, rgb(0 0 0 / 1) 13%);
+        mask-image: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 1.2%, rgb(0 0 0 / 0.22) 3%, rgb(0 0 0 / 0.5) 5%, rgb(0 0 0 / 0.76) 7.5%, rgb(0 0 0 / 0.92) 10%, rgb(0 0 0 / 1) 13%);
     }
 }
 
@@ -1247,6 +1218,25 @@ html:not(.dark) .hero-sscr {
     }
 }
 
+/* Phones and tablets: the strips switch on one after another, PASTOR first (a staggered visibility step, no layers and no
+   JS), so the first frame does not have to paint every strip at once and the page stays responsive while it loads.
+   Reduced motion and desktop show them all at once. */
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+    .hc-ch {
+        animation: hc-on 1ms linear both;
+        animation-delay: calc(350ms + var(--ci, 0) * 90ms);
+    }
+}
+
+@keyframes hc-on {
+    from {
+        visibility: hidden;
+    }
+    to {
+        visibility: visible;
+    }
+}
+
 /* Breakpoint windows (PASTOR is in all of them): data-tier is the first tier that shows the channel. */
 @media (max-width: 767.98px) {
     .hc-ch:not([data-tier='0']) {
@@ -1289,6 +1279,19 @@ html:not(.dark) .hero-sscr {
     white-space: nowrap;
     overflow: hidden;
     box-shadow: inset 0 0 calc(18px * var(--cr, 0)) var(--hw-scr-glow), inset 0 1px 0 var(--hw-engrave-lt);
+}
+
+/* Wide layouts: the plane is wider than the screen of the page, so a full-width far-end screen would carry its text out of
+   view. It sits from the plane's centre (the page centre) to the right, clear of the copy column. */
+@media (min-width: 1024px) {
+    .hc-scr {
+        left: calc(var(--pw) / 2);
+        right: auto;
+        width: min(560px, calc(50vw - 40px));
+        font-size: 11px;
+        gap: 8px;
+        padding: 0 10px;
+    }
 }
 
 .hc-scr-white {
@@ -1528,6 +1531,7 @@ html:not(.dark) .hero-sscr {
     pointer-events: none;
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hw-led) 34%, transparent) 50%, transparent);
     transform: translateY(calc((1 - var(--lv, 0)) * 100%));
+    will-change: transform;
 }
 
 .hc-cells {
@@ -1537,6 +1541,8 @@ html:not(.dark) .hero-sscr {
     background: var(--hw-meter);
     -webkit-mask-image: repeating-linear-gradient(to top, black 0 9px, transparent 9px 11px);
     mask-image: repeating-linear-gradient(to top, black 0 9px, transparent 9px 11px);
+    /* Own small layer: the bar moves here without repainting the whole plane. */
+    will-change: transform;
 }
 
 .hc-lvl {
@@ -1551,6 +1557,35 @@ html:not(.dark) .hero-sscr {
     inset: 0;
     background: linear-gradient(to top, var(--hw-led) 0 88%, var(--hw-red) 88% 100%);
     transform: translateY(calc((var(--lv, 0) - 1) * 100%));
+}
+
+/* Phones: cheaper paint for the same look. Blurred shadows and the masked knob arc are the costly parts of a first
+   paint on a small device, so here the shadows are hard-edged and the knob arc is a plain two-tone ring. */
+@media (max-width: 767.98px) {
+    /* Six strips across a phone: tighter plane padding and smaller labels so every strip name fits. */
+    .hc-plane { padding: 64px 6px 20px; gap: 3px; }
+    .hc-scr { left: 6px; right: 6px; font-size: 10px; padding: 0 8px; gap: 6px; }
+    .hc-ch { padding-right: 3px; }
+    .hc-face { gap: 8px; }
+    .hc-ss { font-size: 10.5px; letter-spacing: -0.02em; box-shadow: inset 0 0 0 1px var(--hw-strip-edge); }
+    .hc-btns { gap: 2px; }
+    .hc-mute, .hc-solo { font-size: 7px; }
+    .hc-scl { font-size: 8px; }
+    .hc-ch.is-sel .hc-ss { box-shadow: 0 0 0 2px var(--hw-pastor-glow), inset 0 0 0 1px var(--hw-pastor); }
+    .hc-kn { box-shadow: inset 0 0 0 1px var(--hw-knob-ring); }
+    .hc-kn::before {
+        inset: -4px;
+        background: none;
+        border: 2px solid var(--hw-led);
+        border-bottom-color: var(--hw-track);
+        -webkit-mask: none;
+        mask: none;
+        transform: rotate(calc(var(--arc, 0.5) * 90deg - 45deg));
+    }
+    .hc-mute, .hc-solo { box-shadow: 0 2px 0 var(--hw-key-lip); }
+    .hc-ch.is-mu .hc-mute { box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35); }
+    .hc-slot { box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.45); }
+    .hc-cap { box-shadow: 0 3px 0 -1px var(--hw-cap-shadow), inset 0 1px 0 var(--hw-cap-hi); }
 }
 
 /* The channel button: covers the whole column (at least 44px wide on every breakpoint), transparent, above the face. */
@@ -1921,10 +1956,16 @@ html:not(.dark) .hero-sscr {
 }
 
 [data-state='live'] .js-led .led-dot {
-    background: rgb(var(--color-live));
+    background: rgb(var(--color-live-dot));
 }
 
 [data-state='past'] .js-led {
+    color: rgb(var(--color-muted));
+}
+
+/* Past rows are quiet through colour, not opacity (a faded small link or label drops under AA contrast). */
+[data-state='past'] p,
+[data-state='past'] a:any-link {
     color: rgb(var(--color-muted));
 }
 
@@ -1998,9 +2039,67 @@ html:not(.dark) .hero-sscr {
     }
 }
 
+/* Phones and tablets: sections below the hero skip layout and paint until they near the viewport (content-visibility),
+   which keeps the first render and the long hero tasks short. The wide layout pins sections, so it is left alone. */
+@media (max-width: 1023.98px) {
+    .signal-wrap > section:not(:first-child) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 760px;
+    }
+}
+
 /* Theme switch (components/site/theme-toggle): html.theme-transition is added for ~450ms after a user
    toggle, so colours tween (~400ms). It is never present on first load, so there is no flash. */
-html.theme-transition,
+html.theme-transition {
+    transition:
+        background-color 400ms ease,
+        color 400ms ease,
+        --hw-plane-top 400ms ease,
+    --hw-plane-bot 400ms ease,
+    --hw-brush 400ms ease,
+    --hw-sheen 400ms ease,
+    --hw-vig 400ms ease,
+    --hw-engrave 400ms ease,
+    --hw-engrave-lt 400ms ease,
+    --hw-num 400ms ease,
+    --hw-ink 400ms ease,
+    --hw-strip 400ms ease,
+    --hw-strip-ink 400ms ease,
+    --hw-strip-glow 400ms ease,
+    --hw-strip-edge 400ms ease,
+    --hw-pastor 400ms ease,
+    --hw-pastor-ink 400ms ease,
+    --hw-pastor-glow 400ms ease,
+    --hw-knob-hi 400ms ease,
+    --hw-knob-mid 400ms ease,
+    --hw-knob-lo 400ms ease,
+    --hw-knob-ring 400ms ease,
+    --hw-knob-mark 400ms ease,
+    --hw-led 400ms ease,
+    --hw-track 400ms ease,
+    --hw-key-hi 400ms ease,
+    --hw-key-lo 400ms ease,
+    --hw-key-lip 400ms ease,
+    --hw-key-ink 400ms ease,
+    --hw-red 400ms ease,
+    --hw-red-hi 400ms ease,
+    --hw-red-glow 400ms ease,
+    --hw-slot 400ms ease,
+    --hw-slot-lt 400ms ease,
+    --hw-meter 400ms ease,
+    --hw-cap-hi 400ms ease,
+    --hw-cap-lo 400ms ease,
+    --hw-ridge 400ms ease,
+    --hw-cap-line 400ms ease,
+    --hw-cap-shadow 400ms ease,
+    --hw-scr 400ms ease,
+    --hw-scr-ink 400ms ease,
+    --hw-scr-sub 400ms ease,
+    --hw-scr-edge 400ms ease,
+    --hw-scr-glow 400ms ease,
+    --hw-onair 400ms ease !important;
+}
+
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {

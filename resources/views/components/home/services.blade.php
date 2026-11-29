@@ -67,7 +67,7 @@
                 <div class="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-8">
                     <div class="lg:col-span-7">
                         <p class="flex items-center gap-3">
-                            <span aria-hidden="true" class="led-dot hidden !bg-live group-data-[state=live]/card:inline-block"></span>
+                            <span aria-hidden="true" class="led-dot hidden !bg-live-dot group-data-[state=live]/card:inline-block"></span>
                             <span id="next-card-title" data-nc-badge class="inline-flex items-center rounded-console bg-primary/10 px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-primary-dark group-data-[state=live]/card:bg-live-tint group-data-[state=live]/card:text-live dark:text-primary dark:group-data-[state=live]/card:bg-live-tint/40">{{ $isLive ? 'Live now' : 'Next service' }}</span>
                         </p>
                         <p data-nc-time class="mt-5 font-mono text-5xl font-medium tabular-nums tracking-tight text-text sm:text-6xl lg:text-7xl">{{ $nextSlot['time'] }}</p>
@@ -127,7 +127,7 @@
                                 @foreach ($sundaySlots as $slot)
                                     <li
                                         {!! $slotAttrs($slot) !!}
-                                        class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 data-[state=live]:bg-live-tint/50 data-[state=next]:bg-primary/5 data-[state=past]:opacity-60 dark:data-[state=live]:bg-live-tint/20 sm:gap-x-6"
+                                        class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 data-[state=live]:bg-live-tint/50 data-[state=next]:bg-primary/5 dark:data-[state=live]:bg-live-tint/20 sm:gap-x-6"
                                     >
                                         <p class="w-28 shrink-0 font-mono text-xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
                                         <p class="min-w-0 flex-1 text-base font-medium">
@@ -154,7 +154,7 @@
                                     @php $isToday = $slot['day'] === $todayName; @endphp
                                     <li
                                         {!! $slotAttrs($slot) !!}
-                                        class="flex flex-col rounded-console border border-border bg-surface p-5 data-[state=live]:border-live/50 data-[state=next]:border-primary-dark data-[state=past]:opacity-60"
+                                        class="flex flex-col rounded-console border border-border bg-surface p-5 data-[state=live]:border-live/50 data-[state=next]:border-primary-dark"
                                     >
                                         <p class="t-label text-body">{{ $slot['day'] }}@if ($isToday)<span class="sr-only"> (today)</span>@endif</p>
                                         <p class="mt-2 font-mono text-3xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
