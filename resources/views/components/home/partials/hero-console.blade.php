@@ -19,7 +19,7 @@
     $scale = ['+10', '5', '0', '-5', '-10', '-20', '-40', '∞'];
 @endphp
 
-<div data-hero-console aria-hidden="true" class="hero-console">
+<div x-ignore data-hero-console aria-hidden="true" class="hero-console">
     <div class="hc-stage">
         <div class="hc-plane">
             <div class="hc-scr">

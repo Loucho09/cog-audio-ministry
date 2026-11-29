@@ -36,7 +36,7 @@ import { initJoinButton } from './join-button';
  */
 const DESK_3D = false;
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
-const STANDBY = 0.75; // desk power before chapter 1: dim LEDs and screens, meters still moving
+const STANDBY = 0.92; // desk power before chapter 1: dim LEDs and screens, meters still moving
 const MIN_FPS = 45; // the live desk must reach this over its first second of rendering, or the console stays
 const MIN_MEMORY_GB = 4; // navigator.deviceMemory, where the browser reports it (Safari and Firefox do not)
 // Every query the desk's tier depends on. Crossing one tears the desk down and re-checks the device (reduced motion
@@ -128,7 +128,10 @@ function initTitle(hero) {
     if (all.length === 0) return;
     const rise = { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: 'power3.out', clearProps: 'transform', immediateRender: false };
     const fontsReady = Promise.race([
-        document.fonts?.ready ?? Promise.resolve(),
+        // Only the faces the first screen shows (all preloaded in the layout), not every font the page will ever use.
+        document.fonts
+            ? Promise.all(['800 1em Montserrat', '400 1em Allison', '600 1em "Schibsted Grotesk"', '400 1em "JetBrains Mono"'].map((face) => document.fonts.load(face)))
+            : Promise.resolve(),
         new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
     ]);
 

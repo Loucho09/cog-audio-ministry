@@ -2,7 +2,7 @@
  * Hero CSS console driver (spec: brain/Features/hero-css-console.md, markup: home/partials/hero-console.blade.php).
  *
  * The console is complete without this file (static meter levels and fader positions come from the server). Here:
- * - Meters (--lv per channel) update about 12 times a second. Attack is instant, release falls a little each update.
+ * - Meters (transforms on the two bar layers) update about 12 times a second. Attack is instant, release falls a little each update.
  * - Faders (a transform on the cap) are written about 30 times a second: the PASTOR fader rides up and down, the others
  *   drift gently. Only channels that are visible at the current breakpoint are animated (hidden ones measure 0).
  *   The PLAYBK channel is muted, so its meter stays at 0.
@@ -31,7 +31,9 @@ export function initHeroConsole(hero, story = null) {
             i,
             pastor: el.hasAttribute('data-pastor'),
             muted: el.hasAttribute('data-muted'),
-            met: el.querySelector('[data-met]'),
+            lvl: el.querySelector('.hc-lvl'),
+            grad: el.querySelector('.hc-grad'),
+            shown: -1,
             cap,
             slot: cap?.parentElement ?? null,
             base: 0.4 + (((i + 2) * 53) % 150) / 150 * 0.45, // the cap's resting position (0 top, 1 bottom)
@@ -96,16 +98,23 @@ export function initHeroConsole(hero, story = null) {
         const on = Boolean(story?.on);
         for (const c of active) {
             // In the story PASTOR's fader starts low (scene 1) and rises to its working position (scene 2); its wobble grows with it.
-            const lift = on ? story.pastor : 1;
+            const lift = on ? 0.8 + 0.2 * story.pastor : 1; // at rest PASTOR is already mostly up (desktop looks lit on load)
             const pos = (c.pos = c.pastor ? 0.78 - (0.78 - 0.22) * lift + Math.sin(t * 0.7) * 0.17 * lift : c.base + Math.sin(t * 0.25 + c.i) * 0.02);
             if (faders) place(c, pos);
             if (!meters) continue;
             // Louder when the fader is up (small pos), PASTOR the loudest. Muted channels stay at 0.
             let target = c.muted ? 0 : (c.pastor ? 0.4 : 0.24) + (1 - pos) * 0.15 + Math.abs(Math.sin(t * 3 + c.i * 1.7)) * (c.pastor ? 0.3 : 0.2) + Math.random() * 0.05;
             // Story: the console is dark and quiet in scene 1, PASTOR speaks in scene 2, the others join in scene 3, full level in scene 4.
-            if (on) target *= c.pastor ? 0.08 + 0.92 * story.pastor : story.mix * (0.85 + 0.15 * story.room);
+            if (on) target *= c.pastor ? 0.8 + 0.2 * story.pastor : (0.75 + 0.25 * story.mix) * (0.85 + 0.15 * story.room);
             c.level = Math.max(Math.min(target, 1), c.level - 0.07);
-            c.met.style.setProperty('--lv', c.level.toFixed(3));
+            // Direct transforms on the two bar layers (what --lv resolves to in app.css). Quantised, so a bar that has not moved a
+            // visible step is not written again.
+            const lv = Math.round(c.level * 40) / 40;
+            if (lv !== c.shown) {
+                c.shown = lv;
+                c.lvl.style.transform = `translateY(${((1 - lv) * 100).toFixed(1)}%)`;
+                c.grad.style.transform = `translateY(${((lv - 1) * 100).toFixed(1)}%)`;
+            }
         }
         frame = requestAnimationFrame(step);
     };

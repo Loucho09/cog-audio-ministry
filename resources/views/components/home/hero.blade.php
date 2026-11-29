@@ -58,6 +58,7 @@
     {{-- Below lg: the console fades into the hero background at the bottom, so the CTAs sit on it. From lg: a left-to-right
          scrim keeps the copy column readable over the console and the desk. --}}
     <div aria-hidden="true" class="hero-fade pointer-events-none absolute inset-0 lg:hidden"></div>
+    <div aria-hidden="true" class="hero-sscr pointer-events-none absolute inset-0 hidden lg:block"></div>
 
     {{-- Copy. Phones and tablets: the text block on top, the pill and CTAs pushed to the bottom (over the console).
          Desktop: all of it centred in the left column. --}}
