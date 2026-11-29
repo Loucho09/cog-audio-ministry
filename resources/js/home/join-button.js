@@ -146,7 +146,8 @@ export function initJoinButton(wrap) {
     if (fine) {
         // Scramble only for a mouse on a fine pointer, and never while the page is scrolling. Touch never scrambles.
         listen(button, 'pointerenter', (event) => {
-            if (event.pointerType !== 'mouse' || isScrolling || !fineQuery.matches) return;
+            // After a click the label reads "Let's go": a pointer entering now must not overwrite it.
+            if (event.pointerType !== 'mouse' || isScrolling || !fineQuery.matches || leaving) return;
             setLabel(text, 0.4);
         });
         listen(button, 'mouseenter', () => {

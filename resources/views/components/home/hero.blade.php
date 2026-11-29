@@ -20,6 +20,9 @@
 
 @php
     $glb = file_exists(public_path('models/dlive.glb')) ? asset('models/dlive.glb') : null;
+    // Soft edge on the desk art (poster, chapter frames, live canvas): the 1.6:1 frame never reads as a hard box.
+    // Written out in full so Tailwind sees every class. Fades the outer ~10% on each side, both themes, all sizes.
+    $artMask = '[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]';
     $chapters = [
         ['label' => 'CH 01 — Power on', 'line' => 'Every Sunday, before the first word is spoken…'],
         ['label' => 'CH 02 — The fader', 'line' => '…someone makes sure it’s heard.'],
@@ -62,10 +65,11 @@
              (whole frame visible, centred), identical for the canvas (app.css). --}}
         {{-- Poster art: the poster pair and the chapter frames share one wrapper. On a theme change hero.js dips the
              wrapper and swaps the frames, so a light render never shows over the dark hero (or the reverse). --}}
-        <div data-hero-art class="pointer-events-none absolute inset-0">
+        <div data-hero-art class="pointer-events-none absolute inset-0 {{ $artMask }}">
             {{-- Poster: two renders of the same desk at the "Silence" shot, one per theme (same 1600x1000 framing).
-                 CSS shows the light one in light mode and the dark one in dark mode. Both are lazy: a display:none image
-                 is not fetched, so only the visible render downloads. --}}
+                 CSS shows the light one in light mode and the dark one in dark mode. Neither is lazy: the poster is the
+                 LCP image. Known cost: the hidden theme's render is also fetched (display:none does not stop a
+                 non-lazy download). A single <picture> per theme would need a class-based source switch; not done here. --}}
             <picture data-hero-poster class="pointer-events-none absolute inset-x-0 bottom-0 top-0 block dark:hidden lg:top-0">
                 <source type="image/webp" srcset="{{ asset('images/hero-console-1600-light.webp') }}">
                 <img
@@ -73,7 +77,6 @@
                     alt=""
                     width="1600"
                     height="1000"
-                    loading="lazy"
                     fetchpriority="high"
                     decoding="async"
                     class="h-full w-full object-contain object-center lg:object-right-bottom"
@@ -86,7 +89,6 @@
                     alt=""
                     width="1600"
                     height="1000"
-                    loading="lazy"
                     fetchpriority="high"
                     decoding="async"
                     class="h-full w-full object-contain object-center lg:object-right-bottom"
@@ -115,7 +117,7 @@
             </div>
         </div>
 
-        <canvas class="block h-full w-full"></canvas>
+        <canvas class="block h-full w-full {{ $artMask }}"></canvas>
 
         {{-- Loader: a small overlay in the bottom-left corner of the stage (never takes layout space). Hidden until
              the 3D work starts (hero.js); without JS it never appears. --}}
@@ -134,7 +136,7 @@
     <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-hero-bg/95 via-hero-bg/75 to-transparent lg:block"></div>
 
     {{-- Phones and tablets: the copy sits on top (order-first) and the desk below it. --}}
-    <div class="relative z-10 order-first mx-auto flex w-full max-w-7xl flex-none flex-col justify-start px-5 pb-3 pt-14 sm:px-6 md:px-8 lg:flex-1 lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
+    <div class="relative z-10 order-first mx-auto flex w-full max-w-7xl flex-none flex-col justify-start px-5 pb-3 pt-20 sm:px-6 md:px-8 lg:flex-1 lg:justify-center lg:px-8 lg:pb-28 lg:pt-24 xl:pt-28">
         <div class="md:max-w-[560px] lg:max-w-[460px] xl:max-w-[38rem]">
             {{-- All panels share one grid cell, so the column keeps the height of the tallest (the headline block). --}}
             <div class="grid">

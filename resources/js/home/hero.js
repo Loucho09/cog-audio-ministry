@@ -29,8 +29,12 @@ const STANDBY = 0.4; // desk power before chapter 1: dim LEDs and screens, meter
 const MIN_FPS = 45; // the live desk must reach this over its first second of rendering, or the poster stays
 const MIN_MEMORY_GB = 4; // navigator.deviceMemory, where the browser reports it (Safari and Firefox do not)
 const TABLET_QUERY = '(min-width: 768px)';
-// Every breakpoint the desk's tier depends on. Crossing one tears the desk down and re-checks the device.
-const BREAKPOINTS = ['(min-width: 768px)', '(min-width: 1024px)', '(pointer: fine)'];
+// Every query the desk's tier depends on. Crossing one tears the desk down and re-checks the device (reduced motion
+// switching on stops a live desk at once).
+const BREAKPOINTS = ['(min-width: 768px)', '(min-width: 1024px)', '(pointer: fine)', '(prefers-reduced-motion: reduce)'];
+// Desk statuses where the poster is the hero, so the chapter frames are needed. 'waiting' and 'loading' are not
+// listed: a desk may still go live, and its frames would be wasted bytes.
+const FRAME_STATES = ['poster', 'failed', 'error', 'lost'];
 
 /** Dev-only override: ?force3d=1 on a page rendered with APP_ENV=local (hero.blade.php sets data-dev-3d). */
 function forced(host) {
@@ -89,13 +93,18 @@ function afterIdleAndInteraction() {
             if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 2500 });
             else setTimeout(resolve, 200);
         });
+    // One controller removes all four interaction listeners when the race settles (the timeout may win first).
+    const controller = new AbortController();
     const interaction = new Promise((resolve) => {
         ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((type) =>
-            window.addEventListener(type, () => resolve(), { once: true, passive: true }),
+            window.addEventListener(type, () => resolve(), { once: true, passive: true, signal: controller.signal }),
         );
     });
     const timeout = new Promise((resolve) => setTimeout(resolve, 2500));
-    return loaded.then(idle).then(() => Promise.race([interaction, timeout]));
+    return loaded
+        .then(idle)
+        .then(() => Promise.race([interaction, timeout]))
+        .finally(() => controller.abort());
 }
 
 /** The hero copy is visible in the markup. JS hides it only here, then reveals it once the brand fonts are in. */
@@ -145,6 +154,14 @@ const FRAME_WINDOWS = [
     [6.4, 7.0],
 ];
 
+/** Timeline length in seconds (the last hold ends at 10). Scroll progress times this gives the timeline second. */
+const STORY_SECONDS = 10;
+/** The CTA row: fades out at CTA_OUT.at, back at CTA_IN.at. It is inert from fully hidden until fully shown. */
+const CTA_OUT = { at: 0.1, duration: 0.5 };
+const CTA_IN = { at: 7.9, duration: 0.5 };
+const CTA_HIDDEN_FROM = CTA_OUT.at + CTA_OUT.duration;
+const CTA_SHOWN_AT = CTA_IN.at + CTA_IN.duration;
+
 const THEME_TWEEN = 0.4; // seconds: the 3D look and the hero colours change together (console-scene.js setTheme)
 const isDark = () => document.documentElement.classList.contains('dark');
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,21 +170,36 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 const frameSrc = (img) => (isDark() ? img.dataset.src : img.dataset.srcLight);
 
 /**
- * Chapter frames (poster mode only; the live desk covers them). Fetched after load and idle, never preloaded.
- * A frame that has not arrived is transparent, so the poster shows underneath.
+ * Chapter frames (poster mode only; the live desk covers them). Never preloaded. Returns `request`, which fetches the
+ * frames once, after load and idle, when the desk is in a poster state (FRAME_STATES) or the story reaches chapter 1.
+ * A live desk never triggers the fetch. A frame that has not arrived is transparent, so the poster shows underneath.
  */
-function loadFrames(frames) {
-    const fetchFrames = () =>
+function watchFrames(hero, frames) {
+    let queued = false;
+    let done = false;
+    let observer = null;
+    const fetchFrames = () => {
         frames.forEach((img) => {
             if (img.getAttribute('src') || !img.dataset.src) return;
             img.src = frameSrc(img);
         });
+        done = true;
+        observer?.disconnect();
+    };
     const whenIdle = () => {
         if ('requestIdleCallback' in window) requestIdleCallback(fetchFrames, { timeout: 3000 });
         else setTimeout(fetchFrames, 300);
     };
-    if (document.readyState === 'complete') whenIdle();
-    else window.addEventListener('load', whenIdle, { once: true });
+    const request = () => {
+        if (done || queued || !FRAME_STATES.includes(hero.dataset.desk3dStatus)) return;
+        queued = true;
+        if (document.readyState === 'complete') whenIdle();
+        else window.addEventListener('load', whenIdle, { once: true });
+    };
+    observer = new MutationObserver(request);
+    observer.observe(hero, { attributes: true, attributeFilter: ['data-desk3d-status'] });
+    request();
+    return request;
 }
 
 /**
@@ -176,7 +208,7 @@ function loadFrames(frames) {
  * so the 3D desk and the frames move together. The CTA fades out during chapters 1-3 and returns at chapter 4 (inert
  * while hidden) on every layout.
  */
-function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText }) {
+function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText, requestFrames }) {
     const [head, ...chapters] = panels;
     const masked = Boolean(split && SplitText);
     const parts = new Map(
@@ -206,7 +238,11 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText })
             // While the CTA row is faded out it must not be clickable or focusable. The headline stays in the
             // accessibility tree (only its opacity changes).
             onUpdate: (self) => {
-                if (cta) cta.inert = self.progress > 0.04 && self.progress < 0.8;
+                // Inert only while the CTA is fully hidden: from the end of its fade-out to the end of its fade-in.
+                const t = self.progress * STORY_SECONDS;
+                if (cta) cta.inert = t >= CTA_HIDDEN_FROM && t < CTA_SHOWN_AT;
+                // Chapter 1 onwards: the story needs the frames (no-op while the desk is live or they are loaded).
+                if (self.progress > 0) requestFrames();
             },
         },
     });
@@ -234,7 +270,7 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText })
     const [power, fader, mix, room] = chapters;
 
     // 0 -> 1 Silence to Power on: the headline and CTA leave as the desk boots and the camera pushes in.
-    tl.to([head, cta], { opacity: 0, y: -24, duration: 0.5, ease: 'power2.in' }, 0.1);
+    tl.to([head, cta], { opacity: 0, y: -24, duration: CTA_OUT.duration, ease: 'power2.in' }, CTA_OUT.at);
     move('power', STANDBY, 1, 0.3, 1.6);
     move('boot', 0, 1, 0.5, 1.8);
     move('shot', 0, 1, 0, 2.2);
@@ -258,7 +294,7 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText })
     // 4 The room: back to the full desk, the last line and the CTA return, then the hero unpins.
     move('shot', 4, 5, 6.8, 1.4);
     enter(room, 6.5);
-    tl.fromTo(cta, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 7.9);
+    tl.fromTo(cta, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: CTA_IN.duration, ease: 'power2.out', immediateRender: false }, CTA_IN.at);
 
     // Poster mode: each chapter frame fades in over the one before it and stays (the poster is the base layer).
     frames.forEach((img, i) => {
@@ -269,8 +305,12 @@ function buildStory({ hero, story, panels, cta, frames, split, pin, SplitText })
     });
 
     tl.to({}, { duration: 1.1 }, 8.9); // a short hold before the unpin
+    // Scroll may land mid-story (a breakpoint crossing rebuilds it): apply the current position now, not after the next scroll.
+    tl.scrollTrigger?.update();
     return () => {
         if (cta) cta.inert = false;
+        // The reverted story must not leave 3D values behind: the live desk reads these every frame.
+        Object.assign(story, { power: 0, boot: 0, shot: 0, pastor: 0, mix: 0 });
     };
 }
 
@@ -293,13 +333,13 @@ async function initStory(hero, story, ctx) {
     }
     // Split only once the brand fonts are in, so the masked lines break where the reader sees them.
     await document.fonts?.ready;
-    loadFrames(frames);
+    const requestFrames = watchFrames(hero, frames);
 
     ctx.add(() => {
         const mm = gsap.matchMedia();
         STORY_LAYOUTS.forEach((layout) => {
             mm.add(`${layout.query} and ${MOTION}`, () =>
-                buildStory({ hero, story, panels, cta, frames, split: layout.split, pin: layout.pin, SplitText }),
+                buildStory({ hero, story, panels, cta, frames, split: layout.split, pin: layout.pin, SplitText, requestFrames }),
             );
         });
     });
@@ -450,6 +490,7 @@ function startDesk(hero, host, loader, story, tier) {
                 window,
                 'pointermove',
                 (event) => {
+                    if (!visible) return; // hero off-screen: no tilt, no state writes
                     live.state.pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
                     live.state.pointerY = -(event.clientY / window.innerHeight - 0.5) * 2;
                 },
@@ -595,7 +636,23 @@ function initArtTheme(hero) {
     let timer = 0;
     const onTheme = () => {
         frames.forEach((img) => {
-            if (img.getAttribute('src')) img.src = frameSrc(img);
+            if (!img.getAttribute('src')) return; // not fetched yet: fetchFrames picks the current theme's render
+            const url = frameSrc(img);
+            if (img.getAttribute('src') === url) return;
+            // A frame at opacity 0 is invisible, so switching it cannot blink.
+            if (Number(getComputedStyle(img).opacity) === 0) {
+                img.src = url;
+                return;
+            }
+            // A visible frame: decode the new render first, then swap, so the old render stays until the new is ready.
+            const next = new Image();
+            next.src = url;
+            next
+                .decode()
+                .then(() => {
+                    if (frameSrc(img) === url) img.src = url; // a second theme change may have won the race
+                })
+                .catch(() => {});
         });
         if (!art || reducedMotion()) return;
         art.classList.add('is-theme-swap');

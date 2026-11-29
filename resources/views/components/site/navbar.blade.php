@@ -25,7 +25,7 @@
 @endphp
 
 <header
-    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/90 data-[solid=true]:backdrop-blur-sm data-[dark=true]:border-white/10 data-[dark=true]:bg-console/90 data-[dark=true]:backdrop-blur-sm {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
+    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/90 data-[solid=true]:backdrop-blur-sm data-[dark=true]:border-border data-[dark=true]:bg-background/90 data-[dark=true]:backdrop-blur-sm dark:data-[dark=true]:border-white/10 dark:data-[dark=true]:bg-console/90 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{

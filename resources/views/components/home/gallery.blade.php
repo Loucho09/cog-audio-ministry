@@ -118,7 +118,7 @@
                                 <button
                                     type="button"
                                     x-on:click="show({{ $viewIndex++ }}, $el)"
-                                    aria-label="View larger photo: {{ $image['alt'] }}"
+                                    aria-label="{{ $image['title'] ?: $image['alt'] }}, view larger photo"
                                     class="photo-tone group relative block h-full w-full rounded-console border border-border bg-text/5 transition-colors duration-300 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
                                     {{-- Grid uses the WebP thumbnails; the full photo is only loaded by the lightbox. Lazy: far below the fold. --}}

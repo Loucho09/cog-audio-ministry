@@ -29,19 +29,13 @@ import { initHero } from './hero';
 gsap.registerPlugin(ScrollTrigger);
 // Phones: the address bar showing or hiding is not a resize, so pins are not re-measured for it. Rotation is, so refresh then.
 ScrollTrigger.config({ ignoreMobileResize: true });
-// Rotation and width changes re-measure the pins (debounced). Height-only resizes (the mobile address bar) are ignored.
+// Rotation re-measures the pins (debounced). Width and height-only resizes are left to ignoreMobileResize above.
 let refreshTimer = 0;
 const refreshSoon = () => {
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
 };
-let lastWidth = window.innerWidth;
 window.addEventListener('orientationchange', refreshSoon);
-window.addEventListener('resize', () => {
-    if (window.innerWidth === lastWidth) return;
-    lastWidth = window.innerWidth;
-    refreshSoon();
-});
 
 // Section top lands 80px below the viewport top (fixed 64px navbar plus a gap). Measured, not Lenis offset, because
 // Lenis resolves element offsets against its cached layout. Phones use the same gap as CSS scroll-margin-top.
@@ -252,6 +246,7 @@ export function initHome() {
     // Leaving the page: the hero's WebGL loop and listeners stop (the poster returns if the page is restored from the
     // back-forward cache). Window listeners are released only on a real unload, so a restored page keeps its effects.
     window.addEventListener('pagehide', (event) => {
+        clearTimeout(refreshTimer);
         stopHeroStage();
         if (!event.persisted) disposers.splice(0).forEach((dispose) => dispose());
     });

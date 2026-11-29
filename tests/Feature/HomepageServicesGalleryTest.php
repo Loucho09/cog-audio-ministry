@@ -90,9 +90,9 @@ it('falls back to the title, then a generic label, when a photo has no alt text'
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('View larger photo: Youth night')
-        ->assertSee('View larger photo: Audio Ministry photo')
-        ->assertDontSee('View larger photo: "', false);
+        ->assertSee('Youth night, view larger photo')
+        ->assertSee('Audio Ministry photo, view larger photo')
+        ->assertDontSee('view larger photo: "', false);
 });
 
 it('shows a placeholder note without a lightbox when all images are placeholders', function () {

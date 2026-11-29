@@ -26,7 +26,7 @@
                         @foreach ($words as $word)
                             <span class="px-6 text-5xl font-bold uppercase leading-none tracking-[-0.03em] sm:px-10 sm:text-7xl lg:text-[6.5rem] {{ $row['style'] === 'fill' ? 'text-white' : 'marquee-outline' }}">{{ $word }}</span>
                             {{-- Separator: channel number in mono plus a small LED, the only blue in the band. --}}
-                            <span class="flex shrink-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-white/40">
+                            <span class="flex shrink-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-white/60">
                                 <span class="h-1.5 w-1.5 rounded-full {{ $row['style'] === 'fill' && $loop->first ? 'bg-signal' : 'bg-white/30' }}"></span>
                                 CH {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
                             </span>

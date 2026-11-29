@@ -27,6 +27,7 @@
     <a
         href="{{ $href }}"
         data-join-button
+        aria-label="Join us"
         class="join-btn relative inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-console px-6 font-mono text-sm font-medium uppercase tracking-[0.12em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hero-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg md:w-auto"
     >
         <span aria-hidden="true" data-join-meter class="join-meter">
