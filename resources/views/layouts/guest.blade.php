@@ -105,7 +105,7 @@
                 <p class="mt-6 text-center">
                     <a
                         href="{{ route('home') }}"
-                        class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+                        class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
                     >&larr; Back to homepage</a>
                 </p>
             </main>

@@ -34,7 +34,7 @@
                 </span>
             </p>
             @if (Route::has('password.request'))
-                <a class="mt-2 ml-8 inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
+                <a class="mt-2 ml-8 inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
                     {{ $isInvite ? __('Forgot password') : __('Request a new reset link') }}
                 </a>
             @endif

@@ -6,7 +6,7 @@
     $isReminder = str_starts_with((string) $type, 'duty_reminder');
     $tone = match ($type) {
         'swap_rejected', 'duty_reminder_soon' => 'bg-accent/10 text-accent-text',
-        default => 'bg-primary/10 text-primary-dark',
+        default => 'bg-primary/10 text-primary-dark dark:text-primary',
     };
 @endphp
 
