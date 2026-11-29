@@ -67,7 +67,10 @@ it('renders one EQ card (hidden until a channel is tapped) with LOW/MID/HIGH kno
 it('renders the challenge, the feedback warning, the success toast and a polite live status line', function () {
     $xpath = heroConsoleXPath($this->get('/')->assertOk()->getContent());
 
-    expect(trim($xpath->evaluate('string('.HERO_CONSOLE.'//*[@data-cx-challenge])')))->toBe('CHALLENGE · Make the pastor clear')
+    // The challenge pill sits in the CTA row (next to the volunteers chip), never inside the console.
+    expect(trim($xpath->evaluate('string(//*[@data-cx-challenge])')))->toBe('CHALLENGE · Make the pastor clear')
+        ->and($xpath->query(HERO_CONSOLE.'//*[@data-cx-challenge]')->length)->toBe(0)
+        ->and($xpath->query('//*[@data-cx-challenge]/parent::*/a[@href="#join"][contains(.,"Volunteers needed")]')->length)->toBe(1)
         ->and($xpath->query(HERO_CONSOLE.'//*[@data-cx-warn][@aria-hidden="true"][contains(.,"BRING PASTOR DOWN")]')->length)->toBe(1)
         ->and($xpath->query(HERO_CONSOLE.'//a[@data-cx-toast][@href="#join"][@hidden][contains(.,"JOIN US")]')->length)->toBe(1)
         ->and($xpath->query(HERO_CONSOLE.'//*[@data-cx-status][@role="status"][@aria-live="polite"]')->length)->toBe(1);

@@ -94,12 +94,17 @@
     {{-- Dock: the volunteers chip and the CTAs. Phones: full width under the console. Desktop: under the copy. --}}
     <div data-hero-dock class="hero-dock relative z-10 mx-auto w-full max-w-7xl flex-none px-5 pb-4 md:px-11 md:pb-9 lg:px-8 lg:pb-0 lg:pt-10">
         <div class="md:max-w-[560px] lg:max-w-[420px] xl:max-w-[470px] min-[1440px]:max-w-[560px]">
-            {{-- Links to the volunteers section (smooth scroll: index.js). Phones show the short line only. --}}
-            <a href="#join" class="hero-pill mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hero-line bg-hero-bg/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-hero-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg lg:mb-4">
-                <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
-                <span class="min-w-0 md:hidden">Volunteers needed</span>
-                <span class="hidden min-w-0 md:inline">Volunteers needed &mdash; sound, stream, stage</span>
-            </a>
+            {{-- Links to the volunteers section (smooth scroll: index.js). Visible text is the short line at every size. --}}
+            {{-- One nowrap row: the volunteers chip and the console challenge pill (filled by resources/js/console/meters.js). --}}
+            <div class="hero-chips mb-2 flex flex-nowrap items-center gap-1.5 md:gap-2 md:mb-3 lg:mb-4">
+                <a href="#join" class="hero-pill inline-flex min-h-11 min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-hero-line bg-hero-bg/60 px-2.5 py-1.5 md:gap-2 md:px-3 font-mono text-[10px] uppercase tracking-[0.04em] md:text-[11px] md:tracking-[0.1em] text-hero-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-hero-bg">
+                    <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
+                    <span class="min-w-0 truncate md:hidden">Volunteers needed</span>
+                    {{-- The challenge pill shares this row, so the roles stay for screen readers only (they fit nowhere beside it). --}}
+                    <span class="hidden min-w-0 truncate md:inline">Volunteers needed<span class="sr-only"> &mdash; sound, stream, stage</span></span>
+                </a>
+                <p class="cx-chal inline-flex min-h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-hero-line bg-hero-bg/60 px-2 py-1 font-mono text-[9px] md:px-2.5 tracking-normal text-hero-body md:tracking-[0.06em]" data-cx-challenge data-role="challenge">CHALLENGE · Make the pastor clear</p>
+            </div>
 
             <div data-hero-cta class="hero-cta flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:items-center md:gap-4">
                 <x-home.join-cta :href="route('home').'#join'" />
