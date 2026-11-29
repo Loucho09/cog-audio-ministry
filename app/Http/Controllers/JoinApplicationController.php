@@ -7,6 +7,7 @@ use App\Http\Requests\StoreJoinApplicationRequest;
 use App\Models\Branch;
 use App\Models\JoinApplication;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,7 @@ class JoinApplicationController extends Controller
         ]);
     }
 
-    public function store(StoreJoinApplicationRequest $request, NotifyStaffOfJoinApplication $notifyStaff): RedirectResponse
+    public function store(StoreJoinApplicationRequest $request, NotifyStaffOfJoinApplication $notifyStaff): RedirectResponse|JsonResponse
     {
         // The honeypot is handled in the form request, before validation.
         // The lock stops two simultaneous submits with one email from both passing the duplicate check.
@@ -34,7 +35,7 @@ class JoinApplicationController extends Controller
             return JoinApplication::create([
                 ...$request->safe()->only([
                     'full_name', 'age', 'contact_number', 'email', 'facebook_url',
-                    'branch_id',
+                    'branch_id', 'role', 'experience', 'available_services', 'message',
                 ]),
                 'consented_at' => now(),
             ]);
@@ -46,6 +47,10 @@ class JoinApplicationController extends Controller
 
         // Dispatched after the lock is released; failures are logged, never shown to the applicant.
         $notifyStaff->handle($saved);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => StoreJoinApplicationRequest::SUCCESS_MESSAGE], 201);
+        }
 
         return redirect()->route('join.thanks');
     }

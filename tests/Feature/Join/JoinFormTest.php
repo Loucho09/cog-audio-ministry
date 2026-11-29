@@ -2,6 +2,7 @@
 
 use App\Models\Branch;
 use App\Models\JoinApplication;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -11,7 +12,10 @@ function joinPayload(array $overrides = []): array
 {
     return array_merge([
         'full_name' => 'Juan Dela Cruz',
-        'age' => 22,
+        'role' => 'sound',
+        'experience' => 'some',
+        'available_services' => [],
+        'message' => 'Happy to help.',
         'contact_number' => '09171234567',
         'email' => 'juan@example.com',
         'facebook_url' => 'https://facebook.com/juan',
@@ -55,6 +59,12 @@ it('rejects invalid input', function (array $override, string $field) {
     'non-https facebook' => [['facebook_url' => 'javascript:alert(1)'], 'facebook_url'],
     'unknown branch' => [['branch_id' => 99999], 'branch_id'],
     'age zero' => [['age' => 0], 'age'],
+    'no role' => [['role' => ''], 'role'],
+    'bad role' => [['role' => 'dj'], 'role'],
+    'no experience' => [['experience' => ''], 'experience'],
+    'bad experience' => [['experience' => 'guru'], 'experience'],
+    'unknown service' => [['available_services' => [999999]], 'available_services.0'],
+    'long message' => [['message' => str_repeat('a', 1001)], 'message'],
     'no consent' => [['consent' => null], 'consent'],
 ]);
 
@@ -73,6 +83,58 @@ it('honeypot short-circuits before validation and lookups', function () {
         ->assertSessionHasNoErrors();
 
     expect(JoinApplication::count())->toBe(0);
+});
+
+it('saves the step 2 and 3 fields and accepts a missing age', function () {
+    $service = Service::factory()->create(['is_active' => true]);
+    $payload = joinPayload(['available_services' => [$service->id], 'message' => 'Hello <b>team</b>']);
+
+    $this->post(route('join.store'), $payload)->assertRedirect(route('join.thanks'));
+
+    $app = JoinApplication::firstOrFail();
+    expect($app->age)->toBeNull()
+        ->and($app->role)->toBe('sound')
+        ->and($app->experience)->toBe('some')
+        ->and($app->available_services)->toBe([$service->id])
+        ->and($app->message)->toBe('Hello <b>team</b>')
+        ->and($app->branch_id)->toBe($payload['branch_id']);
+});
+
+it('rejects an inactive service', function () {
+    $service = Service::factory()->create(['is_active' => false]);
+
+    $this->post(route('join.store'), joinPayload(['available_services' => [$service->id]]))
+        ->assertSessionHasErrors('available_services.0');
+});
+
+it('returns 201 json for json submissions', function () {
+    $this->postJson(route('join.store'), joinPayload())
+        ->assertCreated()
+        ->assertExactJson(['ok' => true, 'message' => "Salamat! We'll message you within the week."]);
+
+    expect(JoinApplication::count())->toBe(1);
+});
+
+it('returns 422 json errors for invalid json submissions', function () {
+    $this->postJson(route('join.store'), joinPayload(['role' => 'nope']))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('role');
+});
+
+it('returns the same silent 201 for json honeypot hits', function () {
+    $this->postJson(route('join.store'), joinPayload(['website' => 'spam']))
+        ->assertCreated()
+        ->assertExactJson(['ok' => true, 'message' => "Salamat! We'll message you within the week."]);
+
+    expect(JoinApplication::count())->toBe(0);
+});
+
+it('rate limits json submissions too', function () {
+    foreach (range(1, 5) as $_) {
+        $this->postJson(route('join.store'), joinPayload(['website' => 'bot']))->assertCreated();
+    }
+
+    $this->postJson(route('join.store'), joinPayload())->assertStatus(429);
 });
 
 it('accepts a young age since there is no minimum', function () {

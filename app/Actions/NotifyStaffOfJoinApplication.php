@@ -35,11 +35,16 @@ class NotifyStaffOfJoinApplication
         try {
             $recipients = $this->recipients($application);
 
-            if ($recipients->isEmpty()) {
-                return;
+            if ($recipients->isNotEmpty()) {
+                Notification::send($recipients, new NewJoinApplication($application));
             }
 
-            Notification::send($recipients, new NewJoinApplication($application));
+            // The shared ministry inbox gets one copy, unless it is already a recipient.
+            $inbox = config('ministry.email');
+
+            if (filled($inbox) && ! $recipients->contains(fn (User $u) => strcasecmp((string) $u->email, (string) $inbox) === 0)) {
+                Notification::route('mail', $inbox)->notify(new NewJoinApplication($application));
+            }
         } catch (Throwable $e) {
             // Never break the applicant's redirect because staff could not be notified.
             report($e);

@@ -18,7 +18,9 @@ it('ignores guarded columns on mass assignment', function () {
     $app = JoinApplication::create([
         'branch_id' => $this->branchA->id,
         'full_name' => 'Test Person',
-        'age' => 20,
+        'role' => 'sound',
+        'experience' => 'none',
+        'available_services' => [1, 2],
         'contact_number' => '09123456789',
         'email' => 'x@example.test',
         'consented_at' => now(),
@@ -37,7 +39,7 @@ it('ignores guarded columns on mass assignment', function () {
 it('casts attributes', function () {
     $app = $this->appA->fresh();
 
-    expect($app->age)->toBeInt()
+    expect($app->available_services)->toBeArray()
         ->and($app->consented_at)->toBeInstanceOf(Carbon::class);
 
     $reviewed = JoinApplication::factory()->approved()->create(['branch_id' => $this->branchA->id])->fresh();
