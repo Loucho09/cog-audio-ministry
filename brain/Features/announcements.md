@@ -1,5 +1,5 @@
 # Announcements
-Status: planned
+Status: done (2026-11-29)
 Phase: 5 (v2; v1 was [[duty-notifications]])
 Goal: admins post short news to members (in-app bell + dashboard, optional email), with pinning, expiry, scheduled publish, and an optional public homepage strip.
 Users: branch-admin (posts for own branch), super-admin (posts for one branch or all branches), member (reads), visitor (reads public ones on the homepage).
@@ -44,6 +44,20 @@ Users: branch-admin (posts for own branch), super-admin (posts for one branch or
 - Per-type email preferences (see [[Backlog]]).
 - Targeting by duty role or individual members.
 - A separate announcements archive page (dashboard + bell only).
+
+## Outcome (2026-11-29)
+Branch `feature/announcements`. Commits: 672a2f7 data/policy/seeder, 4b2d648 Filament resource, a7d980e notify job + `announcements:publish-due` (every 5 min, withoutOverlapping), bd63516 dashboard card (max 5, pinned first) + bell `announcement` item (megaphone), 932a8f5 homepage notices, 83a9172 review fixes.
+- Fan-out: atomic claim of `notified_at`, then one `SendAnnouncementChunk` job per 200 recipient IDs (`$tries=1`, timeout, `failed()` logs post + chunk). At-most-once, like duty reminders ([[reminder-delivery-at-most-once]]).
+- Mail escapes Markdown, so admin text never becomes links.
+- Recipients: role `member` only, author excluded (admins excluded by spec).
+- Branch-admins' branch is forced server-side on create and edit (tamper test).
+- Branch-admin dashboard has no card; admins use `/admin`.
+- Homepage label is `CH 03B — Notices` (after services) so nothing is renumbered. Max 3 public live, hidden when none.
+- Dashboard cap of 5 means many all-branch posts can push branch posts off (accepted).
+- `shouldSend` live check per recipient kept (correct, cheap at church scale).
+- Tests: Announcements suite about 49+ tests.
+- Reviewer run, issues addressed.
+- Parked in [[Backlog]]: chunk retry/resume, composite index.
 
 Tasks: [[announcements-tasks]]
 Notes / decisions: owner answers above (2026-11-29).

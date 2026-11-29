@@ -97,6 +97,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Notify on swap offered/claimed/approved/rejected (Phase 5) (added 2026-11-26; see [[duty-swaps]])
 - Assignment notification (Phase 5 slice 1): email + in-app when a member is assigned; shows role, event name, date/time, place (branch address, else branch name), satellite branch; guests get none; bell + unread count + mark read on member dashboard. Owner chose email + in-app 2026-11-26. (added 2026-11-26; see [[admin-dashboard]], [[duty-roster]])
 - Phase 5 v2: announcements (branch-admin posts, dashboard, optional email blast) (owner decision 2026-11-26; see [[duty-notifications]])
+- Announcements: optional retry/resume for a failed chunk (currently at-most-once, logged) (added 2026-11-29; see [[announcements]])
+- Composite index (branch_id, publish_at) on announcements if the table grows (added 2026-11-29; see [[announcements]])
 - Per-type email preferences (added 2026-11-26; see [[duty-notifications]])
 - If a user active/suspended flag is added later, exclude inactive users from notifications (added 2026-11-26; see [[duty-notifications]])
 - Duty-assign and swap emails: consider a digest if admins assign many duties at once (added 2026-11-26; see [[duty-notifications]])
