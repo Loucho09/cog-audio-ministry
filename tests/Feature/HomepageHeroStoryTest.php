@@ -58,7 +58,9 @@ it('renders the CSS console as the hero visual: decorative, PASTOR present, no g
 
     $console = '//section[@aria-labelledby="hero-title"]//*[@data-hero-console]';
 
-    expect($xpath->query($console.'[@aria-hidden="true"]')->length)->toBe(1)
+    // The console is not hidden as a whole (its channel buttons are focusable); each strip's decorative face is.
+    expect($xpath->query($console.'[@aria-hidden]')->length)->toBe(0)
+        ->and($xpath->query($console.'//*[contains(@class,"hc-face")][@aria-hidden="true"]')->length)->toBe(20)
         ->and($xpath->query($console.'//*[@data-ch]')->length)->toBe(20)
         ->and($xpath->query($console.'//*[@data-ch][@data-pastor]//*[contains(@class,"hc-ss")][normalize-space()="PASTOR"]')->length)->toBe(1)
         ->and($xpath->query($console.'//*[@data-ch][@data-muted]//*[contains(@class,"hc-ss")][normalize-space()="PLAYBK"]')->length)->toBe(1)
