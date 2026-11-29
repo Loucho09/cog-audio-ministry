@@ -19,6 +19,11 @@ export default {
             colors: {
                 background: 'rgb(var(--color-background) / <alpha-value>)',
                 surface: 'rgb(var(--color-surface) / <alpha-value>)',
+                // Alternate section band (light #F8FAFC, dark #0F172A); the page itself is `background`.
+                section: 'rgb(var(--color-section) / <alpha-value>)',
+                // LIVE badge: red text on a soft red tint (AA in both themes).
+                live: 'rgb(var(--color-live) / <alpha-value>)',
+                'live-tint': 'rgb(var(--color-live-tint) / <alpha-value>)',
                 // Headings (light #0F172A, dark #E2E8F0). Never pure white in dark.
                 text: 'rgb(var(--color-text) / <alpha-value>)',
                 // Body copy (light #334155, dark #CBD5E1).

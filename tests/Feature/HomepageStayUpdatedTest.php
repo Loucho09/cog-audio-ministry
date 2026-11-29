@@ -36,7 +36,8 @@ it('hides the links but keeps the contact section when both URLs are empty', fun
         ->assertOk()
         ->assertSee('id="contact"', false)
         ->assertSee('Facebook page to be added')
-        ->assertSee('Chat link to be added')
+        ->assertSee('Messenger: coming soon')
+        ->assertSee('Address: coming soon')
         ->assertDontSee('Follow us on Facebook')
         ->assertDontSee('Message us on Messenger');
 });

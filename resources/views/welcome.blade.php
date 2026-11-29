@@ -14,7 +14,7 @@
         <x-home.churches :churches="$churches" />
         <x-home.gallery :images="$galleryImages" />
         <x-home.team :members="$teamMembers" />
-        <x-home.join />
+        <x-home.join :churches="$churches" :schedule="$schedule" />
         <x-home.contact />
     </div>
     {{-- Not used on the homepage any more (files kept on disk): home/impact (now in About), home/stay-updated (now in Contact). --}}

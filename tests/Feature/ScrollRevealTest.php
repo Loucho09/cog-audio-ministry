@@ -10,10 +10,11 @@ beforeEach(function () {
 it('marks the homepage sections for scroll reveal', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    // Other sections get their own GSAP entrances (data-fx hooks); only these two use the shared reveal.
+    // Other sections get their own GSAP entrances (data-fx hooks); only About uses the shared reveal.
     expect($html)->toMatch('/<section[^>]*id="about"[^>]*data-reveal/')
-        ->and($html)->toMatch('/<section[^>]*id="join"[^>]*data-reveal/')
-        ->and(substr_count($html, 'data-reveal'))->toBeGreaterThanOrEqual(2);
+        // The join section is deliberately not revealed: its phone sheet is position: fixed (a transform would break it).
+        ->and($html)->not->toMatch('/<section[^>]*id="join"[^>]*data-reveal/')
+        ->and(substr_count($html, 'data-reveal'))->toBeGreaterThanOrEqual(1);
 });
 
 it('never reveal-animates the hero (above the fold)', function () {

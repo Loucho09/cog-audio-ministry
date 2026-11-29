@@ -25,10 +25,22 @@
 
     $weekdaySlots = $slots->filter(fn (array $s) => $s['dow'] !== 0)->values();
     $sundaySlots = $slots->filter(fn (array $s) => $s['dow'] === 0)->values();
+
+    // Big card, first paint (server side). next-service.js keeps it right every minute, in Manila time.
+    $nextOccurrence = \App\Support\ServiceSchedule::nextOccurrence($weekly, now()->toImmutable());
+    $nextSlot = $nextOccurrence
+        ? $slots->first(fn (array $s) => strtoupper(substr($s['day'], 0, 3)).' '.$s['time'] === $nextOccurrence['label'])
+        : null;
+    $isLive = (bool) ($nextOccurrence['live'] ?? false);
+    $watchUrl = config('ministry.livestream_url');
+
+    $slotAttrs = fn (array $s) => 'data-day="'.$s['dow'].'" data-time="'.$s['time24'].'" data-name="'.e($s['name']).'" data-day-name="'.e($s['day']).'" data-clock="'.e($s['time']).'" data-ics="'.e((string) $s['url']).'"';
+    $calendarLink = 'inline-flex min-h-11 items-center gap-1.5 rounded-console font-mono text-xs font-medium uppercase tracking-[0.12em] text-primary-dark underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:text-primary';
+    $ledClasses = 'js-led items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-signal';
 @endphp
 
 {{-- TODO: confirm typical service length --}}
-<x-section id="services" tone="surface" data-live-minutes="90">
+<x-section id="services" data-live-minutes="{{ \App\Support\ServiceSchedule::LIVE_MINUTES }}">
     <div data-fx="fader-heading">
         <x-section-heading
             id="services"
@@ -43,7 +55,45 @@
     @if ($soon->isEmpty() && $weekly->isEmpty())
         <p class="mt-12 max-w-xl text-body lg:mt-16">Service times will be posted soon.</p>
     @else
-        <div class="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
+        {{-- Live / next card: the one thing a visitor needs. WATCH LIVE shows only while a service is on. --}}
+        @if ($nextSlot)
+            <article
+                data-next-card
+                data-state="{{ $isLive ? 'live' : 'next' }}"
+                data-watch-url="{{ $watchUrl }}"
+                aria-labelledby="next-card-title"
+                class="group/card mt-12 rounded-console border border-border bg-surface p-6 data-[state=live]:border-live/50 lg:mt-16 lg:p-8"
+            >
+                <div class="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+                    <div class="lg:col-span-7">
+                        <p class="flex items-center gap-3">
+                            <span aria-hidden="true" class="led-dot hidden !bg-live group-data-[state=live]/card:inline-block"></span>
+                            <span id="next-card-title" data-nc-badge class="inline-flex items-center rounded-console bg-primary/10 px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-primary-dark group-data-[state=live]/card:bg-live-tint group-data-[state=live]/card:text-live dark:text-primary dark:group-data-[state=live]/card:bg-live-tint/40">{{ $isLive ? 'Live now' : 'Next service' }}</span>
+                        </p>
+                        <p data-nc-time class="mt-5 font-mono text-5xl font-medium tabular-nums tracking-tight text-text sm:text-6xl lg:text-7xl">{{ $nextSlot['time'] }}</p>
+                        <p class="mt-3 text-xl text-body"><span data-nc-day>{{ $nextSlot['day'] }}</span> &middot; <span data-nc-name>{{ $nextSlot['name'] }}</span></p>
+                        <p class="t-label mt-3 text-muted">Manila time</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
+                        <a
+                            data-nc-watch
+                            href="{{ $watchUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            @if (! $isLive || ! $watchUrl) hidden @endif
+                            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-console bg-button px-6 font-mono text-sm font-medium uppercase tracking-[0.12em] text-white transition-colors hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-surface [&[hidden]]:hidden"
+                        >Watch live<x-tabler-icon name="arrow-right" class="h-4 w-4" /><span class="sr-only"> (opens in a new tab)</span></a>
+                        @if ($nextSlot['url'])
+                            <a data-nc-ics href="{{ $nextSlot['url'] }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-console border border-control px-5 font-mono text-sm font-medium uppercase tracking-[0.12em] text-text transition-colors hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+                                <x-tabler-icon name="calendar" class="h-4 w-4" />+ Add to calendar<span class="sr-only">: {{ $nextSlot['day'] }} {{ $nextSlot['time'] }} {{ $nextSlot['name'] }}</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </article>
+        @endif
+
+        <div class="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-8">
             {{-- Coming up: server-rendered dates with Today / Tomorrow badges. Works without JS. --}}
             @if ($soon->isNotEmpty())
                 <div class="lg:col-span-4">
@@ -69,70 +119,54 @@
                         <p class="t-label text-muted">Times in Manila</p>
                     </div>
 
-                    @if ($weekdaySlots->isNotEmpty())
-                        <ul class="mt-6 divide-y divide-text/10 border-y border-border" data-fx="meters">
-                            @foreach ($weekdaySlots as $slot)
-                                @php $isToday = $slot['day'] === $todayName; @endphp
-                                <li
-                                    data-day="{{ $slot['dow'] }}"
-                                    data-time="{{ $slot['time24'] }}"
-                                    data-name="{{ $slot['name'] }}"
-                                    @class(['relative grid grid-cols-[auto_1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 data-[state]:bg-primary/5 sm:grid-cols-[7rem_8rem_1fr_auto]', 'bg-primary/5' => $isToday])
-                                >
-                                    <p class="t-label text-body">{{ $slot['day'] }}@if ($isToday)<span class="sr-only"> (today)</span>@endif</p>
-                                    <p class="font-mono text-2xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
-                                    <div class="col-span-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1">
-                                        <span class="font-medium">{{ $slot['name'] }}</span>
-                                        @if ($slot['note'])
-                                            <span class="font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $slot['note'] }}</span>
-                                        @endif
-                                        <span class="js-led items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-signal"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
-                                    </div>
-                                    @if ($slot['url'])
-                                        {{-- Compact calendar icon; the label is in aria-label and the tooltip, so the timetable stays quiet. --}}
-                                        <a
-                                            href="{{ $slot['url'] }}"
-                                            title="Add to calendar"
-                                            aria-label="Add {{ $slot['name'] }} {{ $slot['day'] }} {{ $slot['time'] }} to calendar"
-                                            class="col-start-3 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end self-center rounded-console text-muted transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:col-start-auto sm:row-start-auto sm:self-auto dark:hover:text-primary"
-                                        >
-                                            <x-tabler-icon name="calendar" class="h-5 w-5" />
-                                        </a>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-
                     @if ($sundaySlots->isNotEmpty())
-                        <div class="mt-8">
+                        <div class="mt-6">
                             <p class="t-label text-body">Sunday @if ($todayName === 'Sunday')<span class="sr-only"> (today)</span>@endif</p>
-                            {{-- One row per Sunday start: a single even column, so no ragged grid of cards. --}}
-                            <ul class="mt-4 divide-y divide-text/10 border-y border-border" data-fx="strips">
+                            {{-- One row per Sunday start. next-service.js marks each one past, LIVE or NEXT. --}}
+                            <ul class="mt-3 divide-y divide-border rounded-console border border-border bg-surface" data-fx="strips">
                                 @foreach ($sundaySlots as $slot)
                                     <li
-                                        data-day="0"
-                                        data-time="{{ $slot['time24'] }}"
-                                        data-name="{{ $slot['name'] }}"
-                                        class="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 data-[state]:bg-primary/5 sm:gap-x-6"
+                                        {!! $slotAttrs($slot) !!}
+                                        class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 data-[state=live]:bg-live-tint/50 data-[state=next]:bg-primary/5 data-[state=past]:opacity-60 dark:data-[state=live]:bg-live-tint/20 sm:gap-x-6"
                                     >
                                         <p class="w-28 shrink-0 font-mono text-xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
-                                        <p class="min-w-0 flex-1 text-sm font-medium">
+                                        <p class="min-w-0 flex-1 text-base font-medium">
                                             {{ $slot['name'] }}
                                             @if ($slot['note'])
                                                 <span class="ml-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $slot['note'] }}</span>
                                             @endif
                                         </p>
-                                        <span class="js-led items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-dark dark:text-signal"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
+                                        <span class="{{ $ledClasses }}"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
                                         @if ($slot['url'])
-                                            <a
-                                                href="{{ $slot['url'] }}"
-                                                title="Add to calendar"
-                                                aria-label="Add {{ $slot['name'] }} Sunday {{ $slot['time'] }} to calendar"
-                                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-muted transition-colors duration-200 hover:bg-text/5 hover:text-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary"
-                                            >
-                                                <x-tabler-icon name="calendar" class="h-5 w-5" />
-                                            </a>
+                                            <a href="{{ $slot['url'] }}" class="{{ $calendarLink }}">+ Add to calendar<span class="sr-only">: {{ $slot['name'] }} Sunday {{ $slot['time'] }}</span></a>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if ($weekdaySlots->isNotEmpty())
+                        <div class="mt-8">
+                            <p class="t-label text-body">Weeknights</p>
+                            <ul class="mt-3 grid gap-4 sm:grid-cols-2" data-fx="meters">
+                                @foreach ($weekdaySlots as $slot)
+                                    @php $isToday = $slot['day'] === $todayName; @endphp
+                                    <li
+                                        {!! $slotAttrs($slot) !!}
+                                        class="flex flex-col rounded-console border border-border bg-surface p-5 data-[state=live]:border-live/50 data-[state=next]:border-primary-dark data-[state=past]:opacity-60"
+                                    >
+                                        <p class="t-label text-body">{{ $slot['day'] }}@if ($isToday)<span class="sr-only"> (today)</span>@endif</p>
+                                        <p class="mt-2 font-mono text-3xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
+                                        <p class="mt-1 font-medium">{{ $slot['name'] }}</p>
+                                        @if ($slot['note'])
+                                            <p class="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $slot['note'] }}</p>
+                                        @endif
+                                        <div class="mt-3 flex min-h-6 items-center">
+                                            <span class="{{ $ledClasses }}"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
+                                        </div>
+                                        @if ($slot['url'])
+                                            <a href="{{ $slot['url'] }}" class="{{ $calendarLink }} mt-auto self-start">+ Add to calendar<span class="sr-only">: {{ $slot['name'] }} {{ $slot['day'] }} {{ $slot['time'] }}</span></a>
                                         @endif
                                     </li>
                                 @endforeach

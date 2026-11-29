@@ -21,19 +21,24 @@ function manilaNow() {
     return DAYS.indexOf(parts.weekday) * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
 }
 
-function update(slots, liveMinutes) {
+function update(slots, liveMinutes, card) {
     const now = manilaNow();
+    const today = Math.floor(now / 1440);
     let best = null;
 
     slots.forEach((slot) => {
         const [h, m] = slot.dataset.time.split(':').map(Number);
-        const start = Number(slot.dataset.day) * 1440 + h * 60 + m;
+        const day = Number(slot.dataset.day);
+        const start = day * 1440 + h * 60 + m;
         const sinceStart = (now - start + WEEK_MINUTES) % WEEK_MINUTES;
         const live = sinceStart < liveMinutes;
         const untilStart = (start - now + WEEK_MINUTES) % WEEK_MINUTES;
         const distance = live ? -1 : untilStart;
+        // Earlier today and already over: marked past (dimmed) until the day ends.
+        const past = !live && day === today && now >= start + liveMinutes;
 
         slot.removeAttribute('data-state');
+        slot.dataset.past = past ? 'true' : 'false';
         if (best === null || distance < best.distance) {
             best = { slot, distance, live };
         }
@@ -41,9 +46,40 @@ function update(slots, liveMinutes) {
 
     if (!best) return;
 
+    slots.forEach((slot) => {
+        if (slot !== best.slot && slot.dataset.past === 'true') {
+            slot.dataset.state = 'past';
+            const label = slot.querySelector('.js-led-label');
+            if (label) label.textContent = 'DONE';
+        }
+    });
+
     best.slot.dataset.state = best.live ? 'live' : 'next';
     const label = best.slot.querySelector('.js-led-label');
     if (label) label.textContent = best.live ? 'LIVE NOW' : 'NEXT';
+
+    if (card) updateCard(card, best);
+}
+
+// Big LIVE NOW / NEXT card in the services section. WATCH LIVE only exists while live (and when a link is set).
+function updateCard(card, best) {
+    const { dataset } = best.slot;
+    const set = (selector, text) => {
+        const el = card.querySelector(selector);
+        if (el && text) el.textContent = text;
+    };
+
+    card.dataset.state = best.live ? 'live' : 'next';
+    set('[data-nc-badge]', best.live ? 'Live now' : 'Next service');
+    set('[data-nc-time]', dataset.clock);
+    set('[data-nc-day]', dataset.dayName);
+    set('[data-nc-name]', dataset.name);
+
+    const ics = card.querySelector('[data-nc-ics]');
+    if (ics && dataset.ics) ics.setAttribute('href', dataset.ics);
+
+    const watch = card.querySelector('[data-nc-watch]');
+    if (watch) watch.hidden = !(best.live && card.dataset.watchUrl);
 }
 
 // Hero badge + console screen: same live/next rule, from the JSON slots the server rendered.
@@ -96,7 +132,7 @@ export function initNextService() {
 
     const liveMinutes = Number(root?.dataset.liveMinutes || hero?.dataset.liveMinutes) || DEFAULT_LIVE_MINUTES;
     const refresh = () => {
-        if (slots.length) update(slots, liveMinutes);
+        if (slots.length) update(slots, liveMinutes, root?.querySelector('[data-next-card]'));
         if (hero) updateHero(hero, liveMinutes);
     };
     let timer = 0;

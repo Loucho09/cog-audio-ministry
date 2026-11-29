@@ -4,28 +4,31 @@
     $hasLogo = file_exists(public_path('images/logo-40.webp'));
 
     // Join carries the blue signal LED. Labels are mono; hover uses the fader underline, not colour.
+    // Each link scrolls to its homepage section (id). Join opens the application form (hero and chips use the same path).
     $links = collect([
-        ['label' => 'About', 'href' => route('home').'#about'],
-        ['label' => 'What we do', 'href' => route('home').'#what-we-do'],
-        ['label' => 'Services', 'href' => route('home').'#services'],
-        ['label' => 'Gallery', 'href' => route('home').'#gallery'],
-        config('ministry.show_team') ? ['label' => 'Team', 'href' => route('home').'#team'] : null,
-        ['label' => 'Join', 'href' => route('join.create'), 'led' => true],
-        ['label' => 'Contact', 'href' => route('home').'#contact'],
-    ])->filter(fn ($link) => (bool) $link)->values();
+        ['label' => 'About', 'id' => 'about'],
+        ['label' => 'What we do', 'id' => 'what-we-do'],
+        ['label' => 'Services', 'id' => 'services'],
+        ['label' => 'Gallery', 'id' => 'gallery'],
+        config('ministry.show_team') ? ['label' => 'Team', 'id' => 'team'] : null,
+        ['label' => 'Join', 'id' => 'join', 'led' => true],
+        ['label' => 'Contact', 'id' => 'contact'],
+    ])->filter(fn ($link) => (bool) $link)
+        ->map(fn ($link) => $link + ['href' => route('home').'#'.$link['id']])
+        ->values();
 
     $authUrl = auth()->check() ? route('dashboard') : route('login');
     $authLabel = auth()->check() ? 'Dashboard' : 'Member Login';
 
     // Colours follow the header's data-solid state: text-text on a solid bar, white over the transparent hero.
     // The header is the `group`, so these group-data variants apply to every child.
-    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-body group-data-[solid=false]:hover:text-hero-ink group-data-[solid=false]:focus-visible:ring-hero-ink';
+    $linkClasses = 'link-fader relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:text-text aria-[current=location]:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-body group-data-[solid=false]:aria-[current=location]:text-hero-ink group-data-[solid=false]:hover:text-hero-ink group-data-[solid=false]:focus-visible:ring-hero-ink';
 
     $iconButtonClasses = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal group-data-[solid=false]:text-hero-ink group-data-[solid=false]:hover:bg-hero-line/60 group-data-[solid=false]:focus-visible:ring-hero-ink';
 @endphp
 
 <header
-    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background data-[dark=true]:border-border data-[dark=true]:bg-background dark:data-[dark=true]:border-white/10 dark:data-[dark=true]:bg-console {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
+    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:border-border data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:border-white/10 dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{
@@ -33,6 +36,18 @@
         transparent: {{ $transparent ? 'true' : 'false' }},
         solid: {{ $transparent ? 'false' : 'true' }},
         dark: false,
+        active: '',
+        // Scroll-spy: the section crossing a band just above the middle of the screen is the active link.
+        spy() {
+            const els = {{ \Illuminate\Support\Js::from($links->pluck('id')) }}.map((id) => document.getElementById(id)).filter(Boolean);
+            if (!els.length || !('IntersectionObserver' in window)) return;
+            const seen = new Set();
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((e) => (e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
+                this.active = (els.find((el) => seen.has(el.id)) || {}).id || '';
+            }, { rootMargin: '-35% 0px -55% 0px' });
+            els.forEach((el) => io.observe(el));
+        },
         sync() {
             const scrolled = window.scrollY > 24;
             // Over the dark hero (pinned or still in view) the bar stays dark; the light bar starts only after leaving it.
@@ -42,7 +57,7 @@
             this.dark = this.transparent && scrolled && inHero;
         },
     }"
-    x-init="sync()"
+    x-init="sync(); {{ request()->routeIs('home') ? 'spy()' : '' }}"
     @scroll.window="sync()"
     :data-solid="(solid || open).toString()"
     :data-dark="(dark && !open).toString()"
@@ -85,7 +100,7 @@
                 <ul class="flex items-center gap-4 xl:gap-6">
                     @foreach ($links as $link)
                         <li>
-                            <a href="{{ $link['href'] }}" class="{{ $linkClasses }}">
+                            <a href="{{ $link['href'] }}" class="{{ $linkClasses }}" :aria-current="active === '{{ $link['id'] }}' ? 'location' : null">
                                 {{ $link['label'] }}
                                 @if (! empty($link['led']))
                                     <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-signal"></span>
@@ -139,7 +154,8 @@
                         <a
                             href="{{ $link['href'] }}"
                             @click="open = false"
-                            class="flex min-h-11 items-center gap-2 rounded-console px-4 py-3.5 font-mono text-sm uppercase tracking-[0.12em] text-text transition-colors duration-200 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                            :aria-current="active === '{{ $link['id'] }}' ? 'location' : null"
+                            class="flex min-h-11 items-center gap-2 rounded-console px-4 py-3.5 font-mono text-sm uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:bg-surface aria-[current=location]:bg-primary/10 aria-[current=location]:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                         >{{ $link['label'] }}@if (! empty($link['led']))<span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-signal"></span>@endif</a>
                     </li>
                 @endforeach

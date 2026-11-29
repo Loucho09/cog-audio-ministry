@@ -8,7 +8,7 @@
     $rowClasses = 'group flex min-h-12 items-center justify-between gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal';
 @endphp
 
-<x-section id="contact" tone="surface">
+<x-section id="contact">
     <div data-fx="fader-heading">
         <x-section-heading
             id="contact"
@@ -51,7 +51,7 @@
                     </a>
                 @else
                     {{-- TODO: owner to add the Messenger link (config/ministry.php). --}}
-                    <p class="{{ $rowClasses }} text-body"><span class="flex items-center gap-3"><x-tabler-icon name="message-circle" class="h-5 w-5" /><span class="font-mono text-sm">Chat link to be added</span></span></p>
+                    <p class="{{ $rowClasses }} text-body"><span class="flex items-center gap-3"><x-tabler-icon name="message-circle" class="h-5 w-5" /><span class="font-mono text-sm">Messenger: coming soon</span></span></p>
                 @endif
             </li>
             <li>
@@ -62,7 +62,7 @@
                             <span class="min-w-0 break-words">{{ $address }}</span>
                         @else
                             {{-- TODO: owner to add the church address (config/ministry.php). --}}
-                            <span class="font-mono text-sm">Address to be added</span>
+                            <span class="font-mono text-sm">Address: coming soon</span>
                         @endif
                     </span>
                 </address>

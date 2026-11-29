@@ -1,9 +1,3 @@
-@php
-    $field = 'mt-1 block w-full min-h-11 rounded-lg border border-text/25 bg-surface px-3 py-2 text-base text-text placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary';
-    $label = 'block text-sm font-semibold text-text';
-    $hint = 'mt-1 text-sm text-body';
-@endphp
-
 <x-public-layout
     title="Join the Team"
     description="Want to serve in the sound, stage, or livestream team? Tell us about yourself and choose a branch. We would love to hear from you."
@@ -13,97 +7,17 @@
         <h1 class="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">Join the Audio Ministry</h1>
         <p class="mt-3 text-base text-body">
             Thank you for your heart to serve. Fill in the form below and the leaders of the branch you choose will review your application. If you are approved, you will receive an email to set up your account.
-            Fields marked * are required.
         </p>
 
         @if ($errors->any())
-            <div role="alert" class="mt-6 rounded-lg border border-accent-text/40 bg-surface p-4 text-sm text-accent-text">
+            <div role="alert" class="mt-6 rounded-console border border-live/40 bg-live-tint/50 p-4 text-sm font-medium text-live dark:bg-live-tint/30">
                 Please check the form. Some answers need your attention.
             </div>
         @endif
 
-        <form method="POST" action="{{ route('join.store') }}" class="mt-8 space-y-6" novalidate>
-            @csrf
-
-            {{-- Honeypot: hidden from people and screen readers; bots tend to fill it. --}}
-            <div class="hidden">
-                <label for="website">Leave this field empty</label>
-                <input type="text" id="website" name="website" value="" tabindex="-1" autocomplete="off">
-            </div>
-
-            <div>
-                <label for="full_name" class="{{ $label }}">Full name *</label>
-                <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}" required maxlength="120" autocomplete="name" class="{{ $field }}" @error('full_name') aria-invalid="true" aria-describedby="full_name-error" @enderror>
-                <x-input-error id="full_name-error" :messages="$errors->get('full_name')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="contact_number" class="{{ $label }}">Contact number *</label>
-                <input type="tel" id="contact_number" name="contact_number" value="{{ old('contact_number') }}" required maxlength="30" autocomplete="tel" class="{{ $field }}" @error('contact_number') aria-invalid="true" aria-describedby="contact_number-error" @enderror>
-                <x-input-error id="contact_number-error" :messages="$errors->get('contact_number')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="email" class="{{ $label }}">Email *</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" class="{{ $field }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
-                <x-input-error id="email-error" :messages="$errors->get('email')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="facebook_url" class="{{ $label }}">Facebook profile link</label>
-                <input type="url" id="facebook_url" name="facebook_url" value="{{ old('facebook_url') }}" maxlength="255" placeholder="https://facebook.com/..." class="{{ $field }}" aria-describedby="facebook_url-hint{{ $errors->has('facebook_url') ? ' facebook_url-error' : '' }}" @error('facebook_url') aria-invalid="true" @enderror>
-                <p id="facebook_url-hint" class="{{ $hint }}">Optional.</p>
-                <x-input-error id="facebook_url-error" :messages="$errors->get('facebook_url')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="branch_id" class="{{ $label }}">Branch *</label>
-                <select id="branch_id" name="branch_id" required class="{{ $field }}" @error('branch_id') aria-invalid="true" aria-describedby="branch_id-error" @enderror>
-                    <option value="">Choose a branch</option>
-                    @foreach ($branches as $branch)
-                        <option value="{{ $branch->id }}" @selected((string) old('branch_id') === (string) $branch->id)>{{ $branch->name }}</option>
-                    @endforeach
-                </select>
-                <x-input-error id="branch_id-error" :messages="$errors->get('branch_id')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="role" class="{{ $label }}">Where would you like to serve? *</label>
-                <select id="role" name="role" required class="{{ $field }}" @error('role') aria-invalid="true" aria-describedby="role-error" @enderror>
-                    <option value="">Choose one</option>
-                    @foreach (\App\Enums\JoinRole::options() as $value => $text)
-                        <option value="{{ $value }}" @selected(old('role') === $value)>{{ $text }}</option>
-                    @endforeach
-                </select>
-                <x-input-error id="role-error" :messages="$errors->get('role')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="experience" class="{{ $label }}">Your experience *</label>
-                <select id="experience" name="experience" required class="{{ $field }}" @error('experience') aria-invalid="true" aria-describedby="experience-error" @enderror>
-                    <option value="">Choose one</option>
-                    @foreach (\App\Enums\JoinExperience::options() as $value => $text)
-                        <option value="{{ $value }}" @selected(old('experience') === $value)>{{ $text }}</option>
-                    @endforeach
-                </select>
-                <x-input-error id="experience-error" :messages="$errors->get('experience')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="message" class="{{ $label }}">Anything you would like us to know?</label>
-                <textarea id="message" name="message" rows="3" maxlength="1000" class="{{ $field }}">{{ old('message') }}</textarea>
-                <x-input-error id="message-error" :messages="$errors->get('message')" class="mt-1" />
-            </div>
-
-            <div>
-                <label for="consent" class="flex cursor-pointer items-start gap-3 text-base text-text">
-                    <input type="checkbox" id="consent" name="consent" value="1" required @checked(old('consent')) class="mt-1 size-5 shrink-0 rounded border-text/40 text-primary-dark focus:ring-2 focus:ring-primary" @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror>
-                    <span>I agree that the ministry may contact me about my application using the details above. *</span>
-                </label>
-                <x-input-error id="consent-error" :messages="$errors->get('consent')" class="mt-1" />
-            </div>
-
-            <x-site.button type="submit" size="lg" class="w-full sm:w-auto">Send my application</x-site.button>
-        </form>
+        {{-- Same 3-step form as the homepage Join section (components/join/*), always inline here. --}}
+        <x-join.scope :sheet="false" class="mt-8">
+            <x-join.form :sheet="false" />
+        </x-join.scope>
     </section>
 </x-public-layout>

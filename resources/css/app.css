@@ -84,7 +84,10 @@
  * `accent-text` is a deeper (light mode) or lighter (dark mode) red that passes AA for small text (eyebrows).
  */
 :root {
-    --color-background: 248 250 252; /* #F8FAFC */
+    --color-background: 238 242 247; /* #EEF2F7 page */
+    --color-section: 248 250 252; /* #F8FAFC alternate section band */
+    --color-live: 185 28 28; /* #B91C1C LIVE badge text (6.5:1 on the tint) */
+    --color-live-tint: 254 226 226; /* #FEE2E2 soft red tint behind the LIVE badge */
     --color-marquee-bg: 241 245 249; /* #F1F5F9 word band */
     --color-marquee-ink: 15 23 42; /* #0F172A solid words */
     --color-marquee-stroke: 203 213 225; /* #CBD5E1 outline words */
@@ -145,7 +148,10 @@
 
 /* Dark: navy (brain/Decisions/dark-palette-navy.md). Headings are #E2E8F0, never #FFF. */
 .dark {
-    --color-background: 11 17 32; /* #0B1120 */
+    --color-background: 11 17 32; /* #0B1120 page */
+    --color-section: 15 23 42; /* #0F172A alternate section band */
+    --color-live: 254 202 202; /* #FECACA LIVE badge text */
+    --color-live-tint: 127 29 29; /* #7F1D1D soft red tint behind the LIVE badge (used at low alpha) */
     --color-marquee-bg: 11 17 32; /* #0B1120 */
     --color-marquee-ink: 226 232 240; /* #E2E8F0 */
     --color-marquee-stroke: 51 65 85; /* #334155 */
@@ -225,7 +231,8 @@
     }
 
     .link-fader:hover::after,
-    .link-fader:focus-visible::after {
+    .link-fader:focus-visible::after,
+    .link-fader[aria-current='location']::after {
         transform: scaleX(1);
     }
 
@@ -698,27 +705,29 @@ html:not(.dark) .hero-stage {
     transform-origin: center;
 }
 
+/* Each blob is sized so its faded edge (alpha 0 at closest-side) lies inside the viewport: nothing is clipped by the hero
+   edge, so no hard line shows. */
 .hero-streak-red {
-    left: 42vw;
-    top: -6vh;
-    width: 76vw;
+    left: 50vw;
+    top: 4vh;
+    width: 50vw;
     height: 34vh;
     background: radial-gradient(closest-side, rgb(var(--color-hero-red) / 0.5), rgb(var(--color-hero-red) / 0.36) 26%, rgb(var(--color-hero-red) / 0.16) 58%, rgb(var(--color-hero-red) / 0.04) 82%, rgb(var(--color-hero-red) / 0));
 }
 
 .hero-streak-red-thin {
-    left: 56vw;
-    top: 28vh;
-    width: 54vw;
-    height: 16vh;
+    left: 60vw;
+    top: 30vh;
+    width: 34vw;
+    height: 14vh;
     background: radial-gradient(closest-side, rgb(var(--color-hero-red) / 0.4), rgb(var(--color-hero-red) / 0.26) 30%, rgb(var(--color-hero-red) / 0.1) 62%, rgb(var(--color-hero-red) / 0));
 }
 
 .hero-streak-blue {
-    left: -30vw;
-    bottom: -12vh;
-    width: 100vw;
-    height: 30vh;
+    left: 4vw;
+    bottom: 0;
+    width: 46vw;
+    height: 26vh;
     background: radial-gradient(closest-side, rgb(var(--color-primary-dark) / 0.34), rgb(var(--color-primary-dark) / 0.2) 34%, rgb(var(--color-primary-dark) / 0.06) 70%, rgb(var(--color-primary-dark) / 0));
 }
 
@@ -747,18 +756,18 @@ html:not(.dark) .hero-grain {
    right and behind the console. Desktop washes are unchanged. */
 @media (max-width: 1023.98px) {
     .hero-streak-red {
-        top: 42vh;
-        left: 28vw;
-        width: 100vw;
+        top: 44vh;
+        left: 40vw;
+        width: 60vw;
         height: 28vh;
         opacity: 0.4;
         background: radial-gradient(closest-side, rgb(var(--color-hero-red-deep) / 0.5), rgb(var(--color-hero-red-deep) / 0.36) 26%, rgb(var(--color-hero-red-deep) / 0.16) 58%, rgb(var(--color-hero-red-deep) / 0.04) 82%, rgb(var(--color-hero-red-deep) / 0));
     }
 
     .hero-streak-red-thin {
-        top: 62vh;
-        left: 44vw;
-        width: 80vw;
+        top: 66vh;
+        left: 54vw;
+        width: 44vw;
         height: 14vh;
         opacity: 0.4;
         background: radial-gradient(closest-side, rgb(var(--color-hero-red-deep) / 0.4), rgb(var(--color-hero-red-deep) / 0.26) 30%, rgb(var(--color-hero-red-deep) / 0.1) 62%, rgb(var(--color-hero-red-deep) / 0));
@@ -878,9 +887,9 @@ html:not(.dark) .hero-grain {
 /* Hero scrims (design .sscr). Below lg a bottom fade lets the CTAs sit on the console; from lg a left-to-right scrim keeps
    the copy readable over the console and the desk. Both use the hero background token, so each theme fades into itself. */
 .hero-fade {
-    /* Dark console navy in both themes: the CTAs always sit on dark (design .ob / .pill are dark pieces). Eased (smoothstep)
-       stops, so there is no visible band. */
-    background: linear-gradient(180deg, rgb(var(--color-console) / 0.000) 60%, rgb(var(--color-console) / 0.027) 64%, rgb(var(--color-console) / 0.099) 68%, rgb(var(--color-console) / 0.205) 72%, rgb(var(--color-console) / 0.334) 76%, rgb(var(--color-console) / 0.475) 80%, rgb(var(--color-console) / 0.616) 84%, rgb(var(--color-console) / 0.745) 88%, rgb(var(--color-console) / 0.851) 92%, rgb(var(--color-console) / 0.923) 96%, rgb(var(--color-console) / 0.950) 100%);
+    /* Theme colour (hero background): the bottom of the hero eases into the surface the CTAs sit on, in both themes.
+       Eased stops, so there is no visible band. */
+    background: linear-gradient(180deg, rgb(var(--color-hero-bg) / 0) 56%, rgb(var(--color-hero-bg) / 0.03) 60%, rgb(var(--color-hero-bg) / 0.1) 64%, rgb(var(--color-hero-bg) / 0.21) 68%, rgb(var(--color-hero-bg) / 0.36) 72%, rgb(var(--color-hero-bg) / 0.5) 76%, rgb(var(--color-hero-bg) / 0.64) 80%, rgb(var(--color-hero-bg) / 0.77) 84%, rgb(var(--color-hero-bg) / 0.87) 88%, rgb(var(--color-hero-bg) / 0.94) 92%, rgb(var(--color-hero-bg) / 0.98) 96%, rgb(var(--color-hero-bg)) 100%);
 }
 
 /* The dock: See Service Times and the volunteers pill below lg, light on dark in both themes. */
@@ -896,6 +905,193 @@ html:not(.dark) .hero-grain {
         background: rgb(var(--color-hero-pill));
         color: rgb(var(--color-hero-dock-ink));
     }
+}
+
+
+/* Hero console tokens (hw-*). Light: brushed silver. Dark: black anodized. Every colour is a registered <color>, so it can
+   tween: the :root transition below runs the theme switch in 400ms (no transition on first load). Only the hero console
+   (.hero-console) uses these; the site colours stay on the theme tokens above. */
+@property --hw-plane-top { syntax: '<color>'; inherits: true; initial-value: rgb(238 241 245); }
+@property --hw-plane-bot { syntax: '<color>'; inherits: true; initial-value: rgb(207 214 223); }
+@property --hw-brush { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42 / 0.05); }
+@property --hw-sheen { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255 / 0.6); }
+@property --hw-vig { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42 / 0.16); }
+@property --hw-engrave { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42 / 0.22); }
+@property --hw-engrave-lt { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255 / 0.9); }
+@property --hw-num { syntax: '<color>'; inherits: true; initial-value: rgb(71 85 105); }
+@property --hw-ink { syntax: '<color>'; inherits: true; initial-value: rgb(51 65 85); }
+@property --hw-strip { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255); }
+@property --hw-strip-ink { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42); }
+@property --hw-strip-glow { syntax: '<color>'; inherits: true; initial-value: rgb(125 211 252 / 0.35); }
+@property --hw-strip-edge { syntax: '<color>'; inherits: true; initial-value: rgb(203 213 225); }
+@property --hw-pastor { syntax: '<color>'; inherits: true; initial-value: rgb(14 165 233); }
+@property --hw-pastor-ink { syntax: '<color>'; inherits: true; initial-value: rgb(3 7 18); }
+@property --hw-pastor-glow { syntax: '<color>'; inherits: true; initial-value: rgb(14 165 233 / 0.25); }
+@property --hw-knob-hi { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255); }
+@property --hw-knob-mid { syntax: '<color>'; inherits: true; initial-value: rgb(228 233 240); }
+@property --hw-knob-lo { syntax: '<color>'; inherits: true; initial-value: rgb(195 204 215); }
+@property --hw-knob-ring { syntax: '<color>'; inherits: true; initial-value: rgb(148 163 184); }
+@property --hw-knob-mark { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42); }
+@property --hw-led { syntax: '<color>'; inherits: true; initial-value: rgb(14 165 233); }
+@property --hw-track { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42 / 0.14); }
+@property --hw-key-hi { syntax: '<color>'; inherits: true; initial-value: rgb(251 252 253); }
+@property --hw-key-lo { syntax: '<color>'; inherits: true; initial-value: rgb(223 229 236); }
+@property --hw-key-lip { syntax: '<color>'; inherits: true; initial-value: rgb(148 163 184); }
+@property --hw-key-ink { syntax: '<color>'; inherits: true; initial-value: rgb(51 65 85); }
+@property --hw-red { syntax: '<color>'; inherits: true; initial-value: rgb(220 38 38); }
+@property --hw-red-hi { syntax: '<color>'; inherits: true; initial-value: rgb(248 113 113); }
+@property --hw-red-glow { syntax: '<color>'; inherits: true; initial-value: rgb(220 38 38 / 0.3); }
+@property --hw-slot { syntax: '<color>'; inherits: true; initial-value: rgb(107 118 133); }
+@property --hw-slot-lt { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255 / 0.6); }
+@property --hw-meter { syntax: '<color>'; inherits: true; initial-value: rgb(174 184 197); }
+@property --hw-cap-hi { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255); }
+@property --hw-cap-lo { syntax: '<color>'; inherits: true; initial-value: rgb(211 217 225); }
+@property --hw-ridge { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42 / 0.14); }
+@property --hw-cap-line { syntax: '<color>'; inherits: true; initial-value: rgb(71 85 105 / 0.7); }
+@property --hw-cap-shadow { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42 / 0.3); }
+@property --hw-scr { syntax: '<color>'; inherits: true; initial-value: rgb(226 240 247); }
+@property --hw-scr-ink { syntax: '<color>'; inherits: true; initial-value: rgb(15 23 42); }
+@property --hw-scr-sub { syntax: '<color>'; inherits: true; initial-value: rgb(71 85 105); }
+@property --hw-scr-edge { syntax: '<color>'; inherits: true; initial-value: rgb(148 163 184); }
+@property --hw-scr-glow { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255 / 0.9); }
+@property --hw-onair { syntax: '<color>'; inherits: true; initial-value: rgb(2 132 199); }
+
+:root {
+    --hw-plane-top: rgb(238 241 245); /* #EEF1F5 light silver, top */
+    --hw-plane-bot: rgb(207 214 223); /* #CFD6DF light silver, bottom */
+    --hw-brush: rgb(15 23 42 / 0.05); /* brush lines */
+    --hw-sheen: rgb(255 255 255 / 0.6); /* diagonal sheen */
+    --hw-vig: rgb(15 23 42 / 0.16); /* slight vignette */
+    --hw-engrave: rgb(15 23 42 / 0.22); /* engraved channel divider, shadow side */
+    --hw-engrave-lt: rgb(255 255 255 / 0.9); /* engraved divider, light side */
+    --hw-num: rgb(71 85 105); /* #475569 channel numbers */
+    --hw-ink: rgb(51 65 85); /* #334155 dB scale, MUTE and SOLO labels */
+    --hw-strip: rgb(255 255 255); /* scribble strip, backlit */
+    --hw-strip-ink: rgb(15 23 42); /* #0F172A strip text */
+    --hw-strip-glow: rgb(125 211 252 / 0.35); /* strip inner glow */
+    --hw-strip-edge: rgb(203 213 225); /* strip edge */
+    --hw-pastor: rgb(14 165 233); /* #0EA5E9 selected strip (signal) */
+    --hw-pastor-ink: rgb(3 7 18); /* strip text on the bright blue */
+    --hw-pastor-glow: rgb(14 165 233 / 0.25); /* selected strip outer glow (small: no bloom in light) */
+    --hw-knob-hi: rgb(255 255 255); /* knob shading: highlight */
+    --hw-knob-mid: rgb(228 233 240); /* knob shading: body */
+    --hw-knob-lo: rgb(195 204 215); /* #C3CCD7 knob shading: edge */
+    --hw-knob-ring: rgb(148 163 184); /* knob ring */
+    --hw-knob-mark: rgb(15 23 42); /* knob pointer */
+    --hw-led: rgb(14 165 233); /* LED arc and lit meter segments (signal) */
+    --hw-track: rgb(15 23 42 / 0.14); /* unlit LED arc track */
+    --hw-key-hi: rgb(251 252 253); /* #FBFCFD rubber key top */
+    --hw-key-lo: rgb(223 229 236); /* #DFE5EC rubber key bottom */
+    --hw-key-lip: rgb(148 163 184); /* key lip (depth) */
+    --hw-key-ink: rgb(51 65 85); /* key label */
+    --hw-red: rgb(220 38 38); /* MUTE on, meter peak (the desk light; hero exception) */
+    --hw-red-hi: rgb(248 113 113); /* MUTE key highlight */
+    --hw-red-glow: rgb(220 38 38 / 0.3); /* MUTE key glow */
+    --hw-slot: rgb(107 118 133); /* #6B7685 fader slot */
+    --hw-slot-lt: rgb(255 255 255 / 0.6); /* fader slot lower edge */
+    --hw-meter: rgb(174 184 197); /* #AEB8C5 meter well */
+    --hw-cap-hi: rgb(255 255 255); /* fader cap top (matte) */
+    --hw-cap-lo: rgb(211 217 225); /* #D3D9E1 fader cap bottom */
+    --hw-ridge: rgb(15 23 42 / 0.14); /* cap ridges */
+    --hw-cap-line: rgb(71 85 105 / 0.7); /* cap centre line */
+    --hw-cap-shadow: rgb(15 23 42 / 0.3); /* cap drop shadow (soft, light) */
+    --hw-scr: rgb(226 240 247); /* far-end screen, light LCD */
+    --hw-scr-ink: rgb(15 23 42); /* screen text */
+    --hw-scr-sub: rgb(71 85 105); /* screen secondary text */
+    --hw-scr-edge: rgb(148 163 184); /* screen frame */
+    --hw-scr-glow: rgb(255 255 255 / 0.9); /* screen glow when the room is lit */
+    --hw-onair: rgb(2 132 199); /* #0284C7 ON AIR (primary: readable on the light LCD) */
+    transition:
+        --hw-plane-top 400ms ease,
+        --hw-plane-bot 400ms ease,
+        --hw-brush 400ms ease,
+        --hw-sheen 400ms ease,
+        --hw-vig 400ms ease,
+        --hw-engrave 400ms ease,
+        --hw-engrave-lt 400ms ease,
+        --hw-num 400ms ease,
+        --hw-ink 400ms ease,
+        --hw-strip 400ms ease,
+        --hw-strip-ink 400ms ease,
+        --hw-strip-glow 400ms ease,
+        --hw-strip-edge 400ms ease,
+        --hw-pastor 400ms ease,
+        --hw-pastor-ink 400ms ease,
+        --hw-pastor-glow 400ms ease,
+        --hw-knob-hi 400ms ease,
+        --hw-knob-mid 400ms ease,
+        --hw-knob-lo 400ms ease,
+        --hw-knob-ring 400ms ease,
+        --hw-knob-mark 400ms ease,
+        --hw-led 400ms ease,
+        --hw-track 400ms ease,
+        --hw-key-hi 400ms ease,
+        --hw-key-lo 400ms ease,
+        --hw-key-lip 400ms ease,
+        --hw-key-ink 400ms ease,
+        --hw-red 400ms ease,
+        --hw-red-hi 400ms ease,
+        --hw-red-glow 400ms ease,
+        --hw-slot 400ms ease,
+        --hw-slot-lt 400ms ease,
+        --hw-meter 400ms ease,
+        --hw-cap-hi 400ms ease,
+        --hw-cap-lo 400ms ease,
+        --hw-ridge 400ms ease,
+        --hw-cap-line 400ms ease,
+        --hw-cap-shadow 400ms ease,
+        --hw-scr 400ms ease,
+        --hw-scr-ink 400ms ease,
+        --hw-scr-sub 400ms ease,
+        --hw-scr-edge 400ms ease,
+        --hw-scr-glow 400ms ease,
+        --hw-onair 400ms ease;
+}
+
+/* Dark: black anodized (refined from the earlier dark console; the navy hero shows through the edges). */
+.dark {
+    --hw-plane-top: rgb(33 42 58); /* #212A3A */
+    --hw-plane-bot: rgb(10 14 22); /* #0A0E16 */
+    --hw-brush: rgb(255 255 255 / 0.035);
+    --hw-sheen: rgb(255 255 255 / 0.07);
+    --hw-vig: rgb(0 0 0 / 0.6);
+    --hw-engrave: rgb(0 0 0 / 0.6);
+    --hw-engrave-lt: rgb(255 255 255 / 0.06);
+    --hw-num: rgb(126 142 166); /* #7E8EA6 */
+    --hw-ink: rgb(148 163 184); /* #94A3B8 */
+    --hw-strip: rgb(11 42 61); /* #0B2A3D */
+    --hw-strip-ink: rgb(186 230 253); /* #BAE6FD */
+    --hw-strip-glow: rgb(56 189 248 / 0.4);
+    --hw-strip-edge: rgb(56 189 248 / 0.25);
+    --hw-pastor-glow: rgb(56 189 248 / 0.7);
+    --hw-knob-hi: rgb(74 86 110);
+    --hw-knob-mid: rgb(34 42 58);
+    --hw-knob-lo: rgb(14 19 30);
+    --hw-knob-ring: rgb(4 7 13);
+    --hw-knob-mark: rgb(226 232 240); /* #E2E8F0 */
+    --hw-led: rgb(56 189 248); /* #38BDF8 */
+    --hw-track: rgb(255 255 255 / 0.08);
+    --hw-key-hi: rgb(52 63 84);
+    --hw-key-lo: rgb(23 29 42);
+    --hw-key-lip: rgb(0 0 0);
+    --hw-key-ink: rgb(148 163 184);
+    --hw-red: rgb(239 68 68); /* #EF4444 */
+    --hw-red-hi: rgb(252 129 129);
+    --hw-red-glow: rgb(239 68 68 / 0.6);
+    --hw-slot: rgb(4 7 13);
+    --hw-slot-lt: rgb(255 255 255 / 0.05);
+    --hw-meter: rgb(4 7 13);
+    --hw-cap-hi: rgb(64 76 99);
+    --hw-cap-lo: rgb(26 33 48);
+    --hw-ridge: rgb(0 0 0 / 0.45);
+    --hw-cap-line: rgb(0 0 0 / 0.6);
+    --hw-cap-shadow: rgb(0 0 0 / 0.75);
+    --hw-scr: rgb(5 8 15); /* #05080F */
+    --hw-scr-ink: rgb(125 211 252); /* #7DD3FC */
+    --hw-scr-sub: rgb(148 163 184);
+    --hw-scr-edge: rgb(30 41 59); /* #1E293B */
+    --hw-scr-glow: rgb(56 189 248 / 0.45);
+    --hw-onair: rgb(56 189 248);
 }
 
 /* The hero's CSS console (home/partials/hero-console.blade.php). Hardware: it keeps the dark console surface in both
@@ -995,6 +1191,18 @@ html:not(.dark) .hero-sscr {
     opacity: calc(0.78 * (1 - var(--cp, 1)));
 }
 
+
+/* Fine vignette over the console (no filter, no blur: a gradient with pointer events off). */
+.hc-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 75% 65% at 50% 38%, transparent 55%, var(--hw-vig) 100%);
+}
+
+/* The plane: brushed aluminium (fine horizontal brush lines, a soft top-down light and a diagonal sheen), in both themes. */
 .hc-plane {
     position: absolute;
     left: 50%;
@@ -1008,12 +1216,16 @@ html:not(.dark) .hero-sscr {
     box-sizing: border-box;
     transform-origin: 50% 0;
     transform: rotateX(35deg);
-    background-color: rgb(var(--color-hw-plane));
-    background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+    background-color: var(--hw-plane-bot);
+    background-image:
+        repeating-linear-gradient(0deg, var(--hw-brush) 0 1px, transparent 1px 3px),
+        linear-gradient(115deg, transparent 34%, var(--hw-sheen) 47%, transparent 60%),
+        linear-gradient(180deg, var(--hw-plane-top), var(--hw-plane-bot) 80%);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     animation: hc-cam 11s ease-in-out infinite alternate;
     will-change: transform;
 }
+
 
 @keyframes hc-cam {
     0% {
@@ -1055,6 +1267,8 @@ html:not(.dark) .hero-sscr {
     }
 }
 
+
+/* Far-end screen: SCENE 03 · <service> · ON AIR · MAIN L/R. Backlit; --cr (scene 4) brightens it with an inner glow. */
 .hc-scr {
     position: absolute;
     left: 24px;
@@ -1063,26 +1277,33 @@ html:not(.dark) .hero-sscr {
     height: 40px;
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 10px;
     padding: 0 14px;
-    background: rgb(var(--color-hw-screen));
-    border: 1px solid rgb(var(--color-hw-line));
+    background: var(--hw-scr);
+    border: 1px solid var(--hw-scr-edge);
     border-radius: 3px;
-    color: rgb(var(--color-signal-glow));
+    color: var(--hw-scr-ink);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.04em;
     white-space: nowrap;
     overflow: hidden;
-    filter: brightness(calc(1 + 0.45 * var(--cr, 0)));
+    box-shadow: inset 0 0 calc(18px * var(--cr, 0)) var(--hw-scr-glow), inset 0 1px 0 var(--hw-engrave-lt);
 }
 
 .hc-scr-white {
-    color: #fff;
+    font-weight: 700;
+}
+
+/* Separators between the screen's parts (CSS only, so the markup stays a plain run of spans). */
+.hc-scr > span + span::before {
+    content: '\00b7';
+    margin-right: 6px;
+    opacity: 0.6;
 }
 
 .hc-onair {
-    color: rgb(var(--color-signal));
+    color: var(--hw-onair);
 }
 
 .hc-led {
@@ -1107,26 +1328,38 @@ html:not(.dark) .hero-sscr {
 
 .hc-scr-out {
     margin-left: auto;
-    color: rgb(var(--color-hw-muted));
+    color: var(--hw-scr-sub);
 }
 
+/* A channel: the column (flex) with its decorative face, and the transparent hit button on top of it. */
 .hc-ch {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
+    padding-right: 6px;
+    border-right: 1px solid var(--hw-engrave);
+    box-shadow: 1px 0 0 var(--hw-engrave-lt);
+}
+
+.hc-face {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding-right: 6px;
-    border-right: 1px solid rgb(var(--color-hw-div));
 }
 
 .hc-num {
     font-size: 11px;
     font-weight: 600;
-    color: rgb(var(--color-hw-dim));
+    color: var(--hw-num);
 }
 
+/* Scribble strip: backlit LCD (inner glow). The selected strip (PASTOR) is the bright blue one, with an outer glow. */
 .hc-ss {
     display: flex;
     align-items: center;
@@ -1134,39 +1367,51 @@ html:not(.dark) .hero-sscr {
     width: 100%;
     height: 32px;
     border-radius: 2px;
-    background: rgb(var(--color-hw-strip));
-    color: rgb(var(--color-hw-strip-ink));
+    background: var(--hw-strip);
+    color: var(--hw-strip-ink);
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
+    box-shadow: inset 0 0 10px var(--hw-strip-glow), inset 0 0 0 1px var(--hw-strip-edge);
 }
 
 .hc-ch.is-sel .hc-ss {
-    background: rgb(var(--color-button));
-    color: #fff;
+    background: var(--hw-pastor);
+    color: var(--hw-pastor-ink);
+    box-shadow: 0 0 12px var(--hw-pastor-glow), inset 0 0 0 1px var(--hw-pastor);
 }
 
+/* Knob: shaded body (radial highlight), a ring, a pointer (--r) and a blue LED arc (--arc, a conic ring masked to 2px). */
 .hc-kn {
     position: relative;
     flex: none;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: rgb(var(--color-hw-knob));
-    border: 2px solid rgb(var(--color-hw-knob-line));
+    background: radial-gradient(circle at 35% 28%, var(--hw-knob-hi), var(--hw-knob-mid) 55%, var(--hw-knob-lo));
+    box-shadow: inset 0 0 0 1px var(--hw-knob-ring), 0 2px 3px var(--hw-cap-shadow);
+}
+
+.hc-kn::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: conic-gradient(from 135deg, var(--hw-led) 0 calc(var(--arc, 0.5) * 270deg), var(--hw-track) 0 270deg, transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1px));
 }
 
 .hc-kn::after {
     content: '';
     position: absolute;
-    left: 50%;
-    top: 2px;
-    width: 2px;
-    height: 8px;
-    margin-left: -1px;
-    background: rgb(var(--color-hw-knob-mark));
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(var(--hw-knob-mark), var(--hw-knob-mark)) 50% 3px / 2px 7px no-repeat;
+    transform: rotate(var(--r, 0deg));
 }
 
+/* Rubber keys: MUTE and SOLO. An active MUTE glows red (PLAYBK is muted: the one red control, hero exception). */
 .hc-btns {
     display: flex;
     gap: 4px;
@@ -1180,17 +1425,18 @@ html:not(.dark) .hero-sscr {
     align-items: center;
     justify-content: center;
     height: 20px;
-    border-radius: 2px;
-    background: rgb(var(--color-hw-btn));
-    color: rgb(var(--color-hw-muted));
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--hw-key-hi), var(--hw-key-lo));
+    color: var(--hw-key-ink);
     font-size: 9px;
     font-weight: 700;
+    box-shadow: 0 2px 0 var(--hw-key-lip), inset 0 1px 0 var(--hw-key-hi);
 }
 
-/* Muted channel (PLAYBK): the mute button is red, the one red control here (hero exception). */
 .hc-ch.is-mu .hc-mute {
-    background: rgb(var(--color-hero-red));
-    color: #fff;
+    background: radial-gradient(circle at 50% 35%, var(--hw-red-hi), var(--hw-red));
+    color: white;
+    box-shadow: 0 0 10px var(--hw-red-glow), inset 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 .hc-rail {
@@ -1219,58 +1465,78 @@ html:not(.dark) .hero-sscr {
     height: 100%;
     padding: 4px 0;
     box-sizing: border-box;
-    color: rgb(var(--color-hw-dim));
+    color: var(--hw-ink);
     font-size: 9px;
     font-weight: 600;
     text-align: right;
 }
 
+/* Recessed fader slot: a long groove with an inner shadow and a lit lower edge. */
 .hc-slot {
     position: relative;
-    width: 4px;
+    width: 6px;
     height: 100%;
-    border-radius: 2px;
-    background: rgb(var(--color-hw-well));
+    border-radius: 3px;
+    background: var(--hw-slot);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.5), 0 1px 0 var(--hw-slot-lt);
 }
 
-/* Fader cap: metallic (hero exception, kept subtle). Server position uses --f (0 top, 1 bottom); the script moves it
-   with a transform. */
+/* Fader cap: ridged matte, a centre line and a real drop shadow (no glow). Server position uses --f (0 top, 1 bottom);
+   the script moves it with a transform. */
 .hc-cap {
     position: absolute;
     left: 50%;
     top: calc(var(--f, 0.5) * (100% - 34px));
-    width: 24px;
+    width: 26px;
     height: 34px;
-    margin-left: -12px;
+    margin-left: -13px;
     border-radius: 4px;
-    background: linear-gradient(180deg, rgb(var(--color-hw-cap-1)), rgb(var(--color-hw-cap-2)) 45%, rgb(var(--color-hw-cap-3)));
-    box-shadow: 0 6px 10px rgb(0 0 0 / 0.6);
+    background:
+        repeating-linear-gradient(180deg, transparent 0 4px, var(--hw-ridge) 4px 5px),
+        linear-gradient(180deg, var(--hw-cap-hi), var(--hw-cap-lo));
+    box-shadow: 0 8px 10px -3px var(--hw-cap-shadow), inset 0 1px 0 var(--hw-cap-hi);
     will-change: transform;
 }
 
 .hc-cap::after {
     content: '';
     position: absolute;
-    left: 3px;
-    right: 3px;
+    left: 4px;
+    right: 4px;
     top: 50%;
     height: 2px;
-    background: rgb(var(--color-hero-pill-line));
+    margin-top: -1px;
+    background: var(--hw-cap-line);
 }
 
-/* Meter: 9px cells with 2px gaps (a repeating mask), blue with the top ~12% red (peak). --lv is the level 0-1: the
-   lit part is the bottom lv of the bar, drawn by sliding a clip box up and the colour bar back down. */
+/* LED meter: 9px cells with 2px gaps (the mask is on .hc-cells, so the glow outside it is not cut). Blue, with the top
+   12% red (peak). --lv is the level 0-1: the lit part is the bottom lv of the bar. The glow is a soft halo that lights
+   with the same level (no filter, no blur). */
 .hc-met {
     position: relative;
     flex: none;
     width: 8px;
     height: 100%;
+}
+
+.hc-glow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -6px;
+    right: -6px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hw-led) 34%, transparent) 50%, transparent);
+    transform: translateY(calc((1 - var(--lv, 0)) * 100%));
+}
+
+.hc-cells {
+    position: absolute;
+    inset: 0;
     overflow: hidden;
-    background:
-        linear-gradient(to top, rgb(var(--color-signal) / 0.14) 0 88%, rgb(239 68 68 / 0.14) 88% 100%),
-        rgb(var(--color-hw-well));
-    -webkit-mask-image: repeating-linear-gradient(to top, #000 0 9px, transparent 9px 11px);
-    mask-image: repeating-linear-gradient(to top, #000 0 9px, transparent 9px 11px);
+    background: var(--hw-meter);
+    -webkit-mask-image: repeating-linear-gradient(to top, black 0 9px, transparent 9px 11px);
+    mask-image: repeating-linear-gradient(to top, black 0 9px, transparent 9px 11px);
 }
 
 .hc-lvl {
@@ -1283,8 +1549,151 @@ html:not(.dark) .hero-sscr {
 .hc-grad {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(var(--color-signal)) 0 88%, #ef4444 88% 100%);
+    background: linear-gradient(to top, var(--hw-led) 0 88%, var(--hw-red) 88% 100%);
     transform: translateY(calc((var(--lv, 0) - 1) * 100%));
+}
+
+/* The channel button: covers the whole column (at least 44px wide on every breakpoint), transparent, above the face. */
+.hc-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hc-hit:hover {
+        background: color-mix(in srgb, var(--hw-led) 8%, transparent);
+    }
+}
+
+.hc-hit:focus-visible {
+    outline: 2px solid var(--hw-led);
+    outline-offset: -2px;
+}
+
+.hc-ch.is-open .hc-ss {
+    outline: 1px solid var(--hw-led);
+    outline-offset: 2px;
+}
+
+/* The channel card: a popover (top layer), so it sits above the hero copy. Themed with the site surface tokens. */
+.hc-card {
+    position: fixed;
+    inset: auto;
+    left: 8px;
+    top: 8px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    width: min(272px, calc(100vw - 16px));
+    margin: 0;
+    padding: 14px 16px;
+    box-sizing: border-box;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: 6px;
+    background: rgb(var(--color-surface));
+    color: rgb(var(--color-text));
+    box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.4);
+    /* A hover card (not pinned) never takes the pointer: it would sit over the strip under the cursor and flicker. */
+    pointer-events: none;
+    --hc-arrow: 50%;
+}
+
+.hc-card[data-pinned] {
+    pointer-events: auto;
+}
+
+.hc-card:not(:popover-open) {
+    display: none;
+}
+
+.hc-card[hidden] {
+    display: none;
+}
+
+.hc-card::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: var(--hc-arrow);
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    background: inherit;
+    border-top: 1px solid rgb(var(--color-border));
+    border-left: 1px solid rgb(var(--color-border));
+    transform: rotate(45deg);
+}
+
+.hc-card-ch {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgb(var(--color-muted));
+}
+
+.hc-card-line {
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: rgb(var(--color-text));
+}
+
+.hc-card-note {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgb(var(--color-body));
+}
+
+.hc-card-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgb(var(--color-primary));
+    text-decoration: none;
+}
+
+.hc-card-link:hover {
+    text-decoration: underline;
+}
+
+.hc-card-link:focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Clicks: the copy column and the desk stage sit over the console, so they let pointer events through (their links and
+   buttons keep theirs). Layout and framing are unchanged. */
+.hero-copy,
+.hero-stage {
+    pointer-events: none;
+}
+
+.hero-copy :where(a, button, input, select, textarea, label) {
+    pointer-events: auto;
+}
+
+[data-hero].is-3d .hc-hit {
+    pointer-events: none;
 }
 
 /* Join us (hero only): the one attention-seeking control. Motion in resources/js/home/join-button.js. */
@@ -1494,8 +1903,33 @@ html:not(.dark) .hero-sscr {
 }
 
 [data-state='next'] .js-led,
-[data-state='live'] .js-led {
+[data-state='live'] .js-led,
+[data-state='past'] .js-led {
     display: inline-flex;
+}
+
+/* LIVE reads as a red badge on a soft red tint (AA in both themes); past rows go quiet, with no dot. */
+[data-state='live'] .js-led {
+    padding: 0.125rem 0.5rem;
+    border-radius: 6px;
+    color: rgb(var(--color-live));
+    background: rgb(var(--color-live-tint) / 0.6);
+}
+
+.dark [data-state='live'] .js-led {
+    background: rgb(var(--color-live-tint) / 0.4);
+}
+
+[data-state='live'] .js-led .led-dot {
+    background: rgb(var(--color-live));
+}
+
+[data-state='past'] .js-led {
+    color: rgb(var(--color-muted));
+}
+
+[data-state='past'] .js-led .led-dot {
+    display: none;
 }
 
 .led-dot {
