@@ -116,7 +116,7 @@ it('keeps the homepage query count small', function () {
     DB::enableQueryLog();
     $this->get('/')->assertOk();
 
-    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(5); // + weekly services list
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(6); // + weekly services list, + public announcements
 });
 
 it('does not render dates beyond the next 7 days', function () {

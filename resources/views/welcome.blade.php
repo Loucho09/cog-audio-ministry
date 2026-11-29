@@ -11,6 +11,7 @@
         <x-home.about :services-per-week="$servicesPerWeek" :churches-count="$churches->count()" />
         <x-home.what-we-do />
         <x-home.services :branch="$branch" :schedule="$schedule" />
+        <x-home.notices :announcements="$announcements" :churches="$churches" />
         <x-home.churches :churches="$churches" />
         <x-home.gallery :images="$galleryImages" />
         <x-home.team :members="$teamMembers" />
