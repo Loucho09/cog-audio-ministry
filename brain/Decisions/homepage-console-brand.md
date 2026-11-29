@@ -8,7 +8,9 @@ Supersedes: [[typography-matches-logo]], [[stage-palette]] (both obsolete). Part
 ## Decision
 A new brief overrides the earlier brand lines for the public homepage. Concept: "console at night, but clean", based on a live-sound console.
 
-Fonts (both from Bunny, loaded without blocking first paint):
+Update 2026-11-29: fonts self-hosted, see [[self-hosted-fonts]].
+
+Fonts (originally from Bunny, loaded without blocking first paint):
 - `sans`: Schibsted Grotesk (headings and body).
 - `mono`: JetBrains Mono (labels, times, stats, readouts).
 - Remove `font-script` (Mrs Saint Delafield) from the homepage. Montserrat is no longer used on the homepage.

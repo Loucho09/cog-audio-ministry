@@ -1,5 +1,5 @@
-# Hero CSS console
-Status: done pending owner sign-off (2026-11-29)
+﻿# Hero CSS console
+Status: done (2026-11-29, pushed)
 Phase: 1 (homepage redesign, branch `feature/homepage-redesign`)
 Goal: Owner design 2026-11-29 (`cog_hero_all_breakpoints_readable_channels.html`): a tilted CSS mixing console (readable channels) as the hero visual on phones and tablets, plus a new hero text block on every size. The three.js desk stays on capable desktops.
 Users: visitor
@@ -47,6 +47,15 @@ Changes to the 3D desk itself, other homepage sections, new packages (Allison is
 - Known: in light mode the dark console fades through a soft grey (inherent). See [[Backlog]].
 - Checks 2026-11-29: tests 1029 (1028 pass, 1 skipped), Pint ok, build ok. Lighthouse A11y/BP/SEO 100 on mobile and desktop.
 - Perf (medians of 3, same conditions, base 02c9c39 vs 8c3c50e): mobile 70 → 79, desktop 99 → 99. Mobile is still under 90. Top cost: Style & Layout ~1.7s (console animation/GSAP suspected). See [[Backlog]].
+- Desktop now matches the owner's design screenshot: the console spans the full hero width from 26% down, behind the text, with the design's left-to-right scrim (`.hero-sscr`). The fader track is 460px and the console starts lit.
+- Marquee redesigned: theme tokens `marquee-*`, 1px hairlines, no fades, 8px accent dots instead of CH labels, two rows on a 24s CSS loop. Pauses on hover and off-screen; static under reduced motion. The GSAP velocity effect was removed.
+- Perf: mobile 73 → 85, desktop 97 (median of 5, live PHP server). A11y, Best Practices and SEO 100. Owner chose to push at 85; 90+ moves to Phase 7.
+- Left on mobile: TBT ~500ms (first layout of ~1,400 objects, Alpine.start, home setup).
+- Options for later: content-visibility below the fold (+4, risky); drop Alpine on the homepage; render only the visible channels on phones; a real nginx/php-fpm host (+2). See [[Backlog]].
+- Other: About h2 is no longer hidden from screen readers (a11y fix); `x-ignore` on the console and marquee; meters use direct transforms.
+- Fonts self-hosted (no Bunny). See [[self-hosted-fonts]].
+- Checks: tests 1029 (1028 pass, 1 skipped), Pint ok, build ok, smoke test of 47 requests ok.
+- Status: done 2026-11-29 (pushed, commit c1d09b2).
 
 Tasks: [[hero-css-console-tasks]]
 Notes / decisions: [[hero-join-brand-exception]], [[homepage-console-brand]], [[hero-master-fix]], [[mobile-pass]]
