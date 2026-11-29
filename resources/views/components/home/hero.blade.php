@@ -8,7 +8,7 @@
      Copy: the headline block (always readable) plus four chapter panels for the desktop scroll story (decorative,
      aria-hidden, not shown below lg). Red here is the scoped hero exception
      (brain/Decisions/hero-join-brand-exception.md). --}}
-@props(['nextService' => null])
+@props(['nextService' => null, 'slots' => []])
 {{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'live' => bool] from ServiceSchedule::nextOccurrence(). --}}
 
 @php
@@ -103,10 +103,11 @@
                     @endif
 
                     @if ($nextService)
-                        <p class="mt-4 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-hero-body">
-                            <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal"></span>
-                            <span>{{ $nextService['live'] ? 'Live now' : 'Next service' }} &middot; {{ $nextService['label'] }}</span>
-                        </p>
+                        @php($live = $nextService['live'])
+                        <a data-hero-next data-slots='@json($slots)' data-live-minutes="{{ \App\Support\ServiceSchedule::LIVE_MINUTES }}" data-state="{{ $live ? 'live' : 'next' }}" data-watch-url="{{ config('ministry.livestream_url') }}" @if ($live && config('ministry.livestream_url')) href="{{ config('ministry.livestream_url') }}" target="_blank" rel="noopener" @endif class="mt-4 flex w-fit items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-hero-body">
+                            <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-signal data-[state=live]:bg-red-500 motion-safe:data-[state=live]:animate-pulse" data-hero-next-dot data-state="{{ $live ? 'live' : 'next' }}"></span>
+                            <span data-hero-next-text>{{ $live ? 'LIVE NOW · '.$nextService['clock'].' SERVICE'.(config('ministry.livestream_url') ? ' · WATCH →' : '') : 'NEXT · '.$nextService['label'] }}</span>
+                        </a>
                     @endif
 
                 </div>

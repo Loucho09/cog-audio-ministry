@@ -41,6 +41,9 @@ return [
 
     'facebook_url' => $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),
 
+    // Where the hero "WATCH" link goes while a service is live. Defaults to the Facebook page.
+    'livestream_url' => $httpsUrl(env('MINISTRY_LIVESTREAM_URL')) ?? $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),
+
     'email' => $validEmail(env('MINISTRY_EMAIL', 'cogdasmaaudio@gmail.com')),
 
     // TODO: owner to provide the Messenger link.
