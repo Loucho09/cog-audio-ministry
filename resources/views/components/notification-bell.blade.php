@@ -31,7 +31,7 @@
             @if ($unreadCount > 0)
                 <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
-                    <button type="submit" class="min-h-11 rounded-md px-2 text-sm font-medium text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('Mark all as read') }}</button>
+                    <button type="submit" class="min-h-11 rounded-md px-2 text-sm font-medium text-primary-dark dark:text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('Mark all as read') }}</button>
                 </form>
             @endif
         </div>
@@ -45,7 +45,7 @@
         </div>
 
         <div class="border-t border-text/15 px-2 py-1 text-center">
-            <a href="{{ route('notifications.index') }}" class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('See all') }}</a>
+            <a href="{{ route('notifications.index') }}" class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('See all') }}</a>
         </div>
     </div>
 </div>

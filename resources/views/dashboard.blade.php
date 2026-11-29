@@ -53,7 +53,7 @@
                     </ul>
                     @if ($upcomingDuties->count() > 5)
                         <details class="group mt-4 border-t border-text/10">
-                            <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">
+                            <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-dark dark:text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">
                                 <span class="group-open:hidden">{{ __('Show all (:count)', ['count' => $upcomingDuties->count()]) }}</span>
                                 <span class="hidden group-open:inline">{{ __('Show fewer') }}</span>
                             </summary>
@@ -214,7 +214,7 @@
                     </ul>
                     @if ($serviceRows->count() > 3)
                         <details class="group border-t border-text/10">
-                            <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">
+                            <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-dark dark:text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">
                                 <span class="group-open:hidden">{{ __('Show all (:count)', ['count' => $serviceRows->count()]) }}</span>
                                 <span class="hidden group-open:inline">{{ __('Show fewer') }}</span>
                             </summary>
@@ -259,7 +259,7 @@
                                 <div>
                                     <dt class="font-medium text-text/70">{{ __('Facebook') }}</dt>
                                     <dd class="mt-0.5 break-words">
-                                        <a href="{{ $facebook }}" target="_blank" rel="noopener noreferrer" class="text-primary-dark underline underline-offset-2 hover:no-underline">{{ __('Visit our Facebook page') }}</a>
+                                        <a href="{{ $facebook }}" target="_blank" rel="noopener noreferrer" class="text-primary-dark dark:text-primary underline underline-offset-2 hover:no-underline">{{ __('Visit our Facebook page') }}</a>
                                     </dd>
                                 </div>
                             @endif

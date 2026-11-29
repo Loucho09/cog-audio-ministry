@@ -3,7 +3,7 @@
         {{ $item['service']->name }}
         <span class="text-text/70">&middot; {{ $item['branch']->name }}</span>
         @if ($item['is_own'])
-            <span class="ms-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark">{{ __('Your branch') }}</span>
+            <span class="ms-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">{{ __('Your branch') }}</span>
         @endif
     </span>
     <time datetime="{{ $item['starts_at']->toIso8601String() }}" class="text-text/70">

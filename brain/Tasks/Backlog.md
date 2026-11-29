@@ -127,3 +127,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Pending content TODOs from the homepage improvement (added 2026-11-29; see [[homepage-full-improvement]]): vision and mission (`ministry.vision`, `ministry.mission`), team list, `years_serving` stat, Messenger link, address, real photos
 - `/join` without JavaScript has no services checkboxes (added 2026-11-29; see [[homepage-full-improvement]])
 - Console strips under the desktop headline copy are not clickable (acceptable for now) (added 2026-11-29; see [[hero-css-console]])
+- Audit 2026-11-29 leftovers (overnight audit; small, not fixed):
+  - `--color-primary-dark` in `.dark` (resources/css/app.css) is still #0369A1 although its comment says "light blue in dark mode". Text links fail AA on navy (3:1). Fixed per view by adding `dark:text-primary`; recommend a separate `primary-link` token later so new views cannot repeat the mistake (the token is also a button fill, so do not just change it).
+  - `/join` page: the shared join form uses an `h3` step title directly under the page `h1` (fine on the homepage, where it sits under an `h2`). Add a heading-level prop to `x-join.form`.
+  - Filament `/admin` dark mode uses Filament's default near-black, not the site navy (#0B1120). Decide if the panel should follow [[dark-palette-navy]].
+  - Chrome logs "Transition was aborted because of invalid state. ViewTransition opt-in disabled" after form POST + redirect (login). Harmless (cross-document view transitions skip that navigation), but it shows as a console error.

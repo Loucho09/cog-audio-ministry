@@ -12,7 +12,7 @@
     @if (auth()->user()->must_change_password)
         <p class="mt-6 text-sm text-text/80">
             {{ __('You are using a temporary password. Please set your own on the change password page.') }}
-            <a href="{{ route('password.change') }}" class="font-semibold text-primary-dark underline">{{ __('Change password') }}</a>
+            <a href="{{ route('password.change') }}" class="font-semibold text-primary-dark dark:text-primary underline">{{ __('Change password') }}</a>
         </p>
     @else
         <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-5" data-submit-guard>

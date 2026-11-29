@@ -98,17 +98,17 @@
 
             <ul class="flex flex-col gap-1">
                 <li>
-                    <a href="{{ route('home') }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Homepage</a>
+                    <a href="{{ route('home') }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Homepage</a>
                 </li>
                 <li>
-                    <a href="{{ route('dashboard') }}" @click="open = false" @if (request()->routeIs('dashboard')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" @click="open = false" @if (request()->routeIs('dashboard')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Dashboard</a>
                 </li>
                 <li>
-                    <a href="{{ route('profile.edit') }}" @click="open = false" @if (request()->routeIs('profile.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Profile</a>
+                    <a href="{{ route('profile.edit') }}" @click="open = false" @if (request()->routeIs('profile.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Profile</a>
                 </li>
                 @if ($canSeePanel)
                     <li>
-                        <a href="{{ $panel->getUrl() }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Admin panel</a>
+                        <a href="{{ $panel->getUrl() }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Admin panel</a>
                     </li>
                 @endif
                 <li>

@@ -13,7 +13,7 @@
     <!-- Session Status (success alert) -->
     @if (session('status'))
         <div role="status" class="mb-5 flex items-start gap-3 rounded-xl border border-primary-dark/40 bg-primary-dark/10 px-4 py-3 text-sm font-medium text-text">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-primary-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-primary-dark dark:text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
             <span>{{ session('status') }}</span>
@@ -125,7 +125,7 @@
 
         <div class="flex flex-col-reverse gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
             @if (Route::has('password.request'))
-                <a class="inline-flex min-h-11 items-center justify-center rounded-md px-3 text-sm font-medium text-primary-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
+                <a class="inline-flex min-h-11 items-center justify-center rounded-md px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
