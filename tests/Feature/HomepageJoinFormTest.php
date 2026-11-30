@@ -23,8 +23,10 @@ it('renders the path stepper, the apply button and the role chips in the join se
         expect($html)->toContain($text);
     }
     foreach (JoinRole::cases() as $role) {
-        expect($html)->toContain('role='.$role->value)->toContain(e($role->label()));
+        // Chips are toggle buttons (aria-pressed) that preselect the role and open the form.
+        expect($html)->toContain('data-role-chip="'.$role->value.'"')->toContain(e($role->label()));
     }
+    expect($html)->toContain('aria-pressed=');
     expect($html)->not->toContain('Signal')->and($html)->toContain('Apply to join');
 });
 
