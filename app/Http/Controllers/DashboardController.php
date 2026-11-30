@@ -15,12 +15,13 @@ use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Services\DutyRosterService;
+use App\Services\EquipmentLoanService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans) {}
 
     public function __invoke(Request $request): View
     {
@@ -40,6 +41,7 @@ class DashboardController extends Controller
                 'greeting' => $greeting,
                 'groups' => $this->adminData->for($user),
                 'isSuper' => $user->hasRole('super-admin'),
+                'borrowed' => $this->loans->openLoansOf($user),
                 'links' => [
                     'event' => EventResource::getUrl('create'),
                     'events' => EventResource::getUrl('index'),
@@ -150,6 +152,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'announcements' => $announcements,
+            'borrowed' => $this->loans->openLoansOf($user),
             'availability' => $availability,
             'duties' => $duties,
             'needsReply' => $needsReply,
