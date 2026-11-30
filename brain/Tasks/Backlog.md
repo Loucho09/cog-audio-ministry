@@ -159,3 +159,12 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Pushed 2026-11-30 with owner approval although Perf is below 90.
   - Recommendation: Phase 7 perf pass: defer or split hero 3D and console code on phones; gzip/brotli and cache headers on production; re-measure on the production server.
   - Other Lighthouse flags: target-size on console MUTE/SOLO keys (see the MUTE/SOLO item above); crawlable-anchors on the hero "next service" readout (an `<a>` without `href` that becomes a Watch link only while live; intentional).
+- Apply flow v2 follow-ups (added 2026-11-30; see [[apply-flow-v2]], [[apply-sheet-teleport]]):
+  - a. Tablet gap between Gallery and CH 06 is the standard 96+96px section padding (`py-24`), not a one-off. Ties to the open mobile section rhythm decision (item b in the join modal list above).
+  - b. Success list says "Meet the head of the audio team" (owner brief wording). Pending the open "Meet the head" to "team lead" decision (item c above). Change both together.
+  - c. "Not sure yet" experience/availability option uses the `users` icon because the local Tabler set has no heart icon. Owner to pick another icon or add the heart icon to the set.
+  - d. Review nice-to-haves:
+    - The `focusin` listener could be scoped to the sheet panel instead of the document.
+    - Scrollbar-gap padding on `<html>` may still shift a fixed navbar on desktop. Check at 1024px and 1440px with a classic scrollbar.
+    - Remove the now-unused `JoinApplication::roleLabel()` once nothing calls it.
+    - Add a backfill test for the `roles` JSON column (existing `role` rows become `roles = [role]`).
