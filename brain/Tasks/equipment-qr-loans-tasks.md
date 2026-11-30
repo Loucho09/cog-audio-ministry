@@ -3,7 +3,7 @@ Spec: [[equipment-qr-loans]]
 Start only after: homepage audit branch done, owner approves the module interface in the spec, owner answers the 3 "still to confirm" items (or accepts defaults).
 Branch: `feature/equipment-qr-loans`
 
-- [ ] 1. Data: migrations `equipment_items` + `equipment_loans`, models (`BelongsToBranch`, `$fillable`, token generated on create), factories, policies, seeder (about 10 items per branch, a few open loans). Tests: scoping, policy cross-branch, token not fillable.
+- [x] 1. Data: migrations `equipment_items` + `equipment_loans`, models (`BelongsToBranch`, `$fillable`, token generated on create), factories, policies, seeder (about 10 items per branch, a few open loans). Tests: scoping, policy cross-branch, token not fillable. Done 2026-11-30 (`dbbe496`, review fixes `5a5ea65`). Carry-overs from review: slice 2 double-borrow test (row lock is the only guard); slice 4 hide loan create/edit/delete in Filament (super-admin passes the policy via Gate::before) and keep item `status` read-only while a loan is open.
 - [ ] 2. Service (tests first): `EquipmentLoanService`, `ScanState` + `ReturnCondition` enums, exceptions. Tests: borrow, return, double borrow, not your loan, admin return, damaged → maintenance, other branch.
 - [ ] 3. Scan page: routes, `EquipmentScanController` (thin), Form Request for return, `equipment/scan.blade.php`, login-and-back redirect, throttle. Tests: guest redirect, 404 token, borrow/return over HTTP.
 - [ ] 4. Filament: `EquipmentItemResource` (CRUD, filters, Borrowed-by column, loans relation manager, Mark returned action). Tests: branch-admin sees own branch only.
