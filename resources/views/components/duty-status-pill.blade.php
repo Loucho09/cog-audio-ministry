@@ -3,7 +3,7 @@
 
 @php
     $tone = match ($status) {
-        \App\Enums\DutyStatus::Assigned => 'bg-primary/10 text-primary-dark dark:text-primary',
+        \App\Enums\DutyStatus::Assigned => 'bg-primary/5 text-primary-dark dark:bg-primary/10 dark:text-primary',
         \App\Enums\DutyStatus::SwapRequested => 'bg-accent/10 text-accent-text',
         \App\Enums\DutyStatus::Declined => 'bg-text/5 text-text/70',
         default => 'bg-text/10 text-text',

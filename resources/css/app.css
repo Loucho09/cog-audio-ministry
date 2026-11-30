@@ -102,7 +102,7 @@
     --color-control: 203 213 225; /* #CBD5E1 outline button edge (site-wide, non-hero) */
     --color-text: 15 23 42; /* #0F172A (headings) */
     --color-body: 51 65 85; /* #334155 */
-    --color-muted: 100 116 139; /* #64748B (4.5:1 on background) */
+    --color-muted: 91 107 128; /* #5B6B80 (4.8:1 on background #EEF2F7, 5.2:1 on section; was #64748B at 4.2:1) */
     --color-primary: 2 132 199; /* #0284C7 (links, focus rings, decorative) */
     --color-primary-dark: 3 105 161; /* #0369A1 (small text links in light, alias of button) */
     --color-button: 3 105 161; /* #0369A1 (filled buttons, both themes) */

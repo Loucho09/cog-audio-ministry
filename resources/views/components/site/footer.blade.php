@@ -12,7 +12,7 @@
         ['label' => 'Contact', 'href' => route('home').'#contact'],
     ])->filter()->values();
 
-    $linkClasses = 'link-fader inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [overflow-wrap:anywhere]';
+    $linkClasses = 'link-fader inline-flex min-h-11 min-w-11 max-w-full items-center gap-3 rounded-sm text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [overflow-wrap:anywhere]';
     $headingClasses = 'font-mono text-xs uppercase tracking-[0.12em] text-white/60';
 @endphp
 
