@@ -168,3 +168,10 @@ Parked ideas. Add them here instead of starting them mid-feature.
     - Scrollbar-gap padding on `<html>` may still shift a fixed navbar on desktop. Check at 1024px and 1440px with a classic scrollbar.
     - Remove the now-unused `JoinApplication::roleLabel()` once nothing calls it.
     - Add a backfill test for the `roles` JSON column (existing `role` rows become `roles = [role]`).
+- Equipment (from v1 build, 2026-11-30; see [[equipment-qr-loans]], [[equipment-qr-loans-tasks]]):
+  - Overdue reminders (scheduler + Phase 5 notifications).
+  - Optional in-app scanner for stock checks (`qr-scanner` npm; the phone camera already works in v1).
+  - Stock-check mode: scan every item and update `last_checked_at`.
+  - Phase 7: add "set `APP_URL` before printing QR labels" to `DEPLOY.md` and the production checklist.
+  - Scan page runs one extra open-loan query (`stateFor`). Minor.
+  - Decide on item delete (v1 retires items instead; see the owner questions in [[equipment-qr-loans-tasks]]).

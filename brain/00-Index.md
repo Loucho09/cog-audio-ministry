@@ -73,6 +73,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[symfony-security-patch-2026-11-30]]: Symfony 8.1.12+ security patch via `composer update -W`, composer audit clean (2026-11-30)
 - [[apply-sheet-teleport]]: Apply sheet rendered with `x-teleport="body"`; `content-visibility` containment traps fixed-position modals inside sections; never put a modal in a section (2026-11-30)
 - [[apply-flow-owner-choices-2026-11-30]]: owner choices for the Apply flow (email required, branch in step 2, roles JSON, modal on desktop) and brand exceptions (2026-11-30)
+- [[package-php-qrcode]]: chillerlan/php-qrcode for server-side SVG QR labels (2026-11-30)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -104,6 +105,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[dashboard-ux-polish]]: member and admin dashboard UX polish from a UI audit (Phase 5, done 2026-11-26)
 - [[remove-branch-head]]: remove branch-head role, admin limit per branch (Phase 4, done, merged; tasks in [[remove-branch-head-tasks]])
 - [[loading-states]]: progress bar, view transitions, image skeletons, submit guard, admin skeletons, scroll reveal (UI polish add-on before Phase 3, done and merged 2026-11-25; tasks in [[loading-states-tasks]])
+- [[equipment-qr-loans]]: QR labels on audio gear, scan with phone to borrow and return, Filament admin, label sheet (Phase 6 v1, done 2026-11-30 on `feature/equipment-qr-loans`, not merged; tasks in [[equipment-qr-loans-tasks]])
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)
