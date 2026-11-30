@@ -1,0 +1,101 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+body{margin:0;background:#fff;padding:14px}
+.ap{--bg:#0B1120;--sh:#111827;--card:#0f172a;--bd:#243047;--tx:#E2E8F0;--tx2:#CBD5E1;--mu:#94A3B8;--ph:#5b6779;--acc:#38BDF8;--pri:#0369a1;--ok:#22c55e;--sel:rgba(14,165,233,.12);--in:#0b1220}
+.ap.light{--bg:#EEF2F7;--sh:#fff;--card:#fff;--bd:#DDE3EA;--tx:#0F172A;--tx2:#334155;--mu:#64748B;--ph:#a3aebd;--acc:#0284C7;--sel:rgba(2,132,199,.08);--in:#f8fafc}
+.ap *{box-sizing:border-box}
+.ph{width:360px;height:760px;border:9px solid #111;border-radius:40px;overflow:hidden;position:relative;background:var(--bg);color:var(--tx);font-family:'Schibsted Grotesk',Inter,sans-serif,sans-serif}
+.m{font-family:'JetBrains Mono','DejaVu Sans Mono',monospace,monospace;letter-spacing:.1em}
+.pg{padding:56px 20px 0}
+.ov{position:absolute;inset:0;background:rgba(2,6,15,.62);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:93%;background:var(--sh);border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .38s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.sheet.on{transform:none}
+.hd{padding:8px 18px 10px;flex:none}
+.grab{width:38px;height:4px;border-radius:9px;background:var(--bd);margin:0 auto 10px}
+.bar{display:flex;gap:5px;margin-top:10px}.bar i{flex:1;height:4px;border-radius:9px;background:var(--bd)}.bar i.on{background:var(--acc)}
+.bd{flex:1;overflow:auto;padding:4px 18px 16px}
+.ft{flex:none;padding:10px 18px 18px;border-top:1px solid var(--bd);display:flex;gap:8px;background:var(--sh)}
+.btn{height:48px;border-radius:12px;border:0;font:700 12.5px 'JetBrains Mono','DejaVu Sans Mono',monospace;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.pri{flex:1;background:var(--pri);color:#fff}.pri:disabled{opacity:.4}
+.sec{width:88px;background:transparent;border:1px solid var(--bd);color:var(--tx2)}
+.role{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;margin-bottom:8px;font-family:inherit}
+.role.on{border-color:var(--acc);background:var(--sel)}
+.ic{width:38px;height:38px;border-radius:10px;background:var(--sel);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.ck{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--bd);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.role.on .ck{background:var(--acc);border-color:var(--acc)}
+.lb{font-size:13px;font-weight:700;margin:12px 0 6px;display:flex;justify-content:space-between}
+.lb span{font-weight:400;color:var(--mu);font-size:11.5px}
+.inp{display:flex;align-items:center;height:48px;border-radius:12px;border:1.5px solid var(--bd);background:var(--in);padding:0 12px;gap:8px}
+.inp.foc{border-color:var(--acc);box-shadow:0 0 0 3px var(--sel)}
+.inp.err{border-color:#f87171}
+.inp input{flex:1;border:0;background:transparent;color:var(--tx);font:500 15px 'Schibsted Grotesk',Inter,sans-serif;outline:none;min-width:0}
+.inp input::placeholder{color:var(--ph)}
+.pre{color:var(--mu);font-size:14px;padding-right:8px;border-right:1px solid var(--bd)}
+.hint{font-size:11.5px;color:var(--mu);margin-top:5px}.hint.e{color:#f87171}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:9px 12px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx2);font:500 13px 'Schibsted Grotesk',Inter,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--acc);background:var(--sel);color:var(--tx)}
+textarea{width:100%;height:70px;border-radius:12px;border:1.5px solid var(--bd);background:var(--in);color:var(--tx);font:500 14px 'Schibsted Grotesk',Inter,sans-serif;padding:10px 12px;resize:none;outline:none}
+textarea::placeholder{color:var(--ph)}
+.done{text-align:center;padding:30px 10px 0}
+.tick{width:68px;height:68px;border-radius:50%;background:rgba(34,197,94,.14);color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px}
+.nx{text-align:left;margin-top:18px;border:1px solid var(--bd);border-radius:14px;padding:4px 14px}
+.nx div{display:flex;gap:10px;padding:10px 0;font-size:13px;color:var(--tx2);border-bottom:1px solid var(--bd)}.nx div:last-child{border:0}
+.nx b{font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;color:var(--acc);font-size:11px;padding-top:2px}
+.topc{display:flex;justify-content:space-between;align-items:center}
+.x{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--tx2);font-size:18px;display:flex;align-items:center;justify-content:center}
+.hdr{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:9px;padding:0 18px;background:linear-gradient(var(--bg),transparent)}
+.ap.tab .ph{width:620px;height:820px;border-radius:30px}
+.ap.tab .pg{padding:70px 44px 0}
+.ap.tab .sheet{left:50%;right:auto;top:50%;bottom:auto;width:470px;height:auto;max-height:88%;border-radius:20px;transform:translate(-50%,-50%);display:none}
+.ap.tab .sheet.on{display:flex}
+.ap.tab .grab{display:none}
+.ap.tab .hd{padding-top:18px}
+</style></head><body>
+<div class="ap" id="ap"><div class="ph">
+ <div class="hdr"><div style="width:28px;height:28px;border-radius:50%;background:#000;border:1px solid #334155"></div><div style="font:800 12px 'Schibsted Grotesk',Inter,sans-serif">COG Audio Ministry<div class="m" style="font-size:8px;color:var(--mu);font-weight:500">DASMARIÑAS</div></div></div>
+ <div class="pg">
+  <div class="m" style="font-size:10px;color:var(--mu)">CH 06 — JOIN</div>
+  <div style="font-weight:800;font-size:34px;margin-top:8px;letter-spacing:-1px">Serve with us.</div>
+  <div style="font-size:14px;color:var(--tx2);margin-top:8px;line-height:1.5">You do not need to be an expert. We will gladly teach and walk with you. Halina at sumama sa amin!</div>
+  <button class="btn pri" id="open" style="width:100%;margin-top:16px;max-width:360px">APPLY TO JOIN →</button>
+  <div class="m" style="font-size:9.5px;color:var(--mu);margin:18px 0 8px">OR PICK WHERE TO START</div>
+  <div class="chips" id="pchips"></div>
+ </div>
+ <div class="ov" id="ov"></div>
+ <div class="sheet" id="sheet">
+  <div class="hd"><div class="grab"></div>
+   <div class="topc"><div class="m" id="stp" style="font-size:10px;color:var(--mu)">STEP 1 OF 3</div><div class="x">×</div></div>
+   <div id="ttl" style="font-weight:800;font-size:21px;margin-top:4px"></div>
+   <div id="sub" style="font-size:13px;color:var(--mu);margin-top:2px"></div>
+   <div class="bar" id="bar"><i></i><i></i><i></i></div>
+  </div>
+  <div class="bd" id="bd"></div>
+  <div class="ft" id="ft"></div>
+ </div>
+</div></div>
+<script>
+const IC={"ti-adjustments-horizontal": "<svg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2\"/><circle cx=\"14\" cy=\"6\" r=\"2\"/><circle cx=\"8\" cy=\"12\" r=\"2\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/></svg>", "ti-broadcast": "<svg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M18.4 18.4a9 9 0 1 0-12.8 0M15.5 15.5a5 5 0 1 0-7 0\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>", "ti-plug": "<svg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4\"/></svg>", "ti-microphone-2": "<svg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>", "ti-heart-handshake": "<svg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6\"/></svg>"};const $=id=>document.getElementById(id);
+const ROLES=[['ti-adjustments-horizontal','Sound / FOH & monitors','Mix the service the church hears'],['ti-broadcast','Livestream','Run cameras and the online stream'],['ti-plug','Stage / patching','Set up mics, cables and stands'],['ti-microphone-2','Recording','Capture worship and messages'],['ti-heart-handshake','Not sure yet','We will help you find your fit']];
+const T=[['Where would you like to serve?','Pick one or more. You can change later.'],['How can we reach you?','So the team lead can message you.'],['When are you free?','Almost done. This helps us plan training.']];
+$('pchips').innerHTML=ROLES.map(r=>`<span class="chip">${r[1]}</span>`).join('');
+function show(s,o){const b=$('bd');$('ov').classList.add('on');$('sheet').classList.add('on');
+ if(s===3){$('stp').textContent='DONE';$('ttl').textContent='';$('sub').textContent='';$('bar').style.display='none';
+  $('ft').innerHTML='<button class="btn pri">BACK TO SITE</button>';
+  b.innerHTML=`<div class="done"><div class="tick">✓</div><div style="font-weight:800;font-size:22px">Salamat, Juan!</div><div style="font-size:14px;color:var(--tx2);margin-top:6px;line-height:1.5">Your application is in. A team lead will message you on <b>+63 917 123 4567</b> within 3 days.</div><div class="nx"><div><b>01</b>Meet the head of the audio team after a service</div><div><b>02</b>Shadow a volunteer for one Sunday</div><div><b>03</b>Start serving with a buddy beside you</div></div></div>`;return}
+ $('stp').textContent=`STEP ${s+1} OF 3`;[$('ttl').textContent,$('sub').textContent]=T[s];[...$('bar').children].forEach((x,i)=>x.classList.toggle('on',i<=s));
+ $('ft').innerHTML=`${s>0?'<button class="btn sec">BACK</button>':''}<button class="btn pri" ${o.dis?'disabled':''}>${s===2?'SEND APPLICATION':'CONTINUE →'}</button>`;
+ if(s===0)b.innerHTML=ROLES.map((r,i)=>{const on=(o.sel||[]).includes(i);return `<div class="role ${on?'on':''}"><span class="ic">${IC[r[0]]}</span><span><span style="display:block;font-weight:700;font-size:14.5px">${r[1]}</span><span style="display:block;font-size:12.5px;color:var(--mu);margin-top:1px">${r[2]}</span></span><span class="ck">${on?'✓':''}</span></div>`}).join('');
+ if(s===1)b.innerHTML=`<div class="lb">Full name</div><div class="inp ${o.err?'':'foc'}"><input value="${o.name||''}" placeholder="e.g. Juan Dela Cruz"></div><div class="hint"></div>
+ <div class="lb">Mobile number</div><div class="inp ${o.err?'err':''}"><span class="pre">+63</span><input value="${o.mob||''}" placeholder="e.g. 917 123 4567"></div><div class="hint ${o.err?'e':''}">${o.err?'Use a PH mobile number like 917 123 4567.':'We will text or Viber you here.'}</div>
+ <div class="lb">Email <span>optional</span></div><div class="inp"><input placeholder="you@email.com"></div>`;
+ if(s===2){const W=['Sunday 1st service','Sunday 2nd service','Wednesday prayer','Youth night','Special events'],L=['Brand new','Some experience','I have served before'];
+  b.innerHTML=`<div class="lb">Pick all that work</div><div class="chips">${W.map((w,i)=>`<span class="chip ${[0,4].includes(i)?'on':''}">${w}</span>`).join('')}</div><div class="lb">Your experience</div><div class="chips">${L.map((l,i)=>`<span class="chip ${i===0?'on':''}">${l}</span>`).join('')}</div><div class="lb">Anything we should know? <span>optional</span></div><textarea placeholder="e.g. I play guitar, free after 3 PM"></textarea>`}}
+const q=new URLSearchParams(location.search);
+if(q.get('light'))$('ap').classList.add('light');if(q.get('tab'))$('ap').classList.add('tab');
+const s=q.get('s');
+if(s!==null){const o=JSON.parse(q.get('o')||'{}');show(+s,o)}
+</script></body></html>
