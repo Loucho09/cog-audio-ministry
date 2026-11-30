@@ -22,7 +22,8 @@ it('shows the scanner page to a member', function () {
     $this->actingAs($this->member)->get(route('equipment.scanner'))
         ->assertOk()
         ->assertSee('CH', false)
-        ->assertSee('id="scanner-root"', false)
+        ->assertSee('equipmentScanner({ origin: ', false)
+        ->assertSee('Type the code instead')
         ->assertSee(route('equipment.scanner.code'), false);
 });
 
