@@ -7,17 +7,23 @@
 
 @php
     // Must be rendered inside <x-join.scope> (Alpine component joinForm, resources/js/join-form.js).
-    $input = 'mt-1.5 block w-full min-h-12 rounded-console border border-control bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-signal aria-[invalid=true]:border-live';
+    // text-base (16px) on every field: smaller inputs make iOS zoom the page on focus.
+    $input = 'mt-1.5 block w-full min-h-12 rounded-console border border-control bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-muted/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-signal aria-[invalid=true]:border-live';
     $label = 'block text-sm font-semibold text-text';
     $errorClass = 'mt-1.5 text-sm font-medium text-live';
     $card = 'group-has-[:checked]/opt:border-primary-dark group-has-[:checked]/opt:bg-primary/10 group-has-[:checked]/opt:text-text group-has-[:focus-visible]/opt:ring-2 group-has-[:focus-visible]/opt:ring-signal flex min-h-12 w-full items-center gap-3 rounded-console border border-control bg-surface px-3.5 py-2.5 text-base text-body transition-colors hover:border-primary/60';
     $dot = 'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-control group-has-[:checked]/opt:border-primary-dark group-has-[:checked]/opt:before:block before:hidden before:h-2 before:w-2 before:rounded-full before:bg-primary-dark';
+    // Homepage: an h3 under the section's h2. /join page: an h2 under the page h1.
+    $titleLevel = $sheet ? 3 : 2;
     $stepTitles = [1 => 'About you', 2 => 'Where you will serve', 3 => 'A little more'];
 @endphp
 
 @if ($sheet)
-    {{-- Backdrop: 35% slate in light, a deeper navy in dark. Phones only, only while the sheet is open. --}}
-    <div x-show="isSheet && open" x-cloak x-transition.opacity.duration.200ms @click="close()" aria-hidden="true" class="fixed inset-0 z-[65] bg-slate-900/35 dark:bg-slate-950/60 lg:hidden"></div>
+{{-- Host: below 1024px join-form.js moves it to the end of <body> (out of the content-visibility section, see
+     resources/js/join-form.js), from 1024px it stays here and the panel is the inline card. --}}
+<div x-ref="host">
+    {{-- Backdrop: whole screen, above the header (z-modal). Phones and tablets only, only while open. --}}
+    <div x-show="isSheet && open" x-cloak x-transition.opacity.duration.200ms @click="close()" @touchmove.prevent aria-hidden="true" data-join-backdrop class="join-backdrop fixed inset-0 z-modal bg-slate-900/40 dark:bg-slate-950/70 lg:hidden"></div>
 @endif
 
 <div
@@ -26,22 +32,34 @@
     @if ($sheet)
         :role="isSheet ? 'dialog' : null"
         :aria-modal="isSheet ? 'true' : null"
+        :tabindex="isSheet ? '-1' : null"
         :inert="hidden"
         :aria-hidden="hidden ? 'true' : null"
         @keydown.tab="trapFocus($event)"
+        @touchstart="dragStart($event)"
+        @touchmove="dragMove($event)"
+        @touchend="dragEnd()"
+        @touchcancel="dragEnd()"
         :data-open="open ? 'true' : 'false'"
-        class="max-lg:invisible max-lg:translate-y-full max-lg:data-[open=true]:visible max-lg:data-[open=true]:translate-y-0 fixed inset-x-0 bottom-0 z-[70] max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-console border-t border-border bg-white shadow-none transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-section lg:static lg:z-auto lg:max-h-none lg:overflow-visible lg:rounded-console lg:border lg:bg-surface lg:dark:bg-surface"
+        data-lenis-prevent
+        class="join-panel border-border bg-white focus:outline-none dark:bg-section lg:rounded-console lg:border lg:bg-surface lg:dark:bg-surface"
     @else
         class="rounded-console border border-border bg-surface"
     @endif
     aria-labelledby="join-form-title"
 >
-    <div class="p-5 sm:p-6 lg:p-8">
+    @if ($sheet)
+        {{-- Drag handle (phone sheet): swipe down more than 80px to close. --}}
+        <div data-drag-handle aria-hidden="true" class="flex justify-center pt-2.5 md:hidden lg:hidden">
+            <span class="h-1 w-10 rounded-full bg-border"></span>
+        </div>
+    @endif
+    <div class="{{ $sheet ? 'join-panel-body ' : '' }}p-5 sm:p-6 lg:p-8">
         {{-- Header: step readout, progress, and the close button (phone sheet only). --}}
         <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
                 <p class="t-label text-muted" aria-live="polite"><span x-show="!done">Step <span x-text="step"></span> of 3</span><span x-show="done" x-cloak>Application sent</span></p>
-                <h3 id="join-form-title" class="mt-2 text-2xl font-semibold tracking-tight text-text" x-text="done ? 'Thank you!' : ({{ \Illuminate\Support\Js::from($stepTitles) }})[step]">{{ $stepTitles[1] }}</h3>
+                <h{{ $titleLevel }} id="join-form-title" class="mt-2 text-2xl font-semibold tracking-tight text-text" x-text="done ? 'Thank you!' : ({{ \Illuminate\Support\Js::from($stepTitles) }})[step]">{{ $stepTitles[1] }}</h{{ $titleLevel }}>
             </div>
             @if ($sheet)
                 <button type="button" data-close @click="close()" x-show="isSheet" x-cloak class="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-body hover:bg-text/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal" aria-label="Close the application form">
@@ -75,7 +93,7 @@
                 </div>
                 <div>
                     <label for="join-contact_number" class="{{ $label }}">Mobile number</label>
-                    <input type="tel" inputmode="tel" id="join-contact_number" name="contact_number" x-model="data.contact_number" value="{{ old('contact_number') }}" maxlength="30" autocomplete="tel" required placeholder="0917 123 4567" class="{{ $input }}" :aria-invalid="error('contact_number') ? 'true' : 'false'" :aria-describedby="error('contact_number') ? 'join-err-contact_number' : null">
+                    <input type="tel" inputmode="tel" id="join-contact_number" name="contact_number" x-model="data.contact_number" value="{{ old('contact_number') }}" maxlength="30" autocomplete="tel" required placeholder="e.g. 0917 123 4567" class="{{ $input }}" :aria-invalid="error('contact_number') ? 'true' : 'false'" :aria-describedby="error('contact_number') ? 'join-err-contact_number' : null">
                     <p id="join-err-contact_number" x-show="error('contact_number')" x-text="error('contact_number')" class="{{ $errorClass }}"></p>
                 </div>
                 <div>
@@ -155,8 +173,9 @@
 
             <p x-show="formError" x-cloak x-text="formError" role="alert" class="mt-5 rounded-console border border-live/40 bg-live-tint/50 px-3.5 py-2.5 text-sm font-medium text-live dark:bg-live-tint/30"></p>
 
-            <div class="mt-7 flex flex-wrap items-center gap-3">
-                <button type="button" x-show="step > 1" x-cloak @click="back()" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-console border border-control px-5 font-mono text-sm font-medium uppercase tracking-[0.12em] text-text hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-signal">&larr; Back</button>
+            {{-- Actions: a sticky footer inside the modal (always visible above the fields), full width on phones. --}}
+            <div class="{{ $sheet ? 'join-panel-footer bg-white dark:bg-section lg:bg-transparent lg:dark:bg-transparent ' : '' }}mt-7 flex flex-wrap items-center gap-3">
+                <button type="button" x-show="step > 1" x-cloak @click="back()" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-console border border-control px-5 sm:flex-none font-mono text-sm font-medium uppercase tracking-[0.12em] text-text hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-signal">&larr; Back</button>
                 <button type="submit" :disabled="submitting" :aria-busy="submitting ? 'true' : null" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-console bg-button px-6 font-mono text-sm font-medium uppercase tracking-[0.12em] text-white transition-colors hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-70 sm:flex-none">
                     <span x-show="step < 3">Continue &rarr;</span>
                     <span x-show="step === 3 && !submitting" x-cloak>Send application</span>
@@ -176,3 +195,6 @@
         </div>
     </div>
 </div>
+@if ($sheet)
+</div>
+@endif

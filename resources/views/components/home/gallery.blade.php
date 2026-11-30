@@ -138,7 +138,7 @@
                 </ul>
 
                 {{-- Teleported to <body> so the fixed dialog is not trapped inside this section's stacking context
-                     (the section uses isolate, and the navbar sits above it at z-50). The dialog uses z-[60]. --}}
+                     (the section uses isolate, and the navbar sits above it at z-50). The dialog uses z-modal. --}}
                 <template x-teleport="body">
                     <div
                         x-ref="dialog"
@@ -150,7 +150,7 @@
                         data-lenis-prevent
                         x-bind:aria-labelledby="(images[current]?.title || images[current]?.alt) ? 'gallery-caption' : null"
                         x-bind:aria-label="(images[current]?.title || images[current]?.alt) ? null : 'Photo viewer'"
-                        class="fixed inset-0 z-[60] flex overflow-y-auto bg-text/95 p-4 dark:bg-background/95"
+                        class="fixed inset-0 z-modal flex overflow-y-auto bg-text/95 p-4 dark:bg-background/95"
                         x-on:click.self="close()"
                     >
                         <div class="m-auto flex w-full max-w-4xl flex-col items-center" x-on:click.self="close()">

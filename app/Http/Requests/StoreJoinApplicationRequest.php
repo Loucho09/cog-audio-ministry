@@ -49,7 +49,8 @@ class StoreJoinApplicationRequest extends FormRequest
         return [
             'full_name' => ['required', 'string', 'max:120'],
             'age' => ['nullable', 'integer', 'min:1', 'max:120'],
-            'contact_number' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
+            // Philippine mobile: 09XX XXX XXXX or +63 9XX XXX XXXX, spaces or dashes optional (same rule as join-form.js).
+            'contact_number' => ['required', 'string', 'max:30', 'regex:/^(?:09\d{2}|\+63[\s-]?9\d{2})[\s-]?\d{3}[\s-]?\d{4}$/D'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'facebook_url' => ['nullable', 'url:https', 'max:255'],
             'branch_id' => ['required', 'integer', Rule::exists('branches', 'id')],
@@ -66,6 +67,7 @@ class StoreJoinApplicationRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'contact_number.regex' => 'Please use a PH mobile number, e.g. 0917 123 4567 or +63 917 123 4567.',
             'consent.accepted' => 'Please tick the box to let us contact you about your application.',
             'role.required' => 'Please choose where you would like to serve.',
             'experience.required' => 'Please tell us your experience level.',

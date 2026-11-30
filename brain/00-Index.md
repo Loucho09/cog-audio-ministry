@@ -69,8 +69,11 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[self-hosted-fonts]]: fonts served from `public/fonts/ministry`, Bunny removed, preloads in the public layout (2026-11-29)
 - [[homepage-full-improvement-decisions]]: 3D desk stays off, branch labels, join recipients, role/experience back in the join form, hero console colour exception, Lighthouse both ways (2026-11-29)
 - [[console-hero-color-exception]]: controllable console may use amber and red, no green; hero console only; scroll chapters removed (2026-11-29)
+- [[e2e-python-playwright]]: browser tests in `tests/e2e/*.py` with Python Playwright; no new package (2026-11-30)
+- [[symfony-security-patch-2026-11-30]]: Symfony 8.1.12+ security patch via `composer update -W`, composer audit clean (2026-11-30)
 
 ## Features
+- [[join-modal-fix-and-audit]]: Apply sheet fix below 1024px (content-visibility containment), PH phone validation, full-site audit; done, pushed 2026-11-30 with owner approval (Lighthouse mobile perf below 90, see the Phase 7 item in [[Backlog]]); decisions b-i still open in [[Backlog]]
 - [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done pending owner check and push 2026-11-29; branch `homepage-hero-redesign`; tasks in [[homepage-full-improvement-tasks]])
 - [[hero-controllable-console]]: playable 16-channel mixing desk hero with Web Audio "Amazing Grace", scenes, EQ, challenge (Phase 1 follow-up, done pending push 2026-11-29; replaces [[hero-css-console]] and [[hero-console-story]])
 - ~~[[hero-css-console]]~~ (obsolete 2026-11-29): CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])
