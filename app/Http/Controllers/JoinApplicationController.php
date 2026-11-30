@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class JoinApplicationController extends Controller
@@ -27,16 +28,22 @@ class JoinApplicationController extends Controller
         // The lock stops two simultaneous submits with one email from both passing the duplicate check.
         $email = $request->validated('email');
 
-        $saved = Cache::lock('join-application:'.$email, 10)->block(5, function () use ($request, $email) {
+        $ten = $request->validated('contact_number');
+        $roles = array_values($request->validated('roles'));
+
+        $saved = Cache::lock('join-application:'.$email, 10)->block(5, function () use ($request, $email, $ten, $roles) {
             if (StoreJoinApplicationRequest::emailTaken($email)) {
                 return false;
             }
 
             return JoinApplication::create([
                 ...$request->safe()->only([
-                    'full_name', 'age', 'contact_number', 'email', 'facebook_url',
-                    'branch_id', 'role', 'experience', 'available_services', 'message',
+                    'full_name', 'age', 'email', 'facebook_url',
+                    'branch_id', 'experience', 'available_services', 'special_events', 'message',
                 ]),
+                'contact_number' => StoreJoinApplicationRequest::storedNumber($ten),
+                'roles' => $roles,
+                'role' => $roles[0],
                 'consented_at' => now(),
             ]);
         });
@@ -49,7 +56,12 @@ class JoinApplicationController extends Controller
         $notifyStaff->handle($saved);
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'message' => StoreJoinApplicationRequest::SUCCESS_MESSAGE], 201);
+            return response()->json([
+                'ok' => true,
+                'message' => StoreJoinApplicationRequest::SUCCESS_MESSAGE,
+                'first_name' => Str::before($saved->full_name, ' '),
+                'contact_number' => StoreJoinApplicationRequest::displayNumber($ten),
+            ], 201);
         }
 
         return redirect()->route('join.thanks');
