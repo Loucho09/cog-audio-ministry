@@ -1,5 +1,5 @@
 # Equipment QR borrow and return
-Status: in progress (interface approved 2026-11-30; branch `feature/equipment-qr-loans`)
+Status: done 2026-11-30 (v1, branch `feature/equipment-qr-loans`, not merged; owner browser check pending)
 Phase: 6 (first feature of Equipment)
 Goal: every piece of audio gear (mic, cable, IEM pack, stand, DI box) has a QR label. A member scans it with their phone camera to borrow it, and scans again to return it. Admins always know what is out, who has it, and since when. Replaces paper logbooks and barcode scanners: any phone camera works, no extra hardware.
 Users: member (borrows/returns own items), branch-admin (manages own branch's items, prints labels, sees and closes loans), super-admin (all branches).
@@ -81,3 +81,9 @@ Seam: none needed beyond the service (no external service). QR rendering is a sm
 
 Tasks: [[equipment-qr-loans-tasks]]
 Notes / decisions: [[package-php-qrcode]]
+
+## Built notes
+- Short code on labels is `EQ-0001` (item id, for humans only; never part of the token).
+- Labels encode the absolute URL from `APP_URL`, so `APP_URL` must be right before printing.
+- Items with loan history cannot change branch.
+- No delete in v1 (retire instead; loan history is kept).
