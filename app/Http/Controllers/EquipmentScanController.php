@@ -24,6 +24,8 @@ class EquipmentScanController extends Controller
             'borrowerFirstName' => $item->openLoan?->borrowerFirstName(),
             'state' => $this->loans->stateFor($request->user(), $item),
             'conditions' => ReturnCondition::cases(),
+            // Same-branch admins (and super-admin) may close someone else's loan here.
+            'canReturnForOther' => $request->user()->can('update', $item),
         ]);
     }
 
