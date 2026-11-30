@@ -1,202 +1,146 @@
 import { lockScroll, unlockScroll } from './scroll-lock';
 
 /**
- * Join form (Alpine component "joinForm"), used by the homepage Join section and the /join page, so both stay in sync.
+ * Apply form (Alpine component "joinForm"), shared by the homepage modal and the inline /join form.
  *
- * - Three steps with client-side required checks; the server (StoreJoinApplicationRequest) stays the source of truth
- *   and its 422 errors are shown on the step that owns the field.
- * - Below 1024px the form is a modal: a bottom sheet on phones (< 768px), a centred dialog on tablets (768-1023px).
- *   From 1024px it is an inline card that is always visible. On /join (sheet: false) it is always inline.
- * - While it is a modal, its host (backdrop + panel) is moved to the end of <body>. Homepage sections below the hero use
- *   content-visibility on phones and tablets (app.css), which makes each section the containing block of its
- *   position: fixed children, so a fixed sheet left inside #join is placed against the section, not the screen.
- *   From 1024px the host goes back to its place in the section. (Alpine keeps a moved node's bindings.)
- * - Open: page scroll locked (position restored on close), the rest of the page inert, focus trapped, Esc / backdrop /
- *   swipe down (phone) close it, focus returns to the opener. Touch devices do not autofocus a field (no keyboard pop).
- * - Opens from: the Apply button and role chips (openForm), the window event "join:open" ({ role }),
- *   and the URL: "#join?role=sound" or "?role=sound".
+ * - Homepage (sheet: true): components/join/form.blade.php teleports the overlay and panel to <body>, so no transformed,
+ *   filtered or contained section can clip them. Below 640px: a bottom sheet (93dvh, swipe down on the handle closes).
+ *   From 640px: a centred dialog (max 560px wide, 86dvh tall). Overlay z-join-overlay (90), sheet z-join-sheet (100).
+ * - Open: page scroll locked (scroll-lock.js; Lenis pauses through the body class; position restored on close), the rest of
+ *   the page inert, focus trapped, Esc / overlay tap / x close (confirm when answers are filled in). history.pushState on
+ *   open; popstate (Android back) closes; a close from the UI goes back one history entry so none is left behind.
+ * - Draft: every change is saved to localStorage (try/catch). Reopening keeps it; a successful send clears it.
+ * - Keyboard: the overlay follows visualViewport, so the focused field and the footer stay on screen.
+ * - Steps: client checks on blur and on CONTINUE. The server (StoreJoinApplicationRequest) stays the source of truth; its
+ *   422 errors are mapped to fields and the first step with an error is shown. Without JS the form posts normally.
+ * - sheet: false (/join page): the same steps as an inline card; no overlay, history or scroll lock.
+ * - Opens from: the Apply button and role chips (openForm), the window event "join:open" ({ role }), and the URL:
+ *   "#join?role=sound" or "?role=sound".
  */
+
 const STEP_FIELDS = {
-    1: ['full_name', 'contact_number', 'email'],
-    2: ['role', 'branch_id'],
-    3: ['experience', 'available_services', 'message', 'consent'],
+    1: ['roles'],
+    2: ['full_name', 'contact_number', 'email', 'branch_id'],
+    3: ['availability', 'experience', 'message', 'consent'],
 };
 
-// Philippine mobile number: 09XX XXX XXXX or +63 9XX XXX XXXX (spaces or dashes optional). Same rule as the server.
-const PHONE = /^(?:09\d{2}|\+63[\s-]?9\d{2})[\s-]?\d{3}[\s-]?\d{4}$/;
-
-const DESKTOP = '(min-width: 1024px)';
-const PHONE_LAYOUT = '(max-width: 767.98px)';
+const DRAFT_KEY = 'cog-join-draft';
+const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
+const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'consent'];
+const SHEET_LAYOUT = '(max-width: 639.98px)';
 const DRAG_CLOSE = 80;
+const CLOSE_CONFIRM = 'Leave? Your answers are saved.';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+const MOBILE = /^9\d{9}$/;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default (config) => {
-    // The form's own elements, kept outside Alpine's reactive data (DOM nodes must not be proxied). $refs cannot be used
-    // once the host is moved to <body>: it resolves from the element a handler runs on, which is then outside the component.
-    const els = {};
+/** Digits only; a 63 country code (12 digits) or a leading 0 (11 digits) is dropped. Same rule as the server. */
+export function normalizeMobile(value) {
+    let digits = String(value ?? '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('63')) digits = digits.slice(2);
+    else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    return digits;
+}
 
+/** Display while typing: "917 123 4567" (the +63 is a fixed prefix in the field). */
+export function formatMobile(value) {
+    let digits = String(value ?? '').replace(/\D/g, '');
+    if (digits.length >= 12 && digits.startsWith('63')) digits = digits.slice(2);
+    else if (digits.length > 1 && digits.startsWith('0')) digits = digits.slice(1);
+    digits = digits.slice(0, 10);
+    return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
+}
+
+const blank = () => ({
+    roles: [],
+    full_name: '',
+    contact_number: '',
+    email: '',
+    branch_id: '',
+    available_services: [],
+    special_events: false,
+    experience: '',
+    message: '',
+    consent: false,
+    website: '',
+});
+
+const coarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
+
+export default (config) => {
     return {
         sheet: config.sheet,
         roles: config.roles,
         branches: config.branches,
         services: config.services,
         open: !config.sheet,
-        desktop: window.matchMedia(DESKTOP).matches,
-        anchor: null,
-        drag: null,
-        locked: false,
         step: 1,
         done: false,
         submitting: false,
-        message: '',
+        firstName: '',
+        phone: '',
         formError: '',
         errors: {},
-        opener: null,
         data: {
-            full_name: '',
-            contact_number: '',
-            email: '',
-            role: '',
-            branch_id: '',
-            experience: '',
-            available_services: [],
-            message: '',
-            consent: false,
-            website: '',
-            ...config.old,
+            ...blank(),
+            ...(config.old || {}),
+            roles: [...((config.old || {}).roles || [])],
+            available_services: [...((config.old || {}).available_services || [])].map(String),
         },
+        locked: null,
+        opener: null,
+        pushed: false,
+        ignorePop: false,
+        drag: null,
 
         init() {
-            const mq = window.matchMedia(DESKTOP);
-            mq.addEventListener('change', (event) => {
-                this.desktop = event.matches;
-                if (this.desktop) {
-                    // Into the inline layout while open: release the page; the card is simply shown inline.
-                    this.release();
-                    this.open = true;
-                } else if (this.sheet) {
-                    // Back to a modal (rotate or resize below 1024px): start closed so nothing is left half-open.
-                    this.open = false;
-                }
-                this.place();
-            });
-            if (this.sheet && this.desktop) this.open = true;
-            // After Alpine has initialised the children: a node moved out of the component before that is never bound.
-            this.$nextTick(() => {
-                ['host', 'panel', 'form', 'success'].forEach((name) => (els[name] = this.$refs[name]));
-                this.place();
-            });
-
-            // Keyboard on phones: keep the panel above it (iOS shrinks only the visual viewport) and the field in view.
-            const vv = window.visualViewport;
-            if (vv && this.sheet) {
-                const fit = () => this.fitViewport();
-                vv.addEventListener('resize', fit);
-                vv.addEventListener('scroll', fit);
-            }
-
-            if (Object.keys(config.serverErrors || {}).length) {
-                this.errors = config.serverErrors;
+            const serverErrors = config.serverErrors || {};
+            if (Object.keys(serverErrors).length) {
+                this.errors = this.mapErrors(serverErrors);
                 this.step = this.firstErrorStep() ?? 1;
+            } else {
+                this.restoreDraft();
             }
 
-            // Branch with a single choice is preselected.
+            // A single church is preselected.
             if (!this.data.branch_id && this.branches.length === 1) this.data.branch_id = String(this.branches[0].id);
 
+            this.pruneServices();
+            // Another church: drop ticked services that belong to the previous one (the server rejects them).
+            this.$watch('data.branch_id', () => this.pruneServices());
+            this.$watch('data', () => this.saveDraft());
+
+            if (this.sheet) {
+                window.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && this.open) {
+                        event.preventDefault();
+                        this.requestClose();
+                    }
+                });
+                window.addEventListener('popstate', () => this.onPop());
+                // Keyboard on phones: the overlay follows the visual viewport (iOS shrinks only that).
+                const vv = window.visualViewport;
+                if (vv) {
+                    vv.addEventListener('resize', () => this.fit());
+                    vv.addEventListener('scroll', () => this.fit());
+                }
+                window.addEventListener('resize', () => this.fit());
+                // A field focused in the sheet: bring it into view once the keyboard has settled.
+                document.addEventListener('focusin', () => this.open && setTimeout(() => this.revealField(), 250));
+                // Server errors came back on a page load (no-JS post): show the sheet with them.
+                if (Object.keys(serverErrors).length) this.$nextTick(() => this.openForm(null, null, false));
+            }
+
             if (config.listen) {
-                window.addEventListener('join:open', (event) => this.openFromEvent(event.detail?.role, null));
+                window.addEventListener('join:open', (event) => this.openForm(event.detail?.role ?? null, null, false));
                 window.addEventListener('hashchange', () => this.openFromUrl());
                 // Wait for layout to settle (fonts, pins) so the scroll lands on the section.
                 setTimeout(() => this.openFromUrl(true), 350);
             }
         },
 
-        /** True when the form is currently hidden on a phone (the closed sheet). */
-        get hidden() {
-            return this.sheet && !this.desktop && !this.open;
-        },
-
-        get isSheet() {
-            return this.sheet && !this.desktop;
-        },
-
-        ref(name) {
-            return els[name] ?? this.$refs[name];
-        },
-
-        /** Modal host (backdrop + panel): at the end of <body> below 1024px, back in the section from 1024px. */
-        place() {
-            const host = this.ref('host');
-            if (!this.sheet || !host) return;
-            if (!this.anchor) {
-                this.anchor = document.createComment('join-form');
-                host.before(this.anchor);
-            }
-            if (this.desktop) {
-                if (host.previousSibling !== this.anchor) this.anchor.after(host);
-            } else if (host.parentElement !== document.body) {
-                document.body.append(host);
-            }
-        },
-
-        fitViewport() {
-            const panel = this.ref('panel');
-            const vv = window.visualViewport;
-            if (!panel || !vv || !this.isSheet || !this.open) return;
-            const keyboard = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-            panel.style.setProperty('--vv-h', `${vv.height}px`);
-            panel.style.setProperty('--vv-top', `${vv.offsetTop}px`);
-            panel.style.setProperty('--kb', `${keyboard}px`);
-            const field = document.activeElement;
-            if (keyboard > 0 && field && panel.contains(field) && field.matches('input, select, textarea')) {
-                field.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-            }
-        },
-
-        clearViewport() {
-            ['--vv-h', '--vv-top', '--kb', '--drag'].forEach((name) => this.ref('panel')?.style.removeProperty(name));
-        },
-
-        // ---- swipe down to close (phone sheet) ----
-        dragStart(event) {
-            if (!this.isSheet || !this.open || !window.matchMedia(PHONE_LAYOUT).matches) return;
-            // From the handle always; from the rest of the sheet only when its content is scrolled to the top.
-            if (this.ref('panel').scrollTop > 0 && !event.target.closest('[data-drag-handle]')) return;
-            if (event.target.closest('input, select, textarea')) return;
-            this.drag = { y: event.touches[0].clientY, dy: 0 };
-        },
-
-        dragMove(event) {
-            if (!this.drag) return;
-            this.drag.dy = Math.max(0, event.touches[0].clientY - this.drag.y);
-            const panel = this.ref('panel');
-            panel.dataset.dragging = 'true';
-            panel.style.setProperty('--drag', `${this.drag.dy}px`);
-            if (this.drag.dy > 0 && event.cancelable) event.preventDefault();
-        },
-
-        dragEnd() {
-            if (!this.drag) return;
-            const { dy } = this.drag;
-            this.drag = null;
-            const panel = this.ref('panel');
-            delete panel.dataset.dragging;
-            panel.style.removeProperty('--drag');
-            if (dy > DRAG_CLOSE) this.close();
-        },
-
-        get visibleServices() {
-            const branch = Number(this.data.branch_id);
-            return this.services.filter((service) => !branch || service.branch_id === branch);
-        },
-
-        get roleLabel() {
-            return this.roles.find((role) => role.value === this.data.role)?.label ?? '';
-        },
-
         // ---- opening and closing ----
+
         openFromUrl(initial = false) {
             const hash = decodeURIComponent(window.location.hash || '');
             const params = new URLSearchParams(window.location.search);
@@ -210,55 +154,83 @@ export default (config) => {
             }
 
             if (!wants) return;
-            this.openFromEvent(role, null, true);
+            // A deep link lands on the section first, so closing returns there.
+            this.openForm(role, null, true);
         },
 
-        openFromEvent(role, opener, scroll = true) {
-            // Below 1024px scroll first: the lock saves the scroll position, and closing returns to the Join section.
-            if (scroll && !this.desktop && !this.open) document.getElementById('join')?.scrollIntoView({ block: 'start', behavior: 'instant' });
-            this.openForm(role, opener);
-            if (scroll && this.desktop) document.getElementById('join')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        },
-
-        openForm(role = null, opener = null) {
-            if (role && this.roles.some((r) => r.value === role)) {
-                this.data.role = role;
-                delete this.errors.role;
-            }
-            // Keep the first opener while open (a chip, event or hash while open would point inside the sheet).
-            if (!this.open || this.desktop) this.opener = opener || document.activeElement;
+        /**
+         * Opens the sheet (homepage) or resets the inline form after a send. `role` is added to the selection.
+         * `scroll` moves to the Join section first (deep links only).
+         */
+        openForm(role = null, opener = null, scroll = false) {
+            if (role && this.roles.includes(role) && !this.data.roles.includes(role)) this.data.roles.push(role);
+            if (role) this.step = 1;
             if (this.done) this.reset();
-            if (!this.sheet) return;
-            if (this.desktop) {
-                this.open = true;
-                return;
-            }
-            if (this.open) return;
-            this.place();
+            if (!this.sheet || this.open) return;
+
+            this.opener = opener || document.activeElement;
+            if (scroll) document.getElementById('join')?.scrollIntoView({ block: 'start', behavior: 'instant' });
             this.open = true;
-            this.locked = lockScroll({ keep: this.ref('host') });
+            this.locked = lockScroll({ keep: this.$refs.root });
+            // One history entry per open: Android back closes the sheet instead of leaving the page.
+            history.pushState({ joinSheet: true }, '', window.location.href);
+            this.pushed = true;
+
             this.$nextTick(() => {
-                this.fitViewport();
-                // Touch: focus the dialog itself, not a field, so the keyboard does not pop up and shift the layout.
-                if (window.matchMedia('(pointer: coarse)').matches) this.ref('panel').focus({ preventScroll: true });
+                this.fit();
+                // Touch: focus the dialog itself, so the keyboard does not pop up over the layout.
+                if (coarsePointer()) this.$refs.panel.focus({ preventScroll: true });
                 else this.focusFirst();
             });
         },
 
+        /** x, Esc and overlay tap. Asks first when answers are filled in. */
+        requestClose() {
+            if (!this.sheet || !this.open) return;
+            if (!this.done && this.hasAnswers() && !window.confirm(CLOSE_CONFIRM)) return;
+            this.close();
+        },
+
         close() {
-            if (!this.sheet || !this.open || this.desktop) return;
-            this.open = false;
-            this.release();
+            if (!this.open) return;
             const opener = this.opener;
             this.opener = null;
+            this.open = false;
+            this.release();
+            // The entry pushed on open is removed here; its popstate is ignored (ignorePop).
+            if (this.pushed) {
+                this.pushed = false;
+                if (history.state?.joinSheet) {
+                    this.ignorePop = true;
+                    history.back();
+                    // Never let a missed popstate swallow the next real back press.
+                    setTimeout(() => (this.ignorePop = false), 500);
+                }
+            }
             this.$nextTick(() => opener?.focus?.({ preventScroll: true }));
+        },
+
+        /** Browser back (Android) while open: close, unless the user keeps answers and cancels. */
+        onPop() {
+            if (this.ignorePop) {
+                this.ignorePop = false;
+                return;
+            }
+            if (!this.open) return;
+            if (!this.done && this.hasAnswers() && !window.confirm(CLOSE_CONFIRM)) {
+                history.pushState({ joinSheet: true }, '', window.location.href);
+                this.pushed = true;
+                return;
+            }
+            this.pushed = false;
+            this.close();
         },
 
         /** Unlocks the page (once per open). */
         release() {
             if (!this.locked) return;
             const token = this.locked;
-            this.locked = false;
+            this.locked = null;
             this.drag = null;
             this.clearViewport();
             unlockScroll(token);
@@ -269,21 +241,69 @@ export default (config) => {
             this.step = 1;
             this.errors = {};
             this.formError = '';
-            this.data.message = '';
-            this.data.consent = false;
-            this.data.experience = '';
-            this.data.available_services = [];
+            const single = this.branches.length === 1 ? String(this.branches[0].id) : '';
+            Object.assign(this.data, blank(), { branch_id: single });
         },
 
-        focusFirst() {
-            const target = this.ref('panel')?.querySelector(`[data-step="${this.step}"] input:not([type="hidden"]):not([type="radio"]), [data-step="${this.step}"] select, [data-step="${this.step}"] textarea`)
-                ?? this.ref('panel')?.querySelector('[data-close]');
-            target?.focus({ preventScroll: true });
+        // ---- keyboard and viewport ----
+
+        /** Sizes the overlay to the visual viewport and keeps the focused field inside the scrolling body. */
+        fit() {
+            const root = this.$refs.root;
+            const vv = window.visualViewport;
+            if (!root || !vv || !this.sheet || !this.open) return;
+            root.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+            root.style.setProperty('--vv-h', `${vv.height}px`);
+            // Any viewport change while a field is focused: iOS shrinks only the visual viewport, Android
+            // (interactive-widget=resizes-content) shrinks the whole page, so do not test for a "keyboard" height.
+            requestAnimationFrame(() => this.revealField());
         },
 
+        /** Scrolls the focused field into view inside the sheet body (above the sticky footer). */
+        revealField() {
+            const field = document.activeElement;
+            if (!this.open || !field || !this.$refs.body?.contains(field) || !field.matches('input, select, textarea')) return;
+            field.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        },
+
+        clearViewport() {
+            ['--vv-top', '--vv-h'].forEach((name) => this.$refs.root?.style.removeProperty(name));
+        },
+
+        // ---- swipe down to close (phone sheet) ----
+
+        dragStart(event) {
+            if (!this.sheet || !this.open || !window.matchMedia(SHEET_LAYOUT).matches) return;
+            // From the handle always; from the rest of the sheet only when the body is scrolled to the top.
+            if (!event.target.closest('[data-drag-handle]') && this.$refs.body.scrollTop > 0) return;
+            if (event.target.closest('input, select, textarea')) return;
+            this.drag = { y: event.touches[0].clientY, dy: 0 };
+        },
+
+        dragMove(event) {
+            if (!this.drag) return;
+            this.drag.dy = Math.max(0, event.touches[0].clientY - this.drag.y);
+            const panel = this.$refs.panel;
+            panel.dataset.dragging = 'true';
+            panel.style.setProperty('--drag', `${this.drag.dy}px`);
+            if (this.drag.dy > 0 && event.cancelable) event.preventDefault();
+        },
+
+        dragEnd() {
+            if (!this.drag) return;
+            const { dy } = this.drag;
+            this.drag = null;
+            const panel = this.$refs.panel;
+            delete panel.dataset.dragging;
+            panel.style.removeProperty('--drag');
+            if (dy > DRAG_CLOSE) this.requestClose();
+        },
+
+        /** Keeps Tab inside the dialog (the rest of the page is inert while open). */
         trapFocus(event) {
-            if (!this.isSheet || !this.open) return;
-            const items = [...this.ref('panel').querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+            if (!this.sheet || !this.open) return;
+            const panel = this.$refs.panel;
+            const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
             if (!items.length) return;
             const first = items[0];
             const last = items[items.length - 1];
@@ -293,46 +313,199 @@ export default (config) => {
             } else if (!event.shiftKey && document.activeElement === last) {
                 event.preventDefault();
                 first.focus();
-            } else if (!this.ref('panel').contains(document.activeElement)) {
+            } else if (!panel.contains(document.activeElement)) {
                 event.preventDefault();
                 first.focus();
             }
         },
 
-        // ---- steps ----
-        validate(step) {
-            const errors = {};
+        focusFirst() {
+            // Touch screens: no field focus on a step change (it would pop the keyboard).
+            if (coarsePointer()) return;
+            this.$refs.panel?.querySelector(`[data-step="${this.step}"] input, [data-step="${this.step}"] select, [data-step="${this.step}"] textarea`)?.focus({ preventScroll: true });
+        },
+
+        focusInvalid() {
+            this.$nextTick(() => {
+                const panel = this.$refs.panel;
+                const target = panel?.querySelector(`[data-step="${this.step}"] [aria-invalid="true"]`) ?? panel?.querySelector(`[data-step="${this.step}"] input`);
+                target?.focus({ preventScroll: true });
+            });
+        },
+
+        get visibleServices() {
+            const branch = Number(this.data.branch_id);
+            return this.services.filter((service) => !branch || service.branch_id === branch);
+        },
+
+        // ---- draft (localStorage, never the honeypot) ----
+
+        hasAnswers() {
             const d = this.data;
+            return d.roles.length > 0
+                || d.full_name.trim() !== ''
+                || d.contact_number.trim() !== ''
+                || d.email.trim() !== ''
+                || d.available_services.length > 0
+                || d.special_events
+                || d.experience !== ''
+                || d.message.trim() !== ''
+                || d.consent
+                || (this.branches.length > 1 && d.branch_id !== '');
+        },
 
-            if (step === 1) {
-                if (!d.full_name.trim()) errors.full_name = 'Please tell us your name.';
-                if (!d.contact_number.trim()) errors.contact_number = 'Please add a mobile number we can reach.';
-                else if (!PHONE.test(d.contact_number.trim())) errors.contact_number = 'Please use a PH mobile number, e.g. 0917 123 4567 or +63 917 123 4567.';
-                if (!d.email.trim()) errors.email = 'Please add your email.';
-                else if (!EMAIL.test(d.email.trim())) errors.email = 'That email does not look right.';
+        saveDraft() {
+            if (this.done) return;
+            try {
+                if (!this.hasAnswers()) {
+                    localStorage.removeItem(DRAFT_KEY);
+                    return;
+                }
+                const draft = Object.fromEntries(DRAFT_KEYS.filter((key) => key !== 'consent').map((key) => [key, this.data[key]]));
+                draft.savedAt = Date.now();
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+            } catch {
+                // Private mode or storage full: the form still works without a draft.
             }
-            if (step === 2) {
-                if (!d.role) errors.role = 'Please choose where you would like to serve.';
-                if (!d.branch_id) errors.branch_id = 'Please choose your church.';
-            }
-            if (step === 3) {
-                if (!d.experience) errors.experience = 'Please tell us your experience level.';
-                if (!d.consent) errors.consent = 'Please tick the box so we can contact you.';
-                if (d.message.length > 1000) errors.message = 'Please keep it under 1000 characters.';
-            }
+        },
 
-            STEP_FIELDS[step].forEach((field) => delete this.errors[field]);
-            Object.assign(this.errors, errors);
-            return Object.keys(errors).length === 0;
+        restoreDraft() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) return;
+                const draft = JSON.parse(raw);
+                if (!draft || typeof draft !== 'object') return;
+                // Personal details on a possibly shared device: drafts older than 7 days are dropped.
+                if (typeof draft.savedAt !== 'number' || Date.now() - draft.savedAt > DRAFT_TTL) {
+                    localStorage.removeItem(DRAFT_KEY);
+                    return;
+                }
+                if (Array.isArray(draft.roles)) this.data.roles = draft.roles.filter((role) => this.roles.includes(role));
+                ['full_name', 'contact_number', 'email', 'branch_id', 'experience', 'message'].forEach((key) => {
+                    if (typeof draft[key] === 'string') this.data[key] = draft[key];
+                });
+                if (Array.isArray(draft.available_services)) this.data.available_services = draft.available_services.map(String);
+                if (typeof draft.special_events === 'boolean') this.data.special_events = draft.special_events;
+            } catch {
+                // Unreadable draft: start empty.
+            }
+        },
+
+        clearDraft() {
+            try {
+                localStorage.removeItem(DRAFT_KEY);
+            } catch {
+                // Nothing stored.
+            }
+        },
+
+        // ---- validation ----
+
+        /** The friendly message for one field, or '' when it is fine. */
+        fieldError(field) {
+            const d = this.data;
+            switch (field) {
+                case 'roles':
+                    return d.roles.length ? '' : 'Please choose at least one place to serve.';
+                case 'full_name': {
+                    const name = d.full_name.trim();
+                    if (!name || name.split(/\s+/).length < 2) return 'Please add your first and last name.';
+                    return name.length > 80 ? 'Please keep your name under 80 characters.' : '';
+                }
+                case 'contact_number': {
+                    const digits = normalizeMobile(d.contact_number);
+                    if (!digits) return 'Please add a mobile number we can reach.';
+                    return MOBILE.test(digits) ? '' : 'Use a PH mobile number like 917 123 4567.';
+                }
+                case 'email': {
+                    const email = d.email.trim();
+                    if (!email) return 'Please add your email.';
+                    return email.length <= 255 && EMAIL.test(email) ? '' : 'That email looks incomplete.';
+                }
+                case 'branch_id':
+                    return d.branch_id ? '' : 'Please choose your church.';
+                case 'availability':
+                    return d.available_services.length || d.special_events ? '' : 'Please pick at least one time you are free.';
+                case 'experience':
+                    return d.experience ? '' : 'Please tell us your experience level.';
+                case 'message':
+                    return d.message.length > 500 ? 'Please keep your note under 500 characters.' : '';
+                case 'consent':
+                    return d.consent ? '' : 'Please tick the box so we can contact you.';
+                default:
+                    return '';
+            }
+        },
+
+        /** Shows (or clears) the message for the given fields. True when all of them are fine. */
+        validateFields(fields) {
+            let valid = true;
+            fields.forEach((field) => {
+                const message = this.fieldError(field);
+                if (message) {
+                    this.errors[field] = message;
+                    valid = false;
+                } else {
+                    delete this.errors[field];
+                }
+            });
+            return valid;
+        },
+
+        validate(step) {
+            return this.validateFields(STEP_FIELDS[step]);
+        },
+
+        /** Blur: check one field. */
+        touch(field) {
+            this.validateFields([field]);
+        },
+
+        /** Input: re-check only a field that already shows an error, so the message clears as soon as it is fixed. */
+        live(field) {
+            if (this.errors[field]) this.touch(field);
+        },
+
+        /** CONTINUE is enabled only when the step is valid (no messages shown here). */
+        stepValid(step) {
+            return STEP_FIELDS[step].every((field) => !this.fieldError(field));
+        },
+
+        error(field) {
+            return this.errors[field] ?? '';
+        },
+
+        mapErrors(errors) {
+            // available_services(.n) errors belong to the "When are you free?" choice on step 3.
+            const field = (key) => {
+                const base = key.replace(/\.\d+$/, '');
+                return base === 'available_services' || base === 'special_events' ? 'availability' : base;
+            };
+            return Object.fromEntries(Object.entries(errors).map(([key, list]) => [field(key), Array.isArray(list) ? list[0] : list]));
+        },
+
+        pruneServices() {
+            const allowed = new Set(this.visibleServices.map((service) => String(service.id)));
+            const kept = this.data.available_services.filter((id) => allowed.has(String(id)));
+            if (kept.length !== this.data.available_services.length) this.data.available_services = kept;
         },
 
         firstErrorStep() {
-            return [1, 2, 3].find((step) => STEP_FIELDS[step].some((field) => this.errors[field] || this.errors[`${field}.0`])) ?? null;
+            return [1, 2, 3].find((step) => STEP_FIELDS[step].some((field) => this.errors[field])) ?? null;
         },
+
+        onPhone(event) {
+            const formatted = formatMobile(event.target.value);
+            this.data.contact_number = formatted;
+            event.target.value = formatted;
+            this.live('contact_number');
+        },
+
+        // ---- steps ----
 
         next() {
             if (!this.validate(this.step)) {
-                this.$nextTick(() => this.ref('panel').querySelector(`[data-step="${this.step}"] [aria-invalid="true"]`)?.focus());
+                this.focusInvalid();
                 return;
             }
             this.step += 1;
@@ -341,16 +514,11 @@ export default (config) => {
 
         back() {
             if (this.step > 1) this.step -= 1;
+            this.formError = '';
             this.$nextTick(() => this.focusFirst());
         },
 
-        goTo(step) {
-            if (step < this.step) this.step = step;
-        },
-
-        error(field) {
-            return this.errors[field] ?? this.errors[`${field}.0`] ?? '';
-        },
+        // ---- send ----
 
         async submit() {
             if (this.step < 3) return this.next();
@@ -360,7 +528,7 @@ export default (config) => {
             for (const step of [1, 2, 3]) {
                 if (!this.validate(step)) {
                     this.step = step;
-                    this.$nextTick(() => this.ref('panel').querySelector(`[data-step="${step}"] [aria-invalid="true"]`)?.focus());
+                    this.focusInvalid();
                     return;
                 }
             }
@@ -375,33 +543,41 @@ export default (config) => {
                         Accept: 'application/json',
                         'Content-Type': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': this.ref('form').querySelector('input[name="_token"]')?.value ?? '',
+                        'X-CSRF-TOKEN': this.$refs.form.querySelector('input[name="_token"]')?.value ?? '',
                     },
                     body: JSON.stringify({
-                        ...this.data,
+                        roles: this.data.roles,
                         full_name: this.data.full_name.trim(),
+                        contact_number: normalizeMobile(this.data.contact_number),
                         email: this.data.email.trim(),
+                        branch_id: this.data.branch_id,
                         available_services: this.data.available_services.map(Number),
-                        consent: this.data.consent ? 1 : 0,
+                        special_events: this.data.special_events,
+                        experience: this.data.experience,
+                        message: this.data.message,
+                        consent: this.data.consent,
+                        website: this.data.website,
                     }),
                 });
 
                 if (response.status === 422) {
-                    const body = await response.json();
-                    this.errors = Object.fromEntries(Object.entries(body.errors ?? {}).map(([key, list]) => [key.replace(/\.\d+$/, ''), list[0]]));
+                    const body = await response.json().catch(() => ({}));
+                    this.errors = this.mapErrors(body.errors ?? {});
                     this.step = this.firstErrorStep() ?? this.step;
                     this.formError = 'Please check the highlighted answers.';
-                    this.$nextTick(() => this.ref('panel').querySelector(`[data-step="${this.step}"] [aria-invalid="true"]`)?.focus());
+                    this.focusInvalid();
                 } else if (response.status === 429) {
                     this.formError = 'Too many tries. Please wait a minute and try again.';
                 } else if (response.status === 419) {
                     this.formError = 'This page has been open a while. Please refresh it and try again.';
                 } else if (response.ok) {
                     const body = await response.json().catch(() => ({}));
-                    this.message = body.message || "Salamat! We'll message you within the week.";
-                    this.done = true;
+                    this.firstName = body.first_name || this.data.full_name.trim().split(/\s+/)[0] || '';
+                    this.phone = body.contact_number || `+63 ${formatMobile(this.data.contact_number)}`;
                     this.errors = {};
-                    this.$nextTick(() => this.ref('success')?.focus());
+                    this.done = true;
+                    this.clearDraft();
+                    this.$nextTick(() => this.$refs.success?.focus());
                 } else {
                     this.formError = 'Something went wrong. Please try again in a moment.';
                 }

@@ -127,8 +127,8 @@
                                     @else
                                         <x-skeleton-image src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" class="h-full w-full"/>
                                     @endif
-                                    {{-- Mono caption strip. Decorative: the button's aria-label already names the photo. --}}
-                                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-console/80 px-3 py-2 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-white">
+                                    {{-- Mono caption over a soft fade (no hard bar). Decorative: the button's aria-label already names the photo. --}}
+                                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 pb-2.5 pt-12 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-white">
                                         <span class="line-clamp-1">{{ $image['title'] ?: $image['alt'] }}</span>
                                     </span>
                                 </button>

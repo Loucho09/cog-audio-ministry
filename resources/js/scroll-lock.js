@@ -17,7 +17,10 @@ let savedY = 0;
 export function lockScroll({ keep = null } = {}) {
     if (locks.size === 0) {
         savedY = window.scrollY;
+        // Keep the width the scrollbar takes, so the page does not shift sideways when the lock starts.
+        const scrollbar = window.innerWidth - document.documentElement.clientWidth;
         document.documentElement.style.overflow = 'hidden';
+        if (scrollbar > 0) document.documentElement.style.paddingRight = `${scrollbar}px`;
         document.body.classList.add('overflow-hidden');
     }
     const inerted = [];
@@ -39,6 +42,7 @@ export function unlockScroll(token) {
     locks.delete(token);
     if (locks.size > 0) return;
     document.documentElement.style.overflow = '';
+    document.documentElement.style.paddingRight = '';
     document.body.classList.remove('overflow-hidden');
     if (Math.abs(window.scrollY - savedY) > 1) window.scrollTo({ top: savedY, behavior: 'instant' });
 }
