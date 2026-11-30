@@ -259,7 +259,7 @@
                                 <div>
                                     <dt class="font-medium text-text/70">{{ __('Facebook') }}</dt>
                                     <dd class="mt-0.5 break-words">
-                                        <a href="{{ $facebook }}" target="_blank" rel="noopener noreferrer" class="text-primary-dark dark:text-primary underline underline-offset-2 hover:no-underline">{{ __('Visit our Facebook page') }}</a>
+                                        <a href="{{ $facebook }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-primary-dark dark:text-primary underline underline-offset-2 hover:no-underline">{{ __('Visit our Facebook page') }}</a>
                                     </dd>
                                 </div>
                             @endif
