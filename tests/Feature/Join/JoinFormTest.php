@@ -12,7 +12,8 @@ function joinPayload(array $overrides = []): array
 {
     return array_merge([
         'full_name' => 'Juan Dela Cruz',
-        'role' => 'sound',
+        'roles' => ['sound'],
+        'special_events' => '1',
         'experience' => 'some',
         'available_services' => [],
         'message' => 'Happy to help.',
@@ -59,23 +60,33 @@ it('rejects invalid input', function (array $override, string $field) {
     'non-https facebook' => [['facebook_url' => 'javascript:alert(1)'], 'facebook_url'],
     'unknown branch' => [['branch_id' => 99999], 'branch_id'],
     'age zero' => [['age' => 0], 'age'],
-    'no role' => [['role' => ''], 'role'],
-    'bad role' => [['role' => 'dj'], 'role'],
+    'no roles' => [['roles' => []], 'roles'],
+    'bad role' => [['roles' => ['dj']], 'roles.0'],
+    'duplicate role' => [['roles' => ['sound', 'sound']], 'roles.0'],
+    'one word name' => [['full_name' => 'Juan'], 'full_name'],
+    'long name' => [['full_name' => 'Juan '.str_repeat('a', 80)], 'full_name'],
+    'no availability' => [['special_events' => '0', 'available_services' => []], 'availability'],
     'no experience' => [['experience' => ''], 'experience'],
     'bad experience' => [['experience' => 'guru'], 'experience'],
     'unknown service' => [['available_services' => [999999]], 'available_services.0'],
-    'long message' => [['message' => str_repeat('a', 1001)], 'message'],
+    'long message' => [['message' => str_repeat('a', 501)], 'message'],
+    'no email' => [['email' => ''], 'email'],
     'no consent' => [['consent' => null], 'consent'],
     'landline number' => [['contact_number' => '(02) 8123 4567'], 'contact_number'],
     'too short number' => [['contact_number' => '0917 123'], 'contact_number'],
     'foreign number' => [['contact_number' => '+1 415 555 0100'], 'contact_number'],
     'letters in number' => [['contact_number' => '0917 abc 4567'], 'contact_number'],
+    'not starting with 9' => [['contact_number' => '08171234567'], 'contact_number'],
+    'too long number' => [['contact_number' => '091712345678'], 'contact_number'],
+    'no number' => [['contact_number' => ''], 'contact_number'],
 ]);
 
-it('accepts PH mobile numbers in the usual formats', function (string $number) {
+it('accepts PH mobile numbers in the usual formats and stores +639...', function (string $number) {
     $this->post(route('join.store'), joinPayload(['contact_number' => $number]))->assertRedirect(route('join.thanks'));
-    expect(JoinApplication::firstOrFail()->contact_number)->toBe($number);
+    expect(JoinApplication::firstOrFail()->contact_number)->toBe('+639171234567');
 })->with([
+    'bare' => '9171234567',
+    'spaced bare' => '917 123 4567',
     'plain' => '09171234567',
     'spaced' => '0917 123 4567',
     'dashed' => '0917-123-4567',
@@ -86,7 +97,29 @@ it('accepts PH mobile numbers in the usual formats', function (string $number) {
 it('explains the PH mobile format when the number is wrong', function () {
     $this->postJson(route('join.store'), joinPayload(['contact_number' => '12345']))
         ->assertUnprocessable()
-        ->assertJsonPath('errors.contact_number.0', 'Please use a PH mobile number, e.g. 0917 123 4567 or +63 917 123 4567.');
+        ->assertJsonPath('errors.contact_number.0', 'Use a PH mobile number like 917 123 4567.');
+});
+
+it('uses the contract messages for name, email, availability', function () {
+    $this->postJson(route('join.store'), joinPayload(['full_name' => 'Juan', 'email' => 'nope', 'special_events' => '0']))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.full_name.0', 'Please add your first and last name.')
+        ->assertJsonPath('errors.email.0', 'That email looks incomplete.')
+        ->assertJsonPath('errors.availability.0', 'Please pick at least one time you are free.');
+});
+
+it('accepts a service pick alone as availability and several roles', function () {
+    $branch = Branch::factory()->create();
+    $service = Service::factory()->create(['is_active' => true, 'branch_id' => $branch->id]);
+
+    $this->postJson(route('join.store'), joinPayload(['branch_id' => $branch->id, 'special_events' => '0', 'available_services' => [$service->id], 'roles' => ['livestream', 'sound']]))
+        ->assertCreated();
+
+    $app = JoinApplication::firstOrFail();
+    expect($app->roles)->toBe(['livestream', 'sound'])
+        ->and($app->role)->toBe('livestream')
+        ->and($app->special_events)->toBeFalse()
+        ->and($app->rolesLabel())->toBe('Livestream, Sound / FOH & monitors');
 });
 
 it('silently drops honeypot submissions', function () {
@@ -116,6 +149,7 @@ it('saves the step 2 and 3 fields and accepts a missing age', function () {
     $app = JoinApplication::firstOrFail();
     expect($app->age)->toBeNull()
         ->and($app->role)->toBe('sound')
+        ->and($app->roles)->toBe(['sound'])
         ->and($app->experience)->toBe('some')
         ->and($app->available_services)->toBe([$service->id])
         ->and($app->message)->toBe('Hello <b>team</b>')
@@ -145,21 +179,31 @@ it('rejects a service that belongs to another branch (422 for json)', function (
 it('returns 201 json for json submissions', function () {
     $this->postJson(route('join.store'), joinPayload())
         ->assertCreated()
-        ->assertExactJson(['ok' => true, 'message' => "Salamat! We'll message you within the week."]);
+        ->assertExactJson([
+            'ok' => true,
+            'message' => "Salamat! We'll message you within the week.",
+            'first_name' => 'Juan',
+            'contact_number' => '+63 917 123 4567',
+        ]);
 
-    expect(JoinApplication::count())->toBe(1);
+    $app = JoinApplication::firstOrFail();
+    expect($app->contact_number)->toBe('+639171234567')
+        ->and($app->roles)->toBe(['sound'])
+        ->and($app->role)->toBe('sound')
+        ->and($app->special_events)->toBeTrue();
 });
 
 it('returns 422 json errors for invalid json submissions', function () {
-    $this->postJson(route('join.store'), joinPayload(['role' => 'nope']))
+    $this->postJson(route('join.store'), joinPayload(['roles' => ['nope']]))
         ->assertStatus(422)
-        ->assertJsonValidationErrors('role');
+        ->assertJsonValidationErrors('roles.0');
 });
 
 it('returns the same silent 201 for json honeypot hits', function () {
     $this->postJson(route('join.store'), joinPayload(['website' => 'spam']))
         ->assertCreated()
-        ->assertExactJson(['ok' => true, 'message' => "Salamat! We'll message you within the week."]);
+        // Same shape as a real success, so a bot cannot tell them apart.
+        ->assertExactJson(['ok' => true, 'message' => "Salamat! We'll message you within the week.", 'first_name' => 'Juan', 'contact_number' => '+63 917 123 4567']);
 
     expect(JoinApplication::count())->toBe(0);
 });
@@ -170,6 +214,12 @@ it('rate limits json submissions too', function () {
     }
 
     $this->postJson(route('join.store'), joinPayload())->assertStatus(429);
+});
+
+it('returns 422 json keyed by field for an empty payload', function () {
+    $this->postJson(route('join.store'), [])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['roles', 'full_name', 'contact_number', 'email', 'branch_id', 'availability', 'experience', 'consent']);
 });
 
 it('accepts a young age since there is no minimum', function () {

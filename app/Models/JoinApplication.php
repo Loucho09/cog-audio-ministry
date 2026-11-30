@@ -26,14 +26,16 @@ class JoinApplication extends Model
     /** status, reviewed_by, reviewed_at and user_id are set by the review action only. */
     protected $fillable = [
         'branch_id', 'full_name', 'age', 'contact_number', 'email', 'facebook_url',
-        'consented_at', 'role', 'experience', 'available_services', 'message',
+        'consented_at', 'role', 'roles', 'experience', 'available_services', 'special_events', 'message',
     ];
 
     protected function casts(): array
     {
         return [
             'age' => 'integer',
+            'roles' => 'array',
             'available_services' => 'array',
+            'special_events' => 'boolean',
             'consented_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
@@ -81,6 +83,25 @@ class JoinApplication extends Model
     public function roleLabel(): ?string
     {
         return JoinRole::tryFrom((string) $this->role)?->label();
+    }
+
+    /** @return array<int, string> Labels of every picked role; falls back to the single `role` on old rows. */
+    public function roleLabels(): array
+    {
+        $values = $this->roles ?: array_filter([$this->role]);
+
+        return array_values(array_filter(array_map(fn ($v) => JoinRole::tryFrom((string) $v)?->label(), $values)));
+    }
+
+    public function rolesLabel(): ?string
+    {
+        return $this->roleLabels() === [] ? null : implode(', ', $this->roleLabels());
+    }
+
+    /** Service names plus "Special events" when ticked. @return array<int, string> */
+    public function availabilityLabels(): array
+    {
+        return [...$this->availableServiceNames(), ...($this->special_events ? ['Special events'] : [])];
     }
 
     public function experienceLabel(): ?string

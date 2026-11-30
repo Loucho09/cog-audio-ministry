@@ -37,7 +37,7 @@ it('renders the three-step form with role cards, churches, services and experien
         expect($html)->toContain('data-step="'.$step.'"');
     }
     expect($html)
-        ->toContain('name="role"')
+        ->toContain('name="roles[]"')
         ->toContain('Dasma · Marilag')
         ->toContain('COG Trece')
         ->toContain('Sunday · 7:30 AM · Sunday Service')
@@ -48,15 +48,15 @@ it('renders the three-step form with role cards, churches, services and experien
     foreach (JoinExperience::cases() as $level) {
         expect($html)->toContain($level->label());
     }
-    // Hidden from view, but the 5 role radios are all there.
-    expect(substr_count($html, 'name="role"'))->toBe(count(JoinRole::cases()));
+    // Multi-select role cards: one checkbox per role.
+    expect(substr_count($html, 'name="roles[]"'))->toBe(count(JoinRole::cases()));
 });
 
 it('uses the same form on the join page and preselects the role from the URL', function () {
     $html = $this->get(route('join.create', ['role' => 'livestream']))->assertOk()->getContent();
 
     expect($html)->toContain('data-step="3"')->toContain('Dasma · Marilag')
-        ->and($html)->toMatch('/name="role" value="livestream"[^>]*checked/');
+        ->and($html)->toMatch('/name="roles\[\]" value="livestream"[^>]*checked/');
 });
 
 it('shows Coming soon for a missing Messenger link and address, and a working mailto', function () {

@@ -100,7 +100,8 @@ it('shows a placeholder note without a lightbox when all images are placeholders
 
     $this->get('/')
         ->assertSee('Photos coming soon. These are placeholders.')
-        ->assertDontSee('role="dialog"', false);
+        // No photo viewer (the Apply sheet is the only dialog on the page).
+        ->assertDontSee("'Photo viewer'", false);
 });
 
 it('shows the gallery empty state', function () {
