@@ -16,6 +16,8 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 
 Current: Phase 5 v1 (duty notifications) done 2026-11-26. Next: Phase 5 v2 announcements (plan with owner first). Phase 4 is complete.
 
+Homepage maintenance (2026-11-30, branch `homepage-hero-redesign`, uncommitted, not pushed): Apply sheet fix and full-site audit, in progress, awaiting owner decisions. Blocked on push by composer audit (6 symfony advisories) and Lighthouse (not run). See [[join-modal-fix-and-audit]]. Phase status unchanged.
+
 ## Phase 1: Setup and Homepage
 **Goal:** scaffold Laravel with required packages, build a mobile-first homepage.
 

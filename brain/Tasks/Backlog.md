@@ -129,7 +129,7 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Console strips under the desktop headline copy are not clickable (acceptable for now) (added 2026-11-29; see [[hero-css-console]])
 - Audit 2026-11-29 leftovers (overnight audit; small, not fixed):
   - `--color-primary-dark` in `.dark` (resources/css/app.css) is still #0369A1 although its comment says "light blue in dark mode". Text links fail AA on navy (3:1). Fixed per view by adding `dark:text-primary`; recommend a separate `primary-link` token later so new views cannot repeat the mistake (the token is also a button fill, so do not just change it).
-  - `/join` page: the shared join form uses an `h3` step title directly under the page `h1` (fine on the homepage, where it sits under an `h2`). Add a heading-level prop to `x-join.form`.
+  - ~~`/join` page: the shared join form uses an `h3` step title directly under the page `h1` (fine on the homepage, where it sits under an `h2`). Add a heading-level prop to `x-join.form`.~~ Done 2026-11-30: title is h2 on /join, h3 on the homepage ([[join-modal-fix-and-audit]]).
   - Filament `/admin` dark mode uses Filament's default near-black, not the site navy (#0B1120). Decide if the panel should follow [[dark-palette-navy]].
   - Chrome logs "Transition was aborted because of invalid state. ViewTransition opt-in disabled" after form POST + redirect (login). Harmless (cross-document view transitions skip that navigation), but it shows as a console error.
 - Controllable console hero follow-ups (added 2026-11-30; see [[hero-controllable-console]]):
@@ -141,3 +141,19 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Cleanup function does not cancel `sceneFrame` or close the AudioContext.
   - At 1024x768 the taller console sits behind the SEE SERVICE TIMES button edge. Buttons stay clickable and on top.
   - MAIN cap partly fades off the right edge on desktop (by design, full-bleed).
+- Join modal fix and audit decisions (added 2026-11-30; see [[join-modal-fix-and-audit]]). Owner decides each; none changed yet:
+  - ~~a. Symfony security update~~ **Done 2026-11-30:** owner approved and applied `composer update -W` to 8.1.12+; `composer audit` clean, suite green (see [[symfony-security-patch-2026-11-30]]).
+  - b. Phone section rhythm: every section boundary is 192px (py-24 top and bottom), the reported "200px gap". Recommendation: change the CLAUDE.md rule to `py-16 sm:py-24 lg:py-32` and update `x-section`.
+  - c. "Meet the head" wording. Recommendation: rename to "Meet the team lead" (owner to confirm the term).
+  - d. Hero volunteers pill is 32px tall on phones (`console.css` `.hero-dock .hero-pill`) to fit the dock. Recommendation: keep 32px only if the dock cannot grow; otherwise raise to 44px and re-check the fit.
+  - e. Hero console MUTE/SOLO/EQ keys about 33x15px. Already tracked by the MUTE/SOLO tap-size item above (not duplicated). Recommendation: include the EQ keys in that fix.
+  - f. Placeholder "e.g. 0917 123 4567" at 60% opacity is below WCAG AA. Recommendation: keep as the owner asked, since placeholders are non-essential; or use 75% if the owner wants AA.
+  - g. AVIF for gallery images (WebP srcset already present). Recommendation: defer to the Phase 7 performance pass.
+  - h. Desktop gallery pin (ScrollTrigger `pin: true`, start `top 96px`) is reported by Chrome as a 0.83 layout shift twice while scrolling (field CLS about 1.7); no visible jump, load CLS 0. Recommendation: try `pinType: 'transform'` in the Phase 7 pass and re-measure; accept if no change.
+  - i. Filament `/admin` controls under 44px (vendor UI). Recommendation: accept for now; revisit with the Filament theme decision ([[filament-widget-styling]]).
+- Phase 7: Homepage mobile performance (Lighthouse) (added 2026-11-30; see [[join-modal-fix-and-audit]]). Lighthouse 12, mobile, local `php artisan serve`:
+  - `/`: Perf 41, A11y 97, BP 100, SEO 92. Baseline without the join-modal changes: Perf 40 (pre-existing). LCP 4.7s, TBT about 3.5s (hero three.js and console code on the main thread). No text compression on the dev server (est. 368 KiB savings). Server response 680ms.
+  - `/join`: 80/98/100/100 (TBT 220ms). `/login`: 88/100/100/66 (SEO 66 expected: auth pages are noindex on purpose).
+  - Pushed 2026-11-30 with owner approval although Perf is below 90.
+  - Recommendation: Phase 7 perf pass: defer or split hero 3D and console code on phones; gzip/brotli and cache headers on production; re-measure on the production server.
+  - Other Lighthouse flags: target-size on console MUTE/SOLO keys (see the MUTE/SOLO item above); crawlable-anchors on the hero "next service" readout (an `<a>` without `href` that becomes a Watch link only while live; intentional).
