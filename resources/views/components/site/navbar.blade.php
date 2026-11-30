@@ -29,7 +29,7 @@
 @endphp
 
 <header
-    class="group z-header w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:border-border data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:border-white/10 dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
+    class="group z-header w-full transition-[background-color] duration-300 data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{

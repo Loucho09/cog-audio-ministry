@@ -68,6 +68,9 @@ export default {
                 'menu-backdrop': '40',
                 header: '50',
                 modal: '60',
+                // Apply form (homepage): the overlay covers the header (50); the sheet sits inside the overlay (100).
+                'join-overlay': '90',
+                'join-sheet': '100',
             },
             // Decorative motion only. Every use is prefixed with motion-safe: so reduced-motion users get the static design.
             keyframes: {

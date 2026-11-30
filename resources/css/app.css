@@ -1212,114 +1212,738 @@ html:not(.dark) .hero-grain {
     }
 }
 
-/* Join form modal (components/join/form, resources/js/join-form.js). Below 1024px the host sits at the end of <body>.
-   Phone (< 768px): bottom sheet. Tablet (768-1023px): centred dialog. From 1024px: the inline card (Tailwind lg: classes).
-   --vv-h / --vv-top / --kb come from visualViewport while open (keyboard), --drag from the swipe-down gesture. */
-@media (max-width: 1023.98px) {
-    .join-backdrop {
-        touch-action: none;
-    }
-
-    .join-panel {
-        position: fixed;
-        z-index: 60; /* = Tailwind zIndex.modal (tailwind.config.js) */
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        visibility: hidden;
-        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, visibility 0s linear 300ms;
-    }
-
-    .join-panel[data-open='true'] {
-        visibility: visible;
-        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, visibility 0s;
-    }
-
-    .join-panel-footer {
-        position: sticky;
-        bottom: 0;
-        z-index: 1;
-        margin-inline: -1.25rem;
-        padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
-        border-top: 1px solid rgb(var(--color-border));
-    }
-
-    .join-panel-body {
-        padding-bottom: 0;
-    }
+/* Apply form (components/join/form, resources/js/join-form.js). On the homepage the overlay and sheet are teleported to
+   <body>, so no transformed, filtered or contained ancestor can clip them. Tokens are scoped to .join-sheet and switch
+   with the site's .dark class (owner brief, light and dark table). The success tick is the one scoped green
+   (brand exception, see the reply that added it). */
+.join-sheet {
+    --js-sheet: 255 255 255;
+    --js-card: 255 255 255;
+    --js-border: 221 227 234;
+    --js-input: 248 250 252;
+    --js-text: 15 23 42;
+    --js-body: 51 65 85;
+    --js-muted: 100 116 139;
+    --js-ph: 130 143 160;
+    --js-accent: 2 132 199;
+    --js-sel: 2 132 199 / 0.08;
+    --js-button: 3 105 161;
+    --js-check-ink: 255 255 255;
+    --js-error: 185 28 28;
+    --js-ok: 34 197 94;
+    --js-ok-tint: 34 197 94 / 0.14;
+    color: rgb(var(--js-text));
 }
 
-@media (max-width: 767.98px) {
-    .join-panel {
-        inset-inline: 0;
-        bottom: var(--kb, 0px);
-        max-height: 90vh;
-        max-height: min(90dvh, calc(var(--vv-h, 100dvh) - 1rem));
-        border-top-width: 1px;
-        border-radius: 6px 6px 0 0;
-        transform: translateY(100%);
-    }
-
-    .join-panel[data-open='true'] {
-        transform: translateY(var(--drag, 0px));
-    }
-
-    .join-panel[data-dragging='true'] {
-        transition: none;
-    }
+.dark .join-sheet {
+    --js-sheet: 17 24 39;
+    --js-card: 15 23 42;
+    --js-border: 36 48 71;
+    --js-input: 11 18 32;
+    --js-text: 226 232 240;
+    --js-body: 203 213 225;
+    --js-muted: 148 163 184;
+    --js-ph: 91 103 121;
+    --js-accent: 56 189 248;
+    --js-sel: 14 165 233 / 0.12;
+    --js-button: 3 105 161;
+    --js-check-ink: 11 18 32;
+    --js-error: 254 202 202;
+    --js-ok: 34 197 94;
+    --js-ok-tint: 34 197 94 / 0.14;
 }
 
-@media (min-width: 640px) and (max-width: 767.98px) {
-    .join-panel-footer {
-        margin-inline: -1.5rem;
-        padding-inline: 1.5rem;
-    }
+/* Overlay + panel layer. Below 640px the root follows visualViewport (--vv-top / --vv-h) so the open keyboard does not hide
+   the footer. Its own z-index comes from the Tailwind tokens z-join-overlay (90) and z-join-sheet (100). */
+.join-root {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--vv-top, 0px);
+    height: 100vh;
+    height: var(--vv-h, 100dvh);
 }
 
-@media (min-width: 768px) and (max-width: 1023.98px) {
+.join-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 15, 0.62);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: join-fade 200ms ease-out;
+}
+
+.join-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    height: 93%;
+    overflow: hidden;
+    border-radius: 22px 22px 0 0;
+    background: rgb(var(--js-sheet));
+    color: rgb(var(--js-text));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
+    transform: translateY(var(--drag, 0px));
+    animation: join-sheet-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    overscroll-behavior: contain;
+}
+
+.join-panel[data-dragging='true'] {
+    animation: none;
+}
+
+.join-panel:focus {
+    outline: none;
+}
+
+/* From 640px: a centred dialog, max 560px wide and 86dvh tall. */
+@media (min-width: 640px) {
     .join-panel {
         left: 50%;
-        top: calc(var(--vv-top, 0px) + var(--vv-h, 100dvh) / 2);
-        width: min(560px, 92vw);
-        max-height: 85vh;
-        max-height: min(85dvh, calc(var(--vv-h, 100dvh) - 2rem));
-        border-width: 1px;
+        right: auto;
+        top: 50%;
+        bottom: auto;
+        width: min(560px, calc(100% - 2rem));
+        height: auto;
+        max-height: min(86dvh, calc(var(--vv-h, 100dvh) - 2rem));
         border-radius: 6px;
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0.98);
-    }
-
-    .join-panel[data-open='true'] {
-        opacity: 1;
         transform: translate(-50%, -50%);
+        animation: join-modal-in 200ms ease-out;
     }
 
-    .join-panel-footer {
-        margin-inline: -1.5rem;
+    .join-panel .js-handle {
+        display: none;
+    }
+}
+
+.js-handle {
+    display: flex;
+    justify-content: center;
+    flex: none;
+    padding-top: 0.625rem;
+}
+
+.js-handle span {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgb(var(--js-border));
+}
+
+.join-head {
+    flex: none;
+    padding: 0.5rem 1.25rem 0.75rem;
+    border-bottom: 0;
+}
+
+@media (min-width: 640px) {
+    .join-head {
+        padding: 1.5rem 1.5rem 0.75rem;
+    }
+}
+
+.js-eyebrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(var(--js-muted));
+}
+
+.js-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -0.25rem -0.25rem 0 0;
+    border-radius: 9999px;
+    border: 1px solid rgb(var(--js-border));
+    background: transparent;
+    color: rgb(var(--js-body));
+}
+
+.js-title {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: rgb(var(--js-text));
+}
+
+@media (min-width: 640px) {
+    .js-title {
+        font-size: 1.375rem;
+    }
+}
+
+.js-helper {
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    color: rgb(var(--js-body));
+}
+
+.js-progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3125rem;
+    margin-top: 0.75rem;
+}
+
+.js-progress span {
+    height: 4px;
+    border-radius: 9999px;
+    background: rgb(var(--js-border));
+    transition: background-color 300ms ease;
+}
+
+.js-progress span[data-on='true'] {
+    background: rgb(var(--js-accent));
+}
+
+/* Body scrolls by itself; the footer stays put. */
+.join-form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.join-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem 1.25rem 1.25rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 640px) {
+    .join-body {
         padding-inline: 1.5rem;
-        padding-bottom: 1.5rem;
     }
 }
 
-/* Reduced motion: no slide, opacity only. */
-@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
-    .join-panel {
+.join-foot {
+    flex: none;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(var(--js-border));
+    background: rgb(var(--js-sheet));
+}
+
+@media (min-width: 640px) {
+    .join-foot {
+        padding-inline: 1.5rem;
+    }
+}
+
+/* Inline card (/join page): no overlay, no scroll area, no sticky footer. */
+.join-card {
+    border: 1px solid rgb(var(--js-border));
+    border-radius: 6px;
+    background: rgb(var(--js-card));
+    color: rgb(var(--js-text));
+    padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+    .join-card {
+        padding: 1.75rem;
+    }
+}
+
+.join-card .join-body {
+    overflow: visible;
+    padding: 0;
+}
+
+.join-card .join-foot {
+    border-top: 0;
+    padding: 0;
+    margin-top: 1.5rem;
+    background: transparent;
+}
+
+/* Buttons: 48px tall, BACK 88px, CONTINUE flex 1. Mono labels, one radius. */
+.js-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 48px;
+    min-height: 48px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 150ms ease;
+}
+
+.js-btn:focus-visible {
+    outline: 2px solid rgb(var(--js-accent));
+    outline-offset: 2px;
+}
+
+.js-btn-primary {
+    flex: 1 1 auto;
+    background: rgb(var(--js-button));
+    color: #ffffff;
+}
+
+.js-btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.js-btn-primary[aria-busy='true'] {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+.js-btn-ghost {
+    flex: none;
+    width: 88px;
+    border-color: rgb(var(--js-border));
+    background: transparent;
+    color: rgb(var(--js-body));
+}
+
+/* Fields. 16px text so iOS does not zoom on focus. */
+.js-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(var(--js-text));
+}
+
+.js-muted-note {
+    font-weight: 400;
+    color: rgb(var(--js-muted));
+}
+
+.js-input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.875rem;
+    border: 1.5px solid rgb(var(--js-border));
+    border-radius: 6px;
+    background: rgb(var(--js-input));
+    color: rgb(var(--js-text));
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    appearance: none;
+}
+
+select.js-input {
+    padding-right: 2.25rem;
+}
+
+textarea.js-input {
+    min-height: 88px;
+    padding: 0.625rem 0.875rem;
+    resize: none;
+}
+
+.js-input::placeholder {
+    color: rgb(var(--js-ph));
+    opacity: 1;
+}
+
+.js-input:focus {
+    outline: none;
+    border-color: rgb(var(--js-accent));
+    box-shadow: 0 0 0 3px rgb(var(--js-sel));
+}
+
+.js-input[aria-invalid='true'] {
+    border-color: rgb(var(--js-error));
+}
+
+.js-phone {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 0.875rem;
+    border: 1.5px solid rgb(var(--js-border));
+    border-radius: 6px;
+    background: rgb(var(--js-input));
+}
+
+.js-phone:focus-within {
+    border-color: rgb(var(--js-accent));
+    box-shadow: 0 0 0 3px rgb(var(--js-sel));
+}
+
+.js-phone:has([aria-invalid='true']) {
+    border-color: rgb(var(--js-error));
+}
+
+.js-prefix {
+    padding-right: 0.5rem;
+    border-right: 1px solid rgb(var(--js-border));
+    font-size: 1rem;
+    color: rgb(var(--js-muted));
+}
+
+.js-phone-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 46px;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--js-text));
+    font-size: 1rem;
+    font-family: inherit;
+}
+
+.js-phone-input:focus {
+    outline: none;
+}
+
+.js-phone-input::placeholder {
+    color: rgb(var(--js-ph));
+    opacity: 1;
+}
+
+.js-hint,
+.js-error {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+}
+
+.js-hint {
+    color: rgb(var(--js-muted));
+}
+
+.js-error {
+    font-weight: 500;
+    color: rgb(var(--js-error));
+}
+
+.js-form-error {
+    margin-top: 1rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid rgb(var(--js-error));
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(var(--js-error));
+}
+
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.js-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.js-opt {
+    position: relative;
+    display: block;
+}
+
+/* Role cards (step 1). Checked: accent border, soft fill, check circle. */
+.js-roles {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.js-role {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 64px;
+    padding: 0.75rem;
+    border: 1.5px solid rgb(var(--js-border));
+    border-radius: 6px;
+    background: rgb(var(--js-card));
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.js-role-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    background: rgb(var(--js-sel));
+    color: rgb(var(--js-accent));
+}
+
+.js-role-title {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: rgb(var(--js-text));
+}
+
+.js-role-line {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: rgb(var(--js-muted));
+}
+
+.js-check {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+    border: 1.5px solid rgb(var(--js-border));
+    border-radius: 9999px;
+    color: rgb(var(--js-check-ink));
+}
+
+.js-check svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+}
+
+.js-opt:has(input:checked) .js-role,
+.js-opt:has(input:checked) .js-chip {
+    border-color: rgb(var(--js-accent));
+    background: rgb(var(--js-sel));
+    color: rgb(var(--js-text));
+}
+
+.js-opt:has(input:checked) .js-check {
+    border-color: rgb(var(--js-accent));
+    background: rgb(var(--js-accent));
+}
+
+.js-opt:has(input:checked) .js-check svg {
+    opacity: 1;
+}
+
+.js-opt:has(input:focus-visible) .js-role,
+.js-opt:has(input:focus-visible) .js-chip {
+    outline: 2px solid rgb(var(--js-accent));
+    outline-offset: 2px;
+}
+
+/* Chips (step 3). */
+.js-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.js-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.5rem 0.875rem;
+    border: 1.5px solid rgb(var(--js-border));
+    border-radius: 9999px;
+    background: rgb(var(--js-card));
+    color: rgb(var(--js-body));
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.js-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    color: rgb(var(--js-body));
+    cursor: pointer;
+}
+
+.js-consent input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    accent-color: rgb(var(--js-accent));
+}
+
+.js-consent input[aria-invalid='true'] {
+    outline: 2px solid rgb(var(--js-error));
+    outline-offset: 2px;
+}
+
+/* Success. */
+.js-done {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    text-align: center;
+}
+
+@media (min-width: 640px) {
+    .js-done {
+        padding-inline: 1.5rem;
+    }
+}
+
+.js-tick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 0.875rem;
+    border-radius: 9999px;
+    background: rgb(var(--js-ok-tint));
+    color: rgb(var(--js-ok));
+}
+
+.js-tick svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.js-tick path {
+    stroke-dasharray: 26;
+    stroke-dashoffset: 26;
+    animation: join-draw 500ms 150ms ease-out forwards;
+}
+
+.js-done-text {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: rgb(var(--js-body));
+}
+
+.js-done-text strong {
+    color: rgb(var(--js-text));
+    white-space: nowrap;
+}
+
+.js-next-label {
+    margin-top: 1.25rem;
+    text-align: left;
+}
+
+.js-next {
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.875rem;
+    border: 1px solid rgb(var(--js-border));
+    border-radius: 6px;
+    text-align: left;
+}
+
+.js-next li {
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.625rem 0;
+    font-size: 0.875rem;
+    color: rgb(var(--js-body));
+    border-bottom: 1px solid rgb(var(--js-border));
+}
+
+.js-next li:last-child {
+    border-bottom: 0;
+}
+
+.js-next b {
+    flex: none;
+    padding-top: 0.125rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    color: rgb(var(--js-accent));
+}
+
+@keyframes join-fade {
+    from {
         opacity: 0;
-        transform: none;
-        transition: opacity 150ms linear, visibility 0s linear 150ms;
     }
-
-    .join-panel[data-open='true'] {
+    to {
         opacity: 1;
-        transform: none;
-        transition: opacity 150ms linear, visibility 0s;
     }
 }
 
-@media (min-width: 768px) and (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
-    .join-panel,
-    .join-panel[data-open='true'] {
+@keyframes join-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes join-modal-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -48%) scale(0.98);
+    }
+    to {
+        opacity: 1;
         transform: translate(-50%, -50%);
-        transition: opacity 150ms linear, visibility 0s linear 150ms;
+    }
+}
+
+@keyframes join-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Reduced motion: no slide, no zoom, no drawing; the tick simply shows. */
+@media (prefers-reduced-motion: reduce) {
+    .join-backdrop,
+    .join-panel,
+    .join-panel[data-dragging='true'] {
+        animation: none;
+    }
+
+    .js-tick path {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .js-progress span,
+    .js-role,
+    .js-chip,
+    .js-btn {
+        transition: none;
     }
 }
 
