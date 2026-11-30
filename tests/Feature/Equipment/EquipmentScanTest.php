@@ -143,3 +143,20 @@ it('lets a super-admin and a branch admin borrow under the same rules', function
     $admin = User::factory()->branchAdmin($this->branch)->create();
     $this->actingAs($admin)->post(route('equipment.borrow', $item2))->assertSessionHas('error');
 });
+
+it('sends a guest post to login without borrowing', function () {
+    $this->post(route('equipment.borrow', $this->item))->assertRedirect(route('login'));
+    $this->post(route('equipment.return', $this->item), ['condition' => 'ok'])->assertRedirect(route('login'));
+
+    expect(EquipmentLoan::count())->toBe(0);
+});
+
+it('throttles borrow and return posts', function () {
+    $this->actingAs($this->member);
+
+    foreach (range(1, 20) as $i) {
+        $this->post(route('equipment.borrow', $this->item));
+    }
+
+    $this->post(route('equipment.borrow', $this->item))->assertStatus(429);
+});

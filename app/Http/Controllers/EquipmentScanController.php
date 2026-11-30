@@ -17,10 +17,11 @@ class EquipmentScanController extends Controller
 
     public function show(Request $request, EquipmentItem $item): View
     {
-        $item->load(['branch', 'openLoan.borrower']);
+        $item->load(['branch', 'openLoan.borrower:id,name']);
 
         return view('equipment.scan', [
             'item' => $item,
+            'borrowerFirstName' => $item->openLoan?->borrowerFirstName(),
             'state' => $this->loans->stateFor($request->user(), $item),
             'conditions' => ReturnCondition::cases(),
         ]);
