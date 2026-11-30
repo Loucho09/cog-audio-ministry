@@ -71,21 +71,43 @@ class EquipmentItemResource extends Resource
         return $data;
     }
 
-    /** A borrowed item (open loan) keeps its status; only the loan service changes it. */
+    /** Items with an open loan keep their status; only the loan service changes it. */
     public static function guardStatus(EquipmentItem $record, array $data): array
     {
         if (self::isLocked($record)) {
             unset($data['status']);
         }
 
+        // Loans copy the item's branch, so an item with any loan history cannot move branch.
+        if (self::hasLoans($record)) {
+            unset($data['branch_id']);
+        }
+
         return $data;
+    }
+
+    /** @var \WeakMap<EquipmentItem, array{open: bool, any: bool}>|null */
+    private static ?\WeakMap $loanFlags = null;
+
+    /** @return array{open: bool, any: bool} one query pair per record instance */
+    private static function loanFlags(EquipmentItem $record): array
+    {
+        self::$loanFlags ??= new \WeakMap;
+
+        return self::$loanFlags[$record] ??= [
+            'open' => $record->loans()->open()->exists(),
+            'any' => $record->loans()->exists(),
+        ];
     }
 
     private static function isLocked(?Model $record): bool
     {
-        return $record instanceof EquipmentItem
-            && $record->exists
-            && ($record->status === EquipmentStatus::Borrowed || $record->loans()->open()->exists());
+        return $record instanceof EquipmentItem && $record->exists && self::loanFlags($record)['open'];
+    }
+
+    private static function hasLoans(?Model $record): bool
+    {
+        return $record instanceof EquipmentItem && $record->exists && self::loanFlags($record)['any'];
     }
 
     /** @return array<string, string> */
@@ -116,6 +138,9 @@ class EquipmentItemResource extends Resource
                             ->options(fn () => Branch::query()->orderBy('name')->pluck('name', 'id'))
                             ->required()
                             ->searchable()
+                            ->disabled(fn (?Model $record) => self::hasLoans($record))
+                            ->dehydrated(fn (?Model $record) => ! self::hasLoans($record))
+                            ->helperText(fn (?Model $record) => self::hasLoans($record) ? 'Cannot move an item that has loan history.' : null)
                             ->visible(fn () => self::isSuperAdmin()),
                         TextInput::make('serial_no')->label('Serial number')->maxLength(100),
                         TextInput::make('location')->maxLength(120),
@@ -126,7 +151,7 @@ class EquipmentItemResource extends Resource
                     ->schema([
                         Select::make('status')
                             ->options($editable)
-                            ->in(array_keys($editable))
+                            ->in(fn (?Model $record) => self::isLocked($record) ? array_column(EquipmentStatus::cases(), 'value') : array_keys($editable))
                             ->default(EquipmentStatus::Available->value)
                             ->required()
                             ->native(false)
@@ -135,7 +160,7 @@ class EquipmentItemResource extends Resource
                             ->helperText(fn (?Model $record) => self::isLocked($record)
                                 ? 'Borrowed. Mark it returned to change the status.'
                                 : null),
-                        DateTimePicker::make('last_checked_at')->label('Last checked')->native(false),
+                        DateTimePicker::make('last_checked_at')->label('Last checked')->native(false)->maxDate(now()),
                         Textarea::make('notes')->rows(3)->maxLength(2000)->columnSpanFull(),
                     ]),
             ]);
@@ -204,7 +229,8 @@ class EquipmentItemResource extends Resource
                         ? 'since '.$record->openLoan->borrowed_at->format('M j, g:i A')
                         : null)
                     ->placeholder('-'),
-                TextColumn::make('location')->placeholder('-')->color('gray')->visibleFrom('md'),
+                TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('md'),
+                TextColumn::make('serial_no')->label('Serial number')->searchable()->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('name')
             ->striped()

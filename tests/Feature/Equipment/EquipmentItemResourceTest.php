@@ -163,3 +163,105 @@ it('rejects a due date in the past', function () {
 
     expect($loan->fresh()->due_at)->toBeNull();
 });
+
+it('lets a stuck borrowed item without a loan be fixed', function () {
+    $this->actingAs($this->admin);
+    $this->itemA->update(['status' => EquipmentStatus::Borrowed]);
+
+    Livewire::test(EditEquipment::class, ['record' => $this->itemA->id])
+        ->fillForm(['status' => 'available'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->itemA->fresh()->status)->toBe(EquipmentStatus::Available);
+});
+
+it('does not let a super-admin move an item that has loan history', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    borrowItem($this->itemA);
+
+    Livewire::test(EditEquipment::class, ['record' => $this->itemA->id])
+        ->fillForm(['name' => 'Renamed', 'branch_id' => $this->branchB->id])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->itemA->fresh()->branch_id)->toBe($this->branchA->id)
+        ->and($this->itemA->fresh()->name)->toBe('Renamed');
+});
+
+it('lets a super-admin move an item with no loans', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+
+    Livewire::test(EditEquipment::class, ['record' => $this->itemA->id])
+        ->fillForm(['branch_id' => $this->branchB->id])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->itemA->fresh()->branch_id)->toBe($this->branchB->id);
+});
+
+it('keeps a branch-admin edit in their own branch when branch_id is tampered', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(EditEquipment::class, ['record' => $this->itemA->id])
+        ->fillForm(['name' => 'Renamed', 'branch_id' => $this->branchB->id])
+        ->call('save');
+
+    expect($this->itemA->fresh()->branch_id)->toBe($this->branchA->id);
+});
+
+it('does not show the loan history of another branch item', function () {
+    $this->actingAs($this->admin);
+
+    expect(LoansRelationManager::canViewForRecord($this->itemB, EditEquipment::class))->toBeFalse()
+        ->and(LoansRelationManager::canViewForRecord($this->itemA, EditEquipment::class))->toBeTrue();
+});
+
+it('does not let a branch-admin act on another branch loan', function () {
+    $this->actingAs($this->admin);
+    $loan = borrowItem($this->itemB);
+
+    $manager = Livewire::test(LoansRelationManager::class, [
+        'ownerRecord' => $this->itemB,
+        'pageClass' => EditEquipment::class,
+    ]);
+
+    try {
+        $manager->callTableAction('markReturned', $loan, ['condition' => 'ok']);
+        $manager->callTableAction('setDueDate', $loan, ['due_at' => now()->addDay()->toDateTimeString()]);
+    } catch (Throwable) {
+        // Mounting or acting may be refused outright; the loan must be unchanged either way.
+    }
+
+    $loan->refresh();
+    expect($loan->returned_at)->toBeNull()
+        ->and($loan->due_at)->toBeNull()
+        ->and($this->itemB->fresh()->status)->toBe(EquipmentStatus::Borrowed);
+});
+
+it('cannot mark another branch row returned from the list', function () {
+    $this->actingAs($this->admin);
+    $loan = borrowItem($this->itemB);
+
+    try {
+        Livewire::test(ListEquipment::class)->callTableAction('markReturned', $this->itemB, ['condition' => 'ok']);
+    } catch (Throwable) {
+        // Row is not in the scoped query.
+    }
+
+    expect($loan->fresh()->returned_at)->toBeNull();
+});
+
+it('shows a super-admin no create, edit or delete in the loans table', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $loan = borrowItem($this->itemA);
+
+    Livewire::test(LoansRelationManager::class, [
+        'ownerRecord' => $this->itemA,
+        'pageClass' => EditEquipment::class,
+    ])
+        ->assertTableActionDoesNotExist('create')
+        ->assertTableActionDoesNotExist('edit')
+        ->assertTableActionDoesNotExist('delete')
+        ->assertTableActionExists('setDueDate', null, $loan);
+});
