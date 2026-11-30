@@ -82,6 +82,22 @@ Standard loop for every feature: **build → review → fix → record in brain*
 - Seeders must give a working demo with `php artisan migrate:fresh --seed` (fake members, events, duties, applications).
 - No new Composer/NPM packages without asking and noting the reason in `brain/Decisions/`.
 
+## Architecture & Module Design (every feature until production)
+Use the `codebase-design` skill vocabulary (module, interface, seam, adapter). The homepage stays as plain Blade views; these rules apply to app features.
+
+1. **Deep modules.** Each major feature is one module: a small interface (a few public methods) with the complex logic hidden inside. Controllers, Alpine components, Blade views and Filament resources only call that interface. They never contain business logic.
+2. **Interface first, then wait.** Before coding a new feature or a change to a module, propose the interface: public methods, parameters, return values, error cases (exceptions or result types), and where the seam goes. Wait for the owner's approval before implementing.
+3. **Modules** (already built in phases 2–5; design or deepen each one the next time we change it, not all at once):
+   - **Member accounts & roles:** `member`, `branch-admin`, `super-admin` (Audio Head).
+   - **Duty schedules:** assign, swap, conflict checks, "my schedule". Services: Tue 7PM Revival Night, Wed 7PM Salvation Night, Sat 5:30PM Empowered Night, Sunday services 5:30AM–7:30PM (seeded in `services`, managed in Filament).
+   - **Branch scoping:** branches COG Dasma (incl. Marilag), Trece, Silang, Jabez. One central place decides which records an admin can see. No `where('branch_id', ...)` checks scattered through controllers, views or resources.
+   - **Join applications & notifications:** visitor applies; the branch's admins and the super-admin are notified. The channel (email now, maybe Messenger/SMS later) is a swappable adapter.
+4. **Inject dependencies.** Pass dependencies in (constructor injection or the Laravel container); never `new` them inside a module. External services (mail, SMS, Messenger) sit behind an interface so tests can use a fake.
+5. **Test the interface.** Pest feature tests call each module's public interface only, not its internals. Tests must still pass after an internal refactor.
+6. **No speculative seams.** Add an interface only when something really varies across it (e.g. a real adapter plus a test fake). No extra layers "just in case."
+7. **Read narrowly.** For a new feature, read only this section and that feature's module. Keep each module self-contained so a change stays in one place.
+8. **No "Design It Twice".** Don't use the skill's parallel sub-agent process unless the owner asks for it.
+
 ## Definition of done (every feature)
 - [ ] Matches its spec in `brain/Features/`
 - [ ] Works on mobile and desktop
