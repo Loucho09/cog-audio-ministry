@@ -50,3 +50,5 @@ Thumbs.db
 
 # Playwright MCP screenshots and snapshots (local only)
 /.playwright-mcp/
+/.claude/skills/
+/.impeccable/
