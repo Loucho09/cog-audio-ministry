@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\EquipmentLookup;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ScanCodeRequest extends FormRequest
@@ -20,7 +21,7 @@ class ScanCodeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => ['required', 'string', 'max:20', 'regex:/^(EQ-?)?\d{1,9}$/i'],
+            'code' => ['required', 'string', 'max:20', 'regex:'.EquipmentLookup::CODE_PATTERN],
         ];
     }
 

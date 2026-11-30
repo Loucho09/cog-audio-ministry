@@ -25,6 +25,7 @@
                     placeholder="EQ-0012"
                     maxlength="20"
                     autocomplete="off"
+                    enterkeyhint="go"
                     autocapitalize="characters"
                     spellcheck="false"
                     required

@@ -52,6 +52,15 @@ it('lets a super-admin find any branch', function () {
         ->assertRedirect(route('equipment.scan', $this->foreign));
 });
 
+it('gives a super-admin a branch-free not-found message', function () {
+    $super = User::factory()->superAdmin()->create();
+
+    $this->actingAs($super)->from(route('equipment.scanner'))
+        ->post(route('equipment.scanner.code'), ['code' => 'EQ-999999'])
+        ->assertRedirect(route('equipment.scanner'))
+        ->assertSessionHasErrors(['code' => 'No item found with that code.']);
+});
+
 it('errors on an unknown id', function () {
     $this->actingAs($this->member)->from(route('equipment.scanner'))
         ->post(route('equipment.scanner.code'), ['code' => 'EQ-99999'])
