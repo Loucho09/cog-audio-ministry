@@ -123,3 +123,13 @@ it('shows overdue and also works on the admin dashboard', function () {
     $this->actingAs($this->admin)->get(route('dashboard'))
         ->assertOk()->assertSee('Borrowed by you')->assertSee('Overdue');
 });
+
+it('refuses a label sheet for more than 200 selected items', function () {
+    Filament::setCurrentPanel('admin');
+    $this->actingAs($this->admin);
+    $items = EquipmentItem::factory()->count(201)->create(['branch_id' => $this->branchA->id]);
+
+    Livewire::test(ListEquipment::class)
+        ->callTableBulkAction('printQrLabels', $items)
+        ->assertNotified('Select up to 200 items per label sheet.');
+});

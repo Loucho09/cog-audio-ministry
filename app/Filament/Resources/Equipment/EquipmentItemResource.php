@@ -235,7 +235,7 @@ class EquipmentItemResource extends Resource
                     ->label('Borrowed by')
                     ->state(fn (EquipmentItem $record) => $record->openLoan?->borrower?->name)
                     ->description(fn (EquipmentItem $record) => $record->openLoan?->borrowed_at
-                        ? 'since '.$record->openLoan->borrowed_at->format('M j, g:i A')
+                        ? 'since '.$record->openLoan->borrowed_at->timezone(config('app.timezone'))->format('M j, g:i A')
                         : null)
                     ->placeholder('-'),
                 TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('md'),
@@ -276,6 +276,12 @@ class EquipmentItemResource extends Resource
                         ->icon(Heroicon::OutlinedQrCode)
                         ->deselectRecordsAfterCompletion()
                         ->action(function (Collection $records, $livewire): void {
+                            if ($records->count() > 200) {
+                                Notification::make()->danger()->title('Select up to 200 items per label sheet.')->send();
+
+                                return;
+                            }
+
                             $livewire->js('window.open('.json_encode(self::labelsUrl($records->modelKeys())).', "_blank")');
                         }),
                 ]),
