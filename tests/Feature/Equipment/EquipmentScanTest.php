@@ -160,3 +160,54 @@ it('throttles borrow and return posts', function () {
 
     $this->post(route('equipment.borrow', $this->item))->assertStatus(429);
 });
+
+it('lets a same-branch admin return someone else\'s item from the scan page', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+
+    $this->actingAs($admin)->get($this->url)
+        ->assertOk()
+        ->assertSee('Return for them')
+        ->assertSee(route('equipment.return', $this->item), false);
+
+    $this->actingAs($admin)
+        ->post(route('equipment.return', $this->item), ['condition' => 'damaged', 'note' => 'Cable frayed'])
+        ->assertRedirect($this->url)
+        ->assertSessionHas('status');
+
+    $loan = EquipmentLoan::first();
+    expect($loan->returned_at)->not->toBeNull()
+        ->and((int) $loan->returned_by_id)->toBe($admin->id)
+        ->and($this->item->fresh()->status)->toBe(EquipmentStatus::Maintenance);
+});
+
+it('lets a super-admin return someone else\'s item from the scan page', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $super = User::factory()->superAdmin()->create();
+
+    $this->actingAs($super)->get($this->url)->assertOk()->assertSee('Return for them');
+
+    $this->actingAs($super)
+        ->post(route('equipment.return', $this->item), ['condition' => 'ok'])
+        ->assertSessionHas('status');
+
+    expect(EquipmentLoan::open()->count())->toBe(0);
+});
+
+it('hides return for them from members and other-branch admins', function () {
+    $borrower = User::factory()->member($this->branch)->create();
+    app(EquipmentLoanService::class)->borrow($borrower, $this->item);
+    $outsideAdmin = User::factory()->branchAdmin($this->other)->create();
+
+    $this->actingAs($this->member)->get($this->url)->assertOk()->assertDontSee('Return for them');
+    $this->actingAs($outsideAdmin)->get($this->url)->assertOk()
+        ->assertDontSee('Return for them')
+        ->assertDontSee(route('equipment.return', $this->item), false);
+
+    $this->actingAs($outsideAdmin)
+        ->post(route('equipment.return', $this->item), ['condition' => 'ok'])
+        ->assertRedirect($this->url)
+        ->assertSessionHas('error');
+
+    expect(EquipmentLoan::open()->count())->toBe(1);
+});
