@@ -1,3 +1,4 @@
+{{-- Return form. Uses from the parent view: $item, $conditions, $btn; pass $submitLabel. --}}
 <form method="POST" action="{{ route('equipment.return', $item) }}" x-data="{ busy: false }" @submit="busy = true" @pageshow.window="busy = false" class="mt-5 space-y-5">
     @csrf
     <fieldset>
