@@ -21,7 +21,11 @@ class EquipmentScannerController extends Controller
         $item = $this->lookup->byShortCode($request->user(), $request->validated('code'));
 
         if ($item === null) {
-            return back()->withInput()->withErrors(['code' => 'No item with that code in your branch.']);
+            $message = $request->user()->hasRole('super-admin')
+                ? 'No item found with that code.'
+                : 'No item with that code in your branch.';
+
+            return back()->withInput()->withErrors(['code' => $message]);
         }
 
         return redirect()->route('equipment.scan', $item);
