@@ -66,7 +66,28 @@ it('rejects invalid input', function (array $override, string $field) {
     'unknown service' => [['available_services' => [999999]], 'available_services.0'],
     'long message' => [['message' => str_repeat('a', 1001)], 'message'],
     'no consent' => [['consent' => null], 'consent'],
+    'landline number' => [['contact_number' => '(02) 8123 4567'], 'contact_number'],
+    'too short number' => [['contact_number' => '0917 123'], 'contact_number'],
+    'foreign number' => [['contact_number' => '+1 415 555 0100'], 'contact_number'],
+    'letters in number' => [['contact_number' => '0917 abc 4567'], 'contact_number'],
 ]);
+
+it('accepts PH mobile numbers in the usual formats', function (string $number) {
+    $this->post(route('join.store'), joinPayload(['contact_number' => $number]))->assertRedirect(route('join.thanks'));
+    expect(JoinApplication::firstOrFail()->contact_number)->toBe($number);
+})->with([
+    'plain' => '09171234567',
+    'spaced' => '0917 123 4567',
+    'dashed' => '0917-123-4567',
+    'country code' => '+639171234567',
+    'country code spaced' => '+63 917 123 4567',
+]);
+
+it('explains the PH mobile format when the number is wrong', function () {
+    $this->postJson(route('join.store'), joinPayload(['contact_number' => '12345']))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.contact_number.0', 'Please use a PH mobile number, e.g. 0917 123 4567 or +63 917 123 4567.');
+});
 
 it('silently drops honeypot submissions', function () {
     $this->post(route('join.store'), joinPayload(['website' => 'http://spam.test']))

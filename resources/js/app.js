@@ -6,9 +6,12 @@ import { initPageProgress } from './page-progress';
 import { initReveal } from './reveal';
 import { initNextService } from './home/next-service';
 import joinForm from './join-form';
+import { lockScroll, unlockScroll } from './scroll-lock';
 
 window.Alpine = Alpine;
 Alpine.data('joinForm', joinForm);
+// $scrollLock.lock() / .unlock(): shared page scroll lock for overlays (mobile menu; the join form imports it directly).
+Alpine.magic('scrollLock', () => ({ lock: lockScroll, unlock: unlockScroll }));
 
 Alpine.start();
 

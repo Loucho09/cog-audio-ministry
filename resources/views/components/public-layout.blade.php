@@ -16,7 +16,7 @@
 <html lang="en" class="scroll-pt-20 motion-safe:scroll-smooth">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 
         <x-site.theme-script />
 
