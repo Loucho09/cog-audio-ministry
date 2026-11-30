@@ -84,3 +84,20 @@ it('throttles to 10 attempts a minute', function () {
 
     $this->post(route('equipment.scanner.code'), ['code' => 'EQ-99999'])->assertStatus(429);
 });
+
+it('shows the Scan gear link on the member dashboard, even with no loans', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('aria-labelledby="borrowed-heading"', false)
+        ->assertSee('Equipment')
+        ->assertSee('href="'.route('equipment.scanner').'"', false);
+});
+
+it('shows the Scan gear link on the admin dashboard', function () {
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+
+    $this->actingAs($admin)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('aria-labelledby="borrowed-heading"', false)
+        ->assertSee('href="'.route('equipment.scanner').'"', false);
+});

@@ -55,18 +55,22 @@ export default function equipmentScanner({ origin }) {
                 return;
             }
 
-            const onVisibility = () => {
-                if (document.hidden) {
-                    resumeOnShow = this.state === 'scanning' || this.state === 'starting';
-                    this.stop();
-                } else if (resumeOnShow) {
+            // Resume only when the camera was on (or a label was just found) as the page went away,
+            // never after the member pressed "Stop camera".
+            const pause = () => {
+                resumeOnShow = resumeOnShow || ['scanning', 'starting', 'found'].includes(this.state);
+                this.stop();
+            };
+            const resume = () => {
+                if (resumeOnShow) {
                     resumeOnShow = false;
                     this.start();
                 }
             };
-            const onPageHide = () => this.stop();
-            // Back button from the item page (bfcache): start again.
-            const onPageShow = (event) => event.persisted && this.start();
+            const onVisibility = () => (document.hidden ? pause() : resume());
+            // Back button from the item page (bfcache): resume.
+            const onPageShow = (event) => event.persisted && resume();
+            const onPageHide = pause;
 
             document.addEventListener('visibilitychange', onVisibility);
             window.addEventListener('pagehide', onPageHide);
@@ -144,7 +148,8 @@ export default function equipmentScanner({ origin }) {
         stop() {
             run++;
             scanner?.stop();
-            if (this.state === 'scanning' || this.state === 'starting') {
+            clearTimeout(foundTimer);
+            if (['scanning', 'starting', 'found'].includes(this.state)) {
                 this.state = 'idle';
             }
             this.torchOn = false;
