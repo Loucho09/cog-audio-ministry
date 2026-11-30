@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <title>{{ __('QR labels') }}</title>
     <style>
+        /* Print-only label sheet: plain black on white hex colours on purpose (not the app theme). */
         * { box-sizing: border-box; }
         body { margin: 0; background: #fff; color: #000; font-family: system-ui, sans-serif; }
         .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #ccc; }
@@ -24,7 +25,7 @@
             .bar { display: none; }
             .sheet { margin: 0; width: 189mm; }
         }
-        @media (max-width: 700px) and (not print) {
+        @media screen and (max-width: 700px) {
             .sheet { width: auto; grid-template-columns: 1fr; margin: 12px; }
         }
     </style>
