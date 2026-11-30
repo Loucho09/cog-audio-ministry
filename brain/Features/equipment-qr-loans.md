@@ -87,3 +87,10 @@ Notes / decisions: [[package-php-qrcode]]
 - Labels encode the absolute URL from `APP_URL`, so `APP_URL` must be right before printing.
 - Items with loan history cannot change branch.
 - No delete in v1 (retire instead; loan history is kept).
+- Admin "Return for them" on the scan page (owner answer 2026-11-30, commits `e66a301`, `eb03b05`): a same-branch branch-admin or the super-admin who scans an item borrowed by someone else sees a return form (condition + note). Shown via `EquipmentItemPolicy::update`; `EquipmentLoanService::return` still enforces it. Shared partial `equipment/_return-form.blade.php`. Refusals redirect back with a flash error, not a 403. Filament "Mark returned" remains as well.
+
+## Owner decisions (2026-11-30, morning report answers)
+- Retire only, no delete (loan history kept).
+- Admin "Return for them" on the scan page: yes (see Built notes).
+- Label size 3×8 labels, 63×34mm on A4: confirmed.
+- "Borrowed by you" card keeps `rounded-2xl` to match the dashboard cards: confirmed.
