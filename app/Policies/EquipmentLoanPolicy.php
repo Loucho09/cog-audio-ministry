@@ -6,9 +6,11 @@ use App\Models\EquipmentLoan;
 use App\Models\User;
 
 /**
- * Loans change only through EquipmentLoanService (slice 2), so admins can
- * read them but never create, edit or delete them directly.
- * Super-admin passes everything via Gate::before.
+ * Loans change only through EquipmentLoanService, so branch-admins can read
+ * them but never create, edit or delete them directly. Super-admin passes
+ * every ability via Gate::before, so the Filament resource must also hide
+ * create/edit/delete (canCreate/canEdit/canDelete false); this policy alone
+ * does not stop super-admin.
  */
 class EquipmentLoanPolicy
 {

@@ -21,6 +21,16 @@ class EquipmentLoan extends Model
         'returned_at', 'returned_by_id', 'return_condition', 'return_note',
     ];
 
+    /** A loan always lives in its item's branch, whatever the caller passed. */
+    protected static function booted(): void
+    {
+        static::creating(function (EquipmentLoan $loan) {
+            if ($loan->equipment_item_id !== null) {
+                $loan->branch_id = EquipmentItem::query()->whereKey($loan->equipment_item_id)->value('branch_id');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

@@ -71,3 +71,18 @@ it('seeds consistent demo equipment', function () {
     expect(EquipmentLoan::open()->count())->toBeGreaterThan(0)
         ->and(EquipmentLoan::whereNotNull('returned_at')->count())->toBeGreaterThan(0);
 });
+
+it('copies the branch from the item when a loan is created', function () {
+    [$a, $b] = Branch::factory()->count(2)->create();
+    $item = EquipmentItem::factory()->create(['branch_id' => $a->id]);
+    $user = User::factory()->create(['branch_id' => $a->id]);
+
+    $loan = EquipmentLoan::create([
+        'equipment_item_id' => $item->id,
+        'branch_id' => $b->id,
+        'user_id' => $user->id,
+        'borrowed_at' => now(),
+    ]);
+
+    expect($loan->branch_id)->toBe($a->id);
+});
