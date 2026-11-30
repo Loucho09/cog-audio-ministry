@@ -17,12 +17,15 @@ class JoinApplicationFactory extends Factory
         return [
             'branch_id' => Branch::factory(),
             'full_name' => fake()->name(),
-            'contact_number' => '09'.fake()->numerify('#########'),
+            'contact_number' => '+639'.fake()->numerify('#########'),
             'email' => fake()->unique()->safeEmail(),
             'facebook_url' => null,
             'role' => fake()->randomElement(array_column(JoinRole::cases(), 'value')),
+            // Follows `role` so overriding only `role` in a test stays consistent; add a second role with ->state().
+            'roles' => fn (array $attrs) => [$attrs['role']],
             'experience' => fake()->randomElement(array_column(JoinExperience::cases(), 'value')),
             'available_services' => [],
+            'special_events' => false,
             'message' => fake()->boolean() ? fake()->sentence() : null,
             'consented_at' => now(),
         ];

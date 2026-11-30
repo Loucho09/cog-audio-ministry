@@ -19,6 +19,7 @@ it('ignores guarded columns on mass assignment', function () {
         'branch_id' => $this->branchA->id,
         'full_name' => 'Test Person',
         'role' => 'sound',
+        'roles' => ['sound'],
         'experience' => 'none',
         'available_services' => [1, 2],
         'contact_number' => '09123456789',
@@ -40,6 +41,8 @@ it('casts attributes', function () {
     $app = $this->appA->fresh();
 
     expect($app->available_services)->toBeArray()
+        ->and($app->roles)->toBeArray()
+        ->and($app->special_events)->toBeBool()
         ->and($app->consented_at)->toBeInstanceOf(Carbon::class);
 
     $reviewed = JoinApplication::factory()->approved()->create(['branch_id' => $this->branchA->id])->fresh();

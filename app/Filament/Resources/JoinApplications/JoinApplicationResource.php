@@ -4,7 +4,6 @@ namespace App\Filament\Resources\JoinApplications;
 
 use App\Actions\ApproveJoinApplication;
 use App\Actions\RejectJoinApplication;
-use App\Enums\JoinRole;
 use App\Exceptions\JoinApplicationReviewException;
 use App\Filament\Resources\JoinApplications\Pages\ListJoinApplications;
 use App\Filament\Resources\JoinApplications\Pages\ViewJoinApplication;
@@ -225,8 +224,8 @@ class JoinApplicationResource extends Resource
                         ->columns(2)
                         ->schema([
                             TextEntry::make('role_label')
-                                ->label('Role')
-                                ->state(fn (JoinApplication $record) => $record->roleLabel())
+                                ->label('Roles')
+                                ->state(fn (JoinApplication $record) => $record->rolesLabel())
                                 ->placeholder('Not provided'),
                             TextEntry::make('experience_label')
                                 ->label('Experience')
@@ -234,7 +233,7 @@ class JoinApplicationResource extends Resource
                                 ->placeholder('Not provided'),
                             TextEntry::make('services_label')
                                 ->label('Available services')
-                                ->state(fn (JoinApplication $record) => implode(', ', $record->availableServiceNames()))
+                                ->state(fn (JoinApplication $record) => implode(', ', $record->availabilityLabels()))
                                 ->placeholder('Not provided'),
                             TextEntry::make('message')
                                 ->placeholder('No message')
@@ -360,8 +359,8 @@ class JoinApplicationResource extends Resource
                     ->iconColor('gray')
                     ->visibleFrom('md'),
                 TextColumn::make('role')
-                    ->label('Role')
-                    ->formatStateUsing(fn (?string $state) => JoinRole::tryFrom((string) $state)?->label())
+                    ->label('Roles')
+                    ->formatStateUsing(fn (?string $state, JoinApplication $record) => $record->rolesLabel())
                     ->visibleFrom('lg'),
                 TextColumn::make('status')
                     ->label('Status')

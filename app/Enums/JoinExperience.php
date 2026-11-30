@@ -12,9 +12,9 @@ enum JoinExperience: string
     public function label(): string
     {
         return match ($this) {
-            self::None => 'New to this',
+            self::None => 'Brand new',
             self::Some => 'Some experience',
-            self::Experienced => 'Experienced',
+            self::Experienced => 'I have served before',
         };
     }
 

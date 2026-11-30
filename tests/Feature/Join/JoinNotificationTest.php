@@ -30,7 +30,8 @@ function submission(Branch $branch, array $overrides = []): array
 {
     return array_merge([
         'full_name' => 'Juan Dela Cruz',
-        'role' => 'livestream',
+        'roles' => ['livestream'],
+        'special_events' => '1',
         'experience' => 'none',
         'contact_number' => '09171234567',
         'email' => 'juan@example.com',
@@ -214,7 +215,7 @@ it('includes role, experience, services and an escaped message in the mail', fun
     $html = (string) (new NewJoinApplication($app))->toMail(new User)->render();
 
     expect($html)->toContain('Stage / patching')
-        ->and($html)->toContain('Experienced')
+        ->and($html)->toContain('I have served before')
         ->and($html)->toContain('Sunday Worship')
         ->and($html)->not->toContain('<script>alert(1)')
         ->and($html)->toContain('&lt;script&gt;');
