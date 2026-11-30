@@ -17,6 +17,10 @@ export default function equipmentScanner({ origin }) {
     let video = null;
     let resumeOnShow = false;
     let hintTimer = null;
+    let foundTimer = null;
+    // Bumped by stop()/destroy(): a start() that was still awaiting sees a newer run and gives up.
+    let run = 0;
+    let destroyed = false;
     const cleanups = [];
 
     return {
@@ -77,23 +81,30 @@ export default function equipmentScanner({ origin }) {
         },
 
         destroy() {
+            destroyed = true;
+            run++;
             cleanups.forEach((cleanup) => cleanup());
             clearTimeout(hintTimer);
+            clearTimeout(foundTimer);
             scanner?.destroy();
             scanner = null;
         },
 
         async start() {
-            if (this.state === 'starting' || this.state === 'scanning' || this.state === 'insecure' || this.state === 'nocamera') {
+            if (destroyed || ['starting', 'scanning', 'found', 'insecure', 'nocamera'].includes(this.state)) {
                 return;
             }
 
+            const current = ++run;
             this.state = 'starting';
             this.hint = '';
 
             try {
                 if (!scanner) {
                     const { default: QrScanner } = await import('qr-scanner');
+                    if (current !== run) {
+                        return;
+                    }
                     scanner = new QrScanner(video, (result) => this.onDecode(result.data), {
                         preferredCamera: 'environment',
                         maxScansPerSecond: 8,
@@ -103,27 +114,41 @@ export default function equipmentScanner({ origin }) {
 
                 await scanner.start();
 
-                // stop() may have run while the camera was opening (tab hidden, page left).
-                if (this.state !== 'starting') {
-                    scanner.stop();
+                // stop() or destroy() ran while the camera was opening (tab hidden, page left).
+                if (current !== run) {
+                    if (destroyed) {
+                        scanner?.destroy();
+                        scanner = null;
+                    } else if (this.state !== 'starting' && this.state !== 'scanning') {
+                        scanner.stop();
+                    }
                     return;
                 }
 
                 this.state = 'scanning';
-                this.torchAvailable = await scanner.hasFlash().catch(() => false);
-                this.torchOn = false;
+                announce(this.status);
+                const torch = await scanner.hasFlash().catch(() => false);
+                if (current === run) {
+                    this.torchAvailable = torch;
+                    this.torchOn = false;
+                }
             } catch (error) {
+                if (current !== run) {
+                    return;
+                }
                 this.state = this.errorState(error);
                 announce(this.status);
             }
         },
 
         stop() {
+            run++;
             scanner?.stop();
             if (this.state === 'scanning' || this.state === 'starting') {
                 this.state = 'idle';
             }
             this.torchOn = false;
+            this.torchAvailable = false;
         },
 
         async toggleTorch() {
@@ -162,6 +187,13 @@ export default function equipmentScanner({ origin }) {
             navigator.vibrate?.(60);
             announce(this.status);
             window.location.assign(labelPath(token, origin));
+            // If the page does not change (offline, navigation cancelled), let the member scan again.
+            clearTimeout(foundTimer);
+            foundTimer = setTimeout(() => {
+                if (this.state === 'found') {
+                    this.state = 'idle';
+                }
+            }, 5000);
         },
 
         errorState(error) {

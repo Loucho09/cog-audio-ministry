@@ -31,10 +31,10 @@
                 </p>
 
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <button type="button" x-show="canStart" @click="start()" class="{{ $btn }} sm:w-auto">Start camera</button>
-                    <button type="button" x-show="state === 'scanning'" @click="stop()" class="{{ $btnGhost }}">Stop camera</button>
+                    <button type="button" x-ref="startBtn" x-show="canStart" @click="start(); $nextTick(() => $refs.stopBtn.offsetParent && $refs.stopBtn.focus())" class="{{ $btn }} sm:w-auto">Start camera</button>
+                    <button type="button" x-ref="stopBtn" x-show="state === 'scanning' || state === 'starting'" @click="stop(); $nextTick(() => $refs.startBtn.focus())" class="{{ $btnGhost }}">Stop camera</button>
                     <button type="button" x-show="state === 'scanning' && torchAvailable" @click="toggleTorch()" :aria-pressed="torchOn.toString()" class="{{ $btnGhost }}">
-                        <span x-text="torchOn ? 'Torch off' : 'Torch on'"></span>
+                        Torch
                     </button>
                     <a href="#code" @click="stop()" class="inline-flex min-h-12 items-center text-sm font-medium text-primary-dark dark:text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Type the code instead</a>
                 </div>
