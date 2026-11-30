@@ -5,7 +5,6 @@
     $mine = $state === ScanState::CanReturn;
     $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
     $since = fn ($date) => $date?->timezone(config('app.timezone'))->format('D, M j · g:i A');
-    $firstName = $loan?->borrower ? (preg_split('/\s+/', trim($loan->borrower->name))[0] ?? '') : null;
 @endphp
 
 <x-app-layout :title="$item->name.' · Equipment'">
@@ -57,7 +56,7 @@
             <div class="p-5">
                 @switch($state)
                     @case(ScanState::CanBorrow)
-                        <form method="POST" action="{{ route('equipment.borrow', $item) }}" x-data="{ busy: false }" @submit="busy = true">
+                        <form method="POST" action="{{ route('equipment.borrow', $item) }}" x-data="{ busy: false }" @submit="busy = true" @pageshow.window="busy = false">
                             @csrf
                             <button type="submit" x-bind:disabled="busy" class="{{ $btn }}">Borrow</button>
                         </form>
@@ -69,7 +68,7 @@
                             <p class="mt-1 text-sm text-text">Due <span class="font-mono">{{ $since($loan->due_at) }}</span>.</p>
                         @endif
 
-                        <form method="POST" action="{{ route('equipment.return', $item) }}" x-data="{ busy: false }" @submit="busy = true" class="mt-5 space-y-5">
+                        <form method="POST" action="{{ route('equipment.return', $item) }}" x-data="{ busy: false }" @submit="busy = true" @pageshow.window="busy = false" class="mt-5 space-y-5">
                             @csrf
                             <fieldset>
                                 <legend class="t-label text-text/70">Condition</legend>
@@ -94,8 +93,8 @@
 
                     @case(ScanState::BorrowedByOther)
                         <p class="text-sm text-text">
-                            Borrowed by {{ $firstName ?: 'a former member' }}
-                            since <span class="font-mono">{{ $loan->borrowed_at->timezone(config('app.timezone'))->diffForHumans() }}</span>.
+                            Borrowed by {{ $borrowerFirstName ?? 'a former member' }}
+                            since <span class="font-mono">{{ $since($loan->borrowed_at) }}</span>.
                         </p>
                         @break
 

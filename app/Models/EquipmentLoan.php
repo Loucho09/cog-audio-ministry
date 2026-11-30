@@ -61,6 +61,14 @@ class EquipmentLoan extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** Only the first name is ever shown to other members (privacy). Null when the account was deleted. */
+    public function borrowerFirstName(): ?string
+    {
+        $name = trim((string) $this->borrower?->name);
+
+        return $name === '' ? null : preg_split('/\s+/', $name)[0];
+    }
+
     public function returnedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'returned_by_id');
