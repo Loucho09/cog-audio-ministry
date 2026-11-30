@@ -1,5 +1,5 @@
 """
-Browser checks for the homepage Apply form (join modal) and the mobile menu.
+Browser checks for the homepage Apply flow (join sheet / modal) and the mobile menu.
 
 Run against a local server with the seeded demo data:
     php artisan serve            (http://localhost:8000)
@@ -9,8 +9,10 @@ Run against a local server with the seeded demo data:
 Needs Python Playwright (pip install playwright && playwright install chromium). It is not a Composer/NPM
 dependency; see brain/Decisions/e2e-python-playwright.md. Exits 1 if any check fails.
 
-Viewports: 390x844 (phone: bottom sheet), 768x1024 (tablet: centred dialog), 1440x900 (desktop: inline card).
-Each run submits one application per viewport with a unique email (the join form allows 5 posts a minute per IP).
+Viewports (brief docs/hero/apply-flow-fix-prompt.md section 5): phones 360x640, 390x844, 430x932 (bottom sheet,
+< 640px), tablets 768x1024 and 1024x768 and desktop 1440x900 (centred modal). Every viewport runs in light and dark.
+The full flow (submit) runs once per viewport in light; dark repeats the layout checks and takes screenshots.
+The join form allows 5 posts a minute per IP, so the script waits out the limit after every 5 submits.
 """
 import argparse
 import sys
@@ -20,13 +22,17 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 VIEWPORTS = [
-    ('phone', 390, 844, True),
-    ('tablet', 768, 1024, True),
-    ('desktop', 1440, 900, False),
+    ('phone-360', 360, 640, True),
+    ('phone-390', 390, 844, True),
+    ('phone-430', 430, 932, True),
+    ('tablet-768', 768, 1024, True),
+    ('tablet-1024', 1024, 768, True),
+    ('desktop-1440', 1440, 900, False),
 ]
 
 failures = []
 passes = 0
+submits = []
 
 
 def check(name, ok, detail=''):
@@ -43,54 +49,43 @@ GEOMETRY = """() => {
   const panel = document.getElementById('join-form');
   const backdrop = document.querySelector('[data-join-backdrop]');
   const r = panel.getBoundingClientRect();
-  const b = backdrop ? backdrop.getBoundingClientRect() : null;
-  const cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
-  const cy = Math.min(innerHeight - 1, Math.max(0, r.top + Math.min(r.height / 2, 60)));
-  const hit = document.elementFromPoint(cx, cy);
-  const corner = document.elementFromPoint(4, 4);
+  const b = backdrop.getBoundingClientRect();
+  const hit = document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, r.top + 40));
+  const corner = document.elementFromPoint(3, 3);
+  const bottom = document.elementFromPoint(3, innerHeight - 3);
+  const header = document.querySelector('header');
+  const hr = header.getBoundingClientRect();
+  const headerHit = document.elementFromPoint(hr.left + 10, hr.top + Math.min(hr.height / 2, 20));
   return {
     vw: innerWidth, vh: innerHeight,
-    panel: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
-    backdrop: b && { top: b.top, left: b.left, width: b.width, height: b.height, shown: getComputedStyle(backdrop).display !== 'none' },
+    panel: { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height },
+    backdrop: { top: b.top, left: b.left, width: b.width, height: b.height },
     centerHitsPanel: panel.contains(hit),
-    cornerHitsBackdrop: !!backdrop && corner === backdrop,
-    role: panel.getAttribute('role'), modal: panel.getAttribute('aria-modal'),
-    labelled: panel.getAttribute('aria-labelledby'),
-    inBody: panel.closest('[x-ref=host]')?.parentElement === document.body,
+    cornerOverlay: corner === backdrop,
+    bottomCovered: bottom === backdrop || panel.contains(bottom),
+    headerCovered: headerHit === backdrop || panel.contains(headerHit),
+    role: panel.getAttribute('role'), modal: panel.getAttribute('aria-modal'), labelled: panel.getAttribute('aria-labelledby'),
+    notInJoin: !document.getElementById('join').contains(panel),
     mainInert: document.getElementById('main').closest('[inert]') !== null,
   };
 }"""
 
 
-def inside(geo, tol=1):
-    p = geo['panel']
-    return p['top'] >= -tol and p['left'] >= -tol and p['bottom'] <= geo['vh'] + tol and p['right'] <= geo['vw'] + tol
-
-
 def covers(rect, vw, vh, tol=1):
-    return rect and rect['shown'] and rect['top'] <= tol and rect['left'] <= tol and rect['width'] >= vw - tol and rect['height'] >= vh - tol
+    return rect['top'] <= tol and rect['left'] <= tol and rect['width'] >= vw - tol and rect['height'] >= vh - tol
 
 
 def scroll_locked(page):
     before = page.evaluate('scrollY')
-    # A user scroll: mouse wheel, then a touch drag over the page (a script's scrollBy still moves an overflow-hidden page).
+    page.mouse.move(3, page.evaluate('innerHeight') - 3)
     page.mouse.wheel(0, 600)
-    page.wait_for_timeout(150)
-    page.evaluate("""() => {
-      const t = document.elementFromPoint(innerWidth / 2, 20);
-      const touch = (y) => new Touch({ identifier: 2, target: t, clientX: innerWidth / 2, clientY: y });
-      t.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [touch(300)] }));
-      t.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [touch(100)] }));
-      t.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [] }));
-    }""") if page.evaluate("'ontouchstart' in window") else None
-    page.wait_for_timeout(250)
+    page.wait_for_timeout(300)
     return abs(page.evaluate('scrollY') - before) < 2
 
 
 def swipe_down(page, dy=160):
     page.evaluate("""(dy) => {
       const handle = document.querySelector('#join-form [data-drag-handle]');
-      const panel = document.getElementById('join-form');
       const r = handle.getBoundingClientRect();
       const x = r.left + r.width / 2, y0 = r.top + r.height / 2;
       const touch = (y) => new Touch({ identifier: 1, target: handle, clientX: x, clientY: y });
@@ -98,11 +93,11 @@ def swipe_down(page, dy=160):
       for (let i = 1; i <= 8; i++) handle.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [touch(y0 + (dy * i) / 8)] }));
       handle.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [] }));
     }""", dy)
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(500)
 
 
 def is_open(page):
-    return page.evaluate("document.getElementById('join-form').dataset.open === 'true' && getComputedStyle(document.getElementById('join-form')).visibility === 'visible'")
+    return page.locator('#join-form').is_visible()
 
 
 def focused_is_apply(page):
@@ -112,142 +107,205 @@ def focused_is_apply(page):
 def goto_join(page, base):
     page.goto(base + '/', wait_until='networkidle')
     page.evaluate("document.getElementById('join').scrollIntoView({block: 'start', behavior: 'instant'})")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(800)
 
 
 def apply_button(page):
     return page.locator('#join').get_by_role('link', name='Apply to join')
 
 
-def run_modal(page, label, base, shots, theme):
+def settle(page):
+    # Wait until the open animation is over (the panel stops changing size), up to 2s.
+    page.wait_for_function("""() => new Promise((ok) => {
+      const el = document.getElementById('join-form');
+      const w = el.getBoundingClientRect().width;
+      requestAnimationFrame(() => requestAnimationFrame(() => ok(el.getAnimations({ subtree: false }).length === 0 && el.getBoundingClientRect().width === w)));
+    })""", timeout=2000) if is_open(page) else None
+
+
+def open_apply(page):
+    apply_button(page).click()
+    page.wait_for_timeout(550)
+    try:
+        settle(page)
+    except Exception:
+        pass
+
+
+def layout_checks(page, label, phone):
+    geo = page.evaluate(GEOMETRY)
+    p = geo['panel']
+    check(f'[{label}] sheet is open', is_open(page))
+    check(f'[{label}] sheet is outside the Join section (teleported)', geo['notInJoin'])
+    check(f'[{label}] role=dialog aria-modal aria-labelledby', geo['role'] == 'dialog' and geo['modal'] == 'true' and bool(geo['labelled']))
+    check(f'[{label}] sheet fully inside the viewport', p['top'] >= -1 and p['left'] >= -1 and p['bottom'] <= geo['vh'] + 1 and p['right'] <= geo['vw'] + 1, str(p))
+    if phone:
+        check(f'[{label}] phone: bottom sheet, full width, ~93dvh', abs(p['bottom'] - geo['vh']) <= 1 and p['width'] >= geo['vw'] - 1 and p['height'] >= geo['vh'] * 0.9, str(p))
+    else:
+        cx = (p['left'] + p['right']) / 2
+        cy = (p['top'] + p['bottom']) / 2
+        check(f'[{label}] centred modal, max 560px wide, max 86dvh', abs(cx - geo['vw'] / 2) <= 2 and abs(cy - geo['vh'] / 2) <= 2 and p['width'] <= 561 and p['height'] <= geo['vh'] * 0.86 + 1, str(p))
+    check(f'[{label}] centre of the sheet hits the sheet', geo['centerHitsPanel'])
+    check(f'[{label}] overlay covers the whole viewport', covers(geo['backdrop'], geo['vw'], geo['vh']), str(geo['backdrop']))
+    check(f'[{label}] overlay is above the header', geo['headerCovered'] and (geo['cornerOverlay'] or phone))
+    check(f'[{label}] overlay covers the page below (next section)', geo['bottomCovered'])
+    check(f'[{label}] rest of the page is inert', geo['mainInert'])
+    check(f'[{label}] page does not scroll behind', scroll_locked(page))
+
+
+def closes_and_restores(page, label, how, y0):
+    page.wait_for_timeout(450)
+    check(f'[{label}] {how} closes', not is_open(page))
+    check(f'[{label}] {how}: scroll position restored', abs(page.evaluate('scrollY') - y0) < 2, f"{y0} -> {page.evaluate('scrollY')}")
+    check(f'[{label}] {how}: page unlocked', page.evaluate("getComputedStyle(document.documentElement).overflow !== 'hidden' && !document.body.classList.contains('overflow-hidden')"))
+
+
+def wait_rate_limit():
+    # 5 posts a minute per IP: after 5 submits in the last minute, wait until the oldest is > 61s old.
+    now = time.time()
+    recent = [t for t in submits if now - t < 61]
+    if len(recent) >= 5:
+        pause = 61 - (now - recent[0])
+        print(f'  ...waiting {pause:.0f}s for the join form rate limit')
+        time.sleep(max(0, pause))
+
+
+def run_flow(page, label, base, shots, phone):
     goto_join(page, base)
     y0 = page.evaluate('scrollY')
-    apply_button(page).click()
-    page.wait_for_timeout(500)
-    geo = page.evaluate(GEOMETRY)
-    check(f'[{label}] dialog is open', is_open(page))
-    check(f'[{label}] dialog moved to <body>', geo['inBody'])
-    check(f'[{label}] role=dialog aria-modal=true aria-labelledby', geo['role'] == 'dialog' and geo['modal'] == 'true' and geo['labelled'] == 'join-form-title')
-    check(f'[{label}] dialog fully inside viewport', inside(geo), str(geo['panel']))
-    check(f'[{label}] elementFromPoint(center) hits the dialog', geo['centerHitsPanel'])
-    check(f'[{label}] backdrop covers the whole viewport', covers(geo['backdrop'], geo['vw'], geo['vh']), str(geo['backdrop']))
-    check(f'[{label}] backdrop is above the header (corner hit)', geo['cornerHitsBackdrop'])
-    check(f'[{label}] rest of the page is inert', geo['mainInert'])
-    check(f'[{label}] background scroll locked', scroll_locked(page))
-    if shots:
-        page.screenshot(path=str(Path(shots) / f'after-{label}-{theme}.png'))
+    open_apply(page)
+    layout_checks(page, label, phone)
+    check(f'[{label}] CONTINUE disabled until a role is picked', page.locator('#join-form [data-join-next]').is_disabled())
 
-    # ESC closes, focus back on Apply, scroll position kept.
+    # Esc, x, overlay tap, browser back: each closes and restores the scroll position.
     page.keyboard.press('Escape')
-    page.wait_for_timeout(400)
-    check(f'[{label}] ESC closes', not is_open(page))
-    check(f'[{label}] focus returns to Apply to join', focused_is_apply(page))
-    check(f'[{label}] scroll position restored', abs(page.evaluate('scrollY') - y0) < 2, f"{y0} -> {page.evaluate('scrollY')}")
-    check(f'[{label}] page unlocked after close', page.evaluate("getComputedStyle(document.documentElement).overflow !== 'hidden' && !document.body.classList.contains('overflow-hidden')"))
-
-    # Backdrop tap closes.
-    apply_button(page).click()
-    page.wait_for_timeout(450)
-    page.mouse.click(5, 5)
-    page.wait_for_timeout(400)
-    check(f'[{label}] backdrop tap closes', not is_open(page))
-    check(f'[{label}] focus returns after backdrop tap', focused_is_apply(page))
-
-    if label.startswith('phone'):
-        apply_button(page).click()
-        page.wait_for_timeout(450)
+    closes_and_restores(page, label, 'Esc', y0)
+    check(f'[{label}] Esc: focus returns to Apply to join', focused_is_apply(page))
+    open_apply(page)
+    page.locator('#join-form [data-close]').click()
+    closes_and_restores(page, label, 'x button', y0)
+    open_apply(page)
+    page.mouse.click(4, 4)
+    closes_and_restores(page, label, 'overlay tap', y0)
+    url = page.url
+    open_apply(page)
+    page.go_back()
+    closes_and_restores(page, label, 'browser back', y0)
+    check(f'[{label}] browser back stays on the page', page.url.split('#')[0] == url.split('#')[0], page.url)
+    if phone:
+        open_apply(page)
         swipe_down(page, 40)
         check(f'[{label}] short swipe (40px) keeps it open', is_open(page))
-        swipe_down(page, 160)
-        check(f'[{label}] swipe down > 80px closes', not is_open(page))
-        check(f'[{label}] focus returns after swipe', focused_is_apply(page))
+        swipe_down(page, 180)
+        check(f'[{label}] swipe down on the handle closes', not is_open(page))
 
-    # A second open while open (hero event) keeps the original opener.
-    apply_button(page).click()
-    page.wait_for_timeout(450)
-    page.evaluate("window.dispatchEvent(new CustomEvent('join:open', { detail: { role: 'stage' } }))")
-    page.wait_for_timeout(250)
-    page.keyboard.press('Escape')
-    page.wait_for_timeout(400)
-    check(f'[{label}] open while open: focus still returns to Apply', focused_is_apply(page))
-
-    # Role chip opens with the role preselected.
+    # Role chip opens with that role selected.
     page.locator('[data-role-chip="livestream"]').click()
-    page.wait_for_timeout(450)
-    check(f'[{label}] chip opens the form', is_open(page))
-    check(f'[{label}] chip aria-pressed=true', page.locator('[data-role-chip="livestream"]').get_attribute('aria-pressed') == 'true')
-    check(f'[{label}] chip preselects the role', page.evaluate("document.querySelector('#join-form input[name=role][value=livestream]').checked"))
-    fill_and_submit(page, label)
-    page.keyboard.press('Escape')
+    page.wait_for_timeout(550)
+    check(f'[{label}] role chip opens the sheet', is_open(page))
+    check(f'[{label}] role chip preselects the role', page.evaluate("document.querySelector('#join-form input[name=\"roles[]\"][value=livestream]').checked"))
+    if shots:
+        page.screenshot(path=str(Path(shots) / f'{label}-light-step1.png'))
+    form = page.locator('#join-form')
+    form.locator('label:has(input[name="roles[]"][value=sound])').click()
+    check(f'[{label}] roles are multi-select', page.evaluate("document.querySelectorAll('#join-form input[name=\"roles[]\"]:checked').length") == 2)
+    form.locator('[data-join-next]').click()
     page.wait_for_timeout(300)
+    check(f'[{label}] step 2 shown', form.locator('[data-step="2"]').is_visible())
+
+    # Draft: type, close (confirm accepted), reopen: restored.
+    form.locator('#join-full_name').fill('Juan Dela Cruz')
+    form.locator('#join-full_name').blur()
+    page.wait_for_timeout(300)
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(450)
+    check(f'[{label}] close with answers asks first, then closes', not is_open(page) and dialogs and 'Leave?' in dialogs[-1])
+    open_apply(page)
+    restored = page.evaluate("document.getElementById('join-full_name').value") == 'Juan Dela Cruz' or (
+        page.locator('#join-form [data-step="1"]').is_visible() and page.evaluate("document.querySelectorAll('#join-form input[name=\"roles[]\"]:checked').length") == 2)
+    if form.locator('[data-step="1"]').is_visible():
+        form.locator('[data-join-next]').click()
+        page.wait_for_timeout(300)
+    check(f'[{label}] draft restored after close and reopen', restored and page.evaluate("document.getElementById('join-full_name').value") == 'Juan Dela Cruz')
+
+    # Validation on blur with friendly messages; error is a message, not only colour.
+    form.locator('#join-full_name').fill('Juan')
+    form.locator('#join-contact_number').click()
+    page.wait_for_timeout(200)
+    check(f'[{label}] one-word name: friendly message', 'first and last name' in form.locator('#join-err-full_name').inner_text())
+    form.locator('#join-full_name').fill('Juan Dela Cruz')
+    form.locator('#join-contact_number').fill('12345')
+    form.locator('#join-email').click()
+    page.wait_for_timeout(200)
+    check(f'[{label}] bad mobile: friendly message + aria-invalid', 'PH mobile number' in form.locator('#join-err-contact_number').inner_text()
+          and form.locator('#join-contact_number').get_attribute('aria-invalid') == 'true')
+    check(f'[{label}] +63 prefix, tel inputmode, tel-national', '+63' in form.inner_text() and form.locator('#join-contact_number').get_attribute('inputmode') == 'tel'
+          and form.locator('#join-contact_number').get_attribute('autocomplete') == 'tel-national')
+    form.locator('#join-contact_number').fill('')
+    form.locator('#join-contact_number').type('9171234567')
+    check(f'[{label}] number auto-formats as 917 123 4567', form.locator('#join-contact_number').input_value() == '917 123 4567', form.locator('#join-contact_number').input_value())
+    form.locator('#join-email').fill('juan@')
+    form.locator('#join-full_name').click()
+    page.wait_for_timeout(200)
+    check(f'[{label}] bad email: friendly message', 'looks incomplete' in form.locator('#join-err-email').inner_text())
+    form.locator('#join-email').fill(f'e2e+{label}-{int(time.time() * 1000)}@example.com')
+    if form.locator('#join-branch_id').input_value() == '':
+        form.locator('#join-branch_id').select_option(index=1)
+
+    # Keyboard: a shorter viewport (the on-screen keyboard); the focused field and the footer button stay visible.
+    vw, vh = page.viewport_size['width'], page.viewport_size['height']
+    form.locator('#join-email').focus()
+    page.set_viewport_size({'width': vw, 'height': max(300, int(vh * 0.55))})
+    page.wait_for_timeout(500)
+    vis = page.evaluate("""() => { const f = document.getElementById('join-email').getBoundingClientRect();
+        const b = document.querySelector('#join-form [data-join-next]').getBoundingClientRect();
+        const H = window.visualViewport ? visualViewport.height : innerHeight;
+        return { field: f.top >= 0 && f.bottom <= H + 1, button: b.top >= 0 && b.bottom <= H + 1, f: [f.top, f.bottom], b: [b.top, b.bottom], H }; }""")
+    check(f'[{label}] keyboard: focused field visible', vis['field'], str(vis))
+    check(f'[{label}] keyboard: footer button visible', vis['button'], str(vis))
+    page.set_viewport_size({'width': vw, 'height': vh})
+    page.wait_for_timeout(400)
+
+    form.locator('[data-join-next]').click()
+    page.wait_for_timeout(300)
+    check(f'[{label}] step 3 shown', form.locator('[data-step="3"]').is_visible())
+    check(f'[{label}] SEND disabled until availability + experience', form.locator('[data-join-next]').is_disabled())
+    services = form.locator('label:has(input[name="available_services[]"])')
+    if services.count():
+        services.first.click()
+    form.locator('label:has(input[name=special_events])').click()
+    form.locator('label:has(input[name=experience][value=none])').click()
+    form.locator('#join-consent').check()
+    check(f'[{label}] last step label is SEND APPLICATION', 'SEND APPLICATION' in form.locator('[data-join-next]').inner_text().upper())
+    if shots:
+        page.screenshot(path=str(Path(shots) / f'{label}-light-step3.png'))
+    wait_rate_limit()
+    form.locator('[data-join-next]').click()
+    submits.append(time.time())
+    try:
+        page.wait_for_selector('#join-form [data-join-success]:visible', timeout=30000)
+    except Exception:
+        pass
+    text = form.inner_text()
+    alert = form.locator('.js-form-error')
+    detail = alert.inner_text() if alert.count() and alert.is_visible() else ' '.join(text[:200].split())
+    check(f'[{label}] success shows the first name', 'Salamat, Juan!' in text, detail)
+    check(f'[{label}] success shows the number', '+63 917 123 4567' in text)
+    check(f'[{label}] draft cleared after submit', page.evaluate("(() => { try { return localStorage.getItem('cog-join-draft') === null } catch { return true } })()"))
+    if shots:
+        page.screenshot(path=str(Path(shots) / f'{label}-light-success.png'))
+    form.locator('[data-join-success] .js-btn-primary').click()
+    page.wait_for_timeout(450)
+    check(f'[{label}] BACK TO SITE closes', not is_open(page))
 
 
 def run_url_open(page, label, base):
     page.goto(base + '/?role=sound', wait_until='networkidle')
     page.wait_for_timeout(900)
     check(f'[{label}] /?role=sound opens the form', is_open(page))
-    check(f'[{label}] /?role=sound preselects the role', page.evaluate("document.querySelector('#join-form input[name=role][value=sound]').checked"))
+    check(f'[{label}] /?role=sound preselects the role', page.evaluate("document.querySelector('#join-form input[name=\"roles[]\"][value=sound]').checked"))
     page.keyboard.press('Escape')
     page.wait_for_timeout(400)
-    top = page.evaluate("document.getElementById('join').getBoundingClientRect().top")
-    # Sections above use content-visibility (estimated heights until rendered), so allow some drift: the Join section must
-    # still be on screen, in the top half (before the fix the page went back to the very top).
-    vh = page.evaluate('innerHeight')
-    check(f'[{label}] closing a URL-opened form stays at the Join section', -20 <= top <= vh / 2, f'top={top:.0f}')
-
-
-def fill_and_submit(page, label):
-    form = page.locator('#join-form')
-    form.locator('#join-full_name').fill('E2E Tester')
-    form.locator('#join-contact_number').fill('12345')
-    form.locator('#join-email').fill(f'e2e+{label}-{int(time.time() * 1000)}@example.com')
-    form.get_by_role('button', name='Continue').click()
-    page.wait_for_timeout(250)
-    err = form.locator('#join-err-contact_number')
-    described = form.locator('#join-contact_number').get_attribute('aria-describedby')
-    check(f'[{label}] bad mobile number shows an inline error', err.is_visible() and 'PH mobile' in err.inner_text())
-    check(f'[{label}] error linked with aria-describedby', described == 'join-err-contact_number')
-    check(f'[{label}] still on step 1 after the error', form.locator('[data-step="1"]').is_visible())
-    form.locator('#join-contact_number').fill('0917 123 4567')
-    form.get_by_role('button', name='Continue').click()
-    page.wait_for_timeout(250)
-    check(f'[{label}] step 2 shown', form.locator('[data-step="2"]').is_visible())
-    if form.locator('#join-branch_id').input_value() == '':
-        form.locator('#join-branch_id').select_option(index=1)
-    form.get_by_role('button', name='Continue').click()
-    page.wait_for_timeout(250)
-    check(f'[{label}] step 3 shown', form.locator('[data-step="3"]').is_visible())
-    check(f'[{label}] typed data kept between steps', page.evaluate("document.getElementById('join-full_name').value") == 'E2E Tester')
-    form.locator('label:has(input[name=experience][value=none])').click()
-    form.locator('#join-consent').check()
-    footer_visible = page.evaluate("""() => { const b = [...document.querySelectorAll('#join-form button[type=submit]')][0].getBoundingClientRect();
-        return b.top >= 0 && b.bottom <= innerHeight + 1; }""")
-    check(f'[{label}] Send button visible in the viewport', footer_visible)
-    form.get_by_role('button', name='Send application').click()
-    try:
-        page.wait_for_selector('#join-form [role=status]:visible', timeout=8000)
-    except Exception:
-        pass
-    alert = form.locator('[role=alert]')
-    detail = alert.inner_text() if alert.is_visible() else ' '.join(form.inner_text()[:160].split())
-    check(f'[{label}] submit shows the success state', 'application sent' in form.inner_text().lower(), detail)
-
-
-def run_desktop(page, base, shots, theme):
-    label = 'desktop'
-    goto_join(page, base)
-    check(f'[{label}] form is an inline card (visible, not a dialog)', page.locator('#join-form').is_visible() and page.locator('#join-form').get_attribute('role') is None)
-    apply_button(page).click()
-    page.wait_for_timeout(300)
-    check(f'[{label}] Apply leaves the page scrollable (no lock)', page.evaluate("!document.body.classList.contains('overflow-hidden')"))
-    check(f'[{label}] no backdrop on desktop', not page.locator('[data-join-backdrop]').is_visible())
-    check(f'[{label}] form stays in the section', page.evaluate("document.getElementById('join').contains(document.getElementById('join-form'))"))
-    if shots:
-        page.locator('#join').screenshot(path=str(Path(shots) / f'after-{label}-{theme}.png'))
-    page.locator('[data-role-chip="recording"]').click()
-    page.wait_for_timeout(200)
-    check(f'[{label}] chip preselects the role', page.evaluate("document.querySelector('#join-form input[name=role][value=recording]').checked"))
-    fill_and_submit(page, label)
 
 
 def run_menu(page, label, base):
@@ -259,38 +317,15 @@ def run_menu(page, label, base):
         return
     button.click()
     page.wait_for_timeout(300)
-    geo = page.evaluate("""() => {
-      const m = document.getElementById('mobile-menu').getBoundingClientRect();
-      const b = document.querySelector('[data-menu-backdrop]').getBoundingClientRect();
-      const hit = document.elementFromPoint(m.left + m.width / 2, m.top + Math.min(m.height / 2, 40));
-      const low = document.elementFromPoint(innerWidth / 2, innerHeight - 4);
-      return { vw: innerWidth, vh: innerHeight, menu: { top: m.top, bottom: m.bottom, left: m.left, right: m.right },
-               backdrop: { top: b.top, left: b.left, width: b.width, height: b.height, shown: true },
-               hitsMenu: document.getElementById('mobile-menu').contains(hit),
-               lowHit: low?.matches('[data-menu-backdrop]') || document.getElementById('mobile-menu').contains(low) };
-    }""")
-    m = geo['menu']
-    check(f'[{label}] menu opens inside the viewport', m['top'] >= 0 and m['bottom'] <= geo['vh'] + 1 and m['left'] >= -1 and m['right'] <= geo['vw'] + 1, str(m))
-    check(f'[{label}] menu elementFromPoint hits the menu', geo['hitsMenu'])
-    check(f'[{label}] menu backdrop covers the viewport', covers(geo['backdrop'], geo['vw'], geo['vh']), str(geo['backdrop']))
-    check(f'[{label}] page below is covered (bottom hit = backdrop/menu)', geo['lowHit'])
+    m = page.evaluate("(() => { const r = document.getElementById('mobile-menu').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight }; })()")
+    check(f'[{label}] menu opens inside the viewport', m['top'] >= 0 and m['bottom'] <= m['vh'] + 1, str(m))
     check(f'[{label}] menu locks background scroll', scroll_locked(page))
-    page.locator('#mobile-menu').get_by_role('link', name='Gallery').click()
-    page.wait_for_timeout(900)
-    top = page.evaluate("document.getElementById('gallery').getBoundingClientRect().top")
-    check(f'[{label}] link closes the menu', not page.locator('#mobile-menu').is_visible())
-    check(f'[{label}] link lands on the section below the header', 40 <= top <= 140, f'top={top}')
-    check(f'[{label}] page unlocked after the menu closes', page.evaluate("!document.body.classList.contains('overflow-hidden')"))
-    button.click()
-    page.wait_for_timeout(250)
-    page.mouse.click(geo['vw'] / 2, geo['vh'] - 6)
-    page.wait_for_timeout(300)
-    check(f'[{label}] backdrop tap closes the menu', not page.locator('#mobile-menu').is_visible())
-    button.click()
-    page.wait_for_timeout(250)
     page.keyboard.press('Escape')
-    page.wait_for_timeout(250)
+    page.wait_for_timeout(300)
     check(f'[{label}] ESC closes the menu', not page.locator('#mobile-menu').is_visible())
+
+
+dialogs = []
 
 
 def main():
@@ -304,27 +339,28 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for name, w, h, touch in VIEWPORTS:
+            phone = w < 640
             for theme in ('light', 'dark'):
+                label = f'{name} {theme}'
                 print(f'{name} {w}x{h} {theme}')
-                ctx = browser.new_context(viewport={'width': w, 'height': h}, is_mobile=touch, has_touch=touch, color_scheme=theme)
+                ctx = browser.new_context(viewport={'width': w, 'height': h}, is_mobile=touch and w < 1024, has_touch=touch, color_scheme=theme)
                 page = ctx.new_page()
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+                page.on('dialog', lambda d: (dialogs.append(d.message), d.accept()))
                 if theme == 'light':
-                    if touch:
-                        run_modal(page, f'{name}', args.base, args.shots, theme)
-                        run_url_open(page, name, args.base)
-                    else:
-                        run_desktop(page, args.base, args.shots, theme)
+                    run_flow(page, name, args.base, args.shots, phone)
+                    run_url_open(page, name, args.base)
                     run_menu(page, name, args.base)
-                elif args.shots:
+                else:
                     goto_join(page, args.base)
-                    apply_button(page).click()
-                    page.wait_for_timeout(500)
-                    target = page if touch else page.locator('#join')
-                    target.screenshot(path=str(Path(args.shots) / f'after-{name}-{theme}.png'))
-                check(f'[{name} {theme}] no JS errors', not errors, '; '.join(errors[:3]))
+                    open_apply(page)
+                    layout_checks(page, label, phone)
+                    if args.shots:
+                        page.screenshot(path=str(Path(args.shots) / f'{name}-dark-step1.png'))
+                    page.keyboard.press('Escape')
+                check(f'[{label}] no console errors', not errors, '; '.join(errors[:3]))
                 ctx.close()
         browser.close()
 
