@@ -63,6 +63,12 @@ export default {
             borderRadius: {
                 console: '6px',
             },
+            // Layer scale for fixed UI: header < menu backdrop < modal (backdrop + dialog, covers the header).
+            zIndex: {
+                'menu-backdrop': '40',
+                header: '50',
+                modal: '60',
+            },
             // Decorative motion only. Every use is prefixed with motion-safe: so reduced-motion users get the static design.
             keyframes: {
                 equalizer: {

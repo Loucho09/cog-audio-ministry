@@ -1212,6 +1212,117 @@ html:not(.dark) .hero-grain {
     }
 }
 
+/* Join form modal (components/join/form, resources/js/join-form.js). Below 1024px the host sits at the end of <body>.
+   Phone (< 768px): bottom sheet. Tablet (768-1023px): centred dialog. From 1024px: the inline card (Tailwind lg: classes).
+   --vv-h / --vv-top / --kb come from visualViewport while open (keyboard), --drag from the swipe-down gesture. */
+@media (max-width: 1023.98px) {
+    .join-backdrop {
+        touch-action: none;
+    }
+
+    .join-panel {
+        position: fixed;
+        z-index: 60; /* = Tailwind zIndex.modal (tailwind.config.js) */
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        visibility: hidden;
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, visibility 0s linear 300ms;
+    }
+
+    .join-panel[data-open='true'] {
+        visibility: visible;
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, visibility 0s;
+    }
+
+    .join-panel-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        margin-inline: -1.25rem;
+        padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+        border-top: 1px solid rgb(var(--color-border));
+    }
+
+    .join-panel-body {
+        padding-bottom: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .join-panel {
+        inset-inline: 0;
+        bottom: var(--kb, 0px);
+        max-height: 90vh;
+        max-height: min(90dvh, calc(var(--vv-h, 100dvh) - 1rem));
+        border-top-width: 1px;
+        border-radius: 6px 6px 0 0;
+        transform: translateY(100%);
+    }
+
+    .join-panel[data-open='true'] {
+        transform: translateY(var(--drag, 0px));
+    }
+
+    .join-panel[data-dragging='true'] {
+        transition: none;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 767.98px) {
+    .join-panel-footer {
+        margin-inline: -1.5rem;
+        padding-inline: 1.5rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .join-panel {
+        left: 50%;
+        top: calc(var(--vv-top, 0px) + var(--vv-h, 100dvh) / 2);
+        width: min(560px, 92vw);
+        max-height: 85vh;
+        max-height: min(85dvh, calc(var(--vv-h, 100dvh) - 2rem));
+        border-width: 1px;
+        border-radius: 6px;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.98);
+    }
+
+    .join-panel[data-open='true'] {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+
+    .join-panel-footer {
+        margin-inline: -1.5rem;
+        padding-inline: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+}
+
+/* Reduced motion: no slide, opacity only. */
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+    .join-panel {
+        opacity: 0;
+        transform: none;
+        transition: opacity 150ms linear, visibility 0s linear 150ms;
+    }
+
+    .join-panel[data-open='true'] {
+        opacity: 1;
+        transform: none;
+        transition: opacity 150ms linear, visibility 0s;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+    .join-panel,
+    .join-panel[data-open='true'] {
+        transform: translate(-50%, -50%);
+        transition: opacity 150ms linear, visibility 0s linear 150ms;
+    }
+}
+
 /* Theme switch (components/site/theme-toggle): html.theme-transition is added for ~450ms after a user
    toggle, so colours tween (~400ms). It is never present on first load, so there is no flash. */
 html.theme-transition {

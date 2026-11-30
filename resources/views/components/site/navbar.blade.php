@@ -29,11 +29,12 @@
 @endphp
 
 <header
-    class="group z-50 w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:border-border data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:border-white/10 dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
+    class="group z-header w-full border-b border-transparent transition-[background-color,border-color] duration-300 data-[solid=true]:border-border data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:border-border data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:border-white/10 dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{
         open: false,
+        lockToken: null,
         transparent: {{ $transparent ? 'true' : 'false' }},
         solid: {{ $transparent ? 'false' : 'true' }},
         dark: false,
@@ -58,7 +59,12 @@
             this.dark = this.transparent && scrolled && inHero;
         },
     }"
-    x-init="sync(); {{ request()->routeIs('home') ? 'spy()' : '' }}"
+    x-init="
+        sync(); {{ request()->routeIs('home') ? 'spy()' : '' }}
+        // Open menu: lock the page behind it (position restored on close). Closed when the wide nav takes over.
+        $watch('open', (value) => { if (value) lockToken = $scrollLock.lock(); else { $scrollLock.unlock(lockToken); lockToken = null; } });
+        window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => { if (e.matches) open = false });
+    "
     @scroll.window="sync()"
     :data-solid="(solid || open).toString()"
     :data-dark="(dark && !open).toString()"
@@ -138,15 +144,22 @@
         </div>
     </div>
 
+    {{-- Menu backdrop: dims and blocks the page below the header while the menu is open; a tap closes the menu.
+         Teleported to <body>: the solid header uses backdrop-filter, which would make it the box of a fixed child. --}}
+    <template x-teleport="body">
+        <div x-show="open" x-cloak x-transition.opacity.duration.150ms @click="open = false" @touchmove.prevent aria-hidden="true" data-menu-backdrop class="fixed inset-0 z-menu-backdrop bg-slate-900/40 dark:bg-slate-950/70 xl:hidden"></div>
+    </template>
+
     {{-- Mobile menu: always a solid surface panel, sized to the viewport below the 4rem header. --}}
     <div
         id="mobile-menu"
+        data-lenis-prevent
         x-show="open"
         x-cloak
         x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background xl:hidden"
+        class="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background xl:hidden"
     >
         <nav aria-label="Mobile" class="mx-auto max-w-7xl px-5 py-4 sm:px-6">
             <ul class="flex flex-col gap-1">
