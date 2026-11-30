@@ -23,7 +23,7 @@ class EquipmentLoanService
 
     public function stateFor(User $user, EquipmentItem $item): ScanState
     {
-        $open = $item->loans()->open()->latest('borrowed_at')->first();
+        $open = $this->openLoanFor($item);
 
         if ($open !== null && (int) $open->user_id === (int) $user->id) {
             return ScanState::CanReturn;
@@ -74,7 +74,7 @@ class EquipmentLoanService
     {
         return DB::transaction(function () use ($actor, $item, $condition, $note) {
             $current = EquipmentItem::query()->whereKey($item->id)->lockForUpdate()->firstOrFail();
-            $loan = $current->loans()->open()->latest('borrowed_at')->first();
+            $loan = $this->openLoanFor($current);
 
             if ($loan === null) {
                 throw new NoOpenLoan;
@@ -93,9 +93,16 @@ class EquipmentLoanService
                 'return_note' => $note === '' ? null : mb_substr($note, 0, self::NOTE_MAX),
             ]);
 
-            $current->update([
-                'status' => $condition === ReturnCondition::Damaged ? EquipmentStatus::Maintenance : EquipmentStatus::Available,
-            ]);
+            // Only a borrowed item goes back on the shelf; a retired item stays retired
+            // and an item already in maintenance stays there.
+            $status = match (true) {
+                $current->status === EquipmentStatus::Retired => EquipmentStatus::Retired,
+                $condition === ReturnCondition::Damaged => EquipmentStatus::Maintenance,
+                $current->status === EquipmentStatus::Borrowed => EquipmentStatus::Available,
+                default => $current->status,
+            };
+
+            $current->update(['status' => $status]);
 
             return $loan;
         });
@@ -103,12 +110,14 @@ class EquipmentLoanService
 
     public function setDueAt(User $admin, EquipmentLoan $loan, ?CarbonInterface $dueAt): EquipmentLoan
     {
-        if (! $this->isAdminOf($admin, (int) $loan->branch_id)) {
-            throw new NotAllowed;
-        }
-
-        return DB::transaction(function () use ($loan, $dueAt) {
+        return DB::transaction(function () use ($admin, $loan, $dueAt) {
+            // Same lock order as borrow/return: item first, then the loan.
+            EquipmentItem::query()->whereKey($loan->equipment_item_id)->lockForUpdate()->firstOrFail();
             $current = EquipmentLoan::query()->whereKey($loan->id)->lockForUpdate()->firstOrFail();
+
+            if (! $this->isAdminOf($admin, (int) $current->branch_id)) {
+                throw new NotAllowed;
+            }
 
             if ($current->returned_at !== null) {
                 throw new NoOpenLoan;
@@ -129,6 +138,11 @@ class EquipmentLoanService
             ->with('item')
             ->orderBy('borrowed_at')
             ->get();
+    }
+
+    private function openLoanFor(EquipmentItem $item): ?EquipmentLoan
+    {
+        return $item->loans()->open()->latest('borrowed_at')->orderByDesc('id')->first();
     }
 
     /** Super-admin (no branch) may use any branch; everyone else only their own. */
