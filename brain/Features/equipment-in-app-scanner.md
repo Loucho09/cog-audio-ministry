@@ -1,5 +1,5 @@
 # Equipment in-app scanner
-Status: in progress (owner approved spec 2026-12-01)
+Status: built 2026-12-01 on `feature/equipment-scanner` (not merged, owner phone check pending)
 Phase: 6 (v2 of [[equipment-qr-loans]])
 Goal: members (and admins) can scan an equipment QR from inside the site with a "Scan gear" button, instead of switching to the phone's camera app. Same result: they land on the item's scan page `/e/{token}`.
 Users: member, branch-admin, super-admin (any logged-in user).
@@ -52,5 +52,18 @@ None.
 - Scanning anything that is not an equipment label.
 - Offline / PWA install.
 - Overdue reminders (still in [[Backlog]]).
+
+## Built
+- `resources/js/equipment-scanner.js`: Alpine `equipmentScanner({ origin })` with `start()`, `stop()`, `toggleTorch()`. Loads qr-scanner by dynamic import; own chunks (about 16 kB + 44 kB worker), never on other pages.
+- `resources/js/equipment/parse-label.js`: `parseLabel(text, origin)` and `labelPath(token, origin)`. Pure functions.
+- `app/Services/EquipmentLookup.php`: `byShortCode`; `CODE_PATTERN` shared with `ScanCodeRequest`.
+- `resources/views/equipment/scanner.blade.php`: the `/scan` page.
+
+Decisions made while building:
+- (a) JS rule tests use Node's built-in `node:test` (no new package) in `tests/js/parse-label.test.mjs`. They run inside the Pest suite via `tests/Feature/Equipment/ParseLabelTest.php` and are skipped if Node is missing.
+- (b) Camera auto-starts on page load.
+- (c) Camera stops when the tab is hidden or the page is hidden. It resumes on return or on Back (bfcache) only if it was on.
+- (d) The camera box shows "No signal" when off. Full status shows in a mono line below.
+- (e) Super-admin gets "No item found with that code." instead of "...in your branch".
 
 Tasks: [[equipment-in-app-scanner-tasks]]
