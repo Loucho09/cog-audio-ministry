@@ -202,3 +202,30 @@ it('lists only the users open loans, oldest first', function () {
     expect($loans->pluck('id')->all())->toBe([$mine0->id, $mine1->id])
         ->and($loans->first()->relationLoaded('item'))->toBeTrue();
 });
+
+it('keeps a retired item retired when its loan is returned', function () {
+    $this->service->borrow($this->member, $this->item);
+    $this->item->fresh()->update(['status' => EquipmentStatus::Retired]);
+
+    $this->service->return($this->member, $this->item->fresh(), ReturnCondition::Ok);
+
+    expect($this->item->fresh()->status)->toBe(EquipmentStatus::Retired);
+});
+
+it('lets a super admin return any loan and set a due date', function () {
+    $super = User::factory()->superAdmin()->create();
+    $loan = $this->service->borrow($this->member, $this->item);
+
+    expect($this->service->setDueAt($super, $loan, now()->addDay())->due_at)->not->toBeNull()
+        ->and($this->service->return($super, $this->item->fresh(), ReturnCondition::Ok)->returned_by_id)->toBe($super->id);
+});
+
+it('refuses a branch admin with no branch', function () {
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+    $admin->forceFill(['branch_id' => null])->save();
+    $loan = $this->service->borrow($this->member, $this->item);
+
+    expect(fn () => $this->service->setDueAt($admin, $loan, now()->addDay()))->toThrow(NotAllowed::class)
+        ->and(fn () => $this->service->return($admin, $this->item->fresh(), ReturnCondition::Ok))->toThrow(NotYourLoan::class)
+        ->and($this->service->stateFor($admin, $this->item->fresh()))->toBe(ScanState::OtherBranch);
+});
