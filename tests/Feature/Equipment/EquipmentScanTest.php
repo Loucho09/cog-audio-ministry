@@ -211,3 +211,26 @@ it('hides return for them from members and other-branch admins', function () {
 
     expect(EquipmentLoan::open()->count())->toBe(1);
 });
+
+it('shows the borrower a plain return button, not return for them', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+
+    $this->actingAs($this->member)->get($this->url)
+        ->assertOk()
+        ->assertSee('>Return</button>', false)
+        ->assertDontSee('Return for them');
+});
+
+it('hides return for them from a branch admin with no branch', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $orphan = User::factory()->branchAdmin($this->branch)->create();
+    $orphan->forceFill(['branch_id' => null])->save();
+
+    $this->actingAs($orphan)->get($this->url)->assertOk()->assertDontSee('Return for them');
+
+    $this->actingAs($orphan)
+        ->post(route('equipment.return', $this->item), ['condition' => 'ok'])
+        ->assertSessionHas('error');
+
+    expect(EquipmentLoan::open()->count())->toBe(1);
+});
