@@ -15,6 +15,7 @@
             </p>
         </section>
 
+        @include('partials.dashboard-borrowed', ['card' => 'rounded-2xl border border-text/15 bg-surface p-5 shadow-sm sm:p-8'])
 
         @forelse ($groups as $group)
             @php $b = $group['branch']; @endphp

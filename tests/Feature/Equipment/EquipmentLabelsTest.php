@@ -1,0 +1,125 @@
+<?php
+
+use App\Filament\Resources\Equipment\EquipmentItemResource;
+use App\Filament\Resources\Equipment\Pages\ListEquipment;
+use App\Models\Branch;
+use App\Models\EquipmentItem;
+use App\Models\EquipmentLoan;
+use App\Models\User;
+use App\Support\QrLabel;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->branchA = Branch::factory()->create();
+    $this->branchB = Branch::factory()->create();
+    $this->itemA = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id, 'name' => 'Alpha Mic']);
+    $this->itemA2 = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id, 'name' => 'Alpha Cable']);
+    $this->itemB = EquipmentItem::factory()->create(['branch_id' => $this->branchB->id, 'name' => 'Bravo Mic']);
+    $this->admin = User::factory()->branchAdmin($this->branchA)->create();
+});
+
+it('renders the QR helper svg and short code', function () {
+    $qr = app(QrLabel::class);
+
+    expect($qr->svg($this->itemA))->toStartWith('<svg')
+        ->and($qr->shortCode($this->itemA))->toBe('EQ-'.str_pad((string) $this->itemA->id, 4, '0', STR_PAD_LEFT))
+        ->and($qr->url($this->itemA))->toBe(route('equipment.scan', $this->itemA))
+        ->and($qr->url($this->itemA))->toStartWith('http');
+});
+
+it('shows labels for an admin with names, codes and svg', function () {
+    $ids = $this->itemA->id.','.$this->itemA2->id;
+
+    $this->actingAs($this->admin)->get(route('equipment.labels', ['ids' => $ids]))
+        ->assertOk()
+        ->assertSee('QR labels')
+        ->assertSee('Alpha Mic')
+        ->assertSee('Alpha Cable')
+        ->assertSee('EQ-'.str_pad((string) $this->itemA->id, 4, '0', STR_PAD_LEFT))
+        ->assertSee('Scan to borrow or return')
+        ->assertSee('<svg', false);
+});
+
+it('accepts ids as an array', function () {
+    $this->actingAs($this->admin)->get(route('equipment.labels', ['ids' => [$this->itemA->id]]))
+        ->assertOk()->assertSee('Alpha Mic');
+});
+
+it('forbids members and redirects guests', function () {
+    $member = User::factory()->member($this->branchA)->create();
+
+    $this->actingAs($member)->get(route('equipment.labels', ['ids' => (string) $this->itemA->id]))->assertForbidden();
+
+    auth()->logout();
+    $this->get(route('equipment.labels', ['ids' => (string) $this->itemA->id]))->assertRedirect(route('login'));
+});
+
+it('returns 404 when a branch-admin asks only for other-branch ids', function () {
+    $this->actingAs($this->admin)->get(route('equipment.labels', ['ids' => (string) $this->itemB->id]))->assertNotFound();
+});
+
+it('silently drops other-branch ids from a mixed request', function () {
+    $this->actingAs($this->admin)->get(route('equipment.labels', ['ids' => $this->itemA->id.','.$this->itemB->id]))
+        ->assertOk()->assertSee('Alpha Mic')->assertDontSee('Bravo Mic');
+});
+
+it('lets a super-admin print any branch', function () {
+    $super = User::factory()->superAdmin()->create();
+
+    $this->actingAs($super)->get(route('equipment.labels', ['ids' => $this->itemA->id.','.$this->itemB->id]))
+        ->assertOk()->assertSee('Alpha Mic')->assertSee('Bravo Mic');
+});
+
+it('rejects more than 200 ids and invalid ids', function () {
+    $this->actingAs($this->admin);
+
+    $this->get(route('equipment.labels', ['ids' => implode(',', range(1, 201))]))->assertSessionHasErrors('ids');
+    $this->get(route('equipment.labels', ['ids' => 'abc,1']))->assertSessionHasErrors('ids.0');
+    $this->get(route('equipment.labels'))->assertSessionHasErrors('ids');
+});
+
+it('builds the filament label url with the selected ids and calls the bulk action', function () {
+    Filament::setCurrentPanel('admin');
+    $this->actingAs($this->admin);
+
+    expect(EquipmentItemResource::labelsUrl([3, 5]))->toBe(route('equipment.labels', ['ids' => '3,5']))
+        ->toContain('ids=3%2C5');
+
+    Livewire::test(ListEquipment::class)
+        ->callTableBulkAction('printQrLabels', [$this->itemA, $this->itemA2])
+        ->assertHasNoTableBulkActionErrors();
+
+    Livewire::test(ListEquipment::class)->assertTableActionExists('qrLabel');
+});
+
+it('shows the borrowed card on the member dashboard with a return link', function () {
+    $member = User::factory()->member($this->branchA)->create();
+    EquipmentLoan::factory()->create(['equipment_item_id' => $this->itemA->id, 'user_id' => $member->id]);
+
+    $this->actingAs($member)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Borrowed by you')
+        ->assertSee('Alpha Mic')
+        ->assertSee(route('equipment.scan', $this->itemA), false);
+});
+
+it('hides the borrowed card without loans and ignores other users loans', function () {
+    $member = User::factory()->member($this->branchA)->create();
+    $other = User::factory()->member($this->branchA)->create();
+    EquipmentLoan::factory()->create(['equipment_item_id' => $this->itemA->id, 'user_id' => $other->id]);
+
+    $this->actingAs($member)->get(route('dashboard'))
+        ->assertOk()->assertDontSee('Borrowed by you')->assertDontSee('Alpha Mic');
+});
+
+it('shows overdue and also works on the admin dashboard', function () {
+    EquipmentLoan::factory()->create([
+        'equipment_item_id' => $this->itemA->id,
+        'user_id' => $this->admin->id,
+        'due_at' => now()->subDay(),
+    ]);
+
+    $this->actingAs($this->admin)->get(route('dashboard'))
+        ->assertOk()->assertSee('Borrowed by you')->assertSee('Overdue');
+});

@@ -4,6 +4,7 @@ use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DutyResponseController;
 use App\Http\Controllers\DutySwapController;
+use App\Http\Controllers\EquipmentLabelController;
 use App\Http\Controllers\EquipmentScanController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
@@ -37,6 +38,7 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/admin/equipment/labels', EquipmentLabelController::class)->name('equipment.labels');
     Route::get('/e/{item:qr_token}', [EquipmentScanController::class, 'show'])->name('equipment.scan');
     Route::post('/e/{item:qr_token}/borrow', [EquipmentScanController::class, 'borrow'])->middleware('throttle:20,1')->name('equipment.borrow');
     Route::post('/e/{item:qr_token}/return', [EquipmentScanController::class, 'return'])->middleware('throttle:20,1')->name('equipment.return');

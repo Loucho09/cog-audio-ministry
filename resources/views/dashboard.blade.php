@@ -46,6 +46,8 @@
             @endif
         </section>
 
+        @include('partials.dashboard-borrowed', ['card' => $card])
+
         @if (session('error'))
             <p role="alert" class="rounded-xl border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
         @endif

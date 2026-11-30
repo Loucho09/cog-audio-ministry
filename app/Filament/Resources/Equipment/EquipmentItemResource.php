@@ -15,6 +15,8 @@ use App\Services\EquipmentLoanService;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -31,6 +33,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
@@ -202,6 +205,12 @@ class EquipmentItemResource extends Resource
             });
     }
 
+    /** @param  array<int, int|string>  $ids */
+    public static function labelsUrl(array $ids): string
+    {
+        return route('equipment.labels', ['ids' => implode(',', $ids)]);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -253,7 +262,23 @@ class EquipmentItemResource extends Resource
                     fn (EquipmentItem $record) => $record,
                     fn (EquipmentItem $record) => $record->openLoan !== null,
                 ),
+                Action::make('qrLabel')
+                    ->label('QR label')
+                    ->icon(Heroicon::OutlinedQrCode)
+                    ->url(fn (EquipmentItem $record) => self::labelsUrl([$record->getKey()]))
+                    ->openUrlInNewTab(),
                 EditAction::make()->iconButton()->tooltip('Edit'),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('printQrLabels')
+                        ->label('Print QR labels')
+                        ->icon(Heroicon::OutlinedQrCode)
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (Collection $records, $livewire): void {
+                            $livewire->js('window.open('.json_encode(self::labelsUrl($records->modelKeys())).', "_blank")');
+                        }),
+                ]),
             ]);
     }
 
