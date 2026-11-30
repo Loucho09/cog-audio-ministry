@@ -1,0 +1,15 @@
+# Equipment QR loans tasks
+Spec: [[equipment-qr-loans]]
+Start only after: homepage audit branch done, owner approves the module interface in the spec, owner answers the 3 "still to confirm" items (or accepts defaults).
+Branch: `feature/equipment-qr-loans`
+
+- [ ] 1. Data: migrations `equipment_items` + `equipment_loans`, models (`BelongsToBranch`, `$fillable`, token generated on create), factories, policies, seeder (about 10 items per branch, a few open loans). Tests: scoping, policy cross-branch, token not fillable.
+- [ ] 2. Service (tests first): `EquipmentLoanService`, `ScanState` + `ReturnCondition` enums, exceptions. Tests: borrow, return, double borrow, not your loan, admin return, damaged → maintenance, other branch.
+- [ ] 3. Scan page: routes, `EquipmentScanController` (thin), Form Request for return, `equipment/scan.blade.php`, login-and-back redirect, throttle. Tests: guest redirect, 404 token, borrow/return over HTTP.
+- [ ] 4. Filament: `EquipmentItemResource` (CRUD, filters, Borrowed-by column, loans relation manager, Mark returned action). Tests: branch-admin sees own branch only.
+- [ ] 5. QR labels + dashboard: install `chillerlan/php-qrcode`, `QrLabel` helper, print labels page + bulk action, "Borrowed by you" dashboard card. Tests. Then reviewer + brain update.
+
+## v2 (park in [[Backlog]] until v1 is done)
+- Overdue reminders (scheduler + Phase 5 notifications).
+- Optional in-app scanner (`qr-scanner` npm) for admins doing a stock check.
+- Stock-check mode: scan every item, update `last_checked_at`.

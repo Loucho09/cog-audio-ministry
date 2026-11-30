@@ -172,6 +172,8 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 ## Phase 6: Equipment, Training, Reports
 **Goal:** plan only when reached; do not build earlier. Needs owner planning before any build (Phase 5 done 2026-11-29).
 
+- Planned 2026-11-30 (owner request): equipment QR borrow and return, members scan with phone. Spec + slices written; build after the homepage audit branch. Waiting on owner approval of the module interface. See [[equipment-qr-loans]].
+
 ### Notes from second brief (not planned yet)
 - Equipment per branch: name, status, location, last checked
 - Training records: member, skill, date, trainer

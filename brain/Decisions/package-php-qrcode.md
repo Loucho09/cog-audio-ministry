@@ -1,0 +1,8 @@
+# Package: chillerlan/php-qrcode
+Date: 2026-11-30
+Status: approved by owner (install in slice 5 of [[equipment-qr-loans]])
+
+Why: generate QR labels for equipment server-side as SVG (sharp when printed, no images stored).
+Why this one: pure PHP, no Imagick needed for SVG, actively maintained, no JS.
+Alternatives: `simplesoftwareio/simple-qrcode` (wraps bacon-qr-code, older release cadence); JS QR generation in the browser (extra npm package, labels would not render server-side).
+Not added in v1: a JS camera scanner. The QR holds a URL, so the phone's own camera opens it. Revisit in v2 only if admins want a fast stock-check mode.
