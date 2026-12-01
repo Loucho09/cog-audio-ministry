@@ -112,12 +112,12 @@ class StoreJoinApplicationRequest extends FormRequest
 
     public function messages(): array
     {
-        $m = fn (string $key): string => __('join.messages.'.$key);
+        $m = fn (string $key, array $replace = []): string => __('join.messages.'.$key, $replace);
 
         return [
             'full_name.required' => $m('full_name'),
             'full_name.regex' => $m('full_name'),
-            'full_name.max' => $m('full_name_max'),
+            'full_name.max' => $m('full_name_max', ['max' => 80]),
             'contact_number.required' => $m('contact_number'),
             'contact_number.regex' => $m('contact_number'),
             'email.required' => $m('email_required'),
@@ -133,7 +133,7 @@ class StoreJoinApplicationRequest extends FormRequest
             'experience.required' => $m('experience'),
             'branch_id.required' => $m('branch_required'),
             'branch_id.exists' => $m('branch_exists'),
-            'message.max' => $m('note_max'),
+            'message.max' => $m('note_max', ['max' => 500]),
         ];
     }
 

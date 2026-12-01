@@ -10,7 +10,7 @@ return [
 
     'messages' => [
         'full_name' => 'Please add your first and last name.',
-        'full_name_max' => 'Please use a shorter name (80 letters or less).',
+        'full_name_max' => 'Please use a shorter name (:max letters or less).',
         'contact_number' => 'Use a PH mobile number like 917 123 4567.',
         'email_required' => 'Please add your email so we can reach you.',
         'email_invalid' => 'That email looks incomplete.',
@@ -23,7 +23,7 @@ return [
         'branch_required' => 'Please choose your church.',
         'branch_exists' => 'Please choose your church from the list.',
         'availability' => 'Please pick at least one time you are free.',
-        'note_max' => 'Please keep your note under 500 characters.',
+        'note_max' => 'Please keep your note under :max characters.',
     ],
 
     'attributes' => [

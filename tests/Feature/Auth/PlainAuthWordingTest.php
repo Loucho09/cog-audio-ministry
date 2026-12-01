@@ -85,3 +85,38 @@ it('has plain words for the skill, event and gear forms', function () {
         expect(__('terms.admin_form.'.$key))->not->toBe('terms.admin_form.'.$key);
     }
 });
+
+dataset('weak_passwords', [
+    'too short' => ['Ab1', 'Make your password at least 10 characters long.'],
+    'no number' => ['abcdefghijkl', 'Add at least one number to your password.'],
+    'no letters' => ['1234567890123', 'Add at least one letter to your password.'],
+]);
+
+it('gives plain weak-password messages on the forced change screen', function (string $password, string $message) {
+    $this->actingAs(tempUser())->from(route('password.change'))
+        ->post(route('password.change.store'), [
+            'current_password' => 'temp-Pass-123',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertSessionHasErrors(['password' => $message]);
+})->with('weak_passwords');
+
+it('gives plain weak-password messages on set-password', function (string $password, string $message) {
+    $this->post('/reset-password', [
+        'token' => 'abc',
+        'email' => 'x@example.test',
+        'password' => $password,
+        'password_confirmation' => $password,
+    ])->assertSessionHasErrors(['password' => $message]);
+})->with('weak_passwords');
+
+it('gives plain weak-password messages on the profile password form', function (string $password, string $message) {
+    $user = User::factory()->member(Branch::factory()->create())->create(['password' => Hash::make('Right-pass-123')]);
+
+    $this->actingAs($user)->from('/profile')
+        ->put(route('password.update'), [
+            'current_password' => 'Right-pass-123',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertSessionHasErrorsIn('updatePassword', ['password' => $message]);
+})->with('weak_passwords');

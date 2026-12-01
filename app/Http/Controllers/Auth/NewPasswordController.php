@@ -60,7 +60,7 @@ class NewPasswordController extends Controller
         ], [
             'password.required' => __('auth.messages.password_required'),
             'password.confirmed' => __('auth.messages.password_confirmed'),
-            'password.min' => __('auth.messages.password_min', ['min' => 10]),
+            'password.min' => __('auth.messages.password_min', ['min' => config('ministry.password_min')]),
             'password.letters' => __('auth.messages.password_letters'),
             'password.numbers' => __('auth.messages.password_numbers'),
         ]);

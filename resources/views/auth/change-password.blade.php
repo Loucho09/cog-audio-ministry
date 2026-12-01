@@ -1,7 +1,7 @@
 <x-guest-layout :title="__('Change your password')">
     <div class="mb-5 rounded-console border border-border p-4 text-sm text-text/80">
         <p class="font-medium text-text">{{ __('auth.why_own_password') }}</p>
-        <p class="mt-1">{{ __('You are using a temporary password. Please choose your own new password to continue.') }}</p>
+        <p class="mt-1">{{ __('You are using a temporary password from your admin. You will not need it again after this.') }}</p>
     </div>
 
     <form method="POST" action="{{ route('password.change.store') }}" class="space-y-5" data-submit-guard>
@@ -18,7 +18,7 @@
         <div>
             <x-input-label for="password" :value="__('New password')" />
             <x-password-input id="password" name="password" required aria-describedby="password-hint" />
-            <p id="password-hint" class="mt-1 text-xs text-text/70">{{ __('auth.rules') }} {{ __('auth.rules_example') }}</p>
+            <p id="password-hint" class="mt-1 text-xs text-text/70">{{ __('auth.rules', ['min' => config('ministry.password_min')]) }} {{ __('auth.rules_example') }}</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
