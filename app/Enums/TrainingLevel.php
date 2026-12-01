@@ -8,12 +8,9 @@ enum TrainingLevel: string
     case Assisted = 'assisted';
     case Solo = 'solo';
 
+    /** Words live in lang/en/terms.php (Still learning / Can do with help / Can do alone). */
     public function label(): string
     {
-        return match ($this) {
-            self::Learning => 'Learning',
-            self::Assisted => 'Assisted',
-            self::Solo => 'Solo',
-        };
+        return __('terms.training_level.'.$this->value);
     }
 }
