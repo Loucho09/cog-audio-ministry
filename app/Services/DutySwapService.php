@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DutyStatus;
 use App\Enums\SwapStatus;
+use App\Exceptions\CoverAlreadyTaken;
 use App\Exceptions\RosterRuleViolation;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
@@ -42,7 +43,7 @@ class DutySwapService
             $current = DutyAssignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
 
             if ($current->user_id === null || (int) $current->user_id !== (int) $member->id) {
-                throw new RosterRuleViolation('This duty is not yours to swap.');
+                throw new RosterRuleViolation('This duty is not yours.');
             }
 
             if ($current->status === DutyStatus::Assigned) {
@@ -69,7 +70,7 @@ class DutySwapService
     public function coverCandidates(DutyAssignment $assignment, User $member): Collection
     {
         if ($assignment->user_id === null || (int) $assignment->user_id !== (int) $member->id) {
-            throw new RosterRuleViolation('This duty is not yours to swap.');
+            throw new RosterRuleViolation('This duty is not yours.');
         }
 
         $event = $assignment->event;
@@ -93,7 +94,7 @@ class DutySwapService
             $current = DutyAssignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
 
             if ($current->user_id === null || (int) $current->user_id !== (int) $user->id) {
-                throw new RosterRuleViolation('This duty is not yours to swap.');
+                throw new RosterRuleViolation('This duty is not yours.');
             }
 
             if ($current->status !== DutyStatus::Accepted) {
@@ -101,12 +102,12 @@ class DutySwapService
             }
 
             if ($current->event->hasStarted()) {
-                throw new RosterRuleViolation('This event has already started, so the duty can no longer be swapped.');
+                throw new RosterRuleViolation('This event has already started, so the duty can no longer be covered.');
             }
 
             // The assignment row lock above serialises this check: a concurrent offer waits for our commit.
             if ($current->liveSwap()) {
-                throw new RosterRuleViolation('This duty already has a swap offer.');
+                throw new RosterRuleViolation('You already asked someone to cover this duty.');
             }
 
             if ($target !== null) {
@@ -193,11 +194,11 @@ class DutySwapService
             $assignment = DutyAssignment::query()->whereKey($swap->duty_assignment_id)->lockForUpdate()->firstOrFail();
 
             if ((int) $swap->offered_by !== (int) $user->id) {
-                throw new RosterRuleViolation('Only the member who offered this swap can cancel it.');
+                throw new RosterRuleViolation('Only the member who asked for cover can cancel it.');
             }
 
             if (! in_array($swap->status, [SwapStatus::Open, SwapStatus::Claimed], true) || $assignment->event->hasStarted()) {
-                throw new RosterRuleViolation('This swap can no longer be cancelled.');
+                throw new RosterRuleViolation('This request can no longer be cancelled.');
             }
 
             $swap->update(['status' => SwapStatus::Cancelled]);
@@ -216,15 +217,15 @@ class DutySwapService
             $event = $swap->assignment->event;
 
             if ($swap->status === SwapStatus::Claimed) {
-                throw new RosterRuleViolation('Someone already took this swap.');
+                throw new CoverAlreadyTaken('Someone already covered this. Salamat pa rin!');
             }
 
             if ($swap->status !== SwapStatus::Open) {
-                throw new RosterRuleViolation('This swap is no longer available.');
+                throw new RosterRuleViolation('This request is no longer available.');
             }
 
             if ($event->hasStarted()) {
-                throw new RosterRuleViolation('This event has already started, so the swap is closed.');
+                throw new RosterRuleViolation('This event has already started, so this request is closed.');
             }
 
             if ($swap->requested_user_id !== null && (int) $swap->requested_user_id !== (int) $user->id) {
@@ -232,11 +233,11 @@ class DutySwapService
             }
 
             if ((int) $swap->offered_by === (int) $user->id) {
-                throw new RosterRuleViolation('You cannot take your own swap.');
+                throw new RosterRuleViolation('You cannot cover your own duty.');
             }
 
             if ($user->isAdminRole()) {
-                throw new RosterRuleViolation('Admins manage the roster and cannot take swaps.');
+                throw new RosterRuleViolation('Admins manage the roster and cannot cover duties.');
             }
 
             if (! $user->hasRole('member')) {
@@ -244,7 +245,7 @@ class DutySwapService
             }
 
             if ((int) $user->branch_id !== (int) $event->branch_id) {
-                throw new RosterRuleViolation('This swap belongs to a different branch.');
+                throw new RosterRuleViolation('This request belongs to a different branch.');
             }
 
             if ($this->roster->isServingDuring($user, $event)) {
@@ -291,15 +292,19 @@ class DutySwapService
             $this->assertDecidable($swap, $admin, $event);
 
             if ($swap->status !== SwapStatus::Claimed || $claimer === null) {
-                throw new RosterRuleViolation('Only a swap that someone took can be approved.');
+                throw new RosterRuleViolation('Only a request that someone offered to cover can be approved.');
             }
 
-            if (! $claimer->hasAnyRole(['member', 'branch-admin'])) {
+            if ($claimer->isAdminRole()) {
+                throw new RosterRuleViolation('Admins manage the roster and cannot cover duties.');
+            }
+
+            if (! $claimer->hasRole('member')) {
                 throw new RosterRuleViolation('This person cannot be given duties.');
             }
 
             if ((int) $claimer->branch_id !== (int) $event->branch_id) {
-                throw new RosterRuleViolation('This swap belongs to a different branch.');
+                throw new RosterRuleViolation('This request belongs to a different branch.');
             }
 
             if ($this->roster->isServingDuring($claimer, $event)) {
@@ -432,11 +437,11 @@ class DutySwapService
         }
 
         if (! in_array($swap->status, [SwapStatus::Open, SwapStatus::Claimed], true)) {
-            throw new RosterRuleViolation('This swap was already decided or cancelled.');
+            throw new RosterRuleViolation('This request was already decided or cancelled.');
         }
 
         if ($event->hasStarted()) {
-            throw new RosterRuleViolation('This swap expired because the service already started.');
+            throw new RosterRuleViolation('This request expired because the service already started.');
         }
     }
 }

@@ -171,7 +171,7 @@ test('an old invite token stops working after a profile password change', functi
         'email' => $user->email,
         'password' => 'another-Pass-123',
         'password_confirmation' => 'another-Pass-123',
-    ])->assertSessionHasErrors(['email' => 'This link has expired or was replaced by a newer one. Please request a new link, or ask your branch head.']);
+    ])->assertSessionHasErrors(['email' => 'This link has expired or was replaced by a newer one. Please request a new link, or ask your admin.']);
 });
 
 test('an old invite token fails for an account re-created with the same email', function () {
@@ -261,7 +261,7 @@ test('an expired invite token shows the friendly expired message', function () {
             'password' => 'new-Password-123',
             'password_confirmation' => 'new-Password-123',
         ])
-        ->assertSee('This link has expired or was already used. Ask your branch head or the super-admin to send a new one, or use Forgot password.');
+        ->assertSee('This link has expired or was already used. Ask your admin to send a new one, or use Forgot password.');
 });
 
 test('a successful invite reset redirects to login with the success status', function () {
@@ -285,4 +285,10 @@ test('the email field on the reset page is read-only', function () {
         ->assertOk()
         ->assertSeeHtml('name="email"')
         ->assertSeeHtml('readonly');
+});
+
+it('does not mention a branch head on the expired reset page', function () {
+    $this->get(route('password.reset', ['token' => 'abc', 'email' => 'x@example.test']))
+        ->assertOk()
+        ->assertDontSee('branch head');
 });

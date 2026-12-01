@@ -13,7 +13,7 @@ class AnnouncementFactory extends Factory
     {
         return [
             'branch_id' => Branch::factory(),
-            'user_id' => null, 
+            'user_id' => null,
             'title' => fake()->sentence(4),
             'body' => fake()->paragraph(),
             'is_pinned' => false,

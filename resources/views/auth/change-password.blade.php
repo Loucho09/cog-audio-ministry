@@ -1,6 +1,6 @@
 <x-guest-layout :title="__('Change your password')">
     <div class="mb-5 rounded-console border border-border p-4 text-sm text-text/80">
-        <p class="font-medium text-text">{{ __('auth.why_own_password') }}</p>
+        <p class="font-medium text-text">{{ __('auth.why_own_password_forced') }}</p>
         <p class="mt-1">{{ __('You are using a temporary password from your admin. You will not need it again after this.') }}</p>
     </div>
 

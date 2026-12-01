@@ -10,6 +10,7 @@ return [
 
     // Why we ask people to choose their own password (first login and set-password screens).
     'why_own_password' => 'Choose your own password so only you can log in.',
+    'why_own_password_forced' => 'For your safety, please set your own password before you start.',
     'rules' => 'At least :min characters, with letters and numbers.',
     'rules_example' => 'Example: Marilag2026sound',
 
