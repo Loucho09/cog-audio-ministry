@@ -13,9 +13,16 @@ use Illuminate\Validation\Rule;
 
 class StoreJoinApplicationRequest extends FormRequest
 {
-    public const DUPLICATE_MESSAGE = 'We could not accept an application with this email. If you have already applied or have an account, please wait for our reply or contact us.';
+    /** Neutral text for "already a member" and "already applied" (lang/en/join.php). */
+    public static function duplicateMessage(): string
+    {
+        return __('join.duplicate');
+    }
 
-    public const SUCCESS_MESSAGE = "Salamat! We'll message you within the week.";
+    public static function successMessage(): string
+    {
+        return __('join.success');
+    }
 
     public function authorize(): bool
     {
@@ -31,7 +38,7 @@ class StoreJoinApplicationRequest extends FormRequest
                     // Same shape as a real success, so a bot cannot tell the two apart.
                     ? response()->json([
                         'ok' => true,
-                        'message' => self::SUCCESS_MESSAGE,
+                        'message' => self::successMessage(),
                         'first_name' => Str::before(trim((string) $this->input('full_name')), ' '),
                         'contact_number' => self::displayNumber(self::normalizeNumber($this->input('contact_number'))),
                     ], 201)
@@ -105,19 +112,35 @@ class StoreJoinApplicationRequest extends FormRequest
 
     public function messages(): array
     {
+        $m = fn (string $key, array $replace = []): string => __('join.messages.'.$key, $replace);
+
         return [
-            'full_name.regex' => 'Please add your first and last name.',
-            'full_name.required' => 'Please add your first and last name.',
-            'contact_number.regex' => 'Use a PH mobile number like 917 123 4567.',
-            'contact_number.required' => 'Use a PH mobile number like 917 123 4567.',
-            'email.email' => 'That email looks incomplete.',
-            'consent.accepted' => 'Please tick the box to let us contact you about your application.',
-            'roles.required' => 'Please choose where you would like to serve.',
-            'roles.min' => 'Please choose where you would like to serve.',
-            'experience.required' => 'Please tell us your experience level.',
-            'branch_id.required' => 'Please choose a branch.',
-            'branch_id.exists' => 'Please choose a branch from the list.',
+            'full_name.required' => $m('full_name'),
+            'full_name.regex' => $m('full_name'),
+            'full_name.max' => $m('full_name_max', ['max' => 80]),
+            'contact_number.required' => $m('contact_number'),
+            'contact_number.regex' => $m('contact_number'),
+            'email.required' => $m('email_required'),
+            'email.email' => $m('email_invalid'),
+            'email.max' => $m('email_max'),
+            'age.integer' => $m('age'),
+            'age.min' => $m('age'),
+            'age.max' => $m('age'),
+            'facebook_url.url' => $m('facebook_url'),
+            'consent.accepted' => $m('consent'),
+            'roles.required' => $m('roles'),
+            'roles.min' => $m('roles'),
+            'experience.required' => $m('experience'),
+            'branch_id.required' => $m('branch_required'),
+            'branch_id.exists' => $m('branch_exists'),
+            'message.max' => $m('note_max', ['max' => 500]),
         ];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return __('join.attributes');
     }
 
     /** One generic message for "already a member" and "already pending" so neither case is revealed. */
@@ -125,7 +148,7 @@ class StoreJoinApplicationRequest extends FormRequest
     {
         return [function ($validator) {
             if (! $this->boolean('special_events') && blank(array_filter((array) $this->input('available_services')))) {
-                $validator->errors()->add('availability', 'Please pick at least one time you are free.');
+                $validator->errors()->add('availability', __('join.messages.availability'));
             }
 
             if ($validator->errors()->has('email')) {
@@ -133,7 +156,7 @@ class StoreJoinApplicationRequest extends FormRequest
             }
 
             if (self::emailTaken($this->input('email'))) {
-                $validator->errors()->add('email', self::DUPLICATE_MESSAGE);
+                $validator->errors()->add('email', self::duplicateMessage());
             }
         }];
     }

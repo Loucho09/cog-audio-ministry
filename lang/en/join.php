@@ -1,0 +1,40 @@
+<?php
+
+// Join form wording (Simple UX phase 7). Used by App\Http\Requests\StoreJoinApplicationRequest.
+// The duplicate message is the same neutral text for "already a member" and "already applied",
+// so it never reveals whether an account exists.
+
+return [
+    'duplicate' => "We can't take a new request with this email. If you already asked to join or have an account, please wait for our reply or try logging in.",
+    'success' => "Salamat! We'll message you within the week.",
+
+    'messages' => [
+        'full_name' => 'Please add your first and last name.',
+        'full_name_max' => 'Please use a shorter name (:max letters or less).',
+        'contact_number' => 'Use a PH mobile number like 917 123 4567.',
+        'email_required' => 'Please add your email so we can reach you.',
+        'email_invalid' => 'That email looks incomplete.',
+        'email_max' => 'Please use a shorter email.',
+        'age' => 'Please type your age in numbers, like 24.',
+        'facebook_url' => 'Paste the full link of your Facebook page, starting with https://',
+        'consent' => 'Please tick the box so we can contact you about your request.',
+        'roles' => 'Please choose where you would like to serve.',
+        'experience' => 'Please tell us your experience level.',
+        'branch_required' => 'Please choose your church.',
+        'branch_exists' => 'Please choose your church from the list.',
+        'availability' => 'Please pick at least one time you are free.',
+        'note_max' => 'Please keep your note under :max characters.',
+    ],
+
+    'attributes' => [
+        'full_name' => 'full name',
+        'contact_number' => 'mobile number',
+        'email' => 'email',
+        'branch_id' => 'church',
+        'roles' => 'where to serve',
+        'experience' => 'experience',
+        'message' => 'note',
+        'facebook_url' => 'Facebook link',
+        'consent' => 'permission to contact you',
+    ],
+];

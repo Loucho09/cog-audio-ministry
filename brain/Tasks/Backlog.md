@@ -207,3 +207,4 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - h. A branch with no events this week shows an empty board. "Create this month's services" still lives in Filament; recommend an in-board button later.
 
 - Simple UX follow-up: other Filament forms (skills, events, equipment) still use developer wording; apply `terms.admin_form` style labels. Recommended: do with Phase 7 wording pass. See [[simple-ux-admin-forms]].
+- Simple UX phase 7 follow-up: expired-link text says "branch head" (NewPasswordController, reset-password view, PasswordResetTest); rename to "your admin". Also services, users, team, gallery Filament forms still have developer wording. See [[simple-ux-join-login]].
