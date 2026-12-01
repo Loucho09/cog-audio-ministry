@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\HomeRedirect;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -18,7 +19,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind a load balancer/proxy: TRUSTED_PROXIES=* or a comma list of IPs (empty = trust none).
+        $trusted = env('TRUSTED_PROXIES');
+        if (filled($trusted)) {
+            $middleware->trustProxies(at: $trusted === '*' ? '*' : array_map('trim', explode(',', $trusted)));
+        }
+
         $middleware->web(append: [
+            SecurityHeaders::class,
             AuthenticateSession::class,
             EnsurePasswordChanged::class,
             MarkSitePreview::class,
