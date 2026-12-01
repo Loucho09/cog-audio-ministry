@@ -15,15 +15,16 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $seeders = [BranchSeeder::class, RoleSeeder::class];
+        $demo = $this->seedsDemoData();
 
-        // Demo accounts use a known password: never outside local/testing.
-        if (app()->environment(['local', 'testing'])) {
+        // Demo accounts use a known password: only local/testing, or SEED_DEMO=true (never on production).
+        if ($demo) {
             $seeders[] = DemoUserSeeder::class;
             $seeders[] = JoinApplicationSeeder::class; // after DemoUserSeeder: needs real reviewers
         }
 
         $afterServices = [];
-        if (app()->environment(['local', 'testing'])) {
+        if ($demo) {
             $afterServices[] = DutyRosterSeeder::class; // needs demo users and services
             $afterServices[] = PastDutySeeder::class; // past duties for the reports demo; needs the duty roles above
             $afterServices[] = AnnouncementSeeder::class; // needs demo users
@@ -39,5 +40,18 @@ class DatabaseSeeder extends Seeder
             GallerySeeder::class,
             TeamMemberSeeder::class,
         ]);
+    }
+
+    /**
+     * Demo data = fake members with a known password, events, applications, past duties.
+     * Production seeds only branches, roles, services, skills, gallery and team placeholders.
+     */
+    private function seedsDemoData(): bool
+    {
+        if (config('ministry.seed_demo')) {
+            return true;
+        }
+
+        return ! app()->isProduction() && app()->environment(['local', 'testing']);
     }
 }

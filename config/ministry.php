@@ -85,4 +85,11 @@ return [
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,
 
+    // Proxies to trust (X-Forwarded-*): '*' or comma-separated IPs. Empty = trust none. Applied in AppServiceProvider.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    // Demo/fake data (known-password accounts) is seeded only in local/testing, or when this is true.
+    // Never set it on a real production server.
+    'seed_demo' => (bool) env('SEED_DEMO', false),
+
 ];

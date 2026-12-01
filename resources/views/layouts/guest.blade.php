@@ -3,6 +3,8 @@
     'title' => null,
     // Opt-in split screen (desktop only): cover photo panel on the left, form on the right. Used by login only.
     'split' => false,
+    // Short page description for the meta tag. Null falls back to the ministry name.
+    'description' => null,
 ])
 
 @php
@@ -21,7 +23,7 @@
         <x-site.theme-script />
 
         <title>{{ $pageTitle }}</title>
-        <meta name="description" content="{{ $siteName }}, {{ config('ministry.subheader') }}.">
+        <meta name="description" content="{{ $description ?? $siteName.', '.config('ministry.subheader').'.' }}">
 
         <!-- Fonts -->
 

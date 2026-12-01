@@ -14,11 +14,20 @@ use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\SitePreviewController;
+use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\MinifyHtml;
 use App\Http\Middleware\RedirectAuthenticatedFromHome;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // Signed-in users never land on `/` (sent to their dashboard), except admins in "View site" preview.
 Route::get('/', HomeController::class)->middleware([RedirectAuthenticatedFromHome::class, MinifyHtml::class])->name('home');
@@ -26,6 +35,12 @@ Route::get('/', HomeController::class)->middleware([RedirectAuthenticatedFromHom
 Route::middleware(['auth', 'can:preview-site'])->group(function () {
     Route::get('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
+});
+
+// Crawler files: no session or cookies.
+Route::withoutMiddleware([StartSession::class, AddQueuedCookiesToResponse::class, ShareErrorsFromSession::class, PreventRequestForgery::class, AuthenticateSession::class, EnsurePasswordChanged::class, MarkSitePreview::class, EncryptCookies::class])->group(function () {
+    Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+    Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 });
 
 // Local-only preview of the simple UX kit (the controller returns 404 outside local).
