@@ -3,7 +3,7 @@
 Web app for the Audio department of Church Of God Audio Ministry.
 Goal: take this project from first commit to a live, maintained production site.
 
-**Current phase:** 6 (Equipment, training, reports): not started; needs owner planning first. Phase 5 (Notifications and reminders) done 2026-11-29: v1 duty notifications (2026-11-26) and v2 announcements (2026-11-29, branch `feature/announcements`).
+**Current phase:** 6 (Equipment, training, reports): in progress. Equipment QR loans v1 built 2026-11-30 (branch `feature/equipment-qr-loans`, not merged, owner check pending); training and reports not planned yet. Phase 5 (Notifications and reminders) done 2026-11-29: v1 duty notifications (2026-11-26) and v2 announcements (2026-11-29, branch `feature/announcements`).
 
 **Stack:** PHP 8.2+, Laravel (latest stable), MySQL 8, Blade, Tailwind CSS, Alpine.js, Filament (admin panel), Spatie Laravel Permission (roles), Laravel Breeze Blade (auth), Pest (tests), Pint, Laravel Mail + queue (notifications), scheduler (reminders), GSAP + Lenis + three.js (homepage motion and 3D hero only). No Livewire/Inertia/React/Vue (outside Filament's internals), no Postgres/Supabase or extra services.
 **Dev environment:** VS Code + Claude Code. Notes live in `brain/` (Obsidian vault).
