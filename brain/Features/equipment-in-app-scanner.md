@@ -1,5 +1,5 @@
 # Equipment in-app scanner
-Status: built 2026-12-01 on `feature/equipment-scanner` (not merged, owner phone check pending)
+Status: built 2026-12-01 on `feature/equipment-scanner` (merged to main 2026-12-01, owner phone check pending)
 Phase: 6 (v2 of [[equipment-qr-loans]])
 Goal: members (and admins) can scan an equipment QR from inside the site with a "Scan gear" button, instead of switching to the phone's camera app. Same result: they land on the item's scan page `/e/{token}`.
 Users: member, branch-admin, super-admin (any logged-in user).

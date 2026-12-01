@@ -27,11 +27,13 @@ class DatabaseSeeder extends Seeder
             $afterServices[] = DutyRosterSeeder::class; // needs demo users and services
             $afterServices[] = AnnouncementSeeder::class; // needs demo users
             $afterServices[] = EquipmentSeeder::class; // needs demo members
+            $afterServices[] = TrainingRecordSeeder::class; // needs demo members and skills
         }
 
         $this->call([
             ...$seeders,
             ServiceSeeder::class,
+            SkillSeeder::class,
             ...$afterServices,
             GallerySeeder::class,
             TeamMemberSeeder::class,
