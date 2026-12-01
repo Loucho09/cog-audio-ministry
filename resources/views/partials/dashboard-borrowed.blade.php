@@ -1,6 +1,9 @@
-@if ($borrowed->isNotEmpty())
-    <section data-reveal aria-labelledby="borrowed-heading" class="{{ $card }}">
-        <h2 id="borrowed-heading" class="text-lg font-semibold text-text">{{ __('Borrowed by you') }}</h2>
+<section @if ($borrowed->isNotEmpty()) data-reveal @endif aria-labelledby="borrowed-heading" class="{{ $card }}">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="borrowed-heading" class="text-lg font-semibold text-text">{{ $borrowed->isNotEmpty() ? __('Borrowed by you') : __('Equipment') }}</h2>
+        <x-site.button variant="secondary" :href="route('equipment.scanner')">{{ __('Scan gear') }}</x-site.button>
+    </div>
+    @if ($borrowed->isNotEmpty())
         <ul class="mt-4 divide-y divide-text/10">
             @foreach ($borrowed as $loan)
                 @php $overdue = $loan->due_at && $loan->due_at->isPast(); @endphp
@@ -23,5 +26,5 @@
                 </li>
             @endforeach
         </ul>
-    </section>
-@endif
+    @endif
+</section>
