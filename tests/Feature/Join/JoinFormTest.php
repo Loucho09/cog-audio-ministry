@@ -6,7 +6,7 @@ use App\Models\Service;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
-const GENERIC_DUPLICATE = 'We could not accept an application with this email. If you have already applied or have an account, please wait for our reply or contact us.';
+const GENERIC_DUPLICATE = "We can't take a new request with this email. If you already asked to join or have an account, please wait for our reply or try logging in.";
 
 function joinPayload(array $overrides = []): array
 {
@@ -264,4 +264,22 @@ it('renders field errors accessibly after a failed submit', function () {
         ->assertSee('Please check the form')
         // The shared form reads the server errors from its Alpine config and opens on the step that owns the field.
         ->assertSee('\u0022serverErrors\u0022:{\u0022email\u0022:', false);
+});
+
+it('shows plain, friendly validation messages', function () {
+    $this->postJson(route('join.store'), joinPayload(['email' => 'nope', 'age' => 'abc', 'facebook_url' => 'facebook', 'consent' => '']))
+        ->assertJsonPath('errors.email.0', 'That email looks incomplete.')
+        ->assertJsonPath('errors.age.0', 'Please type your age in numbers, like 24.')
+        ->assertJsonPath('errors.facebook_url.0', 'Paste the full link of your Facebook page, starting with https://')
+        ->assertJsonPath('errors.consent.0', 'Please tick the box so we can contact you about your request.');
+});
+
+it('gives the same neutral duplicate message for a member and a pending request, with no account hint', function () {
+    User::factory()->create(['email' => 'a@example.com']);
+    JoinApplication::factory()->pending()->create(['email' => 'b@example.com']);
+
+    $member = $this->postJson(route('join.store'), joinPayload(['email' => 'a@example.com']))->json('errors.email.0');
+    $pending = $this->postJson(route('join.store'), joinPayload(['email' => 'b@example.com']))->json('errors.email.0');
+
+    expect($member)->toBe(GENERIC_DUPLICATE)->and($pending)->toBe($member);
 });
