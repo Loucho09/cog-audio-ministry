@@ -195,8 +195,10 @@ return [
     // Member home "What do I need to do?" (App\Services\MemberTodo).
     'todo' => [
         'heading' => 'What do I need to do?',
-        'all_set' => "You're all set. Salamat!",
-        'all_set_hint' => 'Nothing needs you right now. New things will show up here.',
+        'all_set' => 'Wala kang kailangang gawin ngayon. Salamat!',
+        'shortcut_gear' => 'Borrow or return gear',
+        'shortcut_schedule' => 'My schedule',
+        'all_set_hint' => "Nothing to do right now. We'll show it here when something needs you.",
         'accept' => 'Accept',
         'other_choices' => 'Other choices',
         'got_it' => 'Got it',
