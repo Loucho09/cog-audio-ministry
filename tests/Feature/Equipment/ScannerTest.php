@@ -24,6 +24,9 @@ it('shows the scanner page to a member', function () {
         ->assertSee('CH', false)
         ->assertSee('equipmentScanner({ origin: ', false)
         ->assertSee('Type the code instead')
+        ->assertSee('Need help?')
+        ->assertSee('Camera blocked?')
+        ->assertSee('like EQ-0012')
         ->assertSee(route('equipment.scanner.code'), false);
 });
 
@@ -42,7 +45,7 @@ it('rejects another branch code and keeps the input', function () {
     $this->actingAs($this->member)->from(route('equipment.scanner'))
         ->post(route('equipment.scanner.code'), ['code' => 'EQ-'.$this->foreign->id])
         ->assertRedirect(route('equipment.scanner'))
-        ->assertSessionHasErrors(['code' => 'No item with that code in your branch.'])
+        ->assertSessionHasErrors(['code' => __('terms.gear.not_found_branch')])
         ->assertSessionHasInput('code', 'EQ-'.$this->foreign->id);
 });
 
@@ -59,7 +62,7 @@ it('gives a super-admin a branch-free not-found message', function () {
     $this->actingAs($super)->from(route('equipment.scanner'))
         ->post(route('equipment.scanner.code'), ['code' => 'EQ-999999'])
         ->assertRedirect(route('equipment.scanner'))
-        ->assertSessionHasErrors(['code' => 'No item found with that code.']);
+        ->assertSessionHasErrors(['code' => __('terms.gear.not_found')]);
 });
 
 it('errors on an unknown id', function () {

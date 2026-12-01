@@ -179,7 +179,7 @@ class EquipmentItemResource extends Resource
             ->modalHeading('Mark returned')
             ->schema([
                 ToggleButtons::make('condition')
-                    ->label('Condition')
+                    ->label(__('terms.gear.how_is_it'))
                     ->options(collect(ReturnCondition::cases())->mapWithKeys(fn (ReturnCondition $c) => [$c->value => $c->label()])->all())
                     ->default(ReturnCondition::Ok->value)
                     ->inline()

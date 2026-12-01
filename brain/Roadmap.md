@@ -14,6 +14,8 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 | 6 | Equipment, training, reports | planned (needs owner planning before any build) |
 | 7 | Production launch | planned |
 
+Simple UX phase 5 (equipment) built 2026-12-01 on `feature/simple-ux-equipment` (not merged), see [[simple-ux-equipment]].
+
 Current: Phase 5 done 2026-11-29 (v1 duty notifications, v2 announcements). Phase 6: training records built 2026-12-01 (merged to main 2026-12-01 after owner browser check; see [[training-records]]). Simple UX for non-tech users runs next, before reports (see [[simple-ux]]). Then: reports (needs planning before any build).
 Simple UX Phase 1 (shared kit) built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check of `/dev/kit` pending (see [[simple-ux]], [[simple-ux-kit]]). Simple UX Phase 2 (member home, `MemberTodo`) built 2026-12-01 on `feature/simple-ux-member-home`, not merged (see [[simple-ux-member-home]]). Simple UX Phase 3 (admin inbox, `AdminTodo`) built 2026-12-01 on `feature/simple-ux-admin-inbox`, not merged (see [[simple-ux-admin-inbox]]). Simple UX Phase 4 (duty flows: week board, two-button duty card, cover request) built 2026-12-01 on `feature/duty-ux-simple`, not merged; owner check pending (see [[duty-ux-simple]]).
 

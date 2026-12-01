@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EquipmentStatus;
+use App\Enums\ReturnCondition;
 use App\Enums\UnavailableReason;
 use App\Models\Branch;
 use App\Models\EquipmentItem;
@@ -59,4 +60,9 @@ it('gives every reason a tone and a lang entry', function () {
             ->and(__('terms.unavailable.'.$reason->value.'.title'))->not->toStartWith('terms.')
             ->and(__('terms.unavailable.'.$reason->value.'.next'))->not->toStartWith('terms.');
     }
+});
+
+it('labels the three return conditions in plain words', function () {
+    expect(collect(ReturnCondition::cases())->map->label()->all())
+        ->toBe(['Good', 'Damaged', 'Missing a part']);
 });
