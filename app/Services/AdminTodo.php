@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DutyStatus;
 use App\Enums\SwapStatus;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
@@ -42,48 +43,44 @@ class AdminTodo
         [$spots, $declined] = $this->seats($admin);
 
         $cards = [
-            ['join-requests', JoinApplication::query()->visibleTo($admin)->pending()->count(), 'needs-you', 'see_requests', JoinApplicationResource::getUrl('index')],
-            ['cover-approvals', DutySwap::query()->visibleTo($admin)->live()->where('status', SwapStatus::Claimed->value)->count(), 'needs-you', 'approve_covers', DutySwapResource::getUrl('index')],
-            ['declined-duties', $declined, 'needs-you', 'fill_spots', EventResource::getUrl('index')],
-            ['empty-spots', $spots, 'needs-you', 'see_spots', EventResource::getUrl('index')],
-            ['gear-overdue', EquipmentLoan::query()->visibleTo($admin)->open()->whereNotNull('due_at')->where('due_at', '<', now())->count(), 'needs-you', 'see_gear', EquipmentItemResource::getUrl('index')],
-            ['announcement-drafts', Announcement::query()->visibleTo($admin)->whereNull('publish_at')->count(), 'waiting', 'finish_drafts', AnnouncementResource::getUrl('index')],
+            ['kind' => 'join-requests', 'lang' => 'join_requests', 'count' => JoinApplication::query()->visibleTo($admin)->pending()->count(), 'tone' => 'needs-you', 'button' => 'see_requests', 'url' => JoinApplicationResource::getUrl('index')],
+            ['kind' => 'cover-approvals', 'lang' => 'cover_approvals', 'count' => DutySwap::query()->visibleTo($admin)->live()->where('status', SwapStatus::Claimed->value)->count(), 'tone' => 'needs-you', 'button' => 'approve_covers', 'url' => DutySwapResource::getUrl('index')],
+            ['kind' => 'declined-duties', 'lang' => 'declined_duties', 'count' => $declined, 'tone' => 'needs-you', 'button' => 'fill_spots', 'url' => EventResource::getUrl('index')],
+            ['kind' => 'empty-spots', 'lang' => 'empty_spots', 'count' => $spots, 'tone' => 'needs-you', 'button' => 'see_spots', 'url' => EventResource::getUrl('index')],
+            ['kind' => 'gear-overdue', 'lang' => 'gear_overdue', 'count' => EquipmentLoan::query()->visibleTo($admin)->open()->whereNotNull('due_at')->where('due_at', '<', now())->count(), 'tone' => 'needs-you', 'button' => 'see_gear', 'url' => EquipmentItemResource::getUrl('index')],
+            ['kind' => 'announcement-drafts', 'lang' => 'announcement_drafts', 'count' => Announcement::query()->visibleTo($admin)->whereNull('publish_at')->count(), 'tone' => 'waiting', 'button' => 'finish_drafts', 'url' => AnnouncementResource::getUrl('index')],
         ];
 
         return collect($cards)
-            ->filter(fn (array $card) => $card[1] > 0)
+            ->filter(fn (array $card) => $card['count'] > 0)
             ->map(fn (array $card) => new TodoItem(
-                kind: $card[0],
-                key: $card[0],
-                title: trans_choice('terms.inbox.'.str_replace('-', '_', $card[0]).'_title', $card[1], ['count' => $card[1]]),
-                hint: __('terms.inbox.'.str_replace('-', '_', $card[0]).'_hint'),
-                tone: $card[2],
-                status: $card[2] === 'waiting' ? __('terms.tone.waiting') : __('terms.tone.needs_you'),
+                kind: $card['kind'],
+                key: $card['kind'],
+                title: trans_choice('terms.inbox.'.$card['lang'].'_title', $card['count'], ['count' => $card['count']]),
+                hint: __('terms.inbox.'.$card['lang'].'_hint'),
+                tone: $card['tone'],
+                status: $card['tone'] === 'waiting' ? __('terms.tone.waiting') : __('terms.tone.needs_you'),
                 meta: $where,
-                actionLabel: __('terms.inbox.'.$card[3]),
-                actionUrl: $card[4],
+                actionLabel: __('terms.inbox.'.$card['button']),
+                actionUrl: $card['url'],
             ))
             ->values();
     }
 
     /**
-     * Empty seats in the next window, and declined duties on upcoming events whose seat is still short.
+     * Seats in the next window that are still short, split so no seat shows on both cards:
+     * seats a member declined (refill them) and seats nobody ever had (empty spots).
+     * Declined is counted per short seat (event + role), never per declined row.
      *
-     * @return array{0: int, 1: int}
+     * @return array{0: int, 1: int} [empty spots, declined seats]
      */
     private function seats(User $admin): array
     {
         $now = now();
 
-        $near = Event::query()->visibleTo($admin)
+        $eventIds = Event::query()->visibleTo($admin)
             ->where('starts_at', '>', $now)->where('starts_at', '<=', $now->copy()->addDays(self::WINDOW_DAYS))
             ->pluck('id');
-
-        $declinedRows = DutyAssignment::query()->visibleTo($admin)->declined()
-            ->whereHas('event', fn ($q) => $q->where('starts_at', '>', $now))
-            ->get(['id', 'event_id', 'duty_role_id']);
-
-        $eventIds = $near->merge($declinedRows->pluck('event_id'))->unique()->values();
 
         if ($eventIds->isEmpty()) {
             return [0, 0];
@@ -92,22 +89,28 @@ class AdminTodo
         $slots = EventDutySlot::query()->whereIn('event_id', $eventIds)->get();
 
         // Admins never serve, so legacy rows held by an admin do not fill a seat. Guests (no user) stay.
-        $filled = DutyAssignment::query()->visibleTo($admin)->active()
+        $rows = DutyAssignment::query()->visibleTo($admin)
             ->where(fn ($q) => $q->whereNull('user_id')
                 ->orWhereDoesntHave('user.roles', fn ($r) => $r->whereIn('name', ['branch-admin', 'super-admin'])))
             ->whereIn('event_id', $eventIds)
-            ->selectRaw('event_id, duty_role_id, count(*) as total')->groupBy('event_id', 'duty_role_id')->get()
-            ->mapWithKeys(fn ($row) => [$row->event_id.'-'.$row->duty_role_id => (int) $row->total]);
+            ->selectRaw('event_id, duty_role_id, status, count(*) as total')->groupBy('event_id', 'duty_role_id', 'status')->get();
 
-        $short = fn (EventDutySlot $slot) => max(0, $slot->quantity - ($filled[$slot->event_id.'-'.$slot->duty_role_id] ?? 0));
+        $key = fn ($row) => $row->event_id.'-'.$row->duty_role_id;
+        $declinedBy = $rows->filter(fn ($r) => $r->status === DutyStatus::Declined)->mapWithKeys(fn ($r) => [$key($r) => (int) $r->total]);
+        $filledBy = $rows->reject(fn ($r) => in_array($r->status, [DutyStatus::Declined, DutyStatus::Swapped], true))
+            ->mapWithKeys(fn ($r) => [$key($r) => (int) $r->total]);
 
-        $spots = $slots->whereIn('event_id', $near->all())->sum($short);
+        $spots = 0;
+        $declined = 0;
 
-        $shortKeys = $slots->filter(fn (EventDutySlot $slot) => $short($slot) > 0)
-            ->map(fn (EventDutySlot $slot) => $slot->event_id.'-'.$slot->duty_role_id)->flip();
+        foreach ($slots as $slot) {
+            $k = $key($slot);
+            $short = max(0, $slot->quantity - ($filledBy[$k] ?? 0));
+            $refill = min($short, $declinedBy[$k] ?? 0);
+            $declined += $refill;
+            $spots += $short - $refill;
+        }
 
-        $declined = $declinedRows->filter(fn ($row) => $shortKeys->has($row->event_id.'-'.$row->duty_role_id))->count();
-
-        return [(int) $spots, $declined];
+        return [$spots, $declined];
     }
 }

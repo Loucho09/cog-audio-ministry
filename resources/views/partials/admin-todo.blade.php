@@ -1,6 +1,6 @@
 {{-- "What needs you today?": one card per kind of work, one main button each. $inbox = Collection<TodoItem> from App\Services\AdminTodo. --}}
 <section aria-labelledby="inbox-heading">
-    <p class="t-label">{{ __('To do') }}</p>
+    <p class="t-label">{{ __('terms.inbox.label') }}</p>
     <h2 id="inbox-heading" class="mt-1 text-2xl font-bold tracking-tight text-text">{{ __('terms.inbox.heading') }}</h2>
 
     @if ($inbox->isEmpty())

@@ -17,8 +17,8 @@ Reuses `TodoItem` (no change). Returns an empty collection for a non-admin or a 
 Kinds, in order (tone `needs-you` unless noted):
 1. `join-requests`: pending join requests ("People who want to join"). Button: Review requests.
 2. `cover-approvals`: swaps waiting for admin OK (`SwapStatus::Claimed`, event not started). Button: Approve covers.
-3. `declined-duties`: duties members can't make, on upcoming events whose slot is still short. Button: Fill the spots.
-4. `empty-spots`: empty seats in the next 14 days (slot quantity minus active non-admin assignments, never below 0). Button: See empty spots.
+3. `declined-duties`: short seats (event + role, counted once each, not per declined row) that a member declined, in the next 14 days. Button: Fill the spots.
+4. `empty-spots`: short seats in the same 14 days that nobody declined (slot quantity minus active non-admin assignments, minus the declined seats above, never below 0). Choice (reviewer 2026-12-01): both cards use the same window and no seat shows on both. Button: See empty spots.
 5. `gear-overdue`: open loans past due. Button: See gear.
 6. `announcement-drafts` (tone `waiting`): unposted drafts (`publish_at` null). Button: Finish drafts.
 `meta`: branch name for a branch-admin; "All branches" for super-admin.
