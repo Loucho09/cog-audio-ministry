@@ -61,6 +61,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(DutyAssignment::class);
     }
 
+    public function trainingRecords(): HasMany
+    {
+        return $this->hasMany(TrainingRecord::class);
+    }
+
     public function unavailabilities(): HasMany
     {
         return $this->hasMany(MemberUnavailability::class);
