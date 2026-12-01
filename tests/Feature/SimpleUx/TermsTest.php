@@ -73,6 +73,39 @@ it('has the plain words for the main things', function (string $key, string $exp
     ['join_request', 'Request to join'],
 ]);
 
+// Exact words from brain/Glossary.md (Statuses table, approved 2026-12-01).
+it('uses the exact glossary words for every status', function (string $key, string $expected) {
+    expect(__("terms.{$key}"))->toBe($expected);
+})->with([
+    'duty.assigned' => ['duty.assigned', 'Please reply'],
+    'duty.accepted' => ['duty.accepted', "You're serving"],
+    'duty.declined' => ['duty.declined', "Can't make it"],
+    'duty.swap_requested' => ['duty.swap_requested', 'Looking for cover'],
+    'duty.swapped' => ['duty.swapped', 'Covered'],
+    'swap.open' => ['swap.open', 'Looking for cover'],
+    'swap.claimed' => ['swap.claimed', 'Waiting for admin OK'],
+    'swap.approved' => ['swap.approved', 'Covered'],
+    'swap.rejected' => ['swap.rejected', 'Not approved'],
+    'swap.cancelled' => ['swap.cancelled', 'Cancelled'],
+    'equipment.available' => ['equipment.available', 'Ready to borrow'],
+    'equipment.borrowed' => ['equipment.borrowed', 'Borrowed'],
+    'equipment.maintenance' => ['equipment.maintenance', 'Being fixed'],
+    'equipment.retired' => ['equipment.retired', 'Not in use'],
+    'return_condition.ok' => ['return_condition.ok', 'Good'],
+    'return_condition.missing_parts' => ['return_condition.missing_parts', 'Missing a part'],
+    'return_condition.damaged' => ['return_condition.damaged', 'Damaged'],
+    'training_level.learning' => ['training_level.learning', 'Still learning'],
+    'training_level.assisted' => ['training_level.assisted', 'Can do with help'],
+    'training_level.solo' => ['training_level.solo', 'Can do alone'],
+    'join.pending' => ['join.pending', 'Waiting for review'],
+    'join.approved' => ['join.approved', 'Welcomed'],
+    'join.rejected' => ['join.rejected', 'Not this time'],
+    'announcement.draft' => ['announcement.draft', 'Draft'],
+    'announcement.scheduled' => ['announcement.scheduled', 'Scheduled'],
+    'announcement.live' => ['announcement.live', 'Posted'],
+    'announcement.expired' => ['announcement.expired', 'Ended'],
+]);
+
 it('renders the three new status icons as svg', function (string $name) {
     $html = Blade::render('<x-tabler-icon name="'.$name.'" />');
 
