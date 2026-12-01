@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\HomeRedirect;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            SecurityHeaders::class,
             AuthenticateSession::class,
             EnsurePasswordChanged::class,
             MarkSitePreview::class,

@@ -12,7 +12,7 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 | 4 | Duty roster | done (2026-11-26): v1, guest assign, v2a availability ([[duty-availability]]), v2b swaps ([[duty-swaps]]) all merged. See [[duty-roster]] |
 | 5 | Notifications and reminders | done (2026-11-29): v1 duty notifications ([[duty-notifications]]) + v2 announcements ([[announcements]]) |
 | 6 | Equipment, training, reports | done 2026-12-01 (equipment QR loans + scanner, training records, reports v1; owner browser/phone checks pending) |
-| 7 | Production launch | in progress |
+| 7 | Production launch | code-ready 2026-12-01; owner launch steps pending (server, domain/HTTPS, prod .env, mail App Password, queue worker, cron, MySQL backup, manual super-admin via `php artisan ministry:create-super-admin`, phone smoke test, push) |
 
 Simple UX phase 5 (equipment) built 2026-12-01 on `feature/simple-ux-equipment`, merged to main 2026-12-01, see [[simple-ux-equipment]]. Simple UX phase 6 (admin forms: plain training levels, one trainer field, announcement preview + Post now / Schedule / Save draft) built 2026-12-01 on `feature/simple-ux-admin-forms`, merged to main 2026-12-01, see [[simple-ux-admin-forms]].
 Simple UX phase 7 (join and login wording, neutral duplicate-email message, why-text and rules for new passwords) built 2026-12-01 on `feature/simple-ux-join-login`, merged to main 2026-12-01 (last merge 150ff1f), see [[simple-ux-join-login]]. All Simple UX phases are merged to main.
@@ -189,6 +189,19 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 ## Phase 7: Production Launch
 **Goal:** harden security, performance, and deployment readiness.
 
+### Done 2026-12-01 (code-ready; commits 8ce0da8, bbf0b82, eb9c85c, 5fb0769, d4b5e57, 7591cb0, c9e476f; tests 1616 pass / 1 skip)
+- Security hardening: `SecurityHeaders` middleware on web and Filament panel (X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy, Permissions-Policy camera=self, HSTS in production over HTTPS only). No CSP in v1, see [[no-csp-v1]].
+- `URL::forceHttps` in production. The web server must also redirect http to https.
+- `TRUSTED_PROXIES` read via `config('ministry.trusted_proxies')` and applied with `TrustProxies::at`.
+- Secure session cookie in production.
+- Demo seeders skip in production unless `SEED_DEMO=true`. Gallery and team placeholders still seed; owner replaces them.
+- Session driver recommendation: `file`. The old `session:prune` note below is wrong (not a Laravel command).
+- SEO: `/sitemap.xml` (home and `/join`) and env-aware `/robots.txt`. Both cookie-less.
+- Docs: `DEPLOY.md`, `PRODUCTION-CHECKLIST.md`, `RUNBOOK.md`.
+- A11y pass: meta descriptions on login and forgot-password, heading order on the member cover card, hero console label contrast.
+- Filament 5.12.0 to 5.12.3 security patch (13 advisories). `composer audit` clean, `npm audit` 0.
+- Lighthouse not measured (not installed; local LCP ~560ms). Owner runs Lighthouse on production.
+
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+
 - Check `text-primary` contrast for small text (e.g., the "DASMARIÑAS" eyebrow on the placeholder page); see [[primary-dark-contrast-token]]
@@ -205,7 +218,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
   - Replace the old Google Form QR if it is still shared offline or on Facebook, with a link or QR to `/join`.
 - Full review items (2026-11-25, see [[full-review-2026-11-25]]):
   - HTTPS and proxies: `trustProxies`, `URL::forceHttps` in production, security-headers middleware (HSTS, X-Frame-Options, Referrer-Policy, CSP), `SESSION_SECURE_COOKIE=true`
-  - `SESSION_DRIVER=database` creates a row per visitor: use file or redis, or schedule `session:prune`
+  - `SESSION_DRIVER=database` creates a row per visitor: use `file` (recommended) or redis. (Old note about `session:prune` is wrong: not a Laravel command.)
   - **WARNING:** copying `.env.example` (APP_ENV=local) to production would run the demo seeder with a known super-admin password. Consider requiring an explicit `--demo` flag on the seeder path.
   - Run the tests and `php artisan migrate:fresh --seed` once on MySQL 8 (tests use SQLite)
   - PHP `upload_max_filesize` must be at least 4M for 4MB uploads
@@ -226,7 +239,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 - [ ] Security review by owner: roles, branch scoping, file uploads, login rate limiting
 - [ ] Phone smoke test: homepage, apply form, login, member dashboard on 360px
   - ~~on 375px~~ (superseded 2026-11-24 by [[second-brief-merged]])
-- [ ] Runbook: how to deploy, back up, add a new branch
+- [x] Runbook: how to deploy, back up, add a new branch (`RUNBOOK.md`, 2026-12-01)
 
 ### Working Rules for phases 1–7
 - **One phase at a time.** Do not start until the previous phase is marked done.
