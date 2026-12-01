@@ -1,5 +1,5 @@
 # Simple UX gaps (overnight 2026-12-02)
-Status: in progress
+Status: done (2026-12-02, branch `feature/simple-ux-gaps`, not merged; owner check pending)
 Phase: Simple UX follow-up (owner brief `docs/simple-ux-prompt.md`, run rules `docs/overnight-run.md`)
 Goal: close the places where the shipped Simple UX phases 1-7 differ from the owner brief. No new features beyond the brief.
 Users: member | branch-admin | super-admin
@@ -40,3 +40,11 @@ Unchanged. Undo goes through the assignment policy and `WeekBoard` branch checks
 
 Tasks: [[simple-ux-gaps-tasks]]
 Notes / decisions: [[claim-admins-blocked]], [[join-duplicate-email-wording]], [[simple-ux-principles]], [[duty-ux-simple]]
+
+## Result (2026-12-02)
+- All 8 gaps closed except the join duplicate-email text (kept on purpose, [[join-duplicate-email-wording]]).
+- Copy summary counts **services** with no match: "Copied 9 · Skipped 2 (away) · 1 service had no match"; other skips read "Skipped N (full or busy)".
+- Undo: guard runs inside `DutyRosterService::remove()`'s row lock (optional guard closure), so a duty accepted or sent in between is never deleted. Guest spots can be undone too.
+- Phone board: one service at a time, toggle buttons with `aria-pressed`; without JS every service stays visible.
+- Duty status labels: `SwapRequested` → "Looking for cover", `Swapped` → "Covered" (also shows in Filament).
+- Report: [[overnight-2026-12-02]].

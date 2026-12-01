@@ -16,7 +16,7 @@ enum DutyStatus: string
             self::Assigned => 'Assigned',
             self::Accepted => 'Accepted',
             self::Declined => 'Declined',
-            self::SwapRequested => 'Asked for cover',
+            self::SwapRequested => 'Looking for cover',
             self::Swapped => 'Covered',
         };
     }
