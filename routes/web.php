@@ -14,6 +14,7 @@ use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\MinifyHtml;
@@ -27,6 +28,9 @@ Route::middleware(['auth', 'can:preview-site'])->group(function () {
     Route::get('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
 });
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 // Local-only preview of the simple UX kit (the controller returns 404 outside local).
 Route::get('/dev/kit', DevKitController::class)->name('dev.kit');
