@@ -8,8 +8,8 @@ Rules: [[simple-ux-principles]] · Words: [[Glossary]]
 ## Phases (each proposed and approved separately, own `feature/` branches)
 | # | Name | Spec | Status |
 |---|---|---|---|
-| 0 | Merge unmerged work first | this note, Step 0 | waiting on owner |
-| 1 | Shared kit (status pill, action card, step tracker, `lang/en/terms.php`, `/dev/kit`) | [[simple-ux-kit]] | planned |
+| 0 | Merge unmerged work first | this note, Step 0 | done 2026-12-01 (merged to local `main`, not pushed) |
+| 1 | Shared kit (status pill, action card, step tracker, `lang/en/terms.php`, `/dev/kit`) | [[simple-ux-kit]] | built 2026-12-01 (`feature/simple-ux-kit`, not merged; owner check pending) |
 | 2 | Member home "What do I need to do?" (`MemberTodo` interface) | simple-ux-member-home (later) | not planned |
 | 3 | Admin home to-do inbox (branch-scoped counts) | simple-ux-admin-inbox (later) | not planned |
 | 4 | Duty flows: week board, two-button duty card, cover tracker | [[duty-ux-simple]] (create in Phase 4) | not planned |
@@ -21,6 +21,7 @@ Rules: [[simple-ux-principles]] · Words: [[Glossary]]
 - Only `feature/training-records` is unmerged (8 commits ahead of `main`, 0 behind, so it merges fast-forward).
 - Already merged into `main` and pushed (`origin/main` = `main`): `feature/equipment-qr-loans`, `feature/equipment-scanner`, `auth-dashboard-redirect`, `homepage-hero-redesign`. Their owner checks (browser, phone scanner over HTTPS) are still open but do not block code. The CLAUDE.md "Current phase" line and some Roadmap lines still say "not merged" and need fixing.
 - Before merging `feature/training-records`: commit the brain updates on the branch; owner decides about the untracked `docs/COG-Audio-Feature-Guide.pdf`; owner browser check of Filament "Training" and the "My training" card; full suite passed 2026-12-01 (1327 pass, 1 skipped).
+- Done 2026-12-01: `feature/training-records` merged to local `main` (b696aa7). Push was denied by permission settings, so `main` is not pushed to `origin`.
 
 ## Notes found while planning
 - No `lang/` folder yet. Views use `__('English text')` (about 210 calls).

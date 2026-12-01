@@ -1,5 +1,5 @@
 # Simple UX kit (Phase 1 of [[simple-ux]])
-Status: planned (2026-12-01, awaiting owner OK)
+Status: done 2026-12-01 (branch `feature/simple-ux-kit`, not merged; owner check of /dev/kit pending)
 Phase: Simple UX v1
 Goal: one small set of shared Blade parts that every later phase uses, so status, actions and steps look and read the same everywhere.
 Users: member, branch-admin, super-admin (indirectly); the owner checks it on `/dev/kit`.
@@ -37,5 +37,14 @@ Build waits for: owner "training OK" → merge `feature/training-records` → ow
 
 ## Out of scope
 Changing any existing page (that starts in Phase 2). Replacing `x-duty-status-pill` (Phase 4 swaps it to the new pill). Tagalog file.
+
+## Build notes (2026-12-01)
+- Commits: 2c212c3 (brain docs), aa84f98 (slice 1), 65bc5bf + 796cd04 (slice 2), 10efe35 (slice 3), 150ba50 (slice 4), 2aeac07 (fix: pill tone classes purged by Tailwind, see [[tailwind-literal-class-names]]).
+- Tone classes `.tone-base/.tone-done/.tone-needs-you/.tone-waiting/.tone-info` in `resources/css/app.css`, built from existing tokens (no new tokens). Waiting border uses `muted` because `border` is 1.2:1.
+- Contrast on tint (light surface / light background / dark surface / dark background): done 5.23 / 4.69 / 6.97 / 7.51; needs-you 5.37 / 4.80 / 6.04 / 6.45; waiting 5.44 / 4.84 / 6.92 / 7.34; info 8.94 / 8.28 / 8.70 / 9.23. All at least 4.5.
+- Step tracker round markers are a small exception to `rounded-console`; owner may flip.
+- Reviewer: no must-fix in any slice.
+- Tests: 105 SimpleUx tests pass. Full suite 1433 (1432 pass, 1 skipped) on 2026-12-01.
+- How to check: run `php artisan serve` and `npm run build`, open http://localhost:8000/dev/kit, toggle the theme (light and dark), resize to 360px and wide.
 
 Tasks: [[simple-ux-kit-tasks]]
