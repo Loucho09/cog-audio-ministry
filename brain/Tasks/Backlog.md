@@ -175,3 +175,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Phase 7: add "set `APP_URL` before printing QR labels" to `DEPLOY.md` and the production checklist.
   - Scan page runs one extra open-loan query (`stateFor`). Minor.
   - Decide on item delete (v1 retires items instead; see the owner questions in [[equipment-qr-loans-tasks]]).
+- Equipment in-app scanner follow-ups (added 2026-12-01; see [[equipment-in-app-scanner]], [[equipment-in-app-scanner-tasks]]):
+  - i. Consider also accepting the page's own origin in `parseLabel` (safe, keeps the redirect relative), so labels work when `APP_URL` differs from the real host (www vs apex, 127.0.0.1 vs localhost).
+  - ii. Phase 7 checklist item: `APP_URL` must equal the public https URL (labels and the scanner depend on it).
+  - iii. Dashboard "Borrowed by you" / Equipment card: `data-reveal` is applied only when loans exist. Make it consistent.
+  - iv. Optional tap-to-start camera on iOS if repeated permission prompts annoy members.

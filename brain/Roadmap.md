@@ -173,6 +173,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 **Goal:** plan only when reached; do not build earlier. Needs owner planning before any build (Phase 5 done 2026-11-29).
 
 - Equipment QR borrow and return: v1 built 2026-11-30 on `feature/equipment-qr-loans` (not merged, owner check pending); owner answered open questions 2026-11-30; admin "Return for them" added. See [[equipment-qr-loans]], tasks in [[equipment-qr-loans-tasks]].
+- Planned 2026-12-01 (owner request): in-app "Scan gear" scanner for members (v2). Built 2026-12-01 on `feature/equipment-scanner`, not merged, phone check pending (HTTPS tunnel on Android and iPhone). See [[equipment-in-app-scanner]], tasks in [[equipment-in-app-scanner-tasks]].
 
 ### Notes from second brief (not planned yet)
 - Equipment per branch: name, status, location, last checked
