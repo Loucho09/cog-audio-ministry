@@ -17,7 +17,7 @@ function tempUser(): User
 it('explains why a new password is needed and shows the rules before typing', function () {
     $this->actingAs(tempUser())->get(route('password.change'))
         ->assertOk()
-        ->assertSee('Choose your own password so only you can log in.')
+        ->assertSee('For your safety, please set your own password before you start.')
         ->assertSee('At least 10 characters, with letters and numbers.');
 });
 

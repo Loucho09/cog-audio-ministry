@@ -1,6 +1,6 @@
 @php
     // Same text the controller sends for a bad or expired token, so we can show a friendlier box instead.
-    $expiredText = __('This link has expired or was replaced by a newer one. Please request a new link, or ask your branch head.');
+    $expiredText = __('This link has expired or was replaced by a newer one. Please request a new link, or ask your admin.');
     $emailErrors = collect($errors->get('email'));
     $linkExpired = $emailErrors->contains($expiredText);
     $otherEmailErrors = $emailErrors->reject(fn ($message) => $message === $expiredText)->values()->all();
@@ -28,7 +28,7 @@
                 </svg>
                 <span>
                     @if ($isInvite)
-                        {{ __('This link has expired or was already used. Ask your branch head or the super-admin to send a new one, or use Forgot password.') }}
+                        {{ __('This link has expired or was already used. Ask your admin to send a new one, or use Forgot password.') }}
                     @else
                         {{ __('This link has expired or was already used.') }}
                     @endif

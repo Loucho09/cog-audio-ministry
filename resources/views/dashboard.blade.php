@@ -114,14 +114,14 @@
 
         <div class="grid items-start gap-6 sm:gap-8 lg:grid-cols-2">
             <section data-reveal aria-labelledby="swaps-heading" class="{{ $card }}">
-                <h2 id="swaps-heading" class="text-lg font-semibold text-text">{{ __('Open swaps in your branch') }}</h2>
-                <p class="mt-1 text-sm text-text/70">{{ __('A teammate cannot serve and is looking for someone to take their duty.') }}</p>
+                <h2 id="swaps-heading" class="text-lg font-semibold text-text">{{ __('Can you cover?') }}</h2>
+                <p class="mt-1 text-sm text-text/70">{{ __('A teammate cannot serve and needs someone to cover their duty.') }}</p>
 
                 @if ($claimedSwaps->isNotEmpty())
                     <ul class="mt-4 space-y-2">
                         @foreach ($claimedSwaps as $claimedSwap)
                             <li class="rounded-console border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-text">
-                                {{ __('You offered to take :role at :event, :when. Waiting for your admin.', [
+                                {{ __('You offered to cover :role at :event, :when. Waiting for your admin.', [
                                     'role' => $claimedSwap->assignment->dutyRole->name,
                                     'event' => $claimedSwap->assignment->event->name,
                                     'when' => $claimedSwap->assignment->event->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A'),
@@ -132,7 +132,7 @@
                 @endif
 
                 @if ($openSwaps->isEmpty())
-                    <p class="mt-3 text-sm text-text/70">{{ __('No open swaps right now.') }}</p>
+                    <p class="mt-3 text-sm text-text/70">{{ __('No one needs a cover right now.') }}</p>
                 @else
                     <ul class="mt-4 divide-y divide-text/10">
                         @foreach ($openSwaps as $openSwap)
@@ -146,11 +146,11 @@
                                     <p class="mt-1 text-sm text-text/70">
                                         <time datetime="{{ $swapEvent->starts_at->toIso8601String() }}">{{ $swapEvent->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A') }}</time>
                                     </p>
-                                    <p class="mt-0.5 break-words text-sm text-text/70">{{ $openSwap->assignment->dutyRole->name }} &middot; {{ __('offered by :name', ['name' => $openSwap->offeredBy->name]) }}</p>
+                                    <p class="mt-0.5 break-words text-sm text-text/70">{{ $openSwap->assignment->dutyRole->name }} &middot; {{ __('asked by :name', ['name' => $openSwap->offeredBy->name]) }}</p>
                                 </div>
                                 <form method="POST" action="{{ route('swaps.claim', $openSwap) }}" data-submit-guard>
                                     @csrf
-                                    <x-primary-button aria-label="{{ __('Claim swap for :event', ['event' => $swapEvent->name]) }}">{{ __('Claim') }}</x-primary-button>
+                                    <x-primary-button aria-label="{{ __('I can cover: :event', ['event' => $swapEvent->name]) }}">{{ __('I can cover') }}</x-primary-button>
                                 </form>
                             </li>
                         @endforeach

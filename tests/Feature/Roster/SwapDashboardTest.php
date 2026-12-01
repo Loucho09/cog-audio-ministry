@@ -36,7 +36,7 @@ it('lets the owner offer a swap through the route', function () {
 
     $this->actingAs($owner)->post(route('swaps.store', $duty))
         ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status', 'Your swap is posted. Your admin will confirm once someone claims it.');
+        ->assertSessionHas('status', 'Your request is posted. Your admin will confirm once someone offers to cover.');
 
     expect($duty->fresh()->status)->toBe(DutyStatus::SwapRequested)
         ->and(DutySwap::where('duty_assignment_id', $duty->id)->where('status', SwapStatus::Open)->count())->toBe(1);
@@ -57,7 +57,7 @@ it('lets a same-branch member claim through the route', function () {
     $claimer = User::factory()->member($duty->event->branch)->create();
 
     $this->actingAs($claimer)->get('/dashboard')->assertOk()
-        ->assertSee('Open swaps in your branch')
+        ->assertSee('Can you cover?')
         ->assertSee($duty->user->name);
 
     $this->post(route('swaps.claim', $swap))
@@ -76,7 +76,7 @@ it('lets the offerer cancel through the route', function () {
 
     $this->actingAs($owner)->post(route('swaps.cancel', $swap))
         ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status', "Swap cancelled. You're still on this duty.");
+        ->assertSessionHas('status', "Request cancelled. You're still on this duty.");
 
     expect($swap->fresh()->status)->toBe(SwapStatus::Cancelled)
         ->and($duty->fresh()->status)->toBe(DutyStatus::Accepted);
@@ -130,9 +130,9 @@ it('hides own offers and ineligible swaps from the open list', function () {
     dashOpenSwap($duty);
     $viewer = User::factory()->member($duty->event->branch)->create();
 
-    $this->actingAs($owner)->get('/dashboard')->assertSee('No open swaps right now.');
+    $this->actingAs($owner)->get('/dashboard')->assertSee('No one needs a cover right now.');
 
-    $this->actingAs($viewer)->get('/dashboard')->assertDontSee('No open swaps right now.');
+    $this->actingAs($viewer)->get('/dashboard')->assertDontSee('No one needs a cover right now.');
 
     MemberUnavailability::create([
         'branch_id' => $viewer->branch_id,
@@ -141,7 +141,7 @@ it('hides own offers and ineligible swaps from the open list', function () {
         'part' => AvailabilityPart::WholeDay,
     ]);
 
-    $this->get('/dashboard')->assertOk()->assertSee('No open swaps right now.');
+    $this->get('/dashboard')->assertOk()->assertSee('No one needs a cover right now.');
 });
 
 it('redirects guests to login', function () {
@@ -159,7 +159,7 @@ it('shows an expired notice when the swap event has started', function () {
     $duty->event->update(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
 
     $this->actingAs($owner)->get('/dashboard')->assertOk()
-        ->assertSee("No one took this swap in time, so you're still on this duty.")
+        ->assertSee("No one could cover in time. You're still on this duty.")
         ->assertDontSee('Cancel swap');
 });
 
@@ -170,7 +170,7 @@ it('lists the claimer their pending claim', function () {
     app(DutySwapService::class)->claim($swap, $claimer);
 
     $this->actingAs($claimer)->get('/dashboard')->assertOk()
-        ->assertSee('You offered to take')
+        ->assertSee('You offered to cover')
         ->assertSee($duty->dutyRole->name)
         ->assertSee('Waiting for your admin.');
 });
@@ -205,13 +205,50 @@ it('agrees with claim() on overlap and AM-unavailable cases', function () {
     $free = User::factory()->member($branch)->create();
 
     foreach ([$busy, $away] as $blocked) {
-        $this->actingAs($blocked)->get('/dashboard')->assertSee('No open swaps right now.');
+        $this->actingAs($blocked)->get('/dashboard')->assertSee('No one needs a cover right now.');
         expect(fn () => app(DutySwapService::class)->claim($swap, $blocked))->toThrow(RosterRuleViolation::class);
     }
 
     foreach ([$pmAway, $free] as $ok) {
-        $this->actingAs($ok)->get('/dashboard')->assertDontSee('No open swaps right now.');
+        $this->actingAs($ok)->get('/dashboard')->assertDontSee('No one needs a cover right now.');
     }
 
     expect(app(DutySwapService::class)->claim($swap, $pmAway)->status)->toBe(SwapStatus::Claimed);
+});
+
+it('tells the second member someone already covered it', function () {
+    [$duty] = dashSwapDuty();
+    $swap = dashOpenSwap($duty);
+    $first = User::factory()->member($duty->event->branch)->create();
+    $second = User::factory()->member($duty->event->branch)->create();
+
+    $this->actingAs($first)->post(route('swaps.claim', $swap))->assertSessionHas('status');
+    $this->actingAs($second)->post(route('swaps.claim', $swap))
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHas('error', 'Someone already covered this. Salamat pa rin!');
+
+    expect($swap->fresh()->claimed_by)->toBe($first->id);
+});
+
+it('still stops an admin from covering a duty', function () {
+    [$duty] = dashSwapDuty();
+    $swap = dashOpenSwap($duty);
+    $admin = User::factory()->branchAdmin($duty->event->branch)->create();
+
+    $this->actingAs($admin)->post(route('swaps.claim', $swap))->assertForbidden();
+    expect($swap->fresh()->status)->toBe(SwapStatus::Open);
+});
+
+it('uses cover words, not swap, on the member dashboard', function () {
+    [$duty] = dashSwapDuty();
+    dashOpenSwap($duty);
+    $member = User::factory()->member($duty->event->branch)->create();
+
+    $html = $this->actingAs($member)->get('/dashboard')->assertOk()
+        ->assertSee('Can you cover?')
+        ->assertSee('I can cover')
+        ->assertSee('asked by')
+        ->getContent();
+
+    expect(strtolower(strip_tags($html)))->not->toContain('swap');
 });

@@ -110,14 +110,14 @@ class DutySwapUpdated extends Notification implements ShouldQueue
         [$subject, $message, $status] = match ($this->type) {
             self::REQUESTED => ['Can you cover? '.$role, "{$offerer} can't serve{$why} and asked you to cover {$what}. Open your dashboard to say yes.", 'Waiting for your answer'],
             self::CLAIMED => $isAdmin
-                ? ['Swap needs approval: '.$role, "{$claimer} wants to take {$offerer}'s {$what}. Please approve or reject.", 'Waiting for admin approval']
-                : ['Swap claimed: '.$role, "{$claimer} offered to take your {$what}. Waiting for an admin to approve.", 'Waiting for admin approval'],
+                ? ['Cover needs approval: '.$role, "{$claimer} offered to cover {$offerer}'s {$what}. Please approve or reject.", 'Waiting for admin approval']
+                : ['Someone offered to cover: '.$role, "{$claimer} offered to cover your {$what}. Waiting for an admin to approve.", 'Waiting for admin approval'],
             self::APPROVED => $isOfferer
-                ? ['Swap approved: '.$role, "Your swap was approved. {$claimer} now covers {$what}. You are released from this duty.", 'Approved']
-                : ['Swap approved: '.$role, "Your swap was approved. You now have {$what}.", 'Approved'],
+                ? ['Cover approved: '.$role, "Your cover request was approved. {$claimer} now covers {$what}. You are released from this duty.", 'Approved']
+                : ['Cover approved: '.$role, "Your cover offer was approved. You now have {$what}.", 'Approved'],
             default => $isOfferer
-                ? ['Swap not approved: '.$role, "Your swap was not approved. You are still on duty for {$what}.", 'Rejected']
-                : ['Swap not approved: '.$role, "The swap for {$what} was not approved. {$offerer} stays on this duty.", 'Rejected'],
+                ? ['Cover not approved: '.$role, "Your cover request was not approved. You are still on duty for {$what}.", 'Rejected']
+                : ['Cover not approved: '.$role, "The cover for {$what} was not approved. {$offerer} stays on this duty.", 'Rejected'],
         };
 
         return [
