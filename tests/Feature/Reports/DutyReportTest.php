@@ -2,29 +2,12 @@
 
 use App\Enums\DutyStatus;
 use App\Models\Branch;
-use App\Models\DutyAssignment;
 use App\Models\DutyRole;
-use App\Models\Event;
 use App\Models\User;
 use App\Services\DutyReport;
 use App\Support\ReportFilter;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
-
-function reportDuty(Branch $branch, DutyStatus $status, ?User $user = null, ?DutyRole $role = null, ?CarbonImmutable $at = null, array $extra = []): DutyAssignment
-{
-    $start = $at ?? CarbonImmutable::now()->startOfMonth()->addDays(2)->setTime(9, 0);
-    $event = Event::factory()->create(['branch_id' => $branch->id, 'starts_at' => $start, 'ends_at' => $start->addHours(2)]);
-    $role ??= DutyRole::factory()->create(['branch_id' => $branch->id]);
-
-    return DutyAssignment::factory()->create(array_merge([
-        'event_id' => $event->id,
-        'branch_id' => $branch->id,
-        'duty_role_id' => $role->id,
-        'user_id' => $user?->id ?? User::factory()->member($branch),
-        'status' => $status,
-    ], $extra));
-}
 
 function monthFilter(?int $branchId = null): ReportFilter
 {
