@@ -41,7 +41,7 @@ it('lets the owner offer a swap through the route', function () {
     expect($duty->fresh()->status)->toBe(DutyStatus::SwapRequested)
         ->and(DutySwap::where('duty_assignment_id', $duty->id)->where('status', SwapStatus::Open)->count())->toBe(1);
 
-    $this->get('/dashboard')->assertOk()->assertSee('Swap offered')->assertSee('Your cover request')->assertSee('Cancel request');
+    $this->get('/dashboard')->assertOk()->assertSee('Asked for cover')->assertSee('Your cover request')->assertSee('Cancel request');
 });
 
 it('stops someone else from offering a duty that is not theirs', function () {
