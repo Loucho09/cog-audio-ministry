@@ -76,7 +76,7 @@ it('returns not found for other branch and all-branch edit urls', function () {
 
 it('forbids members and guests', function () {
     $this->actingAs(User::factory()->member($this->trece)->create());
-    $this->get('/admin/announcements')->assertForbidden();
+    $this->get('/admin/announcements')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 
     auth()->logout();
     $this->get('/admin/announcements')->assertRedirect();

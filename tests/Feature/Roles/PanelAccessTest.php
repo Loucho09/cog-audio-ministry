@@ -11,13 +11,13 @@ it('redirects guests from /admin to login', function () {
 it('forbids members', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
-    $this->actingAs($user)->get('/admin')->assertForbidden();
+    $this->actingAs($user)->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('forbids a branch-admin without a branch', function () {
     $user = User::factory()->branchAdmin(Branch::factory()->create())->create(['branch_id' => null]);
 
-    $this->actingAs($user)->get('/admin')->assertForbidden();
+    $this->actingAs($user)->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('allows admin roles', function (string $state) {
