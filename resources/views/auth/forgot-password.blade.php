@@ -1,4 +1,4 @@
-<x-guest-layout :title="__('Forgot password')">
+<x-guest-layout :title="__('Forgot password')" :description="__('Reset your COG Audio Ministry password by email.')">
     <p class="text-sm leading-relaxed text-text/70">
         {{ __('Forgot your password? No problem. Type your email and we will send you a link to choose a new one.') }}
     </p>
