@@ -27,7 +27,8 @@ class TrainingRecordService
         ?string $trainerName = null,
         ?string $notes = null,
     ): TrainingRecord {
-        $trainerName = $this->clean($trainerName);
+        // A trainer account wins over a typed name: only one is ever stored.
+        $trainerName = $trainer !== null ? null : $this->clean($trainerName);
 
         $this->assertRules($actor, $member, $skill, $trainedOn, $trainer, $trainerName);
 
@@ -62,7 +63,7 @@ class TrainingRecordService
         $member = User::findOrFail($merged['user_id']);
         $skill = Skill::findOrFail($merged['skill_id']);
         $trainer = $merged['trainer_id'] !== null ? User::findOrFail($merged['trainer_id']) : null;
-        $trainerName = $this->clean($merged['trainer_name']);
+        $trainerName = $trainer !== null ? null : $this->clean($merged['trainer_name']);
         $trainedOn = $merged['trained_on'] instanceof \DateTimeInterface
             ? CarbonImmutable::instance($merged['trained_on'])->startOfDay()
             : CarbonImmutable::parse($merged['trained_on'])->startOfDay();

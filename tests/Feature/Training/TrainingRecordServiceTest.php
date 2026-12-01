@@ -233,3 +233,22 @@ it('orders currentSkills by sort order and then name', function () {
 
     expect($this->service->currentSkills($this->member)->map(fn ($r) => $r['skill']->name)->all())->toBe(['Zed', 'Alpha', 'Beta']);
 });
+
+it('drops the typed trainer name when a trainer account is given', function () {
+    $trainer = User::factory()->member($this->branchA)->create();
+
+    $record = $this->service->record($this->admin, $this->member, $this->skill, TrainingLevel::Learning, $this->day, $trainer, 'Typed Name');
+
+    expect($record->trainer_id)->toBe($trainer->id)
+        ->and($record->trainer_name)->toBeNull();
+});
+
+it('drops the typed trainer name on update when a trainer account is set', function () {
+    $record = $this->service->record($this->admin, $this->member, $this->skill, TrainingLevel::Learning, $this->day, null, 'Typed Name');
+    $trainer = User::factory()->member($this->branchA)->create();
+
+    $updated = $this->service->update($this->admin, $record, ['trainer_id' => $trainer->id]);
+
+    expect($updated->trainer_id)->toBe($trainer->id)
+        ->and($updated->trainer_name)->toBeNull();
+});
