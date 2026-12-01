@@ -15,8 +15,8 @@ use App\Notifications\DutyAssigned;
 use App\Support\Seat;
 use App\Support\WeekView;
 use Carbon\CarbonImmutable;
-use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -104,6 +104,7 @@ class WeekBoard
         $duties = DutyAssignment::query()->visibleTo($admin)
             ->where('duty_assignments.branch_id', $branch->id)
             ->where('status', DutyStatus::Assigned->value)
+            ->whereNull('notified_at')
             ->whereNotNull('user_id')
             ->whereHas('event', fn ($q) => $q->where('starts_at', '>', now())
                 ->where('starts_at', '>=', $monday)->where('starts_at', '<', $monday->addWeek()))
@@ -115,15 +116,7 @@ class WeekBoard
             return $duties;
         }
 
-        $told = DatabaseNotification::query()
-            ->where('type', DutyAssigned::class)
-            ->where('notifiable_type', (new User)->getMorphClass())
-            ->whereIn('notifiable_id', $duties->pluck('user_id')->unique()->values())
-            ->get()
-            ->map(fn (DatabaseNotification $n) => (int) ($n->data['assignment_id'] ?? 0))
-            ->flip();
-
-        return $duties->reject(fn (DutyAssignment $duty) => $told->has($duty->id))->values();
+        return $duties->values();
     }
 
     /**
@@ -140,21 +133,21 @@ class WeekBoard
 
         $rank = ['free' => 0, 'away' => 1, 'busy' => 2, 'declined' => 3];
 
-        return User::query()
+        $people = User::query()
             ->where('branch_id', $event->branch_id)
             ->whereHas('roles', fn ($r) => $r->where('name', 'member'))
             ->whereDoesntHave('roles', fn ($r) => $r->whereIn('name', ['branch-admin', 'super-admin']))
             ->orderBy('name')
-            ->get()
-            ->map(function (User $user) use ($event, $role) {
-                $blocker = $this->roster->blockerFor($user, $event, $role);
+            ->get();
 
-                return ['user' => $user, 'state' => match ($blocker) {
-                    null => 'free',
-                    'serving' => 'busy',
-                    default => $blocker, // away | declined
-                }];
-            })
+        $blockers = $this->roster->blockersFor($people->pluck('id'), $event, $role);
+
+        return $people
+            ->map(fn (User $user) => ['user' => $user, 'state' => match ($blockers->get($user->id)) {
+                null => 'free',
+                'serving' => 'busy',
+                default => $blockers->get($user->id), // away | declined
+            }])
             ->sortBy(fn (array $row) => [$rank[$row['state']] ?? 9, mb_strtolower($row['user']->name)])
             ->values();
     }
@@ -220,18 +213,37 @@ class WeekBoard
     {
         $this->assertOwnBranch($admin, $branch);
 
-        $sent = 0;
+        $monday = $monday->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
+        $lock = Cache::lock('week-board-send:'.$branch->id.':'.$monday->toDateString(), 30);
 
-        foreach ($this->unsentDuties($admin, $branch, $monday->startOfWeek(CarbonImmutable::MONDAY)->startOfDay()) as $duty) {
-            try {
-                $duty->user->notify(new DutyAssigned($duty));
-                $sent++;
-            } catch (Throwable $e) {
-                report($e); // One bad address must not stop the others.
-            }
+        if (! $lock->get()) {
+            return 0; // Another admin is sending this same week right now.
         }
 
-        return $sent;
+        try {
+            $sent = 0;
+
+            foreach ($this->unsentDuties($admin, $branch, $monday) as $duty) {
+                // Claim the duty first: only the call that flips notified_at from NULL may notify.
+                $claimed = DutyAssignment::query()->whereKey($duty->id)->whereNull('notified_at')
+                    ->where('status', DutyStatus::Assigned->value)->update(['notified_at' => now()]);
+
+                if ($claimed !== 1) {
+                    continue;
+                }
+
+                try {
+                    $duty->user->notify(new DutyAssigned($duty));
+                    $sent++;
+                } catch (Throwable $e) {
+                    report($e); // One bad address must not stop the others.
+                }
+            }
+
+            return $sent;
+        } finally {
+            $lock->release();
+        }
     }
 
     private function assertOwnBranch(User $admin, Branch $branch): void

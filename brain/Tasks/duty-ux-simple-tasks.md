@@ -14,3 +14,10 @@ Slices A to F landed in one code commit (they share files: routes, AdminTodo, Du
 
 ## Blocked
 (none)
+
+## Reviewer fixes (2026-12-01)
+- [x] `duty_assignments.notified_at` (additive, nullable): "Send to members" claims each duty atomically (`update ... whereNull('notified_at')`) inside a per-branch-and-week `Cache::lock`; `assign()` with notify also sets it, so the board never re-sends.
+- [x] `candidates()` and `coverableBy()` batched (`blockersFor`, `blockedEventIds`).
+- [x] Tests: send once under double call, decline recipients, failed ask leaves duty Assigned, started duty has no card.
+- [x] `week` must be `Y-m-d`; branch read with `integer()`; picker disabled chips have aria-label; "everyone" radio is checked.
+- [x] Targeted request: "No answer? Ask everyone instead" (`DutySwapService::askEveryoneInstead`, route `swaps.ask-everyone`). Backlog item c now covers only a "Not me" button for the person asked.

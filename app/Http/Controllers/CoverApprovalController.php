@@ -42,7 +42,7 @@ class CoverApprovalController extends Controller
     /** Back to the week board (same branch for the super-admin) with the result or the rule message. */
     private function run(Request $request, Closure $action): RedirectResponse
     {
-        $back = redirect()->route('roster.board', array_filter(['branch' => $request->input('branch')]));
+        $back = redirect()->route('roster.board', array_filter(['branch' => $request->integer('branch') ?: null]));
 
         try {
             return $back->with('status', $action());

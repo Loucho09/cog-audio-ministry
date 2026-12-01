@@ -189,6 +189,7 @@ return [
         'step_admin' => 'Admin OK',
         'still_on_duty' => "You're still on duty until the admin approves. We'll tell you.",
         'cancel_cover' => 'Cancel request',
+        'ask_everyone_instead' => 'No answer? Ask everyone instead',
     ],
 
     // Member home "What do I need to do?" (App\Services\MemberTodo).

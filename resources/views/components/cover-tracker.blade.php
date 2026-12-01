@@ -23,9 +23,17 @@
     <p class="mt-4 text-sm text-text">{{ __('terms.duty_card.still_on_duty') }}</p>
 
     @if ((int) $swap->offered_by === (int) auth()->id())
-        <form method="POST" action="{{ route('swaps.cancel', $swap) }}" data-submit-guard class="mt-3">
-            @csrf
-            <x-ux-button type="submit">{{ __('terms.duty_card.cancel_cover') }}</x-ux-button>
-        </form>
+        <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+            @if ($swap->requested_user_id !== null && $swap->status === \App\Enums\SwapStatus::Open)
+                <form method="POST" action="{{ route('swaps.ask-everyone', $swap) }}" data-submit-guard>
+                    @csrf
+                    <x-ux-button type="submit" class="w-full sm:w-auto">{{ __('terms.duty_card.ask_everyone_instead') }}</x-ux-button>
+                </form>
+            @endif
+            <form method="POST" action="{{ route('swaps.cancel', $swap) }}" data-submit-guard>
+                @csrf
+                <x-ux-button type="submit" class="w-full sm:w-auto">{{ __('terms.duty_card.cancel_cover') }}</x-ux-button>
+            </form>
+        </div>
     @endif
 </div>

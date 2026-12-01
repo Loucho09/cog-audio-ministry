@@ -16,7 +16,7 @@ class BoardActionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'week' => ['nullable', 'date'],
+            'week' => ['nullable', 'date_format:Y-m-d'],
             'branch' => ['nullable', 'integer'],
         ];
     }

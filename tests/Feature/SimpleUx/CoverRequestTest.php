@@ -158,3 +158,31 @@ it('shows the cover form on the duty card and the tracker once asked', function 
     swapSvc()->claim($swap, $carlo);
     $this->get(route('dashboard'))->assertOk()->assertSee('Carlo said yes');
 });
+
+it('leaves the duty unanswered when the cover request fails', function () {
+    [$duty, $member] = cvDuty();
+    $duty->event->update(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
+
+    expect(fn () => swapSvc()->askForCover($duty->fresh(), $member))->toThrow(RosterRuleViolation::class);
+    expect($duty->fresh()->status)->toBe(DutyStatus::Assigned)->and(DutySwap::count())->toBe(0);
+});
+
+it('asks everyone instead when the person asked does not answer', function () {
+    [$duty, $member] = cvDuty();
+    $carlo = User::factory()->member($duty->event->branch)->create();
+    $old = swapSvc()->askForCover($duty, $member, $carlo);
+
+    $new = swapSvc()->askEveryoneInstead($old, $member);
+
+    expect($old->fresh()->status)->toBe(SwapStatus::Cancelled)
+        ->and($new->status)->toBe(SwapStatus::Open)->and($new->requested_user_id)->toBeNull()
+        ->and($duty->fresh()->status)->toBe(DutyStatus::SwapRequested);
+    expect(fn () => swapSvc()->askEveryoneInstead($new, $carlo))->toThrow(RosterRuleViolation::class);
+});
+
+it('shows the ask-everyone button on a targeted request', function () {
+    [$duty, $member] = cvDuty();
+    swapSvc()->askForCover($duty, $member, User::factory()->member($duty->event->branch)->create());
+
+    $this->actingAs($member)->get(route('dashboard'))->assertSee('Ask everyone instead');
+});
