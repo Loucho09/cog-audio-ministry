@@ -1,5 +1,5 @@
 # Simple UX Phase 2: Member home "What do I need to do?"
-Status: in progress (2026-12-01, branch `feature/simple-ux-member-home`; plan auto-approved under autonomous run mode 2026-12-01)
+Status: done 2026-12-01 (branch `feature/simple-ux-member-home`; plan auto-approved under autonomous run mode 2026-12-01)
 Phase: Simple UX v2 (see [[simple-ux]]); Phase 6 follow-up
 Goal: a member opens the dashboard and sees, first, a short list of things to do now, each with ONE main button. Nothing to do shows "You're all set. Salamat!".
 Users: member (admins have their own dashboard, Phase 3)
@@ -16,7 +16,7 @@ Rules: [[simple-ux-principles]] · Words: [[Glossary]] · Kit: [[simple-ux-kit]]
 public function for(User $member): Collection   // Collection<int, App\Support\TodoItem>, already ordered
 ```
 `App\Support\TodoItem` (readonly value object): `kind` (string key), `title`, `hint` (?string), `tone` (`needs-you|waiting|done|info`), `status` (pill word), `meta` (?string, mono line), `actionLabel`, `actionUrl`, `actionMethod` (`get|post`), `secondaryLabel` / `secondaryUrl` (nullable), `key` (stable id for tests/DOM).
-- Order: Needs you first (duties to reply to by event date, overdue gear, swap results, unread announcements, cover requests), then Waiting (gear due back), then Done/Info (next duty within 48h).
+- Order: by tone (Needs you, Waiting, Done, Info), then in this fixed order inside a tone: duty replies (by event date), gear (soonest due first), cover requests, swap results, announcements, next duty. Tones: duty reply, overdue gear, cover requests = Needs you; gear on time = Waiting; swap approved = Done, claimed = Waiting, not approved = Info; announcement = Info; next duty = Done.
 - Items: (1) duty waiting for reply (`DutyStatus::Assigned`, event not started) with main button Accept (POST) and secondary link "Other choices" to the duty list below; (2) cover request: one card "N duties need cover" when swaps in own branch are claimable by the member (same rules as the existing list: not own offer, no time overlap with an active duty, not on a day they can't serve); (3) swap result: unread `DutySwapUpdated` database notification (approved / not approved / claimed) with button "Got it"; (4) unread announcement: unread `AnnouncementPosted` notification whose announcement is still live and visible to the member's branch; button "Got it"; (5) gear due back: each open loan, overdue = Needs you, otherwise Waiting; button Bring back; (6) next duty: accepted duty starting within 48 hours, Done tone.
 - "Unread" decision: use the existing database notifications `read_at` (no schema change). "Got it" posts to the existing `notifications.read` route, which marks it read and returns to the dashboard.
 - Errors: none thrown for normal data. A member with no branch gets only duty, gear and notification items (no cover requests, no branch announcements beyond all-branch).

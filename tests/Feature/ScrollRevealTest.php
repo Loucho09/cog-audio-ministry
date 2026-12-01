@@ -27,7 +27,7 @@ it('never reveal-animates the hero (above the fold)', function () {
 });
 
 it('marks the member dashboard cards for scroll reveal', function () {
-    // A plain member (no admin role) sees 8 sections on the dashboard (includes "My training").
+    // A plain member (no admin role) sees 9 sections on the dashboard (to-do, announcements, borrowed gear, duties, training, covers, availability, services, branch).
     $branch = Branch::factory()->create();
     $member = User::factory()->member($branch)->create();
     expect($member->hasRole('member'))->toBeTrue()->and($member->hasRole(['branch-admin', 'super-admin']))->toBeFalse();
@@ -37,7 +37,7 @@ it('marks the member dashboard cards for scroll reveal', function () {
         ->assertOk()
         ->getContent();
 
-    expect(substr_count($html, '<section data-reveal'))->toBe(8)
+    expect(substr_count($html, '<section data-reveal'))->toBe(9)
         ->and($html)->toContain('data-reveal-delay="80"');
 });
 

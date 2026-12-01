@@ -121,7 +121,7 @@ test('index paginates 20 per page', function () {
         ->assertViewHas('notifications', fn ($page) => $page->count() === 1 && $page->currentPage() === 2);
 });
 
-test('the bell adds at most two queries', function () {
+test('the bell adds at most two queries (member home adds one more)', function () {
     $user = bellUser();
     bellNote($user);
     $this->actingAs($user);
@@ -131,7 +131,8 @@ test('the bell adds at most two queries', function () {
     $bell = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'notifications'))->count();
     DB::disableQueryLog();
 
-    expect($bell)->toBeLessThanOrEqual(2);
+    // 2 for the bell, plus 1 for the member home "What do I need to do?" (MemberTodo reads unread swap and announcement notices once).
+    expect($bell)->toBeLessThanOrEqual(3);
 });
 
 test('same-app absolute urls are allowed', function () {

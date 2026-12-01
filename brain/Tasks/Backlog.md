@@ -186,3 +186,7 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Simple UX kit follow-ups (added 2026-12-01; see [[simple-ux-kit]], [[simple-ux]]):
   - a. Phase 7 / PRODUCTION-CHECKLIST: confirm `APP_ENV=production`. `.env.example` has `APP_ENV=local`, and `/dev/kit` is guarded only at runtime by `app()->isLocal()`. Any future sitemap must exclude `dev.*` routes.
   - b. Owner choice: round step-tracker markers vs `rounded-console` (6px). See [[simple-ux-kit]].
+- Simple UX member home follow-ups (added 2026-12-01; see [[simple-ux-member-home]]):
+  - a. `MemberTodo` repeats the "can this member take the cover?" rule (overlap with own duty, day they can't serve) that `DashboardController` also uses for the open-swaps list. Recommend moving that rule into one place (a `DutySwapService` method or scope) in Phase 4 (duty flows), then both call it.
+  - b. Announcements stay "unread" until the member taps Got it or reads them in the bell. Recommend later: mark an announcement notification read when the member opens the dashboard card list (needs owner OK on wording).
+  - c. Navigation, guest layout, notification bell and modal still use `rounded-2xl`. Recommend aligning them to `rounded-console` in one layout pass.

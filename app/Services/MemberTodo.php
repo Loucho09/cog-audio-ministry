@@ -31,9 +31,14 @@ class MemberTodo
 
     private const NOTICE_LIMIT = 20;
 
+    /** Unread notifications loaded once per call to for(). @var Collection<int, DatabaseNotification>|null */
+    private ?Collection $notices = null;
+
     /** @return Collection<int, TodoItem> needs-you first, then waiting, done, info; stable inside each group */
     public function for(User $member): Collection
     {
+        $this->notices = null;
+
         $items = collect()
             ->concat($this->dutyReplies($member))
             ->concat($this->gear($member))
@@ -255,14 +260,21 @@ class MemberTodo
             ->values();
     }
 
-    /** @return Collection<int, DatabaseNotification> */
+    /**
+     * Unread notifications of one type. One query per request for both types (the bell budget is 2 queries),
+     * filtered in memory afterwards.
+     *
+     * @return Collection<int, DatabaseNotification>
+     */
     private function unreadNotices(User $member, string $type): Collection
     {
-        return $member->unreadNotifications()
-            ->where('type', $type)
+        $this->notices ??= $member->unreadNotifications()
+            ->whereIn('type', [DutySwapUpdated::class, AnnouncementPosted::class])
             ->latest()
             ->limit(self::NOTICE_LIMIT)
             ->get();
+
+        return $this->notices->where('type', $type)->values();
     }
 
     private function when(CarbonInterface $at): string

@@ -2,7 +2,7 @@
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     @php
-        $card = 'rounded-2xl border border-text/15 bg-surface p-5 shadow-sm sm:p-8';
+        $card = 'rounded-console border border-text/15 bg-surface p-5 sm:p-8';
     @endphp
 
     <div class="space-y-6 sm:space-y-8">
@@ -21,6 +21,8 @@
             </nav>
         </section>
 
+        @include('partials.member-todo', ['todo' => $todo])
+
         <section data-reveal aria-labelledby="announcements-heading" class="{{ $card }}">
             <h2 id="announcements-heading" class="text-lg font-semibold text-text">{{ __('Announcements') }}</h2>
 
@@ -33,7 +35,7 @@
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <h3 class="min-w-0 break-words font-medium text-text">{{ $announcement->title }}</h3>
                                 @if ($announcement->is_pinned)
-                                    <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">{{ __('Pinned') }}</span>
+                                    <span class="rounded-console bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">{{ __('Pinned') }}</span>
                                 @endif
                             </div>
                             <p class="mt-0.5 font-mono text-xs text-text/70">
@@ -49,11 +51,11 @@
         @include('partials.dashboard-borrowed', ['card' => $card])
 
         @if (session('error'))
-            <p role="alert" class="rounded-xl border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
+            <p role="alert" class="rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
         @endif
 
         @if ($needsReply->isNotEmpty())
-            <section data-reveal aria-labelledby="reply-heading" class="rounded-2xl border border-primary/40 bg-primary/5 p-5 shadow-sm sm:p-8">
+            <section data-reveal aria-labelledby="reply-heading" class="rounded-console border border-primary/40 bg-primary/5 p-5 sm:p-8">
                 <h2 id="reply-heading" class="text-lg font-semibold text-text">{{ __('Needs your reply') }}</h2>
                 <p class="mt-1 text-sm text-text/70">{{ __('Please let your admin know if you can serve.') }}</p>
                 <ul class="mt-4 divide-y divide-text/10">
@@ -118,7 +120,7 @@
                 @if ($claimedSwaps->isNotEmpty())
                     <ul class="mt-4 space-y-2">
                         @foreach ($claimedSwaps as $claimedSwap)
-                            <li class="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-text">
+                            <li class="rounded-console border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-text">
                                 {{ __('You offered to take :role at :event, :when. Waiting for your admin.', [
                                     'role' => $claimedSwap->assignment->dutyRole->name,
                                     'event' => $claimedSwap->assignment->event->name,
@@ -139,7 +141,7 @@
                                 <div class="min-w-0">
                                     <p class="break-words font-medium text-text">
                                         {{ $swapEvent->name }}
-                                        <span class="ms-2 rounded-full bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($swapEvent->block()->label()) }}</span>
+                                        <span class="ms-2 rounded-console bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($swapEvent->block()->label()) }}</span>
                                     </p>
                                     <p class="mt-1 text-sm text-text/70">
                                         <time datetime="{{ $swapEvent->starts_at->toIso8601String() }}">{{ $swapEvent->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A') }}</time>
@@ -164,10 +166,10 @@
                     </p>
 
                     @if (session('availability_error'))
-                        <p role="alert" class="mt-3 rounded-xl border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('availability_error') }}</p>
+                        <p role="alert" class="mt-3 rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('availability_error') }}</p>
                     @endif
                     @if ($errors->any())
-                        <ul role="alert" class="mt-3 list-inside list-disc rounded-xl border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">
+                        <ul role="alert" class="mt-3 list-inside list-disc rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">
                             @foreach ($errors->all() as $message)
                                 <li>{{ $message }}</li>
                             @endforeach
@@ -178,11 +180,11 @@
                         @csrf
                         <div>
                             <label for="availability-date" class="block text-sm font-medium text-text">{{ __('Date') }}</label>
-                            <input id="availability-date" name="date" type="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" class="mt-1 block min-h-11 w-full appearance-none rounded-xl border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                            <input id="availability-date" name="date" type="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" class="mt-1 block min-h-11 w-full appearance-none rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
                         </div>
                         <div>
                             <label for="availability-part" class="block text-sm font-medium text-text">{{ __('Part of the day') }}</label>
-                            <select id="availability-part" name="part" required class="mt-1 block min-h-11 w-full rounded-xl border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                            <select id="availability-part" name="part" required class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
                                 @foreach (\App\Enums\AvailabilityPart::cases() as $part)
                                     <option value="{{ $part->value }}" @selected(old('part', 'whole_day') === $part->value)>{{ __($part->label()) }}</option>
                                 @endforeach
@@ -190,7 +192,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label for="availability-note" class="block text-sm font-medium text-text">{{ __('Note (optional)') }}</label>
-                            <input id="availability-note" name="note" type="text" maxlength="100" value="{{ old('note') }}" class="mt-1 block min-h-11 w-full rounded-xl border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                            <input id="availability-note" name="note" type="text" maxlength="100" value="{{ old('note') }}" class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
                         </div>
                         <div class="sm:col-span-2">
                             <x-primary-button>{{ __('Mark unavailable') }}</x-primary-button>
@@ -206,7 +208,7 @@
                                     <div class="min-w-0">
                                         <p class="text-sm font-medium text-text">
                                             <time datetime="{{ $entry->date->toDateString() }}">{{ $entry->date->format('D, M j') }}</time>
-                                            <span class="ms-2 rounded-full bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($entry->part->label()) }}</span>
+                                            <span class="ms-2 rounded-console bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($entry->part->label()) }}</span>
                                         </p>
                                         @if ($entry->note)
                                             <p class="mt-0.5 break-words text-sm text-text/70">{{ $entry->note }}</p>
