@@ -35,3 +35,19 @@ it('has canonical, description and social tags on the homepage', function () {
         ->assertSee('<meta property="og:image"', false)
         ->assertSee('<meta name="twitter:card"', false);
 });
+
+it('sets no cookies on sitemap and robots', function () {
+    $this->get('/sitemap.xml')->assertOk()->assertHeaderMissing('Set-Cookie');
+    $this->get('/robots.txt')->assertOk()->assertHeaderMissing('Set-Cookie');
+});
+
+it('only disallows paths that exist as routes', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    preg_match_all('/^Disallow: (\S+)$/m', $this->get('/robots.txt')->getContent(), $m);
+    $uris = collect(Route::getRoutes()->getRoutes())->map(fn ($r) => '/'.ltrim($r->uri(), '/'));
+
+    foreach ($m[1] as $path) {
+        expect($uris->contains(fn ($u) => str_starts_with($u, rtrim($path, '/'))))->toBeTrue("No route for $path");
+    }
+});
