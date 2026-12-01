@@ -15,7 +15,7 @@ it('shows the all-set message when there is nothing to do', function () {
     $this->actingAs($member)->get('/dashboard')
         ->assertOk()
         ->assertSee('What do I need to do?')
-        ->assertSee('all set. Salamat!', false)
+        ->assertSee('Wala kang kailangang gawin ngayon. Salamat!', false)
         ->assertDontSee('data-todo=', false);
 });
 
@@ -30,7 +30,7 @@ it('shows a duty card with one Accept button that works', function () {
     $response = $this->actingAs($member)->get('/dashboard')->assertOk();
 
     $response->assertSee('data-todo="duty-reply"', false)
-        ->assertDontSee('all set. Salamat', false)
+        ->assertDontSee('Wala kang kailangang gawin ngayon', false)
         ->assertSee('action="'.route('duties.accept', $duty).'"', false);
 
     $this->actingAs($member)->post(route('duties.accept', $duty))->assertRedirect();
@@ -45,7 +45,7 @@ it('does not show another member duty on this home', function () {
     $event->update(['branch_id' => $branch->id]);
     DutyAssignment::factory()->create(['event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $other->id]);
 
-    $this->actingAs($member)->get('/dashboard')->assertSee('all set. Salamat', false)->assertDontSee('data-todo="duty-reply"', false);
+    $this->actingAs($member)->get('/dashboard')->assertSee('Wala kang kailangang gawin ngayon', false)->assertDontSee('data-todo="duty-reply"', false);
 });
 
 it('uses the console radius on the member dashboard', function () {
@@ -54,4 +54,15 @@ it('uses the console radius on the member dashboard', function () {
     $this->actingAs($member)->get('/dashboard')->assertOk()
         ->assertDontSee('rounded-2xl border border-text/15', false)
         ->assertSee('rounded-console', false);
+});
+
+it('shows the gear and schedule shortcuts to a member', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($member)->get('/dashboard')->assertOk()
+        ->assertSee('Borrow or return gear')
+        ->assertSee('href="'.route('equipment.scanner').'"', false)
+        ->assertSee('My schedule')
+        ->assertSee('href="#duties-heading"', false)
+        ->assertSee("Nothing to do right now. We'll show it here when something needs you.");
 });

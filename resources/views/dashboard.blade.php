@@ -13,6 +13,10 @@
             <p class="mt-2 text-sm text-text/70">{{ __('Thank you for serving with the COG Audio Ministry.') }}</p>
 
             <nav aria-label="{{ __('Quick links') }}" class="mt-4 flex flex-wrap gap-3">
+                @unless ($isAdmin)
+                    <x-site.button :href="route('equipment.scanner')">{{ __('terms.todo.shortcut_gear') }}</x-site.button>
+                    <x-site.button variant="secondary" href="#duties-heading">{{ __('terms.todo.shortcut_schedule') }}</x-site.button>
+                @endunless
                 <x-site.button variant="secondary" :href="route('profile.edit')">{{ __('Edit profile') }}</x-site.button>
                 <x-site.button variant="secondary" :href="route('password.change')">{{ __('Change password') }}</x-site.button>
                 @if ($isAdmin)
