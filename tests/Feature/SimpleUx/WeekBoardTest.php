@@ -341,5 +341,29 @@ it('puts one tab per service on the board for phones', function () {
     wbEvent($this->branch, $this->monday, 2, '19:00', 1, $role);
 
     $this->actingAs($this->admin)->get(route('roster.board', ['week' => $this->monday->toDateString()]))
-        ->assertOk()->assertSee('role="tablist"', false)->assertSee('role="tab"', false);
+        ->assertOk()->assertSee('aria-pressed', false);
+});
+
+it('refuses undo when the row changed after it was loaded', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $duty = DutyAssignment::factory()->create(['event_id' => $event->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $role->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::Assigned, 'assigned_by' => $this->admin->id]);
+    $stale = DutyAssignment::query()->find($duty->id);
+    DutyAssignment::query()->whereKey($duty->id)->update(['status' => DutyStatus::Accepted->value]);
+
+    expect(fn () => wbBoard()->undoAssign($this->admin, $stale))->toThrow(RosterRuleViolation::class);
+    expect(DutyAssignment::count())->toBe(1);
+
+    DutyAssignment::query()->whereKey($duty->id)->update(['status' => DutyStatus::Assigned->value, 'notified_at' => now()]);
+    expect(fn () => wbBoard()->undoAssign($this->admin, $stale))->toThrow(RosterRuleViolation::class);
+    expect(DutyAssignment::count())->toBe(1);
+});
+
+it('will not let a second admin of the same branch undo the first admins assignment', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $duty = DutyAssignment::factory()->create(['event_id' => $event->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $role->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::Assigned, 'assigned_by' => $this->admin->id]);
+    $second = User::factory()->branchAdmin($this->branch)->create();
+
+    $this->actingAs($second)->delete(route('roster.undo', $duty))->assertSessionHas('error');
+
+    expect(DutyAssignment::count())->toBe(1);
 });

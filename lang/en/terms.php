@@ -139,7 +139,6 @@ return [
         'close' => 'Close',
         'assigned' => ':name is on :spot. Press "Send to members" when the week looks right.',
         'guest_added' => ':name was added to :spot.',
-        'copied' => 'Copied :count spot from last week.|Copied :count spots from last week.',
         'copied_none' => 'Nothing to copy. Last week had nobody, or those spots are already filled.',
         'summary_copied' => 'Copied :count',
         'summary_away' => 'Skipped :count (away)',
