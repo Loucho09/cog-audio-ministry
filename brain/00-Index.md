@@ -73,6 +73,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[symfony-security-patch-2026-11-30]]: Symfony 8.1.12+ security patch via `composer update -W`, composer audit clean (2026-11-30)
 - [[apply-sheet-teleport]]: Apply sheet rendered with `x-teleport="body"`; `content-visibility` containment traps fixed-position modals inside sections; never put a modal in a section (2026-11-30)
 - [[apply-flow-owner-choices-2026-11-30]]: owner choices for the Apply flow (email required, branch in step 2, roles JSON, modal on desktop) and brand exceptions (2026-11-30)
+- [[auth-dashboard-redirect]]: signed-in users go to their dashboard (one `HomeRedirect` place), admin "View site as visitor" preview; branch `auth-dashboard-redirect`, not merged (2026-12-01)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
