@@ -14,7 +14,7 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 | 6 | Equipment, training, reports | planned (needs owner planning before any build) |
 | 7 | Production launch | planned |
 
-Current: Phase 5 done 2026-11-29 (v1 duty notifications, v2 announcements). Next: Phase 6 (equipment, training, reports): plan in detail only when reached; needs owner planning before any build.
+Current: Phase 5 done 2026-11-29 (v1 duty notifications, v2 announcements). Phase 6: training records built 2026-12-01 (merged to main 2026-12-01 after owner browser check; see [[training-records]]). Simple UX for non-tech users runs next, before reports (see [[simple-ux]]). Then: reports (needs planning before any build).
 
 Homepage maintenance (2026-11-30, branch `homepage-hero-redesign`, uncommitted, not pushed): Apply sheet fix and full-site audit, in progress, awaiting owner decisions. Blocked on push by composer audit (6 symfony advisories) and Lighthouse (not run). See [[join-modal-fix-and-audit]]. Phase status unchanged.
 
@@ -44,7 +44,7 @@ Homepage maintenance (2026-11-30, branch `homepage-hero-redesign`, uncommitted, 
 - [x] Done 2026-11-29 (Phase 1 follow-up, branch `homepage-hero-redesign`, pending push): controllable console hero (16 channels, faders, scenes, EQ, Web Audio sound, light/dark). 1068 tests (1067 pass, 1 skipped). See [[hero-controllable-console]], [[console-hero-color-exception]].
 - [x] Done 2026-11-30 (Phase 1 follow-up, branch `homepage-hero-redesign`, commit 1768963): controllable console gap-fix pass (sound voicing, hold-when-hidden, fit formula, challenge fix, challenge pill in the CTA row). Pest 1067 pass / 1 skip; Playwright audio 106/106; phone fit 138/138. Hold behaviour awaits owner sign-off. See [[hero-controllable-console]], [[Backlog]].
 - [x] Done 2026-11-29 (Phase 1 follow-up, branch `homepage-hero-redesign`, commits 59a3961, 3043d1b, dceeb3c, 5c4524f, 324ab75, f80c02a, not pushed; pending owner check and push): homepage full improvement. Live/next service window, 3-step join form with new join columns and notifications, path-to-serve stepper, schedule LIVE/NEXT and .ics, header scroll-spy, hero fixes, light and dark CSS console, palette tokens. 1067 tests (1066 pass, 1 skipped). Lighthouse mobile 73 on `artisan serve` (no gzip), 85 on a gzip snapshot. Owner decides whether 73 blocks the push. See [[homepage-full-improvement]], [[homepage-full-improvement-decisions]], [[Backlog]].
-- [x] Done 2026-11-30 (Phase 3 follow-up, homepage, branch `homepage-hero-redesign`, not merged): Apply flow v2. 3-step Apply sheet (roles, contact and "Your church", availability and special events, consent) with success screen; bottom sheet on phones, centred modal from 640px; draft saved locally; additive migration `2026_11_30_100000` (roles JSON, special_events). Fixes the sheet trapped in the Join section on phones and tablets. Browser QA: `tests/e2e/join_modal.py` (6 viewports x light and dark). Phase status unchanged. See [[apply-flow-v2]], [[apply-sheet-teleport]], [[apply-flow-owner-choices-2026-11-30]], [[Backlog]].
+- [x] Done 2026-11-30 (Phase 3 follow-up, homepage, branch `homepage-hero-redesign`, merged to main): Apply flow v2. 3-step Apply sheet (roles, contact and "Your church", availability and special events, consent) with success screen; bottom sheet on phones, centred modal from 640px; draft saved locally; additive migration `2026_11_30_100000` (roles JSON, special_events). Fixes the sheet trapped in the Join section on phones and tablets. Browser QA: `tests/e2e/join_modal.py` (6 viewports x light and dark). Phase status unchanged. See [[apply-flow-v2]], [[apply-sheet-teleport]], [[apply-flow-owner-choices-2026-11-30]], [[Backlog]].
 
 ### Tasks
 1. [x] Scaffold Laravel (latest stable) + Tailwind, Alpine, Filament, Spatie Permission, Breeze Blade, Pest; commit
@@ -172,12 +172,12 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 ## Phase 6: Equipment, Training, Reports
 **Goal:** plan only when reached; do not build earlier. Needs owner planning before any build (Phase 5 done 2026-11-29).
 
-- Equipment QR borrow and return: v1 built 2026-11-30 on `feature/equipment-qr-loans` (not merged, owner check pending); owner answered open questions 2026-11-30; admin "Return for them" added. See [[equipment-qr-loans]], tasks in [[equipment-qr-loans-tasks]].
-- Planned 2026-12-01 (owner request): in-app "Scan gear" scanner for members (v2). Built 2026-12-01 on `feature/equipment-scanner`, not merged, phone check pending (HTTPS tunnel on Android and iPhone). See [[equipment-in-app-scanner]], tasks in [[equipment-in-app-scanner-tasks]].
+- Equipment QR borrow and return: v1 built 2026-11-30 on `feature/equipment-qr-loans` (merged to main 2026-12-01, owner check pending); owner answered open questions 2026-11-30; admin "Return for them" added. See [[equipment-qr-loans]], tasks in [[equipment-qr-loans-tasks]].
+- Planned 2026-12-01 (owner request): in-app "Scan gear" scanner for members (v2). Built 2026-12-01 on `feature/equipment-scanner`, merged to main 2026-12-01, phone check pending (HTTPS tunnel on Android and iPhone). See [[equipment-in-app-scanner]], tasks in [[equipment-in-app-scanner-tasks]].
 
 ### Notes from second brief (not planned yet)
 - Equipment per branch: name, status, location, last checked
-- Training records: member, skill, date, trainer
+- Training records: member, skill, date, trainer. Built 2026-12-01 on `feature/training-records` (owner browser check OK, merged to main 2026-12-01). See [[training-records]], tasks in [[training-records-tasks]].
 - Reports: duty attendance, accepted vs declined, members per duty type, CSV export
 
 ## Phase 7: Production Launch
