@@ -1,8 +1,8 @@
 # Duty Roster (v1)
 Status: done (v1, awaiting owner merge)
 Phase: 4 (v1 of 2; v2 = swaps + availability, see "Out of scope")
-Goal: branch-heads and branch-admins put members on duty for dated events, in fixed slots per duty role; members accept or decline their duties from the dashboard.
-Users: member | branch-admin | branch-head | super-admin
+Goal: branch-admins put members on duty for dated events, in fixed slots per duty role; members accept or decline their duties from the dashboard.
+Users: member | branch-admin | super-admin
 Tasks: [[duty-roster-tasks]] (written after the spec is approved)
 Notes / decisions: [[Roadmap]] Phase 4; [[login-and-dashboard-decisions]] (members may attend other branches' events)
 
@@ -18,7 +18,7 @@ Notes / decisions: [[Roadmap]] Phase 4; [[login-and-dashboard-decisions]] (membe
 
 ## Decisions made during the build
 - Started events are read-only for everyone (no edit, no delete, no assign/remove) to keep history; leaders see them via a View page.
-- Branch-heads and branch-admins can also be assigned duties (not only members).
+- Admins do not take duties (owner, 2026-11-26: [[admins-manage-not-serve]]). The old line "branch-heads and branch-admins can also be assigned duties" is obsolete.
 - Deleting a duty role in use, a user with duty history, or a branch with events is refused with a friendly message (deactivate roles instead).
 - Super-admin cannot move a duty role to another branch.
 - Event edits save atomically through `DutyRosterService::updateEvent` (locks, guards, slot sync).
@@ -87,7 +87,7 @@ Today the roster lives outside the app. Members need one place to see "where am 
 ## Permissions
 - **Owner rule (2026-11-25):** all admins can do what the super-admin can, but only for their own branch; only the super-admin works across all branches.
 - super-admin: everything, all branches.
-- branch-head and branch-admin: identical roster powers for own branch: duty roles, service default slots (and services), events, assignments. Role assignment and creating branches stay super-admin only (CLAUDE.md rule; unchanged).
+- branch-admin: roster powers for own branch: duty roles, service default slots (and services), events, assignments. Role assignment and creating branches stay super-admin only (CLAUDE.md rule; unchanged).
 - member: sees and responds to own assignments only. No `/admin`.
 - Tests: cross-branch access denied (Filament queries + policies), member cannot accept someone else's duty, member cannot respond after start or twice, branch-admin CAN manage own-branch duty roles/services but not another branch's.
 

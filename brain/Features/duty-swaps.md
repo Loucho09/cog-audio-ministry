@@ -31,7 +31,7 @@ Rejected: "ask one person" (stalls when that person doesn't answer; no notificat
 
 ## Rules (Pest tests first, in a new `DutySwapService`)
 - Offer: only the assigned member, only from `accepted`, only before start, one open/claimed swap per assignment. Guest rows can't be swapped.
-- Claim: claimer has role member or branch-admin, same branch as the event, is not the offerer, event not started, no overlapping active duty, **not unavailable** for that block ([[duty-availability]]). Row lock on the swap so two members can't claim at once.
+- Claim: claimer has the `member` role (admins manage, not serve: [[admins-manage-not-serve]]; `DutySwapService::claim()` blocks branch-admins and the super-admin), same branch as the event, is not the offerer, event not started, no overlapping active duty, **not unavailable** for that block ([[duty-availability]]). Row lock on the swap so two members can't claim at once. Spec drift fixed 2026-12-02 to match the code: [[claim-admins-blocked]] (NEEDS OWNER CONFIRMATION).
 - Approve: re-checks all claim rules (things may have changed since the claim), then swaps atomically. The slot stays filled the whole time, so **a swap never leaves an event without its required duties** (Roadmap rule).
 - Approver: branch-admin of the event's branch or super-admin. An admin who offered or claimed the swap can't approve it when the branch has another admin; the super-admin can always approve; if they are the branch's only admin they may approve it themselves. Owner decision 2026-11-26.
 - Admin removing an assignment with an open/claimed swap → swap `cancelled`.
@@ -52,7 +52,7 @@ Rejected: "ask one person" (stalls when that person doesn't answer; no notificat
 - Self-approval: the other admin approves; a branch with a single admin may self-approve (owner, 2026-11-26).
 
 Tasks: [[duty-swaps-tasks]]
-Notes / decisions: [[duty-roster]], [[duty-availability]]. Roadmap rule text still says "branch-head or branch-admin approves"; update to branch-admin only (branch-head removed 2026-11-26).
+Notes / decisions: [[duty-roster]], [[duty-availability]]. Approver is branch-admin or super-admin (branch-head role removed 2026-11-26, [[remove-branch-head-decision]]).
 
 ## Notes
 - Open-offer flow: offer → claim → admin approve or reject. The offerer can cancel while the swap is `open` or `claimed`.
