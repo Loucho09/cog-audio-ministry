@@ -190,3 +190,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - a. `MemberTodo` repeats the "can this member take the cover?" rule (overlap with own duty, day they can't serve) that `DashboardController` also uses for the open-swaps list. Recommend moving that rule into one place (a `DutySwapService` method or scope) in Phase 4 (duty flows), then both call it.
   - b. Announcements stay "unread" until the member taps Got it or reads them in the bell. Recommend later: mark an announcement notification read when the member opens the dashboard card list (needs owner OK on wording).
   - c. Navigation, guest layout, notification bell and modal still use `rounded-2xl`. Recommend aligning them to `rounded-console` in one layout pass.
+- Simple UX admin inbox follow-ups (added 2026-12-01; see [[simple-ux-admin-inbox]]):
+  - a. `AdminTodo` and `AdminDashboardData` both compute empty seats and the "admins never serve" filter. Recommend moving that rule into one place (a scope on `DutyAssignment` or a roster service method) in Phase 4, then dropping the older "Needs attention" tiles, which the inbox now repeats.
+  - b. Buttons open Filament index pages without filters (e.g. all join requests, not only pending). Recommend Phase 4 / Phase 6 Blade pages, or Filament `?tableFilters[...]` links once the filter names are stable.
+  - c. Super-admin gets one aggregated card per kind ("All branches"). Recommend a per-branch breakdown line later if the owner asks.
+  - d. Branch-admin does not see all-branch announcement drafts (by design of `Announcement::visibleTo`; the super-admin owns them).
+  - e. The older admin dashboard cards still use `rounded-2xl`; align in the Phase 4 duty-flow pass.
