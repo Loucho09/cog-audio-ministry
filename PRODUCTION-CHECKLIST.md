@@ -7,7 +7,7 @@ Tick every box before going live. Steps are in `DEPLOY.md`.
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, fresh `APP_KEY`. `.env` is not in git.
 - [ ] `APP_URL=https://<your-domain>` is exact.
 - [ ] HTTPS works on `<your-domain>`. `http://` redirects to `https://`.
-- [ ] `SESSION_SECURE_COOKIE=true`. `SESSION_DRIVER` is `file` or `redis` (or `session:prune` is scheduled).
+- [ ] `SESSION_SECURE_COOKIE=true`. `SESSION_DRIVER` is `file` or `redis`.
 - [ ] `CACHE_STORE` supports atomic locks (`database`, `file` or `redis`, not `array`).
 - [ ] `TRUSTED_PROXIES` set if a proxy or CDN is in front (so rate limits see real visitor IPs).
 - [ ] PHP `upload_max_filesize` is 4M or more. PHP `gd` extension is enabled (`php -m`).
