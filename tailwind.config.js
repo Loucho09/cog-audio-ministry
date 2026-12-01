@@ -67,6 +67,9 @@ export default {
             zIndex: {
                 'menu-backdrop': '40',
                 header: '50',
+                // Admin "View site" preview strip sits above the header; its toast above every overlay.
+                'preview-banner': '55',
+                'preview-toast': '110',
                 modal: '60',
                 // Apply form (homepage): the overlay covers the header (50); the sheet sits inside the overlay (100).
                 'join-overlay': '90',

@@ -102,7 +102,7 @@ it('rejects a non-image upload', function () {
 it('forbids members from the team page', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
 
-    $this->get('/admin/team-members')->assertForbidden();
+    $this->get('/admin/team-members')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('shows tab counts scoped to the branch-admin', function () {

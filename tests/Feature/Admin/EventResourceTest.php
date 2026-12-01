@@ -51,7 +51,7 @@ it('returns not found for another branch event edit url', function () {
 it('forbids members', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
 
-    $this->get('/admin/events')->assertForbidden();
+    $this->get('/admin/events')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('creates an event with slots in own branch ignoring a posted branch', function () {

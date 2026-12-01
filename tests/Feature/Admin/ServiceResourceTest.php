@@ -109,7 +109,7 @@ it("branch-admin cannot update another branch's service", function () {
 it('forbids members from the services page', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
 
-    $this->get('/admin/services')->assertForbidden();
+    $this->get('/admin/services')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('shows tab counts scoped to the branch-admin', function () {

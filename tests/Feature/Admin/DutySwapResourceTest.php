@@ -157,7 +157,7 @@ it('forbids members and visitors', function () {
     $this->get(DutySwapResource::getUrl())->assertRedirect();
 
     $this->actingAs(User::factory()->member($this->branchA)->create());
-    $this->get(DutySwapResource::getUrl())->assertForbidden();
+    $this->get(DutySwapResource::getUrl())->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('shows the claimed live swap count as the nav badge, scoped to the branch', function () {

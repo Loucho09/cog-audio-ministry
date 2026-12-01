@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\User;
 
 /**
@@ -58,11 +59,16 @@ it('shows a Member Login link to /login for guests', function () {
         ->assertSee('Member Login');
 });
 
-it('shows Dashboard instead of Member Login for signed-in users', function () {
-    $this->actingAs(User::factory()->create())
-        ->get('/')
+it('shows the user menu instead of Member Login for signed-in users on public pages', function () {
+    // `/` itself redirects signed-in users (see AuthDashboardRedirectTest); other public pages keep the header.
+    $user = User::factory()->member(Branch::factory()->create())->create(['name' => 'Ana Cruz']);
+
+    $this->actingAs($user)
+        ->get(route('join.create'))
         ->assertOk()
+        ->assertSee('Ana Cruz')
         ->assertSee('Dashboard')
+        ->assertSee('Log out')
         ->assertDontSee('Member Login');
 });
 

@@ -66,7 +66,7 @@ it('is not viewable by a member and they cannot reach the admin panel', function
     $this->actingAs(User::factory()->member($this->a)->create());
 
     expect(PendingApplicationsWidget::canView())->toBeFalse();
-    $this->get('/admin')->assertForbidden();
+    $this->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('is registered on the dashboard for a branch head and heads show the count', function () {

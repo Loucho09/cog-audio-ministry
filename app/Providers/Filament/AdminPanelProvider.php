@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -11,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -54,8 +56,13 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // "View site as visitor" (App\Support\SitePreview): in the top bar on every page, and on the dashboard.
+            ->renderHook(PanelsRenderHook::TOPBAR_END, fn () => view('filament.preview-site-link'))
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.preview-site-card'), scopes: Dashboard::class)
             ->authMiddleware([
                 EnsurePasswordChanged::class,
+                // Signed-in members get their dashboard and a friendly note, not a raw 403.
+                RedirectNonAdminsFromPanel::class,
                 Authenticate::class,
             ]);
     }

@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\MarkSitePreview;
+use App\Http\Middleware\RedirectNonAdminsFromPanel;
+use App\Support\HomeRedirect;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +21,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             AuthenticateSession::class,
             EnsurePasswordChanged::class,
+            MarkSitePreview::class,
         ]);
+
+        // Laravel sorts auth middleware first; the panel's member redirect must run before Filament's
+        // Authenticate (which would answer a member with a raw 403).
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: RedirectNonAdminsFromPanel::class,
+        );
+
+        // Signed-in users who open /login (or any `guest` page) go to their own home, never `/`.
+        $middleware->redirectUsersTo(fn (Request $request) => HomeRedirect::url($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

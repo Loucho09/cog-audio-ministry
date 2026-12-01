@@ -1,4 +1,8 @@
-@props(['transparent' => false])
+@props([
+    'transparent' => false,
+    // True while the admin preview banner sits above the header: the header moves down by its height.
+    'offset' => false,
+])
 
 @php
     $hasLogo = file_exists(public_path('images/logo-40.webp'));
@@ -18,8 +22,12 @@
         ->map(fn ($link) => $link + ['href' => $link['id'] === 'join' && ! request()->routeIs('home') ? route('join.create') : route('home').'#'.$link['id']])
         ->values();
 
-    $authUrl = auth()->check() ? route('dashboard') : route('login');
-    $authLabel = auth()->check() ? 'Dashboard' : 'Member Login';
+    // Guests and admins in "View site" preview get the guest header (Member Login); signed-in users get their
+    // name with a menu, and the logo takes them to their own home (App\Support\HomeRedirect), never `/`.
+    $user = \App\Support\SitePreview::viewsAsGuest() ? null : auth()->user();
+    $homeUrl = $user ? \App\Support\HomeRedirect::url($user) : route('home');
+    $initial = $user ? mb_strtoupper(mb_substr(trim($user->name), 0, 1)) : '';
+    $top = $offset ? 'top-8 sm:top-9' : 'top-0';
 
     // Colours follow the header's data-solid state: text-text on a solid bar, white over the transparent hero.
     // The header is the `group`, so these group-data variants apply to every child.
@@ -29,7 +37,7 @@
 @endphp
 
 <header
-    class="group z-header w-full transition-[background-color] duration-300 data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 top-0' : 'sticky top-0' }}"
+    class="group z-header w-full transition-[background-color] duration-300 data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 '.$top : 'sticky '.$top }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{
@@ -74,7 +82,8 @@
 
         {{-- Brand --}}
         <a
-            href="{{ route('home') }}"
+            href="{{ $homeUrl }}"
+            data-brand-link
             class="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-sm transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         >
             @if ($hasLogo)
@@ -118,8 +127,41 @@
                 </ul>
             </nav>
 
-            {{-- Desktop auth button --}}
-            <x-site.button :href="$authUrl" class="hidden xl:inline-flex">{{ $authLabel }}</x-site.button>
+            {{-- Desktop: Member Login for guests; the signed-in user's name with a menu otherwise --}}
+            @if ($user)
+                <div class="relative hidden xl:block" x-data="{ userMenu: false }" @click.outside="userMenu = false" @keydown.escape.stop="userMenu = false; $refs.userButton.focus()">
+                    <button
+                        type="button"
+                        x-ref="userButton"
+                        @click="userMenu = !userMenu"
+                        :aria-expanded="userMenu.toString()"
+                        aria-haspopup="true"
+                        aria-controls="user-menu"
+                        data-user-menu-button
+                        class="{{ $linkClasses }} !normal-case !tracking-normal"
+                    >
+                        <span aria-hidden="true" class="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 font-mono text-xs font-semibold text-text group-data-[solid=false]:bg-hero-chip group-data-[solid=false]:text-hero-ink">{{ $initial }}</span>
+                        <span class="max-w-[10rem] truncate font-sans text-sm">{{ $user->name }}</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg>
+                    </button>
+                    <div
+                        id="user-menu"
+                        x-show="userMenu"
+                        x-cloak
+                        x-transition.opacity.duration.150ms
+                        class="absolute right-0 mt-2 w-48 rounded-console border border-border bg-surface p-1 shadow-sm"
+                    >
+                        <a href="{{ $homeUrl }}" class="flex min-h-11 items-center rounded-console px-3 font-mono text-xs uppercase tracking-[0.12em] text-body hover:bg-background hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">Dashboard</a>
+                        <a href="{{ route('profile.edit') }}" class="flex min-h-11 items-center rounded-console px-3 font-mono text-xs uppercase tracking-[0.12em] text-body hover:bg-background hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">Profile</a>
+                        <form method="POST" action="{{ route('logout') }}" data-submit-guard>
+                            @csrf
+                            <button type="submit" class="flex min-h-11 w-full items-center rounded-console px-3 text-left font-mono text-xs uppercase tracking-[0.12em] text-body hover:bg-background hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">Log out</button>
+                        </form>
+                    </div>
+                </div>
+            @else
+                <x-site.button :href="route('login')" class="hidden xl:inline-flex">Member Login</x-site.button>
+            @endif
 
             {{-- Light/dark theme toggle (all screen sizes). The saved choice is applied early by the layout's head script. --}}
             <x-site.theme-toggle />
@@ -159,7 +201,7 @@
         x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        class="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background xl:hidden"
+        class="{{ $offset ? 'max-h-[calc(100dvh-6rem)] sm:max-h-[calc(100dvh-6.25rem)]' : 'max-h-[calc(100dvh-4rem)]' }} overflow-y-auto overscroll-contain border-t border-border bg-background xl:hidden"
     >
         <nav aria-label="Mobile" class="mx-auto max-w-7xl px-5 py-4 sm:px-6">
             <ul class="flex flex-col gap-1">
@@ -176,7 +218,19 @@
             </ul>
 
             <div class="mt-4 border-t border-border pt-4">
-                <x-site.button :href="$authUrl" size="lg" class="w-full">{{ $authLabel }}</x-site.button>
+                @if ($user)
+                    <p class="px-4 pb-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">Signed in as <span class="normal-case tracking-normal text-text">{{ $user->name }}</span></p>
+                    <div class="grid gap-2">
+                        <x-site.button :href="$homeUrl" size="lg" class="w-full">Dashboard</x-site.button>
+                        <x-site.button :href="route('profile.edit')" variant="secondary" size="lg" class="w-full">Profile</x-site.button>
+                        <form method="POST" action="{{ route('logout') }}" data-submit-guard>
+                            @csrf
+                            <button type="submit" class="flex min-h-11 w-full items-center justify-center rounded-console px-4 py-3 font-mono text-sm uppercase tracking-[0.12em] text-body hover:bg-surface hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">Log out</button>
+                        </form>
+                    </div>
+                @else
+                    <x-site.button :href="route('login')" size="lg" class="w-full">Member Login</x-site.button>
+                @endif
             </div>
         </nav>
     </div>

@@ -117,7 +117,7 @@ it('gives members no user data and no widget access', function () {
         Livewire::test($widget)->assertForbidden();
     }
 
-    $this->get('/admin')->assertForbidden();
+    $this->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('lets a branch-admin see only own-branch widgets and users', function () {

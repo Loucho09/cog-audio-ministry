@@ -58,5 +58,8 @@ class AppServiceProvider extends ServiceProvider
         // Gate::before runs ahead of every Policy: super-admin is allowed everything.
         // Returning null for everyone else lets their Policy decide.
         Gate::before(fn (User $user) => $user->hasRole('super-admin') ? true : null);
+
+        // Admin "View site as visitor" mode (App\Support\SitePreview): panel admins only.
+        Gate::define('preview-site', fn (User $user) => $user->hasAdminAccess());
     }
 }

@@ -37,6 +37,8 @@ it('keeps a branch-admin new team member unpublished and off the homepage until 
 
     $member = TeamMember::where('name', 'Pending Person')->firstOrFail();
     expect($member->is_published)->toBeFalse();
+    // Signed-in users are redirected off `/`; the homepage is checked as a guest.
+    auth()->logout();
     $this->get('/')->assertOk()->assertDontSee('Pending Person');
 
     $this->actingAs($this->admin);
@@ -46,6 +48,7 @@ it('keeps a branch-admin new team member unpublished and off the homepage until 
         ->call('save');
 
     expect($member->fresh()->is_published)->toBeTrue();
+    auth()->logout();
     $this->get('/')->assertSee('Pending Person');
 });
 
