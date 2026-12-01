@@ -1,5 +1,5 @@
 # Simple UX phase 7: join and first login wording
-Status: in progress (2026-12-01, `feature/simple-ux-join-login`)
+Status: done 2026-12-01 (`feature/simple-ux-join-login`, not merged; owner check pending)
 Phase: 6 (last phase of [[simple-ux]])
 Goal: the join form, login, forgot-password, set-password and forced password change use plain, warm words. Errors never blame the person. Say WHY a new password is needed, and show the password rules before typing.
 Users: visitor (join form), member, branch-admin, super-admin (login and password screens)
@@ -16,3 +16,13 @@ Out of scope: Tagalog files, any auth behaviour, the controller's expired-link t
 
 ## Slices
 See [[simple-ux-join-login-tasks]].
+
+## Built
+- Join form messages (friendly text for name, email, age, Facebook link, consent) and the neutral duplicate and success text now live in `lang/en/join.php`, used by `StoreJoinApplicationRequest`.
+- `lang/en/auth.php`: friendly login error and throttle message, why-text, password rules and plain password errors.
+- Change-password and set-password screens say why ("Choose your own password so only you can log in.") and show the rules plus an example before typing. Forgot-password has shorter words and a "Send me the link" button.
+- Skills, events and gear Filament forms: plain labels and helper text via `terms.admin_form`.
+
+## Parked (Backlog)
+- The expired-link text in `NewPasswordController` and `reset-password.blade.php` still says "branch head" (tests match the exact text). Recommend renaming to "your admin" with the tests in one small change.
+- Other Filament forms (services, users, team, gallery) still have developer wording.

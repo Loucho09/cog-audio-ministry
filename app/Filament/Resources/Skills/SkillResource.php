@@ -43,9 +43,9 @@ class SkillResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            TextInput::make('name')->required()->maxLength(120)->unique(ignoreRecord: true),
-            Textarea::make('description')->rows(3)->maxLength(1000),
-            TextInput::make('sort_order')->numeric()->integer()->minValue(0)->maxValue(65535)->default(0)->required(),
+            TextInput::make('name')->label(__('terms.admin_form.skill_name'))->helperText(__('terms.admin_form.skill_name_hint'))->required()->maxLength(120)->unique(ignoreRecord: true),
+            Textarea::make('description')->label(__('terms.admin_form.skill_about'))->helperText(__('terms.admin_form.skill_about_hint'))->rows(3)->maxLength(1000),
+            TextInput::make('sort_order')->label(__('terms.admin_form.skill_order'))->helperText(__('terms.admin_form.skill_order_hint'))->numeric()->integer()->minValue(0)->maxValue(65535)->default(0)->required(),
             Toggle::make('is_active')->label('Active')->default(true)
                 ->helperText('Turn off to retire a skill. Old records keep it.'),
         ]);
