@@ -66,3 +66,10 @@ it('labels the three return conditions in plain words', function () {
     expect(collect(ReturnCondition::cases())->map->label()->all())
         ->toBe(['Good', 'Damaged', 'Missing a part']);
 });
+
+it('shows a super-admin the borrowed reason for any branch', function () {
+    $this->service->borrow($this->member, $this->item);
+    $super = User::factory()->superAdmin()->create();
+
+    expect($this->service->unavailableReason($super, $this->item->fresh()))->toBe(UnavailableReason::BorrowedByOther);
+});

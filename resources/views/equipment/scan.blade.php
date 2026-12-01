@@ -2,12 +2,9 @@
     use App\Enums\ScanState;
 
     $loan = $item->openLoan;
-    $mine = $state === ScanState::CanReturn;
     $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
     $since = fn ($date) => $date?->timezone(config('app.timezone'))->format('D, M j · g:i A');
-    // Tone per item status. Brand-only tones: no green or amber.
-    $statusTone = ['available' => 'done', 'borrowed' => 'waiting', 'maintenance' => 'needs-you', 'retired' => 'needs-you'][$item->status->value];
-    $reasonWords = ['name' => $borrowerFirstName ?? 'a former member', 'when' => $since($loan?->borrowed_at), 'branch' => $item->branch?->name];
+    $reasonWords = ['name' => $borrowerFirstName ?? __('terms.gear.former_member'), 'when' => $since($loan?->borrowed_at), 'branch' => $item->branch?->name];
 @endphp
 
 <x-app-layout :title="$item->name.' · Equipment'">
@@ -38,19 +35,21 @@
 
             <dl class="grid grid-cols-2 gap-x-4 gap-y-4 border-b border-border p-5 text-sm">
                 <div>
-                    <dt class="t-label text-text/70">Branch</dt>
+                    <dt class="t-label text-text/70">{{ __('terms.gear.branch') }}</dt>
                     <dd class="mt-1 text-text">{{ $item->branch?->name }}</dd>
                 </div>
                 <div>
-                    <dt class="t-label text-text/70">Location</dt>
+                    <dt class="t-label text-text/70">{{ __('terms.gear.location') }}</dt>
                     <dd class="mt-1 text-text">{{ $item->location ?: '—' }}</dd>
                 </div>
+                @if (in_array($state, [ScanState::CanBorrow, ScanState::CanReturn], true))
                 <div class="col-span-2">
-                    <dt class="t-label text-text/70">Status</dt>
+                    <dt class="t-label text-text/70">{{ __('terms.gear.status') }}</dt>
                     <dd class="mt-1">
-                        <x-status-pill :tone="$statusTone" :label="$item->status->label()" />
+                        <x-status-pill :tone="$item->status->tone()" :label="$item->status->label()" />
                     </dd>
                 </div>
+                @endif
             </dl>
 
             <div class="p-5">
