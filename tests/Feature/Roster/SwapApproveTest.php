@@ -101,6 +101,17 @@ test('approve fails when claimer got an overlapping duty', function () {
         ->toThrow(RosterRuleViolation::class, 'already serving');
 });
 
+test('approve fails when the claimer became an admin after claiming', function () {
+    [$swap, $duty, $claimer] = claimedSwap();
+    $admin = branchAdminFor($duty);
+    $claimer->assignRole('branch-admin');
+
+    expect(fn () => swapSvc()->approve($swap, $admin))
+        ->toThrow(RosterRuleViolation::class, 'Admins manage the roster and cannot cover duties.');
+    expect($swap->fresh()->status)->toBe(SwapStatus::Claimed)
+        ->and($duty->fresh()->status)->not->toBe(DutyStatus::Swapped);
+});
+
 test('admin of another branch cannot decide', function () {
     [$swap, $duty] = claimedSwap();
     [$otherEvent] = rosterEvent();

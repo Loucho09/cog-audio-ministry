@@ -295,7 +295,11 @@ class DutySwapService
                 throw new RosterRuleViolation('Only a request that someone offered to cover can be approved.');
             }
 
-            if (! $claimer->hasAnyRole(['member', 'branch-admin'])) {
+            if ($claimer->isAdminRole()) {
+                throw new RosterRuleViolation('Admins manage the roster and cannot cover duties.');
+            }
+
+            if (! $claimer->hasRole('member')) {
                 throw new RosterRuleViolation('This person cannot be given duties.');
             }
 
