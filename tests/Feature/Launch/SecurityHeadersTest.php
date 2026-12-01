@@ -3,6 +3,9 @@
 use App\Models\Branch;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 it('sends security headers and no HSTS outside production', function () {
     $this->get('/join')
@@ -42,4 +45,14 @@ it('seeds demo data in production only with SEED_DEMO', function () {
     $this->artisan('db:seed', ['--force' => true]);
 
     expect(User::count())->toBeGreaterThan(0);
+});
+
+it('trusts configured proxies for the client IP', function () {
+    TrustProxies::flushState();
+    TrustProxies::at('*');
+    Route::middleware('web')->get('/_ip', fn (Request $r) => $r->ip());
+
+    $this->withHeaders(['X-Forwarded-For' => '203.0.113.7'])->get('/_ip')->assertSee('203.0.113.7');
+
+    TrustProxies::flushState();
 });
