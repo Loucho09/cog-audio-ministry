@@ -184,7 +184,8 @@
             <section aria-labelledby="actions-heading" class="rounded-2xl border border-text/15 bg-surface p-5 shadow-sm sm:p-8">
                 <h2 id="actions-heading" class="text-lg font-semibold text-text">{{ __('Quick actions') }}</h2>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <x-site.button :href="$links['event']">{{ __('Create an event') }}</x-site.button>
+                    <x-site.button :href="route('roster.board')">{{ __('terms.board.week_board') }}</x-site.button>
+                    <x-site.button variant="secondary" :href="$links['event']">{{ __('Create an event') }}</x-site.button>
                     <x-site.button variant="secondary" :href="$links['applications']">{{ __('Join applications') }}</x-site.button>
                     <x-site.button variant="secondary" :href="$links['swaps']">{{ __('Duty swaps') }}</x-site.button>
                     <x-site.button variant="secondary" :href="filament()->getPanel('admin')->getUrl()">{{ __('Admin panel') }}</x-site.button>

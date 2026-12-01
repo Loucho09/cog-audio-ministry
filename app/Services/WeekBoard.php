@@ -1,0 +1,266 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\DutyStatus;
+use App\Enums\SwapStatus;
+use App\Exceptions\RosterRuleViolation;
+use App\Models\Branch;
+use App\Models\DutyAssignment;
+use App\Models\DutyRole;
+use App\Models\DutySwap;
+use App\Models\Event;
+use App\Models\User;
+use App\Notifications\DutyAssigned;
+use App\Support\Seat;
+use App\Support\WeekView;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
+
+/**
+ * The admin week board: one week, one branch, all its seats. The board page only prints what this returns.
+ *
+ * Scoping: a branch-admin always gets their own branch (a branch id from the URL is ignored); the super-admin
+ * picks a branch (default: the main one). Reads go through Event/DutySwap/DutyAssignment::visibleTo and
+ * DutyRosterService::seatsBetween; assigning reuses DutyRosterService::assign, so the conflict, availability
+ * and guest rules are not copied here. Members and branch-less admins are refused (RosterRuleViolation).
+ */
+class WeekBoard
+{
+    public function __construct(private DutyRosterService $roster) {}
+
+    /** Monday 00:00 (app timezone) of the week that holds the given day. */
+    public static function mondayOf(?string $day = null): CarbonImmutable
+    {
+        $tz = config('app.timezone');
+
+        try {
+            $date = $day ? CarbonImmutable::parse($day, $tz) : CarbonImmutable::now($tz);
+        } catch (Throwable) {
+            $date = CarbonImmutable::now($tz);
+        }
+
+        return $date->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
+    }
+
+    /** @throws RosterRuleViolation when the person may not run a roster, or has no branch to run */
+    public function branchFor(User $admin, ?int $branchId = null): Branch
+    {
+        if (! $admin->isAdminRole()) {
+            throw new RosterRuleViolation('Only admins can manage the roster.');
+        }
+
+        if ($admin->hasRole('super-admin')) {
+            $branch = ($branchId ? Branch::query()->find($branchId) : null)
+                ?? Branch::query()->where('is_main', true)->first()
+                ?? Branch::query()->orderBy('name')->first();
+        } else {
+            $branch = $admin->branch;
+        }
+
+        return $branch ?? throw new RosterRuleViolation('No branch is set up yet.');
+    }
+
+    /** @throws RosterRuleViolation */
+    public function week(User $admin, CarbonImmutable $monday, ?int $branchId = null): WeekView
+    {
+        $branch = $this->branchFor($admin, $branchId);
+        $monday = $monday->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
+
+        $seats = $this->roster->seatsBetween($admin, $monday, $monday->addWeek())
+            ->filter(fn (Seat $seat) => (int) $seat->event->branch_id === (int) $branch->id);
+
+        $cards = $seats->groupBy(fn (Seat $seat) => $seat->event->id)
+            ->map(fn (Collection $group) => ['event' => $group->first()->event, 'seats' => $group->values()])
+            ->values();
+
+        $covers = DutySwap::query()->visibleTo($admin)->where('branch_id', $branch->id)->live()
+            ->where('status', SwapStatus::Claimed->value)
+            ->with(['assignment.event', 'assignment.dutyRole', 'offeredBy', 'claimedBy'])
+            ->get()
+            ->sortBy(fn (DutySwap $swap) => $swap->assignment->event->starts_at)
+            ->values();
+
+        return new WeekView(
+            branch: $branch,
+            monday: $monday,
+            cards: $cards,
+            needsSomeone: $seats->filter(fn (Seat $seat) => $seat->needsSomeone())->count(),
+            unsent: $this->unsentDuties($admin, $branch, $monday)->count(),
+            covers: $covers,
+        );
+    }
+
+    /**
+     * Duties that are "Please reply" this week (events not started) whose member was never sent the assigned message.
+     * "Sent" is read from the existing database notifications, so no new column is needed.
+     *
+     * @return Collection<int, DutyAssignment>
+     */
+    private function unsentDuties(User $admin, Branch $branch, CarbonImmutable $monday): Collection
+    {
+        $duties = DutyAssignment::query()->visibleTo($admin)
+            ->where('duty_assignments.branch_id', $branch->id)
+            ->where('status', DutyStatus::Assigned->value)
+            ->whereNull('notified_at')
+            ->whereNotNull('user_id')
+            ->whereHas('event', fn ($q) => $q->where('starts_at', '>', now())
+                ->where('starts_at', '>=', $monday)->where('starts_at', '<', $monday->addWeek()))
+            ->with('user.roles')
+            ->get()
+            ->reject(fn (DutyAssignment $duty) => $duty->user->isAdminRole());
+
+        if ($duties->isEmpty()) {
+            return $duties;
+        }
+
+        return $duties->values();
+    }
+
+    /**
+     * Everyone in the branch who could be picked for this seat, free people first.
+     * state: free | away (marked the day) | busy (already serving then) | declined (said no to this duty).
+     *
+     * @return Collection<int, array{user: User, state: string}>
+     *
+     * @throws RosterRuleViolation when the event is not in the admin's reach
+     */
+    public function candidates(User $admin, Event $event, DutyRole $role): Collection
+    {
+        $this->assertCanManage($admin, $event);
+
+        $rank = ['free' => 0, 'away' => 1, 'busy' => 2, 'declined' => 3];
+
+        $people = User::query()
+            ->where('branch_id', $event->branch_id)
+            ->whereHas('roles', fn ($r) => $r->where('name', 'member'))
+            ->whereDoesntHave('roles', fn ($r) => $r->whereIn('name', ['branch-admin', 'super-admin']))
+            ->orderBy('name')
+            ->get();
+
+        $blockers = $this->roster->blockersFor($people->pluck('id'), $event, $role);
+
+        return $people
+            ->map(fn (User $user) => ['user' => $user, 'state' => match ($blockers->get($user->id)) {
+                null => 'free',
+                'serving' => 'busy',
+                default => $blockers->get($user->id), // away | declined
+            }])
+            ->sortBy(fn (array $row) => [$rank[$row['state']] ?? 9, mb_strtolower($row['user']->name)])
+            ->values();
+    }
+
+    /**
+     * Fills this week's empty seats with whoever held the same seat of the same service last week.
+     * Never overwrites: seats that already have someone stay as they are, and anyone who is busy, away, or
+     * said no is skipped. Nobody is messaged (use sendToMembers). Returns how many seats it filled.
+     *
+     * @throws RosterRuleViolation for a non-admin or a branch that is not theirs
+     */
+    public function copyLastWeek(User $admin, Branch $branch, CarbonImmutable $monday): int
+    {
+        $this->assertOwnBranch($admin, $branch);
+        $monday = $monday->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
+        $tz = config('app.timezone');
+
+        $thisWeek = Event::query()->visibleTo($admin)->where('branch_id', $branch->id)
+            ->where('starts_at', '>', now())
+            ->where('starts_at', '>=', $monday)->where('starts_at', '<', $monday->addWeek())
+            ->orderBy('starts_at')->get();
+
+        $lastWeek = Event::query()->visibleTo($admin)->where('branch_id', $branch->id)
+            ->where('starts_at', '>=', $monday->subWeek())->where('starts_at', '<', $monday)
+            ->with(['assignments' => fn ($q) => $q->whereIn('status', [DutyStatus::Accepted->value, DutyStatus::Assigned->value]), 'assignments.user.roles', 'assignments.dutyRole'])
+            ->get();
+
+        // Same service (or same name) at the same weekday and clock time.
+        $slot = fn (Event $e, int $shiftDays) => ($e->service_id ?? $e->name).'|'.$e->starts_at->copy()->timezone($tz)->addDays($shiftDays)->format('Y-m-d H:i');
+        $previous = $lastWeek->keyBy(fn (Event $e) => $slot($e, 7));
+
+        $filled = 0;
+
+        foreach ($thisWeek as $event) {
+            $old = $previous->get($slot($event, 0));
+
+            foreach ($old?->assignments ?? [] as $duty) {
+                if ($duty->user !== null && $duty->user->isAdminRole()) {
+                    continue;
+                }
+
+                try {
+                    $duty->user_id !== null
+                        ? $this->roster->assign($event, $duty->dutyRole, $duty->user, $admin, notify: false)
+                        : $this->roster->assignGuest($event, $duty->dutyRole, (string) $duty->guest_name, $admin);
+                    $filled++;
+                } catch (RosterRuleViolation) {
+                    // Full, busy, away or said no before: leave the seat for the admin to pick by hand.
+                }
+            }
+        }
+
+        return $filled;
+    }
+
+    /**
+     * Tells members about the "Please reply" duties of this week that they were not told about yet,
+     * through the existing DutyAssigned notification. One message per duty. Returns how many were sent.
+     *
+     * @throws RosterRuleViolation for a non-admin or a branch that is not theirs
+     */
+    public function sendToMembers(User $admin, Branch $branch, CarbonImmutable $monday): int
+    {
+        $this->assertOwnBranch($admin, $branch);
+
+        $monday = $monday->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
+        $lock = Cache::lock('week-board-send:'.$branch->id.':'.$monday->toDateString(), 30);
+
+        if (! $lock->get()) {
+            return 0; // Another admin is sending this same week right now.
+        }
+
+        try {
+            $sent = 0;
+
+            foreach ($this->unsentDuties($admin, $branch, $monday) as $duty) {
+                // Claim the duty first: only the call that flips notified_at from NULL may notify.
+                $claimed = DutyAssignment::query()->whereKey($duty->id)->whereNull('notified_at')
+                    ->where('status', DutyStatus::Assigned->value)->update(['notified_at' => now()]);
+
+                if ($claimed !== 1) {
+                    continue;
+                }
+
+                try {
+                    $duty->user->notify(new DutyAssigned($duty));
+                    $sent++;
+                } catch (Throwable $e) {
+                    report($e); // One bad address must not stop the others.
+                }
+            }
+
+            return $sent;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function assertOwnBranch(User $admin, Branch $branch): void
+    {
+        if ((int) $this->branchFor($admin, $branch->id)->id !== (int) $branch->id) {
+            throw new RosterRuleViolation('That branch is not yours to manage.');
+        }
+    }
+
+    private function assertCanManage(User $admin, Event $event): void
+    {
+        if (! $admin->isAdminRole()) {
+            throw new RosterRuleViolation('Only admins can manage the roster.');
+        }
+
+        if (! Event::query()->visibleTo($admin)->whereKey($event->id)->exists()) {
+            throw new RosterRuleViolation('That service is not in your branch.');
+        }
+    }
+}

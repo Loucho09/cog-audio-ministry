@@ -9,10 +9,11 @@ use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\Event;
-use App\Models\EventDutySlot;
 use App\Models\JoinApplication;
 use App\Models\MemberUnavailability;
 use App\Models\User;
+use App\Services\DutyRosterService;
+use App\Support\Seat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -26,6 +27,8 @@ class AdminDashboardData
     public const WINDOW_DAYS = 14;
 
     public const WAITING_LIMIT = 10;
+
+    public function __construct(private DutyRosterService $roster) {}
 
     /** @return Collection<int, array<string, mixed>> */
     public function for(User $admin): Collection
@@ -51,33 +54,9 @@ class AdminDashboardData
             ->where('status', SwapStatus::Claimed->value)->whereIn('branch_id', $ids)
             ->selectRaw('branch_id, count(*) as total')->groupBy('branch_id')->pluck('total', 'branch_id');
 
-        $events = Event::query()
-            ->whereIn('branch_id', $ids)
-            ->where('starts_at', '>', $now)->where('starts_at', '<=', $until)
-            ->with(['dutySlots.dutyRole'])
-            ->orderBy('starts_at')
-            ->get();
-
-        $declinedRows = DutyAssignment::query()->declined()->whereIn('branch_id', $ids)
-            ->whereHas('event', fn ($q) => $q->where('starts_at', '>', $now))
-            ->get(['id', 'branch_id', 'event_id', 'duty_role_id']);
-
-        $slots = EventDutySlot::query()->whereIn('event_id', $declinedRows->pluck('event_id'))->get()
-            ->keyBy(fn ($slot) => $slot->event_id.'-'.$slot->duty_role_id);
-
-        $filled = $this->withoutAdmins(DutyAssignment::query()->active())
-            ->whereIn('event_id', $events->pluck('id')->merge($declinedRows->pluck('event_id'))->unique()->values())
-            ->selectRaw('event_id, duty_role_id, count(*) as total')
-            ->groupBy('event_id', 'duty_role_id')->get()
-            ->groupBy('event_id');
-
-        // A declined seat only needs refilling while its slot is still short.
-        $declined = $declinedRows->filter(function ($row) use ($slots, $filled) {
-            $slot = $slots->get($row->event_id.'-'.$row->duty_role_id);
-            $count = ($filled->get($row->event_id) ?? collect())->firstWhere('duty_role_id', $row->duty_role_id)?->total ?? 0;
-
-            return $slot && (int) $count < $slot->quantity;
-        })->countBy('branch_id');
+        // The seat rule (filled, declined, empty) lives in DutyRosterService::seatsBetween.
+        $seats = $this->roster->seatsBetween($admin, $now, $until)->whereIn('event.branch_id', $ids);
+        $declined = $seats->where('state', Seat::DECLINED)->countBy(fn (Seat $seat) => $seat->event->branch_id);
 
         $waiting = $this->withoutAdmins(DutyAssignment::query())
             ->select('duty_assignments.*')
@@ -111,7 +90,7 @@ class AdminDashboardData
             ->selectRaw('branch_id, status, count(*) as total')->groupBy('branch_id', 'status')->get()
             ->groupBy('branch_id');
 
-        return $branches->map(function (Branch $branch) use ($pending, $swapsToApprove, $declined, $events, $filled, $waiting, $unavailable, $memberCounts, $responses, $now) {
+        return $branches->map(function (Branch $branch) use ($pending, $swapsToApprove, $declined, $seats, $waiting, $unavailable, $memberCounts, $responses, $now) {
             $answers = ($responses->get($branch->id) ?? collect())->mapWithKeys(fn ($row) => [$row->status->value => $row->total]);
 
             return [
@@ -121,7 +100,7 @@ class AdminDashboardData
                     'swaps' => (int) ($swapsToApprove[$branch->id] ?? 0),
                     'declined' => (int) ($declined[$branch->id] ?? 0),
                 ],
-                'unfilled' => $this->unfilled($events->where('branch_id', $branch->id), $filled),
+                'unfilled' => $this->unfilled($seats->filter(fn (Seat $seat) => (int) $seat->event->branch_id === (int) $branch->id)),
                 'waiting' => ($waiting->get($branch->id) ?? collect())->take(self::WAITING_LIMIT)->values(),
                 'unavailable' => ($unavailable->get($branch->id) ?? collect())->values(),
                 'snapshot' => [
@@ -142,19 +121,19 @@ class AdminDashboardData
     }
 
     /**
-     * @param  Collection<int, Event>  $events
-     * @param  Collection<int, Collection>  $filled  keyed by event id
+     * Events that still have a seat nobody holds (empty, or declined and not refilled), with "Role n of q" gaps.
+     *
+     * @param  Collection<int, Seat>  $seats  seats of one branch, from DutyRosterService::seatsBetween
      * @return Collection<int, array{event: Event, url: string, gaps: array<int, string>}>
      */
-    private function unfilled(Collection $events, Collection $filled): Collection
+    private function unfilled(Collection $seats): Collection
     {
-        return $events->map(function (Event $event) use ($filled) {
-            $counts = ($filled->get($event->id) ?? collect())->pluck('total', 'duty_role_id');
+        return $seats->groupBy(fn (Seat $seat) => $seat->event->id)->map(function (Collection $eventSeats) {
+            $event = $eventSeats->first()->event;
 
-            $gaps = $event->dutySlots
-                ->filter(fn ($slot) => (int) ($counts[$slot->duty_role_id] ?? 0) < $slot->quantity)
-                ->sortBy(fn ($slot) => $slot->dutyRole?->sort_order ?? 0)
-                ->map(fn ($slot) => ($slot->dutyRole?->name ?? 'Duty').' '.(int) ($counts[$slot->duty_role_id] ?? 0).' of '.$slot->quantity)
+            $gaps = $eventSeats->groupBy(fn (Seat $seat) => $seat->role->id)
+                ->filter(fn (Collection $roleSeats) => $roleSeats->contains(fn (Seat $seat) => $seat->needsSomeone()))
+                ->map(fn (Collection $roleSeats) => ($roleSeats->first()->role->name ?? 'Duty').' '.$roleSeats->reject(fn (Seat $seat) => $seat->needsSomeone())->count().' of '.$roleSeats->count())
                 ->values()
                 ->all();
 

@@ -18,6 +18,15 @@ class DutySwapPolicy
         return $user->hasRole('super-admin') || ($this->viewAny($user) && $swap->belongsToBranch($user->branch_id));
     }
 
+    /**
+     * "Approve" / "Not this time": super-admin, or a branch-admin of the swap's branch.
+     * DutySwapService::canDecide still enforces the self-approval rule and the swap state.
+     */
+    public function decide(User $user, DutySwap $swap): bool
+    {
+        return $user->hasRole('super-admin') || ($user->branch_id !== null && $user->hasRole('branch-admin') && $swap->belongsToBranch($user->branch_id));
+    }
+
     /** Same-branch member (never an admin) who is not the offerer. The service enforces the rest. */
     public function claim(User $user, DutySwap $swap): bool
     {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AvailabilityPart;
 use App\Enums\DutyStatus;
 use App\Exceptions\RosterRuleViolation;
 use App\Models\Branch;
@@ -13,9 +14,12 @@ use App\Models\EventDutySlot;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Notifications\DutyAssigned;
+use App\Notifications\DutyDeclined;
+use App\Support\Seat;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -102,12 +106,165 @@ class DutyRosterService
             // Single trigger point: only a fresh admin assignment of a real member. Guests and swaps never come through here.
             try {
                 $member->notify(new DutyAssigned($assignment));
+                $assignment->forceFill(['notified_at' => now()])->saveQuietly(); // the board's "Send to members" must not tell them again
             } catch (Throwable $e) {
                 report($e); // The assignment is already committed; a notification problem must not undo it.
             }
         }
 
         return $assignment;
+    }
+
+    /**
+     * The one place that decides which seats are filled, waiting, declined or empty.
+     * Scoped with Event::visibleTo($admin), so a branch-admin only ever gets their own branch.
+     * Admins never serve: legacy rows held by an admin do not fill a seat. Guests (no user) do.
+     * A declined seat is counted per short seat (event + role), never per declined row.
+     *
+     * @return Collection<int, Seat> ordered by event start, then role order
+     */
+    public function seatsBetween(User $admin, CarbonInterface $from, CarbonInterface $to): Collection
+    {
+        // Fail closed: only admins see the roster (members and branch-less users get nothing).
+        if (! $admin->isAdminRole()) {
+            return collect();
+        }
+
+        $events = Event::query()->visibleTo($admin)
+            ->where('starts_at', '>=', $from)->where('starts_at', '<', $to)
+            ->with(['dutySlots.dutyRole', 'assignments.user.roles'])
+            ->orderBy('starts_at')->orderBy('id')
+            ->get();
+
+        $seats = collect();
+
+        foreach ($events as $event) {
+            $slots = $event->dutySlots->filter(fn (EventDutySlot $slot) => $slot->dutyRole !== null)
+                ->sortBy(fn (EventDutySlot $slot) => [$slot->dutyRole->sort_order, $slot->dutyRole->id]);
+
+            foreach ($slots as $slot) {
+                $rows = $event->assignments->where('duty_role_id', $slot->duty_role_id)
+                    ->reject(fn (DutyAssignment $a) => $a->user !== null && $a->user->isAdminRole());
+
+                $filled = $rows->filter(fn (DutyAssignment $a) => in_array($a->status, [DutyStatus::Accepted, DutyStatus::Assigned, DutyStatus::SwapRequested], true))
+                    ->sortBy(fn (DutyAssignment $a) => [$a->status === DutyStatus::Accepted ? 0 : 1, $a->id])->values();
+                $declined = $rows->where('status', DutyStatus::Declined)->sortBy('id')->values();
+
+                $short = max(0, $slot->quantity - $filled->count());
+                $declinedSeats = min($short, $declined->count());
+                $index = 0;
+
+                foreach ($filled as $row) {
+                    $seats->push(new Seat($event, $slot->dutyRole, $index++, $row->status === DutyStatus::Accepted ? Seat::YES : Seat::WAITING, $row));
+                }
+
+                for ($i = 0; $i < $declinedSeats; $i++) {
+                    $seats->push(new Seat($event, $slot->dutyRole, $index++, Seat::DECLINED, $declined[$i]));
+                }
+
+                for ($i = 0; $i < $short - $declinedSeats; $i++) {
+                    $seats->push(new Seat($event, $slot->dutyRole, $index++, Seat::EMPTY));
+                }
+            }
+        }
+
+        return $seats;
+    }
+
+    /**
+     * Why this member should not be given (or cover) this event: declined | serving | away, or null when free.
+     * Advisory and unlocked, for lists and buttons. assign() and claim() still run their own locked checks.
+     */
+    public function blockerFor(User $member, Event $event, ?DutyRole $role = null): ?string
+    {
+        if ($role !== null && DutyAssignment::query()
+            ->where('event_id', $event->id)->where('duty_role_id', $role->id)
+            ->where('user_id', $member->id)->where('status', DutyStatus::Declined)->exists()) {
+            return 'declined';
+        }
+
+        if ($this->isServingDuring($member, $event)) {
+            return 'serving';
+        }
+
+        return MemberUnavailability::blocks($member, $event) ? 'away' : null;
+    }
+
+    /**
+     * Batch form of blockerFor() for lists: why each blocked user is blocked (declined | serving | away).
+     * Free users are not in the result. Three queries for any number of users.
+     *
+     * @param  Collection<int, int>  $userIds
+     * @return Collection<int, string> reason keyed by user id
+     */
+    public function blockersFor(Collection $userIds, Event $event, ?DutyRole $role = null): Collection
+    {
+        if ($userIds->isEmpty()) {
+            return collect();
+        }
+
+        $declined = $role === null ? collect() : DutyAssignment::query()
+            ->where('event_id', $event->id)->where('duty_role_id', $role->id)
+            ->whereIn('user_id', $userIds)->where('status', DutyStatus::Declined)->pluck('user_id');
+
+        $serving = DutyAssignment::query()->active()
+            ->whereIn('user_id', $userIds)
+            ->whereHas('event', fn ($q) => $q->where('starts_at', '<', $event->ends_at)->where('ends_at', '>', $event->starts_at))
+            ->pluck('user_id');
+
+        $away = MemberUnavailability::query()->whereIn('user_id', $userIds)->blocking($event)->pluck('user_id');
+
+        // Same order of importance as blockerFor(): declined, then serving, then away.
+        $reasons = collect();
+        foreach ([['away', $away], ['serving', $serving], ['declined', $declined]] as [$reason, $ids]) {
+            foreach ($ids as $id) {
+                $reasons[$id] = $reason;
+            }
+        }
+
+        return $reasons;
+    }
+
+    /**
+     * Which of these users are already serving then, or marked the day (no role: the declined check is skipped).
+     *
+     * @param  Collection<int, int>  $userIds
+     * @return Collection<int, int> the blocked ids
+     */
+    public function blockedIds(Collection $userIds, Event $event): Collection
+    {
+        return $this->blockersFor($userIds, $event)->keys()->values();
+    }
+
+    /**
+     * Batch form of blockerFor() for one member across many events: which of these events they cannot take
+     * (already serving then, or marked the day). Two queries for any number of events.
+     *
+     * @param  Collection<int, Event>  $events
+     * @return Collection<int, int> blocked event ids
+     */
+    public function blockedEventIds(User $member, Collection $events): Collection
+    {
+        if ($events->isEmpty()) {
+            return collect();
+        }
+
+        $duties = DutyAssignment::query()->active()->where('user_id', $member->id)
+            ->whereHas('event', fn ($q) => $q->where('ends_at', '>', now()))
+            ->with('event')->get();
+        $away = MemberUnavailability::query()->where('user_id', $member->id)->upcoming()->get();
+        $tz = config('app.timezone');
+
+        return $events->filter(function (Event $event) use ($duties, $away, $tz) {
+            if ($duties->contains(fn (DutyAssignment $d) => $d->event->starts_at->lt($event->ends_at) && $d->event->ends_at->gt($event->starts_at))) {
+                return true;
+            }
+
+            $date = $event->starts_at->copy()->setTimezone($tz)->toDateString();
+
+            return $away->contains(fn (MemberUnavailability $a) => $a->date->toDateString() === $date
+                && in_array($a->part, [AvailabilityPart::WholeDay, $event->block()], true));
+        })->pluck('id')->values();
     }
 
     /** True when the member has an active duty on an event overlapping this one. */
@@ -216,12 +373,60 @@ class DutyRosterService
         });
     }
 
-    public function respond(DutyAssignment $assignment, User $member, DutyStatus $answer): DutyAssignment
+    /** Why a member can't serve. Keys only; the words live in lang/en/terms.php (terms.duty_card.reason). */
+    public const DECLINE_REASONS = ['work', 'sick', 'travel', 'family', 'other'];
+
+    /**
+     * @param  string|null  $reason  optional, one of DECLINE_REASONS; only used when declining. It goes to the admins in the
+     *                               DutyDeclined message and is not stored.
+     */
+    public function respond(DutyAssignment $assignment, User $member, DutyStatus $answer, ?string $reason = null): DutyAssignment
     {
         if (! in_array($answer, [DutyStatus::Accepted, DutyStatus::Declined], true)) {
             throw new RosterRuleViolation('You can only accept or decline a duty.');
         }
 
+        $reason = filled($reason) ? $reason : null;
+
+        if ($reason !== null && ! in_array($reason, self::DECLINE_REASONS, true)) {
+            throw new RosterRuleViolation('Please pick one of the reasons, or leave it empty.');
+        }
+
+        $current = $this->saveResponse($assignment, $member, $answer);
+
+        if ($answer === DutyStatus::Declined) {
+            $this->tellAdminsOfDecline($current, $reason);
+        }
+
+        return $current;
+    }
+
+    /** Branch admins and super-admins hear about a decline at once. A notification problem never undoes the answer. */
+    private function tellAdminsOfDecline(DutyAssignment $duty, ?string $reason): void
+    {
+        try {
+            // Recipients: every super-admin, plus branch-admins of THIS duty's branch only (grouped orWhere, so no other
+            // branch's admin and no plain member is ever included). whereHas, not ->role(): the scope throws if a role row is missing.
+            $admins = User::query()
+                ->whereHas('roles', fn ($r) => $r->where('name', 'super-admin'))
+                ->orWhere(fn ($q) => $q->where('branch_id', $duty->branch_id)
+                    ->whereHas('roles', fn ($r) => $r->where('name', 'branch-admin')))
+                ->get();
+
+            foreach ($admins as $admin) {
+                try {
+                    $admin->notify(new DutyDeclined($duty, $reason));
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    private function saveResponse(DutyAssignment $assignment, User $member, DutyStatus $answer): DutyAssignment
+    {
         return DB::transaction(function () use ($assignment, $member, $answer) {
             $current = DutyAssignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
 
