@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
         $afterServices = [];
         if (app()->environment(['local', 'testing'])) {
             $afterServices[] = DutyRosterSeeder::class; // needs demo users and services
+            $afterServices[] = PastDutySeeder::class; // past duties for the reports demo; needs the duty roles above
             $afterServices[] = AnnouncementSeeder::class; // needs demo users
             $afterServices[] = EquipmentSeeder::class; // needs demo members
             $afterServices[] = TrainingRecordSeeder::class; // needs demo members and skills
