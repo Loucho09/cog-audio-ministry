@@ -19,12 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Behind a load balancer/proxy: TRUSTED_PROXIES=* or a comma list of IPs (empty = trust none).
-        $trusted = env('TRUSTED_PROXIES');
-        if (filled($trusted)) {
-            $middleware->trustProxies(at: $trusted === '*' ? '*' : array_map('trim', explode(',', $trusted)));
-        }
-
         $middleware->web(append: [
             SecurityHeaders::class,
             AuthenticateSession::class,
