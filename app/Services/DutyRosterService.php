@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AvailabilityPart;
 use App\Enums\DutyStatus;
 use App\Exceptions\RosterRuleViolation;
 use App\Models\Branch;
@@ -105,6 +106,7 @@ class DutyRosterService
             // Single trigger point: only a fresh admin assignment of a real member. Guests and swaps never come through here.
             try {
                 $member->notify(new DutyAssigned($assignment));
+                $assignment->forceFill(['notified_at' => now()])->saveQuietly(); // the board's "Send to members" must not tell them again
             } catch (Throwable $e) {
                 report($e); // The assignment is already committed; a notification problem must not undo it.
             }
@@ -189,17 +191,21 @@ class DutyRosterService
     }
 
     /**
-     * Batch form of blockerFor() for lists: which of these users are already serving then, or marked the day.
-     * Two queries for any number of users.
+     * Batch form of blockerFor() for lists: why each blocked user is blocked (declined | serving | away).
+     * Free users are not in the result. Three queries for any number of users.
      *
      * @param  Collection<int, int>  $userIds
-     * @return Collection<int, int> the blocked ids
+     * @return Collection<int, string> reason keyed by user id
      */
-    public function blockedIds(Collection $userIds, Event $event): Collection
+    public function blockersFor(Collection $userIds, Event $event, ?DutyRole $role = null): Collection
     {
         if ($userIds->isEmpty()) {
             return collect();
         }
+
+        $declined = $role === null ? collect() : DutyAssignment::query()
+            ->where('event_id', $event->id)->where('duty_role_id', $role->id)
+            ->whereIn('user_id', $userIds)->where('status', DutyStatus::Declined)->pluck('user_id');
 
         $serving = DutyAssignment::query()->active()
             ->whereIn('user_id', $userIds)
@@ -208,7 +214,57 @@ class DutyRosterService
 
         $away = MemberUnavailability::query()->whereIn('user_id', $userIds)->blocking($event)->pluck('user_id');
 
-        return $serving->merge($away)->unique()->values();
+        // Same order of importance as blockerFor(): declined, then serving, then away.
+        $reasons = collect();
+        foreach ([['away', $away], ['serving', $serving], ['declined', $declined]] as [$reason, $ids]) {
+            foreach ($ids as $id) {
+                $reasons[$id] = $reason;
+            }
+        }
+
+        return $reasons;
+    }
+
+    /**
+     * Which of these users are already serving then, or marked the day (no role: the declined check is skipped).
+     *
+     * @param  Collection<int, int>  $userIds
+     * @return Collection<int, int> the blocked ids
+     */
+    public function blockedIds(Collection $userIds, Event $event): Collection
+    {
+        return $this->blockersFor($userIds, $event)->keys()->values();
+    }
+
+    /**
+     * Batch form of blockerFor() for one member across many events: which of these events they cannot take
+     * (already serving then, or marked the day). Two queries for any number of events.
+     *
+     * @param  Collection<int, Event>  $events
+     * @return Collection<int, int> blocked event ids
+     */
+    public function blockedEventIds(User $member, Collection $events): Collection
+    {
+        if ($events->isEmpty()) {
+            return collect();
+        }
+
+        $duties = DutyAssignment::query()->active()->where('user_id', $member->id)
+            ->whereHas('event', fn ($q) => $q->where('ends_at', '>', now()))
+            ->with('event')->get();
+        $away = MemberUnavailability::query()->where('user_id', $member->id)->upcoming()->get();
+        $tz = config('app.timezone');
+
+        return $events->filter(function (Event $event) use ($duties, $away, $tz) {
+            if ($duties->contains(fn (DutyAssignment $d) => $d->event->starts_at->lt($event->ends_at) && $d->event->ends_at->gt($event->starts_at))) {
+                return true;
+            }
+
+            $date = $event->starts_at->copy()->setTimezone($tz)->toDateString();
+
+            return $away->contains(fn (MemberUnavailability $a) => $a->date->toDateString() === $date
+                && in_array($a->part, [AvailabilityPart::WholeDay, $event->block()], true));
+        })->pluck('id')->values();
     }
 
     /** True when the member has an active duty on an event overlapping this one. */
@@ -349,6 +405,8 @@ class DutyRosterService
     private function tellAdminsOfDecline(DutyAssignment $duty, ?string $reason): void
     {
         try {
+            // Recipients: every super-admin, plus branch-admins of THIS duty's branch only (grouped orWhere, so no other
+            // branch's admin and no plain member is ever included). whereHas, not ->role(): the scope throws if a role row is missing.
             $admins = User::query()
                 ->whereHas('roles', fn ($r) => $r->where('name', 'super-admin'))
                 ->orWhere(fn ($q) => $q->where('branch_id', $duty->branch_id)

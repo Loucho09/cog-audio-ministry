@@ -48,6 +48,7 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/duties/{assignment}/cover', [DutySwapController::class, 'ask'])->whereNumber('assignment')->name('swaps.ask');
     Route::post('/duties/{assignment}/swap', [DutySwapController::class, 'store'])->whereNumber('assignment')->name('swaps.store');
     Route::post('/swaps/{swap}/claim', [DutySwapController::class, 'claim'])->whereNumber('swap')->name('swaps.claim');
+    Route::post('/swaps/{swap}/ask-everyone', [DutySwapController::class, 'askEveryone'])->whereNumber('swap')->name('swaps.ask-everyone');
     Route::post('/swaps/{swap}/cancel', [DutySwapController::class, 'cancel'])->whereNumber('swap')->name('swaps.cancel');
     Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     Route::delete('/availability/{unavailability}', [AvailabilityController::class, 'destroy'])->whereNumber('unavailability')->name('availability.destroy');

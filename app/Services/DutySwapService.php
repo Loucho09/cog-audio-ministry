@@ -125,6 +125,21 @@ class DutySwapService
         });
     }
 
+    /**
+     * The person asked did not answer: cancel the request to one person and ask everyone in the branch instead.
+     * The member stays on duty the whole time.
+     *
+     * @throws RosterRuleViolation when it is not their request or it can no longer be changed
+     */
+    public function askEveryoneInstead(DutySwap $swap, User $member): DutySwap
+    {
+        return DB::transaction(function () use ($swap, $member) {
+            $this->cancel($swap, $member);
+
+            return $this->offer(DutyAssignment::query()->findOrFail($swap->duty_assignment_id), $member);
+        });
+    }
+
     private function assertCanBeAsked(User $target, User $asker, Event $event): void
     {
         if ((int) $target->id === (int) $asker->id) {
@@ -157,11 +172,15 @@ class DutySwapService
             return collect();
         }
 
-        return DutySwap::query()
+        $swaps = DutySwap::query()
             ->claimableBy($member)
             ->with(['assignment.event', 'assignment.dutyRole', 'offeredBy'])
-            ->get()
-            ->filter(fn (DutySwap $swap) => $this->roster->blockerFor($member, $swap->assignment->event) === null)
+            ->get();
+
+        $blocked = $this->roster->blockedEventIds($member, $swaps->map(fn (DutySwap $swap) => $swap->assignment->event));
+
+        return $swaps
+            ->reject(fn (DutySwap $swap) => $blocked->contains($swap->assignment->event_id))
             ->sortBy(fn (DutySwap $swap) => $swap->assignment->event->starts_at)
             ->values();
     }

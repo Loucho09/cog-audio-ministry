@@ -21,6 +21,8 @@ Existing rules are reused, not copied. Errors are `RosterRuleViolation` (message
 `DutyRosterService` (the one place for seat and blocker rules)
 - `seatsBetween(User $admin, CarbonInterface $from, CarbonInterface $to): Collection<Seat>`: every seat of every event starting in the range, scoped with `Event::visibleTo($admin)`. `Seat` (App\Support\Seat): event, role, index, assignment|null, state `yes|waiting|declined|empty`, `needsSomeone()`. Rule: admins never serve (legacy admin-held rows ignored); declined seats = min(short, declined rows) per event+role; guests count. Replaces the copies in `AdminTodo` and `AdminDashboardData`. Never throws.
 - `blockedIds(Collection $userIds, Event $event): Collection`: batch form of the serving and away checks for lists (two queries).
+- `blockersFor(Collection $userIds, Event $event, ?DutyRole $role = null): Collection` and `blockedEventIds(User $member, Collection $events): Collection`: batch forms (reviewer fix, no N+1).
+- Data: additive `duty_assignments.notified_at` so "Send to members" is idempotent.
 - `blockerFor(User $member, Event $event, ?DutyRole $role = null): ?string`: `declined|serving|away|null`. Advisory (no locks): the authoritative checks stay inside `assign()`.
 - `respond(..., ?string $reason = null)`: new optional reason from `DECLINE_REASONS` (work, sick, travel, family, other). Unknown reason throws. A decline tells the branch admins (after commit, failures reported not thrown).
 

@@ -11,7 +11,7 @@
     <input type="hidden" name="reason" x-bind:value="reason">
 
     <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-console border border-control px-3 py-2 text-sm text-text has-[:checked]:border-primary has-[:checked]:bg-primary/10">
-        <input type="radio" name="who" value="everyone" x-model="who" class="h-4 w-4 accent-primary">
+        <input type="radio" name="who" value="everyone" x-model="who" checked class="h-4 w-4 accent-primary">
         {{ __('terms.duty_card.cover_everyone') }}
     </label>
 

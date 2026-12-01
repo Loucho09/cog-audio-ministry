@@ -199,7 +199,7 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Duty flows simple follow-ups (added 2026-12-01; see [[duty-ux-simple]]):
   - a. Remove or change an assignment from the week board (today only Filament can remove a duty). Recommend a small "Remove" link on a chip inside the picker row, calling `DutyRosterService::remove`.
   - b. Declined duties keep no reason in the database (it travels in the admin notification only). If admins want to see "Why?" on the board, add a nullable `decline_reason` column (additive) and show it on the red chip.
-  - c. The person asked to cover cannot say "I can't"; they ignore it and the requester cancels. Recommend a "Not me" button that tells the requester and reopens the request to everyone.
+  - c. The person asked to cover cannot say "I can't" (the requester now has "Ask everyone instead"). Recommend a "Not me" button that tells the requester and reopens the request to everyone.
   - d. A cover asked of everyone does not message anyone (same as before); it shows in "Duties that need cover". Recommend a branch-wide notification only if members miss them.
   - e. The duty card needs JavaScript for the "I can't" panel (Alpine). Without JS the member has "Yes, I'll serve" only. Recommend a no-JS fallback link to a plain page if old phones matter.
   - f. Week board assignments are silent until "Send to members" (the Filament roster still messages at once). Owner to confirm this difference is OK; alternative is to message on each pick.

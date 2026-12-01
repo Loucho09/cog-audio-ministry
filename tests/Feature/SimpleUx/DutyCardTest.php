@@ -27,6 +27,7 @@ it('tells the branch admins and the super-admin right away, with the reason', fu
     $admin = User::factory()->branchAdmin($duty->event->branch)->create();
     $otherAdmin = User::factory()->branchAdmin(Branch::factory()->create())->create();
     $super = User::factory()->superAdmin()->create();
+    $bystander = User::factory()->member($duty->event->branch)->create();
     Notification::fake();
 
     svc()->respond($duty, $member, DutyStatus::Declined, 'sick');
@@ -36,6 +37,8 @@ it('tells the branch admins and the super-admin right away, with the reason', fu
     Notification::assertSentTo($super, DutyDeclined::class);
     Notification::assertNotSentTo($otherAdmin, DutyDeclined::class);
     Notification::assertNotSentTo($member, DutyDeclined::class);
+    Notification::assertNotSentTo($bystander, DutyDeclined::class);
+    Notification::assertSentTimes(DutyDeclined::class, 2);
 });
 
 it('declines without a reason', function () {

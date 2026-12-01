@@ -245,3 +245,28 @@ it('forbids assigning on another branch and by a member', function () {
     $this->actingAs($member)->post(route('roster.send'))->assertForbidden();
     expect(DutyAssignment::count())->toBe(0);
 });
+
+it('sends once even when two sends run before the queue does anything', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $a = User::factory()->member($this->branch)->create();
+    svc()->assign($event, $role, $a, $this->admin, notify: false);
+    Notification::fake();
+
+    $first = wbBoard()->sendToMembers($this->admin, $this->branch, $this->monday);
+    $second = wbBoard()->sendToMembers(User::factory()->branchAdmin($this->branch)->create(), $this->branch, $this->monday);
+
+    expect($first)->toBe(1)->and($second)->toBe(0);
+    Notification::assertSentToTimes($a, DutyAssigned::class, 1);
+    expect(DutyAssignment::query()->where('user_id', $a->id)->value('notified_at'))->not->toBeNull();
+});
+
+it('does not re-send a duty the assign message already told', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $a = User::factory()->member($this->branch)->create();
+    Notification::fake();
+    svc()->assign($event, $role, $a, $this->admin);
+
+    expect(wbBoard()->week($this->admin, $this->monday)->unsent)->toBe(0)
+        ->and(wbBoard()->sendToMembers($this->admin, $this->branch, $this->monday))->toBe(0);
+    Notification::assertSentToTimes($a, DutyAssigned::class, 1);
+});

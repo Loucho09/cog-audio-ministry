@@ -39,6 +39,16 @@ class DutySwapController extends Controller
         );
     }
 
+    public function askEveryone(Request $request, DutySwap $swap): RedirectResponse
+    {
+        Gate::authorize('cancel', $swap);
+
+        return $this->run(
+            fn () => $this->swaps->askEveryoneInstead($swap, $request->user()),
+            __('terms.duty_card.cover_sent'),
+        );
+    }
+
     public function claim(Request $request, DutySwap $swap): RedirectResponse
     {
         Gate::authorize('claim', $swap);

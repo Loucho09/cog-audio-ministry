@@ -118,7 +118,7 @@ it('requires login to answer', function () {
 it('asks before declining and hides the buttons once the event has started', function () {
     $me = User::factory()->member(Branch::factory()->create())->create();
     memberDuty($me, ['name' => 'Fresh Event']);
-    memberDuty($me, [
+    $running = memberDuty($me, [
         'name' => 'Running Event',
         'starts_at' => now()->subHour(),
         'ends_at' => now()->addHour(),
@@ -130,5 +130,6 @@ it('asks before declining and hides the buttons once the event has started', fun
         ->assertSee("Yes, I'll serve: Fresh Event")
         ->assertSee('Running Event')
         ->assertDontSee("Yes, I'll serve: Running Event")
-        ->assertDontSee('Just decline: Running Event');
+        ->assertDontSee('Just decline: Running Event')
+        ->assertDontSee('data-duty-card="'.$running->id.'"', false);
 });

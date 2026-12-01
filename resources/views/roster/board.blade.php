@@ -145,7 +145,7 @@
                                 @if ($row['state'] === 'free')
                                     <button type="submit" name="user_id" value="{{ $row['user']->id }}" class="inline-flex min-h-11 items-center rounded-console border border-control px-4 text-sm text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ $row['user']->name }} · {{ __('terms.board.free') }}</button>
                                 @else
-                                    <span class="inline-flex min-h-11 items-center rounded-console border border-border px-4 text-sm text-muted line-through" aria-disabled="true">{{ $row['user']->name }} · {{ __('terms.board.'.$row['state']) }}</span>
+                                    <span class="inline-flex min-h-11 items-center rounded-console border border-border px-4 text-sm text-muted line-through" aria-disabled="true" aria-label="{{ $row['user']->name }}, {{ __('terms.board.'.$row['state']) }}">{{ $row['user']->name }} · {{ __('terms.board.'.$row['state']) }}</span>
                                 @endif
                             </li>
                         @endforeach
