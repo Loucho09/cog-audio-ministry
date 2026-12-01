@@ -5,6 +5,9 @@
     $mine = $state === ScanState::CanReturn;
     $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
     $since = fn ($date) => $date?->timezone(config('app.timezone'))->format('D, M j · g:i A');
+    // Tone per item status. Brand-only tones: no green or amber.
+    $statusTone = ['available' => 'done', 'borrowed' => 'waiting', 'maintenance' => 'needs-you', 'retired' => 'needs-you'][$item->status->value];
+    $reasonWords = ['name' => $borrowerFirstName ?? 'a former member', 'when' => $since($loan?->borrowed_at), 'branch' => $item->branch?->name];
 @endphp
 
 <x-app-layout :title="$item->name.' · Equipment'">
@@ -44,11 +47,8 @@
                 </div>
                 <div class="col-span-2">
                     <dt class="t-label text-text/70">Status</dt>
-                    <dd class="mt-1 flex items-center gap-2 font-mono text-text">
-                        @if ($item->status === \App\Enums\EquipmentStatus::Available)
-                            <span class="h-2 w-2 rounded-full bg-signal" aria-hidden="true"></span>
-                        @endif
-                        {{ $item->status->label() }}
+                    <dd class="mt-1">
+                        <x-status-pill :tone="$statusTone" :label="$item->status->label()" />
                     </dd>
                 </div>
             </dl>
@@ -58,37 +58,31 @@
                     @case(ScanState::CanBorrow)
                         <form method="POST" action="{{ route('equipment.borrow', $item) }}" x-data="{ busy: false }" @submit="busy = true" @pageshow.window="busy = false">
                             @csrf
-                            <button type="submit" x-bind:disabled="busy" class="{{ $btn }}">Borrow</button>
+                            <button type="submit" x-bind:disabled="busy" class="{{ $btn }}">{{ __('terms.things.borrow') }}</button>
                         </form>
                         @break
 
                     @case(ScanState::CanReturn)
-                        <p class="text-sm text-text">Borrowed by you since <span class="font-mono">{{ $since($loan->borrowed_at) }}</span>.</p>
+                        <p class="text-sm text-text">{{ __('terms.gear.borrowed_you', ['when' => $since($loan->borrowed_at)]) }}</p>
                         @if ($loan->due_at)
-                            <p class="mt-1 text-sm text-text">Due <span class="font-mono">{{ $since($loan->due_at) }}</span>.</p>
+                            <p class="mt-1 text-sm text-text">{{ __('terms.unavailable.due', ['when' => $since($loan->due_at)]) }}</p>
                         @endif
 
-                        @include('equipment._return-form', ['submitLabel' => 'Return'])
+                        @include('equipment._return-form')
                         @break
 
-                    @case(ScanState::BorrowedByOther)
-                        <p class="text-sm text-text">
-                            Borrowed by {{ $borrowerFirstName ?? 'a former member' }}
-                            since <span class="font-mono">{{ $since($loan->borrowed_at) }}</span>.
-                        </p>
-                        @if ($canReturnForOther)
-                            @include('equipment._return-form', ['submitLabel' => 'Return for them'])
+                    @default
+                        {{-- Plain reason (UnavailableReason): pill + sentence + one next step. --}}
+                        <x-status-pill :tone="$reason->tone()" :label="__('terms.unavailable.'.$reason->value.'.title', $reasonWords)" />
+                        <p class="mt-3 text-sm text-text">{{ __('terms.unavailable.'.$reason->value.'.detail', $reasonWords) }}</p>
+                        <p class="mt-1 text-sm font-semibold text-text">{{ __('terms.unavailable.'.$reason->value.'.next') }}</p>
+                        @if ($state === ScanState::BorrowedByOther && $loan?->due_at)
+                            <p class="mt-1 text-sm text-text">{{ __('terms.unavailable.due', ['when' => $since($loan->due_at)]) }}</p>
                         @endif
-                        @break
-
-                    @case(ScanState::Unavailable)
-                        <p class="text-base font-semibold text-text">Not available</p>
-                        <p class="mt-1 text-sm text-text/70">This item is in <span class="font-mono">{{ strtolower($item->status->label()) }}</span> status.</p>
-                        @break
-
-                    @case(ScanState::OtherBranch)
-                        <p class="text-sm text-text">This item belongs to {{ $item->branch?->name }}. You can borrow items from your own branch only.</p>
-                        @break
+                        @if ($state === ScanState::BorrowedByOther && $canReturnForOther)
+                            @include('equipment._return-form', ['heading' => __('terms.gear.return_for_them')])
+                        @endif
+                        <a href="{{ route('equipment.scanner') }}" class="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-primary-dark underline underline-offset-2 hover:no-underline dark:text-primary">{{ __('terms.things.scan_gear') }}</a>
                 @endswitch
             </div>
         </article>

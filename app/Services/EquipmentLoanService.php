@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\EquipmentStatus;
 use App\Enums\ReturnCondition;
 use App\Enums\ScanState;
+use App\Enums\UnavailableReason;
 use App\Exceptions\Equipment\EquipmentNotAvailable;
 use App\Exceptions\Equipment\EquipmentOtherBranch;
 use App\Exceptions\Equipment\NoOpenLoan;
@@ -42,6 +43,22 @@ class EquipmentLoanService
         }
 
         return ScanState::CanBorrow;
+    }
+
+    /**
+     * Plain reason this user cannot borrow the item, or null when they can borrow it
+     * or already hold it. Branch is checked first so outsiders never learn who has it.
+     */
+    public function unavailableReason(User $user, EquipmentItem $item): ?UnavailableReason
+    {
+        return match ($this->stateFor($user, $item)) {
+            ScanState::CanBorrow, ScanState::CanReturn => null,
+            ScanState::OtherBranch => UnavailableReason::OtherBranch,
+            ScanState::BorrowedByOther => UnavailableReason::BorrowedByOther,
+            ScanState::Unavailable => $item->status === EquipmentStatus::Retired
+                ? UnavailableReason::NotInUse
+                : UnavailableReason::BeingFixed,
+        };
     }
 
     public function borrow(User $user, EquipmentItem $item): EquipmentLoan

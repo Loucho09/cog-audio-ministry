@@ -238,4 +238,49 @@ return [
         'announcement_drafts_title' => ':count draft is not posted yet|:count drafts are not posted yet',
         'announcement_drafts_hint' => 'Finish and post it, or delete it.',
     ],
+
+    // Why gear cannot be borrowed (App\Enums\UnavailableReason) and the one next step.
+    'unavailable' => [
+        'borrowed_by_other' => [
+            'title' => 'Borrowed by :name',
+            'detail' => 'Since :when.',
+            'next' => 'Ask them to bring it back, or pick other gear.',
+        ],
+        'being_fixed' => [
+            'title' => 'Being fixed',
+            'detail' => 'This gear is not ready to borrow.',
+            'next' => 'Tell your admin if you need it soon.',
+        ],
+        'not_in_use' => [
+            'title' => 'Not in use',
+            'detail' => 'This gear was taken out of the list.',
+            'next' => 'Pick other gear.',
+        ],
+        'other_branch' => [
+            'title' => 'Belongs to :branch',
+            'detail' => 'You can borrow gear from your own branch only.',
+            'next' => 'Scan gear from your own branch.',
+        ],
+        'due' => 'Due back :when.',
+    ],
+
+    // Equipment screens (resources/views/equipment/*).
+    'gear' => [
+        'ready' => 'Ready to borrow',
+        'borrowed_you' => 'Borrowed by you since :when.',
+        'how_is_it' => 'How is it?',
+        'tap_one' => 'Tap one to bring it back.',
+        'note_label' => 'Add a short note if something is wrong (optional)',
+        'note_hint' => 'Example: the left cable is missing.',
+        'return_for_them' => 'Return for them',
+        'scan_title' => 'Scan gear',
+        'scan_lead' => 'Point the camera at the QR sticker, or type the code printed under it.',
+        'help_title' => 'Need help?',
+        'help_1' => 'Tap "Start camera" and allow the camera when your phone asks.',
+        'help_2' => 'Hold the phone steady about 20 cm from the sticker until it opens.',
+        'help_3' => 'Camera blocked? Open your browser settings, allow the camera for this site, then tap "Start camera" again.',
+        'help_4' => 'Still stuck? Type the code under the sticker, like EQ-0012.',
+        'not_found' => "We couldn't find that code. Check the numbers under the sticker and try again.",
+        'not_found_branch' => "We couldn't find that code in your branch. Check the numbers under the sticker and try again.",
+    ],
 ];

@@ -9,13 +9,9 @@ enum EquipmentStatus: string
     case Maintenance = 'maintenance';
     case Retired = 'retired';
 
+    /** Words live in lang/en/terms.php. */
     public function label(): string
     {
-        return match ($this) {
-            self::Available => 'Available',
-            self::Borrowed => 'Borrowed',
-            self::Maintenance => 'Maintenance',
-            self::Retired => 'Retired',
-        };
+        return __('terms.equipment.'.$this->value);
     }
 }
