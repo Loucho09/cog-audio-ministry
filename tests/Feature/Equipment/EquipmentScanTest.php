@@ -286,3 +286,22 @@ it('does not reveal the borrower to another branch', function () {
         ->assertDontSee('Ask them to bring it back')
         ->assertDontSee(route('equipment.return', $this->item), false);
 });
+
+it('does not leak live status to another branch', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $outsider = User::factory()->member($this->other)->create();
+
+    $this->actingAs($outsider)->get($this->url)
+        ->assertOk()
+        ->assertDontSee('Ready to borrow')
+        ->assertDontSee('>Borrowed<', false)
+        ->assertDontSee('Status');
+});
+
+it('sends the chosen condition in a hidden field so a disabled button cannot drop it', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+
+    $this->actingAs($this->member)->get($this->url)
+        ->assertSee('<input type="hidden" name="condition"', false)
+        ->assertSee("@click=\"condition = 'damaged'\"", false);
+});

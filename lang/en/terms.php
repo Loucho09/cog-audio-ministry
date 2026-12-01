@@ -266,7 +266,16 @@ return [
 
     // Equipment screens (resources/views/equipment/*).
     'gear' => [
-        'ready' => 'Ready to borrow',
+        'former_member' => 'a former member',
+        'branch' => 'Branch',
+        'location' => 'Location',
+        'status' => 'Status',
+        'saving' => 'Saving…',
+        'type_code' => 'Type the code',
+        'type_code_instead' => 'Type the code instead',
+        'find_item' => 'Find item',
+        'start_camera' => 'Start camera',
+        'stop_camera' => 'Stop camera',
         'borrowed_you' => 'Borrowed by you since :when.',
         'how_is_it' => 'How is it?',
         'tap_one' => 'Tap one to bring it back.',
