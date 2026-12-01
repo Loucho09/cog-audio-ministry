@@ -8,6 +8,7 @@ use App\Services\DutyReport;
 use App\Support\ReportFilter;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
@@ -65,7 +66,10 @@ class Reports extends Page
                     return null;
                 }
 
-                return new ReportFilter(CarbonImmutable::parse($this->from), CarbonImmutable::parse($this->to), $branchId);
+                $from = $this->parseDate($this->from);
+                $to = $this->parseDate($this->to);
+
+                return $from && $to ? new ReportFilter($from, $to, $branchId) : null;
             }
 
             return ReportFilter::fromPreset($this->period, $branchId);
@@ -74,21 +78,33 @@ class Reports extends Page
         }
     }
 
-    public function downloadMembers(): StreamedResponse
+    /** Strict Y-m-d only; anything else (typed by hand or sent by a script) counts as not picked. */
+    private function parseDate(string $value): ?CarbonImmutable
+    {
+        $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $date && $date->format('Y-m-d') === $value ? $date : null;
+    }
+
+    public function downloadMembers(): ?StreamedResponse
     {
         return $this->download('members');
     }
 
-    public function downloadDutyRoles(): StreamedResponse
+    public function downloadDutyRoles(): ?StreamedResponse
     {
         return $this->download('duty-roles');
     }
 
-    private function download(string $table): StreamedResponse
+    private function download(string $table): ?StreamedResponse
     {
         abort_unless(static::canAccess(), 403);
         $filter = $this->filter();
-        abort_if($filter === null, 422);
+        if ($filter === null) {
+            Notification::make()->title('Please pick a valid period first.')->danger()->send();
+
+            return null;
+        }
 
         return app(DutyReport::class)->csv($this->viewer(), $filter, $table);
     }

@@ -21,6 +21,9 @@ class DutyReport
 {
     public const TABLES = ['members', 'duty-roles'];
 
+    /** @var array<string, EloquentCollection<int, DutyAssignment>> one fetch per viewer and filter */
+    private array $fetched = [];
+
     /** @return array{total:int, accepted:int, declined:int, no_reply:int, covered:int} */
     public function totals(User $viewer, ReportFilter $filter): array
     {
@@ -41,7 +44,7 @@ class DutyReport
         return $this->assignments($viewer, $filter)
             ->groupBy(fn ($d) => $d->user_id ? 'u'.$d->user_id : 'g'.mb_strtolower((string) $d->guest_name))
             ->map(fn ($group) => $this->row(
-                $group->first()->user_id ? (string) $group->first()->user?->name : 'Guest: '.$group->first()->guest_name,
+                $group->first()->user_id ? (string) ($group->first()->user?->name ?? 'Unknown member') : 'Guest: '.($group->first()->guest_name ?: 'Unknown'),
                 $group,
             ))
             ->sortBy(fn (ReportRow $r) => mb_strtolower($r->label))
@@ -54,7 +57,7 @@ class DutyReport
         return $this->assignments($viewer, $filter)
             ->groupBy('duty_role_id')
             ->map(fn ($group) => $this->row(
-                (string) $group->first()->dutyRole?->name,
+                (string) ($group->first()->dutyRole?->name ?? 'Unknown duty'),
                 $group,
                 // Distinct members still serving (not declined). Guests have no account, so they are not counted.
                 $group->filter(fn ($d) => $d->user_id && $d->status !== DutyStatus::Declined)->pluck('user_id')->unique()->count(),
@@ -82,6 +85,7 @@ class DutyReport
 
         return response()->streamDownload(function () use ($rows, $header, $isMembers) {
             $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows names like Muñoz correctly
             fputcsv($out, $header);
             foreach ($rows as $r) {
                 $cells = $isMembers
@@ -96,7 +100,11 @@ class DutyReport
     /** Stops spreadsheet apps from running a cell as a formula. */
     private function safeCell(mixed $value): mixed
     {
-        if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        if (is_string($value) && in_array(ltrim($value, " \t\r\n")[0] ?? '', ['=', '+', '-', '@'], true)) {
+            return "'".$value;
+        }
+
+        if (is_string($value) && in_array($value[0] ?? '', ["\t", "\r"], true)) {
             return "'".$value;
         }
 
@@ -110,9 +118,16 @@ class DutyReport
             throw new AuthorizationException('Reports are for admins only.');
         }
 
+        $key = $viewer->getKey().'|'.$filter->from->toDateString().'|'.$filter->to->toDateString().'|'.($filter->branchId ?? 'all');
+        if (isset($this->fetched[$key])) {
+            return $this->fetched[$key];
+        }
+
         $query = DutyAssignment::query()
             ->visibleTo($viewer)
-            ->whereHas('event', fn ($q) => $q->whereBetween('starts_at', [$filter->from, $filter->to]))
+            ->join('events', 'events.id', '=', 'duty_assignments.event_id')
+            ->whereBetween('events.starts_at', [$filter->from, $filter->to])
+            ->select('duty_assignments.*')
             ->with(['user:id,name', 'dutyRole:id,name']);
 
         // Only a super-admin may pick a branch; a branch-admin is already limited by visibleTo().
@@ -120,7 +135,7 @@ class DutyReport
             $query->where('duty_assignments.branch_id', $filter->branchId);
         }
 
-        return $query->get();
+        return $this->fetched[$key] = $query->get();
     }
 
     private function isCovered(DutyAssignment $duty): bool

@@ -71,3 +71,16 @@ it('downloads a CSV for the same filters', function () {
         ->call('downloadDutyRoles')
         ->assertFileDownloaded();
 });
+
+it('does not crash on garbage dates', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->a)->create());
+
+    Livewire::test(Reports::class)
+        ->set('period', 'custom')
+        ->set('from', 'abc')
+        ->set('to', '2026-13-45')
+        ->assertOk()
+        ->assertSee('Please pick a start and end date')
+        ->call('downloadMembers')
+        ->assertNotified();
+});

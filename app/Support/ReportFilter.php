@@ -25,7 +25,7 @@ final class ReportFilter
             throw new InvalidArgumentException('The end date must not be before the start date.');
         }
 
-        if ($this->from->diffInDays($this->to) > self::MAX_DAYS) {
+        if ($this->from->diffInDays($this->to->startOfDay()) > self::MAX_DAYS) {
             throw new InvalidArgumentException('The report period can be at most '.self::MAX_DAYS.' days.');
         }
     }

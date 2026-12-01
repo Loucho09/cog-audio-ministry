@@ -146,3 +146,61 @@ it('throws for an unknown CSV table', function () {
 
     $this->report->csv($admin, monthFilter(), 'secrets');
 })->throws(InvalidArgumentException::class);
+
+function csvBody($response): string
+{
+    ob_start();
+    $response->sendContent();
+
+    return ob_get_clean();
+}
+
+it('gives a branch-admin only their own branch in the CSV even when asking for another', function () {
+    $ana = User::factory()->member($this->a)->create(['name' => 'Ana Alpha']);
+    $ben = User::factory()->member($this->b)->create(['name' => 'Ben Beta']);
+    reportDuty($this->a, DutyStatus::Accepted, $ana);
+    reportDuty($this->b, DutyStatus::Accepted, $ben);
+    $admin = User::factory()->branchAdmin($this->a)->create();
+
+    $body = csvBody($this->report->csv($admin, monthFilter($this->b->id), 'members'));
+
+    expect($body)->toContain('Ana Alpha')->not->toContain('Ben Beta')->and(str_starts_with($body, "\xEF\xBB\xBF"))->toBeTrue();
+});
+
+it('gives a branch-admin without a branch nothing', function () {
+    reportDuty($this->a, DutyStatus::Accepted);
+    $admin = User::factory()->branchAdmin($this->a)->create(['branch_id' => null]);
+
+    expect(fn () => $this->report->totals($admin, monthFilter()))->toThrow(AuthorizationException::class);
+});
+
+it('includes 23:59 on the last day and excludes midnight after', function () {
+    $day = CarbonImmutable::parse('2026-03-10');
+    reportDuty($this->a, DutyStatus::Accepted, at: $day->setTime(23, 59));
+    reportDuty($this->a, DutyStatus::Accepted, at: $day->addDay()->setTime(0, 0));
+    $admin = User::factory()->branchAdmin($this->a)->create();
+
+    expect($this->report->totals($admin, new ReportFilter($day->subDay(), $day))['total'])->toBe(1);
+});
+
+it('accepts exactly 366 days but not 367', function () {
+    $from = CarbonImmutable::parse('2025-01-01');
+
+    expect(new ReportFilter($from, $from->addDays(366)))->toBeInstanceOf(ReportFilter::class);
+    expect(fn () => new ReportFilter($from, $from->addDays(367)))->toThrow(InvalidArgumentException::class);
+});
+
+it('escapes a formula cell that starts with a space', function () {
+    $evil = User::factory()->member($this->a)->create(['name' => '  =1+1']);
+    reportDuty($this->a, DutyStatus::Accepted, $evil);
+    $admin = User::factory()->branchAdmin($this->a)->create();
+
+    expect(csvBody($this->report->csv($admin, monthFilter(), 'members')))->toContain("'  =1+1");
+});
+
+it('labels a guest without a name', function () {
+    reportDuty($this->a, DutyStatus::Accepted, null, null, null, ['user_id' => null, 'guest_name' => null]);
+    $admin = User::factory()->branchAdmin($this->a)->create();
+
+    expect($this->report->byMember($admin, monthFilter())->first()->label)->toBe('Guest: Unknown');
+});
