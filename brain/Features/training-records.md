@@ -46,6 +46,12 @@ Authorization (can the actor manage records at all) stays in `TrainingRecordPoli
 - Super-admin: everything, plus skills CRUD.
 - `/admin` stays admin-only.
 
+## Notes from slice 1 build
+- Only accounts with the `member` role can be trained (same eligibility as the duty roster).
+- Deleting a member account deletes their training history (`user_id` cascade). Trainer / recorder are set to null instead.
+- Editing an old record whose skill was later deactivated is allowed (typo fixes); switching a record TO an inactive skill is not.
+- `currentSkills()`: latest record wins, even if it is a lower level.
+
 ## Out of scope (v1)
 - Certificates, file uploads, expiry/renewal reminders.
 - Members requesting training or self-reporting.
