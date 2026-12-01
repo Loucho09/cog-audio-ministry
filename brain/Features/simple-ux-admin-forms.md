@@ -1,5 +1,5 @@
 # Simple UX Phase 6: Admin forms
-Status: in progress (2026-12-01, branch `feature/simple-ux-admin-forms`, auto-approved under autonomous run mode 2026-12-01)
+Status: done (built, owner browser check pending) (2026-12-01, branch `feature/simple-ux-admin-forms`, auto-approved under autonomous run mode 2026-12-01)
 Phase: 6 of [[simple-ux]]
 Goal: the two admin forms that confused people read in plain words. Training uses Glossary level words and shows ONE trainer field. Announcements show a live preview and three clear choices: Post now, Schedule, Save draft.
 Users: branch-admin, super-admin (Filament `/admin`). Members never reach these forms.
@@ -26,3 +26,9 @@ Custom Livewire pages, new packages, role or auth changes, editing `publish_at` 
 
 ## Tasks
 [[simple-ux-admin-forms-tasks]]
+
+## Notes
+- Choice is a radio (Post now / Schedule / Save draft) plus one Save button, not three buttons: Filament create/edit pages have one submit, and the radio keeps the preview in step with the choice. Recommended and auto-approved.
+- Posting a draft already notified once never re-notifies (`notified_at` claim). Switching a live post to draft hides it; `notified_at` stays.
+- Filament has no custom theme, so the preview uses Filament's own `x-filament::section` and `badge` (no brand-green/amber, no custom classes that the panel CSS would purge).
+- Backlog: Skill and other Filament forms still use developer wording.

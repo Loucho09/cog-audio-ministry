@@ -14,7 +14,7 @@ Rules: [[simple-ux-principles]] · Words: [[Glossary]]
 | 3 | Admin home to-do inbox (branch-scoped counts) | [[simple-ux-admin-inbox]] | built 2026-12-01 (`feature/simple-ux-admin-inbox`, not merged; owner check pending) |
 | 4 | Duty flows: week board, two-button duty card, cover tracker | [[duty-ux-simple]] | built 2026-12-01 (`feature/duty-ux-simple`, not merged; owner check pending) |
 | 5 | Equipment: 3 condition buttons, reason when unavailable, scanner help | [[simple-ux-equipment]] | built 2026-12-01 (`feature/simple-ux-equipment`, not merged; owner check pending) |
-| 6 | Admin forms: training levels wording, one trainer field, announcement preview + Post now / Schedule / Save draft | later | not planned |
+| 6 | Admin forms: training levels wording, one trainer field, announcement preview + Post now / Schedule / Save draft | [[simple-ux-admin-forms]] | built 2026-12-01 (`feature/simple-ux-admin-forms`, not merged; owner check pending) |
 | 7 | Join and first login wording, duplicate-email message, forced password reason | later | not planned |
 
 ## Step 0: branch state (checked 2026-12-01)
