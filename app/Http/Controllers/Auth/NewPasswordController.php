@@ -57,6 +57,12 @@ class NewPasswordController extends Controller
             'token' => ['required'],
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'password.required' => __('auth.messages.password_required'),
+            'password.confirmed' => __('auth.messages.password_confirmed'),
+            'password.min' => __('auth.messages.password_min', ['min' => config('ministry.password_min')]),
+            'password.letters' => __('auth.messages.password_letters'),
+            'password.numbers' => __('auth.messages.password_numbers'),
         ]);
 
         // Here we will attempt to reset the user's password. If it is successful we

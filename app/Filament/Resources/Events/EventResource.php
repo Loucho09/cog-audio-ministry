@@ -190,21 +190,24 @@ class EventResource extends Resource
                     }
                 }]),
             DateTimePicker::make('ends_at')->label('Ends at')->timezone(config('app.timezone'))->seconds(false)->required()->after('starts_at'),
-            Textarea::make('notes')->rows(3)->maxLength(2000),
+            Textarea::make('notes')->label(__('terms.admin_form.event_notes'))->rows(3)->maxLength(2000),
             Repeater::make('dutySlots')
-                ->label('Duty slots')
-                ->addActionLabel('Add role')
+                ->label(__('terms.admin_form.event_spots'))
+                ->helperText(__('terms.admin_form.event_spots_hint'))
+                ->addActionLabel(__('terms.admin_form.event_add_spot'))
                 ->defaultItems(0)
                 ->columns(2)
                 ->schema([
                     Select::make('duty_role_id')
-                        ->label('Role')
+                        ->label(__('terms.admin_form.event_spot'))
                         ->options(fn (Get $get, ?Event $record) => self::roleOptions($get('../../branch_id'), $record))
                         ->required()
                         ->distinct()
                         ->searchable()
                         ->rules([fn (Get $get, ?Event $record) => self::roleRule($get('../../branch_id'), $record)]),
                     TextInput::make('quantity')
+                        ->label(__('terms.admin_form.event_how_many'))
+                        ->helperText(__('terms.admin_form.event_how_many_hint'))
                         ->required()
                         ->integer()
                         ->minValue(1)

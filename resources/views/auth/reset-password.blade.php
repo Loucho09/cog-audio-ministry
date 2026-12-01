@@ -17,6 +17,7 @@
         @else
             {{ __('Enter a new password for your account.') }}
         @endif
+        {{ __('auth.why_own_password') }}
     </p>
 
     @if ($linkExpired)
@@ -59,7 +60,7 @@
         <div>
             <x-input-label for="password" :value="$isInvite ? __('Password') : __('New password')" />
             <x-password-input id="password" name="password" required autofocus x-model="pw" aria-describedby="password-hint" />
-            <p id="password-hint" class="mt-1 text-xs text-text/70">{{ __('At least 10 characters, with letters and numbers.') }}</p>
+            <p id="password-hint" class="mt-1 text-xs text-text/70">{{ __('auth.rules', ['min' => config('ministry.password_min')]).' '.__('auth.rules_example') }}</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
