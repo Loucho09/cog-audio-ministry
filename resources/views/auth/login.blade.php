@@ -9,7 +9,7 @@
     $emailFieldErrors = $emailErrors->reject(fn ($message) => $message === $throttleMessage)->values()->all();
 @endphp
 
-<x-guest-layout :title="__('Log in')" :split="true">
+<x-guest-layout :title="__('Log in')" :description="__('Log in to the COG Audio Ministry member area to see your duties and schedule.')" :split="true">
     <!-- Session Status (success alert) -->
     @if (session('status'))
         <div role="status" class="mb-5 flex items-start gap-3 rounded-xl border border-primary-dark/40 bg-primary-dark/10 px-4 py-3 text-sm font-medium text-text">

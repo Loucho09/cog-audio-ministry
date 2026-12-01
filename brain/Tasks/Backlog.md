@@ -215,3 +215,7 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Scheduled emailed reports.
   - Admin reports page uses inline styles (no Filament custom theme); revisit in Phase 7 polish.
 - Content-Security-Policy: skipped in v1 (2026-12-01). Alpine, Filament and three.js/GSAP need a tuned policy with nonces; try Report-Only first.
+- A11y (Phase 7 slice 4, 2026-12-01): hero console keys (MUTE/SOLO, channel buttons) measure about 16-20px tall, below the 44px tap target. Recommend an invisible enlarged hit area (`::after` inset) or a larger key on phones; design-touching, owner to choose.
+- A11y: gallery `<img>` tags have no intrinsic width/height. The tile box is fixed by CSS, so layout shift is already 0. To add the attributes, store width/height on gallery images at upload (backend, owner to approve).
+- A11y: dashboard logs a browser console error "Transition was aborted ... ViewTransition" on every load after login. Likely a Livewire/Filament view-transition navigate. Recommend turning view transitions off for the member area and re-checking.
+- Perf: Lighthouse is not installed and `npx lighthouse` needs a download, so no Lighthouse score yet. Measured locally at 360px (Playwright, `php artisan serve`): homepage LCP ~560ms, load ~580ms, 12 requests, ~424 KB transfer. Run Lighthouse on the staging host before launch.

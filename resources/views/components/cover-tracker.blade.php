@@ -18,7 +18,7 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'rounded-console border border-border bg-surface p-4']) }} data-cover-tracker="{{ $swap->id }}">
-    <h4 class="text-base font-semibold text-text">{{ __('terms.duty_card.your_cover') }}</h4>
+    <h3 class="text-base font-semibold text-text">{{ __('terms.duty_card.your_cover') }}</h3>
     <x-step-tracker class="mt-4" :steps="$steps" :current="$current" :label="__('terms.duty_card.your_cover')" />
     <p class="mt-4 text-sm text-text">{{ __('terms.duty_card.still_on_duty') }}</p>
 

@@ -25,7 +25,7 @@
     --k1: #2b3444;
     --k2: #191f2a;
     --bt: #9fb0c6;
-    --sc: #6b7c92;
+    --sc: #7389a0; /* 5.2:1 on the dark desk (was #6b7c92 at 4.4:1) */
     --slot: #010203;
     --mbg: #020305;
     --cap1: #eef2f6;
@@ -82,7 +82,7 @@ html:not(.dark) .cx {
     --k1: #fff;
     --k2: #e2e8ef;
     --bt: #334155;
-    --sc: #64748b;
+    --sc: #5b6b80; /* 4.8:1 on the light desk (was #64748b at 4.2:1) */
     --slot: #5b6675;
     --mbg: #b9c3cf;
     --cap1: #fff;
