@@ -313,7 +313,7 @@ return [
         'when_draft' => 'Save draft',
         'when_now_hint' => 'Members see it right away.',
         'when_later_hint' => 'It posts by itself at the time you pick.',
-        'when_draft_hint' => 'Only admins see it. Nobody is told.',
+        'when_draft_hint' => 'Only admins see it. Nobody is told. A post members were already told about is not announced again if you post it again.',
         'schedule_at' => 'Post on (date and time)',
         'schedule_at_hint' => 'Pick a time in the future.',
         'schedule_in_past' => 'Pick a time in the future, or choose Post now.',
