@@ -13,12 +13,14 @@ use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -62,6 +64,34 @@ class AnnouncementResource extends Resource
         return $data;
     }
 
+    /**
+     * Turns the plain "what do you want to do" choice into publish_at (the only column that matters):
+     * Post now = now (a post that is already live keeps its time), Schedule = the picked time, Save draft = null.
+     * The UI-only `when` key is removed. Notifications stay in the Create/Edit pages and key off status().
+     */
+    public static function applyWhen(array $data, ?Announcement $record = null): array
+    {
+        $when = $data['when'] ?? ($record?->publish_at === null ? 'draft' : 'now');
+        unset($data['when']);
+
+        $data['publish_at'] = match ($when) {
+            'later' => $data['publish_at'] ?? null,
+            'draft' => null,
+            default => $record?->publish_at !== null && $record->publish_at->lte(now()) ? $record->publish_at : now(),
+        };
+
+        return $data;
+    }
+
+    private static function whenFromRecord(?Announcement $record): string
+    {
+        return match ($record?->status()) {
+            Announcement::STATUS_DRAFT => 'draft',
+            Announcement::STATUS_SCHEDULED => 'later',
+            default => 'now',
+        };
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -69,32 +99,95 @@ class AnnouncementResource extends Resource
                 ->label('Branch')
                 ->options(fn () => Branch::query()->orderBy('name')->pluck('name', 'id'))
                 ->placeholder('All branches')
-                ->helperText('Leave empty to post to every branch.')
+                ->helperText(__('terms.admin_form.branch_hint'))
                 ->searchable()
+                ->live()
                 ->visible(fn () => self::isSuperAdmin()),
-            TextInput::make('title')->required()->maxLength(120),
+            TextInput::make('title')->required()->maxLength(120)->live(debounce: 400),
             Textarea::make('body')
                 ->required()
                 ->rows(6)
                 ->maxLength(2000)
+                ->live(debounce: 400)
                 ->helperText('Plain text. Line breaks are kept.'),
+            View::make('filament.announcement-preview')
+                ->viewData(fn (Get $get): array => [
+                    'title' => (string) $get('title'),
+                    'body' => (string) $get('body'),
+                    'pinned' => (bool) $get('is_pinned'),
+                    'branch' => self::previewBranch($get('branch_id')),
+                    'when' => $get('when') ?? 'now',
+                    'at' => self::safeDate($get('publish_at')),
+                ])
+                ->columnSpanFull(),
+            Radio::make('when')
+                ->label(__('terms.admin_form.when'))
+                ->options([
+                    'now' => __('terms.admin_form.when_now'),
+                    'later' => __('terms.admin_form.when_later'),
+                    'draft' => __('terms.admin_form.when_draft'),
+                ])
+                ->descriptions([
+                    'now' => __('terms.admin_form.when_now_hint'),
+                    'later' => __('terms.admin_form.when_later_hint'),
+                    'draft' => __('terms.admin_form.when_draft_hint'),
+                ])
+                ->default('now')
+                ->afterStateHydrated(fn (Radio $component, ?Announcement $record) => $record ? $component->state(self::whenFromRecord($record)) : null)
+                ->required()
+                ->live(),
             DateTimePicker::make('publish_at')
-                ->label('Publish at')
+                ->label(__('terms.admin_form.schedule_at'))
                 ->seconds(false)
-                ->default(fn () => now())
-                ->helperText('A time now or earlier publishes right away; a later time schedules it. Clear it to keep a draft.'),
+                ->live()
+                ->helperText(__('terms.admin_form.schedule_at_hint'))
+                ->visible(fn (Get $get) => $get('when') === 'later')
+                ->required(fn (Get $get) => $get('when') === 'later')
+                ->rules([fn (Get $get) => self::futureRule($get('when'))]),
             DateTimePicker::make('expires_at')
-                ->label('Expires at (optional)')
+                ->label(__('terms.admin_form.expires'))
                 ->seconds(false)
-                ->rules([fn (Get $get) => self::expiryRule($get('publish_at'))]),
-            Toggle::make('is_pinned')->label('Pin to top'),
-            Toggle::make('send_email')->label('Also email members')
-                ->helperText('Members who turned email notifications off still only get the bell item.'),
-            Toggle::make('is_public')->label('Show on homepage'),
+                ->helperText(__('terms.admin_form.expires_hint'))
+                ->rules([fn (Get $get) => self::expiryRule($get('when') === 'later' ? $get('publish_at') : null)]),
+            Toggle::make('is_pinned')->label(__('terms.admin_form.pin'))->live(),
+            Toggle::make('send_email')->label(__('terms.admin_form.email'))
+                ->helperText(__('terms.admin_form.email_hint')),
+            Toggle::make('is_public')->label(__('terms.admin_form.homepage')),
         ]);
     }
 
-    /** Expiry must come after the publish time (or be in the future for a draft). */
+    /** Half-typed or invalid dates become null so the preview never errors. */
+    private static function safeDate(mixed $value): ?Carbon
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value, config('app.timezone'));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private static function previewBranch(mixed $selected): string
+    {
+        $branchId = self::isSuperAdmin() ? $selected : auth()->user()?->branch_id;
+
+        return filled($branchId) ? (string) Branch::query()->whereKey($branchId)->value('name') : __('terms.admin_form.preview_all');
+    }
+
+    /** A scheduled time must still be ahead; otherwise the admin should choose Post now. */
+    private static function futureRule(mixed $when): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($when): void {
+            if ($when === 'later' && filled($value) && Carbon::parse($value, config('app.timezone'))->lte(now())) {
+                $fail(__('terms.admin_form.schedule_in_past'));
+            }
+        };
+    }
+
+    /** Expiry must come after the publish time (or be in the future when posting now or saving a draft). */
     private static function expiryRule(mixed $publishAt): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) use ($publishAt): void {
@@ -107,7 +200,7 @@ class AnnouncementResource extends Resource
             $floor = filled($publishAt) ? Carbon::parse($publishAt, $tz) : now();
 
             if ($expires->lessThanOrEqualTo($floor)) {
-                $fail('Expiry must be after the publish time.');
+                $fail(__('terms.admin_form.expires_after'));
             }
         };
     }
@@ -122,7 +215,7 @@ class AnnouncementResource extends Resource
                 TextColumn::make('status')
                     ->badge()
                     ->state(fn (Announcement $record) => $record->status())
-                    ->formatStateUsing(fn (string $state) => ucfirst($state))
+                    ->formatStateUsing(fn (string $state) => __('terms.announcement.'.$state))
                     ->color(fn (string $state) => match ($state) {
                         Announcement::STATUS_LIVE => 'success',
                         Announcement::STATUS_SCHEDULED => 'info',
@@ -130,7 +223,7 @@ class AnnouncementResource extends Resource
                         default => 'warning',
                     }),
                 IconColumn::make('is_pinned')->label('Pinned')->boolean(),
-                TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder('Draft')->sortable(),
+                TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder(__('terms.announcement.draft'))->sortable(),
                 TextColumn::make('expires_at')->label('Expires')->dateTime('M j, Y g:i A')->placeholder('Never'),
             ])
             ->filters([
@@ -145,10 +238,10 @@ class AnnouncementResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
                 SelectFilter::make('status')
                     ->options([
-                        Announcement::STATUS_DRAFT => 'Draft',
-                        Announcement::STATUS_SCHEDULED => 'Scheduled',
-                        Announcement::STATUS_LIVE => 'Live',
-                        Announcement::STATUS_EXPIRED => 'Expired',
+                        Announcement::STATUS_DRAFT => __('terms.announcement.draft'),
+                        Announcement::STATUS_SCHEDULED => __('terms.announcement.scheduled'),
+                        Announcement::STATUS_LIVE => __('terms.announcement.live'),
+                        Announcement::STATUS_EXPIRED => __('terms.announcement.expired'),
                     ])
                     ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) ? $query->withStatus($data['value']) : $query),
                 TernaryFilter::make('is_pinned')->label('Pinned'),

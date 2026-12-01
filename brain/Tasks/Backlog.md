@@ -205,3 +205,5 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - f. Week board assignments are silent until "Send to members" (the Filament roster still messages at once). Owner to confirm this difference is OK; alternative is to message on each pick.
   - g. The older admin dashboard "Needs attention" tiles and cards still use `rounded-2xl` and repeat the inbox. Recommend dropping the tiles and aligning the rest in one pass.
   - h. A branch with no events this week shows an empty board. "Create this month's services" still lives in Filament; recommend an in-board button later.
+
+- Simple UX follow-up: other Filament forms (skills, events, equipment) still use developer wording; apply `terms.admin_form` style labels. Recommended: do with Phase 7 wording pass. See [[simple-ux-admin-forms]].
