@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\AdminDashboardData;
 use App\Actions\UpcomingServices;
-use App\Enums\AvailabilityPart;
 use App\Enums\DutyStatus;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
 use App\Filament\Resources\Events\EventResource;
@@ -16,6 +15,7 @@ use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Services\AdminTodo;
 use App\Services\DutyRosterService;
+use App\Services\DutySwapService;
 use App\Services\EquipmentLoanService;
 use App\Services\MemberTodo;
 use App\Services\TrainingRecordService;
@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo, private AdminTodo $adminTodo) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo, private AdminTodo $adminTodo, private DutySwapService $swaps) {}
 
     public function __invoke(Request $request): View
     {
@@ -79,44 +79,14 @@ class DashboardController extends Controller
             ->where('duty_assignments.user_id', $user->id)
             ->whereIn('duty_assignments.status', [DutyStatus::Assigned, DutyStatus::Accepted, DutyStatus::Declined, DutyStatus::SwapRequested])
             ->where('events.ends_at', '>=', now())
-            ->with(['event.branch', 'dutyRole', 'swaps' => fn ($q) => $q->live()->with('claimedBy')])
+            ->with(['event.branch', 'dutyRole', 'swaps' => fn ($q) => $q->live()->with('claimedBy', 'requestedUser')])
             ->orderBy('events.starts_at')
-            ->get();
-
-        // Load the user's active duties and upcoming unavailability once, then filter in PHP.
-        // Rules mirror DutyRosterService::isServingDuring (time overlap on active duties) and
-        // MemberUnavailability::blocks (event date + whole day or the event's AM/PM block).
-        $activeDuties = DutyAssignment::query()
-            ->active()
-            ->where('user_id', $user->id)
-            ->whereHas('event', fn ($q) => $q->where('ends_at', '>', now()))
-            ->with('event')
             ->get();
 
         $unavailability = MemberUnavailability::query()->where('user_id', $user->id)->upcoming()->orderBy('date')->get();
 
-        $openSwaps = DutySwap::query()
-            ->claimableBy($user)
-            ->with(['assignment.event', 'assignment.dutyRole', 'offeredBy'])
-            ->get()
-            ->filter(function (DutySwap $swap) use ($activeDuties, $unavailability) {
-                $event = $swap->assignment->event;
-
-                $serving = $activeDuties->contains(fn (DutyAssignment $duty) => $duty->event->starts_at->lt($event->ends_at)
-                    && $duty->event->ends_at->gt($event->starts_at));
-
-                if ($serving) {
-                    return false;
-                }
-
-                $date = $event->starts_at->copy()->setTimezone(config('app.timezone'))->toDateString();
-                $block = $event->block();
-
-                return ! $unavailability->contains(fn (MemberUnavailability $entry) => $entry->date->toDateString() === $date
-                    && in_array($entry->part, [AvailabilityPart::WholeDay, $block], true));
-            })
-            ->sortBy(fn (DutySwap $swap) => $swap->assignment->event->starts_at)
-            ->values();
+        // The "can this member take it?" rule lives in DutySwapService::coverableBy.
+        $openSwaps = $this->swaps->coverableBy($user);
 
         $claimedSwaps = DutySwap::query()
             ->live()
@@ -147,6 +117,10 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        // Free teammates for "Ask one person", for duties that can still ask for cover (answered or not).
+        $coverPeople = $needsReply->concat($upcomingDuties->filter(fn (DutyAssignment $duty) => $duty->status === DutyStatus::Accepted && ! $duty->event->hasStarted()))
+            ->mapWithKeys(fn (DutyAssignment $duty) => [$duty->id => $this->swaps->coverCandidates($duty, $user)]);
+
         $declinedDuties = $duties
             ->filter(fn (DutyAssignment $duty) => $duty->status === DutyStatus::Declined)
             ->values();
@@ -161,6 +135,7 @@ class DashboardController extends Controller
             'availability' => $availability,
             'duties' => $duties,
             'needsReply' => $needsReply,
+            'coverPeople' => $coverPeople,
             'upcomingDuties' => $upcomingDuties,
             'declinedDuties' => $declinedDuties,
             'openSwaps' => $openSwaps,

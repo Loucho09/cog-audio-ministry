@@ -2,13 +2,10 @@
 
 namespace App\Services;
 
-use App\Enums\AvailabilityPart;
 use App\Enums\DutyStatus;
 use App\Models\Announcement;
 use App\Models\DutyAssignment;
-use App\Models\DutySwap;
 use App\Models\EquipmentLoan;
-use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Notifications\AnnouncementPosted;
 use App\Notifications\DutySwapUpdated;
@@ -33,6 +30,8 @@ class MemberTodo
 
     /** Unread notifications loaded once per call to for(). @var Collection<int, DatabaseNotification>|null */
     private ?Collection $notices = null;
+
+    public function __construct(private DutySwapService $swaps) {}
 
     /** @return Collection<int, TodoItem> needs-you first, then waiting, done, info; stable inside each group */
     public function for(User $member): Collection
@@ -117,33 +116,8 @@ class MemberTodo
      */
     private function coverRequests(User $member): Collection
     {
-        if ($member->branch_id === null) {
-            return collect();
-        }
-
-        $swaps = DutySwap::query()->claimableBy($member)->with('assignment.event')->get();
-
-        if ($swaps->isEmpty()) {
-            return collect();
-        }
-
-        $active = DutyAssignment::query()->active()->where('user_id', $member->id)
-            ->whereHas('event', fn ($q) => $q->where('ends_at', '>', now()))
-            ->with('event')->get();
-        $away = MemberUnavailability::query()->where('user_id', $member->id)->upcoming()->get();
-
-        $count = $swaps->filter(function (DutySwap $swap) use ($active, $away) {
-            $event = $swap->assignment->event;
-
-            if ($active->contains(fn (DutyAssignment $d) => $d->event->starts_at->lt($event->ends_at) && $d->event->ends_at->gt($event->starts_at))) {
-                return false;
-            }
-
-            $date = $event->starts_at->copy()->setTimezone(config('app.timezone'))->toDateString();
-
-            return ! $away->contains(fn (MemberUnavailability $a) => $a->date->toDateString() === $date
-                && in_array($a->part, [AvailabilityPart::WholeDay, $event->block()], true));
-        })->count();
+        // The rule lives in DutySwapService::coverableBy (same list as the dashboard "Duties that need cover").
+        $count = $this->swaps->coverableBy($member)->count();
 
         if ($count === 0) {
             return collect();
@@ -166,6 +140,8 @@ class MemberTodo
     private function swapResults(User $member): Collection
     {
         return $this->unreadNotices($member, DutySwapUpdated::class)
+            // "Can you cover?" asks are already shown as the cover-requests card with its own button.
+            ->reject(fn (DatabaseNotification $notice) => ($notice->data['type'] ?? '') === DutySwapUpdated::REQUESTED)
             ->map(function (DatabaseNotification $notice) {
                 [$tone, $status] = match ($notice->data['type'] ?? '') {
                     DutySwapUpdated::APPROVED => ['done', __('terms.swap.approved')],

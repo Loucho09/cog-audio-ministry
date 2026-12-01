@@ -42,6 +42,9 @@
                     </li>
                     @if ($canSeePanel)
                         <li>
+                            <x-nav-link :href="route('roster.board')" :active="request()->routeIs('roster.*')">{{ __('terms.board.week_board') }}</x-nav-link>
+                        </li>
+                        <li>
                             <x-nav-link :href="$panel->getUrl()">Admin panel</x-nav-link>
                         </li>
                     @endif
@@ -108,6 +111,9 @@
                     <a href="{{ route('profile.edit') }}" @click="open = false" @if (request()->routeIs('profile.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Profile</a>
                 </li>
                 @if ($canSeePanel)
+                    <li>
+                        <a href="{{ route('roster.board') }}" @click="open = false" @if (request()->routeIs('roster.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.board.week_board') }}</a>
+                    </li>
                     <li>
                         <a href="{{ $panel->getUrl() }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Admin panel</a>
                     </li>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\CoverApprovalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DevKitController;
 use App\Http\Controllers\DutyResponseController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\MinifyHtml;
@@ -43,11 +45,24 @@ Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verif
 Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/duties/{assignment}/accept', [DutyResponseController::class, 'accept'])->whereNumber('assignment')->name('duties.accept');
     Route::post('/duties/{assignment}/decline', [DutyResponseController::class, 'decline'])->whereNumber('assignment')->name('duties.decline');
+    Route::post('/duties/{assignment}/cover', [DutySwapController::class, 'ask'])->whereNumber('assignment')->name('swaps.ask');
     Route::post('/duties/{assignment}/swap', [DutySwapController::class, 'store'])->whereNumber('assignment')->name('swaps.store');
     Route::post('/swaps/{swap}/claim', [DutySwapController::class, 'claim'])->whereNumber('swap')->name('swaps.claim');
+    Route::post('/swaps/{swap}/ask-everyone', [DutySwapController::class, 'askEveryone'])->whereNumber('swap')->name('swaps.ask-everyone');
     Route::post('/swaps/{swap}/cancel', [DutySwapController::class, 'cancel'])->whereNumber('swap')->name('swaps.cancel');
     Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     Route::delete('/availability/{unavailability}', [AvailabilityController::class, 'destroy'])->whereNumber('unavailability')->name('availability.destroy');
+});
+
+// Admin week board (simple duty flow). Policies check the branch; WeekBoard scopes every read.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/roster', [RosterBoardController::class, 'index'])->name('roster.board');
+    Route::post('/roster/assign', [RosterBoardController::class, 'assign'])->middleware('throttle:60,1')->name('roster.assign');
+    Route::post('/roster/guest', [RosterBoardController::class, 'guest'])->middleware('throttle:60,1')->name('roster.guest');
+    Route::post('/roster/copy', [RosterBoardController::class, 'copy'])->middleware('throttle:10,1')->name('roster.copy');
+    Route::post('/roster/send', [RosterBoardController::class, 'send'])->middleware('throttle:10,1')->name('roster.send');
+    Route::post('/swaps/{swap}/approve', [CoverApprovalController::class, 'approve'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.approve');
+    Route::post('/swaps/{swap}/reject', [CoverApprovalController::class, 'reject'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.reject');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
