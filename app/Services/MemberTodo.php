@@ -211,6 +211,7 @@ class MemberTodo
                     kind: 'announcement',
                     key: 'announcement-'.$n->id,
                     title: $post->title,
+                    // Body is plain text: Blade escapes it, and it is cut to 140 characters.
                     hint: Str::limit(trim(preg_replace('/\s+/', ' ', (string) $post->body) ?? ''), 140),
                     tone: 'info',
                     status: __('terms.things.announcement'),

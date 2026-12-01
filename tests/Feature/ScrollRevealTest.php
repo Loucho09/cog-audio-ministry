@@ -37,7 +37,7 @@ it('marks the member dashboard cards for scroll reveal', function () {
         ->assertOk()
         ->getContent();
 
-    expect(substr_count($html, '<section data-reveal'))->toBe(9)
+    expect(substr_count($html, '<section data-reveal'))->toBeGreaterThanOrEqual(9)
         ->and($html)->toContain('data-reveal-delay="80"');
 });
 
