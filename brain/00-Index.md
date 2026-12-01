@@ -9,6 +9,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[Subagents]]: workflow and agent roles
 - [[Backlog]]: parked ideas (in `Tasks/`)
 - [[Demo-Accounts]]: demo login emails and password (fixed, do not change)
+- [[Glossary]]: plain words for things, statuses and tones (used by `lang/en/terms.php`)
 
 ## Decisions
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved
@@ -75,6 +76,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[apply-flow-owner-choices-2026-11-30]]: owner choices for the Apply flow (email required, branch in step 2, roles JSON, modal on desktop) and brand exceptions (2026-11-30)
 - [[package-php-qrcode]]: chillerlan/php-qrcode for server-side SVG QR labels (2026-11-30)
 - [[auth-dashboard-redirect]]: signed-in users go to their dashboard (one `HomeRedirect` place), admin "View site as visitor" preview; branch `auth-dashboard-redirect`, merged to main 2026-12-01 (2026-12-01)
+- [[simple-ux-principles]]: Simple UX rules for non-tech users, incl. brand-only status tones (2026-12-01)
+- [[tailwind-literal-class-names]]: write Tailwind class names in full, never by string concatenation; purged classes caused grey pills (2026-12-01)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -107,6 +110,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[remove-branch-head]]: remove branch-head role, admin limit per branch (Phase 4, done, merged; tasks in [[remove-branch-head-tasks]])
 - [[loading-states]]: progress bar, view transitions, image skeletons, submit guard, admin skeletons, scroll reveal (UI polish add-on before Phase 3, done and merged 2026-11-25; tasks in [[loading-states-tasks]])
 - [[equipment-qr-loans]]: QR labels on audio gear, scan with phone to borrow and return, Filament admin, label sheet (Phase 6 v1, done 2026-11-30 on `feature/equipment-qr-loans`, not merged; tasks in [[equipment-qr-loans-tasks]])
+- [[simple-ux]]: Simple UX for non-tech users, umbrella for phases 1-7 (cross-cutting, runs before reports; Phase 1 built 2026-12-01 on `feature/simple-ux-kit`, not merged)
+- [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check pending; tasks in [[simple-ux-kit-tasks]])
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)

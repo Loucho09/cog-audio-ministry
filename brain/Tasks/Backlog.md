@@ -183,3 +183,6 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Dashboard cards use `rounded-2xl`; CLAUDE.md says `rounded-console` (6px). Align the whole member dashboard in one pass (owner decision) (added 2026-12-01; see [[dashboards]], [[training-records]])
 - Training levels in duty roster (e.g. only `solo` can run FOH) (added 2026-12-01; parked from [[training-records]])
 - Untracked `docs/COG-Audio-Feature-Guide.pdf` in repo root `docs/`: ask owner whether to track or ignore (added 2026-12-01)
+- Simple UX kit follow-ups (added 2026-12-01; see [[simple-ux-kit]], [[simple-ux]]):
+  - a. Phase 7 / PRODUCTION-CHECKLIST: confirm `APP_ENV=production`. `.env.example` has `APP_ENV=local`, and `/dev/kit` is guarded only at runtime by `app()->isLocal()`. Any future sitemap must exclude `dev.*` routes.
+  - b. Owner choice: round step-tracker markers vs `rounded-console` (6px). See [[simple-ux-kit]].
