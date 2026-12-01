@@ -11,14 +11,14 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 | 3 | Join applications | done (2026-11-25; slices 1-7 and final review, last commit cc05d36; merged into main; browser check at 360px and dark mode still owner-pending) |
 | 4 | Duty roster | done (2026-11-26): v1, guest assign, v2a availability ([[duty-availability]]), v2b swaps ([[duty-swaps]]) all merged. See [[duty-roster]] |
 | 5 | Notifications and reminders | done (2026-11-29): v1 duty notifications ([[duty-notifications]]) + v2 announcements ([[announcements]]) |
-| 6 | Equipment, training, reports | planned (needs owner planning before any build) |
-| 7 | Production launch | planned |
+| 6 | Equipment, training, reports | done 2026-12-01 (equipment QR loans + scanner, training records, reports v1; owner browser/phone checks pending) |
+| 7 | Production launch | in progress |
 
-Simple UX phase 5 (equipment) built 2026-12-01 on `feature/simple-ux-equipment` (not merged), see [[simple-ux-equipment]]. Simple UX phase 6 (admin forms: plain training levels, one trainer field, announcement preview + Post now / Schedule / Save draft) built 2026-12-01 on `feature/simple-ux-admin-forms` (not merged), see [[simple-ux-admin-forms]].
-Simple UX phase 7 (join and login wording, neutral duplicate-email message, why-text and rules for new passwords) built 2026-12-01 on `feature/simple-ux-join-login` (not merged), see [[simple-ux-join-login]]. All Simple UX phases are now built; reports are next once branches are merged.
+Simple UX phase 5 (equipment) built 2026-12-01 on `feature/simple-ux-equipment`, merged to main 2026-12-01, see [[simple-ux-equipment]]. Simple UX phase 6 (admin forms: plain training levels, one trainer field, announcement preview + Post now / Schedule / Save draft) built 2026-12-01 on `feature/simple-ux-admin-forms`, merged to main 2026-12-01, see [[simple-ux-admin-forms]].
+Simple UX phase 7 (join and login wording, neutral duplicate-email message, why-text and rules for new passwords) built 2026-12-01 on `feature/simple-ux-join-login`, merged to main 2026-12-01 (last merge 150ff1f), see [[simple-ux-join-login]]. All Simple UX phases are merged to main.
 
-Current: Phase 5 done 2026-11-29 (v1 duty notifications, v2 announcements). Phase 6: training records built 2026-12-01 (merged to main 2026-12-01 after owner browser check; see [[training-records]]). Simple UX for non-tech users runs next, before reports (see [[simple-ux]]). Then: reports (needs planning before any build).
-Simple UX Phase 1 (shared kit) built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check of `/dev/kit` pending (see [[simple-ux]], [[simple-ux-kit]]). Simple UX Phase 2 (member home, `MemberTodo`) built 2026-12-01 on `feature/simple-ux-member-home`, not merged (see [[simple-ux-member-home]]). Simple UX Phase 3 (admin inbox, `AdminTodo`) built 2026-12-01 on `feature/simple-ux-admin-inbox`, not merged (see [[simple-ux-admin-inbox]]). Simple UX Phase 4 (duty flows: week board, two-button duty card, cover request) built 2026-12-01 on `feature/duty-ux-simple`, not merged; owner check pending (see [[duty-ux-simple]]).
+Current: Phase 6 done 2026-12-01; Phase 7 production launch in progress. Phase 5 done 2026-11-29 (v1 duty notifications, v2 announcements). Phase 6: training records merged to main 2026-12-01 after owner browser check (see [[training-records]]). Reports v1 built 2026-12-01 on `feature/reports` (see [[reports]]).
+Simple UX Phase 1 (shared kit) built 2026-12-01 on `feature/simple-ux-kit`, merged to main 2026-12-01; owner check of `/dev/kit` pending (see [[simple-ux]], [[simple-ux-kit]]). Simple UX Phase 2 (member home, `MemberTodo`) built 2026-12-01 on `feature/simple-ux-member-home`, merged to main 2026-12-01 (see [[simple-ux-member-home]]). Simple UX Phase 3 (admin inbox, `AdminTodo`) built 2026-12-01 on `feature/simple-ux-admin-inbox`, merged to main 2026-12-01 (see [[simple-ux-admin-inbox]]). Simple UX Phase 4 (duty flows: week board, two-button duty card, cover request) built 2026-12-01 on `feature/duty-ux-simple`, merged to main 2026-12-01; owner check pending (see [[duty-ux-simple]]).
 
 Homepage maintenance (2026-11-30, branch `homepage-hero-redesign`, uncommitted, not pushed): Apply sheet fix and full-site audit, in progress, awaiting owner decisions. Blocked on push by composer audit (6 symfony advisories) and Lighthouse (not run). See [[join-modal-fix-and-audit]]. Phase status unchanged.
 
@@ -178,6 +178,8 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 
 - Equipment QR borrow and return: v1 built 2026-11-30 on `feature/equipment-qr-loans` (merged to main 2026-12-01, owner check pending); owner answered open questions 2026-11-30; admin "Return for them" added. See [[equipment-qr-loans]], tasks in [[equipment-qr-loans-tasks]].
 - Planned 2026-12-01 (owner request): in-app "Scan gear" scanner for members (v2). Built 2026-12-01 on `feature/equipment-scanner`, merged to main 2026-12-01, phone check pending (HTTPS tunnel on Android and iPhone). See [[equipment-in-app-scanner]], tasks in [[equipment-in-app-scanner-tasks]].
+
+- Reports v1 (built 2026-12-01 on `feature/reports`; owner browser check pending): admin Reports page with CSV downloads. See [[reports]], tasks in [[reports-tasks]]. v2 parked in [[Backlog]].
 
 ### Notes from second brief (not planned yet)
 - Equipment per branch: name, status, location, last checked
