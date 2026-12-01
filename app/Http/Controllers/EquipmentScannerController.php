@@ -22,8 +22,8 @@ class EquipmentScannerController extends Controller
 
         if ($item === null) {
             $message = $request->user()->hasRole('super-admin')
-                ? 'No item found with that code.'
-                : 'No item with that code in your branch.';
+                ? __('terms.gear.not_found')
+                : __('terms.gear.not_found_branch');
 
             return back()->withInput()->withErrors(['code' => $message]);
         }

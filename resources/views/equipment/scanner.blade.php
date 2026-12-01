@@ -9,7 +9,7 @@
             <header class="border-b border-border p-5">
                 <p class="t-label text-text/70">CH &mdash; Scan</p>
                 <h1 class="mt-2 text-2xl font-bold tracking-tight text-text">Scan gear</h1>
-                <p class="mt-2 text-sm text-text/70">Point the camera at the QR label, or type the code printed under it.</p>
+                <p class="mt-2 text-sm text-text/70">{{ __('terms.gear.scan_lead') }}</p>
             </header>
 
             {{-- Camera scanner (resources/js/equipment-scanner.js). Hidden without JavaScript; the code form below always works. --}}
@@ -38,6 +38,16 @@
                     </button>
                     <a href="#code" @click="stop()" class="inline-flex min-h-12 items-center text-sm font-medium text-primary-dark dark:text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Type the code instead</a>
                 </div>
+            </section>
+
+            <section aria-labelledby="scan-help" class="border-b border-border p-5">
+                <h2 id="scan-help" class="t-label text-text/70">{{ __('terms.gear.help_title') }}</h2>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-text">
+                    <li>{{ __('terms.gear.help_1') }}</li>
+                    <li>{{ __('terms.gear.help_2') }}</li>
+                    <li>{{ __('terms.gear.help_3') }}</li>
+                    <li>{{ __('terms.gear.help_4') }}</li>
+                </ol>
             </section>
 
             <form method="POST" action="{{ route('equipment.scanner.code') }}" x-data="{ busy: false }" @submit="busy = true" @pageshow.window="busy = false" class="p-5" novalidate>
