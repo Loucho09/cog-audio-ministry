@@ -1,0 +1,6 @@
+# Simple UX equipment tasks
+Spec: [[simple-ux-equipment]]
+- [ ] Slice 1: `UnavailableReason` enum, `unavailableReason()` on the loan service, terms labels for enums, tests (service, cross-branch)
+- [ ] Slice 2: scan page: 3 condition buttons, reason card, status pills, tests (update old label assertions)
+- [ ] Slice 3: scanner help + friendly not-found + JS wording, Filament labels, tests
+- [ ] Brain: spec done, simple-ux phase row, Roadmap
