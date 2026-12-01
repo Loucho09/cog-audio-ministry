@@ -14,6 +14,7 @@ use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
+use App\Services\AdminTodo;
 use App\Services\DutyRosterService;
 use App\Services\EquipmentLoanService;
 use App\Services\MemberTodo;
@@ -23,7 +24,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo, private AdminTodo $adminTodo) {}
 
     public function __invoke(Request $request): View
     {
@@ -41,6 +42,7 @@ class DashboardController extends Controller
         if ($user->isAdminRole()) {
             return view('dashboard-admin', [
                 'greeting' => $greeting,
+                'inbox' => $this->adminTodo->for($user),
                 'groups' => $this->adminData->for($user),
                 'isSuper' => $user->hasRole('super-admin'),
                 'borrowed' => $this->loans->openLoansOf($user),

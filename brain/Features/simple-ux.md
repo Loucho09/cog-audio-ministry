@@ -11,7 +11,7 @@ Rules: [[simple-ux-principles]] · Words: [[Glossary]]
 | 0 | Merge unmerged work first | this note, Step 0 | done 2026-12-01 (merged to local `main`, not pushed) |
 | 1 | Shared kit (status pill, action card, step tracker, `lang/en/terms.php`, `/dev/kit`) | [[simple-ux-kit]] | built 2026-12-01 (`feature/simple-ux-kit`, not merged; owner check pending) |
 | 2 | Member home "What do I need to do?" (`MemberTodo` interface) | [[simple-ux-member-home]] | built 2026-12-01 (`feature/simple-ux-member-home`, not merged; owner check pending) |
-| 3 | Admin home to-do inbox (branch-scoped counts) | simple-ux-admin-inbox (later) | not planned |
+| 3 | Admin home to-do inbox (branch-scoped counts) | [[simple-ux-admin-inbox]] | built 2026-12-01 (`feature/simple-ux-admin-inbox`, not merged; owner check pending) |
 | 4 | Duty flows: week board, two-button duty card, cover tracker | [[duty-ux-simple]] (create in Phase 4) | not planned |
 | 5 | Equipment: 3 condition buttons, reason when unavailable, scanner help | later | not planned |
 | 6 | Admin forms: training levels wording, one trainer field, announcement preview + Post now / Schedule / Save draft | later | not planned |
