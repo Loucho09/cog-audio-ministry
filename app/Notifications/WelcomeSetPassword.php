@@ -37,7 +37,7 @@ class WelcomeSetPassword extends Notification implements ShouldBeEncrypted, Shou
             ->greeting('Welcome to COG Audio Ministry!')
             ->line('We are happy to have you with us. Please set your password to start using your account.')
             ->action('Set your password', $url)
-            ->line('This link lasts 3 days. If it expires, ask your branch head to send you a new one.')
+            ->line('This link lasts 3 days. If it expires, ask your admin to send you a new one.')
             ->line('If you were not expecting this email, you can ignore it.');
     }
 }

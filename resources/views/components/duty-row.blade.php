@@ -44,6 +44,6 @@
     @endif
 
     @if ($duty->status === \App\Enums\DutyStatus::SwapRequested && $duty->swaps->isEmpty())
-        <p class="mt-2 text-sm text-text/70">{{ __("No one took this swap in time, so you're still on this duty.") }}</p>
+        <p class="mt-2 text-sm text-text/70">{{ __("No one could cover in time. You're still on this duty.") }}</p>
     @endif
 </div>

@@ -20,7 +20,7 @@ test('a branch admin gets the admin dashboard and not the member sections', func
         ->assertSee('Needs attention')
         ->assertSee('Quick actions')
         ->assertDontSee('My upcoming duties')
-        ->assertDontSee('Open swaps in your branch')
+        ->assertDontSee('Can you cover?')
         ->assertDontSee('My availability');
 });
 

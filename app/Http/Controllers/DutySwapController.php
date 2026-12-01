@@ -23,7 +23,7 @@ class DutySwapController extends Controller
 
         return $this->run(
             fn () => $this->swaps->offer($assignment, $request->user()),
-            'Your swap is posted. Your admin will confirm once someone claims it.',
+            'Your request is posted. Your admin will confirm once someone offers to cover.',
         );
     }
 
@@ -65,7 +65,7 @@ class DutySwapController extends Controller
 
         return $this->run(
             fn () => $this->swaps->cancel($swap, $request->user()),
-            "Swap cancelled. You're still on this duty.",
+            "Request cancelled. You're still on this duty.",
         );
     }
 
