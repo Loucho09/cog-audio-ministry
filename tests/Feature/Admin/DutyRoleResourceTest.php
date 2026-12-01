@@ -88,12 +88,12 @@ it('allows saving a role without tripping its own name', function () {
 
 it('forbids members and branchless admins', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
-    $this->get('/admin/duty-roles')->assertForbidden();
+    $this->get('/admin/duty-roles')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 
     $admin = User::factory()->branchAdmin($this->branchA)->create();
     $admin->forceFill(['branch_id' => null])->save();
     $this->actingAs($admin->fresh());
-    $this->get('/admin/duty-roles')->assertForbidden();
+    $this->get('/admin/duty-roles')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('puts duty roles in the Roster navigation group', function () {
@@ -196,8 +196,8 @@ it('denies a branch-admin with no branch on services', function () {
     $admin->forceFill(['branch_id' => null])->save();
     $this->actingAs($admin->fresh());
 
-    $this->get('/admin/services')->assertForbidden();
-    $this->get('/admin/services/create')->assertForbidden();
+    $this->get('/admin/services')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
+    $this->get('/admin/services/create')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('keeps a service slot with a deactivated role editable', function () {

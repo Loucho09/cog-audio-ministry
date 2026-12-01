@@ -13,6 +13,12 @@
             <p class="mt-2 text-sm text-text/70">
                 {{ $isSuper ? __('Here is how every branch is doing.') : __('Here is what needs your care today.') }}
             </p>
+            @can('preview-site')
+                <a href="{{ route('site-preview.start') }}" data-preview-site-link class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 px-4 text-sm font-medium text-text transition-colors duration-200 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">
+                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>
+                    {{ __('View site as visitor') }}
+                </a>
+            @endcan
         </section>
 
         @include('partials.dashboard-borrowed', ['card' => 'rounded-2xl border border-text/15 bg-surface p-5 shadow-sm sm:p-8'])

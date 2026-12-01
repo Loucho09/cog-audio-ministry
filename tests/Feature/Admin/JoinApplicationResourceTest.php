@@ -54,10 +54,10 @@ it('keeps members and guests out', function () {
 
     $this->actingAs($member)
         ->get(JoinApplicationResource::getUrl('index'))
-        ->assertForbidden();
+        ->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
     $this->actingAs($member)
         ->get(JoinApplicationResource::getUrl('view', ['record' => $this->appA]))
-        ->assertForbidden();
+        ->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 
     auth()->logout();
     $this->get(JoinApplicationResource::getUrl('index'))->assertRedirect();
@@ -230,8 +230,8 @@ it('shows nothing to staff without a branch', function () {
         $this->actingAs($user);
 
         expect(JoinApplicationResource::getEloquentQuery()->count())->toBe(0);
-        $this->get(JoinApplicationResource::getUrl('index'))->assertForbidden();
-        $this->get(JoinApplicationResource::getUrl('view', ['record' => $this->appA]))->assertForbidden();
+        $this->get(JoinApplicationResource::getUrl('index'))->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
+        $this->get(JoinApplicationResource::getUrl('view', ['record' => $this->appA]))->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
     }
 });
 

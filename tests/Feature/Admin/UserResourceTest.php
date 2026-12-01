@@ -183,7 +183,7 @@ it('forbids a branch-admin from editing another admin', function () {
 it('forbids members from the users page', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
 
-    $this->get('/admin/users')->assertForbidden();
+    $this->get('/admin/users')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('bulk delete by a super-admin skips self', function () {

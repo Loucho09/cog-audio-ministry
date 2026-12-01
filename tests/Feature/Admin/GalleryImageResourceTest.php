@@ -115,7 +115,7 @@ it('rejects a non-image upload', function () {
 it('forbids members from the gallery page', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
 
-    $this->get('/admin/gallery-images')->assertForbidden();
+    $this->get('/admin/gallery-images')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('does not let a branch-admin bulk delete global images', function () {
