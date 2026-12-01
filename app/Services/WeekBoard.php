@@ -229,18 +229,19 @@ class WeekBoard
     {
         $this->assertCanManage($admin, $assignment->event);
 
-        $fresh = $assignment->assigned_by !== null
-            && (int) $assignment->assigned_by === (int) $admin->id
-            && $assignment->notified_at === null
-            && $assignment->created_at !== null
-            && $assignment->created_at->gt(now()->subMinutes(10))
-            && ($assignment->status === DutyStatus::Assigned || ($assignment->user_id === null && $assignment->status === DutyStatus::Accepted));
+        // The freshness rules run again on the locked row, so a member answering or a send at the same moment wins.
+        $this->roster->remove($assignment, function (DutyAssignment $current) use ($admin) {
+            $fresh = $current->assigned_by !== null
+                && (int) $current->assigned_by === (int) $admin->id
+                && $current->notified_at === null
+                && $current->created_at !== null
+                && $current->created_at->gt(now()->subMinutes(10))
+                && ($current->status === DutyStatus::Assigned || ($current->user_id === null && $current->status === DutyStatus::Accepted));
 
-        if (! $fresh) {
-            throw new RosterRuleViolation("This can't be undone any more.");
-        }
-
-        $this->roster->remove($assignment);
+            if (! $fresh) {
+                throw new RosterRuleViolation("This can't be undone any more.");
+            }
+        });
     }
 
     /**

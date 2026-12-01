@@ -18,6 +18,7 @@ use App\Notifications\DutyAssigned;
 use App\Notifications\DutyDeclined;
 use App\Support\Seat;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -349,12 +350,17 @@ class DutyRosterService
         });
     }
 
-    public function remove(DutyAssignment $assignment): void
+    /** @param  Closure(DutyAssignment): void|null  $guard  runs on the locked, fresh row; throw to stop the removal */
+    public function remove(DutyAssignment $assignment, ?Closure $guard = null): void
     {
-        DB::transaction(function () use ($assignment) {
+        DB::transaction(function () use ($assignment, $guard) {
             // Lock order: swaps, then assignment (same as DutySwapService::cancel).
             DutySwap::query()->where('duty_assignment_id', $assignment->id)->lockForUpdate()->get();
             $current = DutyAssignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
+
+            if ($guard !== null) {
+                $guard($current);
+            }
 
             if ($current->event->hasStarted()) {
                 throw new RosterRuleViolation('This event has already started, so its duties are kept as a record.');

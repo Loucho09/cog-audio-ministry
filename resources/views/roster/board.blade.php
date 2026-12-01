@@ -106,9 +106,9 @@
         @else
             <div x-data="{ tab: 0 }" class="space-y-4">
             {{-- Phones: one service at a time. Without script every service stays visible. --}}
-            <div x-cloak role="tablist" aria-label="{{ __('terms.board.tabs') }}" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:hidden">
+            <div x-cloak role="group" aria-label="{{ __('terms.board.tabs') }}" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:hidden">
                 @foreach ($week->cards as $card)
-                    <button type="button" role="tab" id="board-tab-{{ $loop->index }}" x-on:click="tab = {{ $loop->index }}" x-bind:aria-selected="(tab === {{ $loop->index }}).toString()" aria-selected="{{ $loop->first ? 'true' : 'false' }}" x-bind:class="tab === {{ $loop->index }} ? 'border-primary bg-primary/10 text-text' : 'border-control text-muted'" class="inline-flex min-h-11 shrink-0 items-center rounded-console border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ $card['event']->starts_at->timezone($tz)->format('D g:i A') }}</button>
+                    <button type="button" x-on:click="tab = {{ $loop->index }}" x-bind:aria-pressed="(tab === {{ $loop->index }}).toString()" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" x-bind:class="tab === {{ $loop->index }} ? 'border-primary bg-primary/10 text-text' : 'border-control text-muted'" class="inline-flex min-h-11 shrink-0 items-center rounded-console border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ $card['event']->starts_at->timezone($tz)->format('D g:i A') }}</button>
                 @endforeach
             </div>
             <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -133,7 +133,7 @@
         @endif
 
         @if (session('undo_id'))
-            <div x-data="{ open: true }" x-init="setTimeout(() => open = false, 5000)" x-show="open" role="status" aria-live="polite" class="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-console border border-border bg-surface px-4 py-2 text-sm text-text shadow-lg">
+            <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" role="status" aria-live="polite" class="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-console border border-border bg-surface px-4 py-2 text-sm text-text shadow-lg">
                 <span class="min-w-0">{{ __('terms.board.undo_toast', ['name' => session('undo_name')]) }}</span>
                 <form method="POST" action="{{ route('roster.undo', session('undo_id')) }}" data-submit-guard>
                     @csrf
