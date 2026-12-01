@@ -14,6 +14,13 @@ return [
         'info' => 'Info',
     ],
 
+    // Screen-reader words for <x-step-tracker> (read after the step name, never shown).
+    'step' => [
+        'done' => 'done',
+        'current' => 'current step',
+        'next' => 'next',
+    ],
+
     // Things (the nouns and buttons people see).
     'things' => [
         'duty' => 'Duty',
