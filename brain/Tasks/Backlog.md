@@ -208,3 +208,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
 
 - Simple UX follow-up: other Filament forms (skills, events, equipment) still use developer wording; apply `terms.admin_form` style labels. Recommended: do with Phase 7 wording pass. See [[simple-ux-admin-forms]].
 - Simple UX phase 7 follow-up: expired-link text says "branch head" (NewPasswordController, reset-password view, PasswordResetTest); rename to "your admin". Also services, users, team, gallery Filament forms still have developer wording. See [[simple-ux-join-login]].
+- Reports v2 (added 2026-12-01; see [[reports]]):
+  - Real attendance marking (needs a new column on `duty_assignments`; ask owner first).
+  - Charts.
+  - Equipment and training reports.
+  - Scheduled emailed reports.
+  - Admin reports page uses inline styles (no Filament custom theme); revisit in Phase 7 polish.
