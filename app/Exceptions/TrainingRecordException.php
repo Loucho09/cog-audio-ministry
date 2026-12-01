@@ -17,6 +17,11 @@ class TrainingRecordException extends DomainException
         return new self('This member is not assigned to a branch yet.');
     }
 
+    public static function notAMember(): self
+    {
+        return new self('Training can only be recorded for members.');
+    }
+
     public static function actorHasNoBranch(): self
     {
         return new self('Your account is not assigned to a branch.');

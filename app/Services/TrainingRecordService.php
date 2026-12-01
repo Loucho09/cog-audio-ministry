@@ -55,12 +55,17 @@ class TrainingRecordService
 
         // The actor must be allowed to manage the record as it is today, then as it will be.
         $this->assertActorBranch($actor, $record->member ?? User::findOrFail($record->user_id));
+        if (! $actor->hasRole('super-admin') && (int) $record->branch_id !== (int) $actor->branch_id) {
+            throw TrainingRecordException::memberOtherBranch();
+        }
 
         $member = User::findOrFail($merged['user_id']);
         $skill = Skill::findOrFail($merged['skill_id']);
         $trainer = $merged['trainer_id'] !== null ? User::findOrFail($merged['trainer_id']) : null;
         $trainerName = $this->clean($merged['trainer_name']);
-        $trainedOn = CarbonImmutable::parse($merged['trained_on'])->startOfDay();
+        $trainedOn = $merged['trained_on'] instanceof \DateTimeInterface
+            ? CarbonImmutable::instance($merged['trained_on'])->startOfDay()
+            : CarbonImmutable::parse($merged['trained_on'])->startOfDay();
 
         // Only re-check a skill that is changing: an old record may point at a skill retired since.
         $skillChanged = array_key_exists('skill_id', $data) && (int) $data['skill_id'] !== (int) $record->skill_id;
@@ -82,6 +87,7 @@ class TrainingRecordService
 
     /**
      * Latest record per skill (by trained_on, then id), ordered by skill sort order then name.
+     * Latest record wins, even if it is a lower level.
      *
      * @return Collection<int, array{skill: Skill, level: TrainingLevel, trained_on: Carbon, trainer: ?string, record: TrainingRecord}>
      */
@@ -111,6 +117,10 @@ class TrainingRecordService
     private function assertRules(User $actor, User $member, Skill $skill, CarbonImmutable $trainedOn, ?User $trainer, ?string $trainerName, bool $checkSkill = true): void
     {
         $this->assertActorBranch($actor, $member);
+
+        if (! $member->hasRole('member')) {
+            throw TrainingRecordException::notAMember();
+        }
 
         if ($checkSkill && ! $skill->is_active) {
             throw TrainingRecordException::skillInactive();
