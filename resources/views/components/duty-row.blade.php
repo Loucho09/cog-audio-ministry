@@ -1,5 +1,5 @@
 {{-- One duty with its status pill and the actions allowed for its status. --}}
-@props(['duty'])
+@props(['duty', 'coverPeople' => null])
 
 @php
     $event = $duty->event;
@@ -30,26 +30,17 @@
     @endif
 
     @if ($duty->status === \App\Enums\DutyStatus::Accepted && $open)
-        <form method="POST" action="{{ route('swaps.store', $duty) }}" data-submit-guard class="mt-3" onsubmit="return confirm(@js(__('Offer this duty to another member? Your admin will confirm the swap.')))">
-            @csrf
-            <x-secondary-button type="submit" aria-label="{{ __('Offer swap for :event', ['event' => $event->name]) }}">{{ __('Offer swap') }}</x-secondary-button>
-        </form>
+        @if ($coverPeople !== null)
+            <details x-data="{ who: 'everyone', reason: '' }" class="mt-3">
+                <summary class="inline-flex min-h-11 cursor-pointer items-center rounded-console border border-control px-4 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ __('terms.duty_card.ask_cover') }}</summary>
+                <h4 class="mt-3 text-base font-semibold text-text">{{ __('terms.duty_card.cover_title', ['when' => $event->starts_at->timezone(config('app.timezone'))->format('D g:i A'), 'role' => $duty->dutyRole->name]) }}</h4>
+                <x-cover-form :duty="$duty" :people="$coverPeople" class="mt-3 space-y-3" />
+            </details>
+        @endif
     @endif
 
     @if ($duty->status === \App\Enums\DutyStatus::SwapRequested && ($swap = $duty->swaps->sortByDesc('id')->first()))
-        <p class="mt-2 text-sm text-text/70">
-            @if ($swap->claimedBy)
-                {{ __('Claimed by :name, waiting for admin.', ['name' => $swap->claimedBy->name]) }}
-            @else
-                {{ __('Waiting for someone to take this duty.') }}
-            @endif
-        </p>
-        @if ((int) $swap->offered_by === (int) auth()->id())
-            <form method="POST" action="{{ route('swaps.cancel', $swap) }}" data-submit-guard class="mt-3" onsubmit="return confirm(@js(__('Cancel this swap and keep the duty?')))">
-                @csrf
-                <x-secondary-button type="submit" aria-label="{{ __('Cancel swap for :event', ['event' => $event->name]) }}">{{ __('Cancel swap') }}</x-secondary-button>
-            </form>
-        @endif
+        <x-cover-tracker :swap="$swap" class="mt-3" />
     @endif
 
     @if ($duty->status === \App\Enums\DutyStatus::SwapRequested && $duty->swaps->isEmpty())

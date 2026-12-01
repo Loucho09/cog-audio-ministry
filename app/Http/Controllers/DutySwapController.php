@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\RosterRuleViolation;
+use App\Http\Requests\AskCoverRequest;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
+use App\Models\User;
 use App\Services\DutySwapService;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +24,18 @@ class DutySwapController extends Controller
         return $this->run(
             fn () => $this->swaps->offer($assignment, $request->user()),
             'Your swap is posted. Your admin will confirm once someone claims it.',
+        );
+    }
+
+    public function ask(AskCoverRequest $request, DutyAssignment $assignment): RedirectResponse
+    {
+        Gate::authorize('offerSwap', $assignment);
+
+        $target = $request->input('who') === 'one' ? User::query()->findOrFail($request->integer('person')) : null;
+
+        return $this->run(
+            fn () => $this->swaps->askForCover($assignment, $request->user(), $target, $request->validated('reason')),
+            __('terms.duty_card.cover_sent'),
         );
     }
 

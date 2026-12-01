@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\DutyStatus;
 use App\Exceptions\RosterRuleViolation;
+use App\Http\Requests\DeclineDutyRequest;
 use App\Models\DutyAssignment;
 use App\Services\DutyRosterService;
 use Illuminate\Http\RedirectResponse;
@@ -19,17 +20,17 @@ class DutyResponseController extends Controller
         return $this->answer($request, $assignment, DutyStatus::Accepted, 'Thanks! You accepted this duty.');
     }
 
-    public function decline(Request $request, DutyAssignment $assignment): RedirectResponse
+    public function decline(DeclineDutyRequest $request, DutyAssignment $assignment): RedirectResponse
     {
-        return $this->answer($request, $assignment, DutyStatus::Declined, 'You declined this duty.');
+        return $this->answer($request, $assignment, DutyStatus::Declined, __('terms.duty_card.declined_done'), $request->validated('reason'));
     }
 
-    private function answer(Request $request, DutyAssignment $assignment, DutyStatus $answer, string $message): RedirectResponse
+    private function answer(Request $request, DutyAssignment $assignment, DutyStatus $answer, string $message, ?string $reason = null): RedirectResponse
     {
         Gate::authorize('respond', $assignment);
 
         try {
-            $this->roster->respond($assignment, $request->user(), $answer);
+            $this->roster->respond($assignment, $request->user(), $answer, $reason);
         } catch (RosterRuleViolation $e) {
             return redirect()->route('dashboard')->with('error', $e->getMessage());
         }

@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\RosterRuleViolation;
+use App\Http\Requests\AssignGuestSeatRequest;
+use App\Http\Requests\AssignSeatRequest;
+use App\Http\Requests\BoardActionRequest;
+use App\Models\Branch;
+use App\Models\DutyRole;
+use App\Models\Event;
+use App\Models\User;
+use App\Services\DutyRosterService;
+use App\Services\WeekBoard;
+use App\Support\Seat;
+use App\Support\WeekView;
+use Closure;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
+
+class RosterBoardController extends Controller
+{
+    public function __construct(private WeekBoard $board, private DutyRosterService $roster) {}
+
+    public function index(Request $request): View|RedirectResponse
+    {
+        Gate::authorize('viewAny', Event::class);
+
+        $user = $request->user();
+
+        try {
+            $week = $this->board->week(
+                $user,
+                WeekBoard::mondayOf($request->query('week')),
+                $request->integer('branch') ?: null,
+            );
+        } catch (RosterRuleViolation $e) {
+            return redirect()->route('dashboard')->with('error', $e->getMessage());
+        }
+
+        return view('roster.board', [
+            'week' => $week,
+            'branches' => $user->hasRole('super-admin') ? Branch::query()->orderBy('name')->get(['id', 'name']) : collect(),
+            'picker' => $this->picker($request, $week),
+        ]);
+    }
+
+    public function assign(AssignSeatRequest $request): RedirectResponse
+    {
+        $event = Event::query()->findOrFail($request->integer('event_id'));
+        Gate::authorize('view', $event);
+        $role = DutyRole::query()->findOrFail($request->integer('duty_role_id'));
+        $member = User::query()->findOrFail($request->integer('user_id'));
+
+        return $this->run($request, function () use ($request, $event, $role, $member) {
+            // Silent on purpose: "Send to members" tells everyone at once when the week looks right.
+            $this->roster->assign($event, $role, $member, $request->user(), notify: false);
+
+            return __('terms.board.assigned', ['name' => $member->name, 'spot' => $role->name]);
+        });
+    }
+
+    public function guest(AssignGuestSeatRequest $request): RedirectResponse
+    {
+        $event = Event::query()->findOrFail($request->integer('event_id'));
+        Gate::authorize('view', $event);
+        $role = DutyRole::query()->findOrFail($request->integer('duty_role_id'));
+
+        return $this->run($request, function () use ($request, $event, $role) {
+            $duty = $this->roster->assignGuest($event, $role, $request->string('guest_name')->toString(), $request->user());
+
+            return __('terms.board.guest_added', ['name' => $duty->guest_name, 'spot' => $role->name]);
+        });
+    }
+
+    public function copy(BoardActionRequest $request): RedirectResponse
+    {
+        Gate::authorize('viewAny', Event::class);
+
+        return $this->run($request, function () use ($request) {
+            $count = $this->board->copyLastWeek($request->user(), $this->branch($request), WeekBoard::mondayOf($request->input('week')));
+
+            return $count > 0 ? trans_choice('terms.board.copied', $count, ['count' => $count]) : __('terms.board.copied_none');
+        });
+    }
+
+    public function send(BoardActionRequest $request): RedirectResponse
+    {
+        Gate::authorize('viewAny', Event::class);
+
+        return $this->run($request, function () use ($request) {
+            $count = $this->board->sendToMembers($request->user(), $this->branch($request), WeekBoard::mondayOf($request->input('week')));
+
+            return $count > 0 ? trans_choice('terms.board.sent', $count, ['count' => $count]) : __('terms.board.sent_none');
+        });
+    }
+
+    private function branch(BoardActionRequest $request): Branch
+    {
+        return $this->board->branchFor($request->user(), $request->integer('branch') ?: null);
+    }
+
+    /** Runs a board action, then returns to the same week and branch with the result message. */
+    private function run(BoardActionRequest $request, Closure $action): RedirectResponse
+    {
+        $back = redirect()->route('roster.board', array_filter([
+            'week' => $request->input('week'),
+            'branch' => $request->input('branch'),
+        ]));
+
+        try {
+            return $back->with('status', $action());
+        } catch (RosterRuleViolation $e) {
+            return $back->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * The "Tap an empty spot" row: only for a seat on this board that still needs someone.
+     *
+     * @return array{event: Event, role: DutyRole, candidates: Collection}|null
+     */
+    private function picker(Request $request, WeekView $week): ?array
+    {
+        if (! preg_match('/^(\d+)-(\d+)$/', (string) $request->query('pick'), $m)) {
+            return null;
+        }
+
+        $seat = $week->cards->flatMap(fn (array $card) => $card['seats'])
+            ->first(fn (Seat $s) => $s->needsSomeone() && $s->event->id === (int) $m[1] && $s->role->id === (int) $m[2]);
+
+        if ($seat === null || $seat->event->hasStarted()) {
+            return null;
+        }
+
+        return [
+            'event' => $seat->event,
+            'role' => $seat->role,
+            'candidates' => $this->board->candidates($request->user(), $seat->event, $seat->role),
+        ];
+    }
+}

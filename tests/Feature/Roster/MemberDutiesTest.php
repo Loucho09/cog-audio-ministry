@@ -25,7 +25,7 @@ it('lists own upcoming duties and not others or past ones', function () {
     $this->actingAs($me)->get('/dashboard')
         ->assertOk()
         ->assertSee('Sunday Service Mine')
-        ->assertSee('Accept Sunday Service Mine duty', false)
+        ->assertSee("Yes, I'll serve: Sunday Service Mine")
         ->assertDontSee('Someone Elses Event')
         ->assertDontSee('Long Gone Event');
 });
@@ -43,7 +43,7 @@ it('renders a working decline form with a csrf token and confirm text', function
     expect($m)->not->toBeEmpty()
         ->and($m[0])->toContain('name="_token"')
         ->and($m[0])->toContain('type="submit"')
-        ->and($m[0])->toContain('Decline this duty?');
+        ->and($m[0])->toContain('name="reason"');
 });
 
 it('renders secondary buttons as submit when asked and as button by default', function () {
@@ -83,7 +83,7 @@ it('lets a member decline their duty', function () {
 
     $this->actingAs($me)->post(route('duties.decline', $a))
         ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status', 'You declined this duty.');
+        ->assertSessionHas('status', __('terms.duty_card.declined_done'));
 
     expect($a->fresh()->status)->toBe(DutyStatus::Declined);
 });
@@ -125,10 +125,10 @@ it('asks before declining and hides the buttons once the event has started', fun
     ]);
 
     $this->actingAs($me)->get('/dashboard')->assertOk()
-        ->assertSee('onsubmit="return confirm(', false)
-        ->assertSee('Decline this duty?', false)
-        ->assertSee('Accept Fresh Event duty', false)
+        ->assertSee('Just decline')
+        ->assertSee('Sorry you can')
+        ->assertSee("Yes, I'll serve: Fresh Event")
         ->assertSee('Running Event')
-        ->assertDontSee('Accept Running Event duty', false)
-        ->assertDontSee('Decline Running Event duty', false);
+        ->assertDontSee("Yes, I'll serve: Running Event")
+        ->assertDontSee('Just decline: Running Event');
 });

@@ -63,6 +63,9 @@ return [
     // Events starting at or after this time (24h, app timezone) count as PM for availability.
     'duty_pm_starts_at' => '15:00',
 
+    // Duty card: members are asked to arrive this many minutes before the service starts.
+    'duty_arrive_minutes_before' => 30,
+
     // Duty reminders (hours before the event starts): the "tomorrow" reminder and the "soon" reminder.
     'reminders' => ['day_before_hours' => 24, 'soon_hours' => 2],
 

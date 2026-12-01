@@ -55,12 +55,12 @@
         @endif
 
         @if ($needsReply->isNotEmpty())
-            <section data-reveal aria-labelledby="reply-heading" class="rounded-console border border-primary/40 bg-primary/5 p-5 sm:p-8">
+            <section data-reveal aria-labelledby="reply-heading">
                 <h2 id="reply-heading" class="text-lg font-semibold text-text">{{ __('Needs your reply') }}</h2>
                 <p class="mt-1 text-sm text-text/70">{{ __('Please let your admin know if you can serve.') }}</p>
-                <ul class="mt-4 divide-y divide-text/10">
+                <ul class="mt-4 space-y-4">
                     @foreach ($needsReply as $duty)
-                        <li class="py-4 first:pt-0 last:pb-0"><x-duty-row :duty="$duty" /></li>
+                        <li><x-duty-card :duty="$duty" :first="$loop->first" :cover-people="$coverPeople[$duty->id] ?? collect()" /></li>
                     @endforeach
                 </ul>
             </section>
@@ -77,7 +77,7 @@
                 @else
                     <ul class="mt-4 divide-y divide-text/10">
                         @foreach ($upcomingDuties->take(5) as $duty)
-                            <li class="py-4 first:pt-0 last:pb-0"><x-duty-row :duty="$duty" /></li>
+                            <li class="py-4 first:pt-0 last:pb-0"><x-duty-row :duty="$duty" :cover-people="$coverPeople[$duty->id] ?? null" /></li>
                         @endforeach
                     </ul>
                     @if ($upcomingDuties->count() > 5)
@@ -88,7 +88,7 @@
                             </summary>
                             <ul class="divide-y divide-text/10">
                                 @foreach ($upcomingDuties->slice(5) as $duty)
-                                    <li class="py-4 last:pb-0"><x-duty-row :duty="$duty" /></li>
+                                    <li class="py-4 last:pb-0"><x-duty-row :duty="$duty" :cover-people="$coverPeople[$duty->id] ?? null" /></li>
                                 @endforeach
                             </ul>
                         </details>
@@ -102,7 +102,7 @@
                         </summary>
                         <ul class="divide-y divide-text/10">
                             @foreach ($declinedDuties as $duty)
-                                <li class="py-4 last:pb-0"><x-duty-row :duty="$duty" /></li>
+                                <li class="py-4 last:pb-0"><x-duty-row :duty="$duty" :cover-people="$coverPeople[$duty->id] ?? null" /></li>
                             @endforeach
                         </ul>
                     </details>
