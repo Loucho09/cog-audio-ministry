@@ -57,7 +57,7 @@ it('lets a super-admin see every branch', function () {
 it('blocks members from the equipment admin pages', function () {
     $this->actingAs(User::factory()->member($this->branchA)->create());
 
-    $this->get('/admin/equipment')->assertForbidden();
+    $this->get('/admin/equipment')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('forces a branch-admin new item into their own branch', function () {
