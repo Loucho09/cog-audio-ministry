@@ -16,12 +16,13 @@ use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Services\DutyRosterService;
 use App\Services\EquipmentLoanService;
+use App\Services\TrainingRecordService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training) {}
 
     public function __invoke(Request $request): View
     {
@@ -163,6 +164,7 @@ class DashboardController extends Controller
             'greeting' => $greeting,
             'branch' => $branch,
             'serviceGroups' => $serviceGroups,
+            'trainingSkills' => $this->training->currentSkills($user),
             'isAdmin' => $user->hasAdminAccess(),
         ]);
     }
