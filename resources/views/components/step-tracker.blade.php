@@ -18,7 +18,7 @@
         throw new \InvalidArgumentException('Step tracker current must be a whole number of 1 or more.');
     }
 
-    $label = filled($label) ? (string) $label : __('Progress');
+    $label = filled($label) ? (string) $label : __('terms.step.label');
 @endphp
 
 <ol {{ $attributes->merge(['class' => 'flex flex-col sm:flex-row']) }} aria-label="{{ $label }}">
@@ -44,7 +44,7 @@
                 {{-- 1px connector: down the left edge on phones, across to the next marker from sm. --}}
                 <span
                     aria-hidden="true"
-                    class="absolute left-4 top-8 bottom-0 w-px bg-border sm:left-[calc(50%_+_1rem)] sm:-right-1/2 sm:top-4 sm:bottom-auto sm:h-px sm:w-auto"
+                    class="absolute left-4 top-8 bottom-0 w-px bg-border sm:left-[calc(50%_+_1rem)] sm:right-[calc(-50%_+_1rem)] sm:top-4 sm:bottom-auto sm:h-px sm:w-auto"
                 ></span>
             @endif
 
@@ -58,7 +58,7 @@
 
             <span class="pt-1.5 text-sm leading-snug sm:pt-0 {{ $textClass }} {{ $textWeight }}">
                 {{ $step }}
-                <span class="sr-only">({{ __('terms.step.'.$state) }})</span>
+                <span class="sr-only">, {{ __('terms.step.'.$state) }}</span>
             </span>
         </li>
     @endforeach

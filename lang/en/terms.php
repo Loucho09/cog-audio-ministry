@@ -19,6 +19,7 @@ return [
         'done' => 'done',
         'current' => 'current step',
         'next' => 'next',
+        'label' => 'Progress',
     ],
 
     // Things (the nouns and buttons people see).
