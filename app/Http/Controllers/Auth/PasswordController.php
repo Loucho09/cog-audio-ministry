@@ -25,6 +25,14 @@ class PasswordController extends Controller
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
+        ], [
+            'current_password.required' => __('auth.messages.current_required_own'),
+            'current_password.current_password' => __('auth.messages.current_wrong_own'),
+            'password.required' => __('auth.messages.password_required'),
+            'password.confirmed' => __('auth.messages.password_confirmed'),
+            'password.min' => __('auth.messages.password_min', ['min' => config('ministry.password_min')]),
+            'password.letters' => __('auth.messages.password_letters'),
+            'password.numbers' => __('auth.messages.password_numbers'),
         ]);
 
         $request->user()->forceFill([

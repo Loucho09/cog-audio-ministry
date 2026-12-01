@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+        Password::defaults(fn () => Password::min((int) config('ministry.password_min'))->letters()->numbers());
 
         RateLimiter::for('password-change', fn (Request $request) => Limit::perMinutes(10, 5)->by('password-change:'.$request->user()?->id));
 

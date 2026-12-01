@@ -27,6 +27,9 @@ $validEmail = static function (?string $email): ?string {
 
 return [
 
+    // Shortest allowed password. One source for the rule (AppServiceProvider) and every message that mentions it.
+    'password_min' => 10,
+
     'name' => env('MINISTRY_NAME', 'COG Audio Ministry'),
 
     'subheader' => env('MINISTRY_SUBHEADER', 'Dasmariñas'),

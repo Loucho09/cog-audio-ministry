@@ -32,7 +32,7 @@ class ChangePasswordRequest extends FormRequest
             'password.required' => $m('password_required'),
             'password.confirmed' => $m('password_confirmed'),
             'password.different' => $m('password_different'),
-            'password.min' => $m('password_min', ['min' => 10]),
+            'password.min' => $m('password_min', ['min' => config('ministry.password_min')]),
             'password.letters' => $m('password_letters'),
             'password.numbers' => $m('password_numbers'),
         ];
