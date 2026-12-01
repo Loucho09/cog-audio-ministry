@@ -18,7 +18,7 @@
                         <h3 class="min-w-0 break-words font-medium text-text">{{ $row['skill']->name }}</h3>
                         <p class="font-mono">
                             <span class="sr-only">{{ __('Level') }}:</span>
-                            <span class="inline-block rounded-full border px-2.5 py-0.5 text-xs uppercase tracking-wide {{ $levelClass }}">{{ __($row['level']->label()) }}</span>
+                            <span class="inline-block rounded-console border px-2.5 py-0.5 text-xs uppercase tracking-wide {{ $levelClass }}">{{ __($row['level']->label()) }}</span>
                         </p>
                     </div>
                     <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
