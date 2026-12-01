@@ -36,10 +36,10 @@ export default function equipmentScanner({ origin }) {
                 starting: 'Starting camera… Allow camera access if your browser asks.',
                 scanning: 'Point the camera at the QR label.',
                 found: 'Label found. Opening…',
-                denied: 'Camera blocked. Allow camera access for this site in your browser settings, or type the code below.',
-                nocamera: 'No camera found on this device. Type the code below.',
-                insecure: 'The camera only works on a secure (https) link. Type the code below.',
-                error: 'The camera could not start. Try again, or type the code below.',
+                denied: 'The camera is blocked. Open your browser settings, allow the camera for this site, then tap Start camera. Or type the code below.',
+                nocamera: 'We could not find a camera on this device. Please type the code below.',
+                insecure: 'The camera needs a secure link (https). Please type the code below.',
+                error: 'The camera did not start. Tap Start camera to try again, or type the code below.',
             }[this.state];
         },
 

@@ -58,7 +58,9 @@ it('shows the return form to the borrower and returns', function () {
     $this->actingAs($this->member)->get($this->url)
         ->assertOk()
         ->assertSee('Borrowed by you')
-        ->assertSee('Missing parts')
+        ->assertSee('Missing a part')
+        ->assertSee('Good')
+        ->assertSee('value="damaged"', false)
         ->assertSee(route('equipment.return', $this->item), false)
         ->assertSee('name="_token"', false);
 
@@ -116,7 +118,8 @@ it('shows not available for maintenance items', function () {
 
     $this->actingAs($this->member)->get($this->url)
         ->assertOk()
-        ->assertSee('Not available')
+        ->assertSee('Being fixed')
+        ->assertSee('Tell your admin')
         ->assertDontSee(route('equipment.borrow', $this->item), false);
 });
 
@@ -125,7 +128,7 @@ it('shows read-only info to another branch and refuses borrowing', function () {
 
     $this->actingAs($outsider)->get($this->url)
         ->assertOk()
-        ->assertSee('You can borrow items from your own branch only.')
+        ->assertSee('You can borrow gear from your own branch only.')
         ->assertDontSee(route('equipment.borrow', $this->item), false);
 
     $this->actingAs($outsider)->post(route('equipment.borrow', $this->item))
@@ -217,7 +220,7 @@ it('shows the borrower a plain return button, not return for them', function () 
 
     $this->actingAs($this->member)->get($this->url)
         ->assertOk()
-        ->assertSee('>Return</button>', false)
+        ->assertSee('How is it?')
         ->assertDontSee('Return for them');
 });
 
@@ -233,4 +236,72 @@ it('hides return for them from a branch admin with no branch', function () {
         ->assertSessionHas('error');
 
     expect(EquipmentLoan::open()->count())->toBe(1);
+});
+
+it('submits each condition from its own button', function (string $value, EquipmentStatus $after) {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+
+    $this->actingAs($this->member)->get($this->url)
+        ->assertSee('name="condition" value="'.$value.'"', false);
+
+    $this->actingAs($this->member)
+        ->post(route('equipment.return', $this->item), ['condition' => $value, 'note' => 'cable'])
+        ->assertRedirect($this->url);
+
+    expect(EquipmentLoan::first()->return_condition->value)->toBe($value)
+        ->and($this->item->fresh()->status)->toBe($after);
+})->with([
+    ['ok', EquipmentStatus::Available],
+    ['missing_parts', EquipmentStatus::Available],
+    ['damaged', EquipmentStatus::Maintenance],
+]);
+
+it('tells a teammate who has the gear and what to do', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $mate = User::factory()->member($this->branch)->create();
+
+    $this->actingAs($mate)->get($this->url)
+        ->assertOk()
+        ->assertSee('Borrowed by '.explode(' ', $this->member->name)[0])
+        ->assertSee('Ask them to bring it back')
+        ->assertDontSee(route('equipment.return', $this->item), false);
+});
+
+it('says not in use for retired gear', function () {
+    $this->item->update(['status' => EquipmentStatus::Retired]);
+
+    $this->actingAs($this->member)->get($this->url)
+        ->assertOk()
+        ->assertSee('Not in use')
+        ->assertSee('Pick other gear');
+});
+
+it('does not reveal the borrower to another branch', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $outsider = User::factory()->member($this->other)->create();
+
+    $this->actingAs($outsider)->get($this->url)
+        ->assertOk()
+        ->assertSee('Belongs to '.$this->branch->name)
+        ->assertDontSee('Ask them to bring it back')
+        ->assertDontSee(route('equipment.return', $this->item), false);
+});
+
+it('does not leak live status to another branch', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+    $outsider = User::factory()->member($this->other)->create();
+
+    $this->actingAs($outsider)->get($this->url)
+        ->assertOk()
+        ->assertDontSee('Ready to borrow')
+        ->assertDontSee('>Borrowed<', false)
+        ->assertDontSee('Status');
+});
+
+it('sends the chosen condition in a hidden field so a disabled button cannot drop it', function () {
+    app(EquipmentLoanService::class)->borrow($this->member, $this->item);
+
+    $this->actingAs($this->member)->get($this->url)
+        ->assertSee('<input type="hidden" name="condition"', false)
+        ->assertSee("@click=\"condition = 'damaged'\"", false);
 });
