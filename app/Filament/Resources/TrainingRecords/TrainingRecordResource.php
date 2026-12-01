@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Filament\Resources\TrainingRecords;
+
+use App\Enums\TrainingLevel;
+use App\Exceptions\TrainingRecordException;
+use App\Filament\Resources\TrainingRecords\Pages\CreateTrainingRecord;
+use App\Filament\Resources\TrainingRecords\Pages\EditTrainingRecord;
+use App\Filament\Resources\TrainingRecords\Pages\ListTrainingRecords;
+use App\Filament\Resources\Users\UserResource;
+use App\Models\Skill;
+use App\Models\TrainingRecord;
+use App\Models\User;
+use App\Services\TrainingRecordService;
+use BackedEnum;
+use Carbon\CarbonImmutable;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
+
+class TrainingRecordResource extends Resource
+{
+    protected static ?string $model = TrainingRecord::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Training';
+
+    protected static ?string $navigationLabel = 'Training records';
+
+    protected static ?string $modelLabel = 'training record';
+
+    protected static ?int $navigationSort = 1;
+
+    /** Rows are limited in the query so list, edit and URL access are all branch scoped. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->visibleTo(auth()->user());
+    }
+
+    /** Accounts the current admin may pick (same visibility as the users list). */
+    private static function visibleUsers(): Builder
+    {
+        return UserResource::getEloquentQuery()->orderBy('name');
+    }
+
+    /** @return array<int, string> */
+    private static function memberOptions(): array
+    {
+        return self::visibleUsers()->role('member')->pluck('name', 'id')->all();
+    }
+
+    /** @return array<int, string> */
+    private static function skillOptions(?Model $record): array
+    {
+        return Skill::query()
+            ->where(fn (Builder $q) => $q->where('is_active', true)
+                ->when($record?->skill_id, fn (Builder $q, $id) => $q->orWhere('id', $id)))
+            ->orderBy('sort_order')->orderBy('name')
+            ->pluck('name', 'id')->all();
+    }
+
+    /** @return array<string, string> */
+    private static function levelOptions(): array
+    {
+        return collect(TrainingLevel::cases())->mapWithKeys(fn (TrainingLevel $l) => [$l->value => $l->label()])->all();
+    }
+
+    /** Create through the service: it sets branch and recorded_by and enforces the rules. */
+    public static function createViaService(array $data): TrainingRecord
+    {
+        return self::guard(fn () => app(TrainingRecordService::class)->record(
+            auth()->user(),
+            User::findOrFail($data['user_id']),
+            Skill::findOrFail($data['skill_id']),
+            TrainingLevel::from($data['level']),
+            CarbonImmutable::parse($data['trained_on'])->startOfDay(),
+            filled($data['trainer_id'] ?? null) ? User::findOrFail($data['trainer_id']) : null,
+            $data['trainer_name'] ?? null,
+            $data['notes'] ?? null,
+        ));
+    }
+
+    public static function updateViaService(TrainingRecord $record, array $data): TrainingRecord
+    {
+        return self::guard(fn () => app(TrainingRecordService::class)->update(auth()->user(), $record, [
+            'user_id' => $data['user_id'],
+            'skill_id' => $data['skill_id'],
+            'level' => $data['level'],
+            'trained_on' => $data['trained_on'],
+            'trainer_id' => filled($data['trainer_id'] ?? null) ? $data['trainer_id'] : null,
+            'trainer_name' => $data['trainer_name'] ?? null,
+            'notes' => $data['notes'] ?? null,
+        ]));
+    }
+
+    /** Runs a service call; a rule failure becomes a notification and halts the save. */
+    private static function guard(callable $call): TrainingRecord
+    {
+        try {
+            return $call();
+        } catch (TrainingRecordException $e) {
+            Notification::make()->danger()->title('Training not saved')->body($e->getMessage())->send();
+
+            throw new Halt;
+        }
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(2)->components([
+            Select::make('user_id')->label('Member')
+                ->options(fn () => self::memberOptions())
+                ->searchable()->required(),
+            Select::make('skill_id')->label('Skill')
+                ->options(fn (?Model $record) => self::skillOptions($record))
+                ->searchable()->required(),
+            Select::make('level')
+                ->options(self::levelOptions())
+                ->required()->native(false),
+            DatePicker::make('trained_on')->label('Trained on')->required()->maxDate(now())->native(false),
+            Select::make('trainer_id')->label('Trainer (account)')
+                ->options(fn () => self::visibleUsers()->pluck('name', 'id')->all())
+                ->searchable()
+                ->helperText('Pick an account, or type an outside trainer below.'),
+            TextInput::make('trainer_name')->label('Trainer name')->maxLength(120),
+            Textarea::make('notes')->rows(3)->maxLength(2000)->columnSpanFull(),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['member', 'skill', 'trainer']))
+            ->columns([
+                TextColumn::make('member.name')->label('Member')->searchable()->sortable(),
+                TextColumn::make('skill.name')->label('Skill')->sortable(),
+                TextColumn::make('level')->badge()
+                    ->formatStateUsing(fn (TrainingLevel $state) => $state->label())
+                    ->color(fn (TrainingLevel $state) => match ($state) {
+                        TrainingLevel::Learning => 'gray',
+                        TrainingLevel::Assisted => 'info',
+                        TrainingLevel::Solo => 'success',
+                    }),
+                TextColumn::make('trained_on')->date('M j, Y')->sortable(),
+                TextColumn::make('trainer')->label('Trainer')
+                    ->state(fn (TrainingRecord $record) => $record->trainerLabel())
+                    ->placeholder('-')->visibleFrom('md'),
+            ])
+            ->defaultSort('trained_on', 'desc')
+            ->striped()
+            ->emptyStateHeading('No training records yet')
+            ->filters([
+                SelectFilter::make('skill_id')->label('Skill')
+                    ->options(fn () => Skill::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all()),
+                SelectFilter::make('level')->options(self::levelOptions()),
+                SelectFilter::make('user_id')->label('Member')->searchable()
+                    ->options(fn () => self::memberOptions()),
+                Filter::make('trained_between')
+                    ->schema([
+                        DatePicker::make('from')->native(false),
+                        DatePicker::make('until')->native(false),
+                    ])
+                    ->query(fn (Builder $query, array $data) => $query
+                        ->when($data['from'] ?? null, fn (Builder $q, $d) => $q->whereDate('trained_on', '>=', $d))
+                        ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('trained_on', '<=', $d))),
+            ])
+            ->recordActions([EditAction::make()->iconButton()->tooltip('Edit')]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListTrainingRecords::route('/'),
+            'create' => CreateTrainingRecord::route('/create'),
+            'edit' => EditTrainingRecord::route('/{record}/edit'),
+        ];
+    }
+}
