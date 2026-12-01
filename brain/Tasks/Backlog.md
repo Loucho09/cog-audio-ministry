@@ -187,12 +187,21 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - a. Phase 7 / PRODUCTION-CHECKLIST: confirm `APP_ENV=production`. `.env.example` has `APP_ENV=local`, and `/dev/kit` is guarded only at runtime by `app()->isLocal()`. Any future sitemap must exclude `dev.*` routes.
   - b. Owner choice: round step-tracker markers vs `rounded-console` (6px). See [[simple-ux-kit]].
 - Simple UX member home follow-ups (added 2026-12-01; see [[simple-ux-member-home]]):
-  - a. `MemberTodo` repeats the "can this member take the cover?" rule (overlap with own duty, day they can't serve) that `DashboardController` also uses for the open-swaps list. Recommend moving that rule into one place (a `DutySwapService` method or scope) in Phase 4 (duty flows), then both call it.
+  - ~~a. `MemberTodo` repeats the "can this member take the cover?" rule (overlap with own duty, day they can't serve) that `DashboardController` also uses for the open-swaps list. Recommend moving that rule into one place (a `DutySwapService` method or scope) in Phase 4 (duty flows), then both call it.~~ **Done 2026-12-01:** `DutySwapService::coverableBy` ([[duty-ux-simple]]).
   - b. Announcements stay "unread" until the member taps Got it or reads them in the bell. Recommend later: mark an announcement notification read when the member opens the dashboard card list (needs owner OK on wording).
   - c. Navigation, guest layout, notification bell and modal still use `rounded-2xl`. Recommend aligning them to `rounded-console` in one layout pass.
 - Simple UX admin inbox follow-ups (added 2026-12-01; see [[simple-ux-admin-inbox]]):
-  - a. `AdminTodo` and `AdminDashboardData` both compute empty seats and the "admins never serve" filter. Recommend moving that rule into one place (a scope on `DutyAssignment` or a roster service method) in Phase 4, then dropping the older "Needs attention" tiles, which the inbox now repeats.
-  - b. Buttons open Filament index pages without filters (e.g. all join requests, not only pending). Recommend Phase 4 / Phase 6 Blade pages, or Filament `?tableFilters[...]` links once the filter names are stable.
+  - ~~a. `AdminTodo` and `AdminDashboardData` both compute empty seats and the "admins never serve" filter. Recommend moving that rule into one place (a scope on `DutyAssignment` or a roster service method) in Phase 4, then dropping the older "Needs attention" tiles, which the inbox now repeats.~~ **Rule moved 2026-12-01:** `DutyRosterService::seatsBetween` is the one place ([[duty-ux-simple]]). Dropping the older tiles is still open (owner decision).
+  - b. (Duty cards done 2026-12-01: empty spots, declined and covers now open the week board.) Buttons open Filament index pages without filters (e.g. all join requests, not only pending). Recommend Phase 4 / Phase 6 Blade pages, or Filament `?tableFilters[...]` links once the filter names are stable.
   - c. Super-admin gets one aggregated card per kind ("All branches"). Recommend a per-branch breakdown line later if the owner asks.
   - d. Branch-admin does not see all-branch announcement drafts (by design of `Announcement::visibleTo`; the super-admin owns them).
   - e. The older admin dashboard cards still use `rounded-2xl`; align in the Phase 4 duty-flow pass.
+- Duty flows simple follow-ups (added 2026-12-01; see [[duty-ux-simple]]):
+  - a. Remove or change an assignment from the week board (today only Filament can remove a duty). Recommend a small "Remove" link on a chip inside the picker row, calling `DutyRosterService::remove`.
+  - b. Declined duties keep no reason in the database (it travels in the admin notification only). If admins want to see "Why?" on the board, add a nullable `decline_reason` column (additive) and show it on the red chip.
+  - c. The person asked to cover cannot say "I can't"; they ignore it and the requester cancels. Recommend a "Not me" button that tells the requester and reopens the request to everyone.
+  - d. A cover asked of everyone does not message anyone (same as before); it shows in "Duties that need cover". Recommend a branch-wide notification only if members miss them.
+  - e. The duty card needs JavaScript for the "I can't" panel (Alpine). Without JS the member has "Yes, I'll serve" only. Recommend a no-JS fallback link to a plain page if old phones matter.
+  - f. Week board assignments are silent until "Send to members" (the Filament roster still messages at once). Owner to confirm this difference is OK; alternative is to message on each pick.
+  - g. The older admin dashboard "Needs attention" tiles and cards still use `rounded-2xl` and repeat the inbox. Recommend dropping the tiles and aligning the rest in one pass.
+  - h. A branch with no events this week shows an empty board. "Create this month's services" still lives in Filament; recommend an in-board button later.
