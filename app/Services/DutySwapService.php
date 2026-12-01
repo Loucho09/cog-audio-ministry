@@ -11,6 +11,7 @@ use App\Models\Event;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Notifications\DutySwapUpdated;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -18,9 +19,77 @@ class DutySwapService
 {
     public function __construct(private DutyRosterService $roster) {}
 
-    public function offer(DutyAssignment $assignment, User $user): DutySwap
+    /**
+     * "Ask someone to cover" in one step. An unanswered duty is accepted first (the member stays on duty until the
+     * admin approves), then the cover request is posted: to everyone in the branch, or to one teammate.
+     * Free teammates for the "one person" choice come from coverCandidates().
+     *
+     * @param  User|null  $target  null asks everyone; a User asks only them (they alone can say yes)
+     * @param  string|null  $reason  optional, one of DutyRosterService::DECLINE_REASONS; shown to the person asked
+     *
+     * @throws RosterRuleViolation not their duty, event started, already has a request, bad reason,
+     *                             target is themself, an admin, in another branch, away or busy
+     */
+    public function askForCover(DutyAssignment $assignment, User $member, ?User $target = null, ?string $reason = null): DutySwap
     {
-        return DB::transaction(function () use ($assignment, $user) {
+        $reason = filled($reason) ? $reason : null;
+
+        if ($reason !== null && ! in_array($reason, DutyRosterService::DECLINE_REASONS, true)) {
+            throw new RosterRuleViolation('Please pick one of the reasons, or leave it empty.');
+        }
+
+        $swap = DB::transaction(function () use ($assignment, $member, $target) {
+            $current = DutyAssignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
+
+            if ($current->user_id === null || (int) $current->user_id !== (int) $member->id) {
+                throw new RosterRuleViolation('This duty is not yours to swap.');
+            }
+
+            if ($current->status === DutyStatus::Assigned) {
+                $this->roster->respond($current, $member, DutyStatus::Accepted);
+            }
+
+            return $this->offer($current->refresh(), $member, $target);
+        });
+
+        if ($target !== null) {
+            $this->notifySwap($swap, DutySwapUpdated::REQUESTED, $member, $reason);
+        }
+
+        return $swap;
+    }
+
+    /**
+     * Free teammates for "Ask one person": same branch, members only, not the asker, not away, busy or clashing then.
+     *
+     * @return Collection<int, User>
+     *
+     * @throws RosterRuleViolation when the duty is not theirs
+     */
+    public function coverCandidates(DutyAssignment $assignment, User $member): Collection
+    {
+        if ($assignment->user_id === null || (int) $assignment->user_id !== (int) $member->id) {
+            throw new RosterRuleViolation('This duty is not yours to swap.');
+        }
+
+        $event = $assignment->event;
+
+        $people = User::query()
+            ->where('branch_id', $event->branch_id)
+            ->whereKeyNot($member->id)
+            ->whereHas('roles', fn ($r) => $r->where('name', 'member'))
+            ->whereDoesntHave('roles', fn ($r) => $r->whereIn('name', ['branch-admin', 'super-admin']))
+            ->orderBy('name')
+            ->get();
+
+        $blocked = $this->roster->blockedIds($people->pluck('id'), $event);
+
+        return $people->reject(fn (User $user) => $blocked->contains($user->id))->values();
+    }
+
+    public function offer(DutyAssignment $assignment, User $user, ?User $target = null): DutySwap
+    {
+        return DB::transaction(function () use ($assignment, $user, $target) {
             $current = DutyAssignment::query()->whereKey($assignment->id)->lockForUpdate()->firstOrFail();
 
             if ($current->user_id === null || (int) $current->user_id !== (int) $user->id) {
@@ -40,15 +109,61 @@ class DutySwapService
                 throw new RosterRuleViolation('This duty already has a swap offer.');
             }
 
+            if ($target !== null) {
+                $this->assertCanBeAsked($target, $user, $current->event);
+            }
+
             $current->update(['status' => DutyStatus::SwapRequested]);
 
             return DutySwap::create([
                 'branch_id' => $current->branch_id,
                 'duty_assignment_id' => $current->id,
                 'offered_by' => $user->id,
+                'requested_user_id' => $target?->id,
                 'status' => SwapStatus::Open,
             ]);
         });
+    }
+
+    private function assertCanBeAsked(User $target, User $asker, Event $event): void
+    {
+        if ((int) $target->id === (int) $asker->id) {
+            throw new RosterRuleViolation('Pick a teammate, not yourself.');
+        }
+
+        if ((int) $target->branch_id !== (int) $event->branch_id) {
+            throw new RosterRuleViolation('That person belongs to a different branch.');
+        }
+
+        if ($target->isAdminRole() || ! $target->hasRole('member')) {
+            throw new RosterRuleViolation('That person cannot be given duties.');
+        }
+
+        if ($this->roster->blockerFor($target, $event) !== null) {
+            throw new RosterRuleViolation("{$target->name} is away or already serving then. Please pick someone else.");
+        }
+    }
+
+    /**
+     * Open cover requests this member could take, soonest first. The one place for the rule
+     * "same branch, not mine, not clashing with my own duty, not on a day I can't serve".
+     * claim() still runs its own locked checks when they tap the button.
+     *
+     * @return Collection<int, DutySwap>
+     */
+    public function coverableBy(User $member): Collection
+    {
+        if ($member->branch_id === null) {
+            return collect();
+        }
+
+        return DutySwap::query()
+            ->claimableBy($member)
+            ->with(['assignment.event', 'assignment.dutyRole', 'offeredBy'])
+            ->get()
+            ->filter(fn (DutySwap $swap) => $this->roster->blockerFor($member, $swap->assignment->event) === null)
+            ->sortBy(fn (DutySwap $swap) => $swap->assignment->event->starts_at)
+            ->values();
     }
 
     public function cancel(DutySwap $swap, User $user): DutySwap
@@ -91,6 +206,10 @@ class DutySwapService
 
             if ($event->hasStarted()) {
                 throw new RosterRuleViolation('This event has already started, so the swap is closed.');
+            }
+
+            if ($swap->requested_user_id !== null && (int) $swap->requested_user_id !== (int) $user->id) {
+                throw new RosterRuleViolation('This cover was asked of someone else.');
             }
 
             if ((int) $swap->offered_by === (int) $user->id) {
@@ -228,7 +347,7 @@ class DutySwapService
      * swap has no claimer). The actor is never notified about their own action.
      * A notification problem is reported, never thrown: the swap action is already committed.
      */
-    private function notifySwap(DutySwap $swap, string $type, User $actor): void
+    private function notifySwap(DutySwap $swap, string $type, User $actor, ?string $reason = null): void
     {
         try {
             $ids = $type === DutySwapUpdated::CLAIMED
@@ -238,7 +357,7 @@ class DutySwapService
                     ->orWhere(fn ($q) => $q->where('branch_id', $swap->branch_id)
                         ->whereHas('roles', fn ($r) => $r->where('name', 'branch-admin')))
                     ->pluck('id')->push($swap->offered_by)
-                : collect([$swap->offered_by, $swap->claimed_by]);
+                : ($type === DutySwapUpdated::REQUESTED ? collect([$swap->requested_user_id]) : collect([$swap->offered_by, $swap->claimed_by]));
 
             $recipients = User::query()
                 ->whereIn('id', $ids->filter()->unique()->reject(fn ($id) => (int) $id === (int) $actor->id)->values())
@@ -248,7 +367,7 @@ class DutySwapService
 
             foreach ($recipients as $recipient) {
                 try {
-                    $recipient->notify(new DutySwapUpdated($swap, $type));
+                    $recipient->notify(new DutySwapUpdated($swap, $type, $reason));
                 } catch (Throwable $e) {
                     report($e); // One bad recipient must not skip the others.
                 }

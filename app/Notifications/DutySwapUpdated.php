@@ -24,9 +24,11 @@ class DutySwapUpdated extends Notification implements ShouldQueue
 
     public const REJECTED = 'swap_rejected';
 
+    public const REQUESTED = 'swap_requested';
+
     public $deleteWhenMissingModels = true;
 
-    public function __construct(public DutySwap $swap, public string $type)
+    public function __construct(public DutySwap $swap, public string $type, public ?string $reason = null)
     {
         $this->afterCommit();
     }
@@ -40,11 +42,17 @@ class DutySwapUpdated extends Notification implements ShouldQueue
     /** A claim message is dropped if the swap moved on (cancelled, decided) before the queue sent it. */
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        if ($this->type !== self::CLAIMED) {
+        $stillWaitingFor = match ($this->type) {
+            self::CLAIMED => SwapStatus::Claimed,
+            self::REQUESTED => SwapStatus::Open,
+            default => null,
+        };
+
+        if ($stillWaitingFor === null) {
             return true;
         }
 
-        return DutySwap::query()->whereKey($this->swap->id)->where('status', SwapStatus::Claimed)->exists();
+        return DutySwap::query()->whereKey($this->swap->id)->where('status', $stillWaitingFor)->exists();
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -97,7 +105,10 @@ class DutySwapUpdated extends Notification implements ShouldQueue
         $isOfferer = (int) $notifiable->getKey() === (int) $swap->offered_by;
         $what = "{$role} for {$title} on {$when}";
 
+        $why = $this->reason ? ' ('.__('terms.duty_card.reason.'.$this->reason).')' : '';
+
         [$subject, $message, $status] = match ($this->type) {
+            self::REQUESTED => ['Can you cover? '.$role, "{$offerer} can't serve{$why} and asked you to cover {$what}. Open your dashboard to say yes.", 'Waiting for your answer'],
             self::CLAIMED => $isAdmin
                 ? ['Swap needs approval: '.$role, "{$claimer} wants to take {$offerer}'s {$what}. Please approve or reject.", 'Waiting for admin approval']
                 : ['Swap claimed: '.$role, "{$claimer} offered to take your {$what}. Waiting for an admin to approve.", 'Waiting for admin approval'],

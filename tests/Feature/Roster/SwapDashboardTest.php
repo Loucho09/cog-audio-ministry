@@ -41,7 +41,7 @@ it('lets the owner offer a swap through the route', function () {
     expect($duty->fresh()->status)->toBe(DutyStatus::SwapRequested)
         ->and(DutySwap::where('duty_assignment_id', $duty->id)->where('status', SwapStatus::Open)->count())->toBe(1);
 
-    $this->get('/dashboard')->assertOk()->assertSee('Swap offered')->assertSee('Cancel swap');
+    $this->get('/dashboard')->assertOk()->assertSee('Swap offered')->assertSee('Your cover request')->assertSee('Cancel request');
 });
 
 it('stops someone else from offering a duty that is not theirs', function () {
@@ -67,7 +67,7 @@ it('lets a same-branch member claim through the route', function () {
     expect($swap->fresh()->status)->toBe(SwapStatus::Claimed)
         ->and($swap->fresh()->claimed_by)->toBe($claimer->id);
 
-    $this->actingAs($duty->user)->get('/dashboard')->assertSee('Claimed by '.$claimer->name, false);
+    $this->actingAs($duty->user)->get('/dashboard')->assertSee($claimer->name.' said yes');
 });
 
 it('lets the offerer cancel through the route', function () {
