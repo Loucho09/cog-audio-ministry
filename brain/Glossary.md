@@ -34,7 +34,7 @@ Pill tones: **Needs you** (action), **Waiting**, **Done**, **Info**. See [[simpl
 | DutyStatus `assigned` | Please reply | Needs you |
 | DutyStatus `accepted` | You're serving | Done |
 | DutyStatus `declined` | Can't make it | Info |
-| DutyStatus `swap_requested` (now "Swap offered") | Looking for cover | Waiting |
+| DutyStatus `swap_requested` (enum label matches since 2026-12-02) | Looking for cover | Waiting |
 | DutyStatus `swapped` | Covered | Done |
 | SwapStatus `open` | Looking for cover | Waiting |
 | SwapStatus `claimed` | Waiting for admin OK | Waiting (admin view: Needs you) |

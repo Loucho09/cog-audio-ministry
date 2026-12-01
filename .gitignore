@@ -52,3 +52,6 @@ Thumbs.db
 /.playwright-mcp/
 /.claude/skills/
 /.impeccable/
+
+# Overnight report screenshots (kept locally, not in git)
+/brain/Reports/**/*.png

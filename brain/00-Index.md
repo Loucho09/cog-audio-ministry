@@ -112,6 +112,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[equipment-qr-loans]]: QR labels on audio gear, scan with phone to borrow and return, Filament admin, label sheet (Phase 6 v1, done 2026-11-30 on `feature/equipment-qr-loans`, not merged; tasks in [[equipment-qr-loans-tasks]])
 - [[simple-ux]]: Simple UX for non-tech users, umbrella for phases 1-7 (cross-cutting, runs before reports; Phase 1 built 2026-12-01 on `feature/simple-ux-kit`, not merged)
 - [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check pending; tasks in [[simple-ux-kit-tasks]])
+- [[simple-ux-gaps]]: Simple UX gap fixes after the 2026-12-02 audit (branch `feature/simple-ux-gaps`, not merged). Report: [[overnight-2026-12-02]]
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)

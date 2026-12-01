@@ -27,7 +27,7 @@ function dutyWith(DutyStatus $status, $event, $role, $member = null): DutyAssign
 }
 
 test('enum labels', function () {
-    expect(DutyStatus::SwapRequested->label())->toBe('Asked for cover')
+    expect(DutyStatus::SwapRequested->label())->toBe('Looking for cover')
         ->and(DutyStatus::Swapped->label())->toBe('Covered')
         ->and(SwapStatus::Open->label())->toBe('Open')
         ->and(SwapStatus::Claimed->label())->toBe('Claimed')
@@ -103,7 +103,7 @@ test('dashboard renders a swap requested duty', function () {
 
     $this->actingAs($member)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Asked for cover');
+        ->assertSee('Looking for cover');
 });
 
 test('live scope keeps open and claimed on future events only', function () {
