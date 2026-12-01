@@ -8,12 +8,9 @@ enum ReturnCondition: string
     case Damaged = 'damaged';
     case MissingParts = 'missing_parts';
 
+    /** Words live in lang/en/terms.php (Good / Missing a part / Damaged). */
     public function label(): string
     {
-        return match ($this) {
-            self::Ok => 'OK',
-            self::Damaged => 'Damaged',
-            self::MissingParts => 'Missing parts',
-        };
+        return __('terms.return_condition.'.$this->value);
     }
 }
