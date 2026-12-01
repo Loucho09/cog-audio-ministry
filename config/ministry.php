@@ -85,4 +85,8 @@ return [
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,
 
+    // Demo/fake data (known-password accounts) is seeded only in local/testing, or when this is true.
+    // Never set it on a real production server.
+    'seed_demo' => (bool) env('SEED_DEMO', false),
+
 ];

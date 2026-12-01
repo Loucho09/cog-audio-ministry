@@ -26,7 +26,7 @@ class DutyRosterSeeder extends Seeder
 {
     public function run(EventGenerator $generator, DutyRosterService $roster, AvailabilityService $availability, DutySwapService $swaps): void
     {
-        if (! app()->environment(['local', 'testing'])) {
+        if (! app()->environment(['local', 'testing']) && ! config('ministry.seed_demo')) {
             $this->command?->warn('Skipping demo duty roster outside local/testing.');
 
             return;

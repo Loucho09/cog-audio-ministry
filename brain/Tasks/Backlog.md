@@ -214,3 +214,4 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - Equipment and training reports.
   - Scheduled emailed reports.
   - Admin reports page uses inline styles (no Filament custom theme); revisit in Phase 7 polish.
+- Content-Security-Policy: skipped in v1 (2026-12-01). Alpine, Filament and three.js/GSAP need a tuned policy with nonces; try Report-Only first.

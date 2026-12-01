@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -27,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->isProduction()) {
+            URL::forceHttps();
+        }
+
         Password::defaults(fn () => Password::min((int) config('ministry.password_min'))->letters()->numbers());
 
         RateLimiter::for('password-change', fn (Request $request) => Limit::perMinutes(10, 5)->by('password-change:'.$request->user()?->id));
