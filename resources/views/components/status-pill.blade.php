@@ -1,7 +1,7 @@
 {{--
     Status pill: icon + word + tone colour. Status is never shown by colour alone.
     Tones: done | needs-you | waiting | info. The default word comes from lang/en/terms.php (terms.tone.*); pass label to override.
-    sizes: md (default) | sm. Unknown tone throws InvalidArgumentException (fails loudly).
+    sizes: md (default) | sm. Unknown tone or size throws InvalidArgumentException (fails loudly).
     Icon is decorative (aria-hidden); the word is the accessible name.
     Never on the homepage: needs-you uses the accent red, which is for app pages only (CLAUDE.md).
 --}}
@@ -26,7 +26,11 @@
         'md' => ['px-2.5 py-1', 'h-4 w-4'],
         'sm' => ['px-2 py-0.5', 'h-3.5 w-3.5'],
     ];
-    [$padding, $iconSize] = $sizes[$size] ?? $sizes['md'];
+    if (! is_string($size) || ! array_key_exists($size, $sizes)) {
+        throw new \InvalidArgumentException('Unknown status pill size ['.(is_scalar($size) ? $size : gettype($size)).']. Use one of: '.implode(', ', array_keys($sizes)).'.');
+    }
+
+    [$padding, $iconSize] = $sizes[$size];
 @endphp
 
 <span {{ $attributes->merge(['class' => "tone-base tone-{$tone} inline-flex items-center gap-1.5 {$padding}"]) }}>

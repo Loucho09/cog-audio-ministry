@@ -73,3 +73,9 @@ it('fails loudly when no tone is given', function () {
 
     expect($e->getMessage())->toContain('Unknown status pill tone [NULL]');
 });
+
+it('fails loudly on an unknown size', function () {
+    $e = statusPillError('<x-status-pill tone="done" size="xl" />');
+
+    expect($e->getMessage())->toContain('Unknown status pill size [xl]');
+});

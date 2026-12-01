@@ -84,3 +84,10 @@ it('omits the footer when there is no action or secondary slot', function () {
 
     expect($html)->not->toContain('mt-4 flex flex-col');
 });
+
+it('shows a status word without a tone as an info pill', function () {
+    $html = Blade::render('<x-action-card title="Duty" status="Posted" />');
+
+    expect($html)->toContain('tone-info')
+        ->and($html)->toContain('Posted');
+});
