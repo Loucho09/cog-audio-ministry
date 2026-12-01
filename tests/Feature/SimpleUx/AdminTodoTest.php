@@ -145,3 +145,61 @@ it('orders needs-you cards before waiting ones', function () {
 
     expect(app(AdminTodo::class)->for($this->admin)->pluck('kind')->all())->toBe(['join-requests', 'announcement-drafts']);
 });
+
+it('counts declined seats once each and never also as empty spots', function () {
+    [$event, $role] = eventIn($this->a, 3);
+    dutyOn($event, $role, $this->a, DutyStatus::Declined);
+    dutyOn($event, $role, $this->a, DutyStatus::Declined);
+    dutyOn($event, $role, $this->a, DutyStatus::Accepted);
+
+    $items = inbox($this->admin);
+
+    expect($items['declined-duties']->title)->toContain('2')
+        ->and($items)->not->toHaveKey('empty-spots');
+});
+
+it('counts one short seat once even if many members declined it', function () {
+    [$event, $role] = eventIn($this->a, 1);
+    dutyOn($event, $role, $this->a, DutyStatus::Declined);
+    dutyOn($event, $role, $this->a, DutyStatus::Declined);
+    dutyOn($event, $role, $this->a, DutyStatus::Declined);
+
+    expect(inbox($this->admin)['declined-duties']->title)->toContain('1');
+});
+
+it('ignores declined duties outside the 14-day window', function () {
+    [$event, $role] = eventIn($this->a);
+    $event->update(['starts_at' => now()->addDays(40), 'ends_at' => now()->addDays(40)->addHours(2)]);
+    dutyOn($event, $role, $this->a, DutyStatus::Declined);
+
+    expect(inbox($this->admin))->not->toHaveKey('declined-duties');
+});
+
+it('does not count a short seat of another branch as declined', function () {
+    [$event, $role] = eventIn($this->b);
+    dutyOn($event, $role, $this->b, DutyStatus::Declined);
+
+    expect(inbox($this->admin))->not->toHaveKey('declined-duties');
+    expect(inbox(User::factory()->superAdmin()->create())['declined-duties']->title)->toContain('1');
+});
+
+it('does not let a seat held by an admin count as filled', function () {
+    [$event, $role] = eventIn($this->a);
+    foreach ([User::factory()->branchAdmin($this->a)->create(), User::factory()->superAdmin()->create()] as $holder) {
+        DutyAssignment::factory()->create(['event_id' => $event->id, 'branch_id' => $this->a->id, 'duty_role_id' => $role->id, 'user_id' => $holder->id, 'status' => DutyStatus::Accepted]);
+    }
+
+    expect(inbox($this->admin)['empty-spots']->title)->toContain('1');
+});
+
+it('gives the super-admin gear and draft totals across branches', function () {
+    $item = fn (Branch $branch) => EquipmentItem::factory()->create(['branch_id' => $branch->id])->id;
+    EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item($this->a), 'due_at' => now()->subDay()]);
+    EquipmentLoan::factory()->open()->count(2)->create(['equipment_item_id' => $item($this->b), 'due_at' => now()->subDay()]);
+    Announcement::factory()->draft()->create(['branch_id' => $this->a->id]);
+    Announcement::factory()->draft()->count(2)->create(['branch_id' => $this->b->id]);
+
+    $items = inbox(User::factory()->superAdmin()->create());
+
+    expect($items['gear-overdue']->title)->toContain('3')->and($items['announcement-drafts']->title)->toContain('3');
+});

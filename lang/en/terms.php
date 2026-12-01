@@ -126,6 +126,7 @@ return [
 
     // Admin home "What needs you today?" (App\Services\AdminTodo).
     'inbox' => [
+        'label' => 'To do',
         'heading' => 'What needs you today?',
         'all_clear' => 'Nothing needs you right now. Salamat!',
         'all_clear_hint' => 'New things will show up here.',

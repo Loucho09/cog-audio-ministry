@@ -34,9 +34,10 @@ it('never shows another branch to a branch admin and everything to the super-adm
     JoinApplication::factory()->pending()->count(4)->create(['branch_id' => $b->id]);
 
     $this->actingAs(User::factory()->branchAdmin($a)->create())->get('/dashboard')
-        ->assertDontSee('4 people want to join');
+        ->assertDontSee('data-inbox="join-requests"', false);
 
     $this->actingAs(User::factory()->superAdmin()->create())->get('/dashboard')
+        ->assertSee('data-inbox="join-requests"', false)
         ->assertSee('4 people want to join')
         ->assertSee('All branches');
 });
@@ -49,7 +50,7 @@ it('does not show the inbox to a member', function () {
         ->assertOk()
         ->assertViewIs('dashboard')
         ->assertDontSee('What needs you today?')
-        ->assertDontSee('wants to join');
+        ->assertDontSee('data-inbox', false);
 });
 
 it('keeps members out of the admin panel and sends guests to login', function () {
