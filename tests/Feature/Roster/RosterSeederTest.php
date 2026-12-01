@@ -47,3 +47,20 @@ it('skips the demo roster outside local and testing', function () {
 
     expect(Event::count())->toBe(0);
 });
+
+it('seeds past duties in mixed statuses that reminders ignore', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $past = DutyAssignment::whereHas('event', fn ($q) => $q->where('starts_at', '<', now()));
+
+    expect((clone $past)->count())->toBeGreaterThan(0)
+        ->and((clone $past)->where('status', DutyStatus::Accepted)->count())->toBeGreaterThan(0)
+        ->and((clone $past)->where('status', DutyStatus::Declined)->count())->toBeGreaterThan(0)
+        ->and((clone $past)->where('status', DutyStatus::Assigned)->count())->toBeGreaterThan(0)
+        ->and((clone $past)->where('status', DutyStatus::Swapped)->count())->toBeGreaterThan(0)
+        ->and((clone $past)->whereNull('notified_at')->count())->toBe(0);
+
+    $count = (clone $past)->count();
+    $this->seed(DatabaseSeeder::class);
+    expect((clone $past)->count())->toBe($count);
+});
