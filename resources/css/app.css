@@ -248,6 +248,33 @@
     }
 }
 
+/* Status tones (simple UX kit, slice 1). Brand-only set, owner decision 2026-12-01: no green, no amber, and `signal` is
+   never a status colour. Used by <x-status-pill> and the step tracker. Mono, 1px border, rounded-console.
+   Text pairs pass WCAG AA (4.5:1) on background and surface in both themes. Light done uses primary-dark because
+   #0284C7 on white is about 4:1 (fails AA for small text). See brain/Decisions/simple-ux-principles.md. */
+@layer components {
+    .tone-base {
+        @apply rounded-console border font-mono text-xs uppercase tracking-[0.12em];
+    }
+
+    .tone-done {
+        @apply tone-base border-primary/40 bg-primary/10 text-primary-dark dark:text-primary;
+    }
+
+    .tone-needs-you {
+        @apply tone-base border-accent/40 bg-accent/10 text-accent-text;
+    }
+
+    /* Waiting: grey outline with no fill. The outline uses `muted` (not `border`, which is too faint to see). */
+    .tone-waiting {
+        @apply tone-base border-muted bg-transparent text-muted;
+    }
+
+    .tone-info {
+        @apply tone-base border-text/10 bg-text/5 text-text/80;
+    }
+}
+
 /* No one-word last lines on paragraphs and quotes (browsers without support just ignore it). */
 @layer base {
     p,
