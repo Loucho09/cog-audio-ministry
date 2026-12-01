@@ -25,6 +25,7 @@ function announcementForm(array $overrides = []): array
     return array_merge([
         'title' => 'Sound check moved to 6:30 PM',
         'body' => "Line one\nLine two",
+        'when' => 'later',
         'publish_at' => now()->addDay()->format('Y-m-d H:i:s'),
     ], $overrides);
 }
@@ -140,6 +141,7 @@ it('requires expires_at after publish_at', function () {
 
     Livewire::test(CreateAnnouncement::class)
         ->fillForm(announcementForm([
+            'when' => 'later',
             'publish_at' => $publish->format('Y-m-d H:i:s'),
             'expires_at' => $publish->copy()->subHour()->format('Y-m-d H:i:s'),
         ]))
@@ -148,6 +150,7 @@ it('requires expires_at after publish_at', function () {
 
     Livewire::test(CreateAnnouncement::class)
         ->fillForm(announcementForm([
+            'when' => 'later',
             'publish_at' => $publish->format('Y-m-d H:i:s'),
             'expires_at' => $publish->copy()->addHour()->format('Y-m-d H:i:s'),
         ]))
@@ -188,4 +191,80 @@ it('hides the branch select from branch-admins and shows it to super-admins', fu
 
     $this->actingAs(User::factory()->superAdmin()->create());
     Livewire::test(CreateAnnouncement::class)->assertFormFieldIsVisible('branch_id');
+});
+
+it('maps Post now, Schedule and Save draft to publish_at', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(announcementForm(['title' => 'Now post', 'when' => 'now', 'publish_at' => null]))
+        ->call('create')->assertHasNoFormErrors();
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(announcementForm(['title' => 'Later post']))
+        ->call('create')->assertHasNoFormErrors();
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(announcementForm(['title' => 'Draft post', 'when' => 'draft', 'publish_at' => now()->addDay()->format('Y-m-d H:i:s')]))
+        ->call('create')->assertHasNoFormErrors();
+
+    expect(Announcement::where('title', 'Now post')->firstOrFail()->status())->toBe(Announcement::STATUS_LIVE)
+        ->and(Announcement::where('title', 'Later post')->firstOrFail()->status())->toBe(Announcement::STATUS_SCHEDULED)
+        ->and(Announcement::where('title', 'Draft post')->firstOrFail()->publish_at)->toBeNull();
+});
+
+it('asks for a future time when scheduling', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(announcementForm(['publish_at' => null]))
+        ->call('create')
+        ->assertHasFormErrors(['publish_at' => 'required']);
+
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(announcementForm(['publish_at' => now()->subHour()->format('Y-m-d H:i:s')]))
+        ->call('create')
+        ->assertHasFormErrors(['publish_at']);
+});
+
+it('opens an edit with the choice matching the saved status', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+    $draft = Announcement::factory()->create(['branch_id' => $this->trece->id, 'publish_at' => null]);
+    $later = Announcement::factory()->create(['branch_id' => $this->trece->id, 'publish_at' => now()->addDay()]);
+
+    Livewire::test(EditAnnouncement::class, ['record' => $draft->getRouteKey()])->assertSchemaStateSet(['when' => 'draft']);
+    Livewire::test(EditAnnouncement::class, ['record' => $later->getRouteKey()])->assertSchemaStateSet(['when' => 'later']);
+    Livewire::test(EditAnnouncement::class, ['record' => $this->treceNews->getRouteKey()])->assertSchemaStateSet(['when' => 'now']);
+});
+
+it('keeps the publish time of a post that is already live when it is edited', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+    $at = $this->treceNews->publish_at;
+
+    Livewire::test(EditAnnouncement::class, ['record' => $this->treceNews->getRouteKey()])
+        ->fillForm(['title' => 'Edited'])
+        ->call('save')->assertHasNoFormErrors();
+
+    expect($this->treceNews->fresh()->publish_at->equalTo($at))->toBeTrue();
+});
+
+it('shows a live preview with the typed title, branch and choice', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(CreateAnnouncement::class)
+        ->assertSee('How members will see it')
+        ->fillForm(['title' => 'Practice moved', 'body' => 'See you at 6', 'when' => 'draft'])
+        ->assertSee('Practice moved')
+        ->assertSee('See you at 6')
+        ->assertSee($this->trece->name)
+        ->assertSee('Draft: nobody sees it yet');
+});
+
+it('does not let a branch-admin preview or save into another branch', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(announcementForm(['title' => 'Sneaky', 'branch_id' => $this->silang->id, 'when' => 'now']))
+        ->assertDontSee($this->silang->name)
+        ->call('create');
+
+    expect(Announcement::where('title', 'Sneaky')->firstOrFail()->branch_id)->toBe($this->trece->id);
 });

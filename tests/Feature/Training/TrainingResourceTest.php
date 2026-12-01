@@ -34,6 +34,7 @@ function trainingForm(array $over = []): array
         'skill_id' => test()->skill->id,
         'level' => TrainingLevel::Assisted->value,
         'trained_on' => now()->subDay()->toDateString(),
+        'trainer_is_member' => false,
         'trainer_name' => 'Outside Coach',
     ], $over);
 }
@@ -100,13 +101,13 @@ it('cannot pick another branch member', function () {
     expect(TrainingRecord::where('trainer_name', 'Outside Coach')->exists())->toBeFalse();
 });
 
-it('shows a service error and does not save', function () {
+it('asks for the one visible trainer field and does not save', function () {
     $this->actingAs($this->admin);
 
     Livewire::test(CreateTrainingRecord::class)
         ->fillForm(trainingForm(['trainer_name' => '']))
         ->call('create')
-        ->assertNotified('Training not saved');
+        ->assertHasFormErrors(['trainer_name' => 'required']);
 
     expect(TrainingRecord::count())->toBe(2);
 });
@@ -134,13 +135,13 @@ it('edits through the service and keeps the branch', function () {
         ->and($this->recA->branch_id)->toBe($this->branchA->id);
 });
 
-it('stops an edit that breaks a rule', function () {
+it('stops an edit with no trainer', function () {
     $this->actingAs($this->admin);
 
     Livewire::test(EditTrainingRecord::class, ['record' => $this->recA->id])
         ->fillForm(['trainer_name' => ''])
         ->call('save')
-        ->assertNotified('Training not saved');
+        ->assertHasFormErrors(['trainer_name' => 'required']);
 
     expect($this->recA->refresh()->trainer_name)->toBe('Outside trainer');
 });
@@ -190,7 +191,7 @@ it('halts a forged other-branch trainer without saving', function () {
     $this->actingAs($this->admin);
 
     Livewire::test(CreateTrainingRecord::class)
-        ->fillForm(trainingForm(['trainer_id' => $this->memberB->id, 'trainer_name' => null]))
+        ->fillForm(trainingForm(['trainer_is_member' => true, 'trainer_id' => $this->memberB->id, 'trainer_name' => null]))
         ->call('create');
 
     expect(TrainingRecord::count())->toBe(2);
@@ -201,7 +202,7 @@ it('stores no trainer name when a trainer account is picked', function () {
     $trainer = User::factory()->member($this->branchA)->create();
 
     Livewire::test(CreateTrainingRecord::class)
-        ->fillForm(trainingForm(['trainer_id' => $trainer->id, 'trainer_name' => 'Ignored']))
+        ->fillForm(trainingForm(['trainer_is_member' => true, 'trainer_id' => $trainer->id, 'trainer_name' => 'Ignored']))
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -227,4 +228,43 @@ it('labels accounts with the branch for a super-admin', function () {
 
     Livewire::test(EditTrainingRecord::class, ['record' => $this->recB->id])
         ->assertSee("{$this->memberB->name} ({$this->branchB->name})");
+});
+
+it('shows only one trainer field at a time', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateTrainingRecord::class)
+        ->assertFormFieldIsVisible('trainer_id')
+        ->assertFormFieldIsHidden('trainer_name')
+        ->fillForm(['trainer_is_member' => false])
+        ->assertFormFieldIsHidden('trainer_id')
+        ->assertFormFieldIsVisible('trainer_name');
+});
+
+it('keeps only the visible trainer even if both are sent', function () {
+    $this->actingAs($this->admin);
+    $trainer = User::factory()->member($this->branchA)->create();
+
+    Livewire::test(CreateTrainingRecord::class)
+        ->fillForm(trainingForm(['trainer_is_member' => false, 'trainer_id' => $trainer->id, 'trainer_name' => 'Outside Coach']))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $record = TrainingRecord::where('trainer_name', 'Outside Coach')->firstOrFail();
+    expect($record->trainer_id)->toBeNull();
+});
+
+it('opens an edit with the switch matching the saved trainer', function () {
+    $this->actingAs($this->admin);
+    $trainer = User::factory()->member($this->branchA)->create();
+    $withAccount = TrainingRecord::factory()->create(['user_id' => $this->memberA->id, 'skill_id' => $this->skill->id, 'trainer_id' => $trainer->id, 'trainer_name' => null]);
+
+    Livewire::test(EditTrainingRecord::class, ['record' => $withAccount->id])
+        ->assertSchemaStateSet(['trainer_is_member' => true]);
+});
+
+it('uses plain level words', function () {
+    expect(TrainingLevel::Learning->label())->toBe('Still learning')
+        ->and(TrainingLevel::Assisted->label())->toBe('Can do with help')
+        ->and(TrainingLevel::Solo->label())->toBe('Can do alone');
 });

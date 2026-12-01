@@ -17,7 +17,7 @@ class EditAnnouncement extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        return AnnouncementResource::forceBranch($data);
+        return AnnouncementResource::applyWhen(AnnouncementResource::forceBranch($data), $this->record);
     }
 
     /** A draft or scheduled post saved as live is announced; the job's atomic claim makes edits of notified posts a no-op. */

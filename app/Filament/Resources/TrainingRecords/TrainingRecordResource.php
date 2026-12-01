@@ -19,6 +19,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
@@ -41,9 +42,9 @@ class TrainingRecordResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Training';
 
-    protected static ?string $navigationLabel = 'Training records';
+    protected static ?string $navigationLabel = 'Training';
 
-    protected static ?string $modelLabel = 'training record';
+    protected static ?string $modelLabel = 'training';
 
     protected static ?int $navigationSort = 1;
 
@@ -150,27 +151,38 @@ class TrainingRecordResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Select::make('user_id')->label('Member')
+            Select::make('user_id')->label(__('terms.admin_form.member'))
                 ->searchable()
                 ->getSearchResultsUsing(fn (string $search) => self::searchUsers(self::memberQuery(), $search))
                 ->getOptionLabelUsing(fn ($value) => self::visibleUserLabel($value))
                 ->required(),
-            Select::make('skill_id')->label('Skill')
+            Select::make('skill_id')->label(__('terms.admin_form.skill'))
                 ->options(fn (?Model $record) => self::skillOptions($record))
                 ->searchable()->required(),
-            Select::make('level')
+            Select::make('level')->label(__('terms.admin_form.level'))
                 ->options(self::levelOptions())
+                ->helperText(__('terms.admin_form.level_hint'))
                 ->required()->native(false),
-            DatePicker::make('trained_on')->label('Trained on')->required()->maxDate(now())->native(false),
-            Select::make('trainer_id')->label('Trainer (account)')
+            DatePicker::make('trained_on')->label(__('terms.admin_form.trained_on'))->required()->maxDate(now())->native(false),
+            // One trainer field: this switch decides which single field shows. The service still enforces the rule.
+            Toggle::make('trainer_is_member')->label(__('terms.admin_form.trainer_is_member'))
+                ->helperText(__('terms.admin_form.trainer_is_member_hint'))
+                ->default(true)
+                ->live()
+                ->afterStateHydrated(fn (Toggle $component, ?Model $record) => $record ? $component->state(filled($record->trainer_id)) : null)
+                ->columnSpanFull(),
+            Select::make('trainer_id')->label(__('terms.admin_form.trainer_member'))
                 ->searchable()
                 ->getSearchResultsUsing(fn (string $search) => self::searchUsers(self::visibleUsers(), $search))
                 ->getOptionLabelUsing(fn ($value) => self::visibleUserLabel($value))
-                ->live()
-                ->helperText('Pick an account, or type an outside trainer below.'),
-            TextInput::make('trainer_name')->label('Trainer name')->maxLength(120)
-                ->hidden(fn (Get $get) => filled($get('trainer_id'))),
-            Textarea::make('notes')->rows(3)->maxLength(2000)->columnSpanFull(),
+                ->helperText(__('terms.admin_form.trainer_member_hint'))
+                ->visible(fn (Get $get) => (bool) $get('trainer_is_member'))
+                ->required(fn (Get $get) => (bool) $get('trainer_is_member')),
+            TextInput::make('trainer_name')->label(__('terms.admin_form.trainer_name'))->maxLength(120)
+                ->helperText(__('terms.admin_form.trainer_name_hint'))
+                ->visible(fn (Get $get) => ! $get('trainer_is_member'))
+                ->required(fn (Get $get) => ! $get('trainer_is_member')),
+            Textarea::make('notes')->label(__('terms.admin_form.notes'))->rows(3)->maxLength(2000)->columnSpanFull(),
         ]);
     }
 
@@ -179,9 +191,9 @@ class TrainingRecordResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['member', 'skill', 'trainer']))
             ->columns([
-                TextColumn::make('member.name')->label('Member')->searchable()->sortable(),
-                TextColumn::make('skill.name')->label('Skill')->sortable(),
-                TextColumn::make('level')->badge()
+                TextColumn::make('member.name')->label(__('terms.admin_form.member'))->searchable()->sortable(),
+                TextColumn::make('skill.name')->label(__('terms.admin_form.skill'))->sortable(),
+                TextColumn::make('level')->label(__('terms.admin_form.level'))->badge()
                     ->formatStateUsing(fn (TrainingLevel $state) => $state->label())
                     ->color(fn (TrainingLevel $state) => match ($state) {
                         TrainingLevel::Learning => 'gray',
@@ -189,13 +201,13 @@ class TrainingRecordResource extends Resource
                         TrainingLevel::Solo => 'success',
                     }),
                 TextColumn::make('trained_on')->date('M j, Y')->sortable(),
-                TextColumn::make('trainer')->label('Trainer')
+                TextColumn::make('trainer')->label(__('terms.things.trained_by'))
                     ->state(fn (TrainingRecord $record) => $record->trainerLabel())
                     ->placeholder('-')->visibleFrom('md'),
             ])
             ->defaultSort('trained_on', 'desc')
             ->striped()
-            ->emptyStateHeading('No training records yet')
+            ->emptyStateHeading('No training yet')
             ->filters([
                 SelectFilter::make('skill_id')->label('Skill')
                     ->options(fn () => Skill::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all()),
