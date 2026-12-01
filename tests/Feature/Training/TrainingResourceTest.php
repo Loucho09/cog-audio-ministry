@@ -174,3 +174,57 @@ it('does not allow deleting a skill that has records', function () {
     expect(Skill::find($this->skill->id))->not->toBeNull()
         ->and(Skill::find($unused->id))->toBeNull();
 });
+
+it('halts a forged other-branch member without saving', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateTrainingRecord::class)
+        ->fillForm(trainingForm(['user_id' => $this->memberB->id]))
+        ->call('create');
+
+    expect(TrainingRecord::where('trainer_name', 'Outside Coach')->exists())->toBeFalse()
+        ->and(TrainingRecord::count())->toBe(2);
+});
+
+it('halts a forged other-branch trainer without saving', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateTrainingRecord::class)
+        ->fillForm(trainingForm(['trainer_id' => $this->memberB->id, 'trainer_name' => null]))
+        ->call('create');
+
+    expect(TrainingRecord::count())->toBe(2);
+});
+
+it('stores no trainer name when a trainer account is picked', function () {
+    $this->actingAs($this->admin);
+    $trainer = User::factory()->member($this->branchA)->create();
+
+    Livewire::test(CreateTrainingRecord::class)
+        ->fillForm(trainingForm(['trainer_id' => $trainer->id, 'trainer_name' => 'Ignored']))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $record = TrainingRecord::where('trainer_id', $trainer->id)->firstOrFail();
+    expect($record->trainer_name)->toBeNull();
+});
+
+it('lets an old record keep a member who is no longer a member', function () {
+    $this->actingAs($this->admin);
+    $this->memberA->syncRoles(['branch-admin']);
+
+    Livewire::test(EditTrainingRecord::class, ['record' => $this->recA->id])
+        ->assertSchemaStateSet(['user_id' => $this->memberA->id])
+        ->fillForm(['level' => 'solo'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->recA->refresh()->level)->toBe(TrainingLevel::Solo);
+});
+
+it('labels accounts with the branch for a super-admin', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+
+    Livewire::test(EditTrainingRecord::class, ['record' => $this->recB->id])
+        ->assertSee("{$this->memberB->name} ({$this->branchB->name})");
+});
