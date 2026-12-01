@@ -15,6 +15,7 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 | 7 | Production launch | planned |
 
 Current: Phase 5 done 2026-11-29 (v1 duty notifications, v2 announcements). Phase 6: training records built 2026-12-01 (merged to main 2026-12-01 after owner browser check; see [[training-records]]). Simple UX for non-tech users runs next, before reports (see [[simple-ux]]). Then: reports (needs planning before any build).
+Simple UX Phase 1 (shared kit) built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check of `/dev/kit` pending (see [[simple-ux]], [[simple-ux-kit]]). Simple UX Phase 2 (member home) needs its interface proposed and owner OK before any build.
 
 Homepage maintenance (2026-11-30, branch `homepage-hero-redesign`, uncommitted, not pushed): Apply sheet fix and full-site audit, in progress, awaiting owner decisions. Blocked on push by composer audit (6 symfony advisories) and Lighthouse (not run). See [[join-modal-fix-and-audit]]. Phase status unchanged.
 

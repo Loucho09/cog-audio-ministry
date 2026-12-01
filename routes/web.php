@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DevKitController;
 use App\Http\Controllers\DutyResponseController;
 use App\Http\Controllers\DutySwapController;
 use App\Http\Controllers\EquipmentLabelController;
@@ -24,6 +25,9 @@ Route::middleware(['auth', 'can:preview-site'])->group(function () {
     Route::get('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
 });
+
+// Local-only preview of the simple UX kit (the controller returns 404 outside local).
+Route::get('/dev/kit', DevKitController::class)->name('dev.kit');
 
 Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
     ->whereNumber('service')
