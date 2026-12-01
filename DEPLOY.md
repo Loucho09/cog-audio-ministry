@@ -1,0 +1,318 @@
+# DEPLOY.md
+
+How to put COG Audio Ministry on a live server. Written for the owner and a future maintainer.
+
+Replace `<your-domain>` with the real domain. Never commit `.env`.
+
+## 1. Server requirements
+
+- PHP 8.2 or newer (CLI and web).
+- PHP extensions: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `intl`, `json`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`.
+  - `gd` is needed for gallery thumbnails.
+  - `intl` is needed by Filament (the admin panel).
+- MySQL 8.
+- Composer 2.
+- Node.js 20 or newer and npm (only to build the CSS/JS; can be done on your own computer instead).
+- A web server (Nginx or Apache) whose document root is the `public/` folder.
+- HTTPS certificate for `<your-domain>` (Let's Encrypt is free).
+- Ability to run a background process (Supervisor) or at least a cron job.
+
+Check PHP extensions:
+
+```bash
+php -v
+php -m
+```
+
+## 2. PHP settings
+
+Set these in `php.ini` (or the host's PHP panel):
+
+```ini
+upload_max_filesize = 8M
+post_max_size = 10M
+memory_limit = 256M
+```
+
+`upload_max_filesize` must be at least 4M. Gallery uploads are up to 4MB. Restart PHP-FPM after changing it.
+
+## 3. First deploy
+
+1. Get the code onto the server:
+
+   ```bash
+   cd /var/www
+   git clone <repo-url> cog-audio
+   cd cog-audio
+   ```
+
+2. Install PHP packages (no dev packages):
+
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
+
+3. Build the front end:
+
+   ```bash
+   npm ci
+   npm run build
+   ```
+
+4. Create the `.env` file and a fresh key:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+5. Edit `.env` with the values in section 4. Do this BEFORE seeding.
+
+6. Create an empty MySQL database and a MySQL user for it. Put the details in `.env`.
+
+7. Run the migrations:
+
+   ```bash
+   php artisan migrate --force
+   ```
+
+8. Seed the base data (branches, roles, services, skills, gallery and team placeholders):
+
+   ```bash
+   php artisan db:seed --force
+   ```
+
+   - Gallery and team placeholders DO seed in production. Replace or remove them (see PRODUCTION-CHECKLIST.md).
+   - In production the seeder skips all demo data (fake members, duties, applications). Demo data only loads if `SEED_DEMO=true`.
+   - Never set `SEED_DEMO=true` on a live site. Demo accounts have a known password.
+   - Do not copy `.env.example` as-is: it says `APP_ENV=local`, which would load the demo accounts.
+
+9. Link public storage (uploaded photos):
+
+   ```bash
+   php artisan storage:link
+   ```
+
+10. Create the thumbnails for gallery photos (needs the `gd` extension):
+
+    ```bash
+    php artisan gallery:thumbnails
+    ```
+
+11. Create the super-admin account (see section 5).
+
+12. Set file permissions (section 8).
+
+13. Cache the config, routes and views:
+
+    ```bash
+    php artisan optimize
+    ```
+
+14. Start the queue worker (section 6) and add the scheduler cron (section 7).
+
+15. Open `https://<your-domain>` and run the smoke tests in `PRODUCTION-CHECKLIST.md`.
+
+## 4. Production `.env` values
+
+No secrets here. Fill the real values only on the server.
+
+| Key | Production value | Notes |
+| --- | --- | --- |
+| `APP_NAME` | `"COG Audio Ministry"` | |
+| `APP_ENV` | `production` | Required. Turns off demo seeding. |
+| `APP_KEY` | from `php artisan key:generate` | Fresh key. Never reuse the local one. Back it up safely. |
+| `APP_DEBUG` | `false` | Never `true` live. |
+| `APP_URL` | `https://<your-domain>` | Must be exact. Emails build admin links from it. |
+| `APP_TIMEZONE` | `Asia/Manila` | |
+| `LOG_LEVEL` | `warning` | |
+| `DB_CONNECTION` | `mysql` | |
+| `DB_HOST` | `127.0.0.1` (or host's value) | |
+| `DB_PORT` | `3306` | |
+| `DB_DATABASE` | your database name | |
+| `DB_USERNAME` | a dedicated user, not `root` | |
+| `DB_PASSWORD` | strong password | |
+| `SESSION_DRIVER` | `file` (or `redis`) | See below. |
+| `SESSION_SECURE_COOKIE` | `true` | Cookies only over HTTPS. |
+| `SESSION_LIFETIME` | `120` | |
+| `QUEUE_CONNECTION` | `database` | Needs the queue worker. |
+| `CACHE_STORE` | `database` (or `file`, `redis`) | Must support atomic locks. The join form uses `Cache::lock`. Do NOT use `array`. |
+| `MAIL_MAILER` | `smtp` | Not `log`. |
+| `MAIL_HOST` | `smtp.gmail.com` | If using Gmail. |
+| `MAIL_PORT` | `587` | |
+| `MAIL_USERNAME` | the ministry sender address | |
+| `MAIL_PASSWORD` | Gmail App Password | Create it in the Google account. Not the normal password. |
+| `MAIL_FROM_ADDRESS` | the ministry sender address | |
+| `MAIL_FROM_NAME` | `"${APP_NAME}"` | |
+| `TRUSTED_PROXIES` | `*` or the proxy IPs | Set when the host or Cloudflare sits in front. Lets the throttles see the real visitor IP. Ask the host what to use. |
+| `SEED_DEMO` | leave unset | Only `true` for demo data. Never live. |
+| `MINISTRY_*` | see below | Contact details and flags. |
+
+Ministry settings (all optional, empty hides the matching link or section):
+
+| Key | What it does |
+| --- | --- |
+| `MINISTRY_EMAIL` | Public contact email. |
+| `MINISTRY_FACEBOOK_URL` | Facebook link. Must start with `https://`. |
+| `MINISTRY_LIVESTREAM_URL` | Where the WATCH link goes when live. Defaults to Facebook. |
+| `MINISTRY_MESSENGER_URL` | Messenger link. TODO: owner to provide. |
+| `MINISTRY_ADDRESS` | Church address. The map shows only when filled. TODO: owner to provide. |
+| `MINISTRY_VISION`, `MINISTRY_MISSION` | About section text. TODO: owner to provide. |
+| `MINISTRY_YEARS_SERVING` | Number. Empty hides the stat. TODO: owner to provide. |
+| `MINISTRY_SHOW_TEAM` | `true` to show "Meet the Team". Default `false`. |
+
+Branch-admin limit per branch is in `config/ministry.php` (`branch_admin_limit`), not `.env`.
+
+Session driver: `SESSION_DRIVER=database` adds a row for every visitor and the table grows. Use `file` or `redis`. If you keep `database`, schedule `php artisan session:prune`.
+
+Cache store: `database`, `file` and `redis` all support atomic locks. If you use `database`, the `cache_locks` table comes from the migrations.
+
+Changes made in code for production:
+
+- HTTPS is forced in production (all links and redirects use `https`).
+- `TRUSTED_PROXIES` is read from `.env` through `config/ministry.php`, so it still works after `php artisan optimize`. Empty means no proxy is trusted.
+- `/sitemap.xml` is generated by the app.
+- `robots.txt` is dynamic: outside production it disallows everything; in production it hides admin and member pages and points to the sitemap.
+
+After any `.env` change, run `php artisan optimize` again (or `php artisan config:clear`).
+
+## 5. Create the super-admin
+
+There is an artisan command. It asks for a password and does not save it anywhere.
+
+```bash
+php artisan ministry:create-super-admin --name="Full Name" --email="you@example.com"
+```
+
+It asks for the password twice. The password must follow the site rule (at least 10 characters). The account is created already verified, with the `super-admin` role.
+
+Then log in at `https://<your-domain>/admin`. Create the other branch admins from there (see `RUNBOOK.md`).
+
+## 6. Queue worker
+
+Emails (join applications, set-password, announcements) and notifications are queued. If no worker runs, they never send.
+
+### Option A: Supervisor (VPS)
+
+Create `/etc/supervisor/conf.d/cog-audio-worker.conf`:
+
+```ini
+[program:cog-audio-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/cog-audio/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/cog-audio/storage/logs/worker.log
+stopwaitsecs=3600
+```
+
+Start it:
+
+```bash
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl start cog-audio-worker:*
+```
+
+Change `user` and the path to match the server.
+
+### Option B: Shared hosting (no Supervisor)
+
+Add a cron job that runs every minute and stops when the queue is empty:
+
+```cron
+* * * * * cd /path/to/cog-audio && php artisan queue:work --stop-when-empty --max-time=55 >> /dev/null 2>&1
+```
+
+Emails can be up to a minute late with this option.
+
+## 7. Scheduler cron
+
+The scheduler sends duty reminders and publishes scheduled announcements (every 5 minutes). Add one cron line:
+
+```cron
+* * * * * cd /var/www/cog-audio && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Check it with:
+
+```bash
+php artisan schedule:list
+```
+
+## 8. File permissions
+
+The web server user (often `www-data`) must be able to write to `storage` and `bootstrap/cache`.
+
+```bash
+sudo chown -R www-data:www-data storage bootstrap/cache
+sudo chmod -R 775 storage bootstrap/cache
+```
+
+Keep `.env` unreadable by others:
+
+```bash
+chmod 640 .env
+```
+
+The web server document root must be `public/`, never the project root.
+
+## 9. HTTPS
+
+1. Get a certificate for `<your-domain>` (for example with Certbot).
+2. Redirect `http` to `https` in the web server.
+3. Keep `APP_URL=https://<your-domain>` and `SESSION_SECURE_COOKIE=true`.
+4. The app also forces HTTPS in production.
+
+HTTPS is required for the equipment QR scanner (phone cameras only work on HTTPS).
+
+## 10. Update and redeploy
+
+```bash
+cd /var/www/cog-audio
+php artisan down
+git pull
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize
+php artisan queue:restart
+php artisan up
+```
+
+- `queue:restart` makes the worker reload the new code. Supervisor starts it again.
+- Run `php artisan gallery:thumbnails` only if old photos are missing thumbnails.
+- Back up the database BEFORE migrating (see `RUNBOOK.md`).
+
+## 11. Rollback
+
+1. Back up the database first.
+2. Put the site in maintenance: `php artisan down`.
+3. Go back to the previous code:
+
+   ```bash
+   git log --oneline -5
+   git checkout <previous-commit>
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   ```
+
+4. If the new release added migrations, roll them back, or restore the database backup:
+
+   ```bash
+   php artisan migrate:rollback --step=1 --force
+   ```
+
+   A restore from backup is safer when data changed (see `RUNBOOK.md`).
+5. `php artisan optimize`, `php artisan queue:restart`, `php artisan up`.
+6. Check the site.
+
+## Notes
+
+- Never run `php artisan migrate:fresh` on production. It deletes everything.
+- Tests use SQLite. Run the migrations and the seeder once on a MySQL 8 copy before the first live deploy.
