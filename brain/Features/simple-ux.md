@@ -1,5 +1,5 @@
 # Simple UX for non-tech users (umbrella)
-Status: planned (2026-12-01; owner answered colours, glossary, timing; waiting on "training OK" for Step 0)
+Status: done 2026-12-01 (all phases 0-7 built; owner checks and merges of phases 1-7 pending)
 Phase: cross-cutting follow-up to Phases 2-6, runs before Phase 6 reports (owner 2026-12-01)
 Goal: members and admins open the app and know what to do in seconds. Plain words, one main button per card, status with colour + icon + word, daily tasks on simple Blade pages.
 Users: member, branch-admin, super-admin, visitor (join form only)
@@ -15,7 +15,7 @@ Rules: [[simple-ux-principles]] · Words: [[Glossary]]
 | 4 | Duty flows: week board, two-button duty card, cover tracker | [[duty-ux-simple]] | built 2026-12-01 (`feature/duty-ux-simple`, not merged; owner check pending) |
 | 5 | Equipment: 3 condition buttons, reason when unavailable, scanner help | [[simple-ux-equipment]] | built 2026-12-01 (`feature/simple-ux-equipment`, not merged; owner check pending) |
 | 6 | Admin forms: training levels wording, one trainer field, announcement preview + Post now / Schedule / Save draft | [[simple-ux-admin-forms]] | built 2026-12-01 (`feature/simple-ux-admin-forms`, not merged; owner check pending) |
-| 7 | Join and first login wording, duplicate-email message, forced password reason | later | not planned |
+| 7 | Join and first login wording, duplicate-email message, forced password reason | [[simple-ux-join-login]] | built 2026-12-01 (`feature/simple-ux-join-login`, not merged; owner check pending) |
 
 ## Step 0: branch state (checked 2026-12-01)
 - Only `feature/training-records` is unmerged (8 commits ahead of `main`, 0 behind, so it merges fast-forward).

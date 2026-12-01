@@ -79,3 +79,9 @@ it('uses plain words on forgot password and the set-password page', function () 
         ->assertSee('Choose your own password so only you can log in.')
         ->assertSee('At least 10 characters, with letters and numbers.');
 });
+
+it('has plain words for the skill, event and gear forms', function () {
+    foreach (['skill_name', 'skill_about', 'event_spots', 'event_how_many', 'gear_name', 'gear_location'] as $key) {
+        expect(__('terms.admin_form.'.$key))->not->toBe('terms.admin_form.'.$key);
+    }
+});

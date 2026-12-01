@@ -131,7 +131,7 @@ class EquipmentItemResource extends Resource
                     ->icon(Heroicon::OutlinedSpeakerWave)
                     ->columns(2)
                     ->schema([
-                        TextInput::make('name')->required()->maxLength(120),
+                        TextInput::make('name')->label(__('terms.admin_form.gear_name'))->helperText(__('terms.admin_form.gear_name_hint'))->required()->maxLength(120),
                         TextInput::make('category')
                             ->required()
                             ->maxLength(60)
@@ -145,8 +145,8 @@ class EquipmentItemResource extends Resource
                             ->dehydrated(fn (?Model $record) => ! self::hasLoans($record))
                             ->helperText(fn (?Model $record) => self::hasLoans($record) ? 'Cannot move an item that has loan history.' : null)
                             ->visible(fn () => self::isSuperAdmin()),
-                        TextInput::make('serial_no')->label('Serial number')->maxLength(100),
-                        TextInput::make('location')->maxLength(120),
+                        TextInput::make('serial_no')->label('Serial number')->helperText(__('terms.admin_form.gear_serial_hint'))->maxLength(100),
+                        TextInput::make('location')->label(__('terms.admin_form.gear_location'))->helperText(__('terms.admin_form.gear_location_hint'))->maxLength(120),
                     ]),
                 Section::make('Status')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
@@ -164,7 +164,7 @@ class EquipmentItemResource extends Resource
                                 ? 'Borrowed. Mark it returned to change the status.'
                                 : null),
                         DateTimePicker::make('last_checked_at')->label('Last checked')->native(false)->maxDate(now()),
-                        Textarea::make('notes')->rows(3)->maxLength(2000)->columnSpanFull(),
+                        Textarea::make('notes')->label(__('terms.admin_form.gear_notes'))->rows(3)->maxLength(2000)->columnSpanFull(),
                     ]),
             ]);
     }
