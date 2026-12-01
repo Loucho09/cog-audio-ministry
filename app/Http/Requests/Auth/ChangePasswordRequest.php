@@ -24,8 +24,17 @@ class ChangePasswordRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
+        $m = fn (string $key, array $replace = []): string => __('auth.messages.'.$key, $replace);
+
         return [
-            'password.different' => 'Your new password must be different from the temporary one.',
+            'current_password.required' => $m('current_required'),
+            'current_password.current_password' => $m('current_wrong'),
+            'password.required' => $m('password_required'),
+            'password.confirmed' => $m('password_confirmed'),
+            'password.different' => $m('password_different'),
+            'password.min' => $m('password_min', ['min' => 10]),
+            'password.letters' => $m('password_letters'),
+            'password.numbers' => $m('password_numbers'),
         ];
     }
 }

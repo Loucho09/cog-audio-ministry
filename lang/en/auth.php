@@ -1,0 +1,28 @@
+<?php
+
+// Login, password and first-login wording (Simple UX phase 7).
+// 'failed' is shown for a wrong email or password. It says the same thing for both, so it never reveals if an account exists.
+
+return [
+    'failed' => "That email or password isn't right. Please check and try again.",
+    'password' => "That password isn't right. Please try again.",
+    'throttle' => 'Too many tries. Please wait :seconds seconds, then try again.',
+
+    // Why we ask people to choose their own password (first login and set-password screens).
+    'why_own_password' => 'Choose your own password so only you can log in.',
+    'rules' => 'At least 10 characters, with letters and numbers.',
+    'rules_example' => 'Example: Marilag2026sound',
+    'temp_why' => 'You are using a temporary password from your admin. Choose your own password so only you can log in. You will not need the temporary one again.',
+
+    // Friendly password errors (used by the change-password and set-password forms).
+    'messages' => [
+        'password_required' => 'Please type a new password.',
+        'password_min' => 'Make your password at least :min characters long.',
+        'password_letters' => 'Add at least one letter to your password.',
+        'password_numbers' => 'Add at least one number to your password.',
+        'password_confirmed' => "The two passwords don't match yet. Please type the same one again.",
+        'password_different' => 'Your new password must be different from the temporary one.',
+        'current_wrong' => "That temporary password isn't right. Please check and try again.",
+        'current_required' => 'Please type the temporary password from your admin.',
+    ],
+];

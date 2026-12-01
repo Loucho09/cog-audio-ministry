@@ -63,7 +63,7 @@ class JoinApplicationController extends Controller
         });
 
         if (! $saved) {
-            throw ValidationException::withMessages(['email' => StoreJoinApplicationRequest::DUPLICATE_MESSAGE]);
+            throw ValidationException::withMessages(['email' => StoreJoinApplicationRequest::duplicateMessage()]);
         }
 
         // Dispatched after the lock is released; failures are logged, never shown to the applicant.
@@ -72,7 +72,7 @@ class JoinApplicationController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'ok' => true,
-                'message' => StoreJoinApplicationRequest::SUCCESS_MESSAGE,
+                'message' => StoreJoinApplicationRequest::successMessage(),
                 'first_name' => Str::before($saved->full_name, ' '),
                 'contact_number' => StoreJoinApplicationRequest::displayNumber($ten),
             ], 201);

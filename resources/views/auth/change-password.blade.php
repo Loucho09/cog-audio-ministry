@@ -1,6 +1,7 @@
 <x-guest-layout :title="__('Change your password')">
-    <div class="mb-4 text-sm text-text/70">
-        {{ __('You are using a temporary password. Please choose your own new password to continue.') }}
+    <div class="mb-5 rounded-console border border-border p-4 text-sm text-text/80">
+        <p class="font-medium text-text">{{ __('auth.why_own_password') }}</p>
+        <p class="mt-1">{{ __('You are using a temporary password. Please choose your own new password to continue.') }}</p>
     </div>
 
     <form method="POST" action="{{ route('password.change.store') }}" class="space-y-5" data-submit-guard>
@@ -9,14 +10,15 @@
         <input type="text" autocomplete="username" value="{{ auth()->user()->email }}" hidden readonly>
 
         <div>
-            <x-input-label for="current_password" :value="__('Temporary password')" />
+            <x-input-label for="current_password" :value="__('Temporary password from your admin')" />
             <x-password-input id="current_password" name="current_password" autocomplete="current-password" required autofocus />
             <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
         </div>
 
         <div>
             <x-input-label for="password" :value="__('New password')" />
-            <x-password-input id="password" name="password" required />
+            <x-password-input id="password" name="password" required aria-describedby="password-hint" />
+            <p id="password-hint" class="mt-1 text-xs text-text/70">{{ __('auth.rules') }} {{ __('auth.rules_example') }}</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
@@ -31,7 +33,7 @@
                 <x-loading-label :loading-text="__('Logging out…')">{{ __('Log out') }}</x-loading-label>
             </button>
             <x-primary-button class="w-full sm:w-auto" :loading-text="__('Saving…')">
-                {{ __('Change password') }}
+                {{ __('Save my password') }}
             </x-primary-button>
         </div>
     </form>
