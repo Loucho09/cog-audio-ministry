@@ -29,18 +29,18 @@ it('marks steps before current as done, current as current, and later steps as n
     // First step: done (check icon and hidden "done").
     expect($items[0])->toContain('M9 12l2 2l4 -4')
         ->and($items[0])->toContain('Ask')
-        ->and($items[0])->toContain('(done)')
+        ->and($items[0])->toContain(', done')
         ->and($items[0])->not->toContain('aria-current');
 
     // Second step: current, marked for assistive tech.
     expect($items[1])->toContain('aria-current="step"')
         ->and($items[1])->toContain('Confirm')
-        ->and($items[1])->toContain('(current step)')
+        ->and($items[1])->toContain(', current step')
         ->and($items[1])->not->toContain('M9 12l2 2l4 -4');
 
     // Third step: next, no check icon, no aria-current.
     expect($items[2])->toContain('Serve')
-        ->and($items[2])->toContain('(next)')
+        ->and($items[2])->toContain(', next')
         ->and($items[2])->not->toContain('aria-current')
         ->and($items[2])->not->toContain('M9 12l2 2l4 -4');
 });
@@ -51,11 +51,11 @@ it('marks every step done and sets no aria-current when current is past the last
 
     expect($items)->toHaveCount(2)
         ->and($html)->not->toContain('aria-current')
-        ->and($html)->not->toContain('(current step)')
-        ->and($html)->not->toContain('(next)');
+        ->and($html)->not->toContain(', current step')
+        ->and($html)->not->toContain(', next');
 
     foreach ($items as $item) {
-        expect($item)->toContain('M9 12l2 2l4 -4')->toContain('(done)');
+        expect($item)->toContain('M9 12l2 2l4 -4')->toContain(', done');
     }
 });
 
@@ -64,8 +64,8 @@ it('marks the first step current when current is 1', function () {
     $items = stepItems($html);
 
     expect($items[0])->toContain('aria-current="step"')
-        ->and($items[1])->toContain('(next)')
-        ->and($items[2])->toContain('(next)');
+        ->and($items[1])->toContain(', next')
+        ->and($items[2])->toContain(', next');
 });
 
 it('escapes step text and the label', function () {

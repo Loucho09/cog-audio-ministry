@@ -112,7 +112,7 @@
                         </div>
                         <div class="md:col-span-2">
                             <p class="mb-3 font-mono text-xs text-muted">5 steps, current 3</p>
-                            <x-step-tracker :steps="['Ask for cover', 'Someone can cover', 'Admin OK', 'Swap done', 'Serve']" :current="3" />
+                            <x-step-tracker :steps="['Ask for cover', 'Someone can cover', 'Admin OK', 'Covered', 'Serve']" :current="3" />
                         </div>
                     </div>
                 </section>

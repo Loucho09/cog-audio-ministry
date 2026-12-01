@@ -8,6 +8,15 @@
 @props(['tone' => null, 'label' => null, 'size' => 'md'])
 
 @php
+    // Tone => CSS class. Written out in full so Tailwind keeps them in the build: a built-up name
+    // like "tone-{$tone}" is never seen by the content scan and the @layer rule gets purged.
+    $toneClasses = [
+        'done' => 'tone-done',
+        'needs-you' => 'tone-needs-you',
+        'waiting' => 'tone-waiting',
+        'info' => 'tone-info',
+    ];
+
     // Tone => Tabler icon name (must exist in components/tabler-icon.blade.php).
     $icons = [
         'done' => 'circle-check',
@@ -33,7 +42,7 @@
     [$padding, $iconSize] = $sizes[$size];
 @endphp
 
-<span {{ $attributes->merge(['class' => "tone-base tone-{$tone} inline-flex items-center gap-1.5 {$padding}"]) }}>
+<span {{ $attributes->merge(['class' => "tone-base {$toneClasses[$tone]} inline-flex items-center gap-1.5 {$padding}"]) }}>
     <x-tabler-icon :name="$icons[$tone]" :class="$iconSize.' shrink-0'" />
     {{ $word }}
 </span>

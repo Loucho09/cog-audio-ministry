@@ -79,3 +79,12 @@ it('fails loudly on an unknown size', function () {
 
     expect($e->getMessage())->toContain('Unknown status pill size [xl]');
 });
+
+it('writes every tone class out in full so the Tailwind build keeps it', function () {
+    // A built-up name like "tone-{$tone}" is not seen by Tailwind's content scan and gets purged.
+    $source = file_get_contents(resource_path('views/components/status-pill.blade.php'));
+
+    foreach (['tone-done', 'tone-needs-you', 'tone-waiting', 'tone-info'] as $class) {
+        expect($source)->toContain("'{$class}'");
+    }
+});
