@@ -10,6 +10,8 @@
     $pageTitle = $title ? $title.' | '.$siteName : $siteName;
     $metaDescription = filled($description) ? $description : $siteName.', '.config('ministry.subheader').'.';
     $transparentNav = $transparentNav ?? request()->routeIs('home');
+    // Admin "View site as visitor" mode: banner on top, guest header and content below (App\Support\SitePreview).
+    $sitePreview = \App\Support\SitePreview::active();
 @endphp
 
 <!DOCTYPE html>
@@ -68,12 +70,21 @@
             Skip to content
         </a>
 
-        <x-site.navbar :transparent="$transparentNav" />
+        @if ($sitePreview)
+            <x-site.preview-banner />
+        @endif
+
+        <x-site.navbar :transparent="$transparentNav" :offset="$sitePreview" />
 
         <main id="main" class="flex-1">
             {{ $slot }}
         </main>
 
         <x-site.footer />
+
+        @if (request()->routeIs('home'))
+            {{-- Back after login can restore this page from the back/forward cache; reload so the server redirects a signed-in user. --}}
+            <script>window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });</script>
+        @endif
     </body>
 </html>

@@ -13,9 +13,10 @@
 <header x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.menuButton.focus() }" class="sticky top-0 z-50 w-full border-b border-text/15 bg-surface/90 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
 
-        {{-- Brand: links to the public homepage --}}
+        {{-- Brand: links to the user's own home (dashboard or /admin), never `/` (App\Support\HomeRedirect) --}}
         <a
-            href="{{ route('home') }}"
+            href="{{ \App\Support\HomeRedirect::url($user) }}"
+            data-brand-link
             class="flex min-h-11 min-w-0 items-center gap-2 rounded-md sm:gap-3 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
         >
             <x-site.logo />
@@ -30,9 +31,6 @@
             {{-- Desktop links --}}
             <nav aria-label="Member" class="hidden sm:block">
                 <ul class="flex items-center gap-1">
-                    <li>
-                        <x-nav-link :href="route('home')">Homepage</x-nav-link>
-                    </li>
                     <li>
                         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-nav-link>
                     </li>
@@ -100,9 +98,6 @@
             </div>
 
             <ul class="flex flex-col gap-1">
-                <li>
-                    <a href="{{ route('home') }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Homepage</a>
-                </li>
                 <li>
                     <a href="{{ route('dashboard') }}" @click="open = false" @if (request()->routeIs('dashboard')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Dashboard</a>
                 </li>

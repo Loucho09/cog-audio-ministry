@@ -12,10 +12,18 @@ use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceCalendarController;
+use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\MinifyHtml;
+use App\Http\Middleware\RedirectAuthenticatedFromHome;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->middleware(MinifyHtml::class)->name('home');
+// Signed-in users never land on `/` (sent to their dashboard), except admins in "View site" preview.
+Route::get('/', HomeController::class)->middleware([RedirectAuthenticatedFromHome::class, MinifyHtml::class])->name('home');
+
+Route::middleware(['auth', 'can:preview-site'])->group(function () {
+    Route::get('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
+    Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
+});
 
 Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
     ->whereNumber('service')

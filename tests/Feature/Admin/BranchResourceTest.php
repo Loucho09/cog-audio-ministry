@@ -115,7 +115,7 @@ it('shows a branch-admin only their own branch, read-only', function () {
 it('forbids members from the branches page', function () {
     $this->actingAs(User::factory()->member($this->other)->create());
 
-    $this->get('/admin/branches')->assertForbidden();
+    $this->get('/admin/branches')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 it('rejects a javascript: or http facebook_url', function (string $bad) {

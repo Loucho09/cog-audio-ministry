@@ -577,6 +577,8 @@ export default (config) => {
                     this.errors = {};
                     this.done = true;
                     this.clearDraft();
+                    // Admin "View site" preview: the server saved nothing; say so (toast in the preview banner).
+                    if (body.preview) window.dispatchEvent(new CustomEvent('site-toast', { detail: body.message }));
                     this.$nextTick(() => this.$refs.success?.focus());
                 } else {
                     this.formError = 'Something went wrong. Please try again in a moment.';

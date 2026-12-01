@@ -6,6 +6,7 @@ use App\Actions\NotifyStaffOfJoinApplication;
 use App\Http\Requests\StoreJoinApplicationRequest;
 use App\Models\Branch;
 use App\Models\JoinApplication;
+use App\Support\SitePreview;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,19 @@ class JoinApplicationController extends Controller
         // The honeypot is handled in the form request, before validation.
         // The lock stops two simultaneous submits with one email from both passing the duplicate check.
         $email = $request->validated('email');
+
+        // Admin "View site" preview: the form is checked as usual, but nothing is saved or sent.
+        if (SitePreview::active($request)) {
+            return $request->expectsJson()
+                ? response()->json([
+                    'ok' => true,
+                    'preview' => true,
+                    'message' => SitePreview::NOTHING_SENT,
+                    'first_name' => Str::before((string) $request->validated('full_name'), ' '),
+                    'contact_number' => StoreJoinApplicationRequest::displayNumber($request->validated('contact_number')),
+                ], 200)
+                : redirect()->route('join.thanks')->with('preview_notice', SitePreview::NOTHING_SENT);
+        }
 
         $ten = $request->validated('contact_number');
         $roles = array_values($request->validated('roles'));

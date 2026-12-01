@@ -97,7 +97,7 @@ test('a branchless branch admin gets the admin view with an empty state and no a
         ->assertSee('No branch is set up yet')
         ->assertDontSee('Admin panel')
         ->assertDontSee('My upcoming duties');
-    $this->get('/admin')->assertForbidden();
+    $this->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
 test('open slots show at most 6 events with a link to see more', function () {
