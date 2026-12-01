@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Branch;
+use App\Models\User;
+use App\Services\DutyReport;
+use App\Support\ReportFilter;
+use BackedEnum;
+use Carbon\CarbonImmutable;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Collection;
+use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use UnitEnum;
+
+/** Admin page: who replied to their duties, with CSV downloads. All logic lives in DutyReport. */
+class Reports extends Page
+{
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Roster';
+
+    protected static ?string $navigationLabel = 'Reports';
+
+    protected static ?string $title = 'Reports';
+
+    protected static ?string $slug = 'reports';
+
+    protected string $view = 'filament.pages.reports';
+
+    public string $period = 'this_month';
+
+    public ?string $from = null;
+
+    public ?string $to = null;
+
+    public ?int $branchId = null;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->hasAdminAccess();
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return (bool) auth()->user()?->hasRole('super-admin');
+    }
+
+    /** @return Collection<int, string> branch names keyed by id (super-admin picker) */
+    public function branchOptions(): Collection
+    {
+        return Branch::query()->orderBy('name')->pluck('name', 'id');
+    }
+
+    /** The chosen period, or null with a plain message when the dates are not usable. */
+    public function filter(): ?ReportFilter
+    {
+        $branchId = $this->isSuperAdmin() ? ($this->branchId ?: null) : null;
+
+        try {
+            if ($this->period === 'custom') {
+                if (! $this->from || ! $this->to) {
+                    return null;
+                }
+
+                return new ReportFilter(CarbonImmutable::parse($this->from), CarbonImmutable::parse($this->to), $branchId);
+            }
+
+            return ReportFilter::fromPreset($this->period, $branchId);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    public function downloadMembers(): StreamedResponse
+    {
+        return $this->download('members');
+    }
+
+    public function downloadDutyRoles(): StreamedResponse
+    {
+        return $this->download('duty-roles');
+    }
+
+    private function download(string $table): StreamedResponse
+    {
+        abort_unless(static::canAccess(), 403);
+        $filter = $this->filter();
+        abort_if($filter === null, 422);
+
+        return app(DutyReport::class)->csv($this->viewer(), $filter, $table);
+    }
+
+    protected function getViewData(): array
+    {
+        $filter = $this->filter();
+        $report = app(DutyReport::class);
+
+        return [
+            'filter' => $filter,
+            'totals' => $filter ? $report->totals($this->viewer(), $filter) : null,
+            'members' => $filter ? $report->byMember($this->viewer(), $filter) : collect(),
+            'dutyRoles' => $filter ? $report->byDutyRole($this->viewer(), $filter) : collect(),
+        ];
+    }
+
+    private function viewer(): User
+    {
+        return auth()->user();
+    }
+}
