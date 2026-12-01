@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\DutyStatus;
+use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\DutySwap;
@@ -8,6 +9,7 @@ use App\Models\Event;
 use App\Models\User;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -15,6 +17,22 @@ use Tests\TestCase;
 /*
 | Roster test helpers (shared by tests/Feature/Roster/*).
 */
+
+/** Reports helper (shared by tests/Feature/Reports and tests/Feature/Admin/ReportsPageTest). */
+function reportDuty(Branch $branch, DutyStatus $status, ?User $user = null, ?DutyRole $role = null, ?CarbonImmutable $at = null, array $extra = []): DutyAssignment
+{
+    $start = $at ?? CarbonImmutable::now()->startOfMonth()->addDays(2)->setTime(9, 0);
+    $event = Event::factory()->create(['branch_id' => $branch->id, 'starts_at' => $start, 'ends_at' => $start->addHours(2)]);
+    $role ??= DutyRole::factory()->create(['branch_id' => $branch->id]);
+
+    return DutyAssignment::factory()->create(array_merge([
+        'event_id' => $event->id,
+        'branch_id' => $branch->id,
+        'duty_role_id' => $role->id,
+        'user_id' => $user?->id ?? User::factory()->member($branch),
+        'status' => $status,
+    ], $extra));
+}
 
 function rosterEvent(string $start = '09:00', string $end = '11:00', int $quantity = 1, ?DutyRole $role = null, ?Event $like = null): array
 {
