@@ -10,8 +10,10 @@ use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\DutySwap;
 use App\Models\Event;
+use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Notifications\DutyAssigned;
+use App\Support\CopyWeekResult;
 use App\Support\Seat;
 use App\Support\WeekView;
 use Carbon\CarbonImmutable;
@@ -155,11 +157,11 @@ class WeekBoard
     /**
      * Fills this week's empty seats with whoever held the same seat of the same service last week.
      * Never overwrites: seats that already have someone stay as they are, and anyone who is busy, away, or
-     * said no is skipped. Nobody is messaged (use sendToMembers). Returns how many seats it filled.
+     * said no is skipped. Nobody is messaged (use sendToMembers). Returns what it did (see CopyWeekResult::summary()).
      *
      * @throws RosterRuleViolation for a non-admin or a branch that is not theirs
      */
-    public function copyLastWeek(User $admin, Branch $branch, CarbonImmutable $monday): int
+    public function copyLastWeek(User $admin, Branch $branch, CarbonImmutable $monday): CopyWeekResult
     {
         $this->assertOwnBranch($admin, $branch);
         $monday = $monday->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
@@ -180,12 +182,25 @@ class WeekBoard
         $previous = $lastWeek->keyBy(fn (Event $e) => $slot($e, 7));
 
         $filled = 0;
+        $away = 0;
+        $other = 0;
+        $noMatch = 0;
 
         foreach ($thisWeek as $event) {
             $old = $previous->get($slot($event, 0));
 
+            if ($old === null) {
+                $noMatch++;
+            }
+
             foreach ($old?->assignments ?? [] as $duty) {
                 if ($duty->user !== null && $duty->user->isAdminRole()) {
+                    continue;
+                }
+
+                if ($duty->user !== null && MemberUnavailability::blocks($duty->user, $event)) {
+                    $away++;
+
                     continue;
                 }
 
@@ -195,12 +210,37 @@ class WeekBoard
                         : $this->roster->assignGuest($event, $duty->dutyRole, (string) $duty->guest_name, $admin);
                     $filled++;
                 } catch (RosterRuleViolation) {
-                    // Full, busy, away or said no before: leave the seat for the admin to pick by hand.
+                    // Full, busy or said no before: leave the seat for the admin to pick by hand.
+                    $other++;
                 }
             }
         }
 
-        return $filled;
+        return new CopyWeekResult($filled, $away, $other, $noMatch);
+    }
+
+    /**
+     * Takes back a seat the admin just filled. Only while it is fresh: still "Please reply" (or a guest), made by this
+     * admin less than 10 minutes ago, and the member was not told yet.
+     *
+     * @throws RosterRuleViolation when it can no longer be undone
+     */
+    public function undoAssign(User $admin, DutyAssignment $assignment): void
+    {
+        $this->assertCanManage($admin, $assignment->event);
+
+        $fresh = $assignment->assigned_by !== null
+            && (int) $assignment->assigned_by === (int) $admin->id
+            && $assignment->notified_at === null
+            && $assignment->created_at !== null
+            && $assignment->created_at->gt(now()->subMinutes(10))
+            && ($assignment->status === DutyStatus::Assigned || ($assignment->user_id === null && $assignment->status === DutyStatus::Accepted));
+
+        if (! $fresh) {
+            throw new RosterRuleViolation("This can't be undone any more.");
+        }
+
+        $this->roster->remove($assignment);
     }
 
     /**

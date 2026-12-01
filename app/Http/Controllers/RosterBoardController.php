@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\RosterRuleViolation;
+use App\Exceptions\SpotAlreadyFilled;
 use App\Http\Requests\AssignGuestSeatRequest;
 use App\Http\Requests\AssignSeatRequest;
 use App\Http\Requests\BoardActionRequest;
 use App\Models\Branch;
+use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\User;
@@ -55,12 +57,17 @@ class RosterBoardController extends Controller
         $role = DutyRole::query()->findOrFail($request->integer('duty_role_id'));
         $member = User::query()->findOrFail($request->integer('user_id'));
 
-        return $this->run($request, function () use ($request, $event, $role, $member) {
+        $undo = [];
+
+        $response = $this->run($request, function () use ($request, $event, $role, $member, &$undo) {
             // Silent on purpose: "Send to members" tells everyone at once when the week looks right.
-            $this->roster->assign($event, $role, $member, $request->user(), notify: false);
+            $duty = $this->roster->assign($event, $role, $member, $request->user(), notify: false);
+            $undo = ['undo_id' => $duty->id, 'undo_name' => $member->name];
 
             return __('terms.board.assigned', ['name' => $member->name, 'spot' => $role->name]);
         });
+
+        return $undo === [] ? $response : $response->with($undo);
     }
 
     public function guest(AssignGuestSeatRequest $request): RedirectResponse
@@ -69,11 +76,16 @@ class RosterBoardController extends Controller
         Gate::authorize('view', $event);
         $role = DutyRole::query()->findOrFail($request->integer('duty_role_id'));
 
-        return $this->run($request, function () use ($request, $event, $role) {
+        $undo = [];
+
+        $response = $this->run($request, function () use ($request, $event, $role, &$undo) {
             $duty = $this->roster->assignGuest($event, $role, $request->string('guest_name')->toString(), $request->user());
+            $undo = ['undo_id' => $duty->id, 'undo_name' => $duty->guest_name];
 
             return __('terms.board.guest_added', ['name' => $duty->guest_name, 'spot' => $role->name]);
         });
+
+        return $undo === [] ? $response : $response->with($undo);
     }
 
     public function copy(BoardActionRequest $request): RedirectResponse
@@ -81,9 +93,18 @@ class RosterBoardController extends Controller
         Gate::authorize('viewAny', Event::class);
 
         return $this->run($request, function () use ($request) {
-            $count = $this->board->copyLastWeek($request->user(), $this->branch($request), WeekBoard::mondayOf($request->input('week')));
+            return $this->board->copyLastWeek($request->user(), $this->branch($request), WeekBoard::mondayOf($request->input('week')))->summary();
+        });
+    }
 
-            return $count > 0 ? trans_choice('terms.board.copied', $count, ['count' => $count]) : __('terms.board.copied_none');
+    public function undo(BoardActionRequest $request, DutyAssignment $assignment): RedirectResponse
+    {
+        Gate::authorize('delete', $assignment);
+
+        return $this->run($request, function () use ($request, $assignment) {
+            $this->board->undoAssign($request->user(), $assignment);
+
+            return __('terms.board.undone');
         });
     }
 
@@ -113,6 +134,8 @@ class RosterBoardController extends Controller
 
         try {
             return $back->with('status', $action());
+        } catch (SpotAlreadyFilled) {
+            return $back->with('error', __('terms.board.spot_taken'));
         } catch (RosterRuleViolation $e) {
             return $back->with('error', $e->getMessage());
         }

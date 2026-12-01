@@ -121,7 +121,7 @@ it('copies last week into empty seats only, and never overwrites', function () {
     wbDuty($new, $role, $c, DutyStatus::Accepted);
     Notification::fake();
 
-    $count = wbBoard()->copyLastWeek($this->admin, $this->branch, $this->monday);
+    $count = wbBoard()->copyLastWeek($this->admin, $this->branch, $this->monday)->copied;
 
     $rows = DutyAssignment::query()->where('event_id', $new->id)->pluck('user_id')->all();
     expect($count)->toBe(1)->and($rows)->toContain($c->id)->and($rows)->toHaveCount(2);
@@ -136,7 +136,7 @@ it('skips people who are away when copying last week', function () {
     wbDuty($old, $role, $away, DutyStatus::Accepted);
     wbAway($away, $new);
 
-    expect(wbBoard()->copyLastWeek($this->admin, $this->branch, $this->monday))->toBe(0)
+    expect(wbBoard()->copyLastWeek($this->admin, $this->branch, $this->monday)->copied)->toBe(0)
         ->and(DutyAssignment::query()->where('event_id', $new->id)->count())->toBe(0);
 });
 
@@ -269,4 +269,77 @@ it('does not re-send a duty the assign message already told', function () {
     expect(wbBoard()->week($this->admin, $this->monday)->unsent)->toBe(0)
         ->and(wbBoard()->sendToMembers($this->admin, $this->branch, $this->monday))->toBe(0);
     Notification::assertSentToTimes($a, DutyAssigned::class, 1);
+});
+
+it('summarises a copy: one copied, one away skipped, one service with no match', function () {
+    $service = Service::factory()->create(['branch_id' => $this->branch->id, 'name' => 'Revival Night']);
+    [$old, $role] = wbEvent($this->branch, $this->monday->subWeek(), 1, '19:00', 2, null, $service);
+    [$new] = wbEvent($this->branch, $this->monday, 1, '19:00', 2, $role, $service);
+    wbEvent($this->branch, $this->monday, 3, '10:00', 1, $role); // nothing like it last week
+    $away = User::factory()->member($this->branch)->create();
+    wbDuty($old, $role, User::factory()->member($this->branch)->create(), DutyStatus::Accepted);
+    wbDuty($old, $role, $away, DutyStatus::Accepted);
+    wbAway($away, $new);
+
+    $result = wbBoard()->copyLastWeek($this->admin, $this->branch, $this->monday);
+
+    expect($result->copied)->toBe(1)->and($result->skippedAway)->toBe(1)->and($result->noMatch)->toBe(1)
+        ->and($result->summary())->toBe('Copied 1 · Skipped 1 (away) · 1 service had no match');
+});
+
+it('flashes the summary from the copy button', function () {
+    $this->actingAs($this->admin)->post(route('roster.copy'), ['week' => $this->monday->toDateString()])
+        ->assertSessionHas('status', __('terms.board.copied_none'));
+});
+
+it('shows the spot-taken message when the spot was just filled', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $a = User::factory()->member($this->branch)->create();
+    $b = User::factory()->member($this->branch)->create();
+    $this->actingAs($this->admin)->post(route('roster.assign'), ['event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $a->id]);
+
+    $this->post(route('roster.assign'), ['week' => $this->monday->toDateString(), 'event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $b->id])
+        ->assertRedirect()->assertSessionHas('error', 'Someone just filled this spot. The board is up to date.');
+
+    expect(DutyAssignment::count())->toBe(1);
+});
+
+it('undoes a fresh assignment and the spot is empty again', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $carlo = User::factory()->member($this->branch)->create(['name' => 'Carlo']);
+
+    $this->actingAs($this->admin)->post(route('roster.assign'), ['event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $carlo->id])
+        ->assertSessionHas('undo_id');
+    $duty = DutyAssignment::query()->firstOrFail();
+
+    $this->get(route('roster.board', ['week' => $this->monday->toDateString()]))->assertSee('Assigned Carlo', false)->assertSee('Undo');
+    $this->delete(route('roster.undo', $duty), ['week' => $this->monday->toDateString()])
+        ->assertRedirect()->assertSessionHas('status', 'Undone. The spot is empty again.');
+
+    expect(DutyAssignment::count())->toBe(0);
+});
+
+it('will not undo for another branch, after the member was told, or after 10 minutes', function () {
+    [$event, $role] = wbEvent($this->branch, $this->monday);
+    $carlo = User::factory()->member($this->branch)->create();
+    $duty = DutyAssignment::factory()->create(['event_id' => $event->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $role->id, 'user_id' => $carlo->id, 'status' => DutyStatus::Assigned, 'assigned_by' => $this->admin->id]);
+
+    $outsider = User::factory()->branchAdmin(Branch::factory()->create())->create();
+    $this->actingAs($outsider)->delete(route('roster.undo', $duty))->assertForbidden();
+
+    $duty->forceFill(['notified_at' => now()])->save();
+    $this->actingAs($this->admin)->delete(route('roster.undo', $duty))->assertSessionHas('error');
+
+    $duty->forceFill(['notified_at' => null, 'created_at' => now()->subMinutes(11)])->save();
+    $this->delete(route('roster.undo', $duty))->assertSessionHas('error');
+
+    expect(DutyAssignment::count())->toBe(1);
+});
+
+it('puts one tab per service on the board for phones', function () {
+    [, $role] = wbEvent($this->branch, $this->monday, 1);
+    wbEvent($this->branch, $this->monday, 2, '19:00', 1, $role);
+
+    $this->actingAs($this->admin)->get(route('roster.board', ['week' => $this->monday->toDateString()]))
+        ->assertOk()->assertSee('role="tablist"', false)->assertSee('role="tab"', false);
 });

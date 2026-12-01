@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AvailabilityPart;
 use App\Enums\DutyStatus;
 use App\Exceptions\RosterRuleViolation;
+use App\Exceptions\SpotAlreadyFilled;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
@@ -89,7 +90,7 @@ class DutyRosterService
                 ->count();
 
             if ($filled >= $slot->quantity) {
-                throw new RosterRuleViolation('That duty is already full for this event.');
+                throw new SpotAlreadyFilled;
             }
 
             return DutyAssignment::create([
@@ -332,7 +333,7 @@ class DutyRosterService
                 ->count();
 
             if ($filled >= $slot->quantity) {
-                throw new RosterRuleViolation('That duty is already full for this event.');
+                throw new SpotAlreadyFilled;
             }
 
             return DutyAssignment::create([

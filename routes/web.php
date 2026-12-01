@@ -75,6 +75,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/roster/assign', [RosterBoardController::class, 'assign'])->middleware('throttle:60,1')->name('roster.assign');
     Route::post('/roster/guest', [RosterBoardController::class, 'guest'])->middleware('throttle:60,1')->name('roster.guest');
     Route::post('/roster/copy', [RosterBoardController::class, 'copy'])->middleware('throttle:10,1')->name('roster.copy');
+    Route::delete('/roster/board/assignments/{assignment}', [RosterBoardController::class, 'undo'])->middleware('throttle:60,1')->name('roster.undo');
     Route::post('/roster/send', [RosterBoardController::class, 'send'])->middleware('throttle:10,1')->name('roster.send');
     Route::post('/swaps/{swap}/approve', [CoverApprovalController::class, 'approve'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.approve');
     Route::post('/swaps/{swap}/reject', [CoverApprovalController::class, 'reject'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.reject');
