@@ -101,13 +101,13 @@ it('cannot pick another branch member', function () {
     expect(TrainingRecord::where('trainer_name', 'Outside Coach')->exists())->toBeFalse();
 });
 
-it('shows a service error and does not save', function () {
+it('asks for the one visible trainer field and does not save', function () {
     $this->actingAs($this->admin);
 
     Livewire::test(CreateTrainingRecord::class)
         ->fillForm(trainingForm(['trainer_name' => '']))
         ->call('create')
-        ->assertNotified('Training not saved');
+        ->assertHasFormErrors(['trainer_name' => 'required']);
 
     expect(TrainingRecord::count())->toBe(2);
 });
@@ -135,13 +135,13 @@ it('edits through the service and keeps the branch', function () {
         ->and($this->recA->branch_id)->toBe($this->branchA->id);
 });
 
-it('stops an edit that breaks a rule', function () {
+it('stops an edit with no trainer', function () {
     $this->actingAs($this->admin);
 
     Livewire::test(EditTrainingRecord::class, ['record' => $this->recA->id])
         ->fillForm(['trainer_name' => ''])
         ->call('save')
-        ->assertNotified('Training not saved');
+        ->assertHasFormErrors(['trainer_name' => 'required']);
 
     expect($this->recA->refresh()->trainer_name)->toBe('Outside trainer');
 });

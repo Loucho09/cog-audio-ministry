@@ -335,3 +335,20 @@ it('cannot be mass assigned notified_at through the admin form', function () {
 
     expect(Announcement::where('title', 'Later')->firstOrFail()->notified_at)->toBeNull();
 });
+
+it('does not notify again when a notified live post goes to draft and is posted again', function () {
+    Filament::setCurrentPanel('admin');
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(['title' => 'Round trip', 'body' => 'Hello', 'when' => 'now'])
+        ->call('create');
+    $row = Announcement::where('title', 'Round trip')->firstOrFail();
+
+    Livewire::test(EditAnnouncement::class, ['record' => $row->getRouteKey()])
+        ->fillForm(['when' => 'draft'])->call('save');
+    Livewire::test(EditAnnouncement::class, ['record' => $row->getRouteKey()])
+        ->fillForm(['when' => 'now'])->call('save');
+
+    Notification::assertSentToTimes($this->treceMember, AnnouncementPosted::class, 1);
+});

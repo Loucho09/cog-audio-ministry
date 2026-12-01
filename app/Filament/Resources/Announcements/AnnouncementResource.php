@@ -117,7 +117,7 @@ class AnnouncementResource extends Resource
                     'pinned' => (bool) $get('is_pinned'),
                     'branch' => self::previewBranch($get('branch_id')),
                     'when' => $get('when') ?? 'now',
-                    'at' => filled($get('publish_at')) ? Carbon::parse($get('publish_at'), config('app.timezone')) : null,
+                    'at' => self::safeDate($get('publish_at')),
                 ])
                 ->columnSpanFull(),
             Radio::make('when')
@@ -156,13 +156,25 @@ class AnnouncementResource extends Resource
         ]);
     }
 
+    /** Half-typed or invalid dates become null so the preview never errors. */
+    private static function safeDate(mixed $value): ?Carbon
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value, config('app.timezone'));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     private static function previewBranch(mixed $selected): string
     {
         $branchId = self::isSuperAdmin() ? $selected : auth()->user()?->branch_id;
 
-        return filled($branchId)
-            ? (string) Branch::query()->whereKey($branchId)->value('name')
-            : __('terms.admin_form.preview_all');
+        return filled($branchId) ? (string) Branch::query()->whereKey($branchId)->value('name') : __('terms.admin_form.preview_all');
     }
 
     /** A scheduled time must still be ahead; otherwise the admin should choose Post now. */
@@ -211,7 +223,7 @@ class AnnouncementResource extends Resource
                         default => 'warning',
                     }),
                 IconColumn::make('is_pinned')->label('Pinned')->boolean(),
-                TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder('Draft')->sortable(),
+                TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder(__('terms.announcement.draft'))->sortable(),
                 TextColumn::make('expires_at')->label('Expires')->dateTime('M j, Y g:i A')->placeholder('Never'),
             ])
             ->filters([
@@ -226,8 +238,8 @@ class AnnouncementResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
                 SelectFilter::make('status')
                     ->options([
-                        Announcement::STATUS_DRAFT => 'Draft',
-                        Announcement::STATUS_SCHEDULED => 'Scheduled',
+                        Announcement::STATUS_DRAFT => __('terms.announcement.draft'),
+                        Announcement::STATUS_SCHEDULED => __('terms.announcement.scheduled'),
                         Announcement::STATUS_LIVE => __('terms.announcement.live'),
                         Announcement::STATUS_EXPIRED => __('terms.announcement.expired'),
                     ])

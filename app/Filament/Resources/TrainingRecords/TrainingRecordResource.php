@@ -176,10 +176,12 @@ class TrainingRecordResource extends Resource
                 ->getSearchResultsUsing(fn (string $search) => self::searchUsers(self::visibleUsers(), $search))
                 ->getOptionLabelUsing(fn ($value) => self::visibleUserLabel($value))
                 ->helperText(__('terms.admin_form.trainer_member_hint'))
-                ->visible(fn (Get $get) => (bool) $get('trainer_is_member')),
+                ->visible(fn (Get $get) => (bool) $get('trainer_is_member'))
+                ->required(fn (Get $get) => (bool) $get('trainer_is_member')),
             TextInput::make('trainer_name')->label(__('terms.admin_form.trainer_name'))->maxLength(120)
                 ->helperText(__('terms.admin_form.trainer_name_hint'))
-                ->visible(fn (Get $get) => ! $get('trainer_is_member')),
+                ->visible(fn (Get $get) => ! $get('trainer_is_member'))
+                ->required(fn (Get $get) => ! $get('trainer_is_member')),
             Textarea::make('notes')->label(__('terms.admin_form.notes'))->rows(3)->maxLength(2000)->columnSpanFull(),
         ]);
     }

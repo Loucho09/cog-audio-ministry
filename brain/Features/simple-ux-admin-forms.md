@@ -32,3 +32,5 @@ Custom Livewire pages, new packages, role or auth changes, editing `publish_at` 
 - Posting a draft already notified once never re-notifies (`notified_at` claim). Switching a live post to draft hides it; `notified_at` stays.
 - Filament has no custom theme, so the preview uses Filament's own `x-filament::section` and `badge` (no brand-green/amber, no custom classes that the panel CSS would purge).
 - Backlog: Skill and other Filament forms still use developer wording.
+- A post members were already told about (`notified_at` set) is never announced again, even if switched to Schedule or Draft and then Post now. The Save draft helper text says so.
+- Trainer: required by the service, so the one visible trainer field is required in the form.
