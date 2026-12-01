@@ -1,5 +1,5 @@
 # Training records
-Status: planned (spec written 2026-12-01, awaiting owner go-ahead)
+Status: done 2026-12-01 (owner browser check OK; `feature/training-records` merged to main 2026-12-01)
 Phase: 6 (Training)
 Goal: know who is trained on what. Admins log a training (member, skill, level, date, trainer). Members see their own skills on the dashboard. Later, reports and the duty roster can use it ("who can run FOH solo?").
 Users: member (sees own records), branch-admin (manages own branch's records), super-admin (all branches, manages the skills list).
@@ -51,6 +51,13 @@ Authorization (can the actor manage records at all) stays in `TrainingRecordPoli
 - Deleting a member account deletes their training history (`user_id` cascade). Trainer / recorder are set to null instead.
 - Editing an old record whose skill was later deactivated is allowed (typo fixes); switching a record TO an inactive skill is not.
 - `currentSkills()`: latest record wins, even if it is a lower level.
+
+## Build notes (2026-12-01)
+- Filament resources sit in a "Training" nav group.
+- Trainer exclusivity: a member account wins; if both are given, the typed trainer name is dropped (enforced in the service).
+- Super-admin dropdowns show "Name (Branch)", searchable, capped at 50 options.
+- Ex-member records stay editable when the member is unchanged.
+- Skills are retired via `is_active`. A skill that is in use cannot be deleted (FK restrict).
 
 ## Out of scope (v1)
 - Certificates, file uploads, expiry/renewal reminders.

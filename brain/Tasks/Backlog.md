@@ -180,3 +180,6 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - ii. Phase 7 checklist item: `APP_URL` must equal the public https URL (labels and the scanner depend on it).
   - iii. Dashboard "Borrowed by you" / Equipment card: `data-reveal` is applied only when loans exist. Make it consistent.
   - iv. Optional tap-to-start camera on iOS if repeated permission prompts annoy members.
+- Dashboard cards use `rounded-2xl`; CLAUDE.md says `rounded-console` (6px). Align the whole member dashboard in one pass (owner decision) (added 2026-12-01; see [[dashboards]], [[training-records]])
+- Training levels in duty roster (e.g. only `solo` can run FOH) (added 2026-12-01; parked from [[training-records]])
+- Untracked `docs/COG-Audio-Feature-Guide.pdf` in repo root `docs/`: ask owner whether to track or ignore (added 2026-12-01)
