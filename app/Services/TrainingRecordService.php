@@ -69,7 +69,9 @@ class TrainingRecordService
 
         // Only re-check a skill that is changing: an old record may point at a skill retired since.
         $skillChanged = array_key_exists('skill_id', $data) && (int) $data['skill_id'] !== (int) $record->skill_id;
-        $this->assertRules($actor, $member, $skill, $trainedOn, $trainer, $trainerName, checkSkill: $skillChanged);
+        // Same for the member's role: an old record keeps its member even if they were promoted since.
+        $memberChanged = array_key_exists('user_id', $data) && (int) $data['user_id'] !== (int) $record->user_id;
+        $this->assertRules($actor, $member, $skill, $trainedOn, $trainer, $trainerName, checkSkill: $skillChanged, checkMember: $memberChanged);
 
         $record->update([
             'branch_id' => $member->branch_id,
@@ -114,11 +116,11 @@ class TrainingRecordService
             ]);
     }
 
-    private function assertRules(User $actor, User $member, Skill $skill, CarbonImmutable $trainedOn, ?User $trainer, ?string $trainerName, bool $checkSkill = true): void
+    private function assertRules(User $actor, User $member, Skill $skill, CarbonImmutable $trainedOn, ?User $trainer, ?string $trainerName, bool $checkSkill = true, bool $checkMember = true): void
     {
         $this->assertActorBranch($actor, $member);
 
-        if (! $member->hasRole('member')) {
+        if ($checkMember && ! $member->hasRole('member')) {
             throw TrainingRecordException::notAMember();
         }
 

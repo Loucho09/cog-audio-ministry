@@ -21,6 +21,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
@@ -58,10 +59,36 @@ class TrainingRecordResource extends Resource
         return UserResource::getEloquentQuery()->orderBy('name');
     }
 
-    /** @return array<int, string> */
-    private static function memberOptions(): array
+    /** Super-admin sees accounts from every branch, so the label adds the branch. */
+    private static function userLabel(?User $user): ?string
     {
-        return self::visibleUsers()->role('member')->pluck('name', 'id')->all();
+        if ($user === null) {
+            return null;
+        }
+
+        return auth()->user()?->hasRole('super-admin') && $user->branch
+            ? "{$user->name} ({$user->branch->name})"
+            : $user->name;
+    }
+
+    /** @return array<int, string> at most 50 matches */
+    private static function searchUsers(Builder $query, string $search): array
+    {
+        return $query->with('branch')
+            ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
+            ->limit(50)->get()
+            ->mapWithKeys(fn (User $u) => [$u->id => self::userLabel($u)])->all();
+    }
+
+    private static function memberQuery(): Builder
+    {
+        return self::visibleUsers()->role('member');
+    }
+
+    /** Current value label: any visible account, so an ex-member still shows on edit. */
+    private static function visibleUserLabel(mixed $value): ?string
+    {
+        return self::userLabel(self::visibleUsers()->with('branch')->find($value));
     }
 
     /** @return array<int, string> */
@@ -90,7 +117,7 @@ class TrainingRecordResource extends Resource
             TrainingLevel::from($data['level']),
             CarbonImmutable::parse($data['trained_on'])->startOfDay(),
             filled($data['trainer_id'] ?? null) ? User::findOrFail($data['trainer_id']) : null,
-            $data['trainer_name'] ?? null,
+            filled($data['trainer_id'] ?? null) ? null : ($data['trainer_name'] ?? null),
             $data['notes'] ?? null,
         ));
     }
@@ -103,7 +130,7 @@ class TrainingRecordResource extends Resource
             'level' => $data['level'],
             'trained_on' => $data['trained_on'],
             'trainer_id' => filled($data['trainer_id'] ?? null) ? $data['trainer_id'] : null,
-            'trainer_name' => $data['trainer_name'] ?? null,
+            'trainer_name' => filled($data['trainer_id'] ?? null) ? null : ($data['trainer_name'] ?? null),
             'notes' => $data['notes'] ?? null,
         ]));
     }
@@ -124,8 +151,10 @@ class TrainingRecordResource extends Resource
     {
         return $schema->columns(2)->components([
             Select::make('user_id')->label('Member')
-                ->options(fn () => self::memberOptions())
-                ->searchable()->required(),
+                ->searchable()
+                ->getSearchResultsUsing(fn (string $search) => self::searchUsers(self::memberQuery(), $search))
+                ->getOptionLabelUsing(fn ($value) => self::visibleUserLabel($value))
+                ->required(),
             Select::make('skill_id')->label('Skill')
                 ->options(fn (?Model $record) => self::skillOptions($record))
                 ->searchable()->required(),
@@ -134,10 +163,13 @@ class TrainingRecordResource extends Resource
                 ->required()->native(false),
             DatePicker::make('trained_on')->label('Trained on')->required()->maxDate(now())->native(false),
             Select::make('trainer_id')->label('Trainer (account)')
-                ->options(fn () => self::visibleUsers()->pluck('name', 'id')->all())
                 ->searchable()
+                ->getSearchResultsUsing(fn (string $search) => self::searchUsers(self::visibleUsers(), $search))
+                ->getOptionLabelUsing(fn ($value) => self::visibleUserLabel($value))
+                ->live()
                 ->helperText('Pick an account, or type an outside trainer below.'),
-            TextInput::make('trainer_name')->label('Trainer name')->maxLength(120),
+            TextInput::make('trainer_name')->label('Trainer name')->maxLength(120)
+                ->hidden(fn (Get $get) => filled($get('trainer_id'))),
             Textarea::make('notes')->rows(3)->maxLength(2000)->columnSpanFull(),
         ]);
     }
@@ -169,7 +201,8 @@ class TrainingRecordResource extends Resource
                     ->options(fn () => Skill::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all()),
                 SelectFilter::make('level')->options(self::levelOptions()),
                 SelectFilter::make('user_id')->label('Member')->searchable()
-                    ->options(fn () => self::memberOptions()),
+                    ->getSearchResultsUsing(fn (string $search) => self::searchUsers(self::memberQuery(), $search))
+                    ->getOptionLabelUsing(fn ($value) => self::visibleUserLabel($value)),
                 Filter::make('trained_between')
                     ->schema([
                         DatePicker::make('from')->native(false),
