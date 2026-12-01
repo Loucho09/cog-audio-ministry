@@ -100,7 +100,7 @@ class NewPasswordController extends Controller
         }
 
         $message = $status == Password::INVALID_TOKEN
-            ? __('This link has expired or was replaced by a newer one. Please request a new link, or ask your branch head.')
+            ? __('This link has expired or was replaced by a newer one. Please request a new link, or ask your admin.')
             : __($status);
 
         return back()->withInput($request->only('email'))->withErrors(['email' => $message]);

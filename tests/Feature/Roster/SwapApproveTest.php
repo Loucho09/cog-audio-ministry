@@ -66,9 +66,9 @@ test('expired swap cannot be approved or rejected', function () {
     $duty->event->update(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
 
     expect(fn () => swapSvc()->approve($swap, $admin))
-        ->toThrow(RosterRuleViolation::class, 'This swap expired because the service already started.');
+        ->toThrow(RosterRuleViolation::class, 'This request expired because the service already started.');
     expect(fn () => swapSvc()->reject($swap, $admin))
-        ->toThrow(RosterRuleViolation::class, 'This swap expired because the service already started.');
+        ->toThrow(RosterRuleViolation::class, 'This request expired because the service already started.');
     expect($swap->fresh()->status)->toBe(SwapStatus::Claimed);
 });
 
