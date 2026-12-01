@@ -103,4 +103,24 @@ return [
         'live' => 'Posted',
         'expired' => 'Ended',
     ],
+
+    // Member home "What do I need to do?" (App\Services\MemberTodo).
+    'todo' => [
+        'heading' => 'What do I need to do?',
+        'all_set' => "You're all set. Salamat!",
+        'all_set_hint' => 'Nothing needs you right now. New things will show up here.',
+        'accept' => 'Accept',
+        'other_choices' => 'Other choices',
+        'got_it' => 'Got it',
+        'overdue' => 'Overdue',
+        'duty_reply_hint' => 'Can you serve as :role?',
+        'next_duty_hint' => "You're serving as :role. See you there!",
+        'see_duties' => 'See my duties',
+        'cover_title' => ':count duty needs cover|:count duties need cover',
+        'cover_hint' => "A teammate can't serve. Can you take it?",
+        'see_cover' => 'See who needs cover',
+        'gear_hint' => 'Please bring it back when you are done.',
+        'gear_overdue_hint' => 'This was due back. Please bring it back today.',
+        'borrowed_since' => 'Since :when',
+    ],
 ];
