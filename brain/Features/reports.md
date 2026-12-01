@@ -1,5 +1,5 @@
 # Reports
-Status: in progress
+Status: done (2026-12-01, owner browser check pending)
 Phase: 6
 Goal: Give admins a simple picture of how duties are going: who replied, who said yes, who couldn't make it, and how many people serve in each duty type, with a CSV download for each table.
 Users: branch-admin (own branch only), super-admin (all branches, can filter by branch)
@@ -27,3 +27,15 @@ Permissions: page `canAccess()` only for `hasAdminAccess()` users; members/visit
 Out of scope (v2, parked in Backlog): real attendance marking (needs a new column), charts, equipment and training reports, scheduled email reports.
 Tasks: [[reports-tasks]]
 Notes / decisions: v1 uses reply data only because there is no attendance field (decided 2026-12-01 in autonomous run, owner can revisit).
+
+## Build notes
+- 623d3ca: `DutyReport` service and `ReportFilter` (branch scoping, safe CSV).
+- 29b25ad: Filament page `/admin/reports` (filters, totals, two tables, CSV buttons).
+- 7fa5f82: review fixes: strict Y-m-d dates, notification on bad period, single memoised query with events join, UTF-8 BOM, CSV escaping after ltrim, "Unknown" member and duty fallbacks, 366-day cap fix.
+- 4a18802: `PastDutySeeder` (about 6 weeks of past duties per branch, local and testing only).
+- Judgment calls:
+  - Members are redirected from the page; the service throws `AuthorizationException` for non-admins.
+  - "People serving" = distinct member accounts with non-declined duties; guests excluded.
+  - Reply rate = (total − no reply) / total.
+  - "Last 3 months" = 3 months ago to today.
+- Tests: 28 report tests; full suite 1603 pass, 1 skipped.
