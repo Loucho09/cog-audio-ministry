@@ -108,6 +108,8 @@
             @endif
         </section>
 
+        @include('partials.dashboard-training', ['card' => $card, 'trainingSkills' => $trainingSkills])
+
         <div class="grid items-start gap-6 sm:gap-8 lg:grid-cols-2">
             <section data-reveal aria-labelledby="swaps-heading" class="{{ $card }}">
                 <h2 id="swaps-heading" class="text-lg font-semibold text-text">{{ __('Open swaps in your branch') }}</h2>
