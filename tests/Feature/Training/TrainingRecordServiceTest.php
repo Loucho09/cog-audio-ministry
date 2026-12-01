@@ -187,3 +187,49 @@ it('breaks a same-day tie in currentSkills by the newest record', function () {
 it('returns an empty collection when the member has no records', function () {
     expect($this->service->currentSkills($this->member))->toBeEmpty();
 });
+
+it('rejects an account that does not have the member role', function () {
+    $admin2 = User::factory()->branchAdmin($this->branchA)->create();
+
+    $this->service->record($this->admin, $admin2, $this->skill, TrainingLevel::Solo, $this->day, null, 'Outside');
+})->throws(TrainingRecordException::class, 'only be recorded for members');
+
+it('rejects an update by a branch-admin when the record branch differs from its member branch', function () {
+    $record = TrainingRecord::factory()->create(['user_id' => $this->member->id, 'branch_id' => $this->branchB->id]);
+
+    $this->service->update($this->admin, $record, ['notes' => 'x']);
+})->throws(TrainingRecordException::class);
+
+it('rejects an update that clears both trainer fields', function () {
+    $record = TrainingRecord::factory()->create(['user_id' => $this->member->id]);
+
+    $this->service->update($this->admin, $record, ['trainer_id' => null, 'trainer_name' => null]);
+})->throws(TrainingRecordException::class, 'Choose a trainer');
+
+it('allows updating a record whose skill is unchanged but now inactive', function () {
+    $record = TrainingRecord::factory()->create(['user_id' => $this->member->id, 'skill_id' => Skill::factory()->inactive()->create()->id]);
+
+    $updated = $this->service->update($this->admin, $record, ['notes' => 'typo fix']);
+
+    expect($updated->notes)->toBe('typo fix');
+});
+
+it('rejects an update to a new member combined with a trainer from another branch', function () {
+    $record = TrainingRecord::factory()->create(['user_id' => $this->member->id]);
+    $newMember = User::factory()->member($this->branchA)->create();
+    $trainerB = User::factory()->member($this->branchB)->create();
+
+    $this->service->update($this->admin, $record, ['user_id' => $newMember->id, 'trainer_id' => $trainerB->id]);
+})->throws(TrainingRecordException::class, 'another branch');
+
+it('orders currentSkills by sort order and then name', function () {
+    $zed = Skill::factory()->create(['name' => 'Zed', 'sort_order' => 1]);
+    $alpha = Skill::factory()->create(['name' => 'Alpha', 'sort_order' => 2]);
+    $beta = Skill::factory()->create(['name' => 'Beta', 'sort_order' => 2]);
+
+    foreach ([$beta, $zed, $alpha] as $skill) {
+        TrainingRecord::factory()->create(['user_id' => $this->member->id, 'skill_id' => $skill->id]);
+    }
+
+    expect($this->service->currentSkills($this->member)->map(fn ($r) => $r['skill']->name)->all())->toBe(['Zed', 'Alpha', 'Beta']);
+});
