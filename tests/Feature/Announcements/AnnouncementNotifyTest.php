@@ -289,7 +289,7 @@ it('notifies right after saving a live post from the admin form', function () {
     $this->actingAs($admin);
 
     Livewire::test(CreateAnnouncement::class)
-        ->fillForm(['title' => 'Live now', 'body' => 'Hello', 'publish_at' => now()->subMinute()->format('Y-m-d H:i:s')])
+        ->fillForm(['title' => 'Live now', 'body' => 'Hello', 'when' => 'now'])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -303,11 +303,11 @@ it('does not notify when saving a draft or scheduled post, and later edits to li
     $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
 
     Livewire::test(CreateAnnouncement::class)
-        ->fillForm(['title' => 'Later', 'body' => 'Hello', 'publish_at' => now()->addDay()->format('Y-m-d H:i:s')])
+        ->fillForm(['title' => 'Later', 'body' => 'Hello', 'when' => 'later', 'publish_at' => now()->addDay()->format('Y-m-d H:i:s')])
         ->call('create')
         ->assertHasNoFormErrors();
     Livewire::test(CreateAnnouncement::class)
-        ->fillForm(['title' => 'Draft', 'body' => 'Hello', 'publish_at' => null])
+        ->fillForm(['title' => 'Draft', 'body' => 'Hello', 'when' => 'draft'])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -315,7 +315,7 @@ it('does not notify when saving a draft or scheduled post, and later edits to li
 
     $draft = Announcement::where('title', 'Draft')->firstOrFail();
     Livewire::test(EditAnnouncement::class, ['record' => $draft->getRouteKey()])
-        ->fillForm(['publish_at' => now()->subMinute()->format('Y-m-d H:i:s')])
+        ->fillForm(['when' => 'now'])
         ->call('save')
         ->assertHasNoFormErrors();
     Livewire::test(EditAnnouncement::class, ['record' => $draft->getRouteKey()])
@@ -330,7 +330,7 @@ it('cannot be mass assigned notified_at through the admin form', function () {
     $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
 
     Livewire::test(CreateAnnouncement::class)
-        ->fillForm(['title' => 'Later', 'body' => 'Hello', 'publish_at' => now()->addDay()->format('Y-m-d H:i:s'), 'notified_at' => now()->format('Y-m-d H:i:s')])
+        ->fillForm(['title' => 'Later', 'body' => 'Hello', 'when' => 'later', 'publish_at' => now()->addDay()->format('Y-m-d H:i:s'), 'notified_at' => now()->format('Y-m-d H:i:s')])
         ->call('create');
 
     expect(Announcement::where('title', 'Later')->firstOrFail()->notified_at)->toBeNull();

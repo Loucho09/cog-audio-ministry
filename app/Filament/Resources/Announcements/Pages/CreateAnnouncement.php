@@ -18,7 +18,7 @@ class CreateAnnouncement extends CreateRecord
     /** Branch and author are decided here on the server, never taken from the form. */
     protected function handleRecordCreation(array $data): Model
     {
-        $data = AnnouncementResource::forceBranch($data);
+        $data = AnnouncementResource::applyWhen(AnnouncementResource::forceBranch($data));
 
         $announcement = new Announcement($data);
         $announcement->user_id = auth()->id();
