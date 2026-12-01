@@ -1,0 +1,57 @@
+<?php
+
+use App\Enums\DutyStatus;
+use App\Models\Branch;
+use App\Models\DutyAssignment;
+use App\Models\User;
+
+it('redirects guests to login', function () {
+    $this->get('/dashboard')->assertRedirect(route('login'));
+});
+
+it('shows the all-set message when there is nothing to do', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($member)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('What do I need to do?')
+        ->assertSee('all set. Salamat!', false)
+        ->assertDontSee('data-todo=', false);
+});
+
+it('shows a duty card with one Accept button that works', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+    [$event, $role] = rosterEvent();
+    $event->update(['branch_id' => $member->branch_id]);
+    $duty = DutyAssignment::factory()->create([
+        'event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $member->id, 'status' => DutyStatus::Assigned,
+    ]);
+
+    $response = $this->actingAs($member)->get('/dashboard')->assertOk();
+
+    $response->assertSee('data-todo="duty-reply"', false)
+        ->assertDontSee('all set. Salamat', false)
+        ->assertSee('action="'.route('duties.accept', $duty).'"', false);
+
+    $this->actingAs($member)->post(route('duties.accept', $duty))->assertRedirect();
+    expect($duty->fresh()->status)->toBe(DutyStatus::Accepted);
+});
+
+it('does not show another member duty on this home', function () {
+    $branch = Branch::factory()->create();
+    $member = User::factory()->member($branch)->create();
+    $other = User::factory()->member($branch)->create();
+    [$event, $role] = rosterEvent();
+    $event->update(['branch_id' => $branch->id]);
+    DutyAssignment::factory()->create(['event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $other->id]);
+
+    $this->actingAs($member)->get('/dashboard')->assertSee('all set. Salamat', false)->assertDontSee('data-todo="duty-reply"', false);
+});
+
+it('uses the console radius on the member dashboard', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($member)->get('/dashboard')->assertOk()
+        ->assertDontSee('rounded-2xl border border-text/15', false)
+        ->assertSee('rounded-console', false);
+});

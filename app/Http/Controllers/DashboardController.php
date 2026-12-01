@@ -16,13 +16,14 @@ use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Services\DutyRosterService;
 use App\Services\EquipmentLoanService;
+use App\Services\MemberTodo;
 use App\Services\TrainingRecordService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo) {}
 
     public function __invoke(Request $request): View
     {
@@ -152,6 +153,7 @@ class DashboardController extends Controller
         $announcements = Announcement::query()->live()->forMember($user)->ordered()->limit(5)->get();
 
         return view('dashboard', [
+            'todo' => $this->todo->for($user),
             'announcements' => $announcements,
             'borrowed' => $this->loans->openLoansOf($user),
             'availability' => $availability,
