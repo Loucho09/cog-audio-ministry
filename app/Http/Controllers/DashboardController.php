@@ -14,6 +14,7 @@ use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Services\AdminTodo;
+use App\Services\AnnouncementPins;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\EquipmentLoanService;
@@ -24,7 +25,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo, private AdminTodo $adminTodo, private DutySwapService $swaps) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo, private AdminTodo $adminTodo, private DutySwapService $swaps, private AnnouncementPins $pins) {}
 
     public function __invoke(Request $request): View
     {
@@ -44,6 +45,7 @@ class DashboardController extends Controller
                 'greeting' => $greeting,
                 'inbox' => $this->adminTodo->for($user),
                 'groups' => $this->adminData->for($user),
+                'pinned' => $this->pins->pinnedFor($user),
                 'isSuper' => $user->hasRole('super-admin'),
                 'borrowed' => $this->loans->openLoansOf($user),
                 'links' => [

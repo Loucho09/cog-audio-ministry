@@ -30,7 +30,7 @@ class Announcement extends Model
 
     /** user_id and notified_at are set by the app only. */
     protected $fillable = [
-        'branch_id', 'title', 'body', 'is_pinned', 'send_email', 'is_public', 'publish_at', 'expires_at',
+        'branch_id', 'title', 'body', 'send_email', 'is_public', 'publish_at', 'expires_at',
     ];
 
     protected function casts(): array

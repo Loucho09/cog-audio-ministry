@@ -21,6 +21,24 @@
             @endcan
         </section>
 
+        @if ($pinned->isNotEmpty())
+            <section aria-labelledby="pinned-heading" class="rounded-console border border-text/15 bg-surface p-5 sm:p-8">
+                <h2 id="pinned-heading" class="sr-only">{{ __('Pinned') }}</h2>
+                <ul class="divide-y divide-text/10">
+                    @foreach ($pinned as $pin)
+                        <li class="py-4 first:pt-0 last:pb-0">
+                            <p class="font-mono text-xs uppercase tracking-wider text-primary-dark dark:text-primary">
+                                {{ __('PINNED') }} &middot; {{ $pin->branch?->name ? mb_strtoupper($pin->branch->name) : __('ALL BRANCHES') }}
+                                &middot; <time datetime="{{ ($pin->pinned_at ?? $pin->publish_at)->toIso8601String() }}">{{ ($pin->pinned_at ?? $pin->publish_at)->timezone($tz)->format('M d') }}</time>
+                            </p>
+                            <p class="mt-1 break-words font-semibold text-text">{{ $pin->title }}</p>
+                            <p class="mt-1 break-words text-sm text-text/70">{{ \Illuminate\Support\Str::limit($pin->body, 140) }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @include('partials.admin-todo')
 
         @include('partials.dashboard-borrowed', ['card' => 'rounded-2xl border border-text/15 bg-surface p-5 shadow-sm sm:p-8'])
