@@ -1,6 +1,7 @@
 # Overnight run 2026-12-03
 
 ## Progress log (newest first)
+[21:37] feature/account-settings | reviewer fixes | done | tests: 1777 passed, 0 failed (1 skipped) | next: brain-keeper + final report
 [21:20] feature/account-settings | S5 self-review + brain (spec done, roadmap, index, backlog v2 follow-ups) | done | tests: 1773 passed, 0 failed (1 skipped; no code change since S4) | next: owner browser/phone check, reviewer subagent, merge decision
 [21:19] feature/account-settings | S4 email prefs in notifications + theme toggle saves + email text in recipient language | done | tests: 1773 passed, 0 failed (1 skipped) | next: S5 polish, reviewer, brain
 [21:07] feature/account-settings | S3 locale middleware + lang/tl + email locale | done | tests: 1762 passed, 0 failed (1 skipped; 5 pending S4 tests in uncommitted EmailPrefsTest excluded) | next: S4 email prefs in notifications + theme toggle saves

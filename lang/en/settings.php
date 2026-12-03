@@ -33,7 +33,7 @@ return [
         'swaps' => 'Cover requests',
         'swaps_hint' => 'When someone asks for cover, offers to cover, or a cover is approved.',
         'reminders' => 'Reminders',
-        'reminders_hint' => 'The day before and 2 hours before your duty, and gear to bring back.',
+        'reminders_hint' => 'The day before and :hours hours before your duty, and gear to bring back.',
         'announcements' => 'Announcements',
         'announcements_hint' => 'When your admin posts news and asks to email it.',
         'all_off' => 'All emails are off for your account right now. Turn them back on in your profile.',

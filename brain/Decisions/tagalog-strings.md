@@ -26,3 +26,4 @@ Search `TODO owner check` in `lang/tl/`. JSON files cannot hold comments, so `la
 4. `tl.json` "Whoops!": "Naku!".
 5. `tl.json` "Mark unavailable": "Markahang hindi available".
 6. `mail_text.swap.what`: ":role sa :event, :when" (how a duty is named inside cover emails).
+7. `mail_text.declined.message`: "Hindi makakapunta si :who (:role, :event, :when).:why Pakihanap ng kapalit." (admin email when a member declines).

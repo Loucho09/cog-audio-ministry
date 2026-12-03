@@ -5,7 +5,6 @@
     data-theme-toggle
     @auth
         data-theme-save-url="{{ route('settings.update') }}"
-        data-theme-csrf="{{ csrf_token() }}"
     @endauth
     x-data="{
         dark: document.documentElement.classList.contains('dark'),
@@ -34,14 +33,18 @@
             const theme = this.dark ? 'dark' : 'light';
             try { localStorage.setItem('theme', theme); } catch (e) {}
             window.dispatchEvent(new CustomEvent('theme-saved', { detail: { theme } }));
-            // Signed in: save to the account in the background (Settings > Appearance). A failure keeps the local choice.
+            // Signed in: save to the account in the background (Settings > Appearance). On success, mark it synced
+            // (see theme-script); a failure keeps the local choice and changes nothing else.
             const url = this.$el.dataset.themeSaveUrl;
-            if (url) {
+            const token = document.querySelector('meta[name=csrf-token]')?.getAttribute('content');
+            if (url && token) {
                 fetch(url, {
                     method: 'PATCH',
                     credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': this.$el.dataset.themeCsrf },
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
                     body: JSON.stringify({ theme }),
+                }).then((res) => {
+                    if (res.ok) { try { localStorage.setItem('theme-account', theme); } catch (e) {} }
                 }).catch(() => {});
             }
         },

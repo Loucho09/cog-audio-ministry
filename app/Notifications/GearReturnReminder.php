@@ -39,10 +39,10 @@ class GearReturnReminder extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(__('terms.gear.remind_subject', ['item' => $this->itemName()]))
-            ->greeting(__('terms.gear.remind_greeting', ['name' => $notifiable->name]))
-            ->line($this->message())
-            ->action(__('terms.gear.remind_action'), $this->url());
+            ->subject(__('mail_text.gear.subject', ['item' => $this->itemName()]))
+            ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
+            ->line($this->message(app()->getLocale()))
+            ->action(__('mail_text.gear.action'), $this->url());
     }
 
     /** @return array<string, mixed> */
@@ -62,9 +62,10 @@ class GearReturnReminder extends Notification implements ShouldQueue
         return (string) $this->loan->loadMissing('item')->item?->name;
     }
 
-    private function message(): string
+    /** In-app messages are stored in English; the email passes the recipient's language. */
+    private function message(string $locale = 'en'): string
     {
-        return __('terms.gear.remind_message', ['item' => $this->itemName()]);
+        return __('mail_text.gear.message', ['item' => $this->itemName()], $locale);
     }
 
     /** The dashboard, never the item's QR scan link: the QR token works like a key and stays out of email. */

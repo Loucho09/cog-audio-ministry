@@ -62,32 +62,37 @@
                     <h2 class="mt-2 text-lg font-semibold text-text" aria-hidden="true">{{ __('settings.emails.heading') }}</h2>
                     <p id="emails-hint" class="mt-1 max-w-2xl text-sm text-body">{{ __('settings.emails.hint') }}</p>
 
-                    @if ($user->email_notifications === false)
+                    @php($emailsLocked = $user->email_notifications === false)
+                    @if ($emailsLocked)
                         <div role="note" data-emails-master-off class="mt-4 flex flex-col gap-3 rounded-console border border-control bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
-                            <p class="text-sm text-text">{{ __('settings.emails.all_off') }}</p>
+                            <p id="emails-master-off-note" class="text-sm text-text">{{ __('settings.emails.all_off') }}</p>
                             <a href="{{ route('profile.edit') }}" class="inline-flex min-h-11 shrink-0 items-center font-semibold text-primary-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary">{{ __('settings.emails.all_off_link') }}</a>
                         </div>
                     @endif
 
-                    <ul class="mt-4 divide-y divide-border dark:divide-control">
+                    {{-- Profile master switch off: show the choices dimmed and disabled, and send nothing, so saving keeps them as they are. --}}
+                    <ul class="mt-4 divide-y divide-border dark:divide-control {{ $emailsLocked ? 'opacity-60' : '' }}" @if ($emailsLocked) data-emails-locked @endif>
                         @foreach (\App\Services\AccountSettings::EMAIL_TYPES as $type)
                             <li>
-                                <label for="emails_{{ $type }}" class="flex min-h-11 cursor-pointer items-start justify-between gap-4 py-3">
+                                <label for="emails_{{ $type }}" class="flex min-h-11 items-start justify-between gap-4 py-3 {{ $emailsLocked ? 'cursor-not-allowed' : 'cursor-pointer' }}">
                                     <span>
                                         <span class="block text-[0.9375rem] font-medium text-text">{{ __('settings.emails.'.$type) }}</span>
-                                        <span id="emails_{{ $type }}_hint" class="mt-0.5 block text-sm text-body">{{ __('settings.emails.'.$type.'_hint') }}</span>
+                                        <span id="emails_{{ $type }}_hint" class="mt-0.5 block text-sm text-body">{{ __('settings.emails.'.$type.'_hint', ['hours' => (int) config('ministry.reminders.soon_hours', 2)]) }}</span>
                                     </span>
                                     <span class="relative mt-0.5 inline-flex h-6 w-11 shrink-0">
-                                        {{-- Hidden 0 first: an unticked box still sends "off". --}}
-                                        <input type="hidden" name="emails[{{ $type }}]" value="0">
+                                        @unless ($emailsLocked)
+                                            {{-- Hidden 0 first: an unticked box still sends "off". --}}
+                                            <input type="hidden" name="emails[{{ $type }}]" value="0">
+                                        @endunless
                                         <input
                                             type="checkbox"
                                             role="switch"
                                             id="emails_{{ $type }}"
-                                            name="emails[{{ $type }}]"
+                                            @unless ($emailsLocked) name="emails[{{ $type }}]" @endunless
                                             value="1"
-                                            aria-describedby="emails_{{ $type }}_hint"
+                                            aria-describedby="emails_{{ $type }}_hint{{ $emailsLocked ? ' emails-master-off-note' : '' }}"
                                             @checked(old('emails.'.$type, $settings['emails'][$type]))
+                                            @disabled($emailsLocked)
                                             class="peer sr-only"
                                         >
                                         <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-full bg-text/50 transition-colors motion-reduce:transition-none peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface"></span>
