@@ -1,0 +1,44 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Laravel server",
+            "type": "shell",
+            "command": "php artisan serve",
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "laravel",
+                "pattern": { "regexp": "^__never_matches__$" },
+                "background": {
+                    "activesBegin": ".",
+                    "beginsPattern": "Starting Laravel development server|Server running",
+                    "endsPattern": "Server running|Press Ctrl\+C"
+                }
+            },
+            "presentation": { "group": "live-preview", "panel": "dedicated" }
+        },
+        {
+            "label": "Vite live reload",
+            "type": "shell",
+            "command": "npm run dev",
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "vite",
+                "pattern": { "regexp": "^__never_matches__$" },
+                "background": {
+                    "activesBegin": ".",
+                    "beginsPattern": "VITE|vite",
+                    "endsPattern": "ready in|LARAVEL"
+                }
+            },
+            "presentation": { "group": "live-preview", "panel": "dedicated" }
+        },
+        {
+            "label": "Live preview",
+            "dependsOn": ["Laravel server", "Vite live reload"],
+            "dependsOrder": "parallel",
+            "runOptions": { "runOn": "folderOpen" },
+            "problemMatcher": []
+        }
+    ]
+}

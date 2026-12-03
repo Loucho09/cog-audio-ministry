@@ -1,0 +1,7 @@
+{
+    "python.terminal.useEnvFile": true,
+    "git.autorefresh": true,
+    "scm.showHistoryGraph": true,
+    "scm.showOutgoingChanges": "always",
+    "files.autoSave": "afterDelay"
+}
