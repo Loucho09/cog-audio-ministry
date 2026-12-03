@@ -27,7 +27,7 @@ test('second claimer is rejected', function () {
     $second = rosterMember($duty->event);
 
     expect(fn () => swapSvc()->claim($swap, $second))
-        ->toThrow(RosterRuleViolation::class, 'Someone already covered this. Salamat pa rin!');
+        ->toThrow(RosterRuleViolation::class, 'Someone already covered this. Thank you anyway!');
     expect($swap->fresh()->claimed_by)->not->toBe($second->id);
 });
 

@@ -9,7 +9,7 @@
     @else
         @php $current = $home->current; @endphp
         <div class="flex min-w-0 flex-col gap-3 md:flex-1">
-            <p class="text-sm text-white/90 lg:hidden">{{ __('terms.home.count', ['count' => $home->actionCount]) }}</p>
+            <p class="text-sm text-white/90 lg:hidden">{{ trans_choice('terms.home.count', $home->actionCount) }}</p>
             <h2 class="break-words text-2xl font-bold leading-tight">{{ $current['title'] }}</h2>
             @if ($current['meta'])
                 <p class="break-words text-[0.9375rem] leading-snug text-white/90">{{ $current['meta'] }}</p>

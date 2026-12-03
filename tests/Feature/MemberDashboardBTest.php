@@ -59,10 +59,10 @@ it('hides the pinned card when nothing is pinned and never shows another branch 
         ->assertDontSee('Other branch secret');
 });
 
-it('shows the Tagalog empty state when there is nothing to do', function () {
+it('shows the all-set empty state when there is nothing to do', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('Wala kang kailangang gawin ngayon. Salamat!')
-        ->assertDontSee('kang gagawin ngayon');
+        ->assertSee("You're all set for today. Thank you!")
+        ->assertDontSee('things to do today');
 });
 
 it('counts action items and shows the first with real buttons', function () {
@@ -78,7 +78,7 @@ it('counts action items and shows the first with real buttons', function () {
         ->and($home->nextDate)->toBe($nextDate);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('May 2 kang gagawin ngayon')
+        ->assertSee('You have 2 things to do today')
         ->assertSee("Yes, I'll serve")
         ->assertSee("I can't")
         ->assertSee('action="'.route('duties.accept', $first).'" data-submit-guard', false)

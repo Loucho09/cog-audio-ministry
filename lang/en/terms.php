@@ -203,7 +203,7 @@ return [
     // Member home "What do I need to do?" (App\Services\MemberTodo).
     'todo' => [
         'heading' => 'What do I need to do?',
-        'all_set' => 'Wala kang kailangang gawin ngayon. Salamat!',
+        'all_set' => "You're all set for today. Thank you!",
         'shortcut_gear' => 'Borrow or return gear',
         'shortcut_schedule' => 'My schedule',
         'all_set_hint' => "Nothing to do right now. We'll show it here when something needs you.",
@@ -230,7 +230,7 @@ return [
         'all_branches_caps' => 'ALL BRANCHES',
         'read_more' => 'Read more',
         'read_less' => 'Show less',
-        'count' => 'May :count kang gagawin ngayon',
+        'count' => 'You have :count thing to do today|You have :count things to do today',
         'position' => ':position OF :total',
         'next' => 'NEXT: :title',
         'next_dated' => 'NEXT: :title · :date',
@@ -261,7 +261,7 @@ return [
     'inbox' => [
         'label' => 'To do',
         'heading' => 'What needs you today?',
-        'all_clear' => 'Nothing needs you right now. Salamat!',
+        'all_clear' => 'Nothing needs you right now. Thank you!',
         'all_clear_hint' => 'New things will show up here.',
         'all_branches' => 'All branches',
         'see_requests' => 'Review requests',

@@ -225,7 +225,7 @@ it('tells the second member someone already covered it', function () {
     $this->actingAs($first)->post(route('swaps.claim', $swap))->assertSessionHas('status');
     $this->actingAs($second)->post(route('swaps.claim', $swap))
         ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('error', 'Someone already covered this. Salamat pa rin!');
+        ->assertSessionHas('error', 'Someone already covered this. Thank you anyway!');
 
     expect($swap->fresh()->claimed_by)->toBe($first->id);
 });
