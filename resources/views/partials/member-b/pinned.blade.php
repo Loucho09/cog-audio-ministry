@@ -18,5 +18,11 @@
                 <span x-show="open" x-cloak>{{ __('terms.home.read_less') }}</span>
             </button>
         @endif
+        @if ($pin['readUrl'])
+            <form method="POST" action="{{ $pin['readUrl'] }}" data-submit-guard class="md:shrink-0">
+                @csrf
+                <button type="submit" aria-label="{{ __('terms.todo.got_it') }}: {{ $pin['title'] }}" class="group inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.todo.got_it') }}</x-loading-label></button>
+            </form>
+        @endif
     </section>
 @endforeach

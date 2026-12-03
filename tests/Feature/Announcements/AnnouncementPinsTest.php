@@ -5,6 +5,7 @@ use App\Models\Branch;
 use App\Models\User;
 use App\Services\AnnouncementPins;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->pins = app(AnnouncementPins::class);
@@ -111,4 +112,27 @@ it('ignores draft, scheduled and expired pins', function () {
     Announcement::factory()->pinned()->expired()->allBranches()->create();
 
     expect($this->pins->pinnedFor($member))->toBeEmpty();
+});
+
+it('refuses to pin a draft or scheduled post and keeps the live pin', function (string $state) {
+    $admin = User::factory()->branchAdmin($this->own)->create();
+    $live = Announcement::factory()->pinned()->create(['branch_id' => $this->own->id]);
+    $post = Announcement::factory()->{$state}()->create(['branch_id' => $this->own->id]);
+
+    expect(fn () => $this->pins->pin($admin, $post))->toThrow(ValidationException::class);
+
+    expect($live->fresh()->is_pinned)->toBeTrue()->and($post->fresh()->is_pinned)->toBeFalse();
+})->with(['draft', 'scheduled']);
+
+it('lets a super-admin move a pin to another branch and unpins the old one there', function () {
+    $super = User::factory()->superAdmin()->create();
+    $moved = Announcement::factory()->pinned()->create(['branch_id' => $this->own->id]);
+    $existing = Announcement::factory()->pinned()->create(['branch_id' => $this->other->id]);
+
+    $moved->update(['branch_id' => $this->other->id]);
+    $this->pins->pin($super, $moved->fresh());
+
+    expect($moved->fresh()->is_pinned)->toBeTrue()
+        ->and($existing->fresh()->is_pinned)->toBeFalse()
+        ->and(Announcement::where('branch_id', $this->own->id)->where('is_pinned', true)->exists())->toBeFalse();
 });
