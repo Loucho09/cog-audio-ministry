@@ -24,7 +24,7 @@
     };
 @endphp
 
-<x-app-layout :title="__('terms.board.week_board')">
+<x-admin-layout :title="__('terms.board.week_board')" :nav="$nav">
     @if (! session('undo_id'))
         <x-auth-session-status class="mb-4" :status="session('status')" />
     @endif
@@ -32,7 +32,7 @@
         <p role="alert" class="mb-4 rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
     @endif
 
-    <section aria-labelledby="board-heading" class="space-y-5 pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-0">
+    <section aria-labelledby="board-heading" class="space-y-5 pb-[5.5rem] md:pb-0">
         {{-- Phone header: label, week arrows, range and the empty / cover readout. --}}
         <header class="flex flex-col gap-3 md:hidden" data-board-phone-header>
             <p class="t-label text-muted">{{ __('terms.board.phone_label', ['branch' => $week->branch->name]) }}</p>
@@ -44,7 +44,9 @@
                     <h1 class="text-xl font-bold text-text">{{ $week->monday->format('M j') }} – {{ $week->monday->addDays(6)->format('M j') }}</h1>
                     {{-- Red only for the cover count; empty spots use the primary blue. --}}
                     <p class="t-label text-muted" data-board-readout>
-                        @if ($week->needsSomeone === 0 && $week->covers->isEmpty())
+                        @if ($week->cards->isEmpty())
+                            {{-- No services this week: no readout (an empty week is not "all filled"). --}}
+                        @elseif ($week->needsSomeone === 0 && $week->covers->isEmpty())
                             {{ __('terms.board.all_filled') }}
                         @else
                             <span data-readout-empty class="{{ $week->needsSomeone > 0 ? 'font-semibold text-primary-dark dark:text-primary' : '' }}">{{ __('terms.board.empty_short', ['count' => $week->needsSomeone]) }}</span> · <span data-readout-cover class="{{ $week->covers->isNotEmpty() ? 'font-semibold text-live' : '' }}">{{ trans_choice('terms.board.cover_short', $week->covers->count(), ['count' => $week->covers->count()]) }}</span>
@@ -65,7 +67,7 @@
                     <h1 id="board-heading" class="text-2xl font-bold tracking-tight text-text">{{ __('terms.board.week_of', ['date' => $week->monday->format('M j')]) }}</h1>
                     @if ($week->needsSomeone > 0)
                         <x-status-pill tone="info" :label="trans_choice('terms.board.spots_empty', $week->needsSomeone, ['count' => $week->needsSomeone])" />
-                    @else
+                    @elseif ($week->cards->isNotEmpty())
                         <x-status-pill tone="done" :label="__('terms.board.all_filled')" />
                     @endif
                 </div>
@@ -145,7 +147,11 @@
         @endif
 
         @if ($week->cards->isEmpty())
-            <p class="rounded-console border border-dashed border-muted p-5 text-sm text-text">{{ __('terms.board.no_services') }}</p>
+            <div data-board-empty class="flex flex-col items-start gap-3 rounded-console border border-dashed border-muted p-5">
+                <p class="text-sm text-text">{{ __('terms.board.no_services') }}</p>
+                {{-- Opens Events > "Generate events" with this month filled in (Filament's ?action=generate). --}}
+                <a href="{{ \App\Filament\Resources\Events\EventResource::getUrl('index', ['action' => 'generate'] + ($isSuper ? ['actionArguments' => ['branch' => $week->branch->id]] : [])) }}" data-create-month class="inline-flex min-h-11 items-center justify-center rounded-console bg-button px-4 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark focus-visible:ring-offset-2">{{ __('terms.board.create_month') }}</a>
+            </div>
         @else
             {{-- Phone: service chips, then one service card at a time. --}}
             @php $coverEvents = $week->covers->map(fn ($cover) => $cover->assignment->event_id)->unique(); @endphp
@@ -234,7 +240,7 @@
         @endif
 
         @if (session('undo_id'))
-            <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" role="status" aria-live="polite" class="fixed inset-x-3 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-console border border-border bg-surface px-4 py-2 text-sm text-text shadow-lg md:bottom-4">
+            <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" role="status" aria-live="polite" class="fixed inset-x-3 bottom-[calc(11.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-console border border-border bg-surface px-4 py-2 text-sm text-text shadow-lg md:bottom-4">
                 <span class="min-w-0">{{ __('terms.board.undo_toast', ['name' => session('undo_name')]) }}</span>
                 <form method="POST" action="{{ route('roster.undo', session('undo_id')) }}" data-submit-guard>
                     @csrf
@@ -327,7 +333,7 @@
     </section>
 
     {{-- Phone: Copy / Send stay one tap away, just above the bottom menu. Same forms and rules as the header buttons on bigger screens. --}}
-    <div role="group" aria-label="{{ __('terms.board.week_actions') }}" data-board-bar class="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-2.5 border-t border-border bg-surface px-5 py-3 md:hidden">
+    <div role="group" aria-label="{{ __('terms.board.week_actions') }}" data-board-bar class="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-2.5 border-t border-border bg-surface px-5 py-3 md:hidden">
         <form method="POST" action="{{ route('roster.copy') }}" data-submit-guard data-board-action="copy" class="min-w-0">
             @csrf
             @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
@@ -340,5 +346,4 @@
         </form>
     </div>
 
-    @include('partials.admin-home.bottom-menu', ['current' => 'board'])
-</x-app-layout>
+</x-admin-layout>

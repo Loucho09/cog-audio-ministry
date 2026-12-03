@@ -50,9 +50,11 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $navigationLabel = 'Users';
+    protected static ?string $navigationLabel = 'Members';
 
-    protected static ?string $modelLabel = 'user';
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $modelLabel = 'member';
 
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */
     public static function getEloquentQuery(): Builder

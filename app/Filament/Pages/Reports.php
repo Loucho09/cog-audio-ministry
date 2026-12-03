@@ -14,16 +14,15 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use UnitEnum;
 
 /** Admin page: who replied to their duties, with CSV downloads. All logic lives in DutyReport. */
 class Reports extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Roster';
-
     protected static ?string $navigationLabel = 'Reports';
+
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $title = 'Reports';
 

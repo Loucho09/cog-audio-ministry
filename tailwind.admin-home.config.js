@@ -13,6 +13,7 @@ export default {
         './resources/views/partials/admin-home/**/*.blade.php',
         './resources/views/partials/dashboard-borrowed.blade.php',
         './resources/views/filament/pages/overview.blade.php',
+        './resources/views/components/admin-shell.blade.php',
         './resources/views/components/notification-bell.blade.php',
         './resources/views/components/notification-item.blade.php',
         './resources/views/components/notification-icon.blade.php',

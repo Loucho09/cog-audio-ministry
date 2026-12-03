@@ -57,6 +57,20 @@ class Announcement extends Model
     }
 
     /** Live = published already and not expired. */
+    /**
+     * The members this post is for: accounts with the member role in its branch (every branch for an all-branches post),
+     * minus its author. The one definition used to send it (NotifyAnnouncementRecipients) and to count "Seen by X of Y".
+     *
+     * @return Builder<User>
+     */
+    public function audience(): Builder
+    {
+        return User::query()
+            ->whereHas('roles', fn ($q) => $q->where('name', 'member'))
+            ->when($this->branch_id !== null, fn ($q) => $q->where('users.branch_id', $this->branch_id))
+            ->when($this->user_id !== null, fn ($q) => $q->where('users.id', '!=', $this->user_id));
+    }
+
     public function scopeLive(Builder $query): Builder
     {
         $table = $query->getModel()->getTable();

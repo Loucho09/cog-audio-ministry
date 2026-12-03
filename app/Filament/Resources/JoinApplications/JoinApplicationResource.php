@@ -46,7 +46,7 @@ class JoinApplicationResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'full_name';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 3;
 
     /** Scoped in the query so list and view-by-URL are both branch limited (other branch = 404). */
     public static function getEloquentQuery(): Builder

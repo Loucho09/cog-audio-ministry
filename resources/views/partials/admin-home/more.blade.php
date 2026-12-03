@@ -1,17 +1,19 @@
-{{-- "More" menu, shared by the tablet rail (variant rail) and the phone bottom menu (variant bottom). One link list, one sheet. The sheet is a dialog: focus moves into it on open, Tab and Shift+Tab cycle inside it (trap(), Alpine only), Escape or the backdrop closes it and returns focus to the button. Links are real anchors. Uses $links, $branch. --}}
+{{-- "More" menu, shared by the tablet rail (variant rail) and the phone bottom menu (variant bottom). One link list, one sheet. The sheet is a dialog: focus moves into it on open, Tab and Shift+Tab cycle inside it (trap(), Alpine only), Escape or the backdrop closes it and returns focus to the button. Links are real anchors. Uses $nav (AdminHome::nav()). --}}
 @php
     $id = 'admin-more-'.$variant;
     $trigger = $variant === 'bottom'
         ? 'flex min-h-11 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark'
         : 'flex h-[3.875rem] w-[4.75rem] flex-col items-center justify-center gap-1 rounded-console text-[0.6875rem] text-body hover:bg-text/5 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
     $moreLinks = [
-        [__('terms.admin_home.applications'), $links['applications']],
-        [__('terms.admin_home.announcements'), $links['announcements']],
-        [__('terms.admin_home.gear'), $links['gear']],
-        [__('terms.admin_home.training'), $links['training']],
-        [__('terms.admin_home.reports'), $links['reports']],
+        [__('terms.admin_home.applications'), $nav['links']['applications']],
+        [__('terms.admin_home.announcements'), $nav['links']['announcements']],
+        [__('terms.admin_home.gear'), $nav['links']['gear']],
+        [__('terms.admin_home.training'), $nav['links']['training']],
+        [__('terms.admin_home.reports'), $nav['links']['reports']],
         [__('terms.admin_home.admin_panel'), url('/admin')],
         [__('settings.link'), route('settings.edit')],
+        // Admins borrow gear too; the old /dashboard gear card is gone (design lock), so Scan gear lives here (More only).
+        [__('terms.things.scan_gear'), route('equipment.scanner')],
     ];
 @endphp
 <div class="{{ $variant === 'bottom' ? 'w-full' : '' }}" x-data="{

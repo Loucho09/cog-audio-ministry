@@ -45,11 +45,13 @@ class EquipmentItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSpeakerWave;
 
-    protected static ?string $navigationLabel = 'Equipment';
+    protected static ?string $navigationLabel = 'Gear';
 
-    protected static ?string $modelLabel = 'equipment item';
+    protected static ?int $navigationSort = 5;
 
-    protected static ?string $pluralModelLabel = 'equipment';
+    protected static ?string $modelLabel = 'gear item';
+
+    protected static ?string $pluralModelLabel = 'gear';
 
     public const CATEGORIES = ['Microphone', 'Cable', 'IEM', 'Stand', 'DI', 'Other'];
 

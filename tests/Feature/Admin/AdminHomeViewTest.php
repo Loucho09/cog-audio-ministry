@@ -107,9 +107,9 @@ it('shows one pinned card: the branch pin first, otherwise the all-branches pin 
         ->assertSee('Everyone notice')->assertSee('PINNED FOR ALL BRANCHES');
 });
 
-it('shows Seen by X of Y and says so when nothing was sent', function () {
+it('always shows Seen by X of Y, never Not sent (pin-publishes-announcement decision)', function () {
     $pin = pinFor($this->alpha, 'Seen notice');
-    $this->actingAs($this->adminA)->get('/dashboard')->assertSee('Not sent to members yet');
+    $this->actingAs($this->adminA)->get('/dashboard')->assertSee('Seen by 0 of 0')->assertDontSee('Not sent to members yet');
 
     $member = User::factory()->member($this->alpha)->create();
     foreach ([$member, User::factory()->member($this->alpha)->create()] as $i => $user) {
