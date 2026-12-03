@@ -224,3 +224,4 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - 2. Add a test for the "This week" day label at the Manila/UTC midnight boundary.
   - 3. Consider clearing `is_pinned` automatically when a pin expires (today the flag stays; the next pin replaces it).
   - 4. Local DB: `AnnouncementSeeder` skips if announcements exist, so the demo branch pin only appears after a fresh seed. Owner can pin one in `/admin/announcements` instead.
+- Account settings (added 2026-12-03, owner request; build AFTER admin dashboard mix, see [[account-settings]]): one `/settings` page for every account (member and admin) with language (English default / Tagalog), theme, email notification on/off. Quick fix now: move the 2 Tagalog strings out of `lang/en/terms.php` (`all_set`, `count`) back to English.

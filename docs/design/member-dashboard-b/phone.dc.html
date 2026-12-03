@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option B – Simple Big Cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0284C7;text-decoration:none}a:hover{color:#0369A1}
+</style>
+</helmet>
+<div style="width:390px;height:1240px;box-sizing:border-box;background:#F8FAFC;color:#0F172A;font-family:'Schibsted Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;position:relative">
+
+<header style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 8px">
+<div style="display:flex;align-items:center;gap:12px">
+<div aria-hidden="true" style="width:44px;height:44px;border-radius:22px;background:#E0F2FE;color:#0369A1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">N</div>
+<div style="display:flex;flex-direction:column">
+<span style="font-size:13px;color:#475569">Hi,</span>
+<span style="font-size:18px;font-weight:700">[Name]</span>
+</div>
+</div>
+<button aria-label="Notifications, 2 unread" style="position:relative;width:44px;height:44px;border:0;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px #E2E8F0;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+<span style="position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:5px;background:#B91C1C;border:2px solid #FFFFFF"></span>
+</button>
+</header>
+
+<main style="display:flex;flex-direction:column;gap:18px;padding:12px 20px 100px">
+
+<section aria-label="Pinned announcement" style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.06em;color:#075985">PINNED · FROM YOUR ADMIN</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569">DEC 01</span>
+</div>
+<span style="font-size:16px;font-weight:700;color:#0F172A">[Pinned announcement title]</span>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#334155">[Important message from your admin. Stays on top until the admin unpins it.]</p>
+<a href="#" style="align-self:flex-start;height:40px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#0369A1">Read more</a>
+</section>
+
+<section aria-label="What to do now" style="background:#0284C7;color:#FFFFFF;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;opacity:0.9">May 2 kang gagawin ngayon</span>
+<h1 style="margin:0;font-size:24px;line-height:1.2;font-weight:700">Confirm your Sunday duty</h1>
+<p style="margin:0;font-size:15px;line-height:1.45;color:#E0F2FE">Sunday Service · 7:30 AM · COG Dasma · [Duty role]</p>
+<div style="display:flex;gap:10px;margin-top:4px">
+<button style="flex:1;height:52px;border:0;border-radius:6px;background:#FFFFFF;color:#0369A1;font:700 16px 'Schibsted Grotesk',sans-serif;cursor:pointer">Yes, I'll serve</button>
+<button style="flex:1;height:52px;border:1px solid #BAE6FD;border-radius:6px;background:transparent;color:#FFFFFF;font:600 16px 'Schibsted Grotesk',sans-serif;cursor:pointer">I can't</button>
+</div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#E0F2FE">1 OF 2 · NEXT: COVER REQUEST</span>
+</section>
+
+<section aria-label="This week" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0;font-size:18px;font-weight:700">This week</h2>
+<a href="#" style="font-size:14px;font-weight:600;color:#0369A1;padding:12px 0">See all</a>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:14px;padding:14px;border-bottom:1px solid #F1F5F9">
+<div style="width:48px;display:flex;flex-direction:column;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569">WED</span><span style="font-size:22px;font-weight:700">03</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Salvation Night</span><span style="font-size:13px;color:#475569">7:00 PM · [Duty role]</span></div>
+<span style="font-size:12px;font-weight:600;color:#9A3412;background:#FFEDD5;border-radius:6px;padding:4px 8px">Looking for cover</span>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px;border-bottom:1px solid #F1F5F9">
+<div style="width:48px;display:flex;flex-direction:column;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569">SAT</span><span style="font-size:22px;font-weight:700">06</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Empowered Night</span><span style="font-size:13px;color:#475569">5:30 PM · [Duty role]</span></div>
+<span style="font-size:12px;font-weight:600;color:#166534;background:#DCFCE7;border-radius:6px;padding:4px 8px">Confirmed</span>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px">
+<div style="width:48px;display:flex;flex-direction:column;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569">SUN</span><span style="font-size:22px;font-weight:700">07</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Sunday Service</span><span style="font-size:13px;color:#475569">7:30 AM · [Duty role]</span></div>
+<span style="font-size:12px;font-weight:600;color:#075985;background:#E0F2FE;border-radius:6px;padding:4px 8px">Waiting</span>
+</div>
+</div>
+</section>
+
+<section aria-label="Gear with you" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px;padding:16px;display:flex;align-items:center;gap:14px">
+<div aria-hidden="true" style="width:48px;height:48px;border-radius:6px;background:#F1F5F9;display:flex;align-items:center;justify-content:center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"></path></svg>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600">You have 1 item borrowed</span>
+<span style="font-size:13px;color:#475569">[Gear item] · since Sun</span>
+</div>
+<a href="#" style="height:44px;padding:0 14px;display:flex;align-items:center;border:1px solid #CBD5E1;border-radius:6px;color:#0F172A;font-size:14px;font-weight:600">Return</a>
+</section>
+
+<section aria-label="Announcements" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px;font-weight:700">Other announcements</h2>
+<article style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;font-weight:600">[Announcement title]</span>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#475569">[Short announcement text from your admin.]</p>
+<button style="align-self:flex-start;height:44px;padding:0 16px;border:1px solid #CBD5E1;border-radius:6px;background:#FFFFFF;color:#0F172A;font:600 14px 'Schibsted Grotesk',sans-serif;cursor:pointer">Got it</button>
+</article>
+</section>
+</main>
+
+<nav aria-label="Member menu" style="position:absolute;left:0;right:0;bottom:0;height:76px;background:#FFFFFF;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center">
+<a href="#" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#0369A1;font-size:12px;font-weight:600">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"></path></svg>Home</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#475569;font-size:12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>Schedule</a>
+<a href="#" aria-label="Scan gear QR" style="justify-self:center;width:60px;height:60px;margin-top:-28px;border-radius:30px;background:#0F172A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #F8FAFC">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#475569;font-size:12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>Covers</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#475569;font-size:12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

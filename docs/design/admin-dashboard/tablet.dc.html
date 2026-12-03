@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin dashboard – Tablet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0369A1;text-decoration:none}a:hover{color:#075985}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;color:#475569}
+.card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px}
+.rail{width:76px;height:62px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#475569;font-size:11px}
+.btn{height:44px;padding:0 16px;border-radius:6px;font:600 14px 'Schibsted Grotesk',sans-serif;cursor:pointer;white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #F1F5F9}
+.pill{font-size:12px;font-weight:600;border-radius:6px;padding:5px 8px;width:92px;text-align:center;flex-shrink:0}
+.bar{flex:1;border-radius:1px}
+</style>
+</helmet>
+<div style="width:834px;height:1500px;box-sizing:border-box;background:#F8FAFC;color:#0F172A;font-family:'Schibsted Grotesk',system-ui,sans-serif;display:flex">
+
+<nav aria-label="Admin menu" style="width:96px;flex-shrink:0;background:#FFFFFF;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0">
+<span style="font-weight:800;font-size:14px;margin-bottom:16px">COG</span>
+<a href="#" aria-current="page" class="rail" style="background:#E0F2FE;color:#0369A1;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V14M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>Overview</a>
+<a href="#" class="rail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>Board</a>
+<a href="#" class="rail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M1 21c1-4 4-6 8-6s7 2 8 6M17 4a4 4 0 0 1 0 8"></path></svg>Members</a>
+<a href="#" class="rail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>News</a>
+<a href="#" class="rail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>More</a>
+</nav>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:24px 26px">
+<header style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-size:14px;color:#475569">Good morning, [Admin name] · COG Dasma</span>
+<h1 style="margin:0;font-size:26px;font-weight:700">5 things need you today</h1>
+</div>
+<div style="display:flex;gap:10px">
+<button class="btn" style="border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A">Add event</button>
+<button class="btn" style="border:0;background:#0284C7;color:#FFFFFF">New announcement</button>
+</div>
+</header>
+
+<section aria-label="Pinned announcement" style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:6px;padding:16px;display:flex;align-items:center;gap:14px">
+<div style="flex:1;display:flex;flex-direction:column;gap:4px">
+<span class="lbl" style="color:#075985">PINNED FOR COG DASMA</span>
+<span style="font-size:16px;font-weight:700">[Pinned announcement title]</span>
+<span style="font-size:13px;color:#334155">Seen by [#] of [#]</span>
+</div>
+<button class="btn" style="border:1px solid #7DD3FC;background:#FFFFFF;color:#0369A1">Edit</button>
+<button class="btn" style="border:1px solid #7DD3FC;background:#FFFFFF;color:#0369A1">Unpin</button>
+</section>
+
+<section aria-label="Channels" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+<a href="#" class="card" style="padding:14px;display:flex;flex-direction:column;gap:4px;color:#0F172A"><span class="lbl">CH 01 — APPS</span><span style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600">2</span><span style="font-size:12px;color:#0369A1">To review</span></a>
+<a href="#" class="card" style="padding:14px;display:flex;flex-direction:column;gap:4px;color:#0F172A"><span class="lbl">CH 02 — EMPTY</span><span style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;color:#9A3412">3</span><span style="font-size:12px;color:#475569">This week</span></a>
+<a href="#" class="card" style="padding:14px;display:flex;flex-direction:column;gap:4px;color:#0F172A"><span class="lbl">CH 03 — COVERS</span><span style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600">1</span><span style="font-size:12px;color:#475569">Needs OK</span></a>
+<a href="#" class="card" style="padding:14px;display:flex;flex-direction:column;gap:4px;color:#0F172A"><span class="lbl">CH 04 — GEAR</span><span style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600">[#]</span><span style="font-size:12px;color:#475569">1 overdue</span></a>
+</section>
+
+<section aria-label="To do" class="card" style="display:flex;flex-direction:column">
+<div style="padding:14px 16px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between"><span style="font-size:17px;font-weight:700">To do</span><span class="lbl">5 ITEMS</span></div>
+<div class="row"><span class="pill" style="color:#075985;background:#E0F2FE">Application</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">[Applicant name] wants to join</span><span style="font-size:13px;color:#475569">Applied 2 days ago</span></div><button class="btn" style="border:1px solid #0284C7;background:#FFFFFF;color:#0369A1">Review</button></div>
+<div class="row"><span class="pill" style="color:#075985;background:#E0F2FE">Application</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">[Applicant name] wants to join</span><span style="font-size:13px;color:#475569">Applied today</span></div><button class="btn" style="border:1px solid #0284C7;background:#FFFFFF;color:#0369A1">Review</button></div>
+<div class="row"><span class="pill" style="color:#9A3412;background:#FFEDD5">Cover</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">[Member] can cover [Member]</span><span style="font-size:13px;color:#475569">Wed Salvation Night · [Duty role]</span></div><button class="btn" style="border:0;background:#0284C7;color:#FFFFFF">Approve</button></div>
+<div class="row"><span class="pill" style="color:#9A3412;background:#FFEDD5">Empty spots</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">3 duties have no one</span><span style="font-size:13px;color:#475569">Sat Empowered · Sun 11:30 AM</span></div><a href="#" class="btn" style="display:flex;align-items:center;border:1px solid #0284C7;color:#0369A1;box-sizing:border-box">Open board</a></div>
+<div class="row" style="border-bottom:0"><span class="pill" style="color:#334155;background:#F1F5F9">Gear</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">[Gear item] not returned</span><span style="font-size:13px;color:#475569">[Member] · 5 days ago</span></div><button class="btn" style="border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A">Remind</button></div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start">
+<section aria-label="Services this week" class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:16px;font-weight:700">Services this week</span>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 80px 40px;gap:10px 10px;align-items:center;font-size:13px">
+<span>Tue Revival</span><div aria-hidden="true" style="display:flex;gap:3px;height:8px"><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#0284C7"></span></div><span class="lbl" style="color:#0369A1;text-align:right">4/4</span>
+<span>Wed Salvation</span><div aria-hidden="true" style="display:flex;gap:3px;height:8px"><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#FB923C"></span><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#0284C7"></span></div><span class="lbl" style="color:#9A3412;text-align:right">CVR</span>
+<span>Sat Empowered</span><div aria-hidden="true" style="display:flex;gap:3px;height:8px"><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#E2E8F0"></span><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#E2E8F0"></span></div><span class="lbl" style="color:#9A3412;text-align:right">2/4</span>
+<span>Sun 11:30 AM</span><div aria-hidden="true" style="display:flex;gap:3px;height:8px"><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#0284C7"></span><span class="bar" style="background:#E2E8F0"></span><span class="bar" style="background:#0284C7"></span></div><span class="lbl" style="color:#9A3412;text-align:right">3/4</span>
+</div>
+<a href="#" style="font-size:14px;font-weight:600;padding:8px 0">Open week board</a>
+</section>
+<section aria-label="Recent activity" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:16px;font-weight:700">Recent activity</span>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><span>[Member] said yes to Sun 7:30 AM</span><span class="lbl">10 MIN AGO</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><span>[Member] can cover Wed</span><span class="lbl">1 HR AGO</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><span>[Applicant] applied to join</span><span class="lbl">TODAY</span></div>
+</section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":834,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
