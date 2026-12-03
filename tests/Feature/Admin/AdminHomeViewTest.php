@@ -1,0 +1,192 @@
+<?php
+
+use App\Models\Announcement;
+use App\Models\Branch;
+use App\Models\DutyAssignment;
+use App\Models\EquipmentItem;
+use App\Models\EquipmentLoan;
+use App\Models\Event;
+use App\Models\JoinApplication;
+use App\Models\User;
+use App\Notifications\AnnouncementPosted;
+use App\Support\HomeRedirect;
+
+/*
+ * The rebuilt admin home at /dashboard (PC layout). Numbers come from AdminOverview, rows from AdminTodo,
+ * pins from AnnouncementPins; these tests only check what the page prints per role.
+ */
+
+beforeEach(function () {
+    $this->alpha = Branch::factory()->create(['name' => 'Alpha Branch']);
+    $this->bravo = Branch::factory()->create(['name' => 'Bravo Branch']);
+    $this->adminA = User::factory()->branchAdmin($this->alpha)->create(['name' => 'Alma Admin']);
+});
+
+function pinFor(?Branch $branch, string $title): Announcement
+{
+    return Announcement::factory()->create([
+        'branch_id' => $branch?->id, 'title' => $title, 'body' => 'Please read this carefully.',
+        'publish_at' => now()->subHour(), 'is_pinned' => true, 'pinned_at' => now()->subMinutes(10),
+    ]);
+}
+
+it('shows a branch admin their own counts, services, activity and pin, and never another branch', function () {
+    $this->travelTo(now()->startOfWeek()->addHours(8));
+
+    JoinApplication::factory()->pending()->count(2)->create(['branch_id' => $this->alpha->id]);
+    JoinApplication::factory()->pending()->count(5)->create(['branch_id' => $this->bravo->id, 'full_name' => 'Bravo Applicant']);
+
+    foreach ([[$this->alpha, 'Alpha Sunday'], [$this->bravo, 'Bravo Secret Event']] as [$branch, $name]) {
+        [$event] = rosterEvent(like: Event::factory()->create(['branch_id' => $branch->id]));
+        $event->update(['name' => $name, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
+        DutyAssignment::factory()->create(['event_id' => $event->id, 'user_id' => User::factory()->member($branch)->create(['name' => $branch->name.' Person'])->id]);
+    }
+
+    pinFor($this->alpha, 'Alpha pinned notice');
+    pinFor($this->bravo, 'Bravo pinned notice');
+
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertOk()
+        ->assertViewIs('dashboard-admin')
+        ->assertViewHas('counts', fn ($c) => $c->applications === 2)
+        ->assertSee('Alpha Sunday')
+        ->assertSee('Alpha pinned notice')
+        ->assertSee('PINNED FOR ALL MEMBERS AND ADMINS OF ALPHA BRANCH')
+        ->assertSee('CH 01 — APPLICATIONS')
+        ->assertSee('things need you today')
+        ->assertDontSee('Bravo')
+        ->assertDontSee('data-branch-switcher', false);
+});
+
+it('refuses a branch admin who asks for another branch', function () {
+    $this->actingAs($this->adminA)->get('/dashboard?branch='.$this->bravo->id)->assertForbidden();
+    $this->actingAs($this->adminA)->get('/dashboard?branch='.$this->alpha->id)->assertOk();
+});
+
+it('lets the super-admin switch between all branches and one branch', function () {
+    JoinApplication::factory()->pending()->count(2)->create(['branch_id' => $this->alpha->id]);
+    JoinApplication::factory()->pending()->count(3)->create(['branch_id' => $this->bravo->id]);
+    $super = User::factory()->superAdmin()->create();
+
+    $this->actingAs($super)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('data-branch-switcher', false)
+        ->assertSee('All branches')
+        ->assertSee('Alpha Branch')
+        ->assertSee('Bravo Branch')
+        ->assertViewHas('counts', fn ($c) => $c->applications === 5);
+
+    $this->actingAs($super)->get('/dashboard?branch='.$this->bravo->id)
+        ->assertOk()
+        ->assertViewHas('counts', fn ($c) => $c->applications === 3)
+        ->assertViewHas('branch', fn ($b) => $b->is($this->bravo))
+        ->assertSee('aria-current="true"', false);
+
+    $this->actingAs($super)->get('/dashboard?branch=999999')->assertNotFound();
+});
+
+it('narrows pins to the chosen branch plus the all-branches pin', function () {
+    pinFor($this->alpha, 'Alpha pinned notice');
+    pinFor($this->bravo, 'Bravo pinned notice');
+    pinFor(null, 'Everyone notice');
+    $super = User::factory()->superAdmin()->create();
+
+    $this->actingAs($super)->get('/dashboard')
+        ->assertSee('Alpha pinned notice')->assertSee('Bravo pinned notice')->assertSee('Everyone notice')
+        ->assertSee('OF ALL BRANCHES');
+
+    $this->actingAs($super)->get('/dashboard?branch='.$this->alpha->id)
+        ->assertSee('Alpha pinned notice')->assertSee('Everyone notice')->assertDontSee('Bravo pinned notice');
+});
+
+it('shows Seen by X of Y and says so when nothing was sent', function () {
+    $pin = pinFor($this->alpha, 'Seen notice');
+    $this->actingAs($this->adminA)->get('/dashboard')->assertSee('Not sent to members yet');
+
+    $member = User::factory()->member($this->alpha)->create();
+    foreach ([$member, User::factory()->member($this->alpha)->create()] as $i => $user) {
+        $user->notify(new AnnouncementPosted($pin));
+    }
+    $member->notifications()->update(['read_at' => now()]);
+
+    $this->actingAs($this->adminA)->get('/dashboard')->assertSee('Seen by 1 of 2');
+});
+
+it('hides the pinned card when nothing is pinned', function () {
+    $this->actingAs($this->adminA)->get('/dashboard')->assertDontSee('data-pinned', false);
+});
+
+it('shows the gear box with overdue and a Remind row', function () {
+    $loan = EquipmentLoan::factory()->create([
+        'branch_id' => $this->alpha->id,
+        'equipment_item_id' => EquipmentItem::factory()->create(['branch_id' => $this->alpha->id, 'name' => 'Wireless Mic'])->id,
+        'user_id' => User::factory()->member($this->alpha)->create()->id,
+        'due_at' => now()->subDays(2),
+    ]);
+
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertSee('1 overdue')
+        ->assertSee('Wireless Mic not returned')
+        ->assertSee(route('equipment.loans.remind', $loan), false);
+});
+
+it('lets an admin unpin from the home, own branch only', function () {
+    $pin = pinFor($this->alpha, 'Alpha pinned notice');
+    $other = pinFor($this->bravo, 'Bravo pinned notice');
+
+    $this->actingAs($this->adminA)->post(route('announcements.unpin', $other))->assertForbidden();
+    expect($other->fresh()->is_pinned)->toBeTrue();
+
+    $this->actingAs($this->adminA)->from('/dashboard')->post(route('announcements.unpin', $pin))
+        ->assertRedirect('/dashboard')
+        ->assertSessionHas('status');
+    expect($pin->fresh()->is_pinned)->toBeFalse();
+});
+
+it('lets a member neither unpin nor open the admin home or panel', function () {
+    $pin = pinFor($this->alpha, 'Alpha pinned notice');
+    $member = User::factory()->member($this->alpha)->create();
+
+    $this->actingAs($member)->post(route('announcements.unpin', $pin))->assertForbidden();
+    expect($pin->fresh()->is_pinned)->toBeTrue();
+
+    $this->actingAs($member)->get('/dashboard')->assertOk()->assertViewIs('dashboard')->assertDontSee('data-admin-sidebar', false);
+    $this->actingAs($member)->get('/dashboard?branch='.$this->bravo->id)->assertOk()->assertViewIs('dashboard');
+    $this->actingAs($member)->get('/admin')->assertRedirect(route('dashboard'));
+});
+
+it('sends guests to login for the home and for unpin', function () {
+    $pin = pinFor($this->alpha, 'Alpha pinned notice');
+
+    $this->get('/dashboard')->assertRedirect(route('login'));
+    $this->post(route('announcements.unpin', $pin))->assertRedirect(route('login'));
+});
+
+it('lands admins on /dashboard after login and members on /dashboard too', function () {
+    $this->post('/login', ['email' => $this->adminA->email, 'password' => 'password'])->assertRedirect(route('dashboard'));
+    expect(HomeRedirect::url($this->adminA))->toBe(route('dashboard'));
+});
+
+it('prints the sidebar links and the header buttons for an admin', function () {
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertSee('data-admin-sidebar', false)
+        ->assertSee('Week board')->assertSee('Join applications')->assertSee('Reports')
+        ->assertSee('View homepage as visitor')
+        ->assertSee('Add event')->assertSee('New announcement')
+        ->assertSee('/admin/events/create', false)
+        ->assertSee('/admin/announcements/create', false)
+        ->assertSee('/admin/reports', false);
+});
+
+it('shows only the first 8 to-do rows with a Show all toggle', function () {
+    JoinApplication::factory()->pending()->count(5)->create(['branch_id' => $this->alpha->id]);
+    EquipmentLoan::factory()->count(5)->create([
+        'branch_id' => $this->alpha->id,
+        'equipment_item_id' => fn () => EquipmentItem::factory()->create(['branch_id' => $this->alpha->id])->id,
+        'user_id' => User::factory()->member($this->alpha)->create()->id,
+        'due_at' => now()->subDay(),
+    ]);
+
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertSee('Show all 10');
+});

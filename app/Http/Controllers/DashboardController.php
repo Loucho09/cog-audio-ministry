@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\AdminDashboardData;
 use App\Actions\UpcomingServices;
 use App\Enums\DutyStatus;
+use App\Filament\Pages\Reports;
+use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
+use App\Filament\Resources\Equipment\EquipmentItemResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
+use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
+use App\Filament\Resources\Users\UserResource;
+use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
+use App\Models\User;
+use App\Services\AdminOverview;
 use App\Services\AdminTodo;
 use App\Services\AnnouncementPins;
 use App\Services\DutyRosterService;
@@ -19,12 +26,14 @@ use App\Services\DutySwapService;
 use App\Services\EquipmentLoanService;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberHome $home, private AdminTodo $adminTodo, private DutySwapService $swaps, private AnnouncementPins $pins) {}
+    public function __construct(private DutyRosterService $roster, private AdminOverview $overview, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberHome $home, private AdminTodo $adminTodo, private DutySwapService $swaps, private AnnouncementPins $pins) {}
 
     public function __invoke(Request $request): View
     {
@@ -38,22 +47,9 @@ class DashboardController extends Controller
             default => 'Good evening',
         };
 
-        // Admins manage the roster and never serve, so they get their own dashboard.
+        // Admins manage the roster and never serve, so they get their own home (branch scoping lives in AdminOverview).
         if ($user->isAdminRole()) {
-            return view('dashboard-admin', [
-                'greeting' => $greeting,
-                'inbox' => $this->adminTodo->for($user),
-                'groups' => $this->adminData->for($user),
-                'pinned' => $this->pins->pinnedFor($user),
-                'isSuper' => $user->hasRole('super-admin'),
-                'borrowed' => $this->loans->openLoansOf($user),
-                'links' => [
-                    'event' => EventResource::getUrl('create'),
-                    'events' => EventResource::getUrl('index'),
-                    'applications' => JoinApplicationResource::getUrl('index'),
-                    'swaps' => DutySwapResource::getUrl('index'),
-                ],
-            ]);
+            return $this->adminHome($request, $user, $now, $greeting);
         }
 
         $branch = $user->branch;
@@ -141,6 +137,57 @@ class DashboardController extends Controller
             'serviceGroups' => $serviceGroups,
             'trainingSkills' => $this->training->currentSkills($user),
             'isAdmin' => $user->hasAdminAccess(),
+        ]);
+    }
+
+    /** The admin home. Every number comes from AdminOverview / AdminTodo / AnnouncementPins; this only gathers links and labels. */
+    private function adminHome(Request $request, User $user, CarbonImmutable $now, string $greeting): View
+    {
+        $branch = $this->overview->branchFor($user, $request->integer('branch') ?: null);
+        $isSuper = $user->hasRole('super-admin');
+        $tz = config('app.timezone');
+
+        $pins = $this->pins->pinnedForBranch($user, $branch)->map(function (Announcement $pin) use ($tz) {
+            $seen = $this->pins->seenBy($pin);
+
+            return [
+                'id' => $pin->id,
+                'where' => $pin->branch?->name ? mb_strtoupper($pin->branch->name) : __('terms.home.all_branches_caps'),
+                'title' => $pin->title,
+                'excerpt' => Str::limit((string) $pin->body, 140),
+                'date' => ($pin->pinned_at ?? $pin->publish_at)?->timezone($tz)->format('M d'),
+                'seen' => $seen->total === 0 ? null : $seen,
+                'editUrl' => AnnouncementResource::getUrl('edit', ['record' => $pin]),
+                'unpinUrl' => route('announcements.unpin', $pin),
+            ];
+        });
+
+        return view('dashboard-admin', [
+            'greeting' => $greeting,
+            'weekRange' => $now->startOfWeek()->format('M j').' – '.$now->endOfWeek()->format('M j'),
+            'branch' => $branch,
+            'where' => $branch?->name ?? ($isSuper ? __('terms.inbox.all_branches') : ''),
+            'isSuper' => $isSuper,
+            'branches' => $isSuper ? Branch::query()->orderBy('name')->get(['id', 'name']) : collect(),
+            'inbox' => $this->adminTodo->for($user, $branch),
+            'counts' => $this->overview->counts($user, $branch),
+            'services' => $this->overview->servicesThisWeek($user, $branch),
+            'activity' => $this->overview->recentActivity($user, $branch),
+            'pins' => $pins,
+            'borrowed' => $this->loans->openLoansOf($user),
+            'links' => [
+                'board' => route('roster.board', array_filter(['branch' => $branch?->id])),
+                'event' => EventResource::getUrl('create'),
+                'events' => EventResource::getUrl('index'),
+                'announcement' => AnnouncementResource::getUrl('create'),
+                'announcements' => AnnouncementResource::getUrl('index'),
+                'members' => UserResource::getUrl('index'),
+                'applications' => JoinApplicationResource::getUrl('index'),
+                'swaps' => DutySwapResource::getUrl('index'),
+                'gear' => EquipmentItemResource::getUrl('index'),
+                'training' => TrainingRecordResource::getUrl('index'),
+                'reports' => Reports::getUrl(),
+            ],
         ]);
     }
 }

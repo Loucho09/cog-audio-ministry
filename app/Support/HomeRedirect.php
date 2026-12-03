@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * The one place that decides where "home" is for a signed-in user.
- * Admins (panel access) go to /admin; members and every other role go to the member dashboard.
+ * Everyone signed in lands on /dashboard: admins (panel access) get the admin home there, members the member home.
+ * /admin (Filament) stays reachable for admins but is no longer where they land.
  * Guests' home is the public homepage. Used after login, by the `/` redirect, the `guest` middleware,
  * the headers and the email-verification flow (brain/Decisions/auth-dashboard-redirect.md).
  */
@@ -20,10 +21,6 @@ final class HomeRedirect
     {
         if (! $user) {
             return route('home');
-        }
-
-        if ($user->hasAdminAccess()) {
-            return route('filament.admin.pages.dashboard');
         }
 
         if (! $user->hasAnyRole(self::KNOWN_ROLES)) {

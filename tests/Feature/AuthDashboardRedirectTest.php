@@ -19,7 +19,8 @@ beforeEach(function () {
     $this->branch = Branch::factory()->create(['is_main' => true]);
     $this->member = User::factory()->member($this->branch)->create();
     $this->admin = User::factory()->branchAdmin($this->branch)->create();
-    $this->adminHome = route('filament.admin.pages.dashboard');
+    $this->adminHome = route('dashboard');
+    $this->panelHome = route('filament.admin.pages.dashboard');
 });
 
 function previewJoinPayload(Branch $branch): array
@@ -60,18 +61,18 @@ it('sends a member to the dashboard after login and off the homepage', function 
         ->assertHeader('Cache-Control', 'no-store, private');
 });
 
-it('sends an admin to /admin after login and off the homepage', function () {
+it('sends an admin to /dashboard (the admin home) after login and off the homepage', function () {
     $this->post('/login', ['email' => $this->admin->email, 'password' => 'password'])
         ->assertRedirect($this->adminHome);
 
     $this->get('/')->assertStatus(302)->assertRedirect($this->adminHome);
 });
 
-it('sends the super-admin to /admin', function () {
+it('sends the super-admin to the admin home', function () {
     $this->actingAs(User::factory()->superAdmin()->create())->get('/')->assertRedirect($this->adminHome);
 });
 
-it('sends an admin who is also a member to /admin', function () {
+it('sends an admin who is also a member to the admin home', function () {
     $this->admin->assignRole('member');
 
     $this->actingAs($this->admin)->get('/')->assertRedirect($this->adminHome);
@@ -278,7 +279,7 @@ it('still validates the apply form in preview', function () {
 
 it('shows View site as visitor in the admin panel', function () {
     $this->actingAs($this->admin)
-        ->get($this->adminHome)
+        ->get($this->panelHome)
         ->assertOk()
         ->assertSee('View site as visitor')
         ->assertSee('data-preview-site-link', false)
@@ -293,4 +294,8 @@ it('ignores the homepage as the intended url after email verification', function
         ->withSession(['url.intended' => url('/')])
         ->get($url)
         ->assertRedirect(route('dashboard').'?verified=1');
+});
+
+it('keeps /admin reachable for admins even though they land on /dashboard', function () {
+    $this->actingAs($this->admin)->get('/admin')->assertOk();
 });

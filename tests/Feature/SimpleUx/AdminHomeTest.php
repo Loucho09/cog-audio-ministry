@@ -11,14 +11,14 @@ it('shows the inbox first with a count and one button', function () {
     $html = $this->actingAs(User::factory()->branchAdmin($branch)->create())->get('/dashboard')
         ->assertOk()
         ->assertViewIs('dashboard-admin')
-        ->assertSee('What needs you today?')
+        ->assertSee('2 things need you today')
         ->assertSee('wants to join')
         ->assertSee('Review')
         ->assertSee('/admin/join-applications', false)
         ->assertDontSee('Nothing needs you right now')
         ->getContent();
 
-    expect(strpos($html, 'What needs you today?'))->toBeLessThan(strpos($html, 'Needs attention'));
+    expect(strpos($html, '2 things need you today'))->toBeLessThan(strpos($html, 'data-todo-list'));
     expect($html)->not->toContain('text-green')->not->toContain('text-amber');
 });
 

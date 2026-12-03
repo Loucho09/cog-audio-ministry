@@ -18,7 +18,7 @@
 
         <div class="flex shrink-0 items-center gap-1">
             <a
-                href="{{ route('filament.admin.pages.dashboard') }}"
+                href="{{ \App\Support\HomeRedirect::url(auth()->user()) }}"
                 data-preview-back
                 class="inline-flex h-6 items-center rounded-full px-2.5 text-text transition-colors duration-200 hover:bg-amber-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-hero-ink"
             >Back to admin</a>
