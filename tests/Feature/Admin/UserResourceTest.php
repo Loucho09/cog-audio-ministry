@@ -356,3 +356,32 @@ it('refuses to delete a user with duty history, single and bulk', function () {
     expect(User::find($serving->id))->not->toBeNull()
         ->and(User::find($free->id))->toBeNull();
 });
+
+it('gives branch admins one "Review join applications" header button and super-admin "New member" (restyle v2)', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    Livewire::test(ListUsers::class)
+        ->assertActionVisible('reviewApplications')
+        ->assertActionHidden('create');
+
+    $this->actingAs(User::factory()->superAdmin()->create());
+    Livewire::test(ListUsers::class)
+        ->assertActionHidden('reviewApplications')
+        ->assertActionVisible('create');
+});
+
+it('gives each member row one Open button and mono join dates (restyle v2)', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    $member = User::factory()->member($this->branchA)->create();
+
+    Livewire::test(ListUsers::class)
+        ->assertTableActionVisible('edit', $member)
+        ->assertSee('Open')
+        ->assertSee('cog-mono', false);
+});
+
+it('keeps members of another branch out of the restyled list', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    $other = User::factory()->member($this->branchB)->create();
+
+    Livewire::test(ListUsers::class)->assertCanNotSeeTableRecords([$other]);
+});

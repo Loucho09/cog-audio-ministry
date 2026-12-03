@@ -35,3 +35,28 @@ Branch: `feature/admin-panel-restyle` (not committed by the builder; main sessio
 - Status colour change: `warning` badges are now orange (needs action) instead of the "Waiting grey" from [[simple-ux-principles]]. Orange is not amber, but it changes that older decision; confirm, then brain-keeper records it.
 - OK to delete the unused `filament/preview-site-link.blade.php`?
 - PC sidebar user menu at the bottom: keep (theme + log out) or move into a "More" style menu?
+
+## S2: Members and Join applications (list + view), 2026-12-04
+
+### What changed
+- `app/Filament/Resources/JoinApplications/JoinApplicationResource.php`: one outline "Review" button per row ("Open" once reviewed), Approve / Reject in the ⋮ menu ("More actions"). Branch column only for super-admin (branch admins only see their own branch). "Submitted" column and view-page dates are mono (`cog-mono`). Approve is now the primary colour (the one filled button on the view page). View-page cards lost their icons (flat card, bold title). Empty states: "No applications waiting" / "You're all caught up..." etc. with an outline "Open the join form" button (opens `/join` in a new tab).
+- `app/Filament/Resources/JoinApplications/Pages/ViewJoinApplication.php`: header = outline red "Reject" + filled "Approve" (only filled primary).
+- `app/Filament/Resources/Users/UserResource.php`: one outline "Open" button per row (edit page), temporary password / resend in the ⋮ menu. "Joined" column mono. Empty state "No members yet" + "Add a member" (super-admin) or "Review join applications" (branch admin). New `reviewApplicationsAction()`.
+- `app/Filament/Resources/Users/Pages/ListUsers.php`: header has exactly one filled primary: "New member" for super-admin, "Review join applications" for branch admins (they cannot create members; members come from approved applications).
+- `resources/css/filament/admin-skin.css`: section 10, phone stacked rows put the row button on the right of the title + sub line (under the tag), like the To do rows. New section 12: filter tabs left aligned, no visible scrollbar anywhere, wrap onto a second line below 1280px (fixes the S1 phone scrollbar on every tabbed page).
+- Tests: `tests/Feature/Admin/JoinApplicationResourceTest.php` (row Review + menu actions, empty state with join form link, branch column per role), `tests/Feature/Admin/UserResourceTest.php` (header button per role, row Open + mono, cross-branch denial).
+
+### Screenshots (`docs/design/admin-dashboard/reference/`)
+`built-members-1440.png`, `built-members-834.png`, `built-members-390.png`, `built-join-applications-1440.png`, `built-join-applications-834.png`, `built-join-applications-390.png`, each also `-dark`.
+
+### Not matching yet
+- Members has no separate view page (rows open the edit form); the edit form restyle is S7.
+- Rows the admin may not edit (own account, other branch admins) show no button; the design always shows one.
+- Join list "Account" column header shows even when no row is flagged (it only fills when an email already has an account).
+- Filament's "Filters" button shows a "0" count chip and the phone list shows Filament's "Sort by" row; both Filament defaults.
+- Stacked phone rows reserve 8.5rem on the right for the button + ⋮; long names wrap earlier than in the design.
+- Join applications list has no header button (no natural main action there; the row "Review" is the action).
+
+### Needs owner
+- Branch-admin Members header button "Review join applications" (filled primary) replaces "New member", which they can't use. Keep?
+- Row button wording: Members "Open", Join applications "Review" (pending) / "Open" (reviewed). OK?

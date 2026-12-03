@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users;
 
 use App\Actions\AssignRole;
+use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -13,6 +14,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Radio;
@@ -386,6 +388,15 @@ class UserResource extends Resource
         };
     }
 
+    /** Shown instead of "New member" to admins who can't add members directly: new members come from approved applications. */
+    public static function reviewApplicationsAction(): Action
+    {
+        return Action::make('reviewApplications')
+            ->label('Review join applications')
+            ->url(fn () => JoinApplicationResource::getUrl())
+            ->visible(fn () => ! static::canCreate() && JoinApplicationResource::canViewAny());
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -440,6 +451,7 @@ class UserResource extends Resource
                     ->since()
                     ->dateTimeTooltip('M j, Y g:i A')
                     ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
                     ->sortable()
                     ->visibleFrom('lg'),
             ])
@@ -449,8 +461,16 @@ class UserResource extends Resource
             ->paginated([10, 25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->emptyStateIcon(Heroicon::OutlinedUsers)
-            ->emptyStateHeading('No users here yet')
-            ->emptyStateDescription('Approved members and admins will show up in this list.')
+            ->emptyStateHeading('No members yet')
+            ->emptyStateDescription('Approve a join application or add a member, and they show up here.')
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label('Add a member')
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+                self::reviewApplicationsAction()->outlined(),
+            ])
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -464,7 +484,13 @@ class UserResource extends Resource
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->recordActions([
-                EditAction::make()->iconButton()->tooltip('Edit'),
+                // One outline button per row (like the admin home To do rows); the rest sit in the ⋮ menu.
+                EditAction::make()
+                    ->label('Open')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
                 ActionGroup::make([
                     self::temporaryPasswordAction(),
                     self::resendAction(),

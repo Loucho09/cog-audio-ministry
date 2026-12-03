@@ -296,3 +296,32 @@ it('shows tab counts from the scoped query', function () {
 
     expect($tabs['all']->getBadge())->toEqual(1)->and($tabs['pending']->getBadge())->toEqual(1);
 });
+
+it('gives each row one Review button and keeps approve / reject in the menu (restyle v2)', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListJoinApplications::class)
+        ->assertTableActionVisible('view', $this->appA)
+        ->assertSee('Review')
+        ->assertTableActionVisible('approve', $this->appA)
+        ->assertTableActionVisible('reject', $this->appA)
+        ->assertSee('cog-mono', false);
+});
+
+it('shows a friendly empty state with a join form link when nothing is waiting', function () {
+    JoinApplication::query()->update(['status' => JoinApplication::STATUS_APPROVED]);
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListJoinApplications::class)
+        ->assertSee('No applications waiting')
+        ->assertSee('Open the join form')
+        ->assertSee(route('join.create'), false);
+});
+
+it('shows the branch column only to super-admin', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    Livewire::test(ListJoinApplications::class)->assertTableColumnHidden('branch.name');
+
+    $this->actingAs(User::factory()->superAdmin()->create());
+    Livewire::test(ListJoinApplications::class)->assertTableColumnVisible('branch.name');
+});

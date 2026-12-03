@@ -17,9 +17,10 @@ class ViewJoinApplication extends ViewRecord
 
     protected function getHeaderActions(): array
     {
+        // Reject first as an outline button, Approve last as the one filled primary (design lock header).
         return [
+            JoinApplicationResource::rejectAction()->outlined(),
             JoinApplicationResource::approveAction(),
-            JoinApplicationResource::rejectAction(),
         ];
     }
 }
