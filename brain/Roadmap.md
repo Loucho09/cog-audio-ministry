@@ -203,7 +203,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 - Filament 5.12.0 to 5.12.3 security patch (13 advisories). `composer audit` clean, `npm audit` 0.
 - Lighthouse not measured (not installed; local LCP ~560ms). Owner runs Lighthouse on production.
 - Post-launch UX (2026-12-03): Member dashboard B done on `feature/member-dashboard-b` (pins, phone/tablet/PC layouts), NOT merged; awaiting owner browser check and merge. See [[member-dashboard-b]]. Next: prompt 2 (`docs/admin-dashboard-prompt.md`), starts only after this merge.
-- Post-launch UX (2026-12-03): Admin dashboard mix done on `feature/admin-dashboard-mix` (admin home on `/dashboard`, To do per row, Seen by, gear reminder, week board phone view), NOT merged; awaiting owner merge. See [[admin-dashboard-mix]], tasks in [[admin-dashboard-mix-tasks]]. Next: account settings (`docs/account-settings-prompt.md`, [[account-settings]]), starts only after the admin dashboard merge.
+- Post-launch UX (2026-12-03): Admin dashboard mix done on `feature/admin-dashboard-mix` (admin home on `/dashboard`, To do per row, Seen by, gear reminder, week board phone view), NOT merged; awaiting owner merge. See [[admin-dashboard-mix]], tasks in [[admin-dashboard-mix-tasks]]. Account settings v1 done 2026-12-03 on `feature/account-settings` (branched from the dashboard branch, NOT merged), see [[account-settings]].
 
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+

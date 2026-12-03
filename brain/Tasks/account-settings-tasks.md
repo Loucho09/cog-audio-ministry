@@ -5,4 +5,4 @@ Spec: [[account-settings]] · Brief: `docs/account-settings-prompt.md` · Decisi
 - [x] S2 `/settings` page + Form Request + controller + links (member menus, admin home, Filament user menu)
 - [x] S3 locale middleware + `lang/tl/` + queued email locale
 - [x] S4 notification prefs via `AccountSettings::wantsEmail` + navbar theme toggle saves to the account
-- [ ] S5 polish phone/tablet/PC, light/dark, brain notes
+- [x] S5 polish phone/tablet/PC, light/dark, brain notes

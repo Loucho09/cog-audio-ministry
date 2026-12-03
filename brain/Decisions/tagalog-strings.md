@@ -25,3 +25,4 @@ Search `TODO owner check` in `lang/tl/`. JSON files cannot hold comments, so `la
 3. `tl.json` "Regards,": "Salamat," (closing line on every email).
 4. `tl.json` "Whoops!": "Naku!".
 5. `tl.json` "Mark unavailable": "Markahang hindi available".
+6. `mail_text.swap.what`: ":role sa :event, :when" (how a duty is named inside cover emails).
