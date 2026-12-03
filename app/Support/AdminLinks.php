@@ -11,6 +11,8 @@ use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Branch;
+use App\Models\User;
+use Illuminate\Support\Collection;
 
 /**
  * The admin menu links (sidebar, tablet rail, phone bottom menu and "More" sheet), shared by the admin home and the week board
@@ -34,5 +36,17 @@ final class AdminLinks
             'training' => TrainingRecordResource::getUrl('index'),
             'reports' => Reports::getUrl(),
         ];
+    }
+
+    /**
+     * Branches for the super-admin branch switcher (id + name, by name). Empty for everyone else.
+     *
+     * @return Collection<int, Branch>
+     */
+    public static function switcherBranches(User $user): Collection
+    {
+        return $user->hasRole('super-admin')
+            ? Branch::query()->orderBy('name')->get(['id', 'name'])
+            : collect();
     }
 }

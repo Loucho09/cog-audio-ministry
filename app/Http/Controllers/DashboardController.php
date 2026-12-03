@@ -165,7 +165,7 @@ class DashboardController extends Controller
             'branch' => $branch,
             'where' => $branch?->name ?? ($isSuper ? __('terms.inbox.all_branches') : ''),
             'isSuper' => $isSuper,
-            'branches' => $isSuper ? Branch::query()->orderBy('name')->get(['id', 'name']) : collect(),
+            'branches' => AdminLinks::switcherBranches($user),
             'inbox' => $this->adminTodo->for($user, $branch),
             'counts' => $this->overview->counts($user, $branch),
             'services' => $this->overview->servicesThisWeek($user, $branch),

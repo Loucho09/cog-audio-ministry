@@ -133,3 +133,25 @@ it('keeps red for covers only: the EMPTY readout and empty-spot chips use blue, 
     preg_match('#data-service-chip="'.$open->id.'"[^>]*>#', $html, $chip);
     expect($chip[0])->not->toContain('accent')->not->toContain('live');
 });
+
+it('keeps PC/tablet seat chips for empty and declined spots blue, while the covers box stays red', function () {
+    [$cover, $coverRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
+    [$declined, $declinedRole] = wbpEvent($this->branch, $this->monday, 2, '19:00', 'Salvation Night', 'Lights');
+    wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night', 'Camera');
+    $duty = DutyAssignment::factory()->create(['event_id' => $cover->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $coverRole->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::SwapRequested]);
+    DutySwap::create([
+        'branch_id' => $this->branch->id, 'duty_assignment_id' => $duty->id, 'offered_by' => $duty->user_id,
+        'claimed_by' => User::factory()->member($this->branch)->create()->id, 'status' => SwapStatus::Claimed, 'claimed_at' => now(),
+    ]);
+    DutyAssignment::factory()->create(['event_id' => $declined->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $declinedRole->id, 'user_id' => User::factory()->member($this->branch)->create(['name' => 'Dina'])->id, 'status' => DutyStatus::Declined]);
+
+    $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->getContent();
+
+    preg_match('#<a href="[^"]*" aria-label="Dina · Lights: [^"]*"[^>]*class="([^"]*)"#u', $html, $declinedChip);
+    preg_match('#<a href="[^"]*" aria-label="Camera: Empty"[^>]*class="([^"]*)"#', $html, $emptyChip);
+    expect($declinedChip)->not->toBeEmpty()->and($emptyChip)->not->toBeEmpty();
+    expect($declinedChip[1])->not->toContain('accent')->not->toContain('live')->toContain('border-dashed border-primary')
+        ->and($emptyChip[1])->not->toContain('accent')->not->toContain('live')->toContain('border-dashed border-primary');
+
+    expect($html)->toMatch('#<section id="covers"[^>]*border-accent/40#');
+});

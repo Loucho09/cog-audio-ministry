@@ -1,0 +1,9 @@
+# Overnight run 2026-12-03
+
+## Progress log (newest first)
+[20:25] feature/admin-dashboard-mix | follow-ups #1 + #4 | done | tests: 1723 passed, 0 failed (1 skipped) | next: reviewer on branch
+[20:11] feature/admin-dashboard-mix | follow-ups #1 (empty seat chip not red) + #4 (branch switcher query into AdminLinks) | in progress | tests: pending | next: reviewer, brain-keeper, then feature/account-settings
+
+## Notes
+- All slices S1–S6 of docs/admin-dashboard-prompt.md were already done before this run (see [[admin-dashboard-mix-tasks]]). Remaining work on this branch = Backlog follow-ups #1 and #4 (owner picked them earlier tonight).
+- Step 3 (live preview: vite refresh paths, .vscode/tasks.json, .vscode/settings.json) was already committed earlier tonight as `dd77121` on feature/admin-dashboard-mix.

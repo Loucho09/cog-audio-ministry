@@ -1,7 +1,7 @@
 {{--
     One seat on the week board: icon + who + a state word, so state is never colour alone.
-    States (App\Support\Seat): yes = blue (said yes), waiting = grey outline, declined = red (can't make it), empty = dashed.
-    Tones are the brand-only set (no green, no amber). With href it is a 44px+ link (used to open the picker), otherwise a box.
+    States (App\Support\Seat): yes = blue (said yes), waiting = grey outline, declined and empty = blue dashed (needs someone),
+    like the phone board's Assign spot. Red is for covers only (brain/Decisions/admin-red-only-covers.md). Tones are the brand-only set (no green, no amber). With href it is a 44px+ link (used to open the picker), otherwise a box.
     Class names are written out in full so Tailwind keeps them (brain/Decisions/tailwind-literal-class-names.md).
 --}}
 @props(['seat', 'href' => null, 'selected' => false])
@@ -11,8 +11,8 @@
 
     $look = match ($seat->state) {
         \App\Support\Seat::YES => ['border border-primary/40 bg-primary/10', 'circle-check', 'text-primary-dark dark:text-primary', __('terms.board.seat_yes')],
-        \App\Support\Seat::DECLINED => ['border border-accent/40 bg-accent/10', 'alert-circle', 'text-accent-text', __('terms.board.seat_declined')],
-        \App\Support\Seat::EMPTY => ['border border-dashed border-muted bg-transparent', 'plus', 'text-muted', __('terms.board.seat_empty')],
+        \App\Support\Seat::DECLINED => ['border border-dashed border-primary bg-primary/5', 'alert-circle', 'text-primary-dark dark:text-primary', __('terms.board.seat_declined')],
+        \App\Support\Seat::EMPTY => ['border border-dashed border-primary bg-primary/5', 'plus', 'text-primary-dark dark:text-primary', __('terms.board.seat_empty')],
         default => ['border border-muted bg-transparent', 'clock', 'text-muted', $swapOffered ? __('terms.board.seat_cover') : __('terms.board.seat_waiting')],
     };
     [$boxClasses, $icon, $wordClasses, $word] = $look;
