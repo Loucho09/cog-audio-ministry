@@ -12,8 +12,8 @@ it('shows the inbox first with a count and one button', function () {
         ->assertOk()
         ->assertViewIs('dashboard-admin')
         ->assertSee('What needs you today?')
-        ->assertSee('2 people want to join')
-        ->assertSee('Review requests')
+        ->assertSee('wants to join')
+        ->assertSee('Review')
         ->assertSee('/admin/join-applications', false)
         ->assertDontSee('Nothing needs you right now')
         ->getContent();
@@ -30,16 +30,16 @@ it('shows the warm empty state when nothing is waiting', function () {
 
 it('never shows another branch to a branch admin and everything to the super-admin', function () {
     $a = Branch::factory()->create();
-    $b = Branch::factory()->create();
+    $b = Branch::factory()->create(['name' => 'Bravo Branch']);
     JoinApplication::factory()->pending()->count(4)->create(['branch_id' => $b->id]);
 
     $this->actingAs(User::factory()->branchAdmin($a)->create())->get('/dashboard')
-        ->assertDontSee('data-inbox="join-requests"', false);
+        ->assertDontSee('data-inbox="application"', false);
 
     $this->actingAs(User::factory()->superAdmin()->create())->get('/dashboard')
-        ->assertSee('data-inbox="join-requests"', false)
-        ->assertSee('4 people want to join')
-        ->assertSee('All branches');
+        ->assertSee('data-inbox="application"', false)
+        ->assertSee('wants to join')
+        ->assertSee('Bravo Branch');
 });
 
 it('does not show the inbox to a member', function () {

@@ -20,7 +20,17 @@
                             <x-slot:meta>{{ $item->meta }}</x-slot:meta>
                         @endif
                         <x-slot:action>
-                            <x-site.button :href="$item->actionUrl" aria-label="{{ $item->actionLabel }}: {{ $item->title }}">{{ $item->actionLabel }}</x-site.button>
+                            @if ($item->actionMethod === 'post')
+                                <form method="POST" action="{{ $item->actionUrl }}" data-submit-guard>
+                                    @csrf
+                                    <x-site.button type="submit" aria-label="{{ $item->actionLabel }}: {{ $item->title }}">{{ $item->actionLabel }}</x-site.button>
+                                </form>
+                            @else
+                                <x-site.button :href="$item->actionUrl" aria-label="{{ $item->actionLabel }}: {{ $item->title }}">{{ $item->actionLabel }}</x-site.button>
+                            @endif
+                            @if ($item->secondaryUrl)
+                                <a href="{{ $item->secondaryUrl }}" class="text-sm font-semibold text-primary-dark underline dark:text-primary">{{ $item->secondaryLabel }}</a>
+                            @endif
                         </x-slot:action>
                     </x-action-card>
                 </li>

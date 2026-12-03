@@ -7,6 +7,7 @@ use App\Http\Controllers\DevKitController;
 use App\Http\Controllers\DutyResponseController;
 use App\Http\Controllers\DutySwapController;
 use App\Http\Controllers\EquipmentLabelController;
+use App\Http\Controllers\EquipmentLoanController;
 use App\Http\Controllers\EquipmentScanController;
 use App\Http\Controllers\EquipmentScannerController;
 use App\Http\Controllers\HomeController;
@@ -85,6 +86,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/admin/equipment/labels', EquipmentLabelController::class)->name('equipment.labels');
     Route::get('/scan', [EquipmentScannerController::class, 'index'])->name('equipment.scanner');
     Route::post('/scan/code', [EquipmentScannerController::class, 'code'])->middleware('throttle:10,1')->name('equipment.scanner.code');
+    Route::post('/equipment/loans/{loan}/remind', [EquipmentLoanController::class, 'remind'])->whereNumber('loan')->middleware('throttle:30,1')->name('equipment.loans.remind');
     Route::get('/e/{item:qr_token}', [EquipmentScanController::class, 'show'])->name('equipment.scan');
     Route::post('/e/{item:qr_token}/borrow', [EquipmentScanController::class, 'borrow'])->middleware('throttle:20,1')->name('equipment.borrow');
     Route::post('/e/{item:qr_token}/return', [EquipmentScanController::class, 'return'])->middleware('throttle:20,1')->name('equipment.return');

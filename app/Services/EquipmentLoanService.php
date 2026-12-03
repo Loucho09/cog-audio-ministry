@@ -14,9 +14,13 @@ use App\Exceptions\Equipment\NotYourLoan;
 use App\Models\EquipmentItem;
 use App\Models\EquipmentLoan;
 use App\Models\User;
+use App\Notifications\GearReturnReminder;
 use Carbon\CarbonInterface;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class EquipmentLoanService
 {
@@ -144,6 +148,31 @@ class EquipmentLoanService
 
             return $current;
         });
+    }
+
+    /**
+     * Nudge the borrower of an open loan. Returns false (and sends nothing) when the loan is
+     * already returned or the borrower was reminded in the last 24 hours.
+     *
+     * @throws AuthorizationException when the admin is not an admin of the loan's branch
+     */
+    public function remind(User $admin, EquipmentLoan $loan): bool
+    {
+        Gate::forUser($admin)->authorize('remind', $loan);
+
+        $loan->loadMissing('item', 'borrower');
+
+        if ($loan->returned_at !== null || $loan->borrower === null || $loan->item === null) {
+            return false;
+        }
+
+        if (! Cache::add("gear-remind:{$loan->id}", true, now()->addDay())) {
+            return false;
+        }
+
+        $loan->borrower->notify(new GearReturnReminder($loan));
+
+        return true;
     }
 
     /** @return Collection<int, EquipmentLoan> */
