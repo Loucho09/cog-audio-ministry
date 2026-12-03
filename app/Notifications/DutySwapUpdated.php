@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Enums\SwapStatus;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
 use App\Models\DutySwap;
+use App\Services\AccountSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -36,7 +37,7 @@ class DutySwapUpdated extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        return ($notifiable->email_notifications ?? true) ? ['database', 'mail'] : ['database'];
+        return app(AccountSettings::class)->wantsEmail($notifiable, AccountSettings::EMAIL_SWAPS) ? ['database', 'mail'] : ['database'];
     }
 
     /** A claim message is dropped if the swap moved on (cancelled, decided) before the queue sent it. */
@@ -57,16 +58,17 @@ class DutySwapUpdated extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $d = $this->details($notifiable);
+        // Email in the recipient's language (the sender sets it from User::preferredLocale).
+        $d = $this->details($notifiable, app()->getLocale());
 
         return (new MailMessage)
             ->subject($d['subject'])
-            ->greeting('Hello '.$notifiable->name.',')
+            ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line($d['message'])
-            ->line('Duty: '.$d['role'])
-            ->line('Event: '.$d['event'])
-            ->line('When: '.$d['when'])
-            ->line('Status: '.$d['status'])
+            ->line(__('mail_text.duty', ['value' => $d['role']]))
+            ->line(__('mail_text.event', ['value' => $d['event']]))
+            ->line(__('mail_text.when', ['value' => $d['when']]))
+            ->line(__('mail_text.status', ['value' => $d['status']]))
             ->action($d['action'], $d['url']);
     }
 
@@ -90,8 +92,11 @@ class DutySwapUpdated extends Notification implements ShouldQueue
     }
 
     /** @return array<string, string> */
-    private function details(object $notifiable): array
+    private function details(object $notifiable, string $locale = 'en'): array
     {
+        // In-app messages are stored in English; emails pass the recipient's language.
+        $t = fn (string $key, array $replace = []) => __('mail_text.swap.'.$key, $replace, $locale);
+
         $swap = $this->swap->loadMissing('assignment.event', 'assignment.dutyRole', 'offeredBy', 'claimedBy');
         $event = $swap->assignment?->event;
         $start = $event?->starts_at?->copy()->timezone(config('app.timezone'));
@@ -103,21 +108,22 @@ class DutySwapUpdated extends Notification implements ShouldQueue
         $claimer = $swap->claimedBy?->name ?? 'a member';
         $isAdmin = method_exists($notifiable, 'isAdminRole') && $notifiable->isAdminRole();
         $isOfferer = (int) $notifiable->getKey() === (int) $swap->offered_by;
-        $what = "{$role} for {$title} on {$when}";
+        $what = $t('what', ['role' => $role, 'event' => $title, 'when' => $when]);
 
-        $why = $this->reason ? ' ('.__('terms.duty_card.reason.'.$this->reason).')' : '';
+        $why = $this->reason ? ' ('.__('terms.duty_card.reason.'.$this->reason, [], $locale).')' : '';
+        $names = ['role' => $role, 'what' => $what, 'offerer' => $offerer, 'claimer' => $claimer, 'why' => $why];
 
         [$subject, $message, $status] = match ($this->type) {
-            self::REQUESTED => ['Can you cover? '.$role, "{$offerer} can't serve{$why} and asked you to cover {$what}. Open your dashboard to say yes.", 'Waiting for your answer'],
+            self::REQUESTED => [$t('requested_subject', $names), $t('requested', $names), $t('requested_status')],
             self::CLAIMED => $isAdmin
-                ? ['Cover needs approval: '.$role, "{$claimer} offered to cover {$offerer}'s {$what}. Please approve or reject.", 'Waiting for admin approval']
-                : ['Someone offered to cover: '.$role, "{$claimer} offered to cover your {$what}. Waiting for an admin to approve.", 'Waiting for admin approval'],
+                ? [$t('admin_claimed_subject', $names), $t('admin_claimed', $names), $t('waiting_admin')]
+                : [$t('claimed_subject', $names), $t('claimed', $names), $t('waiting_admin')],
             self::APPROVED => $isOfferer
-                ? ['Cover approved: '.$role, "Your cover request was approved. {$claimer} now covers {$what}. You are released from this duty.", 'Approved']
-                : ['Cover approved: '.$role, "Your cover offer was approved. You now have {$what}.", 'Approved'],
+                ? [$t('approved_subject', $names), $t('approved_offerer', $names), $t('approved_status')]
+                : [$t('approved_subject', $names), $t('approved_claimer', $names), $t('approved_status')],
             default => $isOfferer
-                ? ['Cover not approved: '.$role, "Your cover request was not approved. You are still on duty for {$what}.", 'Rejected']
-                : ['Cover not approved: '.$role, "The cover for {$what} was not approved. {$offerer} stays on this duty.", 'Rejected'],
+                ? [$t('rejected_subject', $names), $t('rejected_offerer', $names), $t('rejected_status')]
+                : [$t('rejected_subject', $names), $t('rejected_other', $names), $t('rejected_status')],
         };
 
         return [
@@ -129,7 +135,7 @@ class DutySwapUpdated extends Notification implements ShouldQueue
             'when' => $when,
             'starts_at' => $start?->toIso8601String() ?? '',
             'url' => $isAdmin ? DutySwapResource::getUrl('index', panel: 'admin') : route('dashboard'),
-            'action' => $isAdmin ? 'Open swaps' : 'Open my dashboard',
+            'action' => $isAdmin ? $t('open_swaps') : __('mail_text.open_dashboard', [], $locale),
         ];
     }
 }

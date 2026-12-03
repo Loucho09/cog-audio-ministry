@@ -1,0 +1,53 @@
+<?php
+
+// Email text for member notifications (app/Notifications). Sent in the recipient's language
+// (User::preferredLocale). Tagalog: lang/tl/mail_text.php. In-app (bell) messages stay as stored.
+
+return [
+    'hello' => 'Hello :name,',
+    'duty' => 'Duty: :value',
+    'event' => 'Event: :value',
+    'when' => 'When: :value',
+    'where' => 'Where: :value',
+    'status' => 'Status: :value',
+    'open_dashboard' => 'Open my dashboard',
+    'date_tbc' => 'a date to be confirmed',
+
+    'assigned' => [
+        'subject' => 'New duty: :role',
+        'intro' => 'You have been given a duty. Thank you for serving.',
+        'outro' => 'Please open your dashboard to accept or decline.',
+    ],
+
+    'reminder' => [
+        'subject' => 'Reminder: :role :phrase',
+        'intro' => "Reminder: you're serving :phrase. Thank you for serving.",
+        'tomorrow' => 'tomorrow',
+        'soon' => 'in about :count hour|in about :count hours',
+    ],
+
+    'swap' => [
+        'requested_subject' => 'Can you cover? :role',
+        'requested' => ":offerer can't serve:why and asked you to cover :what. Open your dashboard to say yes.",
+        'requested_status' => 'Waiting for your answer',
+        'claimed_subject' => 'Someone offered to cover: :role',
+        'claimed' => ':claimer offered to cover your :what. Waiting for an admin to approve.',
+        'waiting_admin' => 'Waiting for admin approval',
+        'admin_claimed_subject' => 'Cover needs approval: :role',
+        'admin_claimed' => ":claimer offered to cover :offerer's :what. Please approve or reject.",
+        'open_swaps' => 'Open swaps',
+        'approved_subject' => 'Cover approved: :role',
+        'approved_offerer' => 'Your cover request was approved. :claimer now covers :what. You are released from this duty.',
+        'approved_claimer' => 'Your cover offer was approved. You now have :what.',
+        'approved_status' => 'Approved',
+        'rejected_subject' => 'Cover not approved: :role',
+        'rejected_offerer' => 'Your cover request was not approved. You are still on duty for :what.',
+        'rejected_other' => 'The cover for :what was not approved. :offerer stays on this duty.',
+        'rejected_status' => 'Rejected',
+        'what' => ':role for :event on :when',
+    ],
+
+    'announcement' => [
+        'subject' => 'Announcement: :title',
+    ],
+];

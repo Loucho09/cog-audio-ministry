@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Announcement;
+use App\Services\AccountSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -32,7 +33,7 @@ class AnnouncementPosted extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        $email = $this->announcement->send_email && ($notifiable->email_notifications ?? true);
+        $email = $this->announcement->send_email && app(AccountSettings::class)->wantsEmail($notifiable, AccountSettings::EMAIL_ANNOUNCEMENTS);
 
         return $email ? ['database', 'mail'] : ['database'];
     }
@@ -40,8 +41,8 @@ class AnnouncementPosted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject('Announcement: '.$this->announcement->title)
-            ->greeting('Hello '.$notifiable->name.',')
+            ->subject(__('mail_text.announcement.subject', ['title' => $this->announcement->title]))
+            ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line(self::plain($this->announcement->title));
 
         foreach (preg_split('/\R/', (string) $this->announcement->body) ?: [] as $line) {
@@ -50,7 +51,7 @@ class AnnouncementPosted extends Notification implements ShouldQueue
             }
         }
 
-        return $mail->action('Open my dashboard', route('dashboard'));
+        return $mail->action(__('mail_text.open_dashboard'), route('dashboard'));
     }
 
     /** Mail lines are Markdown: backslash-escape specials so admin text can never become a link, image or heading. */

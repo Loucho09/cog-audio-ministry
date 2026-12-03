@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\DutyAssignment;
+use App\Services\AccountSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -23,7 +24,7 @@ class DutyAssigned extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        return ($notifiable->email_notifications ?? true) ? ['database', 'mail'] : ['database'];
+        return app(AccountSettings::class)->wantsEmail($notifiable, AccountSettings::EMAIL_DUTY) ? ['database', 'mail'] : ['database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -31,15 +32,15 @@ class DutyAssigned extends Notification implements ShouldQueue
         $d = $this->details($notifiable);
 
         return (new MailMessage)
-            ->subject('New duty: '.$d['role'])
-            ->greeting('Hello '.$notifiable->name.',')
-            ->line('You have been given a duty. Thank you for serving.')
-            ->line('Duty: '.$d['role'])
-            ->line('Event: '.$d['event'])
-            ->line('When: '.$d['when'])
-            ->line('Where: '.$d['place'])
-            ->action('Open my dashboard', route('dashboard'))
-            ->line('Please open your dashboard to accept or decline.');
+            ->subject(__('mail_text.assigned.subject', ['role' => $d['role']]))
+            ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
+            ->line(__('mail_text.assigned.intro'))
+            ->line(__('mail_text.duty', ['value' => $d['role']]))
+            ->line(__('mail_text.event', ['value' => $d['event']]))
+            ->line(__('mail_text.when', ['value' => $d['when']]))
+            ->line(__('mail_text.where', ['value' => $d['place']]))
+            ->action(__('mail_text.open_dashboard'), route('dashboard'))
+            ->line(__('mail_text.assigned.outro'));
     }
 
     /** @return array<string, mixed> */
