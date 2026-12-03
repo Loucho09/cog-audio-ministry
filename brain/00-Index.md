@@ -97,6 +97,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[gear-remind]]: gear return reminder, queued, once per 24h per loan, links to dashboard not QR token (2026-12-03)
 - [[admin-red-only-covers]]: red on admin screens only for cover states (2026-12-03)
 - [[week-board-phone]]: phone week board shows one service at a time; desktop board unchanged (2026-12-03)
+- [[seat-chip-no-red]]: PC and tablet seat chips use the blue dashed Assign style; red only for covers (2026-12-03)
+- [[dev-live-preview]]: Vite refresh paths, VS Code tasks auto-start, `.vscode` files force-added (2026-12-03)
 - [[feature-lead-default]]: `feature-lead` is the default subagent for features and UI/UX (2026-12-03)
 
 ## Features

@@ -226,8 +226,10 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - 4. Local DB: `AnnouncementSeeder` skips if announcements exist, so the demo branch pin only appears after a fresh seed. Owner can pin one in `/admin/announcements` instead.
 - Account settings (added 2026-12-03, owner request; build AFTER admin dashboard mix, see [[account-settings]]): one `/settings` page for every account (member and admin) with language (English default / Tagalog), theme, email notification on/off. Quick fix now: move the 2 Tagalog strings out of `lang/en/terms.php` (`all_set`, `count`) back to English.
 - Admin dashboard mix follow-ups (added 2026-12-03; see [[admin-dashboard-mix]], [[admin-todo-per-row]], [[week-board-phone]]):
-  - 1. PC/tablet `x-seat-chip` may still show empty spots in red (red is for covers only, see [[admin-red-only-covers]]).
+  - ~~1. PC/tablet `x-seat-chip` may still show empty spots in red (red is for covers only, see [[admin-red-only-covers]]).~~ **Done 2026-12-03:** declined and empty seats on PC/tablet now use the blue dashed Assign style from the phone board (`border-dashed border-primary bg-primary/5`, text-primary-dark / dark:text-primary); red stays only on covers; icon and word still distinguish states. See [[seat-chip-no-red]], [[week-board-phone]].
   - 2. "Trained" mark in the board picker needs a link between training skills and duty roles (see [[week-board-phone]]).
   - 3. Desktop week board as a real table like `week-board-desktop.dc.html`.
-  - 4. Super-admin branch switcher query appears in two controllers; move it to `App\Support\AdminLinks`.
+  - ~~4. Super-admin branch switcher query appears in two controllers; move it to `App\Support\AdminLinks`.~~ **Done 2026-12-03:** `AdminLinks::switcherBranches(User)` now used by DashboardController and RosterBoardController.
   - 5. `notifications.data->announcement_id` has no index; consider a column if notifications grow (see [[pin-seen-by-notifications]]).
+  - 6. WeekBoardPhoneTest seat-chip regexes depend on attribute order and English "Empty"; recommend a `data-seat-state` attribute to select by (reviewer nit, 2026-12-03; see [[week-board-phone]]).
+  - 7. `.vscode/settings.json` holds personal editor prefs (autoSave, scm.*) committed at owner request; owner may later gitignore it and keep only `tasks.json` (reviewer note, 2026-12-03; see [[dev-live-preview]]).
