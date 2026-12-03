@@ -82,6 +82,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[pin-live-only]]: only live announcements can be pinned; expired pins stay flagged but hidden (2026-12-03)
 - [[pin-visibility]]: all-branches pin first, then own branch; members cannot close pins (2026-12-03)
 - [[confirmed-pill-primary]]: "Confirmed" pill uses primary, not green (2026-12-03)
+- [[english-default-copy]]: all copy in English by default, no Tagalog in lang/en; Tagalog later via account settings (2026-12-03)
 - [[got-it-uses-notifications]]: "Got it" marks the unread `AnnouncementPosted` notification read; no read table (2026-12-03)
 - [[admin-overview-pinned-card]]: admin home stays Blade with a small Pinned card; redesign in prompt 2 (2026-12-03)
 - [[member-home-todo-count]]: to-do count counts needs-you items only; announcements under Other announcements (2026-12-03)

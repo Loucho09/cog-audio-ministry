@@ -289,7 +289,7 @@ def run_flow(page, label, base, shots, phone):
     text = form.inner_text()
     alert = form.locator('.js-form-error')
     detail = alert.inner_text() if alert.count() and alert.is_visible() else ' '.join(text[:200].split())
-    check(f'[{label}] success shows the first name', 'Salamat, Juan!' in text, detail)
+    check(f'[{label}] success shows the first name', 'Thank you, Juan!' in text, detail)
     check(f'[{label}] success shows the number', '+63 917 123 4567' in text)
     check(f'[{label}] draft cleared after submit', page.evaluate("(() => { try { return localStorage.getItem('cog-join-draft') === null } catch { return true } })()"))
     if shots:
