@@ -1,5 +1,10 @@
 <?php
 
+use App\Filament\Pages\Reports;
+use App\Filament\Resources\Announcements\AnnouncementResource;
+use App\Filament\Resources\Equipment\EquipmentItemResource;
+use App\Filament\Resources\JoinApplications\JoinApplicationResource;
+use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
@@ -10,6 +15,7 @@ use App\Models\JoinApplication;
 use App\Models\User;
 use App\Notifications\AnnouncementPosted;
 use App\Support\HomeRedirect;
+use Illuminate\Support\Str;
 
 /*
  * The rebuilt admin home at /dashboard (PC layout). Numbers come from AdminOverview, rows from AdminTodo,
@@ -189,4 +195,44 @@ it('shows only the first 8 to-do rows with a Show all toggle', function () {
 
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertSee('Show all 10');
+});
+
+it('prints one bottom navigation with an aria label and a New announcement + button to the create page', function () {
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('data-admin-bottom', false)
+        ->assertSee('aria-label="Bottom navigation"', false)
+        ->assertSee('href="'.AnnouncementResource::getUrl('create').'" aria-label="New announcement"', false)
+        ->assertSee('/admin/announcements/create', false);
+});
+
+it('puts Join applications, Gear, Training, Reports and the homepage link in the More sheet', function () {
+    $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
+
+    foreach (['admin-more-bottom', 'admin-more-rail'] as $id) {
+        $sheet = Str::between($html, 'id="'.$id.'" x-show', '</ul>');
+
+        expect($sheet)->toContain('role="dialog"')
+            ->toContain('aria-labelledby="'.$id.'-title"')
+            ->toContain('href="'.JoinApplicationResource::getUrl('index').'"')
+            ->toContain('href="'.EquipmentItemResource::getUrl('index').'"')
+            ->toContain('href="'.TrainingRecordResource::getUrl('index').'"')
+            ->toContain('href="'.Reports::getUrl().'"')
+            ->toContain('Join applications')
+            ->toContain('Gear')
+            ->toContain('Training')
+            ->toContain('Reports');
+    }
+
+    expect($html)->toContain('aria-controls="admin-more-bottom"')->toContain('aria-controls="admin-more-rail"');
+});
+
+it('prints the tablet side rail with Overview, Board, Members, News and More', function () {
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('data-admin-rail', false)
+        ->assertSee('aria-label="Side navigation"', false)
+        ->assertSee('aria-current="page"', false)
+        ->assertSee('News')
+        ->assertSee('More');
 });

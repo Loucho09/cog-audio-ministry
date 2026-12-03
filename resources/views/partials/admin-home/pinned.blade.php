@@ -13,11 +13,12 @@
                 @endif
             </p>
         </div>
-        <div class="flex gap-2">
-            <a href="{{ $pin['editUrl'] }}" class="inline-flex min-h-11 items-center rounded-console border border-primary/50 bg-surface px-4 text-sm font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary">{{ __('terms.admin_home.edit') }}</a>
-            <form method="POST" action="{{ $pin['unpinUrl'] }}" data-submit-guard>
+        {{-- Phone: Edit and Unpin share the row at full width each; md+: compact buttons side by side. --}}
+        <div class="grid grid-cols-2 gap-2 md:flex">
+            <a href="{{ $pin['editUrl'] }}" class="inline-flex min-h-11 items-center justify-center rounded-console border border-primary/50 bg-surface px-4 text-sm font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary">{{ __('terms.admin_home.edit') }}</a>
+            <form method="POST" action="{{ $pin['unpinUrl'] }}" data-submit-guard class="w-full md:w-auto">
                 @csrf
-                <button type="submit" aria-label="{{ __('terms.admin_home.unpin') }}: {{ $pin['title'] }}" class="group inline-flex min-h-11 items-center rounded-console border border-primary/50 bg-surface px-4 text-sm font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70 dark:text-primary"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.admin_home.unpin') }}</x-loading-label></button>
+                <button type="submit" aria-label="{{ __('terms.admin_home.unpin') }}: {{ $pin['title'] }}" class="group inline-flex min-h-11 w-full items-center justify-center rounded-console border border-primary/50 bg-surface px-4 text-sm font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70 md:w-auto dark:text-primary"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.admin_home.unpin') }}</x-loading-label></button>
             </form>
         </div>
     </section>

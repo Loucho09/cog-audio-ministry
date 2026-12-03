@@ -1,4 +1,4 @@
-{{-- Admin side navigation, PC (lg+) only. Tablet rail and phone menu come in the next slice. Sticky below the top navbar (h-16). Uses $links, $inbox, $counts, $where. --}}
+{{-- Admin side navigation, PC (lg+) only: full sidebar with words. Tablet uses rail.blade.php, phone uses bottom-menu.blade.php. Sticky below the top navbar (h-16). Uses $links, $inbox, $counts, $where. --}}
 @php
     $item = 'flex min-h-11 items-center justify-between gap-3 rounded-console px-3 text-[0.9375rem] font-medium text-body hover:bg-text/5 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
     $active = 'bg-primary/10 font-semibold text-primary-dark dark:text-primary';

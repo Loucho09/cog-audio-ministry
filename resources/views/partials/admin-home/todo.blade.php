@@ -1,7 +1,7 @@
-{{-- To do list: one row per thing, kind pill, text, one button. $inbox = Collection<TodoItem> (AdminTodo). First 8 rows, the rest behind an Alpine toggle. --}}
+{{-- To do list: one row per thing. Phone: kind pill on top, text, then full-width button(s). Tablet and PC: pill, text and buttons in one row. $inbox = Collection<TodoItem> (AdminTodo). First 8 rows, the rest behind an Alpine toggle. --}}
 @php
     $limit = 8;
-    $btn = 'group inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-console px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70';
+    $btn = 'group inline-flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-console px-4 text-sm font-semibold md:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70';
     $btnOutline = 'border border-primary-dark bg-surface text-primary-dark dark:border-primary dark:text-primary';
     $btnFilled = 'bg-button text-white hover:brightness-110';
     $pill = 'min-w-[5.25rem] rounded-console px-2.5 py-1 text-center text-xs font-semibold';
@@ -30,20 +30,20 @@
                         default => 'bg-text/5 text-body',
                     };
                 @endphp
-                <li data-inbox="{{ $item->kind }}" @if ($loop->index >= $limit) x-show="all" x-cloak @endif class="flex flex-wrap items-center gap-x-3.5 gap-y-3 px-[1.125rem] py-3.5">
-                    <span class="{{ $pill }} {{ $pillClass }}">{{ __('terms.admin_home.kind.'.$item->kind) }}</span>
-                    <div class="min-w-0 flex-1 basis-56">
+                <li data-inbox="{{ $item->kind }}" @if ($loop->index >= $limit) x-show="all" x-cloak @endif class="flex flex-col gap-3 px-[1.125rem] py-3.5 md:flex-row md:flex-wrap md:items-center md:gap-x-3.5 md:gap-y-3">
+                    <span class="{{ $pill }} {{ $pillClass }} self-start md:self-auto">{{ __('terms.admin_home.kind.'.$item->kind) }}</span>
+                    <div class="min-w-0 flex-1 md:basis-56">
                         <p class="break-words text-[0.9375rem] font-semibold text-text">{{ $item->title }}</p>
                         @if ($item->hint)
                             <p class="break-words text-[0.8125rem] text-body">{{ $item->hint }}</p>
                         @endif
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-3">
                         @if ($item->secondaryUrl)
-                            <a href="{{ $item->secondaryUrl }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary-dark underline-offset-2 hover:underline dark:text-primary">{{ $item->secondaryLabel }}</a>
+                            <a href="{{ $item->secondaryUrl }}" class="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary-dark underline-offset-2 hover:underline md:justify-start dark:text-primary">{{ $item->secondaryLabel }}</a>
                         @endif
                         @if ($item->actionMethod === 'post')
-                            <form method="POST" action="{{ $item->actionUrl }}" data-submit-guard>
+                            <form method="POST" action="{{ $item->actionUrl }}" data-submit-guard class="w-full md:w-auto">
                                 @csrf
                                 <button type="submit" aria-label="{{ $item->actionLabel }}: {{ $item->title }}" class="{{ $btn }} {{ $item->kind === 'cover' ? $btnFilled : $btnOutline }}"><x-loading-label :loading-text="__('Saving…')">{{ $item->actionLabel }}</x-loading-label></button>
                             </form>
