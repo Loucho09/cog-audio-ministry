@@ -1,4 +1,4 @@
-{{-- "More" menu, shared by the tablet rail (variant rail) and the phone bottom menu (variant bottom). One link list, one sheet. The sheet is a dialog: focus moves into it on open, Escape or the backdrop closes it and returns focus to the button. Links are real anchors. Uses $links, $branch. --}}
+{{-- "More" menu, shared by the tablet rail (variant rail) and the phone bottom menu (variant bottom). One link list, one sheet. The sheet is a dialog: focus moves into it on open, Tab and Shift+Tab cycle inside it (trap(), Alpine only), Escape or the backdrop closes it and returns focus to the button. Links are real anchors. Uses $links, $branch. --}}
 @php
     $id = 'admin-more-'.$variant;
     $trigger = $variant === 'bottom'
@@ -13,7 +13,17 @@
         [__('terms.admin_home.admin_panel'), url('/admin')],
     ];
 @endphp
-<div class="w-full" x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.trigger.focus() }">
+<div class="w-full" x-data="{
+    open: false,
+    trap(e) {
+        const items = [...this.$refs.panel.querySelectorAll('a[href], button:not([disabled])')];
+        if (! items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (! this.$refs.panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (! e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    },
+}" @keydown.escape.window="if (open) { open = false; $refs.trigger.focus() }">
     <button
         type="button"
         x-ref="trigger"
@@ -27,10 +37,10 @@
         <span>{{ __('terms.admin_home.more') }}</span>
     </button>
 
-    <div id="{{ $id }}" x-show="open" x-cloak role="dialog" aria-modal="true" aria-labelledby="{{ $id }}-title" class="fixed inset-0 z-50 flex items-end justify-center md:items-center">
+    <div id="{{ $id }}" x-show="open" x-cloak role="dialog" aria-modal="true" aria-labelledby="{{ $id }}-title" data-focus-trap x-on:keydown.tab="trap($event)" class="fixed inset-0 z-50 flex items-end justify-center md:items-center">
         <div x-on:click="open = false; $refs.trigger.focus()" class="absolute inset-0 bg-black/40" aria-hidden="true"></div>
 
-        <div class="relative w-full max-w-md rounded-t-console border border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:rounded-console">
+        <div x-ref="panel" class="relative w-full max-w-md rounded-t-console border border-border bg-surface dark:border-control p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:rounded-console">
             <div class="flex items-center justify-between gap-3">
                 <h2 id="{{ $id }}-title" class="text-base font-bold text-text">{{ __('terms.admin_home.more_pages') }}</h2>
                 <button type="button" x-on:click="open = false; $refs.trigger.focus()" aria-label="{{ __('terms.admin_home.close') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-full text-body hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">

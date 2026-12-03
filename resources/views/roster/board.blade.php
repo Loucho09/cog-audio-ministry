@@ -18,7 +18,7 @@
 
     $seatWord = fn ($seat) => match ($seat->state) {
         \App\Support\Seat::YES => [__('terms.board.seat_yes'), 'text-primary-dark dark:text-primary'],
-        \App\Support\Seat::DECLINED => [__('terms.board.seat_declined'), 'text-accent-text'],
+        \App\Support\Seat::DECLINED => [__('terms.board.seat_declined'), 'font-semibold text-text'],
         \App\Support\Seat::EMPTY => [__('terms.board.seat_empty'), 'text-muted'],
         default => [$seat->assignment?->status === \App\Enums\DutyStatus::SwapRequested ? __('terms.board.seat_cover') : __('terms.board.seat_waiting'), 'text-muted'],
     };
@@ -42,11 +42,12 @@
                 </a>
                 <div class="flex min-w-0 flex-col items-center text-center">
                     <h1 class="text-xl font-bold text-text">{{ $week->monday->format('M j') }} – {{ $week->monday->addDays(6)->format('M j') }}</h1>
-                    <p class="t-label {{ $week->needsSomeone > 0 || $week->covers->isNotEmpty() ? 'text-accent-text' : 'text-muted' }}">
+                    {{-- Red only for the cover count; empty spots use the primary blue. --}}
+                    <p class="t-label text-muted" data-board-readout>
                         @if ($week->needsSomeone === 0 && $week->covers->isEmpty())
                             {{ __('terms.board.all_filled') }}
                         @else
-                            {{ __('terms.board.empty_short', ['count' => $week->needsSomeone]) }} · {{ trans_choice('terms.board.cover_short', $week->covers->count(), ['count' => $week->covers->count()]) }}
+                            <span data-readout-empty class="{{ $week->needsSomeone > 0 ? 'font-semibold text-primary-dark dark:text-primary' : '' }}">{{ __('terms.board.empty_short', ['count' => $week->needsSomeone]) }}</span> · <span data-readout-cover class="{{ $week->covers->isNotEmpty() ? 'font-semibold text-live' : '' }}">{{ trans_choice('terms.board.cover_short', $week->covers->count(), ['count' => $week->covers->count()]) }}</span>
                         @endif
                     </p>
                 </div>
@@ -63,7 +64,7 @@
                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h1 id="board-heading" class="text-2xl font-bold tracking-tight text-text">{{ __('terms.board.week_of', ['date' => $week->monday->format('M j')]) }}</h1>
                     @if ($week->needsSomeone > 0)
-                        <x-status-pill tone="needs-you" :label="trans_choice('terms.board.spots_empty', $week->needsSomeone, ['count' => $week->needsSomeone])" />
+                        <x-status-pill tone="info" :label="trans_choice('terms.board.spots_empty', $week->needsSomeone, ['count' => $week->needsSomeone])" />
                     @else
                         <x-status-pill tone="done" :label="__('terms.board.all_filled')" />
                     @endif
@@ -147,6 +148,7 @@
             <p class="rounded-console border border-dashed border-muted p-5 text-sm text-text">{{ __('terms.board.no_services') }}</p>
         @else
             {{-- Phone: service chips, then one service card at a time. --}}
+            @php $coverEvents = $week->covers->map(fn ($cover) => $cover->assignment->event_id)->unique(); @endphp
             <div x-data="{ tab: {{ $selected }} }" class="space-y-4 md:hidden" data-board-phone>
                 <div role="group" aria-label="{{ __('terms.board.pick_service') }}" class="flex flex-wrap gap-2">
                     @foreach ($week->cards as $card)
@@ -154,14 +156,19 @@
                             $chip = $card['event']->starts_at->timezone($tz)->format('D').' · '.$clock($card['event']->starts_at);
                             $empty = $card['seats']->filter(fn ($seat) => $seat->needsSomeone())->count();
                             $on = $loop->index === $selected;
-                            $offLook = $empty > 0 ? 'border-accent/50 bg-surface text-text' : 'border-border bg-surface text-text';
+                            // Red edge only when this service has a cover request; empty spots get a blue edge.
+                            $offLook = match (true) {
+                                $coverEvents->contains($card['event']->id) => 'border-live-dot bg-surface text-text',
+                                $empty > 0 => 'border-primary/60 bg-surface text-text',
+                                default => 'border-border bg-surface text-text dark:border-control',
+                            };
                         @endphp
-                        <button type="button" data-service-chip="{{ $card['event']->id }}"
+                        <button type="button" data-service-chip="{{ $card['event']->id }}" data-chip-look="{{ $coverEvents->contains($card['event']->id) ? 'cover' : ($empty > 0 ? 'empty' : 'full') }}"
                             x-on:click="tab = {{ $loop->index }}"
                             x-bind:aria-pressed="(tab === {{ $loop->index }}).toString()" aria-pressed="{{ $on ? 'true' : 'false' }}"
-                            x-bind:class="tab === {{ $loop->index }} ? 'border-button bg-button text-white' : '{{ $offLook }}'"
+                            x-bind:class="tab === {{ $loop->index }} ? 'border-button bg-button text-white dark:border-primary' : '{{ $offLook }}'"
                             @if ($empty > 0) aria-label="{{ trans_choice('terms.board.chip_needs', $empty, ['service' => $chip, 'count' => $empty]) }}" @endif
-                            class="inline-flex min-h-11 items-center rounded-console border px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal {{ $on ? 'border-button bg-button text-white' : $offLook }}">{{ $chip }}</button>
+                            class="inline-flex min-h-11 items-center rounded-console border px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ $chip }}</button>
                     @endforeach
                 </div>
 
@@ -173,7 +180,7 @@
                     @endphp
                     <section aria-labelledby="phone-card-{{ $event->id }}" data-phone-card="{{ $event->id }}" data-filled="{{ $filled }}" data-seats="{{ $card['seats']->count() }}"
                         x-show="tab === {{ $loop->index }}" @if ($loop->index !== $selected) x-cloak @endif
-                        class="rounded-console border border-border bg-surface">
+                        class="rounded-console border border-border bg-surface dark:border-control">
                         <div class="border-b border-border p-4">
                             <h2 id="phone-card-{{ $event->id }}" class="break-words text-lg font-bold leading-snug text-text">{{ $event->name }}</h2>
                             <p class="t-label mt-0.5 text-muted">{{ $event->starts_at->timezone($tz)->format('D d') }} · {{ $clock($event->starts_at) }} · {{ __('terms.board.filled_of', ['filled' => $filled, 'total' => $card['seats']->count()]) }}</p>
@@ -186,13 +193,13 @@
                                     <div class="w-[9.5rem] shrink-0">
                                         @if ($seat->needsSomeone() && ! $event->hasStarted())
                                             @if ($seat->state === \App\Support\Seat::DECLINED && $seat->name())
-                                                <p class="mb-1 truncate font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-accent-text">{{ $seat->name() }} · {{ $word }}</p>
+                                                <p class="mb-1 truncate font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-body">{{ $seat->name() }} · {{ $word }}</p>
                                             @endif
                                             <a href="{{ $boardUrl(['pick' => $event->id.'-'.$seat->role->id]) }}#picker" data-assign="{{ $event->id }}-{{ $seat->role->id }}"
                                                 aria-label="{{ __('terms.board.assign_spot', ['role' => $seat->role->name, 'when' => $when]) }}"
                                                 class="flex min-h-11 w-full items-center justify-center rounded-console border border-dashed border-primary bg-primary/5 px-3 text-sm font-semibold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:text-primary">{{ __('terms.board.assign') }}</a>
                                         @else
-                                            <div class="flex min-h-11 flex-col justify-center rounded-console border border-border px-3 py-1">
+                                            <div class="flex min-h-11 flex-col justify-center rounded-console border border-border px-3 py-1 dark:border-control">
                                                 <span class="truncate text-sm text-text">{{ $seat->name() ?? __('terms.board.nobody') }}</span>
                                                 <span class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] {{ $wordClass }}">{{ $word }}</span>
                                             </div>

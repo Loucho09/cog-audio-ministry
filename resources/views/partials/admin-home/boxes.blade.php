@@ -1,6 +1,6 @@
-{{-- The four number boxes. $counts = OverviewCounts, $links. Each box links to the page where the work is done. --}}
+{{-- The four number boxes. Overdue gear is emphasised in text weight, never red (red is for cover and live only). $counts = OverviewCounts, $links. Each box links to the page where the work is done. --}}
 @php
-    $box = 'flex min-h-11 flex-col gap-1.5 rounded-console border border-border bg-surface p-4 text-text hover:border-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
+    $box = 'flex min-h-11 flex-col gap-1.5 rounded-console border border-border bg-surface dark:border-control p-4 text-text hover:border-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
     $label = 'font-mono text-[0.6875rem] tracking-[0.06em] text-body';
     $num = 'font-mono text-3xl font-semibold leading-none';
     $hint = 'text-[0.8125rem] text-body';
@@ -31,6 +31,6 @@
         <span class="{{ $label }} lg:hidden">{{ __('terms.admin_home.ch4_short') }}</span>
         <span class="hidden {{ $label }} lg:block">{{ __('terms.admin_home.ch4') }}</span>
         <span class="{{ $num }}">{{ $counts->gearOut }}</span>
-        <span class="{{ $hint }} {{ $counts->gearOverdue > 0 ? 'font-semibold text-live' : '' }}">{{ $counts->gearOverdue > 0 ? __('terms.admin_home.ch4_overdue', ['count' => $counts->gearOverdue]) : __('terms.admin_home.ch4_ok') }}</span>
+        <span class="text-[0.8125rem] {{ $counts->gearOverdue > 0 ? 'font-semibold text-text' : 'text-body' }}" data-gear-overdue="{{ $counts->gearOverdue }}">{{ $counts->gearOverdue > 0 ? __('terms.admin_home.ch4_overdue', ['count' => $counts->gearOverdue]) : __('terms.admin_home.ch4_ok') }}</span>
     </a>
 </section>

@@ -5,7 +5,7 @@
     $icon = 'h-[1.375rem] w-[1.375rem] shrink-0';
     $todoCount = $inbox->count();
 @endphp
-<nav aria-label="{{ __('terms.admin_home.side_nav') }}" data-admin-rail class="hidden md:sticky md:top-20 md:flex md:flex-col md:gap-1 md:self-start md:rounded-console md:border md:border-border md:bg-surface md:p-2 lg:hidden">
+<nav aria-label="{{ __('terms.admin_home.side_nav') }}" data-admin-rail class="hidden md:sticky md:top-20 md:flex md:flex-col md:gap-1 md:self-start md:rounded-console md:border md:border-border md:bg-surface md:dark:border-control md:p-2 lg:hidden">
     <a href="{{ route('dashboard', array_filter(['branch' => $branch?->id])) }}" aria-current="page" class="{{ $item }} {{ $active }} relative">
         <x-tabler-icon name="home" class="{{ $icon }}" />
         <span>{{ __('terms.admin_home.overview') }}</span>

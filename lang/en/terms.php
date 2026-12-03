@@ -287,7 +287,7 @@ return [
         'gear' => 'Gear',
         'training' => 'Training',
         'reports' => 'Reports',
-        'view_site' => 'View homepage as visitor',
+        'view_site' => 'View site as visitor',
         'greeting' => ':greeting, :name · :range',
         'heading' => '{1} :count thing needs you today|[2,*] :count things need you today',
         'add_event' => 'Add event',
