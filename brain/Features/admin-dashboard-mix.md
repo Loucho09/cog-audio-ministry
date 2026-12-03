@@ -48,5 +48,7 @@ Users: branch-admin, super-admin (members and guests never see it)
 
 Tests: 1723 total, 1722 passed, 1 skipped. Pint clean, `npm run build` OK.
 
+Follow-ups (2026-12-03, overnight): seat chips on PC and tablet no longer use red for empty or declined seats; red is for covers only ([[seat-chip-no-red]], [[admin-red-only-covers]]). `AdminLinks::switcherBranches(User)` now used by the home and the week board controllers. Open items in [[Backlog]] (admin dashboard mix follow-ups 2, 3, 5, 6, 7). Dev preview setup: [[dev-live-preview]]. Status stays done; not merged.
+
 Tasks: [[admin-dashboard-mix-tasks]]
 Notes / decisions: [[admin-dashboard]], [[simple-ux-admin-inbox]], [[duty-ux-simple]], [[member-dashboard-b]], [[reports]]

@@ -25,4 +25,6 @@ Spec: [[admin-dashboard-mix]]. Branch `feature/admin-dashboard-mix` (not merged,
 - [x] Spec written first. Commit 6c56d0c.
 - [x] End: `reviewer` run, fixes (remind only overdue, reminder text in lang + dashboard link, memoized week seats, one-query seenByMany, stable activity sort, more role tests). Commit 9903250.
 - [x] End: brain updated (2026-12-03): spec status, decisions, Roadmap, Backlog.
+- [x] Follow-ups #1 + #4 (overnight 2026-12-03), reviewer run, fix: valid JSON in .vscode/tasks.json pattern. See [[seat-chip-no-red]], [[admin-dashboard-mix]].
+- [x] Dev live preview: vite refresh paths, .vscode/tasks.json (Laravel server, Vite live reload, Live preview runOn folderOpen), .vscode/settings.json; commit dd77121. See [[dev-live-preview]].
 - Result: 1723 tests, 1722 passed, 1 skipped; Pint clean; `npm run build` OK.
