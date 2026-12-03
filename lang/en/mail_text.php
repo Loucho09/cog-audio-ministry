@@ -47,6 +47,22 @@ return [
         'what' => ':role for :event on :when',
     ],
 
+    // To branch admins when a member says "I can't" (DutyDeclined).
+    'declined' => [
+        'subject' => "Can't make it: :role",
+        'someone' => 'A member',
+        'reason' => ' Reason: :reason.',
+        'message' => ":who can't make it (:role, :event, :when).:why Please find someone.",
+        'action' => 'Open the week board',
+    ],
+
+    // Gear return reminder (GearReturnReminder).
+    'gear' => [
+        'subject' => 'Please return :item',
+        'message' => 'Please return :item to the audio team. Thank you!',
+        'action' => 'See my dashboard',
+    ],
+
     'announcement' => [
         'subject' => 'Announcement: :title',
     ],

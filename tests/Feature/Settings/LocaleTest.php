@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Middleware\SetUserLocale;
 use App\Models\Branch;
 use App\Models\User;
+use App\Notifications\DutySwapUpdated;
 use App\Notifications\QueuedResetPassword;
 use App\Services\AccountSettings;
 use Database\Seeders\RoleSeeder;
@@ -80,4 +82,24 @@ test('the reset email reads in tagalog for a tagalog account', function () {
     $html = (string) (new QueuedResetPassword('token'))->toMail($tl)->render();
 
     expect($html)->toContain('I-reset ang password');
+});
+
+test('livewire requests keep the account language', function () {
+    expect(Livewire\Livewire::getPersistentMiddleware())->toContain(SetUserLocale::class);
+});
+
+test('a queued cover email reaches a tagalog recipient in tagalog', function () {
+    [$swap, $duty] = claimedSwap();
+    $offerer = $duty->user;
+    app(AccountSettings::class)->update($offerer, ['locale' => 'tl']);
+    $transport = app('mailer')->getSymfonyTransport();
+    $transport->flush();
+
+    $offerer->fresh()->notify(new DutySwapUpdated($swap, DutySwapUpdated::APPROVED));
+
+    $sent = collect($transport->messages())->last()->getOriginalMessage();
+    expect($sent->getSubject())->toStartWith('Na-approve ang cover:')
+        ->and($sent->getHtmlBody())->toContain('Na-approve ang request mong magpa-cover')
+        ->and(app()->getLocale())->toBe('en')
+        ->and($offerer->notifications()->get()->firstWhere('data.type', DutySwapUpdated::APPROVED)->data['message'])->toStartWith('Your cover request was approved');
 });

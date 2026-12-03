@@ -33,16 +33,17 @@ class DutyDeclined extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $d = $this->details();
+        // Email in the recipient's language (the sender sets it from User::preferredLocale).
+        $d = $this->details(app()->getLocale());
 
         return (new MailMessage)
-            ->subject("Can't make it: ".$d['role'])
-            ->greeting('Hello '.$notifiable->name.',')
+            ->subject(__('mail_text.declined.subject', ['role' => $d['role']]))
+            ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line($d['message'])
-            ->line('Duty: '.$d['role'])
-            ->line('Event: '.$d['event'])
-            ->line('When: '.$d['when'])
-            ->action('Open the week board', $d['url']);
+            ->line(__('mail_text.duty', ['value' => $d['role']]))
+            ->line(__('mail_text.event', ['value' => $d['event']]))
+            ->line(__('mail_text.when', ['value' => $d['when']]))
+            ->action(__('mail_text.declined.action'), $d['url']);
     }
 
     /** @return array<string, mixed> */
@@ -65,21 +66,24 @@ class DutyDeclined extends Notification implements ShouldQueue
     }
 
     /** @return array<string, string> */
-    private function details(): array
+    private function details(string $locale = 'en'): array
     {
+        // In-app messages are stored in English; the email passes the recipient's language.
         $assignment = $this->assignment->loadMissing('event', 'dutyRole', 'user');
         $start = $assignment->event->starts_at->copy()->timezone(config('app.timezone'));
         $role = $assignment->dutyRole->name;
-        $who = $assignment->user?->name ?? 'A member';
+        $who = $assignment->user?->name ?? __('mail_text.declined.someone', [], $locale);
         $when = $start->format('l, F j, Y \a\t g:i A');
-        $why = $this->reason ? ' Reason: '.__('terms.duty_card.reason.'.$this->reason).'.' : '';
+        $why = $this->reason
+            ? __('mail_text.declined.reason', ['reason' => __('terms.duty_card.reason.'.$this->reason, [], $locale)], $locale)
+            : '';
 
         return [
             'role' => $role,
             'event' => $assignment->event->name,
             'when' => $when,
             'starts_at' => $start->toIso8601String(),
-            'message' => "{$who} can't make it ({$role}, {$assignment->event->name}, {$when}).{$why} Please find someone.",
+            'message' => __('mail_text.declined.message', ['who' => $who, 'role' => $role, 'event' => $assignment->event->name, 'when' => $when, 'why' => $why], $locale),
             'url' => route('roster.board', ['week' => $start->copy()->startOfWeek()->toDateString(), 'branch' => $assignment->branch_id]),
         ];
     }

@@ -122,3 +122,23 @@ test('settings shows a note when all emails are off in the profile', function ()
 
     $this->actingAs($user)->get('/settings')->assertSee('data-emails-master-off', false);
 });
+
+test('with every email off in the profile, the switches are disabled and saving keeps them', function () {
+    $user = settingsUser('member');
+    $user->forceFill(['email_notifications' => false, 'notification_prefs' => ['duty' => false]])->save();
+
+    $this->actingAs($user)->get('/settings')
+        ->assertSee('data-emails-locked', false)
+        ->assertDontSee('name="emails[duty]"', false)
+        ->assertSee('aria-describedby="emails_duty_hint emails-master-off-note"', false);
+
+    // The page then posts no emails[...] keys, so the saved choices stay as they were.
+    $this->patch('/settings', ['theme' => 'dark'])->assertSessionHasNoErrors();
+    expect($user->fresh()->notification_prefs['duty'])->toBeFalse();
+});
+
+test('the reminders hint uses the configured hours', function () {
+    config(['ministry.reminders.soon_hours' => 3]);
+
+    $this->actingAs(settingsUser('member'))->get('/settings')->assertSee('The day before and 3 hours before your duty');
+});

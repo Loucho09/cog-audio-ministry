@@ -47,6 +47,20 @@ return [
         'what' => ':role sa :event, :when', // TODO owner check
     ],
 
+    'declined' => [
+        'subject' => 'Hindi makakapunta: :role',
+        'someone' => 'Isang miyembro',
+        'reason' => ' Dahilan: :reason.',
+        'message' => 'Hindi makakapunta si :who (:role, :event, :when).:why Pakihanap ng kapalit.', // TODO owner check
+        'action' => 'Buksan ang week board',
+    ],
+
+    'gear' => [
+        'subject' => 'Pakibalik ang :item',
+        'message' => 'Pakibalik ang :item sa audio team. Salamat!',
+        'action' => 'Tingnan ang dashboard ko',
+    ],
+
     'announcement' => [
         'subject' => 'Anunsyo: :title',
     ],

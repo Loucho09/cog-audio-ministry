@@ -34,7 +34,7 @@ return [
         'swaps' => 'Mga pakiusap na mag-cover',
         'swaps_hint' => 'Kapag may nagpapa-cover, may nag-alok mag-cover, o na-approve ang cover.', // TODO owner check
         'reminders' => 'Mga paalala',
-        'reminders_hint' => 'Isang araw bago at 2 oras bago ang duty mo, at mga gamit na kailangang ibalik.',
+        'reminders_hint' => 'Isang araw bago at :hours oras bago ang duty mo, at mga gamit na kailangang ibalik.',
         'announcements' => 'Mga anunsyo',
         'announcements_hint' => 'Kapag may balita ang admin mo at gusto niyang i-email ito.',
         'all_off' => 'Naka-off ang lahat ng email sa account mo ngayon. Buksan ulit ito sa profile mo.',
