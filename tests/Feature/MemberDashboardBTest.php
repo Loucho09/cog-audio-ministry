@@ -138,3 +138,16 @@ it('keeps covers, availability and training reachable', function () {
         ->assertSee('id="availability"', false)
         ->assertSee('id="training"', false);
 });
+
+it('shows the tablet rail and PC sidebar with labelled links and the Scan gear button', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('aria-label="Member sidebar"', false)
+        ->assertSee('My schedule')
+        ->assertSee("Days I can't serve")
+        ->assertSee('My training')
+        ->assertSee('My profile')
+        ->assertSee('Scan gear')
+        ->assertSee('href="'.route('equipment.scanner').'"', false)
+        ->assertSee('href="#availability"', false)
+        ->assertSee('href="#training"', false);
+});

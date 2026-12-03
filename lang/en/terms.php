@@ -247,6 +247,11 @@ return [
         'schedule' => 'Schedule',
         'covers' => 'Covers',
         'me' => 'Me',
+        'sidebar' => 'Member sidebar',
+        'my_schedule' => 'My schedule',
+        'days_off' => "Days I can't serve",
+        'my_training' => 'My training',
+        'my_profile' => 'My profile',
     ],
 
     // Admin home "What needs you today?" (App\Services\AdminTodo).
