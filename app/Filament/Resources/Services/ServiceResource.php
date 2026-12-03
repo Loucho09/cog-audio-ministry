@@ -50,6 +50,8 @@ class ServiceResource extends Resource
 
     protected static ?string $navigationLabel = 'Services';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $modelLabel = 'service';
 
     public const DAYS = [

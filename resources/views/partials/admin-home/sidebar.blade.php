@@ -1,5 +1,5 @@
 {{-- Admin side navigation, PC (xl, 1280px+) only, as in desktop-1440.png: white strip with a 1px right line, name + "ADMIN · BRANCH",
-     the eight menu items (same names as the Filament sidebar), "View homepage as visitor" at the bottom. Tablet: rail.blade.php, phone: bottom-menu.blade.php.
+     the eight menu items (same names and order as the Filament sidebar: the six top items, then Gear and Training), "View homepage as visitor" at the bottom. Tablet: rail.blade.php, phone: bottom-menu.blade.php.
      $nav = AdminHome::nav() (current item, links, counts). Full height, sticky; used by the admin shell (layouts/admin, filament/pages/overview). --}}
 @php
     $item = 'flex min-h-11 items-center justify-between gap-3 rounded-console px-3 text-[0.9375rem] text-body hover:bg-text/5 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
@@ -8,12 +8,12 @@
     $menu = [
         'overview' => [__('terms.admin_home.overview'), $nav['overviewUrl']],
         'board' => [__('terms.admin_home.week_board'), $links['board']],
-        'members' => [__('terms.admin_home.members'), $links['members']],
         'applications' => [__('terms.admin_home.applications'), $links['applications']],
+        'members' => [__('terms.admin_home.members'), $links['members']],
         'announcements' => [__('terms.admin_home.announcements'), $links['announcements']],
+        'reports' => [__('terms.admin_home.reports'), $links['reports']],
         'gear' => [__('terms.admin_home.gear'), $links['gear']],
         'training' => [__('terms.admin_home.training'), $links['training']],
-        'reports' => [__('terms.admin_home.reports'), $links['reports']],
     ];
 @endphp
 <nav aria-label="{{ __('terms.admin_home.menu') }}" data-admin-sidebar class="hidden xl:sticky xl:top-0 xl:flex xl:h-screen xl:w-[13.75rem] xl:shrink-0 xl:flex-col xl:gap-1 xl:border-r xl:border-border xl:bg-surface xl:px-4 xl:py-6 dark:xl:border-control">

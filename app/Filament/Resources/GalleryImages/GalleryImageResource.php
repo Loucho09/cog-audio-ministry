@@ -48,6 +48,8 @@ class GalleryImageResource extends Resource
 
     protected static ?string $navigationLabel = 'Gallery';
 
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $modelLabel = 'gallery image';
 
     /** Staff see their own branch rows plus global rows (null branch_id), matching the policy view(). */

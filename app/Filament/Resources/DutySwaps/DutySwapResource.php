@@ -27,7 +27,9 @@ class DutySwapResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Roster';
 
-    protected static ?string $navigationLabel = 'Swaps';
+    protected static ?string $navigationLabel = 'Covers & swaps';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'swap';
 

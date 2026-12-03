@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
+use UnitEnum;
 
 class EquipmentItemResource extends Resource
 {
@@ -45,9 +46,11 @@ class EquipmentItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSpeakerWave;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Gear & Training';
+
     protected static ?string $navigationLabel = 'Gear';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'gear item';
 

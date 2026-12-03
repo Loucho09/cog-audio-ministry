@@ -24,6 +24,9 @@ class Overview extends Dashboard
     #[Url]
     public ?string $branch = null;
 
+    /** First item of the admin menu (order set in AdminPanelProvider). */
+    protected static ?int $navigationSort = 1;
+
     public static function getNavigationLabel(): string
     {
         return __('terms.admin_home.overview');

@@ -60,6 +60,14 @@
     border-inline-end: 1px solid rgb(var(--color-border));
 }
 
+/* The logo (a square image, 3rem via brandLogoHeight) always shows whole: never squeezed by the flex row or cropped. */
+.fi-logo {
+    flex-shrink: 0;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+}
+
 .fi-sidebar-header {
     --tw-shadow: 0 0 #0000;
     --tw-ring-color: transparent;
