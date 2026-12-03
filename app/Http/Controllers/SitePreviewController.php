@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\HomeRedirect;
 use App\Support\SitePreview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,6 @@ class SitePreviewController extends Controller
     {
         SitePreview::stop($request);
 
-        return redirect()->route('filament.admin.pages.dashboard');
+        return redirect()->to(HomeRedirect::url($request->user()));
     }
 }

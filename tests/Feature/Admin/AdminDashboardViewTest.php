@@ -17,8 +17,8 @@ test('a branch admin gets the admin dashboard and not the member sections', func
         ->get('/dashboard')
         ->assertOk()
         ->assertViewIs('dashboard-admin')
-        ->assertSee('Needs attention')
-        ->assertSee('Quick actions')
+        ->assertSee('Nothing needs you right now')
+        ->assertDontSee('Needs attention')
         ->assertDontSee('My upcoming duties')
         ->assertDontSee('Can you cover?')
         ->assertDontSee('My availability');
@@ -30,7 +30,7 @@ test('a member still gets the member dashboard', function () {
         ->assertOk()
         ->assertViewIs('dashboard')
         ->assertSee('My upcoming duties')
-        ->assertDontSee('Needs attention');
+        ->assertDontSee('Nothing needs you right now');
 });
 
 test('a branch admin never sees another branch names or counts', function () {
@@ -45,7 +45,8 @@ test('a branch admin never sees another branch names or counts', function () {
         ->get('/dashboard')
         ->assertOk()
         ->assertDontSee('Bravo')
-        ->assertViewHas('groups', fn ($groups) => $groups->count() === 1 && $groups[0]['attention']['applications'] === 0);
+        ->assertViewHas('counts', fn ($counts) => $counts->applications === 0)
+        ->assertViewHas('branches', fn ($branches) => $branches->isEmpty());
 });
 
 test('the super admin sees every branch with its own numbers', function () {
@@ -58,7 +59,8 @@ test('the super admin sees every branch with its own numbers', function () {
         ->assertOk()
         ->assertViewIs('dashboard-admin')
         ->assertSeeInOrder(['Alpha Branch', 'Bravo Branch'])
-        ->assertViewHas('groups', fn ($groups) => $groups->count() === 2 && $groups[1]['attention']['applications'] === 3);
+        ->assertViewHas('branches', fn ($branches) => $branches->count() === 2)
+        ->assertViewHas('counts', fn ($counts) => $counts->applications === 3);
 });
 
 test('empty states and links render for a quiet branch', function () {
@@ -67,15 +69,16 @@ test('empty states and links render for a quiet branch', function () {
     $this->actingAs(User::factory()->branchAdmin($branch)->create())
         ->get('/dashboard')
         ->assertOk()
-        ->assertSee('All caught up')
-        ->assertSee('Everyone has replied')
-        ->assertSee('No one has marked a day off yet.')
+        ->assertSee('Nothing needs you right now')
+        ->assertSee('No services this week.')
+        ->assertSee('Nothing has happened yet.')
         ->assertSee('/admin/events/create', false)
         ->assertSee('/admin/join-applications', false)
         ->assertSee('/admin/duty-swaps', false);
 });
 
-test('open slots show the gap and link to the event page', function () {
+test('services this week show the fill and link to the event page', function () {
+    $this->travelTo(now()->startOfWeek()->addHours(8));
     $branch = Branch::factory()->create();
     [$event, $role] = rosterEvent(quantity: 2, like: Event::factory()->create(['branch_id' => $branch->id]));
     $event->update(['name' => 'Sunday Gap Service', 'starts_at' => now()->addDays(2), 'ends_at' => now()->addDays(2)->addHours(2)]);
@@ -84,8 +87,8 @@ test('open slots show the gap and link to the event page', function () {
         ->get('/dashboard')
         ->assertOk()
         ->assertSee('Sunday Gap Service')
-        ->assertSee("{$role->name} 0 of 2")
-        ->assertSee('/admin/events/'.$event->id, false);
+        ->assertSee('0/2')
+        ->assertSee(e(route('roster.board', ['week' => now()->startOfWeek()->toDateString(), 'branch' => $branch->id])), false);
 });
 
 test('a branchless branch admin gets the admin view with an empty state and no admin links', function () {
@@ -95,12 +98,13 @@ test('a branchless branch admin gets the admin view with an empty state and no a
         ->assertOk()
         ->assertViewIs('dashboard-admin')
         ->assertSee('No branch is set up yet')
-        ->assertDontSee('Admin panel')
+        ->assertDontSee('data-admin-sidebar', false)
         ->assertDontSee('My upcoming duties');
     $this->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
-test('open slots show at most 6 events with a link to see more', function () {
+test('services this week show at most 6 with a link to see more', function () {
+    $this->travelTo(now()->startOfWeek()->addHours(8));
     $branch = Branch::factory()->create();
     foreach (range(1, 8) as $i) {
         [$event] = rosterEvent(like: Event::factory()->create(['branch_id' => $branch->id]));
@@ -110,7 +114,7 @@ test('open slots show at most 6 events with a link to see more', function () {
     $this->actingAs(User::factory()->branchAdmin($branch)->create())
         ->get('/dashboard')->assertOk()
         ->assertSee('Gap Event 6')->assertDontSee('Gap Event 7')
-        ->assertSee('+2 more');
+        ->assertSee('+ 2 more on the week board');
 });
 
 test('the admin dashboard does not hide content behind scroll reveal', function () {

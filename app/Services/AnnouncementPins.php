@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Announcement;
+use App\Models\Branch;
 use App\Models\User;
 use App\Notifications\AnnouncementPosted;
 use App\Support\SeenCount;
@@ -81,6 +82,20 @@ class AnnouncementPins
             ->orderByDesc('pinned_at')
             ->orderByDesc('id')
             ->get();
+    }
+
+    /**
+     * The admin home view: pins the viewer may see, narrowed to one branch (plus the all-branches pin) when $branch is chosen.
+     *
+     * @return Collection<int, Announcement>
+     */
+    public function pinnedForBranch(User $viewer, ?Branch $branch): Collection
+    {
+        return $this->pinnedFor($viewer)
+            ->when($branch !== null, fn (Collection $pins) => $pins->filter(
+                fn (Announcement $pin) => $pin->branch_id === null || (int) $pin->branch_id === (int) $branch->id,
+            ))
+            ->values();
     }
 
     /** How many members were sent this announcement (AnnouncementPosted notifications) and how many opened it. */

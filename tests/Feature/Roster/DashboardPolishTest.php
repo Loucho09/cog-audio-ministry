@@ -57,15 +57,14 @@ it('shows the real announcements card (not the placeholder) and has one h1', fun
     expect(substr_count($html, '<h1'))->toBe(1);
 });
 
-it('renders admin needs attention before quick actions as whole-card links', function () {
+it('renders the admin home with one h1, the to-do list before services, and the number boxes as links', function () {
     $branch = Branch::factory()->create();
     JoinApplication::factory()->pending()->count(2)->create(['branch_id' => $branch->id]);
 
     $html = $this->actingAs(User::factory()->branchAdmin($branch)->create())
         ->get('/dashboard')->assertOk()->getContent();
 
-    expect(strpos($html, 'Needs attention'))->toBeLessThan(strpos($html, 'Quick actions'))
-        ->and(strpos($html, 'Open slots'))->toBeLessThan(strpos($html, 'Quick actions'))
+    expect(strpos($html, 'data-todo-list'))->toBeLessThan(strpos($html, 'data-services'))
         ->and(substr_count($html, '<h1'))->toBe(1)
-        ->and($html)->toMatch('#<a href="[^"]*join-applications"[^>]*>\s*<span[^>]*>Join applications to review</span>#');
+        ->and($html)->toMatch('#<a href="[^"]*join-applications"[^>]*>\s*<span[^>]*>CH 01 — APPLICATIONS</span>#');
 });

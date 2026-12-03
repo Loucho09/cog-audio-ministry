@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CoverApprovalController;
 use App\Http\Controllers\DashboardController;
@@ -79,6 +80,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/roster/board/assignments/{assignment}', [RosterBoardController::class, 'undo'])->middleware('throttle:60,1')->name('roster.undo');
     Route::post('/roster/send', [RosterBoardController::class, 'send'])->middleware('throttle:10,1')->name('roster.send');
     Route::post('/swaps/{swap}/approve', [CoverApprovalController::class, 'approve'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.approve');
+    Route::post('/announcements/{announcement}/unpin', [AnnouncementPinController::class, 'destroy'])->whereNumber('announcement')->middleware('throttle:30,1')->name('announcements.unpin');
     Route::post('/swaps/{swap}/reject', [CoverApprovalController::class, 'reject'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.reject');
 });
 
