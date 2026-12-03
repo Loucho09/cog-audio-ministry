@@ -37,6 +37,7 @@ class Announcement extends Model
     {
         return [
             'is_pinned' => 'boolean',
+            'pinned_at' => 'datetime',
             'send_email' => 'boolean',
             'is_public' => 'boolean',
             'publish_at' => 'datetime',

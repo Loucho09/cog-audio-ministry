@@ -1,0 +1,114 @@
+<?php
+
+use App\Models\Announcement;
+use App\Models\Branch;
+use App\Models\User;
+use App\Services\AnnouncementPins;
+use Illuminate\Auth\Access\AuthorizationException;
+
+beforeEach(function () {
+    $this->pins = app(AnnouncementPins::class);
+    $this->own = Branch::factory()->create();
+    $this->other = Branch::factory()->create();
+});
+
+it('shows a member the all-branches pin first, then their own, never another branch', function () {
+    $ownPin = Announcement::factory()->pinned()->create(['branch_id' => $this->own->id]);
+    $allPin = Announcement::factory()->pinned()->allBranches()->create(['pinned_at' => now()->subDay()]);
+    Announcement::factory()->pinned()->create(['branch_id' => $this->other->id]);
+
+    $result = $this->pins->pinnedFor(User::factory()->member($this->own)->create());
+
+    expect($result->pluck('id')->all())->toBe([$allPin->id, $ownPin->id]);
+});
+
+it('blocks members from pinning and unpinning', function () {
+    $member = User::factory()->member($this->own)->create();
+    $a = Announcement::factory()->create(['branch_id' => $this->own->id]);
+
+    expect(fn () => $this->pins->pin($member, $a))->toThrow(AuthorizationException::class);
+    expect(fn () => $this->pins->unpin($member, $a))->toThrow(AuthorizationException::class);
+});
+
+it('lets a branch-admin pin and unpin their own branch', function () {
+    $admin = User::factory()->branchAdmin($this->own)->create();
+    $a = Announcement::factory()->create(['branch_id' => $this->own->id]);
+
+    $pinned = $this->pins->pin($admin, $a);
+    expect($pinned->is_pinned)->toBeTrue()->and($pinned->pinned_at)->not->toBeNull();
+
+    $unpinned = $this->pins->unpin($admin, $a);
+    expect($unpinned->is_pinned)->toBeFalse()->and($unpinned->pinned_at)->toBeNull();
+});
+
+it('blocks a branch-admin from other branches and all-branches announcements', function () {
+    $admin = User::factory()->branchAdmin($this->own)->create();
+    $foreign = Announcement::factory()->create(['branch_id' => $this->other->id]);
+    $all = Announcement::factory()->allBranches()->create();
+
+    expect(fn () => $this->pins->pin($admin, $foreign))->toThrow(AuthorizationException::class);
+    expect(fn () => $this->pins->pin($admin, $all))->toThrow(AuthorizationException::class);
+    expect(fn () => $this->pins->unpin($admin, $foreign))->toThrow(AuthorizationException::class);
+});
+
+it('returns own-branch and all-branches pins for a branch-admin', function () {
+    $admin = User::factory()->branchAdmin($this->own)->create();
+    $ownPin = Announcement::factory()->pinned()->create(['branch_id' => $this->own->id]);
+    $allPin = Announcement::factory()->pinned()->allBranches()->create();
+    Announcement::factory()->pinned()->create(['branch_id' => $this->other->id]);
+
+    expect($this->pins->pinnedFor($admin)->pluck('id')->all())->toBe([$allPin->id, $ownPin->id]);
+});
+
+it('lets a super-admin pin anywhere and see every pin', function () {
+    $super = User::factory()->superAdmin()->create();
+    $a = Announcement::factory()->create(['branch_id' => $this->own->id]);
+    $all = Announcement::factory()->allBranches()->create();
+    $b = Announcement::factory()->create(['branch_id' => $this->other->id]);
+
+    $this->pins->pin($super, $a);
+    $this->pins->pin($super, $b);
+    $this->pins->pin($super, $all);
+
+    $result = $this->pins->pinnedFor($super);
+    expect($result)->toHaveCount(3)
+        ->and($result->first()->id)->toBe($all->id)
+        ->and($result->pluck('id')->sort()->values()->all())->toBe(collect([$a->id, $b->id, $all->id])->sort()->values()->all());
+});
+
+it('returns nothing for guests and redirects /dashboard to login', function () {
+    Announcement::factory()->pinned()->allBranches()->create();
+
+    expect($this->pins->pinnedFor(null))->toBeEmpty();
+    $this->get('/dashboard')->assertRedirect(route('login'));
+});
+
+it('unpins the previous pin in the same scope only', function () {
+    $admin = User::factory()->branchAdmin($this->own)->create();
+    $super = User::factory()->superAdmin()->create();
+    $old = Announcement::factory()->pinned()->create(['branch_id' => $this->own->id]);
+    $new = Announcement::factory()->create(['branch_id' => $this->own->id]);
+    $otherPin = Announcement::factory()->pinned()->create(['branch_id' => $this->other->id]);
+    $allPin = Announcement::factory()->pinned()->allBranches()->create();
+
+    $this->pins->pin($admin, $new);
+
+    expect($old->fresh()->is_pinned)->toBeFalse()
+        ->and($old->fresh()->pinned_at)->toBeNull()
+        ->and($new->fresh()->is_pinned)->toBeTrue()
+        ->and($otherPin->fresh()->is_pinned)->toBeTrue()
+        ->and($allPin->fresh()->is_pinned)->toBeTrue();
+
+    $newAll = Announcement::factory()->allBranches()->create();
+    $this->pins->pin($super, $newAll);
+    expect($allPin->fresh()->is_pinned)->toBeFalse()->and($new->fresh()->is_pinned)->toBeTrue();
+});
+
+it('ignores draft, scheduled and expired pins', function () {
+    $member = User::factory()->member($this->own)->create();
+    Announcement::factory()->pinned()->draft()->create(['branch_id' => $this->own->id]);
+    Announcement::factory()->pinned()->scheduled()->create(['branch_id' => $this->own->id]);
+    Announcement::factory()->pinned()->expired()->allBranches()->create();
+
+    expect($this->pins->pinnedFor($member))->toBeEmpty();
+});
