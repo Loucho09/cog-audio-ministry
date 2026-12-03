@@ -4,14 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\UpcomingServices;
 use App\Enums\DutyStatus;
-use App\Filament\Pages\Reports;
 use App\Filament\Resources\Announcements\AnnouncementResource;
-use App\Filament\Resources\DutySwaps\DutySwapResource;
-use App\Filament\Resources\Equipment\EquipmentItemResource;
-use App\Filament\Resources\Events\EventResource;
-use App\Filament\Resources\JoinApplications\JoinApplicationResource;
-use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
-use App\Filament\Resources\Users\UserResource;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
@@ -25,6 +18,7 @@ use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\EquipmentLoanService;
 use App\Services\TrainingRecordService;
+use App\Support\AdminLinks;
 use App\Support\MemberHome;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -175,19 +169,7 @@ class DashboardController extends Controller
             'activity' => $this->overview->recentActivity($user, $branch),
             'pins' => $pins,
             'borrowed' => $this->loans->openLoansOf($user),
-            'links' => [
-                'board' => route('roster.board', array_filter(['branch' => $branch?->id])),
-                'event' => EventResource::getUrl('create'),
-                'events' => EventResource::getUrl('index'),
-                'announcement' => AnnouncementResource::getUrl('create'),
-                'announcements' => AnnouncementResource::getUrl('index'),
-                'members' => UserResource::getUrl('index'),
-                'applications' => JoinApplicationResource::getUrl('index'),
-                'swaps' => DutySwapResource::getUrl('index'),
-                'gear' => EquipmentItemResource::getUrl('index'),
-                'training' => TrainingRecordResource::getUrl('index'),
-                'reports' => Reports::getUrl(),
-            ],
+            'links' => AdminLinks::for($branch),
         ]);
     }
 }

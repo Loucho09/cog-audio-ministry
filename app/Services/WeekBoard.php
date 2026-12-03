@@ -17,6 +17,7 @@ use App\Support\CopyWeekResult;
 use App\Support\Seat;
 use App\Support\WeekView;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -24,7 +25,7 @@ use Throwable;
 /**
  * The admin week board: one week, one branch, all its seats. The board page only prints what this returns.
  *
- * Scoping: a branch-admin always gets their own branch (a branch id from the URL is ignored); the super-admin
+ * Scoping: a branch-admin always gets their own branch (asking for another branch id is a 403); the super-admin
  * picks a branch (default: the main one). Reads go through Event/DutySwap/DutyAssignment::visibleTo and
  * DutyRosterService::seatsBetween; assigning reuses DutyRosterService::assign, so the conflict, availability
  * and guest rules are not copied here. Members and branch-less admins are refused (RosterRuleViolation).
@@ -47,11 +48,18 @@ class WeekBoard
         return $date->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
     }
 
-    /** @throws RosterRuleViolation when the person may not run a roster, or has no branch to run */
+    /**
+     * @throws RosterRuleViolation when the person may not run a roster, or has no branch to run
+     * @throws AuthorizationException when a branch-admin asks for another branch (403)
+     */
     public function branchFor(User $admin, ?int $branchId = null): Branch
     {
         if (! $admin->isAdminRole()) {
             throw new RosterRuleViolation('Only admins can manage the roster.');
+        }
+
+        if (! $admin->hasRole('super-admin') && $branchId !== null && $branchId !== (int) $admin->branch_id) {
+            throw new AuthorizationException('That branch is not yours to manage.');
         }
 
         if ($admin->hasRole('super-admin')) {
@@ -159,7 +167,8 @@ class WeekBoard
      * Never overwrites: seats that already have someone stay as they are, and anyone who is busy, away, or
      * said no is skipped. Nobody is messaged (use sendToMembers). Returns what it did (see CopyWeekResult::summary()).
      *
-     * @throws RosterRuleViolation for a non-admin or a branch that is not theirs
+     * @throws RosterRuleViolation for a non-admin
+     * @throws AuthorizationException for a branch-admin and a branch that is not theirs
      */
     public function copyLastWeek(User $admin, Branch $branch, CarbonImmutable $monday): CopyWeekResult
     {
@@ -248,7 +257,8 @@ class WeekBoard
      * Tells members about the "Please reply" duties of this week that they were not told about yet,
      * through the existing DutyAssigned notification. One message per duty. Returns how many were sent.
      *
-     * @throws RosterRuleViolation for a non-admin or a branch that is not theirs
+     * @throws RosterRuleViolation for a non-admin
+     * @throws AuthorizationException for a branch-admin and a branch that is not theirs
      */
     public function sendToMembers(User $admin, Branch $branch, CarbonImmutable $monday): int
     {

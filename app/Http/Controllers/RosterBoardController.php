@@ -14,6 +14,7 @@ use App\Models\Event;
 use App\Models\User;
 use App\Services\DutyRosterService;
 use App\Services\WeekBoard;
+use App\Support\AdminLinks;
 use App\Support\Seat;
 use App\Support\WeekView;
 use Closure;
@@ -47,6 +48,9 @@ class RosterBoardController extends Controller
             'week' => $week,
             'branches' => $user->hasRole('super-admin') ? Branch::query()->orderBy('name')->get(['id', 'name']) : collect(),
             'picker' => $this->picker($request, $week),
+            // Phone bottom menu, the same one as the admin home (partials.admin-home.bottom-menu).
+            'branch' => $week->branch,
+            'links' => AdminLinks::for($week->branch),
         ]);
     }
 

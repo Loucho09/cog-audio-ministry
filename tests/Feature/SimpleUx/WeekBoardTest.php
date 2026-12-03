@@ -14,6 +14,7 @@ use App\Notifications\DutyAssigned;
 use App\Services\WeekBoard;
 use App\Support\Seat;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Notification;
 
 function wbMonday(int $weeksAhead = 2): CarbonImmutable
@@ -70,13 +71,14 @@ it('builds the week with seats, the empty count and the unsent count', function 
         ->and($week->unsent)->toBe(1);
 });
 
-it('keeps other branches off the board of a branch admin, even with a branch id in the request', function () {
+it('refuses a branch admin who asks for another branch, and keeps their own branch working', function () {
     $other = Branch::factory()->create();
     wbEvent($other, $this->monday);
+    wbEvent($this->branch, $this->monday);
 
-    $week = wbBoard()->week($this->admin, $this->monday, $other->id);
-
-    expect($week->branch->id)->toBe($this->branch->id)->and($week->cards)->toBeEmpty();
+    expect(fn () => wbBoard()->week($this->admin, $this->monday, $other->id))->toThrow(AuthorizationException::class)
+        ->and(wbBoard()->week($this->admin, $this->monday, $this->branch->id)->cards)->toHaveCount(1)
+        ->and(wbBoard()->week($this->admin, $this->monday)->branch->id)->toBe($this->branch->id);
 });
 
 it('lets the super-admin pick a branch', function () {
@@ -142,7 +144,7 @@ it('skips people who are away when copying last week', function () {
 
 it('does not copy for a branch that is not the admins', function () {
     wbBoard()->copyLastWeek($this->admin, Branch::factory()->create(), $this->monday);
-})->throws(RosterRuleViolation::class);
+})->throws(AuthorizationException::class);
 
 it('tells members once, and only those not told yet', function () {
     [$event, $role] = wbEvent($this->branch, $this->monday, qty: 2);
@@ -167,7 +169,7 @@ it('does not tell people twice', function () {
 });
 
 it('does not send for another branch or for a member', function () {
-    expect(fn () => wbBoard()->sendToMembers($this->admin, Branch::factory()->create(), $this->monday))->toThrow(RosterRuleViolation::class)
+    expect(fn () => wbBoard()->sendToMembers($this->admin, Branch::factory()->create(), $this->monday))->toThrow(AuthorizationException::class)
         ->and(fn () => wbBoard()->sendToMembers(User::factory()->member($this->branch)->create(), $this->branch, $this->monday))->toThrow(RosterRuleViolation::class);
 });
 
@@ -192,7 +194,7 @@ it('opens the picker for an empty spot and strikes people who are away', functio
 
     $this->actingAs($this->admin)
         ->get(route('roster.board', ['week' => $this->monday->toDateString(), 'pick' => $event->id.'-'.$role->id]))
-        ->assertOk()->assertSee('Tap an empty spot')->assertSee('Carlo · free', false)->assertSee('Paul · away', false)->assertSee('+ Guest name');
+        ->assertOk()->assertSee('Assign Camera')->assertSee('Free that day')->assertSee('Carlo, free', false)->assertSee('Paul, away', false)->assertSee('+ Guest name');
 });
 
 it('assigns from the picker quietly, then tells members on Send', function () {

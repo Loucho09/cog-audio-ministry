@@ -1,9 +1,27 @@
-{{-- Admin week board. $week = App\Support\WeekView, $branches = branch list for the super-admin (empty otherwise). --}}
+{{-- Admin week board. $week = App\Support\WeekView, $branches = branch list for the super-admin (empty otherwise), $picker = the open "+ Assign" spot or null,
+     $branch + $links = the phone bottom menu (same as the admin home).
+     Phone (below md): header with week arrows, service chips, ONE service card at a time (Alpine, no reload), the picker as a bottom sheet,
+     a sticky Copy / Send bar above the bottom menu. md+: the service grid and header buttons as before. Every number comes from WeekBoard. --}}
 @php
     $tz = config('app.timezone');
     $isSuper = auth()->user()->hasRole('super-admin');
     $boardUrl = fn (array $extra = []) => route('roster.board', array_filter(['week' => $week->monday->toDateString(), 'branch' => $isSuper ? $week->branch->id : null] + $extra));
     $short = fn ($at) => $at->timezone($tz)->format($at->timezone($tz)->minute ? 'D g:iA' : 'D gA');
+    $clock = fn ($at) => $at->timezone($tz)->format($at->timezone($tz)->minute ? 'g:i A' : 'g A');
+    $weekHidden = ['week' => $week->monday->toDateString()] + ($isSuper ? ['branch' => $week->branch->id] : []);
+
+    // Phone: which service card shows first. The open picker's service, else the first that needs someone, else the first.
+    $selected = $picker
+        ? $week->cards->search(fn (array $card) => $card['event']->id === $picker['event']->id)
+        : $week->cards->search(fn (array $card) => $card['seats']->contains(fn ($seat) => $seat->needsSomeone()));
+    $selected = $selected === false ? 0 : $selected;
+
+    $seatWord = fn ($seat) => match ($seat->state) {
+        \App\Support\Seat::YES => [__('terms.board.seat_yes'), 'text-primary-dark dark:text-primary'],
+        \App\Support\Seat::DECLINED => [__('terms.board.seat_declined'), 'text-accent-text'],
+        \App\Support\Seat::EMPTY => [__('terms.board.seat_empty'), 'text-muted'],
+        default => [$seat->assignment?->status === \App\Enums\DutyStatus::SwapRequested ? __('terms.board.seat_cover') : __('terms.board.seat_waiting'), 'text-muted'],
+    };
 @endphp
 
 <x-app-layout :title="__('terms.board.week_board')">
@@ -14,8 +32,32 @@
         <p role="alert" class="mb-4 rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
     @endif
 
-    <section aria-labelledby="board-heading" class="space-y-5">
-        <div class="flex flex-wrap items-start justify-between gap-4">
+    <section aria-labelledby="board-heading" class="space-y-5 pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-0">
+        {{-- Phone header: label, week arrows, range and the empty / cover readout. --}}
+        <header class="flex flex-col gap-3 md:hidden" data-board-phone-header>
+            <p class="t-label text-muted">{{ __('terms.board.phone_label', ['branch' => $week->branch->name]) }}</p>
+            <div class="flex items-center justify-between gap-3">
+                <a href="{{ $boardUrl(['week' => $week->monday->subWeek()->toDateString()]) }}" aria-label="{{ __('terms.board.prev_week') }}" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console border border-control bg-surface text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <div class="flex min-w-0 flex-col items-center text-center">
+                    <h1 class="text-xl font-bold text-text">{{ $week->monday->format('M j') }} – {{ $week->monday->addDays(6)->format('M j') }}</h1>
+                    <p class="t-label {{ $week->needsSomeone > 0 || $week->covers->isNotEmpty() ? 'text-accent-text' : 'text-muted' }}">
+                        @if ($week->needsSomeone === 0 && $week->covers->isEmpty())
+                            {{ __('terms.board.all_filled') }}
+                        @else
+                            {{ __('terms.board.empty_short', ['count' => $week->needsSomeone]) }} · {{ trans_choice('terms.board.cover_short', $week->covers->count(), ['count' => $week->covers->count()]) }}
+                        @endif
+                    </p>
+                </div>
+                <a href="{{ $boardUrl(['week' => $week->monday->addWeek()->toDateString()]) }}" aria-label="{{ __('terms.board.next_week') }}" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console border border-control bg-surface text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+                </a>
+            </div>
+        </header>
+
+        {{-- PC and tablet header. --}}
+        <div class="hidden flex-wrap items-start justify-between gap-4 md:flex">
             <div class="min-w-0">
                 <p class="t-label">{{ __('terms.board.label') }} · {{ $week->branch->name }}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -28,19 +70,17 @@
                 </div>
             </div>
 
-            <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <form method="POST" action="{{ route('roster.copy') }}" data-submit-guard class="sm:w-auto">
+            <div class="flex w-auto flex-row gap-3">
+                <form method="POST" action="{{ route('roster.copy') }}" data-submit-guard data-board-action="copy">
                     @csrf
-                    <input type="hidden" name="week" value="{{ $week->monday->toDateString() }}">
-                    @if ($isSuper) <input type="hidden" name="branch" value="{{ $week->branch->id }}"> @endif
+                    @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
                     <x-ux-button type="submit" class="w-full">
                         <x-tabler-icon name="copy" class="h-4 w-4" />{{ __('terms.board.copy_last_week') }}
                     </x-ux-button>
                 </form>
-                <form method="POST" action="{{ route('roster.send') }}" data-submit-guard class="sm:w-auto">
+                <form method="POST" action="{{ route('roster.send') }}" data-submit-guard data-board-action="send">
                     @csrf
-                    <input type="hidden" name="week" value="{{ $week->monday->toDateString() }}">
-                    @if ($isSuper) <input type="hidden" name="branch" value="{{ $week->branch->id }}"> @endif
+                    @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
                     <x-ux-button type="submit" :variant="$week->unsent > 0 ? 'primary' : 'ghost'" class="w-full" :disabled="$week->unsent === 0">
                         <x-tabler-icon name="send" class="h-4 w-4" />{{ $week->unsent > 0 ? __('terms.board.send_count', ['count' => $week->unsent]) : __('terms.board.send') }}
                     </x-ux-button>
@@ -48,17 +88,19 @@
             </div>
         </div>
 
-        {{-- Week and branch picker: plain links and one GET form, no script. --}}
+        {{-- Week and branch picker: plain links and one GET form, no script. Phones use the arrows above; the branch picker shows on every size. --}}
         <nav aria-label="{{ __('terms.board.week_board') }}" class="flex flex-wrap items-center gap-3">
-            <x-ux-button :href="$boardUrl(['week' => $week->monday->subWeek()->toDateString()])">{{ __('terms.board.prev_week') }}</x-ux-button>
-            <x-ux-button :href="route('roster.board', array_filter(['branch' => $isSuper ? $week->branch->id : null]))">{{ __('terms.board.this_week') }}</x-ux-button>
-            <x-ux-button :href="$boardUrl(['week' => $week->monday->addWeek()->toDateString()])">{{ __('terms.board.next_week') }}</x-ux-button>
+            <div class="hidden flex-wrap items-center gap-3 md:flex">
+                <x-ux-button :href="$boardUrl(['week' => $week->monday->subWeek()->toDateString()])">{{ __('terms.board.prev_week') }}</x-ux-button>
+                <x-ux-button :href="route('roster.board', array_filter(['branch' => $isSuper ? $week->branch->id : null]))">{{ __('terms.board.this_week') }}</x-ux-button>
+                <x-ux-button :href="$boardUrl(['week' => $week->monday->addWeek()->toDateString()])">{{ __('terms.board.next_week') }}</x-ux-button>
+            </div>
 
             @if ($isSuper && $branches->count() > 1)
-                <form method="GET" action="{{ route('roster.board') }}" class="flex items-center gap-2">
+                <form method="GET" action="{{ route('roster.board') }}" class="flex w-full items-center gap-2 md:w-auto">
                     <input type="hidden" name="week" value="{{ $week->monday->toDateString() }}">
                     <label for="board-branch" class="t-label">{{ __('terms.board.branch') }}</label>
-                    <select id="board-branch" name="branch" class="min-h-11 rounded-console border border-control bg-surface px-3 text-sm text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-signal">
+                    <select id="board-branch" name="branch" class="min-h-11 min-w-0 flex-1 rounded-console border border-control bg-surface px-3 text-sm text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-signal md:flex-none">
                         @foreach ($branches as $option)
                             <option value="{{ $option->id }}" @selected($option->id === $week->branch->id)>{{ $option->name }}</option>
                         @endforeach
@@ -104,17 +146,70 @@
         @if ($week->cards->isEmpty())
             <p class="rounded-console border border-dashed border-muted p-5 text-sm text-text">{{ __('terms.board.no_services') }}</p>
         @else
-            <div x-data="{ tab: 0 }" class="space-y-4">
-            {{-- Phones: one service at a time. Without script every service stays visible. --}}
-            <div x-cloak role="group" aria-label="{{ __('terms.board.tabs') }}" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:hidden">
+            {{-- Phone: service chips, then one service card at a time. --}}
+            <div x-data="{ tab: {{ $selected }} }" class="space-y-4 md:hidden" data-board-phone>
+                <div role="group" aria-label="{{ __('terms.board.pick_service') }}" class="flex flex-wrap gap-2">
+                    @foreach ($week->cards as $card)
+                        @php
+                            $chip = $card['event']->starts_at->timezone($tz)->format('D').' · '.$clock($card['event']->starts_at);
+                            $empty = $card['seats']->filter(fn ($seat) => $seat->needsSomeone())->count();
+                            $on = $loop->index === $selected;
+                            $offLook = $empty > 0 ? 'border-accent/50 bg-surface text-text' : 'border-border bg-surface text-text';
+                        @endphp
+                        <button type="button" data-service-chip="{{ $card['event']->id }}"
+                            x-on:click="tab = {{ $loop->index }}"
+                            x-bind:aria-pressed="(tab === {{ $loop->index }}).toString()" aria-pressed="{{ $on ? 'true' : 'false' }}"
+                            x-bind:class="tab === {{ $loop->index }} ? 'border-button bg-button text-white' : '{{ $offLook }}'"
+                            @if ($empty > 0) aria-label="{{ trans_choice('terms.board.chip_needs', $empty, ['service' => $chip, 'count' => $empty]) }}" @endif
+                            class="inline-flex min-h-11 items-center rounded-console border px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal {{ $on ? 'border-button bg-button text-white' : $offLook }}">{{ $chip }}</button>
+                    @endforeach
+                </div>
+
                 @foreach ($week->cards as $card)
-                    <button type="button" x-on:click="tab = {{ $loop->index }}" x-bind:aria-pressed="(tab === {{ $loop->index }}).toString()" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" x-bind:class="tab === {{ $loop->index }} ? 'border-primary bg-primary/10 text-text' : 'border-control text-muted'" class="inline-flex min-h-11 shrink-0 items-center rounded-console border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ $card['event']->starts_at->timezone($tz)->format('D g:i A') }}</button>
+                    @php
+                        $event = $card['event'];
+                        $filled = $card['seats']->reject(fn ($seat) => $seat->needsSomeone())->count();
+                        $when = $short($event->starts_at);
+                    @endphp
+                    <section aria-labelledby="phone-card-{{ $event->id }}" data-phone-card="{{ $event->id }}" data-filled="{{ $filled }}" data-seats="{{ $card['seats']->count() }}"
+                        x-show="tab === {{ $loop->index }}" @if ($loop->index !== $selected) x-cloak @endif
+                        class="rounded-console border border-border bg-surface">
+                        <div class="border-b border-border p-4">
+                            <h2 id="phone-card-{{ $event->id }}" class="break-words text-lg font-bold leading-snug text-text">{{ $event->name }}</h2>
+                            <p class="t-label mt-0.5 text-muted">{{ $event->starts_at->timezone($tz)->format('D d') }} · {{ $clock($event->starts_at) }} · {{ __('terms.board.filled_of', ['filled' => $filled, 'total' => $card['seats']->count()]) }}</p>
+                        </div>
+                        <ul>
+                            @foreach ($card['seats'] as $seat)
+                                @php [$word, $wordClass] = $seatWord($seat); @endphp
+                                <li class="flex items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                                    <span class="min-w-0 flex-1 break-words text-sm font-semibold text-text">{{ $seat->role->name }}</span>
+                                    <div class="w-[9.5rem] shrink-0">
+                                        @if ($seat->needsSomeone() && ! $event->hasStarted())
+                                            @if ($seat->state === \App\Support\Seat::DECLINED && $seat->name())
+                                                <p class="mb-1 truncate font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-accent-text">{{ $seat->name() }} · {{ $word }}</p>
+                                            @endif
+                                            <a href="{{ $boardUrl(['pick' => $event->id.'-'.$seat->role->id]) }}#picker" data-assign="{{ $event->id }}-{{ $seat->role->id }}"
+                                                aria-label="{{ __('terms.board.assign_spot', ['role' => $seat->role->name, 'when' => $when]) }}"
+                                                class="flex min-h-11 w-full items-center justify-center rounded-console border border-dashed border-primary bg-primary/5 px-3 text-sm font-semibold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:text-primary">{{ __('terms.board.assign') }}</a>
+                                        @else
+                                            <div class="flex min-h-11 flex-col justify-center rounded-console border border-border px-3 py-1">
+                                                <span class="truncate text-sm text-text">{{ $seat->name() ?? __('terms.board.nobody') }}</span>
+                                                <span class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] {{ $wordClass }}">{{ $word }}</span>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
                 @endforeach
             </div>
-            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+            {{-- Tablet and PC: every service at once. --}}
+            <ul class="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
                 @foreach ($week->cards as $card)
                     @php $event = $card['event']; @endphp
-                    <li class="min-w-0" data-board-event="{{ $event->id }}" x-bind:class="tab !== {{ $loop->index }} ? 'hidden sm:block' : ''">
+                    <li class="min-w-0" data-board-event="{{ $event->id }}">
                         <article class="h-full rounded-console border border-border bg-surface p-4">
                             <h2 class="text-lg font-semibold leading-snug text-text">{{ $short($event->starts_at) }}</h2>
                             <p class="text-sm text-muted">{{ $event->name }}</p>
@@ -129,17 +224,15 @@
                     </li>
                 @endforeach
             </ul>
-            </div>
         @endif
 
         @if (session('undo_id'))
-            <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" role="status" aria-live="polite" class="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-console border border-border bg-surface px-4 py-2 text-sm text-text shadow-lg">
+            <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" role="status" aria-live="polite" class="fixed inset-x-3 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-console border border-border bg-surface px-4 py-2 text-sm text-text shadow-lg md:bottom-4">
                 <span class="min-w-0">{{ __('terms.board.undo_toast', ['name' => session('undo_name')]) }}</span>
                 <form method="POST" action="{{ route('roster.undo', session('undo_id')) }}" data-submit-guard>
                     @csrf
                     @method('DELETE')
-                    <input type="hidden" name="week" value="{{ $week->monday->toDateString() }}">
-                    @if ($isSuper) <input type="hidden" name="branch" value="{{ $week->branch->id }}"> @endif
+                    @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
                     <button type="submit" class="inline-flex min-h-11 items-center rounded-console border border-control px-4 font-semibold text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ __('terms.board.undo') }}</button>
                 </form>
             </div>
@@ -148,40 +241,70 @@
         @if ($picker)
             @php
                 $spot = $short($picker['event']->starts_at).' · '.$picker['role']->name;
-                $hidden = ['week' => $week->monday->toDateString(), 'event_id' => $picker['event']->id, 'duty_role_id' => $picker['role']->id] + ($isSuper ? ['branch' => $week->branch->id] : []);
+                $hidden = $weekHidden + ['event_id' => $picker['event']->id, 'duty_role_id' => $picker['role']->id];
+                [$free, $blocked] = $picker['candidates']->partition(fn (array $row) => $row['state'] === 'free');
             @endphp
-            <section id="picker" aria-labelledby="picker-heading" tabindex="-1" class="rounded-console border border-primary/40 bg-surface p-4" x-data="{ guest: false }">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <h2 id="picker-heading" class="text-base font-semibold text-text">{{ __('terms.board.pick_title', ['spot' => $spot]) }}</h2>
+            {{-- Phone: a bottom sheet over the board (the backdrop link closes it). md+: an inline panel under the services. --}}
+            <a href="{{ $boardUrl() }}" aria-label="{{ __('terms.board.close') }}" tabindex="-1" class="fixed inset-0 z-[55] bg-black/40 md:hidden"></a>
+            <section id="picker" aria-labelledby="picker-heading" tabindex="-1" data-picker
+                x-data="{ guest: false, q: '', shows(name) { return name.includes(this.q.trim().toLowerCase()) }, get none() { return this.q.trim() !== '' && ! [...this.$root.querySelectorAll('[data-name]')].some(el => this.shows(el.dataset.name)) } }"
+                x-init="$el.focus({ preventScroll: true })"
+                class="fixed inset-x-0 bottom-0 z-[60] max-h-[85vh] overflow-y-auto rounded-t-console border border-primary/40 bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] focus:outline-none md:static md:z-auto md:max-h-none md:overflow-visible md:rounded-console md:pb-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 id="picker-heading" class="break-words text-base font-bold text-text">{{ __('terms.board.assign_title', ['role' => $picker['role']->name]) }}</h2>
+                        <p class="t-label mt-0.5 text-muted">{{ $short($picker['event']->starts_at) }} · {{ $picker['event']->name }}</p>
+                    </div>
                     <x-ux-button :href="$boardUrl()">{{ __('terms.board.close') }}</x-ux-button>
                 </div>
-                <p class="mt-1 text-sm text-muted">{{ __('terms.board.pick_hint') }}</p>
+                <p class="mt-2 text-sm text-muted">{{ __('terms.board.pick_hint') }}</p>
 
-                <form method="POST" action="{{ route('roster.assign') }}" data-submit-guard class="mt-3">
-                    @csrf
-                    @foreach ($hidden as $name => $value)
-                        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-                    @endforeach
-                    <ul class="flex flex-wrap gap-2">
-                        @foreach ($picker['candidates'] as $row)
-                            <li>
-                                @if ($row['state'] === 'free')
-                                    <button type="submit" name="user_id" value="{{ $row['user']->id }}" class="inline-flex min-h-11 items-center rounded-console border border-control px-4 text-sm text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ $row['user']->name }} · {{ __('terms.board.free') }}</button>
-                                @else
-                                    <span class="inline-flex min-h-11 items-center rounded-console border border-border px-4 text-sm text-muted line-through" aria-disabled="true" aria-label="{{ $row['user']->name }}, {{ __('terms.board.'.$row['state']) }}">{{ $row['user']->name }} · {{ __('terms.board.'.$row['state']) }}</span>
-                                @endif
-                            </li>
+                @if ($picker['candidates']->isEmpty())
+                    <p class="mt-3 rounded-console border border-dashed border-muted p-4 text-sm text-text">{{ __('terms.board.no_members') }}</p>
+                @else
+                    <label for="picker-search" class="mt-3 block text-sm text-body">{{ __('terms.board.search') }}</label>
+                    <input id="picker-search" type="search" x-model="q" autocomplete="off" placeholder="{{ __('terms.board.search_placeholder') }}" class="mt-1 block min-h-11 w-full rounded-console border border-control bg-surface px-3 text-[0.9375rem] text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-signal">
+
+                    <form method="POST" action="{{ route('roster.assign') }}" data-submit-guard class="mt-3">
+                        @csrf
+                        @foreach ($hidden as $name => $value)
+                            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                         @endforeach
-                        <li>
-                            <button type="button" x-on:click="guest = ! guest" x-bind:aria-expanded="guest.toString()" aria-expanded="false" class="inline-flex min-h-11 items-center rounded-console border border-control px-4 text-sm text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ __('terms.board.guest') }}</button>
-                        </li>
-                    </ul>
-                </form>
+                        @if ($free->isNotEmpty())
+                            <p class="t-label text-muted">{{ __('terms.board.free_that_day') }}</p>
+                            <ul class="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap">
+                                @foreach ($free as $row)
+                                    <li data-name="{{ mb_strtolower($row['user']->name) }}" x-show="shows($el.dataset.name)">
+                                        <button type="submit" name="user_id" value="{{ $row['user']->id }}" aria-label="{{ $row['user']->name }}, {{ __('terms.board.free') }}" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-console border border-border bg-surface px-3 text-left text-[0.9375rem] text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal md:w-auto">
+                                            <span class="min-w-0 break-words">{{ $row['user']->name }}</span>
+                                            <span class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted">{{ __('terms.board.free') }}</span>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($blocked->isNotEmpty())
+                            <p class="t-label mt-4 text-muted">{{ __('terms.board.not_free') }}</p>
+                            <ul class="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap">
+                                @foreach ($blocked as $row)
+                                    <li data-name="{{ mb_strtolower($row['user']->name) }}" x-show="shows($el.dataset.name)">
+                                        <span aria-disabled="true" aria-label="{{ $row['user']->name }}, {{ __('terms.board.'.$row['state']) }}" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-console border border-border px-3 text-[0.9375rem] text-muted md:w-auto">
+                                            <span class="min-w-0 break-words line-through">{{ $row['user']->name }}</span>
+                                            <span class="font-mono text-[0.6875rem] uppercase tracking-[0.08em]" data-state="{{ $row['state'] }}">{{ __('terms.board.'.$row['state']) }}</span>
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <p x-show="none" x-cloak role="status" aria-live="polite" class="mt-3 text-sm text-muted">{{ __('terms.board.no_match') }}</p>
+                    </form>
+                @endif
+
+                <button type="button" x-on:click="guest = ! guest" x-bind:aria-expanded="guest.toString()" aria-expanded="false" class="mt-4 inline-flex min-h-11 items-center rounded-console border border-control px-4 text-sm text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ __('terms.board.guest') }}</button>
 
                 <form method="POST" action="{{ route('roster.guest') }}" data-submit-guard x-show="guest" x-cloak class="mt-3 flex flex-wrap items-end gap-3">
                     @csrf
                     @foreach ($hidden as $name => $value)
-                        @continue($name === 'user_id')
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                     @endforeach
                     <div class="min-w-0 flex-1">
@@ -195,4 +318,20 @@
 
         <p class="font-mono text-xs text-muted">{{ __('terms.board.legend') }}</p>
     </section>
+
+    {{-- Phone: Copy / Send stay one tap away, just above the bottom menu. Same forms and rules as the header buttons on bigger screens. --}}
+    <div role="group" aria-label="{{ __('terms.board.week_actions') }}" data-board-bar class="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-2.5 border-t border-border bg-surface px-5 py-3 md:hidden">
+        <form method="POST" action="{{ route('roster.copy') }}" data-submit-guard data-board-action="copy" class="min-w-0">
+            @csrf
+            @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
+            <button type="submit" class="flex min-h-12 w-full items-center justify-center rounded-console border border-control bg-surface px-2 text-center text-sm font-semibold leading-tight text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ __('terms.board.copy_last_week') }}</button>
+        </form>
+        <form method="POST" action="{{ route('roster.send') }}" data-submit-guard data-board-action="send" class="min-w-0">
+            @csrf
+            @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
+            <button type="submit" @disabled($week->unsent === 0) class="flex min-h-12 w-full items-center justify-center rounded-console border px-2 text-center text-sm font-semibold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed {{ $week->unsent > 0 ? 'border-button bg-button text-white hover:bg-button/90' : 'border-border bg-surface text-muted' }}">{{ $week->unsent > 0 ? __('terms.board.send_count', ['count' => $week->unsent]) : __('terms.board.send') }}</button>
+        </form>
+    </div>
+
+    @include('partials.admin-home.bottom-menu', ['current' => 'board'])
 </x-app-layout>
