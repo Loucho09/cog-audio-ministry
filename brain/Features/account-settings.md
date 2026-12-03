@@ -1,5 +1,5 @@
 # Account settings
-Status: done (v1, 2026-12-03, on `feature/account-settings`, not merged)
+Status: done (v1, 2026-12-03, on `feature/account-settings`, NOT merged; merge after [[admin-dashboard-mix]])
 Phase: 7 (post-launch feature, queued after [[admin-dashboard-mix]])
 Goal: Every signed-in account (member, branch-admin, super-admin) has one Settings page where they change their own preferences.
 Users: member | branch-admin | super-admin
@@ -36,3 +36,13 @@ Built (v1, 2026-12-03):
 - Theme: account theme applied before paint (`x-site.theme-script`); navbar toggle saves it when signed in.
 - Tests: `tests/Feature/Settings/*`.
 - Follow-ups: Backlog "Account settings v2 follow-ups".
+
+Reviewer round (2026-12-03):
+- Reviewed b9bb746..aa891bd: no must-fix. Fixes in commit 42dcb01:
+  - DutyDeclined and GearReturnReminder emails use lang `mail_text` keys (no hardcoded English).
+  - `SetUserLocale` registered as Livewire persistent middleware.
+  - Theme sync only when the account value changed; a failed save keeps the local choice ([[theme-sync-account]]).
+  - Navbar toggle reads CSRF from meta and checks `res.ok`.
+  - Email type switches disabled when the profile master switch is off.
+  - Reminders hint uses `config('ministry.reminders.soon_hours')`.
+  - New tests added. Full suite: 1777 passed, 1 skipped.
