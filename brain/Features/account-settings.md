@@ -1,5 +1,5 @@
 # Account settings
-Status: planned
+Status: done (v1, 2026-12-03, on `feature/account-settings`, not merged)
 Phase: 7 (post-launch feature, queued after [[admin-dashboard-mix]])
 Goal: Every signed-in account (member, branch-admin, super-admin) has one Settings page where they change their own preferences.
 Users: member | branch-admin | super-admin
@@ -27,3 +27,12 @@ Design note (2026-12-03):
 - Links: top navbar (icon between sm and lg, word on PC; text row in the phone menu), member sidebar, admin sidebar + "More" sheet, Filament user menu.
 Tasks: [[account-settings-tasks]]
 Notes / decisions: requested by owner 2026-12-03 after seeing Tagalog text on the English dashboard.
+
+Built (v1, 2026-12-03):
+- Module `App\Services\AccountSettings` ([[account-settings-interface]]); migration [[account-settings-migration]]; Tagalog scope and TODOs [[tagalog-strings]].
+- `SettingsController` + `UpdateAccountSettingsRequest`, view `resources/views/settings/edit.blade.php`, routes `settings.edit` / `settings.update` (PATCH, also JSON for the navbar toggle).
+- `SetUserLocale` middleware (web group), `User::preferredLocale()` for queued emails, `lang/tl/{settings,terms,mail_text}.php`, `lang/tl.json`.
+- Email types: duty (DutyAssigned, DutyDeclined), swaps (DutySwapUpdated), reminders (DutyReminder, GearReturnReminder), announcements (AnnouncementPosted). Profile master switch still applies. Security emails and NewJoinApplication always sent.
+- Theme: account theme applied before paint (`x-site.theme-script`); navbar toggle saves it when signed in.
+- Tests: `tests/Feature/Settings/*`.
+- Follow-ups: Backlog "Account settings v2 follow-ups".

@@ -233,3 +233,10 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - 5. `notifications.data->announcement_id` has no index; consider a column if notifications grow (see [[pin-seen-by-notifications]]).
   - 6. WeekBoardPhoneTest seat-chip regexes depend on attribute order and English "Empty"; recommend a `data-seat-state` attribute to select by (reviewer nit, 2026-12-03; see [[week-board-phone]]).
   - 7. `.vscode/settings.json` holds personal editor prefs (autoSave, scm.*) committed at owner request; owner may later gitignore it and keep only `tasks.json` (reviewer note, 2026-12-03; see [[dev-live-preview]]).
+- Account settings v2 follow-ups (2026-12-03, from [[account-settings]] v1; see [[tagalog-strings]]):
+  - 1. Many member-area texts are still hardcoded in Blade (not in `__()`); move them into `lang/en` so Tagalog covers the whole page.
+  - 2. In-app (bell) messages are stored in English at send time; consider rendering them from keys so they follow the reader's language.
+  - 3. Dates in emails and pages use English month/day names; consider `translatedFormat` with the Carbon `tl` locale.
+  - 4. Filament admin panel and admin-only `terms` groups stay English; add Tagalog if admins ask.
+  - 5. The profile page "Email me about my duties" master switch overlaps Settings > Emails; consider moving it into Settings (needs a test update).
+  - 6. Windows filesystem is case-insensitive: a lang file named like a JSON key (`notifications.php` vs `__('Notifications')`) breaks pages. Keep lang file names distinct from sentence keys (hence `mail_text.php`).
