@@ -30,6 +30,11 @@ class AnnouncementFactory extends Factory
         return $this->state(['branch_id' => null]);
     }
 
+    public function pinned(): static
+    {
+        return $this->state(['is_pinned' => true, 'pinned_at' => now()]);
+    }
+
     public function draft(): static
     {
         return $this->state(['publish_at' => null]);

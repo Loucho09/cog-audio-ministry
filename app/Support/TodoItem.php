@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Carbon\CarbonInterface;
+
 /**
  * One card on the member home "What do I need to do?". Plain data, no behaviour.
  * Built only by App\Services\MemberTodo; views just print it.
@@ -27,5 +29,8 @@ final readonly class TodoItem
         public string $actionMethod = 'get',
         public ?string $secondaryLabel = null,
         public ?string $secondaryUrl = null,
+        public ?int $subjectId = null,
+        // Start of the duty this card is about (duty cards only); used for the "NEXT: … · date" line.
+        public ?CarbonInterface $startsAt = null,
     ) {}
 }

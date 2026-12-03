@@ -50,7 +50,7 @@ it('escapes the body and keeps line breaks', function () {
     Announcement::factory()->create([
         'branch_id' => $branch->id,
         'title' => 'Escaped',
-        'body' => "<script>alert('x')</script>\nSecond line",
+        'body' => "<script>alert('x')</script>\nSecond line ".str_repeat('More words here. ', 12), // long text sits behind Read more
     ]);
 
     $this->actingAs(User::factory()->member($branch)->create())->get('/dashboard')
@@ -62,7 +62,7 @@ it('escapes the body and keeps line breaks', function () {
 
 it('shows a warm empty state', function () {
     $this->actingAs(User::factory()->member(Branch::factory()->create())->create())
-        ->get('/dashboard')->assertOk()->assertSee('No announcements right now.');
+        ->get('/dashboard')->assertOk()->assertSee('No other announcements right now.');
 });
 
 it('renders announcement items in the bell even after the post is deleted', function () {

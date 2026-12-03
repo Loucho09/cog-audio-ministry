@@ -181,7 +181,7 @@ it('returns 201 json for json submissions', function () {
         ->assertCreated()
         ->assertExactJson([
             'ok' => true,
-            'message' => "Salamat! We'll message you within the week.",
+            'message' => "Thank you! We'll message you within the week.",
             'first_name' => 'Juan',
             'contact_number' => '+63 917 123 4567',
         ]);
@@ -203,7 +203,7 @@ it('returns the same silent 201 for json honeypot hits', function () {
     $this->postJson(route('join.store'), joinPayload(['website' => 'spam']))
         ->assertCreated()
         // Same shape as a real success, so a bot cannot tell them apart.
-        ->assertExactJson(['ok' => true, 'message' => "Salamat! We'll message you within the week.", 'first_name' => 'Juan', 'contact_number' => '+63 917 123 4567']);
+        ->assertExactJson(['ok' => true, 'message' => "Thank you! We'll message you within the week.", 'first_name' => 'Juan', 'contact_number' => '+63 917 123 4567']);
 
     expect(JoinApplication::count())->toBe(0);
 });

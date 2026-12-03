@@ -8,23 +8,23 @@ use App\Enums\DutyStatus;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
-use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Services\AdminTodo;
+use App\Services\AnnouncementPins;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\EquipmentLoanService;
-use App\Services\MemberTodo;
 use App\Services\TrainingRecordService;
+use App\Support\MemberHome;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberTodo $todo, private AdminTodo $adminTodo, private DutySwapService $swaps) {}
+    public function __construct(private DutyRosterService $roster, private AdminDashboardData $adminData, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberHome $home, private AdminTodo $adminTodo, private DutySwapService $swaps, private AnnouncementPins $pins) {}
 
     public function __invoke(Request $request): View
     {
@@ -44,6 +44,7 @@ class DashboardController extends Controller
                 'greeting' => $greeting,
                 'inbox' => $this->adminTodo->for($user),
                 'groups' => $this->adminData->for($user),
+                'pinned' => $this->pins->pinnedFor($user),
                 'isSuper' => $user->hasRole('super-admin'),
                 'borrowed' => $this->loans->openLoansOf($user),
                 'links' => [
@@ -125,13 +126,8 @@ class DashboardController extends Controller
             ->filter(fn (DutyAssignment $duty) => $duty->status === DutyStatus::Declined)
             ->values();
 
-        // One query: own-branch + all-branch live posts, pinned first then newest.
-        $announcements = Announcement::query()->live()->forMember($user)->ordered()->limit(5)->get();
-
         return view('dashboard', [
-            'todo' => $this->todo->for($user),
-            'announcements' => $announcements,
-            'borrowed' => $this->loans->openLoansOf($user),
+            'home' => $this->home->for($user),
             'availability' => $availability,
             'duties' => $duties,
             'needsReply' => $needsReply,

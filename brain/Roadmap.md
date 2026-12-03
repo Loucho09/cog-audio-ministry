@@ -202,6 +202,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 - A11y pass: meta descriptions on login and forgot-password, heading order on the member cover card, hero console label contrast.
 - Filament 5.12.0 to 5.12.3 security patch (13 advisories). `composer audit` clean, `npm audit` 0.
 - Lighthouse not measured (not installed; local LCP ~560ms). Owner runs Lighthouse on production.
+- Post-launch UX (2026-12-03): Member dashboard B done on `feature/member-dashboard-b` (pins, phone/tablet/PC layouts), NOT merged; awaiting owner browser check and merge. See [[member-dashboard-b]]. Next: prompt 2 (`docs/admin-dashboard-prompt.md`), starts only after this merge.
 
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+

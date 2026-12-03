@@ -217,7 +217,7 @@ class DutySwapService
             $event = $swap->assignment->event;
 
             if ($swap->status === SwapStatus::Claimed) {
-                throw new CoverAlreadyTaken('Someone already covered this. Salamat pa rin!');
+                throw new CoverAlreadyTaken('Someone already covered this. Thank you anyway!');
             }
 
             if ($swap->status !== SwapStatus::Open) {

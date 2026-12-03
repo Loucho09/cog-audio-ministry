@@ -25,7 +25,7 @@ it('shows the inbox first with a count and one button', function () {
 it('shows the warm empty state when nothing is waiting', function () {
     $this->actingAs(User::factory()->branchAdmin(Branch::factory()->create())->create())->get('/dashboard')
         ->assertOk()
-        ->assertSee('Nothing needs you right now. Salamat!');
+        ->assertSee('Nothing needs you right now. Thank you!');
 });
 
 it('never shows another branch to a branch admin and everything to the super-admin', function () {

@@ -35,4 +35,9 @@ class AnnouncementPolicy
     {
         return $this->view($user, $announcement);
     }
+
+    public function pin(User $user, Announcement $announcement): bool
+    {
+        return $this->update($user, $announcement);
+    }
 }
