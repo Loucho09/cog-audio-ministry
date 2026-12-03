@@ -12,7 +12,7 @@
                 "background": {
                     "activesBegin": ".",
                     "beginsPattern": "Starting Laravel development server|Server running",
-                    "endsPattern": "Server running|Press Ctrl\+C"
+                    "endsPattern": "Server running|Press Ctrl.C"
                 }
             },
             "presentation": { "group": "live-preview", "panel": "dedicated" }
