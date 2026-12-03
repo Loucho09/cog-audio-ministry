@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetUserLocale;
 use App\Support\HomeRedirect;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             AuthenticateSession::class,
+            SetUserLocale::class,
             EnsurePasswordChanged::class,
             MarkSitePreview::class,
         ]);

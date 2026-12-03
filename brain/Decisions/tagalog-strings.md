@@ -1,0 +1,27 @@
+# Tagalog strings (lang/tl)
+Date: 2026-12-03
+Status: accepted ("as you recommend", owner pre-approval for the overnight run); wording to be checked by the owner
+Related: [[account-settings]], [[english-default-copy]], [[account-settings-interface]]
+
+## What is translated (v1)
+- `lang/tl/settings.php`: the whole Settings page.
+- `lang/tl/terms.php`: member-facing groups only (tone, step, things, duty, swap, equipment, return_condition, training_level, duty_card, todo, home, unavailable, gear).
+- `lang/tl.json`: the `__('...')` sentences used on the member dashboard, navbar and notification pages, plus Laravel's mail layout and password-reset email lines.
+- `lang/tl/mail_text.php`: member email subjects and lines (added in S4).
+
+## What stays English (fallback)
+- Admin-only groups in `terms.php` (board, admin_home, inbox, overview, admin_form, join, announcement) and the Filament panel. Admins are expected to read English; a missing Tagalog key falls back to English per key (`app.fallback_locale = en`).
+- Text still hardcoded in Blade (not yet inside `__()`) stays English until it is moved into `lang/en` (Backlog).
+- The welcome/set-password email: the account is new, so its locale is always the default `en`.
+- Visitor pages: always English.
+
+## Style
+Natural Taglish as used in Filipino church tech teams: "duty", "cover", "service", "branch", "admin", "schedule", "Settings" stay in English; sentences are Tagalog. Polite, warm, no slang.
+
+## TODO owner check (unsure wording)
+Search `TODO owner check` in `lang/tl/`. JSON files cannot hold comments, so `lang/tl.json` items are listed here:
+1. `settings.emails.swaps_hint`: "Kapag may nagpapa-cover, may nag-alok mag-cover, o na-approve ang cover."
+2. `terms.todo.cover_hint`: "May kasamang hindi makakapag-serve. Kaya mo bang saluhin?" ("saluhin" = take over).
+3. `tl.json` "Regards,": "Salamat," (closing line on every email).
+4. `tl.json` "Whoops!": "Naku!".
+5. `tl.json` "Mark unavailable": "Markahang hindi available".
