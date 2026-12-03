@@ -51,5 +51,11 @@ Board and its actions: `viewAny`/`update` on Event (branch-admin of that branch;
 ## Out of scope (parked in [[Backlog]])
 Removing an assignment from the board, drag and drop, calendar view, auto-fill, reason column, target says "I can't cover", dropping the older "Needs attention" tiles.
 
+## Changed 2026-12-03
+- Admin To do rows (per item) on the admin home: [[admin-todo-per-row]].
+- Week board phone view: one service at a time, picker sheet: [[week-board-phone]]. Desktop board unchanged.
+- A branch-admin asking for another branch on the board gets 403 (copy, send and assign too): [[admin-branch-switch-403]].
+- Full summary: [[admin-dashboard-mix]].
+
 Tasks: [[duty-ux-simple-tasks]]
 Notes / decisions: [[simple-ux-principles]], [[tailwind-literal-class-names]]

@@ -1,5 +1,5 @@
 # Admin dashboard mix (A + B + C)
-Status: in progress
+Status: done (built 2026-12-03 on `feature/admin-dashboard-mix`, NOT merged; owner check and merge pending)
 Phase: 7 (post-launch UX; owner prompt `docs/admin-dashboard-prompt.md`, 2026-12-03)
 Goal: One admin home where a branch-admin or the super-admin sees everything that needs them, on phone, tablet and PC: number boxes (C), a To do list with one button per thing (A), services this week with fill bars and recent activity (C), the pinned announcement with "Seen by X of Y", and a phone-friendly week board (B).
 Users: branch-admin, super-admin (members and guests never see it)
@@ -33,6 +33,20 @@ Users: branch-admin, super-admin (members and guests never see it)
 
 ## Out of scope
 - Activity log table. Filament resource changes (list/edit screens stay). Member dashboard.
+
+## Built (2026-12-03)
+- `App\Services\AdminOverview` (read-only): `branchFor`, `counts`, `servicesThisWeek`, `recentActivity`. Week seats memoized per request. Decisions: [[admin-home-blade]], [[admin-overview-module]], [[admin-branch-switch-403]], [[admin-red-only-covers]].
+- `App\Services\AdminTodo::for(User, ?Branch)`: one row per pending application, claimed cover and overdue loan; grouped rows for empty spots, declined duties and drafts. Decision: [[admin-todo-per-row]].
+- `EquipmentLoanService::remind` + `GearReturnReminder` (queued, database + mail) and route `equipment.loans.remind`. Decision: [[gear-remind]].
+- `AnnouncementPins::seenBy` / `seenByMany` / `pinnedForBranch`; `AnnouncementPinController` (route `announcements.unpin`). Decision: [[pin-seen-by-notifications]].
+- `App\Support\AdminLinks` (shared admin URLs).
+- Partials `resources/views/partials/admin-home/*` (PC sidebar, tablet rail, phone bottom menu with More sheet, boxes, To do, services, activity, pinned card).
+- Admins land on `/dashboard` after login (`HomeRedirect`); `/admin` stays reachable. Decision: [[admin-home-blade]].
+- Week board phone view in `resources/views/roster/board.blade.php` (one service at a time, picker sheet, sticky Copy/Send). Desktop board unchanged. Decision: [[week-board-phone]].
+- Other-branch request on the home and the board returns 403. Decision: [[admin-branch-switch-403]].
+- Subagent default: [[feature-lead-default]].
+
+Tests: 1723 total, 1722 passed, 1 skipped. Pint clean, `npm run build` OK.
 
 Tasks: [[admin-dashboard-mix-tasks]]
 Notes / decisions: [[admin-dashboard]], [[simple-ux-admin-inbox]], [[duty-ux-simple]], [[member-dashboard-b]], [[reports]]
