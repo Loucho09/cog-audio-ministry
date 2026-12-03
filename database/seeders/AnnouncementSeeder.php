@@ -26,10 +26,13 @@ class AnnouncementSeeder extends Seeder
         $admin = User::query()->where('email', "admin@cog{$main->slug}.audio")->first();
 
         // notified_at is set for past posts so seeding never queues bell items or emails.
-        $make = function (array $attrs, ?User $author): void {
+        // At most one pin per scope (all branches, and each branch); pinned_at is set with it.
+        $make = function (array $attrs, ?User $author, bool $pinned = false): void {
             $post = new Announcement($attrs);
             $publishAt = $attrs['publish_at'] ?? null;
             $post->forceFill([
+                'is_pinned' => $pinned,
+                'pinned_at' => $pinned ? ($publishAt ?? now()) : null,
                 'user_id' => $author?->id,
                 'notified_at' => $publishAt !== null && $publishAt->isPast() ? now() : null,
             ])->save();
@@ -39,10 +42,9 @@ class AnnouncementSeeder extends Seeder
             'branch_id' => null,
             'title' => 'Welcome to the new members page',
             'body' => "Duties, swaps and news now live in one place.\nCheck your dashboard each week.",
-            'is_pinned' => true,
             'is_public' => true,
             'publish_at' => now()->subDays(2),
-        ], $super);
+        ], $super, pinned: true);
 
         $make([
             'branch_id' => $main->id,
@@ -51,7 +53,7 @@ class AnnouncementSeeder extends Seeder
             'send_email' => true,
             'is_public' => true,
             'publish_at' => now()->subHours(5),
-        ], $admin);
+        ], $admin, pinned: true);
 
         $make([
             'branch_id' => $main->id,

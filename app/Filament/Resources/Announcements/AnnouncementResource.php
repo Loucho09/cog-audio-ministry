@@ -23,7 +23,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -149,7 +148,8 @@ class AnnouncementResource extends Resource
                 ->seconds(false)
                 ->helperText(__('terms.admin_form.expires_hint'))
                 ->rules([fn (Get $get) => self::expiryRule($get('when') === 'later' ? $get('publish_at') : null)]),
-            Toggle::make('is_pinned')->label(__('terms.admin_form.pin'))->live(),
+            // Not saved with the form: the Create/Edit pages hand the choice to AnnouncementPins (one pin per scope).
+            Toggle::make('is_pinned')->label(__('terms.admin_form.pin'))->live()->dehydrated(false),
             Toggle::make('send_email')->label(__('terms.admin_form.email'))
                 ->helperText(__('terms.admin_form.email_hint')),
             Toggle::make('is_public')->label(__('terms.admin_form.homepage')),
@@ -222,7 +222,12 @@ class AnnouncementResource extends Resource
                         Announcement::STATUS_EXPIRED => 'gray',
                         default => 'warning',
                     }),
-                IconColumn::make('is_pinned')->label('Pinned')->boolean(),
+                TextColumn::make('is_pinned')
+                    ->label('Pinned')
+                    ->badge()
+                    ->color('primary')
+                    ->state(fn (Announcement $record) => $record->is_pinned ? 'Pinned' : null)
+                    ->placeholder(''),
                 TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder(__('terms.announcement.draft'))->sortable(),
                 TextColumn::make('expires_at')->label('Expires')->dateTime('M j, Y g:i A')->placeholder('Never'),
             ])

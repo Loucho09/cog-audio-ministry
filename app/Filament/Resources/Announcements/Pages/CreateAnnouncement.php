@@ -6,6 +6,7 @@ use App\Filament\Concerns\ReturnsToResourceList;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Jobs\NotifyAnnouncementRecipients;
 use App\Models\Announcement;
+use App\Services\AnnouncementPins;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,6 +31,10 @@ class CreateAnnouncement extends CreateRecord
     /** Published now: send the bell/email fan-out. Scheduled posts are picked up by announcements:publish-due. */
     protected function afterCreate(): void
     {
+        if (! empty($this->data['is_pinned'])) {
+            app(AnnouncementPins::class)->pin(auth()->user(), $this->record);
+        }
+
         if ($this->record->status() === Announcement::STATUS_LIVE) {
             NotifyAnnouncementRecipients::dispatch($this->record->id);
         }
