@@ -38,6 +38,8 @@ class DutyRoleResource extends Resource
 
     protected static ?string $navigationLabel = 'Duty roles';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $modelLabel = 'duty role';
 
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */

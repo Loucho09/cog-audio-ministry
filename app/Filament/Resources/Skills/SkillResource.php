@@ -26,13 +26,13 @@ class SkillResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Setup';
+    protected static string|UnitEnum|null $navigationGroup = 'Gear & Training';
 
     protected static ?string $navigationLabel = 'Skills';
 
     protected static ?string $modelLabel = 'skill';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     /** Gate::before lets super-admin through the policy, so the "in use" rule lives here too. */
     public static function canDelete(Model $record): bool

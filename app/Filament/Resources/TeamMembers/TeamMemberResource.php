@@ -48,6 +48,8 @@ class TeamMemberResource extends Resource
 
     protected static ?string $navigationLabel = 'Team';
 
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $modelLabel = 'team member';
 
     /** Staff see their own branch rows plus global rows (null branch_id), matching the policy view(). */

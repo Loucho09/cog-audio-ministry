@@ -45,6 +45,8 @@ class EventResource extends Resource
 
     protected static ?string $navigationLabel = 'Events';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'event';
 
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */

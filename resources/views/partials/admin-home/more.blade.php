@@ -1,4 +1,4 @@
-{{-- "More" menu, shared by the tablet rail (variant rail) and the phone bottom menu (variant bottom). One link list, one sheet. The sheet is a dialog: focus moves into it on open, Tab and Shift+Tab cycle inside it (trap(), Alpine only), Escape or the backdrop closes it and returns focus to the button. Links are real anchors. Uses $nav (AdminHome::nav()). --}}
+{{-- "More" menu, shared by the tablet rail (variant rail) and the phone bottom menu (variant bottom). One link list, one sheet, in the Filament sidebar order (pages not on the rail/bottom menu). The sheet is a dialog: focus moves into it on open, Tab and Shift+Tab cycle inside it (trap(), Alpine only), Escape or the backdrop closes it and returns focus to the button. Links are real anchors. Uses $nav (AdminHome::nav()). --}}
 @php
     $id = 'admin-more-'.$variant;
     $trigger = $variant === 'bottom'
@@ -7,9 +7,9 @@
     $moreLinks = [
         [__('terms.admin_home.applications'), $nav['links']['applications']],
         [__('terms.admin_home.announcements'), $nav['links']['announcements']],
+        [__('terms.admin_home.reports'), $nav['links']['reports']],
         [__('terms.admin_home.gear'), $nav['links']['gear']],
         [__('terms.admin_home.training'), $nav['links']['training']],
-        [__('terms.admin_home.reports'), $nav['links']['reports']],
         [__('terms.admin_home.admin_panel'), url('/admin')],
         [__('settings.link'), route('settings.edit')],
         // Admins borrow gear too; the old /dashboard gear card is gone (design lock), so Scan gear lives here (More only).

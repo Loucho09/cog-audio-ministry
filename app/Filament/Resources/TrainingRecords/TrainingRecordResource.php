@@ -32,6 +32,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 class TrainingRecordResource extends Resource
 {
@@ -39,11 +40,13 @@ class TrainingRecordResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Gear & Training';
+
     protected static ?string $navigationLabel = 'Training';
 
     protected static ?string $modelLabel = 'training';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
 
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */
     public static function getEloquentQuery(): Builder

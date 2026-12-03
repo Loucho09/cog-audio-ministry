@@ -48,6 +48,8 @@ class BranchResource extends Resource
 
     protected static ?string $navigationLabel = 'Branches';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'branch';
 
     public static function shouldRegisterNavigation(): bool

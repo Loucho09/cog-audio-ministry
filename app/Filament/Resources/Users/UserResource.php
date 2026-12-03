@@ -52,7 +52,7 @@ class UserResource extends Resource
 
     protected static ?string $navigationLabel = 'Members';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'member';
 

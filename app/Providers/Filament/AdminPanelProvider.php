@@ -13,6 +13,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -39,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('COG Audio Ministry')
             ->brandLogo(file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null)
-            ->brandLogoHeight('2.5rem')
+            ->brandLogoHeight('3rem')
             // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
             // 500 signal, 400 dark primary), Slate = the brand inks. Self-hosted fonts come from tokens.css via the skin.
             // Status colours are brand-only (brain/Decisions/simple-ux-principles.md): no green or amber anywhere,
@@ -58,14 +59,21 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // The /admin home is App\Filament\Pages\Overview (found by discoverPages): the design-locked overview, no widgets.
-            // The admin menu (same names and order as the admin shell, 2026-12-04): Overview, Week board, Members, Join applications,
-            // Announcements, Gear, Training, Reports. Week board is the Blade page /roster, so it is a plain link item here.
+            // The admin menu (owner-approved 2026-12-04; the admin shell partials use the same names). Top, no group:
+            // Overview, Week board, Join applications, Members, Announcements, Reports (navigationSort 1-6 on each page/resource).
+            // Then the groups below, in this order; each resource sets its own navigationGroup + navigationSort.
+            // Week board is the Blade page /roster, so it is a plain link item here (the only custom item).
+            ->navigationGroups([
+                NavigationGroup::make('Roster'),
+                NavigationGroup::make('Gear & Training'),
+                NavigationGroup::make('Setup')->collapsed(),
+            ])
             ->navigationItems([
                 NavigationItem::make('week-board')
                     ->label(fn () => __('terms.admin_home.week_board'))
                     ->url(fn () => route('roster.board'))
                     ->icon(Heroicon::OutlinedCalendarDays)
-                    ->sort(1)
+                    ->sort(2)
                     ->visible(fn () => (bool) auth()->user()?->can('viewAny', Event::class)),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
