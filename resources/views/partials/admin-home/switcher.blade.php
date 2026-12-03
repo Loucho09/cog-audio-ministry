@@ -7,9 +7,9 @@
     @endphp
     <nav aria-label="{{ __('terms.admin_home.switcher') }}" data-branch-switcher class="flex flex-wrap items-center gap-2">
         <span class="mr-1 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-body">{{ __('terms.admin_home.switcher') }}</span>
-        <a href="{{ route('dashboard') }}" @if ($branch === null) aria-current="true" @endif class="{{ $chip }} {{ $branch === null ? $on : $off }}">{{ __('terms.inbox.all_branches') }}</a>
+        <a href="{{ $homeUrl(null) }}" @if ($branch === null) aria-current="true" @endif class="{{ $chip }} {{ $branch === null ? $on : $off }}">{{ __('terms.inbox.all_branches') }}</a>
         @foreach ($branches as $b)
-            <a href="{{ route('dashboard', ['branch' => $b->id]) }}" @if ($branch?->id === $b->id) aria-current="true" @endif class="{{ $chip }} {{ $branch?->id === $b->id ? $on : $off }}">{{ $b->name }}</a>
+            <a href="{{ $homeUrl($b->id) }}" @if ($branch?->id === $b->id) aria-current="true" @endif class="{{ $chip }} {{ $branch?->id === $b->id ? $on : $off }}">{{ $b->name }}</a>
         @endforeach
     </nav>
 @endif

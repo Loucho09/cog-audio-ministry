@@ -240,3 +240,7 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - 4. Filament admin panel and admin-only `terms` groups stay English; add Tagalog if admins ask.
   - 5. The profile page "Email me about my duties" master switch overlaps Settings > Emails; consider moving it into Settings (needs a test update).
   - 6. Windows filesystem is case-insensitive: a lang file named like a JSON key (`notifications.php` vs `__('Notifications')`) breaks pages. Keep lang file names distinct from sentence keys (hence `mail_text.php`).
+
+## Parked from admin-panel-restyle review (2026-12-04)
+- The inline theme sync script in `resources/views/filament/head.blade.php` (and `x-site.theme-script` it includes) needs a CSP nonce or hash when a Content-Security-Policy lands. [[admin-panel-restyle]]
+- `MemberDashboardBTest` "counts action items and shows the first with real buttons" is time-dependent: it fails on Fri/Sat when now()+3 days crosses into the next week. Freeze time in the test.

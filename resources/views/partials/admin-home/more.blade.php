@@ -2,8 +2,8 @@
 @php
     $id = 'admin-more-'.$variant;
     $trigger = $variant === 'bottom'
-        ? 'flex min-h-11 w-full flex-col items-center justify-center gap-1 text-xs text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark'
-        : 'flex h-16 w-full flex-col items-center justify-center gap-1 rounded-console px-1 text-xs font-medium text-body hover:bg-text/5 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
+        ? 'flex min-h-11 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark'
+        : 'flex h-[3.875rem] w-[4.75rem] flex-col items-center justify-center gap-1 rounded-console text-[0.6875rem] text-body hover:bg-text/5 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark';
     $moreLinks = [
         [__('terms.admin_home.applications'), $links['applications']],
         [__('terms.admin_home.announcements'), $links['announcements']],
@@ -14,7 +14,7 @@
         [__('settings.link'), route('settings.edit')],
     ];
 @endphp
-<div class="w-full" x-data="{
+<div class="{{ $variant === 'bottom' ? 'w-full' : '' }}" x-data="{
     open: false,
     trap(e) {
         const items = [...this.$refs.panel.querySelectorAll('a[href], button:not([disabled])')];
@@ -34,7 +34,7 @@
         aria-controls="{{ $id }}"
         class="{{ $trigger }}"
     >
-        <svg class="h-[1.375rem] w-[1.375rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>
+        @include('partials.admin-home.icon', ['name' => 'more', 'class' => $variant === 'bottom' ? 'h-[1.375rem] w-[1.375rem]' : 'h-5 w-5'])
         <span>{{ __('terms.admin_home.more') }}</span>
     </button>
 
@@ -57,9 +57,15 @@
                 @endforeach
                 @can('preview-site')
                     <li>
-                        <a href="{{ route('site-preview.start') }}" data-preview-site-link class="flex min-h-11 items-center rounded-console px-3 text-[0.9375rem] text-body hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.admin_home.view_site') }}</a>
+                        <a href="{{ route('site-preview.start') }}" data-preview-site-link class="flex min-h-11 items-center rounded-console px-3 text-[0.9375rem] text-body hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.admin_home.view_homepage') }}</a>
                     </li>
                 @endcan
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" data-log-out class="flex min-h-11 w-full items-center rounded-console px-3 text-left text-[0.9375rem] text-body hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.admin_home.log_out') }}</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

@@ -51,7 +51,9 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[login-and-dashboard-decisions]]: split-photo login and all-branch services on the dashboard (2026-11-25)
 - [[join-application-rules]]: no rejection email, duplicates blocked, no age minimum (2026-11-25)
 - [[join-form-fields-trimmed]]: interests, experience and availability removed from the join form to keep it short (2026-11-25)
-- [[filament-widget-styling]]: Filament widgets use Filament components only; custom theme later, owner approval first (2026-11-25)
+- [[filament-widget-styling]]: Filament widgets use Filament components only; partly superseded 2026-12-04 by [[admin-panel-skin-no-tailwind4]] (2026-11-25)
+- [[admin-panel-skin-no-tailwind4]]: `/admin` skinned with provider colours, fonts, plain CSS and a scoped Tailwind v3 bundle; no Filament theme package (2026-12-04)
+- [[admins-land-on-admin]]: admins land on `/admin` after login; `/dashboard` stays reachable with the same overview (2026-12-03)
 - [[loading-states-approach]]: hand-built loading UI, View Transitions, reveal fallback, submit buttons disabled on next tick (2026-11-25)
 - [[faq-removed]]: owner removed FAQ fully (resource, model, policy, seeder, factory, component, tests); drop migration (2026-11-25)
 - [[what-we-do-removed]]: ~~owner removed the What We Do homepage section~~ (superseded 2026-11-27: restored in [[homepage-redesign]]) (2026-11-25)
@@ -93,7 +95,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[member-home-i-cant-opens-reply]]: "I can't" opens the reply panel; "Return" goes to the scan page (2026-12-03)
 - [[member-home-blue-card-button-token]]: blue to-do card uses the `button` token for contrast in dark mode (2026-12-03)
 - [[member-home-layout]]: phone bottom menu, tablet rail, PC sidebar from the same partials; opt-in `wide` and `bell` props (2026-12-03)
-- [[admin-home-blade]]: admin home is the Blade `/dashboard` page, admins land there; Filament resources unchanged (2026-12-03)
+- [[admin-home-blade]]: admin home is the Blade `/dashboard` page; landing part obsolete (see [[admins-land-on-admin]]); Filament resources unchanged (2026-12-03)
 - [[admin-overview-module]]: read-only AdminOverview; recent activity from existing timestamps, no activity table (2026-12-03)
 - [[admin-branch-switch-403]]: super-admin `?branch=` switcher; branch-admin asking for another branch gets 403 (2026-12-03)
 - [[admin-todo-per-row]]: To do shows one row per application, cover and overdue loan; grouped rows for the rest (2026-12-03)
@@ -104,6 +106,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[seat-chip-no-red]]: PC and tablet seat chips use the blue dashed Assign style; red only for covers (2026-12-03)
 - [[dev-live-preview]]: Vite refresh paths, VS Code tasks auto-start, `.vscode` files force-added (2026-12-03)
 - [[feature-lead-default]]: `feature-lead` is the default subagent for features and UI/UX (2026-12-03)
+- [[admin-home-design-lock]]: admin home locked to `docs/design/admin-dashboard/reference` images; brand exceptions for that page; open owner questions (2026-12-04)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -140,6 +143,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check pending; tasks in [[simple-ux-kit-tasks]])
 - [[simple-ux-gaps]]: Simple UX gap fixes after the 2026-12-02 audit (branch `feature/simple-ux-gaps`, not merged). Report: [[overnight-2026-12-02]]
 - [[member-dashboard-b]]: member dashboard "simple big cards" on phone, tablet and PC, plus pinned announcements (Phase 7 post-launch UX, done on `feature/member-dashboard-b` 2026-12-03, not merged; tasks in [[member-dashboard-b-tasks]])
+- [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; done on `feature/admin-panel-restyle` 2026-12-04, reviewed, NOT merged, owner check pending; tasks in [[admin-panel-restyle-tasks]]
 - [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, done on `feature/admin-dashboard-mix` 2026-12-03, NOT merged, owner merge pending; tasks in [[admin-dashboard-mix-tasks]])
 
 ## Folders

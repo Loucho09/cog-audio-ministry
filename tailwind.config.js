@@ -26,6 +26,10 @@ export default {
                 // The pulsing LIVE dot: solid red in both themes (the text token is a pale pink in dark).
                 'live-dot': 'rgb(var(--color-live-dot) / <alpha-value>)',
                 'live-tint': 'rgb(var(--color-live-tint) / <alpha-value>)',
+                // Admin home orange (design lock 2026-12-04): Cover / Empty spots tags, CH 02 number, part-filled counts, cover bar.
+                warn: 'rgb(var(--color-warn) / <alpha-value>)',
+                'warn-tint': 'rgb(var(--color-warn-tint) / <alpha-value>)',
+                'warn-bar': 'rgb(var(--color-warn-bar) / <alpha-value>)',
                 // Headings (light #0F172A, dark #E2E8F0). Never pure white in dark.
                 text: 'rgb(var(--color-text) / <alpha-value>)',
                 // Body copy (light #334155, dark #CBD5E1).
