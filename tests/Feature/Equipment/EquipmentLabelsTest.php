@@ -99,7 +99,7 @@ it('shows the borrowed card on the member dashboard with a return link', functio
 
     $this->actingAs($member)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Borrowed by you')
+        ->assertSee('Gear with you')
         ->assertSee('Alpha Mic')
         ->assertSee(route('equipment.scan', $this->itemA), false);
 });
@@ -110,7 +110,7 @@ it('hides the borrowed card without loans and ignores other users loans', functi
     EquipmentLoan::factory()->create(['equipment_item_id' => $this->itemA->id, 'user_id' => $other->id]);
 
     $this->actingAs($member)->get(route('dashboard'))
-        ->assertOk()->assertDontSee('Borrowed by you')->assertDontSee('Alpha Mic');
+        ->assertOk()->assertDontSee('Gear with you')->assertDontSee('Alpha Mic');
 });
 
 it('shows overdue and also works on the admin dashboard', function () {

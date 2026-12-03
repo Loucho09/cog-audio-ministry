@@ -219,3 +219,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - A11y: gallery `<img>` tags have no intrinsic width/height. The tile box is fixed by CSS, so layout shift is already 0. To add the attributes, store width/height on gallery images at upload (backend, owner to approve).
 - A11y: dashboard logs a browser console error "Transition was aborted ... ViewTransition" on every load after login. Likely a Livewire/Filament view-transition navigate. Recommend turning view transitions off for the member area and re-checking.
 - Perf: Lighthouse is not installed and `npx lighthouse` needs a download, so no Lighthouse score yet. Measured locally at 360px (Playwright, `php artisan serve`): homepage LCP ~560ms, load ~580ms, 12 requests, ~424 KB transfer. Run Lighthouse on the staging host before launch.
+- Member dashboard B follow-ups (added 2026-12-03; see [[member-dashboard-b]]):
+  - 1. Site navbar is still `max-w-7xl`, so its edges do not line up with the wide member dashboard (1120px).
+  - 2. Add a test for the "This week" day label at the Manila/UTC midnight boundary.
+  - 3. Consider clearing `is_pinned` automatically when a pin expires (today the flag stays; the next pin replaces it).
+  - 4. Local DB: `AnnouncementSeeder` skips if announcements exist, so the demo branch pin only appears after a fresh seed. Owner can pin one in `/admin/announcements` instead.

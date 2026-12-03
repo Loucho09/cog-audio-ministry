@@ -6,7 +6,8 @@
 
 return [
     'duplicate' => "We can't take a new request with this email. If you already asked to join or have an account, please wait for our reply or try logging in.",
-    'success' => "Salamat! We'll message you within the week.",
+    'success' => "Thank you! We'll message you within the week.",
+    'thanks_name' => 'Thank you, :name!',
 
     'messages' => [
         'full_name' => 'Please add your first and last name.',

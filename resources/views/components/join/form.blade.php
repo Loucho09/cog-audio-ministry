@@ -62,7 +62,7 @@
                     </button>
                 @endif
             </div>
-            <h2 id="join-form-title" class="js-title" x-text="done ? 'Salamat, ' + firstName + '!' : ({{ \Illuminate\Support\Js::from($stepTitles) }})[step]">{{ $stepTitles[1] }}</h2>
+            <h2 id="join-form-title" class="js-title" x-text="done ? {{ \Illuminate\Support\Js::from(__('join.thanks_name')) }}.replace(':name', () => firstName) :({{ \Illuminate\Support\Js::from($stepTitles) }})[step]">{{ $stepTitles[1] }}</h2>
             <p class="js-helper" x-show="!done" x-text="({{ \Illuminate\Support\Js::from($stepHelp) }})[step]">{{ $stepHelp[1] }}</p>
             <div class="js-progress" x-show="!done" aria-hidden="true">
                 @foreach ([1, 2, 3] as $n)

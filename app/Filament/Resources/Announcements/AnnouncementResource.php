@@ -23,7 +23,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -81,6 +80,28 @@ class AnnouncementResource extends Resource
         };
 
         return $data;
+    }
+
+    /** Would this post be live right after saving? Reuses applyWhen so the answer matches what gets stored. */
+    public static function wouldBeLive(array $state, ?Announcement $record = null): bool
+    {
+        $publishAt = self::applyWhen(['when' => $state['when'] ?? null, 'publish_at' => self::safeDate($state['publish_at'] ?? null)], $record)['publish_at'];
+        $expiresAt = self::safeDate($state['expires_at'] ?? null);
+
+        return $publishAt !== null && $publishAt->lte(now()) && ($expiresAt === null || $expiresAt->gt(now()));
+    }
+
+    /** Fails up front (nothing saved) when the pin toggle is on but the post would not be live. */
+    private static function pinRule(Get $get, ?Announcement $record): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+            $state = ['when' => $get('when'), 'publish_at' => $get('publish_at'), 'expires_at' => $get('expires_at')];
+
+            // An already pinned post keeps its pin on unrelated edits (expired pins just stop showing).
+            if ($value && ! $record?->is_pinned && ! self::wouldBeLive($state, $record)) {
+                $fail(__('terms.admin_form.pin_live_only'));
+            }
+        };
     }
 
     private static function whenFromRecord(?Announcement $record): string
@@ -149,7 +170,10 @@ class AnnouncementResource extends Resource
                 ->seconds(false)
                 ->helperText(__('terms.admin_form.expires_hint'))
                 ->rules([fn (Get $get) => self::expiryRule($get('when') === 'later' ? $get('publish_at') : null)]),
-            Toggle::make('is_pinned')->label(__('terms.admin_form.pin'))->live(),
+            // Not saved with the form: the Create/Edit pages hand the choice to AnnouncementPins (one pin per scope).
+            Toggle::make('is_pinned')->label(__('terms.admin_form.pin'))->live()->dehydrated(false)
+                ->helperText(__('terms.admin_form.pin_live_only'))
+                ->rules([fn (Get $get, ?Announcement $record) => self::pinRule($get, $record)]),
             Toggle::make('send_email')->label(__('terms.admin_form.email'))
                 ->helperText(__('terms.admin_form.email_hint')),
             Toggle::make('is_public')->label(__('terms.admin_form.homepage')),
@@ -222,7 +246,12 @@ class AnnouncementResource extends Resource
                         Announcement::STATUS_EXPIRED => 'gray',
                         default => 'warning',
                     }),
-                IconColumn::make('is_pinned')->label('Pinned')->boolean(),
+                TextColumn::make('is_pinned')
+                    ->label('Pinned')
+                    ->badge()
+                    ->color('primary')
+                    ->state(fn (Announcement $record) => $record->is_pinned ? 'Pinned' : null)
+                    ->placeholder(''),
                 TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder(__('terms.announcement.draft'))->sortable(),
                 TextColumn::make('expires_at')->label('Expires')->dateTime('M j, Y g:i A')->placeholder('Never'),
             ])

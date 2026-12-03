@@ -59,5 +59,11 @@ Branch `feature/announcements`. Commits: 672a2f7 data/policy/seeder, 4b2d648 Fil
 - Reviewer run, issues addressed.
 - Parked in [[Backlog]]: chunk retry/resume, composite index.
 
+## Pinning v2 (2026-12-03)
+Spec: [[member-dashboard-b]]. Reuses `is_pinned` and adds `pinned_at`.
+- One pin per scope: one per branch plus one all-branches pin. Pinning a new one replaces the old one in the same scope. Enforced in `AnnouncementPins`.
+- Only live announcements can be pinned. Expired pins keep the flag but members do not see them.
+- Decisions: [[pin-one-per-scope]], [[pin-live-only]], [[pin-visibility]].
+
 Tasks: [[announcements-tasks]]
 Notes / decisions: owner answers above (2026-11-29).

@@ -6,8 +6,10 @@ use App\Filament\Concerns\ReturnsToResourceList;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Jobs\NotifyAnnouncementRecipients;
 use App\Models\Announcement;
+use App\Services\AnnouncementPins;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class CreateAnnouncement extends CreateRecord
 {
@@ -20,11 +22,17 @@ class CreateAnnouncement extends CreateRecord
     {
         $data = AnnouncementResource::applyWhen(AnnouncementResource::forceBranch($data));
 
-        $announcement = new Announcement($data);
-        $announcement->user_id = auth()->id();
-        $announcement->save();
+        return DB::transaction(function () use ($data) {
+            $announcement = new Announcement($data);
+            $announcement->user_id = auth()->id();
+            $announcement->save();
 
-        return $announcement;
+            if (! empty($this->data['is_pinned'])) {
+                $announcement = app(AnnouncementPins::class)->pin(auth()->user(), $announcement);
+            }
+
+            return $announcement;
+        });
     }
 
     /** Published now: send the bell/email fan-out. Scheduled posts are picked up by announcements:publish-due. */

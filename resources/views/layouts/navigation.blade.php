@@ -60,7 +60,9 @@
                 </ul>
             </nav>
 
-            <x-notification-bell />
+            @if ($bell ?? true)
+                <x-notification-bell />
+            @endif
 
             <x-site.theme-toggle />
 
