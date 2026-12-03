@@ -15,7 +15,7 @@ use App\Services\AdminTodo;
 
 function inbox(User $admin): array
 {
-    return app(AdminTodo::class)->for($admin)->keyBy('kind')->all();
+    return app(AdminTodo::class)->for($admin)->groupBy('kind')->map(fn ($rows) => $rows->count() === 1 ? $rows->first() : $rows)->all();
 }
 
 function eventIn(Branch $branch, int $quantity = 1): array
@@ -59,34 +59,45 @@ it('is empty for a member and for a branch-less branch admin', function () {
     expect(app(AdminTodo::class)->for(User::factory()->branchAdmin($this->a)->create(['branch_id' => null])))->toBeEmpty();
 });
 
-it('counts pending join requests of own branch only', function () {
+it('gives one application row per pending join request of own branch only', function () {
     JoinApplication::factory()->pending()->count(2)->create(['branch_id' => $this->a->id]);
     JoinApplication::factory()->pending()->count(5)->create(['branch_id' => $this->b->id]);
     JoinApplication::factory()->approved()->create(['branch_id' => $this->a->id]);
 
-    $item = inbox($this->admin)['join-requests'];
+    $rows = app(AdminTodo::class)->for($this->admin)->where('kind', 'application');
 
-    expect($item->title)->toContain('2')
-        ->and($item->tone)->toBe('needs-you')
-        ->and($item->meta)->toBe('Alpha');
+    expect($rows)->toHaveCount(2)
+        ->and($rows->first()->title)->toEndWith('wants to join')
+        ->and($rows->first()->tone)->toBe('needs-you')
+        ->and($rows->first()->meta)->toBe('Alpha')
+        ->and($rows->first()->actionLabel)->toBe('Review')
+        ->and($rows->first()->actionUrl)->toContain('/admin/join-applications/');
 });
 
 it('lets the super-admin see every branch', function () {
     JoinApplication::factory()->pending()->count(2)->create(['branch_id' => $this->a->id]);
     JoinApplication::factory()->pending()->count(5)->create(['branch_id' => $this->b->id]);
 
-    $item = inbox(User::factory()->superAdmin()->create())['join-requests'];
+    $rows = app(AdminTodo::class)->for(User::factory()->superAdmin()->create())->where('kind', 'application');
 
-    expect($item->title)->toContain('7')->and($item->meta)->toBe('All branches');
+    expect($rows)->toHaveCount(7)->and($rows->pluck('meta')->unique()->sort()->values()->all())->toBe(['Alpha', 'Bravo']);
 });
 
-it('counts covers waiting for admin approval, own branch only', function () {
-    claimedSwapIn($this->a);
+it('gives one cover row per claimed cover with a POST approve, own branch only', function () {
+    $swap = claimedSwapIn($this->a);
     claimedSwapIn($this->b);
     claimedSwapIn($this->b);
 
-    expect(inbox($this->admin)['cover-approvals']->title)->toContain('1')
-        ->and(inbox(User::factory()->superAdmin()->create())['cover-approvals']->title)->toContain('3');
+    $rows = app(AdminTodo::class)->for($this->admin)->where('kind', 'cover');
+    $row = $rows->first();
+
+    expect($rows)->toHaveCount(1)
+        ->and($row->actionMethod)->toBe('post')
+        ->and($row->actionLabel)->toBe('Approve')
+        ->and($row->actionUrl)->toBe(route('swaps.approve', $swap))
+        ->and($row->secondaryUrl)->toBe(route('roster.board'))
+        ->and($row->title)->toContain('can cover')
+        ->and(app(AdminTodo::class)->for(User::factory()->superAdmin()->create())->where('kind', 'cover'))->toHaveCount(3);
 });
 
 it('counts empty seats in the next 14 days and ignores far events and other branches', function () {
@@ -97,7 +108,7 @@ it('counts empty seats in the next 14 days and ignores far events and other bran
     $far->update(['starts_at' => now()->addDays(40), 'ends_at' => now()->addDays(40)->addHours(2)]);
     eventIn($this->b, 9);
 
-    expect(inbox($this->admin)['empty-spots']->title)->toContain('2');
+    expect(inbox($this->admin)['empty-spots']->title)->toContain('2')->toContain('have no one in the next 2 weeks');
     expect(inbox(User::factory()->superAdmin()->create())['empty-spots']->title)->toContain('11');
 });
 
@@ -119,14 +130,29 @@ it('counts declined duties only while the seat is still short', function () {
     expect(inbox($this->admin))->not->toHaveKey('declined-duties');
 });
 
-it('counts overdue gear only (not on time, not returned) in own branch', function () {
+it('gives a gear row per overdue open loan (not on time, not returned) in own branch', function () {
     $item = fn (Branch $branch) => EquipmentItem::factory()->create(['branch_id' => $branch->id])->id;
     EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item($this->a), 'due_at' => now()->subDay()]);
     EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item($this->a), 'due_at' => now()->addDay()]);
     EquipmentLoan::factory()->returned()->create(['equipment_item_id' => $item($this->a), 'due_at' => now()->subDay()]);
     EquipmentLoan::factory()->open()->count(2)->create(['equipment_item_id' => $item($this->b), 'due_at' => now()->subDay()]);
 
-    expect(inbox($this->admin)['gear-overdue']->title)->toContain('1');
+    $rows = app(AdminTodo::class)->for($this->admin)->where('kind', 'gear');
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows->first()->actionMethod)->toBe('post')
+        ->and($rows->first()->actionUrl)->toBe(route('equipment.loans.remind', EquipmentLoan::query()->open()->where('due_at', '<', now())->where('branch_id', $this->a->id)->first()))
+        ->and($rows->first()->title)->toEndWith('not returned');
+});
+
+it('shows the borrower first name only on a gear row', function () {
+    $item = EquipmentItem::factory()->create(['branch_id' => $this->a->id]);
+    $borrower = User::factory()->member($this->a)->create(['name' => 'Maria Santos Cruz']);
+    EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item->id, 'user_id' => $borrower->id, 'due_at' => now()->subDay()]);
+
+    $row = app(AdminTodo::class)->for($this->admin)->firstWhere('kind', 'gear');
+
+    expect($row->hint)->toContain('Maria')->not->toContain('Santos');
 });
 
 it('counts own-branch announcement drafts as waiting', function () {
@@ -143,7 +169,13 @@ it('orders needs-you cards before waiting ones', function () {
     Announcement::factory()->draft()->create(['branch_id' => $this->a->id]);
     JoinApplication::factory()->pending()->create(['branch_id' => $this->a->id]);
 
-    expect(app(AdminTodo::class)->for($this->admin)->pluck('kind')->all())->toBe(['join-requests', 'announcement-drafts']);
+    $item = EquipmentItem::factory()->create(['branch_id' => $this->a->id]);
+    EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item->id, 'due_at' => now()->subDay()]);
+    claimedSwapIn($this->a);
+    eventIn($this->a);
+
+    expect(app(AdminTodo::class)->for($this->admin)->pluck('kind')->unique()->values()->all())
+        ->toBe(['application', 'cover', 'empty-spots', 'gear', 'announcement-drafts']);
 });
 
 it('counts declined seats once each and never also as empty spots', function () {
@@ -199,7 +231,48 @@ it('gives the super-admin gear and draft totals across branches', function () {
     Announcement::factory()->draft()->create(['branch_id' => $this->a->id]);
     Announcement::factory()->draft()->count(2)->create(['branch_id' => $this->b->id]);
 
-    $items = inbox(User::factory()->superAdmin()->create());
+    $super = User::factory()->superAdmin()->create();
+    $items = inbox($super);
 
-    expect($items['gear-overdue']->title)->toContain('3')->and($items['announcement-drafts']->title)->toContain('3');
+    expect(app(AdminTodo::class)->for($super)->where('kind', 'gear'))->toHaveCount(3)
+        ->and($items['announcement-drafts']->title)->toContain('3');
+});
+
+it('limits every row to the chosen branch when one is given', function () {
+    JoinApplication::factory()->pending()->create(['branch_id' => $this->a->id]);
+    JoinApplication::factory()->pending()->count(2)->create(['branch_id' => $this->b->id]);
+    claimedSwapIn($this->a);
+    claimedSwapIn($this->b);
+    eventIn($this->a, 2);
+    eventIn($this->b, 5);
+    Announcement::factory()->draft()->count(3)->create(['branch_id' => $this->b->id]);
+    $item = fn (Branch $branch) => EquipmentItem::factory()->create(['branch_id' => $branch->id])->id;
+    EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item($this->a), 'due_at' => now()->subDay()]);
+    EquipmentLoan::factory()->open()->create(['equipment_item_id' => $item($this->b), 'due_at' => now()->subDay()]);
+
+    $super = User::factory()->superAdmin()->create();
+    $rows = app(AdminTodo::class)->for($super, $this->a);
+
+    expect($rows->where('kind', 'application'))->toHaveCount(1)
+        ->and($rows->where('kind', 'cover'))->toHaveCount(1)
+        ->and($rows->where('kind', 'gear'))->toHaveCount(1)
+        ->and($rows->firstWhere('kind', 'empty-spots')->title)->toContain('2')
+        ->and($rows->firstWhere('kind', 'empty-spots')->actionUrl)->toBe(route('roster.board', ['branch' => $this->a->id]))
+        ->and($rows->pluck('meta')->unique()->all())->toBe(['Alpha'])
+        ->and($rows->where('kind', 'announcement-drafts'))->toHaveCount(0);
+});
+
+it('never shows another branch even when a branch admin passes it', function () {
+    JoinApplication::factory()->pending()->create(['branch_id' => $this->b->id]);
+
+    expect(app(AdminTodo::class)->for($this->admin, $this->b))->toBeEmpty();
+});
+
+it('lets the Approve button of a cover row work end to end', function () {
+    $swap = claimedSwapIn($this->a);
+    $row = app(AdminTodo::class)->for($this->admin)->firstWhere('kind', 'cover');
+
+    $this->actingAs($this->admin)->post($row->actionUrl)->assertRedirect();
+
+    expect($swap->fresh()->status)->not->toBe(SwapStatus::Claimed);
 });

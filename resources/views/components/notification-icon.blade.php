@@ -3,7 +3,7 @@
 @php
     $isSwap = str_starts_with((string) $type, 'swap_');
     $isJoin = $type === 'join_application';
-    $isReminder = str_starts_with((string) $type, 'duty_reminder');
+    $isReminder = str_starts_with((string) $type, 'duty_reminder') || $type === 'gear-reminder';
     $tone = match ($type) {
         'swap_rejected', 'duty_reminder_soon', 'duty_declined' =>'bg-accent/10 text-accent-text',
         default => 'bg-primary/10 text-primary-dark dark:text-primary',
