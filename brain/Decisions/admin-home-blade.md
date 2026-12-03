@@ -1,6 +1,6 @@
 # Admin home is the Blade /dashboard page, not a Filament page
 Date: 2026-12-03
-Status: accepted
+Status: accepted. Landing part OBSOLETE 2026-12-03: admins now land on `/admin` after login, see [[admins-land-on-admin]]. The `/dashboard` overview part still holds (shared with `/admin` via `AdminHome`).
 Related: [[admin-dashboard-mix]], [[admin-dashboard]], [[auth-dashboard-redirect]], [[member-home-layout]]
 
 ## Context

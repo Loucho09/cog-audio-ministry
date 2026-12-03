@@ -77,7 +77,7 @@ test('empty states and links render for a quiet branch', function () {
         ->assertSee('/admin/duty-swaps', false);
 });
 
-test('services this week show the fill and link to the event page', function () {
+test('services this week show the fill and link to the week board', function () {
     $this->travelTo(now()->startOfWeek()->addHours(8));
     $branch = Branch::factory()->create();
     [$event, $role] = rosterEvent(quantity: 2, like: Event::factory()->create(['branch_id' => $branch->id]));
@@ -88,7 +88,7 @@ test('services this week show the fill and link to the event page', function () 
         ->assertOk()
         ->assertSee('Sunday Gap Service')
         ->assertSee('0/2')
-        ->assertSee(e(route('roster.board', ['week' => now()->startOfWeek()->toDateString(), 'branch' => $branch->id])), false);
+        ->assertSee(e(route('roster.board', ['branch' => $branch->id])), false);
 });
 
 test('a branchless branch admin gets the admin view with an empty state and no admin links', function () {
@@ -103,7 +103,7 @@ test('a branchless branch admin gets the admin view with an empty state and no a
     $this->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
-test('services this week show at most 6 with a link to see more', function () {
+test('services this week show at most 5 on PC with a + N more line (design lock)', function () {
     $this->travelTo(now()->startOfWeek()->addHours(8));
     $branch = Branch::factory()->create();
     foreach (range(1, 8) as $i) {
@@ -113,8 +113,8 @@ test('services this week show at most 6 with a link to see more', function () {
 
     $this->actingAs(User::factory()->branchAdmin($branch)->create())
         ->get('/dashboard')->assertOk()
-        ->assertSee('Gap Event 6')->assertDontSee('Gap Event 7')
-        ->assertSee('+ 2 more on the week board');
+        ->assertSee('Gap Event 5')->assertDontSee('Gap Event 6')
+        ->assertSee('+ 3 more services');
 });
 
 test('the admin dashboard does not hide content behind scroll reveal', function () {

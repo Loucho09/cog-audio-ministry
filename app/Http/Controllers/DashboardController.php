@@ -4,46 +4,32 @@ namespace App\Http\Controllers;
 
 use App\Actions\UpcomingServices;
 use App\Enums\DutyStatus;
-use App\Filament\Resources\Announcements\AnnouncementResource;
-use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Models\User;
-use App\Services\AdminOverview;
-use App\Services\AdminTodo;
-use App\Services\AnnouncementPins;
+use App\Services\AdminHome;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
-use App\Services\EquipmentLoanService;
 use App\Services\TrainingRecordService;
-use App\Support\AdminLinks;
 use App\Support\MemberHome;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DutyRosterService $roster, private AdminOverview $overview, private EquipmentLoanService $loans, private TrainingRecordService $training, private MemberHome $home, private AdminTodo $adminTodo, private DutySwapService $swaps, private AnnouncementPins $pins) {}
+    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome) {}
 
     public function __invoke(Request $request): View
     {
         $user = $request->user();
         $now = now()->toImmutable()->setTimezone(config('app.timezone'));
-        $hour = $now->hour;
-
-        $greeting = match (true) {
-            $hour < 12 => 'Good morning',
-            $hour < 18 => 'Good afternoon',
-            default => 'Good evening',
-        };
+        $greeting = AdminHome::greeting($now);
 
         // Admins manage the roster and never serve, so they get their own home (branch scoping lives in AdminOverview).
         if ($user->isAdminRole()) {
-            return $this->adminHome($request, $user, $now, $greeting);
+            return $this->adminHome($request, $user);
         }
 
         $branch = $user->branch;
@@ -134,45 +120,13 @@ class DashboardController extends Controller
         ]);
     }
 
-    /** The admin home. Every number comes from AdminOverview / AdminTodo / AnnouncementPins; this only gathers links and labels. */
-    private function adminHome(Request $request, User $user, CarbonImmutable $now, string $greeting): View
+    /** The admin home. All view data comes from AdminHome (shared with the /admin home page). */
+    private function adminHome(Request $request, User $user): View
     {
-        $branch = $this->overview->branchFor($user, $request->integer('branch') ?: null);
-        $isSuper = $user->hasRole('super-admin');
-        $tz = config('app.timezone');
-
-        $pinned = $this->pins->pinnedForBranch($user, $branch);
-        $seenCounts = $this->pins->seenByMany($pinned);
-
-        $pins = $pinned->map(function (Announcement $pin) use ($tz, $seenCounts) {
-            $seen = $seenCounts[$pin->id];
-
-            return [
-                'id' => $pin->id,
-                'where' => $pin->branch?->name ? mb_strtoupper($pin->branch->name) : __('terms.home.all_branches_caps'),
-                'title' => $pin->title,
-                'excerpt' => Str::limit((string) $pin->body, 140),
-                'date' => ($pin->pinned_at ?? $pin->publish_at)?->timezone($tz)->format('M d'),
-                'seen' => $seen->total === 0 ? null : $seen,
-                'editUrl' => AnnouncementResource::getUrl('edit', ['record' => $pin]),
-                'unpinUrl' => route('announcements.unpin', $pin),
-            ];
-        });
-
-        return view('dashboard-admin', [
-            'greeting' => $greeting,
-            'weekRange' => $now->startOfWeek()->format('M j').' – '.$now->endOfWeek()->format('M j'),
-            'branch' => $branch,
-            'where' => $branch?->name ?? ($isSuper ? __('terms.inbox.all_branches') : ''),
-            'isSuper' => $isSuper,
-            'branches' => AdminLinks::switcherBranches($user),
-            'inbox' => $this->adminTodo->for($user, $branch),
-            'counts' => $this->overview->counts($user, $branch),
-            'services' => $this->overview->servicesThisWeek($user, $branch),
-            'activity' => $this->overview->recentActivity($user, $branch),
-            'pins' => $pins,
-            'borrowed' => $this->loans->openLoansOf($user),
-            'links' => AdminLinks::for($branch),
-        ]);
+        return view('dashboard-admin', $this->adminHome->for(
+            $user,
+            $request->integer('branch') ?: null,
+            fn (?int $branchId) => route('dashboard', array_filter(['branch' => $branchId])),
+        ));
     }
 }

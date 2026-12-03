@@ -18,6 +18,7 @@ Tick every box before going live. Steps are in `DEPLOY.md`.
 - [ ] `php artisan storage:link` done. Uploaded photos load.
 - [ ] `php artisan gallery:thumbnails` run once.
 - [ ] `php artisan optimize` run. `storage` and `bootstrap/cache` are writable.
+- [ ] `npm ci && npm run build` run on this release (the site and `/admin` skin need `public/build`, incl. `admin-skin.css` and `admin-home.css`).
 - [ ] Web server document root is `public/`. `.env` is not reachable from the browser.
 
 ## Mail, queue, scheduler

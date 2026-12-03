@@ -1,0 +1,97 @@
+/*
+ * The admin overview partials inside Filament (/admin home): a scoped Tailwind v3 build (tailwind.admin-home.config.js).
+ * Loaded only on that page (App\Filament\Pages\Overview). Tokens and fonts come from the skin (admin-skin.css).
+ */
+@config '../../../tailwind.admin-home.config.js';
+
+/* Tailwind v3 utilities read these --tw-* defaults, normally set by its base layer. Base is left out so Filament's own
+   base stays in charge; the defaults are set here, only inside the overview. */
+.cog-admin-home *,
+.cog-admin-home ::before,
+.cog-admin-home ::after {
+    --tw-border-spacing-x: 0;
+    --tw-border-spacing-y: 0;
+    --tw-translate-x: 0;
+    --tw-translate-y: 0;
+    --tw-rotate: 0;
+    --tw-skew-x: 0;
+    --tw-skew-y: 0;
+    --tw-scale-x: 1;
+    --tw-scale-y: 1;
+    --tw-ring-inset: ;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-color: rgb(var(--color-surface));
+    --tw-ring-color: rgb(var(--color-primary) / 0.5);
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+    border-style: solid;
+    border-width: 0;
+    border-color: rgb(var(--color-border));
+}
+
+.cog-admin-home {
+    font-family: var(--font-family), ui-sans-serif, system-ui, sans-serif;
+    color: rgb(var(--color-body));
+}
+
+.cog-admin-home h1,
+.cog-admin-home h2,
+.cog-admin-home h3,
+.cog-admin-home p,
+.cog-admin-home ul,
+.cog-admin-home ol {
+    margin: 0;
+}
+
+.cog-admin-home ul,
+.cog-admin-home ol {
+    list-style: none;
+    padding: 0;
+}
+
+.cog-admin-home a {
+    color: inherit;
+    text-decoration: inherit;
+}
+
+.cog-admin-home button {
+    background-color: transparent;
+    cursor: pointer;
+}
+
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The /admin home draws its own navigation (design lock, docs/design/admin-dashboard/reference): Filament's sidebar, top bar
+ * and page header are hidden, and its main column loses its padding and max width, on this page only. Plain unlayered CSS after
+ * Filament's, so it wins. If a Filament update renames these classes, the page shows Filament's chrome again around the overview.
+ */
+.fi-body:has([data-admin-shell]) .fi-sidebar,
+.fi-body:has([data-admin-shell]) .fi-sidebar-close-overlay,
+.fi-body:has([data-admin-shell]) .fi-layout-sidebar-toggle-btn-ctn,
+.fi-body:has([data-admin-shell]) .fi-topbar-ctn,
+.fi-body:has([data-admin-shell]) .fi-header {
+    display: none !important;
+}
+
+.fi-body:has([data-admin-shell]) .fi-main-ctn {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+}
+
+.fi-body:has([data-admin-shell]) .fi-main,
+.fi-body:has([data-admin-shell]) .fi-page,
+.fi-body:has([data-admin-shell]) .fi-page-header-main-ctn,
+.fi-body:has([data-admin-shell]) .fi-page-main,
+.fi-body:has([data-admin-shell]) .fi-page-content {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}

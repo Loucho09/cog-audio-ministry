@@ -1,11 +1,11 @@
 <?php
 
+use App\Filament\Pages\Overview;
 use App\Filament\Widgets\PendingApplicationsWidget;
 use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Models\User;
 use Filament\Facades\Filament;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -75,7 +75,8 @@ it('is registered on the dashboard for a branch head and heads show the count', 
     $this->get('/admin')->assertOk();
     expect(collect(Filament::getWidgets())->contains(PendingApplicationsWidget::class))->toBeTrue();
     Livewire::test(PendingApplicationsWidget::class)->assertSee('Waiting for review (1)');
-    Livewire::test(Dashboard::class)->assertSeeLivewire(PendingApplicationsWidget::class);
+    // The /admin home (Overview) is design-locked (2026-12-04) and shows no widgets.
+    Livewire::test(Overview::class)->assertDontSeeLivewire(PendingApplicationsWidget::class);
 });
 
 it('gives a branchless head or admin no access and no rows', function (string $role) {

@@ -66,5 +66,5 @@ it('renders the admin home with one h1, the to-do list before services, and the 
 
     expect(strpos($html, 'data-todo-list'))->toBeLessThan(strpos($html, 'data-services'))
         ->and(substr_count($html, '<h1'))->toBe(1)
-        ->and($html)->toMatch('#<a href="[^"]*join-applications"[^>]*>\s*<span[^>]*>CH 01 — APPLICATIONS</span>#');
+        ->and($html)->toMatch('#<a href="[^"]*join-applications"[^>]*>\s*<span[^>]*>CH 01 — APPS</span>\s*<span[^>]*>CH 01 — APPLICATIONS</span>#');
 });

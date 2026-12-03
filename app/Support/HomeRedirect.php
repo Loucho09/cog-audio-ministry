@@ -2,14 +2,16 @@
 
 namespace App\Support;
 
+use App\Filament\Pages\Overview;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 
 /**
  * The one place that decides where "home" is for a signed-in user.
- * Everyone signed in lands on /dashboard: admins (panel access) get the admin home there, members the member home.
- * /admin (Filament) stays reachable for admins but is no longer where they land.
+ * Admins (panel access) land on the /admin home (App\Filament\Pages\Overview; changed 2026-12-03, see
+ * brain/Features/admin-panel-restyle.md). /dashboard stays reachable for them and shows the same overview.
+ * Everyone else signed in lands on /dashboard (the member home).
  * Guests' home is the public homepage. Used after login, by the `/` redirect, the `guest` middleware,
  * the headers and the email-verification flow (brain/Decisions/auth-dashboard-redirect.md).
  */
@@ -27,7 +29,7 @@ final class HomeRedirect
             Log::warning('User without a known role sent to the member dashboard.', ['user_id' => $user->id]);
         }
 
-        return route('dashboard');
+        return $user->hasAdminAccess() ? Overview::getUrl() : route('dashboard');
     }
 
     /**

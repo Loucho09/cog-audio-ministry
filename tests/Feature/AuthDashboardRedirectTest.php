@@ -19,8 +19,9 @@ beforeEach(function () {
     $this->branch = Branch::factory()->create(['is_main' => true]);
     $this->member = User::factory()->member($this->branch)->create();
     $this->admin = User::factory()->branchAdmin($this->branch)->create();
-    $this->adminHome = route('dashboard');
-    $this->panelHome = route('filament.admin.pages.dashboard');
+    // Admins land on the /admin home since 2026-12-03 (brain/Features/admin-panel-restyle.md).
+    $this->adminHome = route('filament.admin.pages.overview');
+    $this->panelHome = route('filament.admin.pages.overview');
 });
 
 function previewJoinPayload(Branch $branch): array
@@ -61,7 +62,7 @@ it('sends a member to the dashboard after login and off the homepage', function 
         ->assertHeader('Cache-Control', 'no-store, private');
 });
 
-it('sends an admin to /dashboard (the admin home) after login and off the homepage', function () {
+it('sends an admin to /admin (the admin home) after login and off the homepage', function () {
     $this->post('/login', ['email' => $this->admin->email, 'password' => 'password'])
         ->assertRedirect($this->adminHome);
 
@@ -282,8 +283,8 @@ it('shows View site as visitor in the admin panel', function () {
         ->get($this->panelHome)
         ->assertOk()
         ->assertSee('View site as visitor')
-        ->assertSee('data-preview-site-link', false)
-        ->assertSee('data-preview-site-card', false);
+        ->assertSee('View homepage as visitor')
+        ->assertSee('data-preview-site-link', false);
 });
 
 it('ignores the homepage as the intended url after email verification', function () {
@@ -296,6 +297,7 @@ it('ignores the homepage as the intended url after email verification', function
         ->assertRedirect(route('dashboard').'?verified=1');
 });
 
-it('keeps /admin reachable for admins even though they land on /dashboard', function () {
+it('keeps /dashboard reachable for admins (same overview) even though they land on /admin', function () {
     $this->actingAs($this->admin)->get('/admin')->assertOk();
+    $this->actingAs($this->admin)->get('/dashboard')->assertOk()->assertViewIs('dashboard-admin');
 });

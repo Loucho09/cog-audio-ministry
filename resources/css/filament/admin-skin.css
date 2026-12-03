@@ -1,0 +1,203 @@
+/*
+ * Admin panel skin: makes Filament (/admin) look like the admin home at /dashboard (console style, brand tokens,
+ * light + navy dark). Spec: brain/Features/admin-panel-restyle.md.
+ *
+ * Plain CSS on purpose. Filament 5 ships Tailwind v4 CSS and the site is on Tailwind v3, so a Filament theme build would
+ * need new packages. This file is loaded after Filament's CSS (STYLES_AFTER render hook), so an unlayered rule with the
+ * same specificity wins. Order of preference: Filament CSS variables first, then `.fi-*` classes. If a Filament update
+ * renames a class, that part quietly falls back to Filament's own look (check /admin after upgrading Filament).
+ *
+ * Colors are brand tokens only (resources/css/tokens.css, switch with the `dark` class). No gradients, no glows,
+ * no shadows: flat surfaces with a 1px border and one 6px radius (rounded-console). No `@layer` here (Tailwind v3's
+ * PostCSS plugin would claim it).
+ */
+@import '../tokens.css';
+
+/* ---- 1. Base: radius, fonts, page ------------------------------------------------------------------------------ */
+
+:root {
+    --cog-radius: 6px; /* rounded-console */
+    --radius-md: var(--cog-radius);
+    --radius-lg: var(--cog-radius);
+    --radius-xl: var(--cog-radius);
+    --radius-2xl: var(--cog-radius);
+}
+
+.fi-body {
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-text));
+}
+
+/* Headings in the brand ink (dark mode #E2E8F0, never pure white). */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-modal-heading,
+.fi-simple-header-heading {
+    color: rgb(var(--color-text));
+}
+
+.fi-header-subheading,
+.fi-section-header-description {
+    color: rgb(var(--color-body));
+}
+
+/* ---- 2. Chrome: top bar and sidebar ----------------------------------------------------------------------------- */
+
+.fi-topbar {
+    background-color: rgb(var(--color-surface));
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: transparent;
+    border-bottom: 1px solid rgb(var(--color-border));
+}
+
+.fi-sidebar,
+.fi-body-has-topbar .fi-sidebar-header,
+.fi-sidebar-header {
+    background-color: rgb(var(--color-surface));
+}
+
+.fi-sidebar {
+    border-inline-end: 1px solid rgb(var(--color-border));
+}
+
+.fi-sidebar-header {
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: transparent;
+    border-bottom: 1px solid rgb(var(--color-border));
+}
+
+/* ---- 3. Flat cards: surface, 1px border, 6px radius, no shadow ------------------------------------------------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-empty-state:not(.fi-empty-state-not-contained),
+.fi-callout,
+.fi-sc-tabs.fi-contained,
+.fi-sc-wizard.fi-contained,
+.fi-tabs:not(.fi-contained),
+.fi-fo-repeater .fi-fo-repeater-item,
+.fi-fo-builder .fi-fo-builder-item,
+.fi-in-repeatable.fi-contained > .fi-in-repeatable-item,
+.fi-pagination .fi-pagination-items,
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window,
+.fi-dropdown-panel,
+.fi-global-search-results-ctn,
+.fi-simple-main,
+.fi-no-notification:not(.fi-inline) {
+    background-color: rgb(var(--color-surface));
+    border-radius: var(--cog-radius);
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: rgb(var(--color-border));
+}
+
+/* ---- 4. Console labels: JetBrains Mono, uppercase, tracked (the site's .t-label) --------------------------------- */
+
+.fi-sidebar-group-label,
+.fi-ta-header-cell,
+.fi-ta-header-cell-label,
+.fi-wi-stats-overview-stat-label,
+.fi-badge,
+.cog-admin-where {
+    font-family: var(--font-family-mono), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.fi-sidebar-group-label,
+.fi-ta-header-cell {
+    color: rgb(var(--color-muted));
+    font-weight: 500;
+}
+
+.fi-ta-table > thead > tr {
+    background-color: rgb(var(--color-background));
+}
+
+.fi-ta-header,
+.fi-ta-table > tbody,
+.fi-ta-table > thead {
+    border-color: rgb(var(--color-border));
+}
+
+/* Big numbers in the stat boxes are readouts: mono, like the /dashboard number boxes. */
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--font-family-mono), ui-monospace, monospace;
+    color: rgb(var(--color-text));
+}
+
+/* "ADMIN · BRANCH" under the logo (filament/brand-where.blade.php). */
+.cog-admin-where {
+    display: block;
+    padding-inline: 0.5rem;
+    color: rgb(var(--color-body));
+}
+
+/* ---- 5. Navigation: the active item is an LED bar (signal), not a filled pill ---------------------------------- */
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: transparent;
+    box-shadow: inset 2px 0 0 rgb(var(--color-signal));
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: rgb(var(--color-text));
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: rgb(var(--color-background));
+}
+
+/* ---- 6. Buttons and inputs ------------------------------------------------------------------------------------- */
+
+/* Filled primary buttons use the brand button blue (#0369A1, white text passes AA) in both themes. */
+.fi-btn.fi-color.fi-color-primary:not(.fi-outlined) {
+    --bg: rgb(var(--color-button));
+    --dark-bg: rgb(var(--color-button));
+    --hover-bg: rgb(var(--color-button) / 0.9);
+    --dark-hover-bg: rgb(var(--color-button) / 0.9);
+    --text: white;
+    --dark-text: white;
+    --hover-text: white;
+    --dark-hover-text: white;
+}
+
+/* Plain (gray) buttons and inputs: surface fill, the stronger control edge, no shadow. */
+.fi-btn:not(.fi-outlined):not(.fi-color),
+.fi-input-wrp {
+    background-color: rgb(var(--color-surface));
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: rgb(var(--color-control));
+}
+
+/* Focus rings: the brand primary, never a glow. */
+.fi-input-wrp:focus-within,
+.fi-btn:focus-visible,
+.fi-sidebar-item-btn:focus-visible {
+    --tw-ring-color: rgb(var(--color-primary));
+}
+
+/* ---- 7. Touch: 44px tap targets on phones and tablets ---------------------------------------------------------- */
+
+@media (pointer: coarse) {
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-sidebar-item-btn,
+    .fi-sidebar-group-btn,
+    .fi-dropdown-list-item,
+    .fi-tabs-item,
+    .fi-pagination-item-btn {
+        min-height: 44px;
+    }
+
+    .fi-icon-btn {
+        min-width: 44px;
+    }
+
+    .fi-input-wrp {
+        min-height: 44px;
+    }
+}

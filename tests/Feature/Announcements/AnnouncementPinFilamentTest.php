@@ -95,14 +95,24 @@ it('keeps members out of the announcements admin', function () {
     $this->get('/admin/announcements')->assertRedirect(route('dashboard'));
 });
 
-it('shows own-branch and all-branches pins on the admin overview, not another branch', function () {
+it('shows the own-branch pin on the admin overview, not another branch (design lock: one card)', function () {
     $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
     Announcement::factory()->pinned()->create(['branch_id' => $this->trece->id, 'title' => 'Own pin here']);
     Announcement::factory()->pinned()->allBranches()->create(['title' => 'Everyone pin here']);
     Announcement::factory()->pinned()->create(['branch_id' => $this->silang->id, 'title' => 'Other pin here']);
 
     $this->get(route('dashboard'))->assertOk()
-        ->assertSee('Own pin here')->assertSee('Everyone pin here')
+        ->assertSee('Own pin here')
+        ->assertDontSee('Other pin here');
+});
+
+it('falls back to the all-branches pin when the branch has none', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+    Announcement::factory()->pinned()->allBranches()->create(['title' => 'Everyone pin here']);
+    Announcement::factory()->pinned()->create(['branch_id' => $this->silang->id, 'title' => 'Other pin here']);
+
+    $this->get(route('dashboard'))->assertOk()
+        ->assertSee('Everyone pin here')
         ->assertDontSee('Other pin here');
 });
 

@@ -91,18 +91,20 @@ it('lets the super-admin switch between all branches and one branch', function (
     $this->actingAs($super)->get('/dashboard?branch=999999')->assertNotFound();
 });
 
-it('narrows pins to the chosen branch plus the all-branches pin', function () {
+it('shows one pinned card: the branch pin first, otherwise the all-branches pin (design lock)', function () {
     pinFor($this->alpha, 'Alpha pinned notice');
     pinFor($this->bravo, 'Bravo pinned notice');
     pinFor(null, 'Everyone notice');
     $super = User::factory()->superAdmin()->create();
+    $charlie = Branch::factory()->create(['name' => 'Charlie Branch']);
 
-    $this->actingAs($super)->get('/dashboard')
-        ->assertSee('Alpha pinned notice')->assertSee('Bravo pinned notice')->assertSee('Everyone notice')
-        ->assertSee('OF ALL BRANCHES');
+    expect(substr_count($this->actingAs($super)->get('/dashboard')->getContent(), 'data-pinned='))->toBe(1);
 
     $this->actingAs($super)->get('/dashboard?branch='.$this->alpha->id)
-        ->assertSee('Alpha pinned notice')->assertSee('Everyone notice')->assertDontSee('Bravo pinned notice');
+        ->assertSee('Alpha pinned notice')->assertDontSee('Everyone notice')->assertDontSee('Bravo pinned notice');
+
+    $this->actingAs($super)->get('/dashboard?branch='.$charlie->id)
+        ->assertSee('Everyone notice')->assertSee('PINNED FOR ALL BRANCHES');
 });
 
 it('shows Seen by X of Y and says so when nothing was sent', function () {
@@ -169,16 +171,16 @@ it('sends guests to login for the home and for unpin', function () {
     $this->post(route('announcements.unpin', $pin))->assertRedirect(route('login'));
 });
 
-it('lands admins on /dashboard after login and members on /dashboard too', function () {
-    $this->post('/login', ['email' => $this->adminA->email, 'password' => 'password'])->assertRedirect(route('dashboard'));
-    expect(HomeRedirect::url($this->adminA))->toBe(route('dashboard'));
+it('lands admins on the /admin home after login (changed 2026-12-03, admin-panel-restyle)', function () {
+    $this->post('/login', ['email' => $this->adminA->email, 'password' => 'password'])->assertRedirect(url('/admin'));
+    expect(HomeRedirect::url($this->adminA))->toBe(url('/admin'));
 });
 
 it('prints the sidebar links and the header buttons for an admin', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertSee('data-admin-sidebar', false)
         ->assertSee('Week board')->assertSee('Join applications')->assertSee('Reports')
-        ->assertSee('View site as visitor')
+        ->assertSee('View homepage as visitor')
         ->assertSee('Add event')->assertSee('New announcement')
         ->assertSee('/admin/events/create', false)
         ->assertSee('/admin/announcements/create', false)
@@ -238,15 +240,17 @@ it('prints the tablet side rail with Overview, Board, Members, News and More', f
         ->assertSee('More');
 });
 
-it('makes each service row one 44px link with the name on its own line', function () {
+it('prints each service row as in the design lock: day + name, one bar per seat, mono count', function () {
     $this->travelTo(now()->startOfWeek()->addHours(8));
     [$event] = rosterEvent(like: Event::factory()->create(['branch_id' => $this->alpha->id]));
     $event->update(['name' => 'Empowered Night', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
 
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
 
-    expect($html)->toMatch('#<a href="[^"]+" data-service-row class="[^"]*\bmin-h-11\b[^"]*">#')
-        ->and(Str::between($html, 'data-service-row', '</a>'))->toContain('Empowered Night');
+    expect($html)->toContain('data-service-row')
+        ->and(Str::between($html, 'data-services', '</section>'))->toContain(now()->addDay()->format('D').' Empowered Night')
+        ->toContain(now()->addDay()->format('D').' Empowered')
+        ->toContain('Open week board');
 });
 
 it('never paints overdue gear red', function () {
@@ -261,7 +265,7 @@ it('never paints overdue gear red', function () {
 
     expect($html)->toMatch('#<span class="([^"]*)" data-gear-overdue="1">1 overdue</span>#');
     preg_match('#<span class="([^"]*)" data-gear-overdue="1">#', $html, $m);
-    expect($m[1])->not->toContain('live')->not->toContain('accent')->toContain('font-semibold');
+    expect($m[1])->not->toContain('live')->not->toContain('accent')->not->toContain('warn');
 });
 
 it('traps focus inside the More sheet while it is open', function () {
@@ -275,8 +279,8 @@ it('traps focus inside the More sheet while it is open', function () {
 
 it('shows the empty states when there is nothing to show', function () {
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()
-        ->assertSee('Nothing needs you right now. Thank you!')
-        ->assertSee('New things will show up here.')
+        ->assertSee("You're all set today")
+        ->assertSee('Nothing needs you right now.')
         ->assertSee('No services this week.')
         ->assertSee('Nothing has happened yet.')
         ->assertDontSee('data-pinned', false)

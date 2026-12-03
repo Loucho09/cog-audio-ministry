@@ -1,0 +1,18 @@
+{{-- Admin panel <head> additions (STYLES_AFTER render hook, AdminPanelProvider): the brand skin, then theme sync.
+     The site keeps the theme in localStorage "theme" (plus the account setting, x-site.theme-script); Filament reads
+     "filament:theme:mode". The site choice is copied over before Filament's own script runs, so /admin opens in the same
+     theme as the rest of the site. A change made with Filament's own switcher is copied back to the site key (browser only). --}}
+@vite('resources/css/filament/admin-skin.css')
+<x-site.theme-script />
+<script>
+    (function () {
+        try {
+            localStorage.setItem('filament:theme:mode', localStorage.getItem('theme') || 'system');
+            window.addEventListener('theme-changed', function (event) {
+                var mode = event.detail;
+                if (mode === 'light' || mode === 'dark') { localStorage.setItem('theme', mode); }
+                else { localStorage.removeItem('theme'); }
+            });
+        } catch (e) {}
+    })();
+</script>
