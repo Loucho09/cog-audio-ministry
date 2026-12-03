@@ -86,6 +86,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[account-settings-interface]]: AccountSettings module (for, update, wantsEmail), email type map (2026-12-03)
 - [[account-settings-migration]]: users.locale, users.theme, users.notification_prefs (new columns only, 2026-12-03)
 - [[tagalog-strings]]: what lang/tl covers, what stays English, owner-check list (2026-12-03)
+- [[theme-sync-account]]: account theme wins only when changed; failed save keeps local choice (2026-12-03)
 - [[got-it-uses-notifications]]: "Got it" marks the unread `AnnouncementPosted` notification read; no read table (2026-12-03)
 - [[admin-overview-pinned-card]]: admin home stays Blade with a small Pinned card; redesign in prompt 2 (2026-12-03)
 - [[member-home-todo-count]]: to-do count counts needs-you items only; announcements under Other announcements (2026-12-03)
