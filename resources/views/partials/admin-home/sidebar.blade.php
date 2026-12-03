@@ -4,7 +4,7 @@
     $active = 'bg-primary/10 font-semibold text-primary-dark dark:text-primary';
     $todoCount = $inbox->count();
 @endphp
-<nav aria-label="{{ __('terms.admin_home.menu') }}" data-admin-sidebar class="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1 lg:self-start rounded-console border border-border bg-surface p-4">
+<nav aria-label="{{ __('terms.admin_home.menu') }}" data-admin-sidebar class="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-1 lg:self-start rounded-console border border-border bg-surface p-4 dark:border-control">
     <div class="px-3 pb-4 pt-1">
         <p class="text-base font-bold leading-tight text-text">{{ config('ministry.name') }}</p>
         <p class="mt-0.5 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-body">{{ __('terms.admin_home.admin_label', ['where' => mb_strtoupper($where)]) }}</p>

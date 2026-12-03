@@ -1,9 +1,11 @@
 <?php
 
 use App\Enums\DutyStatus;
+use App\Enums\SwapStatus;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
+use App\Models\DutySwap;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\WeekBoard;
@@ -35,7 +37,7 @@ it('shows the phone board: header, one chip and one card per service, Assign lin
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()
         ->assertSee('Admin · Alpha · Week board')
         ->assertSee($this->monday->format('M j').' – '.$this->monday->addDays(6)->format('M j'))
-        ->assertSee('1 empty · 0 covers')
+        ->assertSeeText('1 empty · 0 covers')
         ->assertSee('data-board-phone', false)
         ->assertSee('Tue · 7 PM')->assertSee('Sat · 5:30 PM')
         ->assertSee('data-phone-card="'.$full->id.'" data-filled="1" data-seats="1"', false)
@@ -108,4 +110,26 @@ it('keeps members and visitors off the board', function () {
     $this->actingAs(User::factory()->member($this->branch)->create())->get(($this->url)())->assertForbidden();
     auth()->logout();
     $this->get(($this->url)())->assertRedirect(route('login'));
+});
+
+it('keeps red for covers only: the EMPTY readout and empty-spot chips use blue, cover chips use red', function () {
+    [$cover, $coverRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
+    [$open] = wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night');
+    $duty = DutyAssignment::factory()->create(['event_id' => $cover->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $coverRole->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::SwapRequested]);
+    DutySwap::create([
+        'branch_id' => $this->branch->id, 'duty_assignment_id' => $duty->id, 'offered_by' => $duty->user_id,
+        'claimed_by' => User::factory()->member($this->branch)->create()->id, 'status' => SwapStatus::Claimed, 'claimed_at' => now(),
+    ]);
+
+    $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->assertSeeText('1 cover')->getContent();
+
+    preg_match('#<span data-readout-empty class="([^"]*)"#', $html, $empty);
+    preg_match('#<span data-readout-cover class="([^"]*)"#', $html, $coverLabel);
+    expect($empty[1])->not->toContain('live')->not->toContain('accent')->toContain('text-primary-dark')
+        ->and($coverLabel[1])->toContain('text-live');
+
+    expect($html)->toMatch('#data-service-chip="'.$cover->id.'" data-chip-look="cover"[^>]*border-live-dot#')
+        ->and($html)->toMatch('#data-service-chip="'.$open->id.'" data-chip-look="empty"[^>]*border-primary/60#');
+    preg_match('#data-service-chip="'.$open->id.'"[^>]*>#', $html, $chip);
+    expect($chip[0])->not->toContain('accent')->not->toContain('live');
 });

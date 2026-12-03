@@ -177,7 +177,7 @@ it('prints the sidebar links and the header buttons for an admin', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertSee('data-admin-sidebar', false)
         ->assertSee('Week board')->assertSee('Join applications')->assertSee('Reports')
-        ->assertSee('View homepage as visitor')
+        ->assertSee('View site as visitor')
         ->assertSee('Add event')->assertSee('New announcement')
         ->assertSee('/admin/events/create', false)
         ->assertSee('/admin/announcements/create', false)
@@ -235,4 +235,53 @@ it('prints the tablet side rail with Overview, Board, Members, News and More', f
         ->assertSee('aria-current="page"', false)
         ->assertSee('News')
         ->assertSee('More');
+});
+
+it('makes each service row one 44px link with the name on its own line', function () {
+    $this->travelTo(now()->startOfWeek()->addHours(8));
+    [$event] = rosterEvent(like: Event::factory()->create(['branch_id' => $this->alpha->id]));
+    $event->update(['name' => 'Empowered Night', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
+
+    $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
+
+    expect($html)->toMatch('#<a href="[^"]+" data-service-row class="[^"]*\bmin-h-11\b[^"]*">#')
+        ->and(Str::between($html, 'data-service-row', '</a>'))->toContain('Empowered Night');
+});
+
+it('never paints overdue gear red', function () {
+    EquipmentLoan::factory()->create([
+        'branch_id' => $this->alpha->id,
+        'equipment_item_id' => EquipmentItem::factory()->create(['branch_id' => $this->alpha->id])->id,
+        'user_id' => User::factory()->member($this->alpha)->create()->id,
+        'due_at' => now()->subDays(2),
+    ]);
+
+    $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
+
+    expect($html)->toMatch('#<span class="([^"]*)" data-gear-overdue="1">1 overdue</span>#');
+    preg_match('#<span class="([^"]*)" data-gear-overdue="1">#', $html, $m);
+    expect($m[1])->not->toContain('live')->not->toContain('accent')->toContain('font-semibold');
+});
+
+it('traps focus inside the More sheet while it is open', function () {
+    $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
+
+    foreach (['admin-more-bottom', 'admin-more-rail'] as $id) {
+        expect($html)->toMatch('#id="'.$id.'"[^>]*data-focus-trap x-on:keydown\.tab="trap\(\$event\)"#');
+    }
+    expect($html)->toContain('x-ref="panel"')->toContain('trap(e)');
+});
+
+it('shows the empty states when there is nothing to show', function () {
+    $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()
+        ->assertSee('Nothing needs you right now. Thank you!')
+        ->assertSee('New things will show up here.')
+        ->assertSee('No services this week.')
+        ->assertSee('Nothing has happened yet.')
+        ->assertDontSee('data-pinned', false)
+        ->getContent();
+
+    expect($html)->toContain('data-todo-empty')->toContain('data-services-empty')->toContain('data-activity-empty')
+        // The services card still points to the week board.
+        ->and(Str::between($html, 'data-services', '</section>'))->toContain('href="'.route('roster.board', ['branch' => $this->alpha->id]).'"');
 });
