@@ -284,6 +284,17 @@ return [
         'announcement_drafts_hint' => 'Finish and post it, or delete it.',
     ],
 
+    // Admin dashboard "What happened lately" (App\Services\AdminOverview::recentActivity).
+    'overview' => [
+        'duty_yes' => ':name said yes to :duty',
+        'duty_no' => ":name can't serve as :duty",
+        'cover_claimed' => ':name offered to cover :other (:duty)',
+        'cover_approved' => ':name now covers :other (:duty)',
+        'applied' => ':name asked to join',
+        'gear_borrowed' => ':name borrowed :item',
+        'gear_returned' => ':name returned :item',
+    ],
+
     // Why gear cannot be borrowed (App\Enums\UnavailableReason) and the one next step.
     'unavailable' => [
         'borrowed_by_other' => [
