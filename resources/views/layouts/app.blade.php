@@ -3,6 +3,8 @@
     'title' => null,
     // False when the page prints the notification bell itself (member home), so the navbar skips it.
     'bell' => true,
+    // True widens the content container (member home only, Design B). Default keeps max-w-7xl.
+    'wide' => false,
 ])
 
 @php
@@ -61,7 +63,7 @@
         @endauth
 
         <main id="main" class="flex-1">
-            <div class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
+            <div class="mx-auto {{ $wide ? 'max-w-[91rem]' : 'max-w-7xl' }} px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
                 @isset($header)
                     <div class="mb-6">
                         {{ $header }}

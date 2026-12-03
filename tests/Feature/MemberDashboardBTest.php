@@ -45,7 +45,7 @@ it('shows the pinned card with the member name, the pin and the phone menu', fun
         ->assertSee('Nena Reyes')
         ->assertSee('PINNED · FROM YOUR ADMIN', false)
         ->assertSee('Rehearsal moved')
-        ->assertSee('aria-label="Member menu"', false)
+        ->assertSee('aria-label="Bottom navigation"', false)
         ->assertSee('aria-current="page"', false);
 });
 
@@ -68,19 +68,41 @@ it('shows the Tagalog empty state when there is nothing to do', function () {
 it('counts action items and shows the first with real buttons', function () {
     $first = weekDuty($this->member, DutyStatus::Assigned, 2, 'Sunday Service');
     weekDuty($this->member, DutyStatus::Assigned, 3, 'Empowered Night');
+    $nextDate = now()->addDays(3)->setTime(19, 0)->timezone(config('app.timezone'))->format('M j');
 
     $home = app(MemberHome::class)->for($this->member);
 
     expect($home->actionCount)->toBe(2)
         ->and($home->current['title'])->toBe('Sunday Service')
-        ->and($home->nextTitle)->toBe('Empowered Night');
+        ->and($home->nextTitle)->toBe('Empowered Night')
+        ->and($home->nextDate)->toBe($nextDate);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('May 2 kang gagawin ngayon')
         ->assertSee("Yes, I'll serve")
         ->assertSee("I can't")
-        ->assertSee('action="'.route('duties.accept', $first).'"', false)
-        ->assertSee('1 OF 2 · NEXT: Empowered Night');
+        ->assertSee('action="'.route('duties.accept', $first).'" data-submit-guard', false)
+        ->assertSee('group-aria-busy:hidden', false)
+        ->assertSee('data-loading-label', false)
+        ->assertSee('1 OF 2 · NEXT: Empowered Night · '.$nextDate);
+});
+
+it('prints exactly one h1 on the member home', function () {
+    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect(substr_count($html, '<h1'))->toBe(1);
+});
+
+it('gives the two member navigations distinct labels and marks Home as the current page', function () {
+    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
+
+    preg_match('/<nav aria-label="Side navigation".*?<\/nav>/s', $html, $side);
+    preg_match('/<nav aria-label="Bottom navigation".*?<\/nav>/s', $html, $bottom);
+
+    expect(substr_count($html, 'aria-label="Side navigation"'))->toBe(1)
+        ->and(substr_count($html, 'aria-label="Bottom navigation"'))->toBe(1)
+        ->and($side[0] ?? '')->toContain('aria-current="page"')
+        ->and($bottom[0] ?? '')->toContain('aria-current="page"');
 });
 
 it('shows Looking for cover and Confirmed in This week, and ignores duties beyond 7 days', function () {
@@ -141,7 +163,7 @@ it('keeps covers, availability and training reachable', function () {
 
 it('shows the tablet rail and PC sidebar with labelled links and the Scan gear button', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('aria-label="Member sidebar"', false)
+        ->assertSee('aria-label="Side navigation"', false)
         ->assertSee('My schedule')
         ->assertSee("Days I can't serve")
         ->assertSee('My training')

@@ -11,7 +11,7 @@
                 @endif
                 <form method="POST" action="{{ $item->actionUrl }}" data-submit-guard>
                     @csrf
-                    <button type="submit" aria-label="{{ $item->actionLabel }}: {{ $item->title }}" class="inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70">{{ $item->actionLabel }}</button>
+                    <button type="submit" aria-label="{{ $item->actionLabel }}: {{ $item->title }}" class="group inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"><x-loading-label :loading-text="__('Saving…')">{{ $item->actionLabel }}</x-loading-label></button>
                 </form>
             </article>
         @endforeach

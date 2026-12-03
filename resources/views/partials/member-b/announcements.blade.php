@@ -22,7 +22,7 @@
                 @if ($post['readUrl'])
                     <form method="POST" action="{{ $post['readUrl'] }}" data-submit-guard>
                         @csrf
-                        <button type="submit" aria-label="{{ __('terms.todo.got_it') }}: {{ $post['title'] }}" class="inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70">{{ __('terms.todo.got_it') }}</button>
+                        <button type="submit" aria-label="{{ __('terms.todo.got_it') }}: {{ $post['title'] }}" class="group inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.todo.got_it') }}</x-loading-label></button>
                     </form>
                 @endif
             </div>

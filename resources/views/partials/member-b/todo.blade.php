@@ -24,7 +24,9 @@
                 @if ($current['primary']['method'] === 'post')
                     <form method="POST" action="{{ $current['primary']['url'] }}" data-submit-guard class="flex min-w-0 flex-1 md:flex-none">
                         @csrf
-                        <button type="submit" aria-label="{{ $current['primary']['label'] }}: {{ $current['title'] }}" class="inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-console bg-white px-3 text-base font-bold text-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-button disabled:cursor-wait disabled:opacity-70">{{ $current['primary']['label'] }}</button>
+                        <button type="submit" aria-label="{{ $current['primary']['label'] }}: {{ $current['title'] }}" class="group inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-console bg-white px-3 text-base font-bold text-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-button disabled:cursor-wait disabled:opacity-70">
+                            <x-loading-label :loading-text="__('Saving…')">{{ $current['primary']['label'] }}</x-loading-label>
+                        </button>
                     </form>
                 @else
                     <a href="{{ $current['primary']['url'] }}" aria-label="{{ $current['primary']['label'] }}: {{ $current['title'] }}" class="inline-flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-center rounded-console bg-white px-3 text-center text-base font-bold text-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-button md:flex-none">{{ $current['primary']['label'] }}</a>
@@ -35,7 +37,7 @@
             </div>
 
             <p class="break-words font-mono text-xs uppercase text-white/90">
-                {{ __('terms.home.position', ['position' => 1, 'total' => $home->actionCount]) }}@if ($home->nextTitle) · {{ __('terms.home.next', ['title' => $home->nextTitle]) }}@endif
+                {{ __('terms.home.position', ['position' => 1, 'total' => $home->actionCount]) }}@if ($home->nextTitle) · @if ($home->nextDate){{ __('terms.home.next_dated', ['title' => $home->nextTitle, 'date' => $home->nextDate]) }}@else{{ __('terms.home.next', ['title' => $home->nextTitle]) }}@endif @endif
             </p>
         </div>
     @endif

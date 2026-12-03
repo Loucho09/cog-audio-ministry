@@ -47,6 +47,7 @@ class MemberHome
             actionCount: $actions->count(),
             current: $actions->isEmpty() ? null : $this->action($actions->first()),
             nextTitle: $actions->get(1)?->title,
+            nextDate: $actions->get(1)?->startsAt?->copy()->timezone(config('app.timezone'))->format('M j'),
             updates: $items->where('kind', 'swap-result')->values(),
             week: $this->week($member),
             borrowed: $this->loans->openLoansOf($member),
