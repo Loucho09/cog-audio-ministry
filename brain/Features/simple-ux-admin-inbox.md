@@ -38,4 +38,7 @@ No new rules. The module reads through `visibleTo`; buttons hit Filament resourc
 ## Out of scope
 Duty work in Blade (Phase 4); restyling the older admin dashboard cards; per-branch breakdown cards for super-admin (one aggregated card per kind); scheduled announcements (they need nothing from the admin).
 
+## Changed 2026-12-03
+The To do list now shows one row per item (pending application, claimed cover, overdue loan), see [[admin-todo-per-row]]. The admin home is now the Blade page with the new layouts, see [[admin-dashboard-mix]]. Week board phone view and the other-branch 403 are in the same change ([[week-board-phone]], [[admin-branch-switch-403]]).
+
 ## Tasks: [[simple-ux-admin-inbox-tasks]]

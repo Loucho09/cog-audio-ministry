@@ -225,3 +225,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - 3. Consider clearing `is_pinned` automatically when a pin expires (today the flag stays; the next pin replaces it).
   - 4. Local DB: `AnnouncementSeeder` skips if announcements exist, so the demo branch pin only appears after a fresh seed. Owner can pin one in `/admin/announcements` instead.
 - Account settings (added 2026-12-03, owner request; build AFTER admin dashboard mix, see [[account-settings]]): one `/settings` page for every account (member and admin) with language (English default / Tagalog), theme, email notification on/off. Quick fix now: move the 2 Tagalog strings out of `lang/en/terms.php` (`all_set`, `count`) back to English.
+- Admin dashboard mix follow-ups (added 2026-12-03; see [[admin-dashboard-mix]], [[admin-todo-per-row]], [[week-board-phone]]):
+  - 1. PC/tablet `x-seat-chip` may still show empty spots in red (red is for covers only, see [[admin-red-only-covers]]).
+  - 2. "Trained" mark in the board picker needs a link between training skills and duty roles (see [[week-board-phone]]).
+  - 3. Desktop week board as a real table like `week-board-desktop.dc.html`.
+  - 4. Super-admin branch switcher query appears in two controllers; move it to `App\Support\AdminLinks`.
+  - 5. `notifications.data->announcement_id` has no index; consider a column if notifications grow (see [[pin-seen-by-notifications]]).
