@@ -125,7 +125,7 @@ class JoinApplicationResource extends Resource
         return Action::make('approve')
             ->label('Approve')
             ->icon(Heroicon::OutlinedCheckCircle)
-            ->color('success')
+            ->color('primary')
             ->requiresConfirmation()
             ->modalIcon(Heroicon::OutlinedUserPlus)
             ->modalIconColor('success')
@@ -191,7 +191,6 @@ class JoinApplicationResource extends Resource
                 Group::make([
                     Section::make('Contact details')
                         ->description('How to reach the applicant.')
-                        ->icon(Heroicon::OutlinedIdentification)
                         ->columns(2)
                         ->schema([
                             TextEntry::make('contact_number')
@@ -220,7 +219,6 @@ class JoinApplicationResource extends Resource
                         ]),
                     Section::make('Service interest')
                         ->description('Where they would like to serve and when.')
-                        ->icon(Heroicon::OutlinedClipboardDocumentList)
                         ->columns(2)
                         ->schema([
                             TextEntry::make('role_label')
@@ -241,20 +239,20 @@ class JoinApplicationResource extends Resource
                         ]),
                     Section::make('Application')
                         ->description('When they applied and agreed to be contacted.')
-                        ->icon(Heroicon::OutlinedClipboardDocumentList)
                         ->columns(2)
                         ->schema([
                             TextEntry::make('created_at')
                                 ->label('Submitted')
                                 ->dateTime('M j, Y g:i A')
+                                ->extraAttributes(['class' => 'cog-mono'])
                                 ->tooltip(fn (JoinApplication $record) => $record->created_at?->diffForHumans()),
                             TextEntry::make('consented_at')
                                 ->label('Consent given')
-                                ->dateTime('M j, Y g:i A'),
+                                ->dateTime('M j, Y g:i A')
+                                ->extraAttributes(['class' => 'cog-mono']),
                         ]),
                     Section::make('Review')
                         ->description('What was decided, and by whom.')
-                        ->icon(Heroicon::OutlinedCheckBadge)
                         ->columns(2)
                         ->schema([
                             TextEntry::make('status')
@@ -274,6 +272,7 @@ class JoinApplicationResource extends Resource
                             TextEntry::make('reviewed_at')
                                 ->label('Reviewed at')
                                 ->dateTime('M j, Y g:i A')
+                                ->extraAttributes(['class' => 'cog-mono'])
                                 ->visible(fn (JoinApplication $record) => $record->reviewed_at !== null),
                             TextEntry::make('member_account')
                                 ->label('Member account')
@@ -295,7 +294,6 @@ class JoinApplicationResource extends Resource
     protected static function applicantSummary(): Section
     {
         return Section::make('Applicant')
-            ->icon(Heroicon::OutlinedUserCircle)
             ->columnSpan(['default' => 3, 'lg' => 1])
             ->schema([
                 TextEntry::make('summary_name')
@@ -324,7 +322,8 @@ class JoinApplicationResource extends Resource
                     ->label('Applied')
                     ->state(fn (JoinApplication $record) => $record->created_at)
                     ->since()
-                    ->dateTimeTooltip('M j, Y g:i A'),
+                    ->dateTimeTooltip('M j, Y g:i A')
+                    ->extraAttributes(['class' => 'cog-mono']),
             ]);
     }
 
@@ -355,8 +354,8 @@ class JoinApplicationResource extends Resource
                     ->visibleFrom('sm'),
                 TextColumn::make('branch.name')
                     ->label('Branch')
-                    ->icon(Heroicon::OutlinedBuildingLibrary)
-                    ->iconColor('gray')
+                    // Branch admins only see their own branch, so the column says nothing new for them.
+                    ->visible(fn () => self::isSuperAdmin())
                     ->visibleFrom('md'),
                 TextColumn::make('role')
                     ->label('Roles')
@@ -373,6 +372,7 @@ class JoinApplicationResource extends Resource
                     ->since()
                     ->dateTimeTooltip('M j, Y g:i A')
                     ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
                     ->sortable()
                     ->visibleFrom('md'),
             ])
@@ -385,17 +385,24 @@ class JoinApplicationResource extends Resource
                 default => Heroicon::OutlinedInboxArrowDown,
             })
             ->emptyStateHeading(fn ($livewire) => match ($livewire->activeTab ?? null) {
-                'pending' => 'All caught up',
+                'pending' => 'No applications waiting',
                 'approved' => 'No approved applications yet',
                 'rejected' => 'No rejected applications',
                 default => 'No applications yet',
             })
             ->emptyStateDescription(fn ($livewire) => match ($livewire->activeTab ?? null) {
-                'pending' => 'No applications are waiting for review.',
+                'pending' => "You're all caught up. New applications from the join form show up here.",
                 'approved' => 'Applicants you approve will show up here.',
                 'rejected' => 'Applications you reject will show up here.',
-                default => 'New join applications will show up in this list.',
+                default => 'When someone fills in the join form, their application shows up here.',
             })
+            ->emptyStateActions([
+                Action::make('openJoinForm')
+                    ->label('Open the join form')
+                    ->url(fn () => route('join.create'), shouldOpenInNewTab: true)
+                    ->button()
+                    ->outlined(),
+            ])
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -404,11 +411,17 @@ class JoinApplicationResource extends Resource
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->recordActions([
-                ViewAction::make()->iconButton()->tooltip('View'),
+                // One outline button per row (like the admin home To do rows); approve / reject sit in the ⋮ menu.
+                ViewAction::make()
+                    ->label(fn (JoinApplication $record) => $record->isPending() ? 'Review' : 'Open')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
                 ActionGroup::make([
                     self::approveAction(),
                     self::rejectAction(),
-                ])->tooltip('Review'),
+                ])->tooltip('More actions'),
             ])
             ->recordUrl(fn (JoinApplication $record) => static::getUrl('view', ['record' => $record]));
     }

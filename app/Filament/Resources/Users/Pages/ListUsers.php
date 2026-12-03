@@ -15,8 +15,10 @@ class ListUsers extends ListRecords
 
     protected function getHeaderActions(): array
     {
+        // One filled primary per screen: super-admins add members here; branch admins add them by approving applications.
         return [
             CreateAction::make()->icon(Heroicon::OutlinedUserPlus),
+            UserResource::reviewApplicationsAction(),
         ];
     }
 

@@ -621,6 +621,24 @@
         margin-top: 0.5rem;
     }
 
+    /* Like the To do rows on phone-390.png: the row button sits on the right of the title and sub line (under the tag). */
+    .fi-ta-table-stacked-on-mobile > tbody > tr:has(> td > .fi-ta-actions) {
+        position: relative;
+        padding-right: 8.5rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(> .fi-ta-actions) {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        margin-top: 0;
+        transform: translateY(-50%);
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr:has(.fi-badge) > td.fi-ta-cell:has(> .fi-ta-actions) {
+        top: calc(50% + 0.875rem);
+    }
+
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-ac-action,
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-link {
         min-height: 2.75rem;
@@ -666,4 +684,26 @@
 .fi-ta-empty-state .fi-ta-actions,
 .fi-empty-state .fi-ac {
     margin-top: 1rem;
+}
+
+/* ---- 12. Filter tabs (Pending / Approved / Rejected / All): left aligned, never a visible scrollbar ------------------- */
+/* Filament centres the tabs and lets them scroll sideways with a browser scrollbar. Here they start at the left like the page
+   title; on phones and tablets they wrap onto a second line instead of scrolling. Applies to every tabbed list page. */
+
+.fi-tabs {
+    margin-inline: 0;
+    max-width: 100%;
+    scrollbar-width: none;
+}
+
+.fi-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+/* The tab buttons sit in a `display: contents` list, so .fi-tabs itself is the flex row that wraps. */
+@media (max-width: 1279.98px) {
+    .fi-tabs {
+        overflow-x: visible;
+        flex-wrap: wrap;
+    }
 }
