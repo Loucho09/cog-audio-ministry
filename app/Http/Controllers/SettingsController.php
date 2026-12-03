@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\UpdateAccountSettingsRequest;
+use App\Services\AccountSettings;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** The signed-in user's own settings page. There is no user id in the route: nobody can edit someone else. */
+class SettingsController extends Controller
+{
+    public function __construct(private AccountSettings $settings) {}
+
+    public function edit(Request $request): View
+    {
+        return view('settings.edit', [
+            'user' => $request->user(),
+            'settings' => $this->settings->for($request->user()),
+        ]);
+    }
+
+    public function update(UpdateAccountSettingsRequest $request): RedirectResponse|JsonResponse
+    {
+        $saved = $this->settings->update($request->user(), $request->settings());
+
+        // The navbar theme toggle saves in the background.
+        if ($request->expectsJson()) {
+            return response()->json(['theme' => $saved['theme']]);
+        }
+
+        return redirect()->route('settings.edit')->with('status', 'settings-saved');
+    }
+}

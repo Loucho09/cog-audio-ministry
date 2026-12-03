@@ -36,6 +36,10 @@
         <span class="lg:hidden">{{ __('terms.home.me') }}</span>
         <span class="hidden lg:inline">{{ __('terms.home.my_profile') }}</span>
     </a>
+    <a href="{{ route('settings.edit') }}" data-settings-link class="{{ $item }}">
+        <x-tabler-icon name="adjustments-horizontal" class="{{ $icon }}" />
+        <span>{{ __('settings.link') }}</span>
+    </a>
 
     <a href="{{ route('equipment.scanner') }}" aria-label="{{ __('terms.things.scan_gear') }}" title="{{ __('terms.things.scan_gear') }}" class="mt-2 flex h-[3.75rem] w-[3.75rem] items-center justify-center self-center rounded-full bg-console text-white dark:border dark:border-text/40 dark:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark md:mt-3 lg:mt-5 lg:h-12 lg:w-full lg:gap-2.5 lg:self-stretch lg:rounded-console lg:text-[0.9375rem] lg:font-semibold">
         <x-tabler-icon name="qrcode" class="h-[1.625rem] w-[1.625rem] shrink-0 lg:h-5 lg:w-5" />

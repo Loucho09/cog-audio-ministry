@@ -11,6 +11,7 @@
         [__('terms.admin_home.training'), $links['training']],
         [__('terms.admin_home.reports'), $links['reports']],
         [__('terms.admin_home.admin_panel'), url('/admin')],
+        [__('settings.link'), route('settings.edit')],
     ];
 @endphp
 <div class="w-full" x-data="{
