@@ -37,8 +37,8 @@
                     <x-input-error :messages="$errors->get('locale')" class="mt-2" />
                 </fieldset>
 
-                {{-- Appearance --}}
-                <fieldset class="{{ $card }}" aria-describedby="theme-hint">
+                {{-- Appearance. The navbar toggle already saved the account theme; keep the picked option in step with it. --}}
+                <fieldset class="{{ $card }}" aria-describedby="theme-hint" x-data x-on:theme-saved.window="const r = $el.querySelector('input[name=theme][value=' + $event.detail.theme + ']'); if (r) { r.checked = true; }">
                     <legend class="sr-only">{{ __('settings.appearance.heading') }}</legend>
                     <p class="t-label text-body">{{ __('settings.appearance.label') }}</p>
                     <h2 class="mt-2 text-lg font-semibold text-text" aria-hidden="true">{{ __('settings.appearance.heading') }}</h2>
