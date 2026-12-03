@@ -1,6 +1,7 @@
 # Overnight run 2026-12-03
 
 ## Progress log (newest first)
+[21:19] feature/account-settings | S4 email prefs in notifications + theme toggle saves + email text in recipient language | done | tests: 1773 passed, 0 failed (1 skipped) | next: S5 polish, reviewer, brain
 [21:07] feature/account-settings | S3 locale middleware + lang/tl + email locale | done | tests: 1762 passed, 0 failed (1 skipped; 5 pending S4 tests in uncommitted EmailPrefsTest excluded) | next: S4 email prefs in notifications + theme toggle saves
 [20:58] feature/account-settings | S2 /settings page + menu links | done | tests: 1751 passed, 0 failed (1 skipped; S3/S4 test files written early and excluded from this commit) | next: S3 locale middleware + lang/tl
 [20:30] feature/account-settings | S1 migration + AccountSettings module | done | tests: 1733 passed, 0 failed (1 skipped) | next: S2 /settings page + links

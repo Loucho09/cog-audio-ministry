@@ -3,6 +3,10 @@
 <button
     type="button"
     data-theme-toggle
+    @auth
+        data-theme-save-url="{{ route('settings.update') }}"
+        data-theme-csrf="{{ csrf_token() }}"
+    @endauth
     x-data="{
         dark: document.documentElement.classList.contains('dark'),
         init() {
@@ -27,7 +31,19 @@
         },
         toggle() {
             this.apply(!this.dark);
-            try { localStorage.setItem('theme', this.dark ? 'dark' : 'light'); } catch (e) {}
+            const theme = this.dark ? 'dark' : 'light';
+            try { localStorage.setItem('theme', theme); } catch (e) {}
+            window.dispatchEvent(new CustomEvent('theme-saved', { detail: { theme } }));
+            // Signed in: save to the account in the background (Settings > Appearance). A failure keeps the local choice.
+            const url = this.$el.dataset.themeSaveUrl;
+            if (url) {
+                fetch(url, {
+                    method: 'PATCH',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': this.$el.dataset.themeCsrf },
+                    body: JSON.stringify({ theme }),
+                }).catch(() => {});
+            }
         },
     }"
     @click="toggle()"
