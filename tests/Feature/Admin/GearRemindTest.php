@@ -71,3 +71,43 @@ it('lets the super-admin remind any branch', function () {
 
     Notification::assertSentTo($this->borrower, GearReturnReminder::class);
 });
+
+it('sends nothing for a loan that is not due yet', function () {
+    $admin = User::factory()->branchAdmin($this->a)->create();
+    $this->loan->update(['due_at' => now()->addDay()]);
+
+    expect(app(EquipmentLoanService::class)->remind($admin, $this->loan))->toBeFalse();
+    Notification::assertNothingSent();
+});
+
+it('sends nothing for a loan with no due date', function () {
+    $admin = User::factory()->branchAdmin($this->a)->create();
+    $this->loan->update(['due_at' => null]);
+
+    expect(app(EquipmentLoanService::class)->remind($admin, $this->loan))->toBeFalse();
+    Notification::assertNothingSent();
+});
+
+it('does not block the next reminder for a day when the send fails', function () {
+    $admin = User::factory()->branchAdmin($this->a)->create();
+    Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('mail down'));
+
+    expect(fn () => app(EquipmentLoanService::class)->remind($admin, $this->loan))->toThrow(RuntimeException::class)
+        ->and(Cache::has("gear-remind:{$this->loan->id}"))->toBeFalse();
+});
+
+it('links the email to the dashboard, never the QR scan link', function () {
+    $data = (new GearReturnReminder($this->loan))->toArray($this->borrower);
+    $mail = (new GearReturnReminder($this->loan))->toMail($this->borrower);
+
+    expect($data['url'])->toBe(route('dashboard'))
+        ->and($mail->actionUrl)->toBe(route('dashboard'))
+        ->and($mail->subject)->toBe('Please return '.$this->loan->item->name)
+        ->and($data['url'])->not->toContain((string) $this->loan->item->qr_token);
+});
+
+it('sends guests to login', function () {
+    $this->post(route('equipment.loans.remind', $this->loan))->assertRedirect(route('login'));
+
+    Notification::assertNothingSent();
+});

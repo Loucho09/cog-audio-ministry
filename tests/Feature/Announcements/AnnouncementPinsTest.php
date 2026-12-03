@@ -3,8 +3,10 @@
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\User;
+use App\Notifications\AnnouncementPosted;
 use App\Services\AnnouncementPins;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
@@ -135,4 +137,29 @@ it('lets a super-admin move a pin to another branch and unpins the old one there
     expect($moved->fresh()->is_pinned)->toBeTrue()
         ->and($existing->fresh()->is_pinned)->toBeFalse()
         ->and(Announcement::where('branch_id', $this->own->id)->where('is_pinned', true)->exists())->toBeFalse();
+});
+
+it('counts sent and seen for many announcements in one query, and 0 of 0 for one never sent', function () {
+    $first = Announcement::factory()->create(['branch_id' => $this->own->id, 'publish_at' => now()->subHour()]);
+    $second = Announcement::factory()->create(['branch_id' => $this->own->id, 'publish_at' => now()->subHour()]);
+    $never = Announcement::factory()->create(['branch_id' => $this->own->id, 'publish_at' => now()->subHour()]);
+
+    $reader = User::factory()->member($this->own)->create();
+    $other = User::factory()->member($this->own)->create();
+    $reader->notify(new AnnouncementPosted($first));
+    $other->notify(new AnnouncementPosted($first));
+    $other->notify(new AnnouncementPosted($second));
+    $reader->notifications()->update(['read_at' => now()]);
+
+    DB::enableQueryLog();
+    $counts = $this->pins->seenByMany(collect([$first, $second, $never]));
+    $queries = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    expect($queries)->toBe(1)
+        ->and([$counts[$first->id]->seen, $counts[$first->id]->total])->toBe([1, 2])
+        ->and([$counts[$second->id]->seen, $counts[$second->id]->total])->toBe([0, 1])
+        ->and([$counts[$never->id]->seen, $counts[$never->id]->total])->toBe([0, 0])
+        ->and($this->pins->seenBy($first)->total)->toBe(2)
+        ->and($this->pins->seenByMany(collect()))->toBe([]);
 });

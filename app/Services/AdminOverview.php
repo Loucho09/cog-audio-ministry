@@ -32,6 +32,14 @@ use Illuminate\Support\Collection;
  */
 class AdminOverview
 {
+    /**
+     * This week's seats per admin + branch + week, kept for this object's life. The class is not bound as a
+     * singleton, so the container builds a fresh one per request and the memo never leaks across requests.
+     *
+     * @var array<string, Collection<int, Seat>>
+     */
+    private array $weekSeatsMemo = [];
+
     public function __construct(private DutyRosterService $roster) {}
 
     /**
@@ -60,14 +68,18 @@ class AdminOverview
     {
         $this->guard($admin);
 
-        $loans = fn () => $this->inBranch(EquipmentLoan::query()->visibleTo($admin)->open(), $branch);
+        // Gear out and gear overdue in one query.
+        $gear = $this->inBranch(EquipmentLoan::query()->visibleTo($admin)->open(), $branch)
+            ->toBase()
+            ->selectRaw('count(*) as gear_out, sum(case when due_at is not null and due_at < ? then 1 else 0 end) as gear_overdue', [now()])
+            ->first();
 
         return new OverviewCounts(
             applications: $this->inBranch(JoinApplication::query()->visibleTo($admin)->pending(), $branch)->count(),
             emptySpots: $this->weekSeats($admin, $branch)->filter(fn (Seat $seat) => $seat->needsSomeone())->count(),
             covers: $this->inBranch(DutySwap::query()->visibleTo($admin)->live()->where('status', SwapStatus::Claimed->value), $branch)->count(),
-            gearOut: $loans()->count(),
-            gearOverdue: $loans()->whereNotNull('due_at')->where('due_at', '<', now())->count(),
+            gearOut: (int) ($gear->gear_out ?? 0),
+            gearOverdue: (int) ($gear->gear_overdue ?? 0),
         );
     }
 
@@ -124,7 +136,7 @@ class AdminOverview
 
         foreach ($duties as $duty) {
             $yes = $duty->status === DutyStatus::Accepted;
-            $items->push($this->item($duty->responded_at, $yes ? 'duty-yes' : 'duty-no', [
+            $items->push($this->item($duty->id, $duty->responded_at, $yes ? 'duty-yes' : 'duty-no', [
                 'name' => $this->first($duty->user?->name), 'duty' => $duty->dutyRole?->name, 'event' => $duty->event?->name,
             ], $board));
         }
@@ -132,7 +144,7 @@ class AdminOverview
         $claimed = $this->swaps($admin, $branch)->whereNotNull('claimed_at')->orderByDesc('claimed_at')->limit($limit)->get();
 
         foreach ($claimed as $swap) {
-            $items->push($this->item($swap->claimed_at, 'cover-claimed', [
+            $items->push($this->item($swap->id, $swap->claimed_at, 'cover-claimed', [
                 'name' => $this->first($swap->claimedBy?->name), 'other' => $this->first($swap->offeredBy?->name),
                 'duty' => $swap->assignment?->dutyRole?->name,
             ], $board.'#covers'));
@@ -142,7 +154,7 @@ class AdminOverview
             ->whereNotNull('decided_at')->orderByDesc('decided_at')->limit($limit)->get();
 
         foreach ($approved as $swap) {
-            $items->push($this->item($swap->decided_at, 'cover-approved', [
+            $items->push($this->item($swap->id, $swap->decided_at, 'cover-approved', [
                 'name' => $this->first($swap->claimedBy?->name), 'other' => $this->first($swap->offeredBy?->name),
                 'duty' => $swap->assignment?->dutyRole?->name,
             ], $board));
@@ -152,7 +164,7 @@ class AdminOverview
             ->orderByDesc('created_at')->limit($limit)->get();
 
         foreach ($applications as $application) {
-            $items->push($this->item($application->created_at, 'applied', ['name' => $this->first($application->full_name)],
+            $items->push($this->item($application->id, $application->created_at, 'applied', ['name' => $this->first($application->full_name)],
                 JoinApplicationResource::getUrl('view', ['record' => $application])));
         }
 
@@ -160,16 +172,19 @@ class AdminOverview
         $borrowed = $this->loans($admin, $branch)->whereNotNull('borrowed_at')->orderByDesc('borrowed_at')->limit($limit)->get();
 
         foreach ($borrowed as $loan) {
-            $items->push($this->item($loan->borrowed_at, 'gear-borrowed', ['name' => $this->first($loan->borrower?->name), 'item' => $loan->item?->name], $gearUrl));
+            $items->push($this->item($loan->id, $loan->borrowed_at, 'gear-borrowed', ['name' => $this->first($loan->borrower?->name), 'item' => $loan->item?->name], $gearUrl));
         }
 
         $returned = $this->loans($admin, $branch)->whereNotNull('returned_at')->orderByDesc('returned_at')->limit($limit)->get();
 
         foreach ($returned as $loan) {
-            $items->push($this->item($loan->returned_at, 'gear-returned', ['name' => $this->first($loan->borrower?->name), 'item' => $loan->item?->name], $gearUrl));
+            $items->push($this->item($loan->id, $loan->returned_at, 'gear-returned', ['name' => $this->first($loan->borrower?->name), 'item' => $loan->item?->name], $gearUrl));
         }
 
-        return $items->sortByDesc(fn (ActivityItem $item) => $item->at->getTimestamp())->take($limit)->values();
+        // Stable order: newest first, then kind, then record id, so equal timestamps never shuffle between loads.
+        return $items->sort(fn (array $a, array $b) => [$b['item']->at->getTimestamp(), $a['item']->kind, $a['id']]
+            <=> [$a['item']->at->getTimestamp(), $b['item']->kind, $b['id']])
+            ->take($limit)->pluck('item')->values();
     }
 
     /** @throws AuthorizationException */
@@ -189,8 +204,9 @@ class AdminOverview
     private function weekSeats(User $admin, ?Branch $branch): Collection
     {
         $monday = WeekBoard::mondayOf();
+        $key = $admin->getKey().':'.($branch?->getKey() ?? 'all').':'.$monday->toDateString();
 
-        return $this->roster->seatsBetween($admin, $monday, $monday->addWeek())
+        return $this->weekSeatsMemo[$key] ??= $this->roster->seatsBetween($admin, $monday, $monday->addWeek())
             ->filter(fn (Seat $seat) => $branch === null || (int) $seat->event->branch_id === (int) $branch->id)
             ->values();
     }
@@ -205,12 +221,15 @@ class AdminOverview
         return $this->inBranch(EquipmentLoan::query()->visibleTo($admin), $branch)->with(['borrower', 'item']);
     }
 
-    /** @param  array<string, string|null>  $replace */
-    private function item(CarbonInterface $at, string $kind, array $replace, ?string $url): ActivityItem
+    /**
+     * @param  array<string, string|null>  $replace
+     * @return array{id: int, item: ActivityItem} the item plus its record id, used only to keep the sort stable
+     */
+    private function item(int $id, CarbonInterface $at, string $kind, array $replace, ?string $url): array
     {
         $replace = array_map(fn ($value) => $value ?? '', $replace);
 
-        return new ActivityItem($at, $kind, __('terms.overview.'.str_replace('-', '_', $kind), $replace), $url);
+        return ['id' => $id, 'item' => new ActivityItem($at, $kind, __('terms.overview.'.str_replace('-', '_', $kind), $replace), $url)];
     }
 
     private function first(?string $name): ?string

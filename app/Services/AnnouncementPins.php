@@ -101,13 +101,41 @@ class AnnouncementPins
     /** How many members were sent this announcement (AnnouncementPosted notifications) and how many opened it. */
     public function seenBy(Announcement $announcement): SeenCount
     {
-        $sent = DatabaseNotification::query()
-            ->where('type', AnnouncementPosted::class)
-            ->where('data->announcement_id', $announcement->getKey());
+        return $this->seenByMany(new Collection([$announcement]))[$announcement->getKey()];
+    }
 
-        return new SeenCount(
-            seen: (clone $sent)->whereNotNull('read_at')->count(),
-            total: $sent->count(),
-        );
+    /**
+     * seenBy for many announcements in one query (rows are grouped in PHP so it works the same on MySQL and SQLite).
+     *
+     * @param  Collection<int, Announcement>  $announcements
+     * @return array<int, SeenCount> keyed by announcement id; every given id is present (0 of 0 when nothing was sent)
+     */
+    public function seenByMany(Collection $announcements): array
+    {
+        $ids = $announcements->map(fn (Announcement $a) => (int) $a->getKey())->unique()->values();
+        $counts = $ids->mapWithKeys(fn (int $id) => [$id => ['seen' => 0, 'total' => 0]])->all();
+
+        if ($ids->isNotEmpty()) {
+            $rows = DatabaseNotification::query()
+                ->where('type', AnnouncementPosted::class)
+                ->whereIn('data->announcement_id', $ids->all())
+                ->get(['id', 'read_at', 'data']);
+
+            foreach ($rows as $row) {
+                $id = (int) ($row->data['announcement_id'] ?? 0);
+
+                if (! isset($counts[$id])) {
+                    continue;
+                }
+
+                $counts[$id]['total']++;
+
+                if ($row->read_at !== null) {
+                    $counts[$id]['seen']++;
+                }
+            }
+        }
+
+        return array_map(fn (array $c) => new SeenCount(seen: $c['seen'], total: $c['total']), $counts);
     }
 }

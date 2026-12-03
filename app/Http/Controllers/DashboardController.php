@@ -141,8 +141,11 @@ class DashboardController extends Controller
         $isSuper = $user->hasRole('super-admin');
         $tz = config('app.timezone');
 
-        $pins = $this->pins->pinnedForBranch($user, $branch)->map(function (Announcement $pin) use ($tz) {
-            $seen = $this->pins->seenBy($pin);
+        $pinned = $this->pins->pinnedForBranch($user, $branch);
+        $seenCounts = $this->pins->seenByMany($pinned);
+
+        $pins = $pinned->map(function (Announcement $pin) use ($tz, $seenCounts) {
+            $seen = $seenCounts[$pin->id];
 
             return [
                 'id' => $pin->id,

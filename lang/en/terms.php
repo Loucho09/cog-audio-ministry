@@ -449,6 +449,10 @@ return [
         'help_4' => 'Still stuck? Type the code under the sticker, like EQ-0012.',
         'not_found' => "We couldn't find that code. Check the numbers under the sticker and try again.",
         'not_found_branch' => "We couldn't find that code in your branch. Check the numbers under the sticker and try again.",
+        'remind_subject' => 'Please return :item',
+        'remind_greeting' => 'Hello :name,',
+        'remind_message' => 'Please return :item to the audio team. Thank you!',
+        'remind_action' => 'See my dashboard',
     ],
 
     // Admin forms (Filament): training and announcements (Simple UX phase 6).
