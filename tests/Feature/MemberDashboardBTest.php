@@ -154,6 +154,25 @@ it('shows Got it only for an announcement with an unread notification', function
     expect($unreadOnly['readUrl'])->toBeNull();
 });
 
+it('shows Got it on the pinned card only with an unread notification for it', function () {
+    $pin = Announcement::factory()->pinned()->create(['branch_id' => $this->branch->id, 'title' => 'Pinned thing']);
+    $this->member->notifications()->delete();
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Pinned thing')->assertDontSee('Got it');
+
+    $notice = $this->member->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => AnnouncementPosted::class,
+        'data' => ['announcement_id' => $pin->id],
+        'read_at' => null,
+    ]);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Got it')
+        ->assertSee('action="'.route('notifications.read', $notice->id).'"', false);
+});
+
 it('keeps covers, availability and training reachable', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('id="covers"', false)

@@ -9,6 +9,8 @@ use App\Models\Announcement;
 use App\Services\AnnouncementPins;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class EditAnnouncement extends EditRecord
 {
@@ -16,31 +18,37 @@ class EditAnnouncement extends EditRecord
 
     protected static string $resource = AnnouncementResource::class;
 
-    private bool $wasPinned = false;
-
-    private ?int $oldBranchId = null;
-
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $this->wasPinned = (bool) $this->record->is_pinned;
-        $this->oldBranchId = $this->record->branch_id;
-
         return AnnouncementResource::applyWhen(AnnouncementResource::forceBranch($data), $this->record);
+    }
+
+    /** Save and pin/unpin succeed or fail together. */
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data) {
+            $wasPinned = (bool) $record->is_pinned;
+            $oldBranchId = $record->branch_id;
+
+            $record = parent::handleRecordUpdate($record, $data);
+
+            $wantsPin = ! empty($this->data['is_pinned']);
+            $pins = app(AnnouncementPins::class);
+
+            if ($wantsPin && (! $wasPinned || $record->branch_id !== $oldBranchId)) {
+                $record = $pins->pin(auth()->user(), $record);
+            } elseif (! $wantsPin && $wasPinned) {
+                $record = $pins->unpin(auth()->user(), $record);
+            }
+
+            return $record;
+        });
     }
 
     /** A draft or scheduled post saved as live is announced; the job's atomic claim makes edits of notified posts a no-op. */
     protected function afterSave(): void
     {
         $this->record->refresh();
-
-        $wantsPin = ! empty($this->data['is_pinned']);
-        $pins = app(AnnouncementPins::class);
-
-        if ($wantsPin && (! $this->wasPinned || $this->record->branch_id !== $this->oldBranchId)) {
-            $pins->pin(auth()->user(), $this->record);
-        } elseif (! $wantsPin && $this->wasPinned) {
-            $pins->unpin(auth()->user(), $this->record);
-        }
 
         if ($this->record->status() === Announcement::STATUS_LIVE && $this->record->notified_at === null) {
             NotifyAnnouncementRecipients::dispatch($this->record->id);

@@ -119,3 +119,39 @@ it('still renders the member dashboard', function () {
 
     $this->get(route('dashboard'))->assertOk();
 });
+
+it('rejects pinning a scheduled post up front and saves nothing', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+    $pin = Announcement::factory()->pinned()->create(['branch_id' => $this->trece->id]);
+
+    Livewire::test(CreateAnnouncement::class)
+        ->fillForm(pinForm(['title' => 'Later one', 'when' => 'later', 'publish_at' => now()->addDays(2), 'is_pinned' => true]))
+        ->call('create')
+        ->assertHasFormErrors(['is_pinned']);
+
+    expect(Announcement::where('title', 'Later one')->exists())->toBeFalse()
+        ->and($pin->fresh()->is_pinned)->toBeTrue();
+});
+
+it('moves a pin to another branch when a super-admin changes the branch', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $post = Announcement::factory()->pinned()->create(['branch_id' => $this->trece->id]);
+    $old = Announcement::factory()->pinned()->create(['branch_id' => $this->silang->id]);
+
+    Livewire::test(EditAnnouncement::class, ['record' => $post->getKey()])
+        ->fillForm(['branch_id' => $this->silang->id, 'is_pinned' => true])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($post->fresh()->is_pinned)->toBeTrue()
+        ->and($old->fresh()->is_pinned)->toBeFalse()
+        ->and(Announcement::where('branch_id', $this->trece->id)->where('is_pinned', true)->exists())->toBeFalse();
+});
+
+it('keeps a branch-admin from reaching another branch record to pin it', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+    $other = Announcement::factory()->create(['branch_id' => $this->silang->id]);
+
+    $this->get(AnnouncementResource::getUrl('edit', ['record' => $other]))->assertNotFound();
+    expect($other->fresh()->is_pinned)->toBeFalse();
+});

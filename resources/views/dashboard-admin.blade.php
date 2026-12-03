@@ -28,7 +28,7 @@
                     @foreach ($pinned as $pin)
                         <li class="py-4 first:pt-0 last:pb-0">
                             <p class="font-mono text-xs uppercase tracking-wider text-primary-dark dark:text-primary">
-                                {{ __('PINNED') }} &middot; {{ $pin->branch?->name ? mb_strtoupper($pin->branch->name) : __('ALL BRANCHES') }}
+                                {{ __('terms.home.pinned_short') }} &middot; {{ $pin->branch?->name ? mb_strtoupper($pin->branch->name) : __('terms.home.all_branches_caps') }}
                                 &middot; <time datetime="{{ ($pin->pinned_at ?? $pin->publish_at)->toIso8601String() }}">{{ ($pin->pinned_at ?? $pin->publish_at)->timezone($tz)->format('M d') }}</time>
                             </p>
                             <p class="mt-1 break-words font-semibold text-text">{{ $pin->title }}</p>

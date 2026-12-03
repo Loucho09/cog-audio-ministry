@@ -8,6 +8,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * One pinned announcement per scope (each branch, plus the all-branches scope).
@@ -20,16 +21,24 @@ class AnnouncementPins
     {
         Gate::forUser($actor)->authorize('pin', $announcement);
 
+        // Only a published post can be the pin, so a draft never replaces a live pin.
+        if ($announcement->status() !== Announcement::STATUS_LIVE) {
+            throw ValidationException::withMessages(['is_pinned' => __('terms.admin_form.pin_live_only')]);
+        }
+
         DB::transaction(function () use ($announcement) {
-            Announcement::query()
+            $scope = Announcement::query()
                 ->where('is_pinned', true)
                 ->whereKeyNot($announcement->getKey())
                 ->when(
                     $announcement->branch_id === null,
                     fn ($q) => $q->whereNull('branch_id'),
                     fn ($q) => $q->where('branch_id', $announcement->branch_id),
-                )
-                ->update(['is_pinned' => false, 'pinned_at' => null]);
+                );
+
+            // Lock the scope's current pins so two admins pinning at once run one after the other.
+            (clone $scope)->lockForUpdate()->pluck('id');
+            $scope->update(['is_pinned' => false, 'pinned_at' => null]);
 
             $announcement->forceFill(['is_pinned' => true, 'pinned_at' => now()])->save();
         });

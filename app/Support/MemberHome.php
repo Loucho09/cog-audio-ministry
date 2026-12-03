@@ -43,7 +43,7 @@ class MemberHome
         $readUrls = $items->where('kind', 'announcement')->mapWithKeys(fn (TodoItem $i) => [$i->subjectId => $i->actionUrl]);
 
         return new MemberHomeData(
-            pinned: $this->pins->pinnedFor($member)->map(fn (Announcement $a) => $this->card($a)),
+            pinned: $this->pins->pinnedFor($member)->map(fn (Announcement $a) => array_merge($this->card($a), ['readUrl' => $readUrls->get($a->id)])),
             actionCount: $actions->count(),
             current: $actions->isEmpty() ? null : $this->action($actions->first()),
             nextTitle: $actions->get(1)?->title,

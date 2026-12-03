@@ -226,6 +226,8 @@ return [
     'home' => [
         'hi' => 'Hi,',
         'pinned_label' => 'PINNED · FROM YOUR ADMIN',
+        'pinned_short' => 'PINNED',
+        'all_branches_caps' => 'ALL BRANCHES',
         'read_more' => 'Read more',
         'read_less' => 'Show less',
         'count' => 'May :count kang gagawin ngayon',
@@ -365,6 +367,7 @@ return [
         'expires_after' => 'This must be after the time it is posted.',
         'branch_hint' => 'Leave empty to post to every branch.',
         'pin' => 'Keep at the top',
+        'pin_live_only' => 'Only a published announcement can be pinned. Publish it now, then pin it.',
         'email' => 'Also email members',
         'email_hint' => 'Members who turned email off still see it in the app.',
         'homepage' => 'Show on the homepage',
