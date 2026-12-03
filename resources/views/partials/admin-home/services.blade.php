@@ -7,7 +7,7 @@
 <section aria-labelledby="services-heading" data-services class="flex flex-col gap-3 rounded-console border border-border bg-surface px-[1.125rem] py-4">
     <div class="flex items-center justify-between gap-3">
         <h2 id="services-heading" class="text-[1.0625rem] font-bold text-text">{{ __('terms.admin_home.services') }}</h2>
-        <a href="{{ $links['board'] }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary">{{ __('terms.admin_home.week_board') }}</a>
+        <a href="{{ $links['board'] }}" class="hidden min-h-11 items-center text-sm font-semibold lg:inline-flex text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary">{{ __('terms.admin_home.week_board') }}</a>
     </div>
 
     @if ($services->isEmpty())
@@ -37,4 +37,6 @@
             <a href="{{ $links['board'] }}" class="inline-flex min-h-11 items-center text-[0.8125rem] text-body underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.admin_home.more_services', ['count' => $rest]) }}</a>
         @endif
     @endif
+
+    <a href="{{ $links['board'] }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark lg:hidden dark:text-primary">{{ __('terms.admin_home.open_week_board') }}</a>
 </section>
