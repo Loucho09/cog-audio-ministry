@@ -278,11 +278,10 @@ it('still validates the apply form in preview', function () {
     $this->postJson(route('join.store'), ['email' => 'nope'])->assertUnprocessable();
 });
 
-it('shows View site as visitor in the admin panel', function () {
+it('shows View homepage as visitor in the admin panel', function () {
     $this->actingAs($this->admin)
         ->get($this->panelHome)
         ->assertOk()
-        ->assertSee('View site as visitor')
         ->assertSee('View homepage as visitor')
         ->assertSee('data-preview-site-link', false);
 });

@@ -41,26 +41,76 @@
     color: rgb(var(--color-body));
 }
 
-/* ---- 2. Chrome: top bar and sidebar ----------------------------------------------------------------------------- */
-
-.fi-topbar {
-    background-color: rgb(var(--color-surface));
-    --tw-shadow: 0 0 #0000;
-    --tw-ring-color: transparent;
-    border-bottom: 1px solid rgb(var(--color-border));
-}
-
-.fi-sidebar,
-.fi-body-has-topbar .fi-sidebar-header,
-.fi-sidebar-header {
-    background-color: rgb(var(--color-surface));
-}
+/* ---- 2. Chrome: no top bar; PC sidebar like desktop-1440.png (admin restyle v2) ----------------------------------- */
+/* The panel has ->topbar(false). PC (xl, 1280px+): Filament's sidebar, 220px (sidebarWidth), white, 1px right line, brand text on top
+   (filament/brand-where.blade.php), "View homepage as visitor" + the user menu at the bottom. Below xl the sidebar is hidden and the
+   tablet rail / phone bottom bar take over (filament/mobile-nav.blade.php). */
 
 .fi-sidebar {
+    background-color: rgb(var(--color-surface));
     border-inline-end: 1px solid rgb(var(--color-border));
 }
 
-/* The logo (a square image, 3rem via brandLogoHeight) always shows whole: never squeezed by the flex row or cropped. */
+.dark .fi-sidebar {
+    border-inline-end-color: rgb(var(--color-control));
+}
+
+/* Never a drawer: below xl the rail / bottom bar are the menu, so Filament's sidebar, its overlay and its open button are hidden. */
+.fi-layout-sidebar-toggle-btn-ctn {
+    display: none !important;
+}
+
+@media (max-width: 1279.98px) {
+    .fi-sidebar,
+    .fi-sidebar-close-overlay {
+        display: none !important;
+    }
+}
+
+/* The rail and bottom bar wrapper must not become a box in .fi-layout's row (the rail itself is the row item). */
+[data-fi-nav] {
+    display: contents;
+}
+
+/* Brand block: "COG Audio Ministry" bold + mono "ADMIN · BRANCH". The logo image is left out here (it stays on the login page). */
+.fi-sidebar-header-ctn,
+.fi-sidebar-header {
+    background-color: transparent;
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: transparent;
+}
+
+.fi-sidebar-header {
+    height: auto;
+    justify-content: flex-start;
+    padding: 1.5rem 1.75rem 1.375rem;
+}
+
+.fi-sidebar-header-logo-ctn {
+    display: none;
+}
+
+.cog-admin-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    border-radius: var(--cog-radius);
+    outline: none;
+}
+
+.cog-admin-brand:focus-visible {
+    box-shadow: 0 0 0 2px rgb(var(--color-primary-dark));
+}
+
+.cog-admin-brand-name {
+    white-space: nowrap;
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: rgb(var(--color-text));
+}
+
+/* The login page logo (a square image, 3rem via brandLogoHeight) always shows whole: never squeezed by the flex row or cropped. */
 .fi-logo {
     flex-shrink: 0;
     width: auto;
@@ -68,10 +118,47 @@
     object-fit: contain;
 }
 
-.fi-sidebar-header {
-    --tw-shadow: 0 0 #0000;
-    --tw-ring-color: transparent;
-    border-bottom: 1px solid rgb(var(--color-border));
+/* Sidebar bottom: "View homepage as visitor", then Filament's user menu (account, theme, log out). The link is rendered after the
+   footer (SIDEBAR_FOOTER hook), so the footer is moved last with `order`. */
+.fi-sidebar-footer {
+    order: 1;
+    margin-inline: 1rem;
+    border-top-color: rgb(var(--color-border));
+}
+
+.cog-admin-visit {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0 0.75rem 0.25rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--cog-radius);
+    white-space: nowrap;
+    font-size: 0.875rem;
+    color: rgb(var(--color-body));
+}
+
+.cog-admin-visit:hover {
+    background-color: rgb(var(--color-text) / 0.05);
+    color: rgb(var(--color-text));
+}
+
+.cog-admin-visit:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(var(--color-primary-dark));
+}
+
+.fi-sidebar .fi-user-menu-trigger {
+    border-radius: var(--cog-radius);
+    min-height: 2.75rem;
+}
+
+.fi-sidebar .fi-user-menu-trigger:hover {
+    background-color: rgb(var(--color-text) / 0.05);
+}
+
+.fi-sidebar .fi-user-menu-trigger-text {
+    color: rgb(var(--color-text));
 }
 
 /* ---- 3. Flat cards: surface, 1px border, 6px radius, no shadow ------------------------------------------------- */
@@ -106,7 +193,9 @@
 .fi-ta-header-cell,
 .fi-ta-header-cell-label,
 .fi-wi-stats-overview-stat-label,
-.fi-badge,
+.fi-breadcrumbs ol li,
+.cog-page-kicker,
+.cog-mono,
 .cog-admin-where {
     font-family: var(--font-family-mono), ui-monospace, monospace;
     font-size: 0.6875rem;
@@ -136,27 +225,123 @@
     color: rgb(var(--color-text));
 }
 
-/* "ADMIN · BRANCH" under the logo (filament/brand-where.blade.php). */
+/* "ADMIN · BRANCH" under the brand name (filament/brand-where.blade.php). */
 .cog-admin-where {
     display: block;
-    padding-inline: 0.5rem;
     color: rgb(var(--color-body));
 }
 
-/* ---- 5. Navigation: the active item is an LED bar (signal), not a filled pill ---------------------------------- */
-
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: transparent;
-    box-shadow: inset 2px 0 0 rgb(var(--color-signal));
+/* Readouts in tables and lists (counts, dates, times): a later slice adds ->extraAttributes(['class' => 'cog-mono']) to a column.
+   Keeps the case of the text (only labels are upper case). */
+.cog-mono {
+    text-transform: none;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
 }
 
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+/* ---- 5. Navigation: the active item is a light-blue box with primary text (design lock), hover a light slate --------- */
+
+.fi-sidebar-nav {
+    padding: 0 1rem 1rem;
+    gap: 1.25rem;
+    scrollbar-gutter: auto;
+}
+
+.fi-sidebar-nav-groups {
+    margin-inline: 0;
+    gap: 1.25rem;
+}
+
+.fi-sidebar-group,
+.fi-sidebar-group-items {
+    row-gap: 0.125rem;
+}
+
+/* Group titles: mono small caps (styled in section 4), no icon. */
+.fi-sidebar-group-btn {
+    padding: 0.25rem 0.75rem;
+}
+
+.fi-sidebar-item-btn {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: var(--cog-radius);
+}
+
+/* Plain text menu like the design: no item icons and no "grouped" dots/lines. */
+.fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar-item-grouped-border {
+    display: none;
+}
+
+.fi-sidebar-item-label {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: rgb(var(--color-body));
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible {
+    background-color: rgb(var(--color-text) / 0.05);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover .fi-sidebar-item-label {
     color: rgb(var(--color-text));
 }
 
-.fi-sidebar-item-btn:hover {
-    background-color: rgb(var(--color-background));
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: rgb(var(--color-primary) / 0.1);
+    box-shadow: none;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn:hover > .fi-sidebar-item-label {
+    font-weight: 600;
+    color: rgb(var(--color-primary-dark));
+}
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: rgb(var(--color-primary));
+}
+
+.fi-sidebar-item-badge-ctn {
+    margin-inline-start: auto;
+}
+
+/* Counts on the right: plain mono primary number; on the active item a filled button-blue chip with white text. */
+.fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+    min-width: 0;
+    padding: 0.125rem 0.25rem;
+    background: transparent;
+    --tw-ring-color: transparent;
+    box-shadow: none;
+    font-family: var(--font-family-mono), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: rgb(var(--color-primary-dark));
+}
+
+.dark .fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+    color: rgb(var(--color-primary));
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge {
+    padding: 0.125rem 0.4375rem;
+    border-radius: var(--cog-radius);
+    background-color: rgb(var(--color-button));
+    color: white;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+}
+
+.fi-sidebar-item-btn:focus-visible,
+.fi-sidebar-group-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(var(--color-primary-dark));
 }
 
 /* ---- 6. Buttons and inputs ------------------------------------------------------------------------------------- */
@@ -179,6 +364,37 @@
     background-color: rgb(var(--color-surface));
     --tw-shadow: 0 0 #0000;
     --tw-ring-color: rgb(var(--color-control));
+}
+
+/* Outline buttons (design lock "Review", "Edit"): surface fill, 1px edge, no shadow. Primary outline = primary edge + primary text;
+   plain outline = control edge + ink text. Exactly one filled primary per header is a per-page choice (later slices). */
+.fi-btn.fi-outlined {
+    background-color: rgb(var(--color-surface));
+    --tw-shadow: 0 0 #0000;
+}
+
+.fi-btn.fi-outlined:not(.fi-color) {
+    --tw-ring-color: rgb(var(--color-control));
+    color: rgb(var(--color-text));
+}
+
+.fi-btn.fi-outlined.fi-color-primary {
+    --tw-ring-color: rgb(var(--color-primary));
+    color: rgb(var(--color-primary-dark));
+}
+
+.dark .fi-btn.fi-outlined.fi-color-primary {
+    color: rgb(var(--color-primary));
+}
+
+.fi-btn {
+    font-weight: 600;
+}
+
+/* Header buttons are the design's 44px buttons. */
+.fi-header-actions-ctn .fi-btn {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
 }
 
 /* Focus rings: the brand primary, never a glow. */
@@ -208,4 +424,246 @@
     .fi-input-wrp {
         min-height: 44px;
     }
+}
+
+/* ---- 8. Page frame (admin restyle v2): every list / create / edit / custom page ------------------------------------ */
+/* Padding as the admin home: phone 20px (plus room for the bottom bar), tablet 26px, PC 32px. Header = small grey mono line + big
+   bold title, actions on the right. The mono line is "ADMIN · BRANCH" (filament/page-kicker.blade.php) on list and custom pages, and
+   the breadcrumbs on create / edit / view pages. */
+
+.fi-main {
+    padding: 1.125rem 1.25rem calc(6.25rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+    .fi-main {
+        padding: 1.5rem 1.625rem 2.5rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    .fi-main {
+        padding: 1.75rem 2rem 3rem;
+    }
+}
+
+.fi-page-header-main-ctn {
+    padding-block: 0;
+    row-gap: 1.5rem;
+}
+
+.fi-page-content {
+    row-gap: 1.5rem;
+}
+
+.fi-header {
+    gap: 1rem;
+}
+
+.fi-header-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+@media (min-width: 768px) {
+    .fi-header-heading {
+        font-size: 1.625rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    .fi-header-heading {
+        font-size: 1.875rem;
+    }
+}
+
+.cog-page-kicker {
+    display: block;
+    margin: 0 0 0.25rem;
+    color: rgb(var(--color-body));
+}
+
+.fi-header .fi-breadcrumbs {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.fi-breadcrumbs ol li,
+.fi-breadcrumbs ol li a {
+    color: rgb(var(--color-body));
+}
+
+.fi-breadcrumbs ol li a:hover {
+    color: rgb(var(--color-text));
+}
+
+/* One grey line only: list pages show the kicker (their breadcrumbs only say "List"), other pages their breadcrumbs. */
+.fi-resource-list-records-page .fi-header .fi-breadcrumbs,
+.fi-header-has-breadcrumbs .cog-page-kicker {
+    display: none;
+}
+
+.fi-resource-list-records-page .fi-header-has-breadcrumbs .cog-page-kicker {
+    display: block;
+}
+
+/* Create / edit forms without their own section cards sit in one flat card (forms in modals are left alone). */
+.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-section:not(.fi-section-not-contained))) {
+    padding: 1.25rem;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: var(--cog-radius);
+    background-color: rgb(var(--color-surface));
+}
+
+@media (min-width: 768px) {
+    .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-section:not(.fi-section-not-contained))) {
+        padding: 1.5rem;
+    }
+}
+
+/* ---- 9. Status badges: soft pills, like the admin home tags --------------------------------------------------------- */
+/* Blue = good / done (primary, success, info), orange = needs action (warning), grey = neutral (gray), dark red = problem (danger).
+   Colours come from the brand tokens (warn, live), so light and navy dark both pass contrast. Sans text, like the design tags. */
+
+.fi-badge {
+    border-radius: var(--cog-radius);
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-family), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    --tw-ring-color: transparent;
+    background-color: rgb(var(--color-text) / 0.05);
+    color: rgb(var(--color-text));
+}
+
+.fi-badge.fi-color-primary,
+.fi-badge.fi-color-success,
+.fi-badge.fi-color-info {
+    background-color: rgb(var(--color-primary) / 0.1);
+    color: rgb(var(--color-primary-dark));
+}
+
+.dark .fi-badge.fi-color-primary,
+.dark .fi-badge.fi-color-success,
+.dark .fi-badge.fi-color-info {
+    background-color: rgb(var(--color-primary) / 0.12);
+    color: rgb(var(--color-primary));
+}
+
+.fi-badge.fi-color-warning {
+    background-color: rgb(var(--color-warn-tint));
+    color: rgb(var(--color-warn));
+}
+
+.fi-badge.fi-color-danger {
+    background-color: rgb(var(--color-live-tint));
+    color: rgb(var(--color-live));
+}
+
+.fi-badge.fi-color-gray {
+    background-color: rgb(var(--color-text) / 0.05);
+    color: rgb(var(--color-text));
+}
+
+.fi-badge .fi-icon {
+    color: currentColor;
+}
+
+/* ---- 10. Phone tables: each row is a stacked card (title, sub line, tag, button) ------------------------------------ */
+/* Every table is ->stackedOnMobile() (AdminPanelProvider::boot). Below 640px: no column labels, the first column is the bold title,
+   the others are the muted sub lines, a tag (badge) column moves to the top, the actions sit at the bottom. Rows keep the 1px dividers
+   inside the one flat table card, like the admin home To do list. */
+
+@media (max-width: 639.98px) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.875rem 1rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-label {
+        display: none;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {
+        padding: 0;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-content {
+        font-size: 0.8125rem;
+        color: rgb(var(--color-body));
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-content .fi-ta-text-item {
+        font-size: inherit;
+        line-height: 1.4;
+        color: inherit;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child > .fi-ta-cell-content,
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td:has(.fi-ta-record-checkbox) + td.fi-ta-cell > .fi-ta-cell-content {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: rgb(var(--color-text));
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-badge):not(:has(.fi-ta-actions)) {
+        order: -1;
+        margin-bottom: 0.25rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) {
+        margin-top: 0.5rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-ac-action,
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-link {
+        min-height: 2.75rem;
+    }
+}
+
+/* ---- 11. Empty states: friendly heading + one action, like "Nothing needs you right now." --------------------------- */
+
+.fi-ta-empty-state {
+    padding: 2.5rem 1.5rem;
+    border-top-color: rgb(var(--color-border));
+}
+
+.fi-ta-empty-state-icon-bg,
+.fi-empty-state-icon-bg {
+    border-radius: var(--cog-radius);
+    background-color: rgb(var(--color-primary) / 0.1);
+}
+
+.fi-ta-empty-state-icon-bg .fi-icon,
+.fi-empty-state-icon-bg .fi-icon {
+    color: rgb(var(--color-primary-dark));
+}
+
+.dark .fi-ta-empty-state-icon-bg .fi-icon,
+.dark .fi-empty-state-icon-bg .fi-icon {
+    color: rgb(var(--color-primary));
+}
+
+.fi-ta-empty-state-heading,
+.fi-empty-state-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgb(var(--color-text));
+}
+
+.fi-ta-empty-state-description,
+.fi-empty-state-description {
+    font-size: 0.875rem;
+    color: rgb(var(--color-body));
+}
+
+.fi-ta-empty-state .fi-ta-actions,
+.fi-empty-state .fi-ac {
+    margin-top: 1rem;
 }
