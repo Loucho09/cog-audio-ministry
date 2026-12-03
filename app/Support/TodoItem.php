@@ -27,5 +27,6 @@ final readonly class TodoItem
         public string $actionMethod = 'get',
         public ?string $secondaryLabel = null,
         public ?string $secondaryUrl = null,
+        public ?int $subjectId = null,
     ) {}
 }

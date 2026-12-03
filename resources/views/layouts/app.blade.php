@@ -1,6 +1,8 @@
 @props([
     // Page title for the browser tab (e.g. "Dashboard"). Null falls back to the ministry name.
     'title' => null,
+    // False when the page prints the notification bell itself (member home), so the navbar skips it.
+    'bell' => true,
 ])
 
 @php

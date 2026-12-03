@@ -91,8 +91,8 @@ it('throttles to 10 attempts a minute', function () {
 it('shows the Scan gear link on the member dashboard, even with no loans', function () {
     $this->actingAs($this->member)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('aria-labelledby="borrowed-heading"', false)
-        ->assertSee('Equipment')
+        ->assertSee('aria-label="Scan gear"', false)
+        ->assertSee('Borrow or return gear')
         ->assertSee('href="'.route('equipment.scanner').'"', false);
 });
 

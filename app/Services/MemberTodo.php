@@ -195,6 +195,7 @@ class MemberTodo
                     actionLabel: __('terms.todo.got_it'),
                     actionUrl: route('notifications.read', $n->id),
                     actionMethod: 'post',
+                    subjectId: $post->id,
                 );
             })
             ->values();

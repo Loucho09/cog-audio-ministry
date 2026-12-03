@@ -1,0 +1,140 @@
+<?php
+
+use App\Enums\DutyStatus;
+use App\Models\Announcement;
+use App\Models\Branch;
+use App\Models\DutyAssignment;
+use App\Models\EquipmentItem;
+use App\Models\EquipmentLoan;
+use App\Models\User;
+use App\Notifications\AnnouncementPosted;
+use App\Support\MemberHome;
+use Illuminate\Support\Str;
+
+beforeEach(function () {
+    $this->branch = Branch::factory()->create();
+    $this->member = User::factory()->member($this->branch)->create(['name' => 'Nena Reyes']);
+});
+
+function weekDuty(User $member, DutyStatus $status, int $inDays = 2, string $name = 'Salvation Night'): DutyAssignment
+{
+    $start = now()->addDays($inDays)->setTime(19, 0);
+    [$event, $role] = rosterEvent();
+    $event->update(['branch_id' => $member->branch_id, 'name' => $name, 'starts_at' => $start, 'ends_at' => $start->copy()->addHours(2)]);
+
+    return DutyAssignment::factory()->create([
+        'event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $member->id, 'status' => $status,
+    ]);
+}
+
+it('redirects guests to login', function () {
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+});
+
+it('still gives admins their own dashboard', function () {
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+
+    $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertViewIs('dashboard-admin');
+});
+
+it('shows the pinned card with the member name, the pin and the phone menu', function () {
+    Announcement::factory()->pinned()->create(['branch_id' => $this->branch->id, 'title' => 'Rehearsal moved', 'body' => 'We start at 6 PM.']);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertViewIs('dashboard')
+        ->assertSee('Nena Reyes')
+        ->assertSee('PINNED · FROM YOUR ADMIN', false)
+        ->assertSee('Rehearsal moved')
+        ->assertSee('aria-label="Member menu"', false)
+        ->assertSee('aria-current="page"', false);
+});
+
+it('hides the pinned card when nothing is pinned and never shows another branch pin', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertDontSee('PINNED · FROM YOUR ADMIN', false);
+
+    Announcement::factory()->pinned()->create(['branch_id' => Branch::factory()->create()->id, 'title' => 'Other branch secret']);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertDontSee('PINNED · FROM YOUR ADMIN', false)
+        ->assertDontSee('Other branch secret');
+});
+
+it('shows the Tagalog empty state when there is nothing to do', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Wala kang kailangang gawin ngayon. Salamat!')
+        ->assertDontSee('kang gagawin ngayon');
+});
+
+it('counts action items and shows the first with real buttons', function () {
+    $first = weekDuty($this->member, DutyStatus::Assigned, 2, 'Sunday Service');
+    weekDuty($this->member, DutyStatus::Assigned, 3, 'Empowered Night');
+
+    $home = app(MemberHome::class)->for($this->member);
+
+    expect($home->actionCount)->toBe(2)
+        ->and($home->current['title'])->toBe('Sunday Service')
+        ->and($home->nextTitle)->toBe('Empowered Night');
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('May 2 kang gagawin ngayon')
+        ->assertSee("Yes, I'll serve")
+        ->assertSee("I can't")
+        ->assertSee('action="'.route('duties.accept', $first).'"', false)
+        ->assertSee('1 OF 2 · NEXT: Empowered Night');
+});
+
+it('shows Looking for cover and Confirmed in This week, and ignores duties beyond 7 days', function () {
+    weekDuty($this->member, DutyStatus::SwapRequested, 1, 'Salvation Night');
+    weekDuty($this->member, DutyStatus::Accepted, 2, 'Empowered Night');
+    weekDuty($this->member, DutyStatus::Accepted, 12, 'Far Away Night');
+
+    expect(app(MemberHome::class)->for($this->member)->week->pluck('title')->all())->toBe(['Salvation Night', 'Empowered Night']);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Looking for cover')
+        ->assertSee('Confirmed')
+        ->assertSee('Salvation Night');
+});
+
+it('hides the gear section when nothing is borrowed and shows it with Return when something is', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertDontSee('Gear with you');
+
+    $item = EquipmentItem::factory()->create(['branch_id' => $this->branch->id, 'name' => 'Wireless Mic 2']);
+    EquipmentLoan::factory()->create(['equipment_item_id' => $item->id, 'user_id' => $this->member->id, 'branch_id' => $this->branch->id, 'returned_at' => null]);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Gear with you')
+        ->assertSee('Wireless Mic 2')
+        ->assertSee(route('equipment.scan', $item), false);
+});
+
+it('shows Got it only for an announcement with an unread notification', function () {
+    $read = Announcement::factory()->create(['branch_id' => $this->branch->id, 'title' => 'Plain post']);
+    $unread = Announcement::factory()->create(['branch_id' => $this->branch->id, 'title' => 'Unread post']);
+    $this->member->notifications()->delete(); // posting may already have notified the member
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Plain post')->assertSee('Unread post')
+        ->assertDontSee('Got it');
+
+    $notice = $this->member->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => AnnouncementPosted::class,
+        'data' => ['announcement_id' => $unread->id],
+        'read_at' => null,
+    ]);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('Got it')
+        ->assertSee('action="'.route('notifications.read', $notice->id).'"', false);
+
+    $unreadOnly = app(MemberHome::class)->for($this->member)->announcements->firstWhere('id', $read->id);
+    expect($unreadOnly['readUrl'])->toBeNull();
+});
+
+it('keeps covers, availability and training reachable', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('id="covers"', false)
+        ->assertSee('id="availability"', false)
+        ->assertSee('id="training"', false);
+});
