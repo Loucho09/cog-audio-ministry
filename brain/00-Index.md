@@ -78,6 +78,16 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[auth-dashboard-redirect]]: signed-in users go to their dashboard (one `HomeRedirect` place), admin "View site as visitor" preview; branch `auth-dashboard-redirect`, merged to main 2026-12-01 (2026-12-01)
 - [[simple-ux-principles]]: Simple UX rules for non-tech users, incl. brand-only status tones (2026-12-01)
 - [[tailwind-literal-class-names]]: write Tailwind class names in full, never by string concatenation; purged classes caused grey pills (2026-12-01)
+- [[pin-one-per-scope]]: one pin per branch plus one all-branches pin, `pinned_at`, row lock in `AnnouncementPins` (2026-12-03)
+- [[pin-live-only]]: only live announcements can be pinned; expired pins stay flagged but hidden (2026-12-03)
+- [[pin-visibility]]: all-branches pin first, then own branch; members cannot close pins (2026-12-03)
+- [[confirmed-pill-primary]]: "Confirmed" pill uses primary, not green (2026-12-03)
+- [[got-it-uses-notifications]]: "Got it" marks the unread `AnnouncementPosted` notification read; no read table (2026-12-03)
+- [[admin-overview-pinned-card]]: admin home stays Blade with a small Pinned card; redesign in prompt 2 (2026-12-03)
+- [[member-home-todo-count]]: to-do count counts needs-you items only; announcements under Other announcements (2026-12-03)
+- [[member-home-i-cant-opens-reply]]: "I can't" opens the reply panel; "Return" goes to the scan page (2026-12-03)
+- [[member-home-blue-card-button-token]]: blue to-do card uses the `button` token for contrast in dark mode (2026-12-03)
+- [[member-home-layout]]: phone bottom menu, tablet rail, PC sidebar from the same partials; opt-in `wide` and `bell` props (2026-12-03)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -113,6 +123,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[simple-ux]]: Simple UX for non-tech users, umbrella for phases 1-7 (cross-cutting, runs before reports; Phase 1 built 2026-12-01 on `feature/simple-ux-kit`, not merged)
 - [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check pending; tasks in [[simple-ux-kit-tasks]])
 - [[simple-ux-gaps]]: Simple UX gap fixes after the 2026-12-02 audit (branch `feature/simple-ux-gaps`, not merged). Report: [[overnight-2026-12-02]]
+- [[member-dashboard-b]]: member dashboard "simple big cards" on phone, tablet and PC, plus pinned announcements (Phase 7 post-launch UX, done on `feature/member-dashboard-b` 2026-12-03, not merged; tasks in [[member-dashboard-b-tasks]])
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)

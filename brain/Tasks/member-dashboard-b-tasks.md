@@ -16,9 +16,10 @@ Spec: [[member-dashboard-b]]. Branch `feature/member-dashboard-b`. After each sl
 4. `down()`: drop the index and column (the unpinned rows stay unpinned).
 
 ## Slices
-- [ ] S1: migration + `AnnouncementPins` + policy `pin` + factory `pinned()` state + Pest role tests (member, branch-admin, super-admin, guest, replace-in-scope).
-- [ ] S2: Filament toggle wired to the module, "Pinned" badge, admin overview "Pinned" card + tests.
-- [ ] S3: phone layout (all sections, bottom menu, empty states).
-- [ ] S4: tablet rail + PC sidebar layouts.
-- [ ] S5: polish: dark mode, 360px, a11y, loading states.
-- [ ] End: `reviewer`, fix must-fix, `brain-keeper` (spec status, Roadmap, decisions).
+- [x] S1: migration + `AnnouncementPins` + policy `pin` + factory `pinned()` state + Pest role tests (member, branch-admin, super-admin, guest, replace-in-scope). Commit aabd9ed.
+- [x] S2: Filament toggle wired to the module, "Pinned" badge, admin overview "Pinned" card + tests. Commit 2594589.
+- [x] S3: phone layout (all sections, bottom menu, empty states). Commit d2ed642.
+- [x] S4: tablet rail + PC sidebar layouts. Commit 019d0fc.
+- [x] S5: polish: dark mode, 360px, a11y, loading states. Commit ed1f12a.
+- [x] Reviewer fixes (pins and member home): commit ba6db3a.
+- [x] End: `reviewer` run and fixes applied (ba6db3a), `brain-keeper` brain update (2026-12-03). Final: 1669 tests, 1668 passed, 1 skipped; pint clean; `npm run build` OK. Owner browser check and merge pending.
