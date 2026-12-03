@@ -46,7 +46,7 @@ class RosterBoardController extends Controller
 
         return view('roster.board', [
             'week' => $week,
-            'branches' => $user->hasRole('super-admin') ? Branch::query()->orderBy('name')->get(['id', 'name']) : collect(),
+            'branches' => AdminLinks::switcherBranches($user),
             'picker' => $this->picker($request, $week),
             // Phone bottom menu, the same one as the admin home (partials.admin-home.bottom-menu).
             'branch' => $week->branch,
