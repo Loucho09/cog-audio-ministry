@@ -65,6 +65,7 @@ Delegate instead of doing everything in the main conversation. This keeps contex
 - `frontend-builder`: Blade, Tailwind, Alpine UI. Never touches migrations, models, or auth.
 - `backend-builder`: migrations, models, auth, roles, schedules, notifications, tests.
 - `fullstack`: features that span both front end and back end, built in slices; use when unsure which builder fits.
+- `feature-lead`: default for new features and UI/UX redesigns. Designs first (phone, tablet, PC, light + dark), proposes the interface, then builds in tested slices. Stronger than `fullstack`.
 - `reviewer`: read-only review of recent changes (bugs, security, Laravel conventions).
 - `brain-keeper`: edits only `brain/`.
 
