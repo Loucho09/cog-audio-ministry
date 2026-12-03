@@ -4,7 +4,10 @@ namespace App\Services;
 
 use App\Models\Announcement;
 use App\Models\User;
+use App\Notifications\AnnouncementPosted;
+use App\Support\SeenCount;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -78,5 +81,18 @@ class AnnouncementPins
             ->orderByDesc('pinned_at')
             ->orderByDesc('id')
             ->get();
+    }
+
+    /** How many members were sent this announcement (AnnouncementPosted notifications) and how many opened it. */
+    public function seenBy(Announcement $announcement): SeenCount
+    {
+        $sent = DatabaseNotification::query()
+            ->where('type', AnnouncementPosted::class)
+            ->where('data->announcement_id', $announcement->getKey());
+
+        return new SeenCount(
+            seen: (clone $sent)->whereNotNull('read_at')->count(),
+            total: $sent->count(),
+        );
     }
 }
