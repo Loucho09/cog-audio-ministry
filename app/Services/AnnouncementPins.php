@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Announcement;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * One pinned announcement per scope (each branch, plus the all-branches scope).
+ * Only this service sets is_pinned / pinned_at.
+ */
+class AnnouncementPins
+{
+    /** @throws AuthorizationException */
+    public function pin(User $actor, Announcement $announcement): Announcement
+    {
+        Gate::forUser($actor)->authorize('pin', $announcement);
+
+        DB::transaction(function () use ($announcement) {
+            Announcement::query()
+                ->where('is_pinned', true)
+                ->whereKeyNot($announcement->getKey())
+                ->when(
+                    $announcement->branch_id === null,
+                    fn ($q) => $q->whereNull('branch_id'),
+                    fn ($q) => $q->where('branch_id', $announcement->branch_id),
+                )
+                ->update(['is_pinned' => false, 'pinned_at' => null]);
+
+            $announcement->forceFill(['is_pinned' => true, 'pinned_at' => now()])->save();
+        });
+
+        return $announcement->fresh();
+    }
+
+    /** @throws AuthorizationException */
+    public function unpin(User $actor, Announcement $announcement): Announcement
+    {
+        Gate::forUser($actor)->authorize('pin', $announcement);
+
+        $announcement->forceFill(['is_pinned' => false, 'pinned_at' => null])->save();
+
+        return $announcement->fresh();
+    }
+
+    /**
+     * Live pins the viewer may see: all-branches first, then branch pins (newest first).
+     *
+     * @return Collection<int, Announcement>
+     */
+    public function pinnedFor(?User $viewer): Collection
+    {
+        if ($viewer === null) {
+            return new Collection;
+        }
+
+        $query = Announcement::query()->with('branch')->live()->where('is_pinned', true);
+
+        if (! $viewer->hasRole('super-admin')) {
+            $query->forMember($viewer);
+        }
+
+        return $query
+            ->orderByRaw('branch_id is null desc')
+            ->orderByDesc('pinned_at')
+            ->orderByDesc('id')
+            ->get();
+    }
+}
