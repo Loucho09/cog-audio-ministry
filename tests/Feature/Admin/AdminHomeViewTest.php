@@ -157,7 +157,8 @@ it('lets a member neither unpin nor open the admin home or panel', function () {
     expect($pin->fresh()->is_pinned)->toBeTrue();
 
     $this->actingAs($member)->get('/dashboard')->assertOk()->assertViewIs('dashboard')->assertDontSee('data-admin-sidebar', false);
-    $this->actingAs($member)->get('/dashboard?branch='.$this->bravo->id)->assertOk()->assertViewIs('dashboard');
+    $this->actingAs($member)->get('/dashboard?branch='.$this->bravo->id)->assertOk()->assertViewIs('dashboard')
+        ->assertViewMissing('counts')->assertDontSee('data-admin-sidebar', false)->assertDontSee('Bravo Branch');
     $this->actingAs($member)->get('/admin')->assertRedirect(route('dashboard'));
 });
 

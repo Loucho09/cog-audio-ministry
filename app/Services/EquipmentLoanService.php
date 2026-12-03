@@ -151,8 +151,8 @@ class EquipmentLoanService
     }
 
     /**
-     * Nudge the borrower of an open loan. Returns false (and sends nothing) when the loan is
-     * already returned or the borrower was reminded in the last 24 hours.
+     * Nudge the borrower of an open, overdue loan. Returns false (and sends nothing) when the loan is
+     * returned, has no due date, is not due yet, or the borrower was reminded in the last 24 hours.
      *
      * @throws AuthorizationException when the admin is not an admin of the loan's branch
      */
@@ -162,15 +162,25 @@ class EquipmentLoanService
 
         $loan->loadMissing('item', 'borrower');
 
-        if ($loan->returned_at !== null || $loan->borrower === null || $loan->item === null) {
+        if ($loan->returned_at !== null || $loan->due_at === null || ! $loan->due_at->isPast()
+            || $loan->borrower === null || $loan->item === null) {
             return false;
         }
 
-        if (! Cache::add("gear-remind:{$loan->id}", true, now()->addDay())) {
+        $key = "gear-remind:{$loan->id}";
+
+        // Claim the 24h slot first so two clicks at once send one reminder; free it again if the send fails.
+        if (! Cache::add($key, true, now()->addDay())) {
             return false;
         }
 
-        $loan->borrower->notify(new GearReturnReminder($loan));
+        try {
+            $loan->borrower->notify(new GearReturnReminder($loan));
+        } catch (\Throwable $e) {
+            Cache::forget($key);
+
+            throw $e;
+        }
 
         return true;
     }

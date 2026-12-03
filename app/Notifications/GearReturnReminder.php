@@ -15,6 +15,9 @@ class GearReturnReminder extends Notification implements ShouldQueue
 
     public $deleteWhenMissingModels = true;
 
+    /** Whether the loan is still open, checked once per notification (not once per channel). */
+    private ?bool $stillOpen = null;
+
     public function __construct(public EquipmentLoan $loan)
     {
         $this->afterCommit();
@@ -23,7 +26,7 @@ class GearReturnReminder extends Notification implements ShouldQueue
     /** Stop quietly if the gear came back before the queue ran. */
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        return $this->loan->fresh()?->returned_at === null;
+        return $this->stillOpen ??= $this->loan->fresh()?->returned_at === null;
     }
 
     /** @return array<int, string> */
@@ -35,10 +38,10 @@ class GearReturnReminder extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Please return '.$this->itemName())
-            ->greeting('Hello '.$notifiable->name.',')
+            ->subject(__('terms.gear.remind_subject', ['item' => $this->itemName()]))
+            ->greeting(__('terms.gear.remind_greeting', ['name' => $notifiable->name]))
             ->line($this->message())
-            ->action('See my dashboard', $this->url());
+            ->action(__('terms.gear.remind_action'), $this->url());
     }
 
     /** @return array<string, mixed> */
@@ -60,13 +63,12 @@ class GearReturnReminder extends Notification implements ShouldQueue
 
     private function message(): string
     {
-        return 'Please return '.$this->itemName().' to the audio team. Thank you!';
+        return __('terms.gear.remind_message', ['item' => $this->itemName()]);
     }
 
+    /** The dashboard, never the item's QR scan link: the QR token works like a key and stays out of email. */
     private function url(): string
     {
-        $token = $this->loan->item?->qr_token;
-
-        return $token ? route('equipment.scan', $token) : route('dashboard');
+        return route('dashboard');
     }
 }

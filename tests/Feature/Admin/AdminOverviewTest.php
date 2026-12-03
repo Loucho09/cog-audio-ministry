@@ -198,3 +198,35 @@ it('counts who has seen an announcement', function () {
     expect(app(AnnouncementPins::class)->seenBy($post))->toMatchObject(['seen' => 1, 'total' => 3])
         ->and(app(AnnouncementPins::class)->seenBy($other))->toMatchObject(['seen' => 1, 'total' => 1]);
 });
+
+it('orders activity at the same moment by kind, then by record, the same way every time', function () {
+    $at = now()->subHour()->startOfSecond();
+    $item = fn (string $name) => EquipmentItem::factory()->create(['branch_id' => $this->a->id, 'name' => $name])->id;
+    $borrower = User::factory()->member($this->a)->create(['name' => 'Ben']);
+
+    EquipmentLoan::factory()->create(['equipment_item_id' => $item('Mic Two'), 'user_id' => $borrower->id, 'borrowed_at' => $at, 'returned_at' => $at]);
+    EquipmentLoan::factory()->create(['equipment_item_id' => $item('Mic One'), 'user_id' => $borrower->id, 'borrowed_at' => $at, 'returned_at' => null]);
+
+    $kinds = ov()->recentActivity($this->admin, $this->a, 10)->map(fn ($i) => $i->kind.':'.$i->text)->all();
+
+    expect($kinds)->toHaveCount(3)
+        ->and($kinds[0])->toStartWith('gear-borrowed')->toContain('Mic Two')
+        ->and($kinds[1])->toStartWith('gear-borrowed')->toContain('Mic One')
+        ->and($kinds[2])->toStartWith('gear-returned')
+        ->and(ov()->recentActivity($this->admin, $this->a, 10)->map(fn ($i) => $i->kind.':'.$i->text)->all())->toBe($kinds);
+});
+
+it('counts gear out and overdue together', function () {
+    $borrower = User::factory()->member($this->a)->create();
+    foreach ([now()->subDay(), now()->addDay(), null] as $due) {
+        EquipmentLoan::factory()->open()->create([
+            'equipment_item_id' => EquipmentItem::factory()->create(['branch_id' => $this->a->id])->id,
+            'user_id' => $borrower->id, 'due_at' => $due,
+        ]);
+    }
+
+    $counts = ov()->counts($this->admin, $this->a);
+
+    expect($counts->gearOut)->toBe(3)->and($counts->gearOverdue)->toBe(1)
+        ->and(ov()->counts($this->admin, null)->gearOut)->toBe(3);
+});
