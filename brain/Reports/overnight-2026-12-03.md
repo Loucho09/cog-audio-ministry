@@ -1,6 +1,7 @@
 # Overnight run 2026-12-03
 
 ## Progress log (newest first)
+[20:30] feature/account-settings | S1 migration + AccountSettings module | done | tests: 1733 passed, 0 failed (1 skipped) | next: S2 /settings page + links
 [20:50] feature/admin-dashboard-mix | brain-keeper notes | done — branch finished | tests: 1723 passed, 0 failed (1 skipped) | next: create feature/account-settings, S1
 [20:40] feature/admin-dashboard-mix | reviewer + fixes | done | tests: 1723 passed, 0 failed (1 skipped) | next: brain-keeper, then feature/account-settings S1
 [20:25] feature/admin-dashboard-mix | follow-ups #1 + #4 | done | tests: 1723 passed, 0 failed (1 skipped) | next: reviewer on branch

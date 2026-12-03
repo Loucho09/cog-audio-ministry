@@ -143,6 +143,7 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'must_change_password' => 'boolean',
             'email_notifications' => 'boolean',
+            'notification_prefs' => 'array',
         ];
     }
 }
