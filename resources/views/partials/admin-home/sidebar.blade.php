@@ -28,6 +28,7 @@
     <a href="{{ $links['gear'] }}" class="{{ $item }}"><span>{{ __('terms.admin_home.gear') }}</span></a>
     <a href="{{ $links['training'] }}" class="{{ $item }}"><span>{{ __('terms.admin_home.training') }}</span></a>
     <a href="{{ $links['reports'] }}" class="{{ $item }}"><span>{{ __('terms.admin_home.reports') }}</span></a>
+    <a href="{{ route('settings.edit') }}" data-settings-link class="{{ $item }}"><span>{{ __('settings.link') }}</span></a>
 
     @can('preview-site')
         <a href="{{ route('site-preview.start') }}" data-preview-site-link class="{{ $item }} mt-6 text-sm text-body"><span>{{ __('terms.admin_home.view_site') }}</span></a>

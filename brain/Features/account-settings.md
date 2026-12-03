@@ -20,5 +20,10 @@ Permissions:
 - A user can only change their own settings. Nobody can change their role, branch or another user's settings here.
 - Tests: member, branch-admin, super-admin each save their own settings; guest redirected to login; user A cannot change user B; role/branch fields ignored (mass assignment).
 Out of scope (v2): SMS/Messenger channel preferences, per-branch default language, admin editing another user's preferences.
+Design note (2026-12-03):
+- One screen `/settings`, one form, one "Save settings" button. Cards (1px border, `rounded-console`) with mono `.t-label` channel headers: CH 01 Language, CH 02 Appearance, CH 03 Emails, CH 04 Account (link to Profile, no duplicate form).
+- Phone 360: one column, Save sticks to the bottom of the screen. Tablet 768: Language + Appearance side by side, Emails full width. PC 1280: cards left, Account side panel right.
+- Options are large tap rows (44px+) with an LED dot (`signal`) when picked; emails are switches. Status line uses `aria-live`. Empty/error: inline field errors; a note with a Profile link when the profile master switch has turned all emails off.
+- Links: top navbar (icon between sm and lg, word on PC; text row in the phone menu), member sidebar, admin sidebar + "More" sheet, Filament user menu.
 Tasks: [[account-settings-tasks]]
 Notes / decisions: requested by owner 2026-12-03 after seeing Tagalog text on the English dashboard.

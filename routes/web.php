@@ -18,6 +18,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
@@ -102,6 +103,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:password-change')->name('profile.destroy');
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+    Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
 });
 
 require __DIR__.'/auth.php';

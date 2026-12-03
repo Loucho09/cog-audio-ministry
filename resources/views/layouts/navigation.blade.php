@@ -40,6 +40,13 @@
                     <li>
                         <x-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.*')">Profile</x-nav-link>
                     </li>
+                    <li>
+                        <x-nav-link :href="route('settings.edit')" :active="request()->routeIs('settings.*')" data-settings-link :title="__('settings.link')">
+                            {{-- Icon only between sm and lg so the row never overflows; the word shows on PC. --}}
+                            <x-tabler-icon name="adjustments-horizontal" class="h-5 w-5 lg:hidden" />
+                            <span class="sr-only lg:not-sr-only">{{ __('settings.link') }}</span>
+                        </x-nav-link>
+                    </li>
                     @if ($canSeePanel)
                         <li>
                             <x-nav-link :href="route('roster.board')" :active="request()->routeIs('roster.*')">{{ __('terms.board.week_board') }}</x-nav-link>
@@ -111,6 +118,9 @@
                 </li>
                 <li>
                     <a href="{{ route('profile.edit') }}" @click="open = false" @if (request()->routeIs('profile.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Profile</a>
+                </li>
+                <li>
+                    <a href="{{ route('settings.edit') }}" @click="open = false" @if (request()->routeIs('settings.*')) aria-current="page" @endif data-settings-link class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('settings.link') }}</a>
                 </li>
                 @if ($canSeePanel)
                     <li>
