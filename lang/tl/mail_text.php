@@ -1,0 +1,53 @@
+<?php
+
+// Tagalog email text for member notifications. English source: lang/en/mail_text.php.
+// Lines marked "TODO owner check" are listed in brain/Decisions/tagalog-strings.md.
+
+return [
+    'hello' => 'Hello :name,',
+    'duty' => 'Duty: :value',
+    'event' => 'Event: :value',
+    'when' => 'Kailan: :value',
+    'where' => 'Saan: :value',
+    'status' => 'Status: :value',
+    'open_dashboard' => 'Buksan ang dashboard ko',
+    'date_tbc' => 'petsang kukumpirmahin pa',
+
+    'assigned' => [
+        'subject' => 'Bagong duty: :role',
+        'intro' => 'Binigyan ka ng duty. Salamat sa pagse-serve.',
+        'outro' => 'Pakibuksan ang dashboard mo para tanggapin o tanggihan ito.',
+    ],
+
+    'reminder' => [
+        'subject' => 'Paalala: :role :phrase',
+        'intro' => 'Paalala: magse-serve ka :phrase. Salamat sa pagse-serve.',
+        'tomorrow' => 'bukas',
+        'soon' => 'sa loob ng mga :count oras|sa loob ng mga :count oras',
+    ],
+
+    'swap' => [
+        'requested_subject' => 'Kaya mo bang mag-cover? :role',
+        'requested' => 'Hindi makakapag-serve si :offerer:why at hiniling niyang i-cover mo ang :what. Buksan ang dashboard mo para pumayag.',
+        'requested_status' => 'Hinihintay ang sagot mo',
+        'claimed_subject' => 'May nag-alok mag-cover: :role',
+        'claimed' => 'Nag-alok si :claimer na i-cover ang :what mo. Hinihintay ang approval ng admin.',
+        'waiting_admin' => 'Hinihintay ang approval ng admin',
+        'admin_claimed_subject' => 'Kailangan ng approval ang cover: :role',
+        'admin_claimed' => 'Nag-alok si :claimer na i-cover ang :what ni :offerer. Pakiapprove o pakitanggihan.',
+        'open_swaps' => 'Buksan ang mga swap',
+        'approved_subject' => 'Na-approve ang cover: :role',
+        'approved_offerer' => 'Na-approve ang request mong magpa-cover. Si :claimer na ang magko-cover sa :what. Wala ka na sa duty na ito.',
+        'approved_claimer' => 'Na-approve ang alok mong mag-cover. Ikaw na ang may :what.',
+        'approved_status' => 'Na-approve',
+        'rejected_subject' => 'Hindi na-approve ang cover: :role',
+        'rejected_offerer' => 'Hindi na-approve ang request mong magpa-cover. Ikaw pa rin ang naka-duty sa :what.',
+        'rejected_other' => 'Hindi na-approve ang cover para sa :what. Si :offerer pa rin ang naka-duty.',
+        'rejected_status' => 'Hindi na-approve',
+        'what' => ':role sa :event, :when', // TODO owner check
+    ],
+
+    'announcement' => [
+        'subject' => 'Anunsyo: :title',
+    ],
+];

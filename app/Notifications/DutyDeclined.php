@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\DutyAssignment;
+use App\Services\AccountSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -27,7 +28,7 @@ class DutyDeclined extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        return ($notifiable->email_notifications ?? true) ? ['database', 'mail'] : ['database'];
+        return app(AccountSettings::class)->wantsEmail($notifiable, AccountSettings::EMAIL_DUTY) ? ['database', 'mail'] : ['database'];
     }
 
     public function toMail(object $notifiable): MailMessage
