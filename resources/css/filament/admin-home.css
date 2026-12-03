@@ -1,6 +1,6 @@
 /*
  * The admin overview partials inside Filament (/admin home): a scoped Tailwind v3 build (tailwind.admin-home.config.js).
- * Loaded only on that page (App\Filament\Pages\Overview). Tokens and fonts come from the skin (admin-skin.css).
+ * Loaded on every panel page: it also styles the tablet rail / phone bottom bar (filament/mobile-nav.blade.php). Tokens and fonts come from the skin (admin-skin.css).
  */
 @config '../../../tailwind.admin-home.config.js';
 
@@ -70,6 +70,7 @@
  * Filament's, so it wins. If a Filament update renames these classes, the page shows Filament's chrome again around the overview.
  */
 .fi-body:has([data-admin-shell]) .fi-sidebar,
+.fi-body:has([data-admin-shell]) [data-fi-nav],
 .fi-body:has([data-admin-shell]) .fi-sidebar-close-overlay,
 .fi-body:has([data-admin-shell]) .fi-layout-sidebar-toggle-btn-ctn,
 .fi-body:has([data-admin-shell]) .fi-topbar-ctn,

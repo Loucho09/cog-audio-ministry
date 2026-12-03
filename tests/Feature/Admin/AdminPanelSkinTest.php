@@ -39,13 +39,57 @@ it('labels the sidebar with the admin\'s own branch, or all branches for the sup
         ->assertSee('ADMIN · ALL BRANCHES');
 });
 
-it('uses brand-only status colours: success is the Done blue, warning the Waiting grey, never green or amber', function () {
+it('maps status colours like the admin home tags: blue good, orange needs action, grey neutral, red problem; never green or amber', function () {
     $this->actingAs(User::factory()->superAdmin()->create())->get('/admin/users')->assertOk();
 
     $colors = FilamentColor::getColors();
 
     expect($colors['success'])->toBe(Color::Sky)
-        ->and($colors['warning'])->toBe(Color::Slate)
-        ->and($colors['success'])->not->toBe(Color::Green)
-        ->and($colors['warning'])->not->toBe(Color::Amber);
+        ->and($colors['info'])->toBe(Color::Sky)
+        ->and($colors['warning'])->toBe(Color::Orange)
+        ->and($colors['danger'])->toBe(Color::Red)
+        ->and($colors['gray'])->toBe(Color::Slate)
+        ->and($colors)->not->toContain(Color::Green)
+        ->and($colors)->not->toContain(Color::Amber);
+});
+
+it('draws the design-lock chrome on every admin page: brand text, page kicker, homepage link, rail and bottom bar, no top bar', function () {
+    $branch = Branch::factory()->create(['name' => 'Alpha Branch']);
+
+    $html = $this->actingAs(User::factory()->branchAdmin($branch)->create())->get('/admin/events')
+        ->assertOk()
+        ->assertSee('data-admin-brand', false)
+        ->assertSee('data-page-kicker', false)
+        ->assertSee('data-preview-site-link', false)
+        ->assertSee('View homepage as visitor')
+        ->assertSee('data-fi-rail', false)
+        ->assertSee('data-fi-bottom', false)
+        ->assertSee('All admin pages')
+        ->getContent();
+
+    expect($html)->not->toContain('fi-topbar-ctn')
+        ->and(substr_count($html, 'ADMIN · ALPHA BRANCH'))->toBeGreaterThanOrEqual(2);
+});
+
+// Filament builds the menu once per app instance, so each role gets its own test (one request each).
+function moreSheet(User $user): string
+{
+    return str(test()->actingAs($user)->get('/admin/events')->assertOk()->getContent())
+        ->after('id="fi-admin-more"')->toString();
+}
+
+it('lists the full admin menu in the More sheet for a branch admin (no Branches)', function () {
+    expect(moreSheet(User::factory()->branchAdmin(Branch::factory()->create())->create()))
+        ->toContain('Covers &amp; swaps')->toContain('Skills')->toContain('Log out')
+        ->not->toContain('<span>Branches</span>');
+});
+
+it('lists Branches in the More sheet for the super admin', function () {
+    expect(moreSheet(User::factory()->superAdmin()->create()))->toContain('<span>Branches</span>');
+});
+
+it('stacks every admin table into cards on phones', function () {
+    $this->actingAs(User::factory()->superAdmin()->create())->get('/admin/users')
+        ->assertOk()
+        ->assertSee('fi-ta-table-stacked-on-mobile', false);
 });

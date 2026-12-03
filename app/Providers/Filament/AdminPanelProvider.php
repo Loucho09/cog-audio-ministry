@@ -19,6 +19,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -31,6 +32,12 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    /** Every admin table turns into stacked cards on phones (title, sub line, tag, button; styled in admin-skin.css section 10). */
+    public function boot(): void
+    {
+        Table::configureUsing(fn (Table $table) => $table->stackedOnMobile());
+    }
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -41,21 +48,30 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('COG Audio Ministry')
             ->brandLogo(file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null)
             ->brandLogoHeight('3rem')
-            // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
+            // Admin restyle v2 (brain/Reports/admin-restyle-v2.md): no top bar, like the design lock. The sidebar holds the brand, the menu,
+            // "View homepage as visitor" and the user menu (Filament moves it there); below PC size the rail / bottom bar take over.
+            ->topbar(false)
+            ->sidebarWidth('13.75rem')            // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
             // 500 signal, 400 dark primary), Slate = the brand inks. Self-hosted fonts come from tokens.css via the skin.
-            // Status colours are brand-only (brain/Decisions/simple-ux-principles.md): no green or amber anywhere,
-            // so Filament's "success" badges use the Done blue and "warning" badges the Waiting grey. Danger stays red.
+            // Status colours (admin restyle v2, same as the admin home tags): blue = good / done, orange = needs action, grey = neutral,
+            // dark red = problem. Never green or amber. The soft pill look is in admin-skin.css (section 9), using the brand tokens.
             ->colors([
                 'primary' => Color::Sky,
                 'gray' => Color::Slate,
                 'success' => Color::Sky,
-                'warning' => Color::Slate,
+                'info' => Color::Sky,
+                'warning' => Color::Orange,
+                'danger' => Color::Red,
             ])
             ->font('Schibsted Grotesk', provider: LocalFontProvider::class)
             ->monoFont('JetBrains Mono', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.head'))
-            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/filament/admin-home.css'), scopes: Overview::class)
-            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.brand-where'))
+            // The scoped Tailwind build: the /admin home partials and the tablet rail / phone bottom bar (filament/mobile-nav) on every page.
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/filament/admin-home.css'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn () => view('filament.brand-where'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-footer'))
+            ->renderHook(PanelsRenderHook::LAYOUT_START, fn () => view('filament.mobile-nav'))
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.page-kicker'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // The /admin home is App\Filament\Pages\Overview (found by discoverPages): the design-locked overview, no widgets.
@@ -99,9 +115,6 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn () => route('settings.edit'))
                     ->icon(Heroicon::OutlinedAdjustmentsHorizontal),
             ])
-            // "View site as visitor" (App\Support\SitePreview): in the top bar on every page. The /admin home (Overview) has its own
-            // "View homepage as visitor" link in its sidebar and More menu (design lock 2026-12-04).
-            ->renderHook(PanelsRenderHook::TOPBAR_END, fn () => view('filament.preview-site-link'))
             ->authMiddleware([
                 EnsurePasswordChanged::class,
                 // Signed-in members get their dashboard and a friendly note, not a raw 403.

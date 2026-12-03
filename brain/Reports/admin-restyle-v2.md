@@ -1,0 +1,37 @@
+# Admin restyle v2: report
+
+Branch: `feature/admin-panel-restyle` (not committed by the builder; main session screenshots, then commits). Feature: [[admin-panel-restyle]]. Design lock: `docs/design/admin-dashboard/reference/DESIGN-LOCK.md`.
+
+## S1: shared sidebar + shared page frame (all /admin pages), 2026-12-04
+
+### What changed
+- `app/Providers/Filament/AdminPanelProvider.php`: `->topbar(false)` (no top bar, like the design), `->sidebarWidth('13.75rem')` (220px, same as the admin home sidebar). Status colours: success/info = Sky (blue, good), warning = Orange (needs action), danger = Red (problem), gray = Slate. New render hooks: `SIDEBAR_LOGO_AFTER` (brand block), `SIDEBAR_FOOTER` ("View homepage as visitor"), `LAYOUT_START` (tablet rail + phone bottom bar + More sheet), `PAGE_HEADER_HEADING_BEFORE` (mono kicker). The scoped admin-home Tailwind CSS now loads on every panel page. `boot()`: `Table::configureUsing(->stackedOnMobile())` for every admin table. The top-bar "View site as visitor" hook is gone.
+- `resources/views/filament/brand-where.blade.php`: now "COG Audio Ministry" (bold) + mono "ADMIN · BRANCH" ("ADMIN · ALL BRANCHES" for super-admin); links to the admin home. No logo square in the sidebar (login page keeps the logo).
+- New `resources/views/filament/sidebar-footer.blade.php`: "View homepage as visitor" at the bottom of the sidebar.
+- New `resources/views/filament/page-kicker.blade.php`: small grey mono "ADMIN · BRANCH" line above every page title.
+- New `resources/views/filament/mobile-nav.blade.php`: tablet icon rail (COG, Overview, Board, Members, News, More) and phone bottom bar (Overview, Board, raised "+", Members, More). Both "More" buttons open one sheet listing the full Filament menu (same groups, order, badges and permissions as the PC sidebar), Appearance (Light / Dark / Same as my device), Settings, View homepage as visitor, Log out. Dialog with focus trap, Escape and backdrop close.
+- `resources/css/filament/admin-skin.css`: section 2 (chrome: sidebar look, sidebar hidden below 1280px, brand block, footer), section 5 (nav: light-blue active box with primary text, slate hover, mono group titles, no item icons, count right-aligned, filled chip on the active item), section 6 (outline buttons, 44px header buttons), new section 8 (page frame: padding per size, kicker / breadcrumbs as the mono line, big bold title, forms without sections in one flat card), section 9 (soft status pills from tokens: blue / orange `warn` / grey / dark red `live`), section 10 (phone tables as stacked cards: no labels, bold title, muted sub lines, tag on top, actions at the bottom), section 11 (empty states). New helper class `.cog-mono` for count/date/time columns (later slices add it per column).
+- `resources/css/filament/admin-home.css`: hides the new rail/bottom bar on the admin home (it has its own shell). `tailwind.admin-home.config.js`: scans `filament/mobile-nav.blade.php`.
+- `lang/en/terms.php`: `admin_home.all_pages` ("All admin pages").
+- Tests: `tests/Feature/Admin/AdminPanelSkinTest.php` (colour map updated: warning is now orange; new tests for chrome, More sheet per role, stacked tables), `tests/Feature/AuthDashboardRedirectTest.php` (top-bar "View site as visitor" label removed; "View homepage as visitor" stays).
+
+### How it matches the design
+- PC 1280+: white 220px sidebar, 1px right line, brand text + mono branch, plain text menu, active = light-blue box + primary text + count chip, hover light slate, "View homepage as visitor" at the bottom. No top bar. Content padding 32px, mono kicker + 30px bold title, actions right.
+- Tablet 768-1279: 96px icon rail exactly like the admin home rail (same classes and icons), Filament sidebar hidden.
+- Phone below 768: bottom bar exactly like the admin home bottom menu (raised "+" = New announcement), content padded so the bar never covers it; tables become stacked cards below 640px.
+- Light and navy dark both use tokens only.
+
+### Not matching yet (later slices)
+- Some pages have two filled primary header buttons (e.g. Events: "Generate events" + "New event"); "exactly one filled primary" is a per-page change (S2-S6).
+- Record actions in tables are Filament icon links (edit / delete icons, "..." menus), not one outline button per row; per-resource change.
+- Date / count columns are not mono yet: add `->extraAttributes(['class' => 'cog-mono'])` per column.
+- Phone stacked cards use 640px (Filament's `sm`), the rest of the layout uses 768px; between 640 and 767 tables are normal tables (scroll sideways).
+- The admin home PC sidebar shows its 8 locked links; other pages show the full Filament menu (with Roster / Gear & Training / Setup groups).
+- The PC user menu (avatar + name) sits under "View homepage as visitor" in the sidebar footer (the design shows only the link); it holds the theme switch and log out.
+- Phone page header: the design's "Hi, name" + bell is only on the admin home; other pages show kicker + title.
+- `resources/views/filament/preview-site-link.blade.php` is now unused (deleting files needs owner OK).
+
+### Needs owner
+- Status colour change: `warning` badges are now orange (needs action) instead of the "Waiting grey" from [[simple-ux-principles]]. Orange is not amber, but it changes that older decision; confirm, then brain-keeper records it.
+- OK to delete the unused `filament/preview-site-link.blade.php`?
+- PC sidebar user menu at the bottom: keep (theme + log out) or move into a "More" style menu?

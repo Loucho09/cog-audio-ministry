@@ -344,6 +344,7 @@ return [
         'news' => 'News',
         'more' => 'More',
         'more_pages' => 'More pages',
+        'all_pages' => 'All admin pages',
         'close' => 'Close',
         'admin_panel' => 'Admin panel',
         'hi' => 'Hi, :name',
