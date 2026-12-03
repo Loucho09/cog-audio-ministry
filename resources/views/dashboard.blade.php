@@ -1,62 +1,24 @@
-<x-app-layout :title="__('Dashboard')">
+<x-app-layout :title="__('Dashboard')" :bell="false">
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     @php
         $card = 'rounded-console border border-text/15 bg-surface p-5 sm:p-8';
     @endphp
 
-    <div class="space-y-6 sm:space-y-8">
-        <section data-reveal aria-labelledby="welcome-heading" class="{{ $card }}">
-            <h1 id="welcome-heading" class="text-2xl font-bold tracking-tight text-text sm:text-3xl">
-                {{ __($greeting) }}, {{ auth()->user()->name }}
-            </h1>
-            <p class="mt-2 text-sm text-text/70">{{ __('Thank you for serving with the COG Audio Ministry.') }}</p>
-
-            <nav aria-label="{{ __('Quick links') }}" class="mt-4 flex flex-wrap gap-3">
-                @unless ($isAdmin)
-                    <x-site.button :href="route('equipment.scanner')">{{ __('terms.todo.shortcut_gear') }}</x-site.button>
-                    <x-site.button variant="secondary" href="#duties-heading">{{ __('terms.todo.shortcut_schedule') }}</x-site.button>
-                @endunless
-                <x-site.button variant="secondary" :href="route('profile.edit')">{{ __('Edit profile') }}</x-site.button>
-                <x-site.button variant="secondary" :href="route('password.change')">{{ __('Change password') }}</x-site.button>
-                @if ($isAdmin)
-                    <x-site.button variant="secondary" :href="filament()->getPanel('admin')->getUrl()">{{ __('Admin panel') }}</x-site.button>
-                @endif
-            </nav>
-        </section>
-
-        @include('partials.member-todo', ['todo' => $todo])
-
-        <section data-reveal aria-labelledby="announcements-heading" class="{{ $card }}">
-            <h2 id="announcements-heading" class="text-lg font-semibold text-text">{{ __('Announcements') }}</h2>
-
-            @if ($announcements->isEmpty())
-                <p class="mt-3 text-sm text-text/70">{{ __('No announcements right now. We will post news here.') }}</p>
-            @else
-                <ul class="mt-4 divide-y divide-text/10">
-                    @foreach ($announcements as $announcement)
-                        <li class="py-4 first:pt-0 last:pb-0">
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <h3 class="min-w-0 break-words font-medium text-text">{{ $announcement->title }}</h3>
-                                @if ($announcement->is_pinned)
-                                    <span class="rounded-console bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">{{ __('Pinned') }}</span>
-                                @endif
-                            </div>
-                            <p class="mt-0.5 font-mono text-xs text-text/70">
-                                <time datetime="{{ $announcement->publish_at->toIso8601String() }}">{{ $announcement->publish_at->format('M j, Y') }}</time>
-                            </p>
-                            <p class="mt-2 break-words text-sm text-text/80">{!! nl2br(e($announcement->body)) !!}</p>
-                        </li>
-                    @endforeach
-                </ul>
+    {{-- Design B member home. Phone first; S4 rearranges these partials for tablet and PC. Bottom padding keeps the fixed phone menu off the content. --}}
+    <div class="space-y-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:space-y-8 md:pb-0">
+        <div class="space-y-[1.125rem]">
+            @include('partials.member-b.header')
+            @if (session('error'))
+                <p role="alert" class="rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
             @endif
-        </section>
-
-        @include('partials.dashboard-borrowed', ['card' => $card])
-
-        @if (session('error'))
-            <p role="alert" class="rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
-        @endif
+            @include('partials.member-b.pinned')
+            @include('partials.member-b.todo')
+            @include('partials.member-b.week')
+            @include('partials.member-b.gear')
+            @include('partials.member-b.updates')
+            @include('partials.member-b.announcements')
+        </div>
 
         @if ($needsReply->isNotEmpty())
             <section data-reveal aria-labelledby="reply-heading">
@@ -117,7 +79,7 @@
         @include('partials.dashboard-training', ['card' => $card, 'trainingSkills' => $trainingSkills])
 
         <div class="grid items-start gap-6 sm:gap-8 lg:grid-cols-2">
-            <section data-reveal aria-labelledby="swaps-heading" class="{{ $card }}">
+            <section data-reveal id="covers" aria-labelledby="swaps-heading" class="{{ $card }} scroll-mt-20">
                 <h2 id="swaps-heading" class="text-lg font-semibold text-text">{{ __('Can you cover?') }}</h2>
                 <p class="mt-1 text-sm text-text/70">{{ __('A teammate cannot serve and needs someone to cover their duty.') }}</p>
 
@@ -163,7 +125,7 @@
             </section>
 
             @can('create', \App\Models\MemberUnavailability::class)
-                <section data-reveal data-reveal-delay="80" aria-labelledby="availability-heading" class="{{ $card }}">
+                <section data-reveal data-reveal-delay="80" id="availability" aria-labelledby="availability-heading" class="{{ $card }} scroll-mt-20">
                     <h2 id="availability-heading" class="text-lg font-semibold text-text">{{ __('My availability') }}</h2>
                     <p class="mt-1 text-sm text-text/70">
                         {{ __("Let your admin know when you can't serve. AM = before :time, PM = :time and later.", ['time' => \Illuminate\Support\Carbon::createFromFormat('H:i', config('ministry.duty_pm_starts_at'))->format('g:i A')]) }}
@@ -307,5 +269,20 @@
                 @endif
             </section>
         </div>
+
+        <nav aria-labelledby="more-heading" class="{{ $card }}">
+            <h2 id="more-heading" class="text-lg font-semibold text-text">{{ __('terms.home.more') }}</h2>
+            <ul class="mt-3 flex flex-wrap gap-3">
+                <li><x-site.button :href="route('equipment.scanner')">{{ __('terms.todo.shortcut_gear') }}</x-site.button></li>
+                <li><x-site.button variant="secondary" href="#duties-heading">{{ __('terms.todo.shortcut_schedule') }}</x-site.button></li>
+                <li><x-site.button variant="secondary" :href="route('profile.edit')">{{ __('Edit profile') }}</x-site.button></li>
+                <li><x-site.button variant="secondary" :href="route('password.change')">{{ __('Change password') }}</x-site.button></li>
+                @if ($isAdmin)
+                    <li><x-site.button variant="secondary" :href="filament()->getPanel('admin')->getUrl()">{{ __('Admin panel') }}</x-site.button></li>
+                @endif
+            </ul>
+        </nav>
     </div>
+
+    @include('partials.member-b.menu')
 </x-app-layout>

@@ -1,4 +1,4 @@
-<section data-reveal aria-labelledby="training-heading" class="{{ $card }}">
+<section data-reveal id="training" aria-labelledby="training-heading" class="{{ $card }} scroll-mt-20">
     <h2 id="training-heading" class="text-lg font-semibold text-text">{{ __('My training') }}</h2>
 
     @if ($trainingSkills->isEmpty())

@@ -222,6 +222,33 @@ return [
         'borrowed_since' => 'Since :when',
     ],
 
+    // Member home, Design B (App\Support\MemberHome, resources/views/partials/member-b/*).
+    'home' => [
+        'hi' => 'Hi,',
+        'pinned_label' => 'PINNED · FROM YOUR ADMIN',
+        'read_more' => 'Read more',
+        'read_less' => 'Show less',
+        'count' => 'May :count kang gagawin ngayon',
+        'position' => ':position OF :total',
+        'next' => 'NEXT: :title',
+        'this_week' => 'This week',
+        'see_all' => 'See all',
+        'nothing_week' => 'No duties in the next 7 days.',
+        'confirmed' => 'Confirmed',
+        'gear_title' => 'Gear with you',
+        'gear_count' => 'You have :count item borrowed|You have :count items borrowed',
+        'gear_since' => 'Since :when',
+        'other_announcements' => 'Other announcements',
+        'no_announcements' => 'No other announcements right now.',
+        'updates' => 'Updates',
+        'more' => 'More',
+        'menu' => 'Member menu',
+        'home' => 'Home',
+        'schedule' => 'Schedule',
+        'covers' => 'Covers',
+        'me' => 'Me',
+    ],
+
     // Admin home "What needs you today?" (App\Services\AdminTodo).
     'inbox' => [
         'label' => 'To do',
