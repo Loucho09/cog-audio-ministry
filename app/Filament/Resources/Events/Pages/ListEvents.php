@@ -26,6 +26,17 @@ class ListEvents extends ListRecords
                 ->label('Generate events')
                 ->icon(Heroicon::OutlinedSparkles)
                 ->modalDescription('Creates events from the active service schedule. Dates already covered are skipped. Up to 3 months at a time.')
+                // The empty week board links here with ?action=generate (Filament opens this form) and its branch in actionArguments.
+                // Filled with this month (from today, since past dates are not allowed) and the board's branch.
+                ->fillForm(function (array $arguments): array {
+                    $today = today(config('app.timezone'));
+
+                    return array_filter([
+                        'branch_id' => $arguments['branch'] ?? null,
+                        'from' => $today->toDateString(),
+                        'to' => $today->copy()->endOfMonth()->toDateString(),
+                    ]);
+                })
                 ->schema([
                     Select::make('branch_id')
                         ->label('Branch')

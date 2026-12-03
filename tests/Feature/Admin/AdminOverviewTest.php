@@ -181,11 +181,11 @@ it('lists recent activity newest first with a limit and plain text', function ()
     expect(ov()->recentActivity($this->admin, $this->a, 2)->pluck('kind')->all())->toBe(['applied', 'duty-yes']);
 });
 
-it('counts who has seen an announcement', function () {
+it('counts who has seen an announcement (never sent = 0 of the members it is for)', function () {
     $post = Announcement::factory()->create(['branch_id' => $this->a->id]);
     $other = Announcement::factory()->create(['branch_id' => $this->a->id]);
 
-    expect(app(AnnouncementPins::class)->seenBy($post))->toMatchObject(['seen' => 0, 'total' => 0]);
+    expect(app(AnnouncementPins::class)->seenBy($post))->toMatchObject(['seen' => 0, 'total' => 1]);
 
     foreach ([[$post, true], [$post, false], [$post, false], [$other, true]] as [$announcement, $read]) {
         DatabaseNotification::create([

@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Models\Announcement;
-use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -57,11 +56,8 @@ class NotifyAnnouncementRecipients implements ShouldQueue
 
         $queued = 0;
 
-        User::query()
+        $announcement->audience()
             ->select('users.id')
-            ->whereHas('roles', fn ($q) => $q->where('name', 'member'))
-            ->when($announcement->branch_id !== null, fn ($q) => $q->where('users.branch_id', $announcement->branch_id))
-            ->when($announcement->user_id !== null, fn ($q) => $q->where('users.id', '!=', $announcement->user_id))
             ->chunkById(self::$chunkSize, function ($members) use ($announcement, &$queued) {
                 $ids = $members->pluck('id')->map(fn ($id) => (int) $id)->all();
                 SendAnnouncementChunk::dispatch($announcement->id, $ids);

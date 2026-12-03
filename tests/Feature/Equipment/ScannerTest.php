@@ -4,6 +4,7 @@ use App\Models\Branch;
 use App\Models\EquipmentItem;
 use App\Models\User;
 use App\Support\QrLabel;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->branch = Branch::factory()->create();
@@ -96,11 +97,11 @@ it('shows the Scan gear link on the member dashboard, even with no loans', funct
         ->assertSee('href="'.route('equipment.scanner').'"', false);
 });
 
-it('shows the Scan gear link on the admin dashboard', function () {
+it('puts Scan gear in the admin More sheet (not the old dashboard gear card)', function () {
     $admin = User::factory()->branchAdmin($this->branch)->create();
 
-    $this->actingAs($admin)->get(route('dashboard'))
-        ->assertOk()
-        ->assertSee('aria-labelledby="borrowed-heading"', false)
-        ->assertSee('href="'.route('equipment.scanner').'"', false);
+    $html = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('aria-labelledby="borrowed-heading"')
+        ->and(Str::betweenFirst($html, 'id="admin-more-bottom"', '</ul>'))->toContain('href="'.route('equipment.scanner').'"');
 });

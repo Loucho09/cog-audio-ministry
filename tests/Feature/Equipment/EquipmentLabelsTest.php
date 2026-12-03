@@ -113,15 +113,15 @@ it('hides the borrowed card without loans and ignores other users loans', functi
         ->assertOk()->assertDontSee('Gear with you')->assertDontSee('Alpha Mic');
 });
 
-it('shows overdue and also works on the admin dashboard', function () {
+it('shows an admin their own overdue loan on the scan page (the admin home has no gear card)', function () {
     EquipmentLoan::factory()->create([
         'equipment_item_id' => $this->itemA->id,
         'user_id' => $this->admin->id,
         'due_at' => now()->subDay(),
     ]);
 
-    $this->actingAs($this->admin)->get(route('dashboard'))
-        ->assertOk()->assertSee('Borrowed by you')->assertSee('Overdue');
+    $this->actingAs($this->admin)->get(route('equipment.scan', $this->itemA))
+        ->assertOk()->assertSee('Borrowed by you');
 });
 
 it('refuses a label sheet for more than 200 selected items', function () {

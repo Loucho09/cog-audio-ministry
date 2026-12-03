@@ -12,6 +12,7 @@ use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\AdminHome;
 use App\Services\DutyRosterService;
 use App\Services\WeekBoard;
 use App\Support\AdminLinks;
@@ -28,7 +29,7 @@ class RosterBoardController extends Controller
 {
     public function __construct(private WeekBoard $board, private DutyRosterService $roster) {}
 
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request, AdminHome $adminHome): View|RedirectResponse
     {
         Gate::authorize('viewAny', Event::class);
 
@@ -48,9 +49,11 @@ class RosterBoardController extends Controller
             'week' => $week,
             'branches' => AdminLinks::switcherBranches($user),
             'picker' => $this->picker($request, $week),
-            // Phone bottom menu, the same one as the admin home (partials.admin-home.bottom-menu).
+            // The admin shell (sidebar, rail, bottom menu), Week board marked active. The branch was checked by WeekBoard::week.
             'branch' => $week->branch,
             'links' => AdminLinks::for($week->branch),
+            // Same branch choice as /admin: a super-admin who did not pick a branch (?branch) sees the all-branches counts.
+            'nav' => $adminHome->nav($user, $user->hasRole('super-admin') && ! $request->integer('branch') ? null : $week->branch, 'board'),
         ]);
     }
 

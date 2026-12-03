@@ -139,7 +139,7 @@ it('lets a super-admin move a pin to another branch and unpins the old one there
         ->and(Announcement::where('branch_id', $this->own->id)->where('is_pinned', true)->exists())->toBeFalse();
 });
 
-it('counts sent and seen for many announcements in one query, and 0 of 0 for one never sent', function () {
+it('counts sent and seen for many announcements in one query, plus one audience count for a post never sent', function () {
     $first = Announcement::factory()->create(['branch_id' => $this->own->id, 'publish_at' => now()->subHour()]);
     $second = Announcement::factory()->create(['branch_id' => $this->own->id, 'publish_at' => now()->subHour()]);
     $never = Announcement::factory()->create(['branch_id' => $this->own->id, 'publish_at' => now()->subHour()]);
@@ -156,10 +156,10 @@ it('counts sent and seen for many announcements in one query, and 0 of 0 for one
     $queries = count(DB::getQueryLog());
     DB::disableQueryLog();
 
-    expect($queries)->toBe(1)
+    expect($queries)->toBe(2)
         ->and([$counts[$first->id]->seen, $counts[$first->id]->total])->toBe([1, 2])
         ->and([$counts[$second->id]->seen, $counts[$second->id]->total])->toBe([0, 1])
-        ->and([$counts[$never->id]->seen, $counts[$never->id]->total])->toBe([0, 0])
+        ->and([$counts[$never->id]->seen, $counts[$never->id]->total])->toBe([0, 2])
         ->and($this->pins->seenBy($first)->total)->toBe(2)
         ->and($this->pins->seenByMany(collect()))->toBe([]);
 });

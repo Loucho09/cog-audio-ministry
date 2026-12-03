@@ -28,7 +28,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use UnitEnum;
 
 class AnnouncementResource extends Resource
 {
@@ -36,9 +35,9 @@ class AnnouncementResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Roster';
-
     protected static ?string $navigationLabel = 'Announcements';
+
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'announcement';
 

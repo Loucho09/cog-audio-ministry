@@ -6,12 +6,14 @@ use App\Filament\Pages\Overview;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
+use App\Models\Event;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -56,6 +58,16 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // The /admin home is App\Filament\Pages\Overview (found by discoverPages): the design-locked overview, no widgets.
+            // The admin menu (same names and order as the admin shell, 2026-12-04): Overview, Week board, Members, Join applications,
+            // Announcements, Gear, Training, Reports. Week board is the Blade page /roster, so it is a plain link item here.
+            ->navigationItems([
+                NavigationItem::make('week-board')
+                    ->label(fn () => __('terms.admin_home.week_board'))
+                    ->url(fn () => route('roster.board'))
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->sort(1)
+                    ->visible(fn () => (bool) auth()->user()?->can('viewAny', Event::class)),
+            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,

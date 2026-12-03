@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\NotifyAnnouncementRecipients;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\User;
@@ -46,6 +47,12 @@ class AnnouncementPins
 
             $announcement->forceFill(['is_pinned' => true, 'pinned_at' => now()])->save();
         });
+
+        // A pin is for members to see: a live post nobody was told about yet is sent now (the job claims it once,
+        // so this never sends twice). brain/Decisions/pin-publishes-announcement.md.
+        if ($announcement->notified_at === null) {
+            NotifyAnnouncementRecipients::dispatch($announcement->getKey());
+        }
 
         return $announcement->fresh();
     }
@@ -98,7 +105,10 @@ class AnnouncementPins
             ->values();
     }
 
-    /** How many members were sent this announcement (AnnouncementPosted notifications) and how many opened it. */
+    /**
+     * "Seen by X of Y": how many members were sent this announcement (AnnouncementPosted notifications) and how many opened it.
+     * When it was never sent to anyone, Y is the members it is for (Announcement::audience) and X is 0, so the card never says 0 of 0.
+     */
     public function seenBy(Announcement $announcement): SeenCount
     {
         return $this->seenByMany(new Collection([$announcement]))[$announcement->getKey()];
@@ -108,7 +118,7 @@ class AnnouncementPins
      * seenBy for many announcements in one query (rows are grouped in PHP so it works the same on MySQL and SQLite).
      *
      * @param  Collection<int, Announcement>  $announcements
-     * @return array<int, SeenCount> keyed by announcement id; every given id is present (0 of 0 when nothing was sent)
+     * @return array<int, SeenCount> keyed by announcement id; every given id is present (0 of its audience when nothing was sent)
      */
     public function seenByMany(Collection $announcements): array
     {
@@ -133,6 +143,14 @@ class AnnouncementPins
                 if ($row->read_at !== null) {
                     $counts[$id]['seen']++;
                 }
+            }
+        }
+
+        $byId = $announcements->keyBy(fn (Announcement $a) => (int) $a->getKey());
+
+        foreach ($counts as $id => $c) {
+            if ($c['total'] === 0) {
+                $counts[$id]['total'] = $byId[$id]->audience()->count();
             }
         }
 

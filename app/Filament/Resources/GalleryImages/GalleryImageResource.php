@@ -36,12 +36,15 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use UnitEnum;
 
 class GalleryImageResource extends Resource
 {
     protected static ?string $model = GalleryImage::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Setup';
 
     protected static ?string $navigationLabel = 'Gallery';
 
