@@ -34,5 +34,7 @@ final readonly class MemberHomeData
         public Collection $week,
         public Collection $borrowed,
         public Collection $announcements,
+        // Short date of the NEXT item, e.g. "Dec 19" (null when the next item is not a dated duty).
+        public ?string $nextDate = null,
     ) {}
 }

@@ -74,6 +74,7 @@ class MemberTodo
                 actionMethod: 'post',
                 secondaryLabel: __('terms.todo.other_choices'),
                 secondaryUrl: route('dashboard').'#reply-heading',
+                startsAt: $duty->event->starts_at,
             ))
             ->values();
     }
@@ -216,6 +217,7 @@ class MemberTodo
                 meta: $this->when($duty->event->starts_at).' · '.$duty->event->branch->name,
                 actionLabel: __('terms.todo.see_duties'),
                 actionUrl: route('dashboard').'#duties-heading',
+                startsAt: $duty->event->starts_at,
             ))
             ->values();
     }

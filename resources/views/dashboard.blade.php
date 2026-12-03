@@ -1,4 +1,4 @@
-<x-app-layout :title="__('Dashboard')" :bell="false">
+<x-app-layout :title="__('Dashboard')" :bell="false" :wide="true">
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     @php
@@ -129,7 +129,7 @@
                                 </div>
                                 <form method="POST" action="{{ route('swaps.claim', $openSwap) }}" data-submit-guard>
                                     @csrf
-                                    <x-primary-button aria-label="{{ __('I can cover: :event', ['event' => $swapEvent->name]) }}">{{ __('I can cover') }}</x-primary-button>
+                                    <x-primary-button :loading-text="__('Saving…')" aria-label="{{ __('I can cover: :event', ['event' => $swapEvent->name]) }}">{{ __('I can cover') }}</x-primary-button>
                                 </form>
                             </li>
                         @endforeach
