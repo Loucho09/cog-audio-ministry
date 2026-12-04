@@ -217,7 +217,11 @@ class GalleryImageResource extends Resource
                     ->square()
                     ->imageSize(48)
                     // Flat bordered tile (rounded-console, no shadow): admin-skin.css section 14.
-                    ->extraImgAttributes(['class' => 'cog-thumb object-cover']),
+                    // The whole cell is a link, so the image alt is the link's accessible name.
+                    ->extraImgAttributes(fn (GalleryImage $record) => [
+                        'class' => 'cog-thumb object-cover',
+                        'alt' => $record->alt_text ?: ($record->title ?: 'Gallery photo'),
+                    ]),
                 TextColumn::make('title')
                     ->label('Title')
                     ->weight(FontWeight::SemiBold)
