@@ -441,7 +441,8 @@
         height: 1.5rem;
     }
 
-    /* On/off switches stay 24px tall to look the same, but get an invisible 44px tap area. */
+    /* On/off switches stay 24px tall to look the same, but get an invisible 44px tap area.
+       Grown up and down only, so it never covers the label or a neighbouring control. */
     .fi-fo-toggle.fi-toggle {
         position: relative;
     }
@@ -449,7 +450,7 @@
     .fi-fo-toggle.fi-toggle::before {
         content: '';
         position: absolute;
-        inset: -10px -4px;
+        inset: -10px 0;
     }
 
     /* The back link in the breadcrumb line ("Gallery" > New) is a real link: give it a thumb-sized hit area. */
