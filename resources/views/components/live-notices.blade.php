@@ -29,7 +29,7 @@
                 data-live-notices
                 aria-label="{{ __('terms.live.region') }}"
                 x-data="liveNotices(@js($config))"
-                @keydown.escape.window="if (toasts.length && !document.querySelector('[aria-expanded=true]')) dismiss(toasts[0].id)"
+                @keydown.escape.capture.window="if (toasts.length && !$event.defaultPrevented && !document.querySelector('[aria-expanded=true][aria-haspopup], dialog[open], .fi-modal-open')) dismiss(toasts[0].id)"
                 class="pointer-events-none fixed inset-x-3 top-3 z-[70] sm:inset-x-auto sm:right-4 sm:top-4 sm:w-96"
             >
                 <div aria-live="polite" class="flex flex-col gap-2">

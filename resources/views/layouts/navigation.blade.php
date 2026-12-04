@@ -79,6 +79,7 @@
                 x-ref="menuButton"
                 @click="open = !open"
                 :aria-expanded="open.toString()"
+                aria-haspopup="true"
                 aria-controls="member-menu"
                 aria-label="Toggle navigation menu"
                 class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark sm:hidden"
