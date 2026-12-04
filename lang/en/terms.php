@@ -484,6 +484,33 @@ return [
         'remind_greeting' => 'Hello :name,',
         'remind_message' => 'Please return :item to the audio team. Thank you!',
         'remind_action' => 'See my dashboard',
+        // Admin gear list (restyle v2 S5).
+        'overdue' => 'Overdue',
+        'since' => 'Since :date',
+        'due' => 'due :date',
+        'empty_heading' => 'No gear yet',
+        'empty_body' => 'Add the mics, cables and stands your team uses so you can see who has them.',
+        'add' => 'Add gear',
+        'new' => 'New gear',
+    ],
+
+    // Admin training and skills lists (restyle v2 S5).
+    'training_list' => [
+        'new' => 'Add training',
+        'empty_heading' => 'No training yet',
+        'empty_body' => 'When a member learns a skill, add it here so you know who can serve where.',
+    ],
+
+    'skills_list' => [
+        'new' => 'New skill',
+        'records' => '{0} No records|{1} :count record|[2,*] :count records',
+        'see_training' => 'See training',
+        'active' => 'Active',
+        'off' => 'Off',
+        'empty_heading' => 'No skills yet',
+        'empty_body_super' => 'Skills are the jobs members can learn, like sound desk or camera. Add one to start tracking training.',
+        'empty_body_admin' => 'Skills are the jobs members can learn. The Audio Head adds them for every branch.',
+        'add' => 'Add a skill',
     ],
 
     // Admin forms (Filament): training and announcements (Simple UX phase 6).

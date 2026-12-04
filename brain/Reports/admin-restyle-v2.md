@@ -110,3 +110,27 @@ Branch: `feature/admin-panel-restyle` (not committed by the builder; main sessio
 ### Needs owner
 - Week board colours: move the phone readout, service chips and seat chips to the design-lock orange for empty spots / covers too (changes the "red only for covers" decision), or keep them?
 - Events "Starts" without the year: OK?
+
+## S5: Gear, Training, Skills (lists), 2026-12-04
+
+### What changed
+- `app/Filament/Resources/Equipment/EquipmentItemResource.php` + `Pages/ListEquipment.php` (Gear): header = one filled "New gear". Name bold with the category under it (search also finds category and serial number; the hidden "Serial number" column and its column-toggle button are gone). Status pill: Ready to borrow = blue, Borrowed = orange, Overdue (open loan past its due date) = dark red, Being fixed = dark red, Not in use = grey. "Borrowed by" = borrower name + mono line `Since Nov 28 · due Dec 3`. Location only on PC (xl), Branch only for super-admin from tablet. One outline row button: "Mark returned" while out (same `markReturned` action, same service + rules), otherwise "Edit"; ⋮ menu = "Edit" (while out) + "QR label". Empty state "No gear yet" + outline "Add gear". Labelled "Filters" button, no stripes.
+- `app/Filament/Resources/TrainingRecords/TrainingRecordResource.php` + `Pages/ListTrainingRecords.php`: title "Training" (was "Trainings"), filled "Add training". Member bold, skill muted, level pill (Can do alone = blue, Can do with help = orange, Still learning = grey), "Trained on" mono, trainer only on PC. One outline "Edit" per row (no ⋮: no other row action). Empty state "No training yet" + "Add training".
+- `app/Filament/Resources/Skills/SkillResource.php` + `Pages/ListSkills.php`: name bold (+ short description), Order mono (tablet+), Records mono (`12 records` / `No records`), Active pill (blue) / Off (grey) instead of a tick. Super-admin: filled "New skill" + row "Edit". Branch admins (cannot edit skills): filled "Add training" + row "See training" (training list filtered to that skill). Empty state "No skills yet" with role-specific text.
+- `resources/css/filament/admin-skin.css` (section 13, all lists): the bulk-actions box is hidden while Alpine hides its menu (no row ticked), so search + Filters no longer wrap under an empty band on phones. Comes back when a row is ticked.
+- `lang/en/terms.php`: `gear.*` list keys, new `training_list.*`, `skills_list.*`.
+- Tests: `tests/Feature/Admin/GearTrainingSkillsListTest.php` (row buttons per state, Overdue pill + mono line, empty states, skills header/row per role, cross-branch, member/visitor blocked). Existing equipment/training tests unchanged and passing.
+
+### Screenshots (`docs/design/admin-dashboard/reference/`)
+`built-gear-1440.png`, `-834`, `-390`, `built-training-*`, `built-skills-*`, each also `-dark`.
+
+### Not matching yet
+- Gear edit page "Loan history" table (relation manager) is not restyled (edit pages are S7).
+- Overdue mono line is muted grey, not red (the pill carries the problem colour; a red description needs a colour class Filament's CSS may not ship).
+- Phone lists still show the "Sort by" row and row checkboxes (bulk "Print QR labels" on gear).
+- No view pages exist for gear / training / skills; rows open the edit form (S7).
+
+### Needs owner
+- Training level colours: "Still learning" grey (neutral) and "Can do with help" orange (in progress). OK, or should "Still learning" be orange too?
+- "Being fixed" gear uses the dark red problem pill (same as Overdue). OK?
+- Branch-admin Skills header shows "Add training" (they cannot add skills). Keep?

@@ -13,7 +13,8 @@ class ListEquipment extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            // The page's one filled button.
+            CreateAction::make()->label(__('terms.gear.new'))->icon(null),
         ];
     }
 }

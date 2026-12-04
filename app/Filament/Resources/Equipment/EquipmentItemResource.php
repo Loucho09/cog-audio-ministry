@@ -15,8 +15,10 @@ use App\Services\EquipmentLoanService;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -35,6 +37,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\Rule;
 use UnitEnum;
 
@@ -210,6 +213,26 @@ class EquipmentItemResource extends Resource
             });
     }
 
+    /** An open loan whose due date has passed. Uses the eager-loaded openLoan (no extra query). */
+    private static function isOverdue(EquipmentItem $record): bool
+    {
+        return $record->openLoan?->due_at !== null && $record->openLoan->due_at->isPast();
+    }
+
+    /** "Since Dec 1 · due Dec 5" for an item that is out; null when it is on the shelf. */
+    private static function loanLine(EquipmentItem $record): ?string
+    {
+        $loan = $record->openLoan;
+        if ($loan?->borrowed_at === null) {
+            return null;
+        }
+
+        $tz = config('app.timezone');
+        $line = __('terms.gear.since', ['date' => $loan->borrowed_at->timezone($tz)->format('M j')]);
+
+        return $loan->due_at ? $line.' · '.__('terms.gear.due', ['date' => $loan->due_at->timezone($tz)->format('M j')]) : $line;
+    }
+
     /** @param  array<int, int|string>  $ids */
     public static function labelsUrl(array $ids): string
     {
@@ -221,37 +244,53 @@ class EquipmentItemResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['branch', 'openLoan.borrower']))
             ->columns([
-                TextColumn::make('name')->weight(FontWeight::SemiBold)->searchable()->sortable(),
-                TextColumn::make('category')->searchable()->sortable()->color('gray'),
+                TextColumn::make('name')
+                    ->weight(FontWeight::SemiBold)
+                    ->wrap()
+                    ->description(fn (EquipmentItem $record) => $record->category)
+                    ->searchable(['name', 'category', 'serial_no'])
+                    ->sortable(),
                 TextColumn::make('branch.name')
                     ->label('Branch')
                     ->sortable()
-                    ->visible(fn () => self::isSuperAdmin()),
+                    ->visible(fn () => self::isSuperAdmin())
+                    ->visibleFrom('md'),
+                // Pill: blue = ready, orange = out on loan, dark red = overdue or being fixed, grey = not in use.
                 TextColumn::make('status')
                     ->badge()
-                    ->formatStateUsing(fn (EquipmentStatus $state) => $state->label())
-                    ->color(fn (EquipmentStatus $state) => match ($state) {
-                        EquipmentStatus::Available => 'success',
+                    ->formatStateUsing(fn (EquipmentStatus $state, EquipmentItem $record) => self::isOverdue($record)
+                        ? __('terms.gear.overdue')
+                        : $state->label())
+                    ->color(fn (EquipmentStatus $state, EquipmentItem $record) => self::isOverdue($record) ? 'danger' : match ($state) {
+                        EquipmentStatus::Available => 'primary',
                         EquipmentStatus::Borrowed => 'warning',
-                        EquipmentStatus::Maintenance => 'info',
+                        EquipmentStatus::Maintenance => 'danger',
                         EquipmentStatus::Retired => 'gray',
                     }),
+                // Borrower + mono readout "Since Dec 1 · due Dec 5" under it (one column so tablet rows fit).
                 TextColumn::make('borrowed_by')
                     ->label('Borrowed by')
                     ->state(fn (EquipmentItem $record) => $record->openLoan?->borrower?->name)
-                    ->description(fn (EquipmentItem $record) => $record->openLoan?->borrowed_at
-                        ? 'since '.$record->openLoan->borrowed_at->timezone(config('app.timezone'))->format('M j, g:i A')
-                        : null)
-                    ->placeholder('-'),
-                TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('md'),
-                TextColumn::make('serial_no')->label('Serial number')->searchable()->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+                    ->wrap()
+                    ->description(fn (EquipmentItem $record) => ($line = self::loanLine($record))
+                        ? new HtmlString('<span class="cog-mono">'.e($line).'</span>')
+                        : null),
+                // Serial numbers stay searchable through the name column search (no column toggle button).
+                TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('xl'),
             ])
             ->defaultSort('name')
-            ->striped()
-            ->searchPlaceholder('Search equipment')
+            ->searchPlaceholder('Search gear')
             ->emptyStateIcon(Heroicon::OutlinedSpeakerWave)
-            ->emptyStateHeading('No equipment yet')
-            ->emptyStateDescription('Add the gear your audio team uses.')
+            ->emptyStateHeading(__('terms.gear.empty_heading'))
+            ->emptyStateDescription(__('terms.gear.empty_body'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.gear.add'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([
                 SelectFilter::make('status')
                     ->options(self::statusOptions(EquipmentStatus::cases())),
@@ -263,16 +302,30 @@ class EquipmentItemResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
             ])
             ->recordActions([
+                // One outline button per row: "Mark returned" while it is out, otherwise "Edit". The rest sits in the ⋮ menu.
                 self::markReturnedAction(
                     fn (EquipmentItem $record) => $record,
                     fn (EquipmentItem $record) => $record->openLoan !== null,
-                ),
-                Action::make('qrLabel')
-                    ->label('QR label')
-                    ->icon(Heroicon::OutlinedQrCode)
-                    ->url(fn (EquipmentItem $record) => self::labelsUrl([$record->getKey()]))
-                    ->openUrlInNewTab(),
-                EditAction::make()->iconButton()->tooltip('Edit'),
+                )->icon(null)->color('primary')->button()->outlined(),
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined()
+                    ->visible(fn (EquipmentItem $record) => $record->openLoan === null),
+                ActionGroup::make([
+                    Action::make('editItem')
+                        ->label('Edit')
+                        ->icon(Heroicon::OutlinedPencilSquare)
+                        ->url(fn (EquipmentItem $record) => self::getUrl('edit', ['record' => $record]))
+                        ->visible(fn (EquipmentItem $record) => $record->openLoan !== null && self::canEdit($record)),
+                    Action::make('qrLabel')
+                        ->label('QR label')
+                        ->icon(Heroicon::OutlinedQrCode)
+                        ->url(fn (EquipmentItem $record) => self::labelsUrl([$record->getKey()]))
+                        ->openUrlInNewTab(),
+                ])->tooltip('More actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

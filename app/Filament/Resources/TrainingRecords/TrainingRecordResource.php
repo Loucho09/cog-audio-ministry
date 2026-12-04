@@ -14,6 +14,8 @@ use App\Models\User;
 use App\Services\TrainingRecordService;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -24,6 +26,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -191,23 +194,39 @@ class TrainingRecordResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['member', 'skill', 'trainer']))
             ->columns([
-                TextColumn::make('member.name')->label(__('terms.admin_form.member'))->searchable()->sortable(),
-                TextColumn::make('skill.name')->label(__('terms.admin_form.skill'))->sortable(),
+                TextColumn::make('member.name')->label(__('terms.admin_form.member'))
+                    ->weight(FontWeight::SemiBold)
+                    ->wrap()
+                    ->searchable()->sortable(),
+                TextColumn::make('skill.name')->label(__('terms.admin_form.skill'))->sortable()->color('gray'),
+                // Pill: blue = can do alone (done), orange = can do with help (in progress), grey = still learning.
                 TextColumn::make('level')->label(__('terms.admin_form.level'))->badge()
                     ->formatStateUsing(fn (TrainingLevel $state) => $state->label())
                     ->color(fn (TrainingLevel $state) => match ($state) {
                         TrainingLevel::Learning => 'gray',
-                        TrainingLevel::Assisted => 'info',
-                        TrainingLevel::Solo => 'success',
+                        TrainingLevel::Assisted => 'warning',
+                        TrainingLevel::Solo => 'primary',
                     }),
-                TextColumn::make('trained_on')->date('M j, Y')->sortable(),
+                TextColumn::make('trained_on')->date('M j, Y')->sortable()
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono']),
                 TextColumn::make('trainer')->label(__('terms.things.trained_by'))
                     ->state(fn (TrainingRecord $record) => $record->trainerLabel())
-                    ->placeholder('-')->visibleFrom('md'),
+                    ->color('gray')
+                    ->placeholder('-')->visibleFrom('xl'),
             ])
             ->defaultSort('trained_on', 'desc')
-            ->striped()
-            ->emptyStateHeading('No training yet')
+            ->emptyStateIcon(Heroicon::OutlinedAcademicCap)
+            ->emptyStateHeading(__('terms.training_list.empty_heading'))
+            ->emptyStateDescription(__('terms.training_list.empty_body'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.training_list.new'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([
                 SelectFilter::make('skill_id')->label('Skill')
                     ->options(fn () => Skill::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all()),
@@ -224,7 +243,15 @@ class TrainingRecordResource extends Resource
                         ->when($data['from'] ?? null, fn (Builder $q, $d) => $q->whereDate('trained_on', '>=', $d))
                         ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('trained_on', '<=', $d))),
             ])
-            ->recordActions([EditAction::make()->iconButton()->tooltip('Edit')]);
+            // One outline button per row; training records have no other row action (no ⋮).
+            ->recordActions([
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+            ]);
     }
 
     public static function getPages(): array
