@@ -12,7 +12,7 @@ Work one phase at a time. A phase starts only after the previous one is marked d
 | 4 | Duty roster | done (2026-11-26): v1, guest assign, v2a availability ([[duty-availability]]), v2b swaps ([[duty-swaps]]) all merged. See [[duty-roster]] |
 | 5 | Notifications and reminders | done (2026-11-29): v1 duty notifications ([[duty-notifications]]) + v2 announcements ([[announcements]]) |
 | 6 | Equipment, training, reports | done 2026-12-01 (equipment QR loans + scanner, training records, reports v1; owner browser/phone checks pending) |
-| 7 | Production launch | code-ready 2026-12-01; owner launch steps pending (server, domain/HTTPS, prod .env, mail App Password, queue worker, cron, MySQL backup, manual super-admin via `php artisan ministry:create-super-admin`, phone smoke test, push) |
+| 7 | Production launch | code complete, release/v1 ready, owner launch steps pending (2026-12-04; see [[release-v1]]). Code-ready 2026-12-01. Owner launch steps still open: (server, domain/HTTPS, prod .env, mail App Password, queue worker, cron, MySQL backup, manual super-admin via `php artisan ministry:create-super-admin`, phone smoke test, push) |
 
 Simple UX phase 5 (equipment) built 2026-12-01 on `feature/simple-ux-equipment`, merged to main 2026-12-01, see [[simple-ux-equipment]]. Simple UX phase 6 (admin forms: plain training levels, one trainer field, announcement preview + Post now / Schedule / Save draft) built 2026-12-01 on `feature/simple-ux-admin-forms`, merged to main 2026-12-01, see [[simple-ux-admin-forms]].
 Simple UX phase 7 (join and login wording, neutral duplicate-email message, why-text and rules for new passwords) built 2026-12-01 on `feature/simple-ux-join-login`, merged to main 2026-12-01 (last merge 150ff1f), see [[simple-ux-join-login]]. All Simple UX phases are merged to main.
@@ -206,6 +206,18 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 - Post-launch UX (2026-12-03): Admin dashboard mix done on `feature/admin-dashboard-mix` (admin home on `/dashboard`, To do per row, Seen by, gear reminder, week board phone view), NOT merged; awaiting owner merge. See [[admin-dashboard-mix]], tasks in [[admin-dashboard-mix-tasks]]. Account settings v1 done 2026-12-03 on `feature/account-settings` (branched from the dashboard branch, NOT merged; reviewer fixes in 42dcb01, suite 1777 passed, 1 skipped; merge after [[admin-dashboard-mix]]), see [[account-settings]] and [[theme-sync-account]].
 - Post-launch UX (2026-12-04): Admin panel restyle built on `feature/admin-panel-restyle` (branched from `feature/account-settings`), whole `/admin` panel skinned, `/admin` home = shared overview, admins land on `/admin`. Uncommitted, NOT merged; reviewed, owner check + merge pending. See [[admin-panel-restyle]], tasks in [[admin-panel-restyle-tasks]]. Menu regroup (Roster, Gear & Training, Setup) committed as 245bf7e on the same branch, 2026-12-04; suite 1832 tests (1831 passed, 1 skipped, 0 failed); not merged.
 - Post-launch UX (2026-12-04): Admin panel restyle v2 (per-screen restyle of every `/admin` list and form, slices S1-S7, commits e42078b to 64382ed on `feature/admin-panel-restyle`) built, awaiting owner review + reviewer fixes; suite 1884 passed, 1 skipped; pint clean; not merged. 13 owner decisions still PENDING. See [[admin-restyle-v2]] and [[admin-panel-restyle]].
+
+### Release v1 run (2026-12-04): code complete, release/v1 ready, owner launch steps pending
+Final report: [[release-v1]]. Run choices: [[release-v1-run-decisions]]. Progress log: [[release-v1-progress]].
+- Branch `release/v1` = main + admin-dashboard-mix + account-settings + admin-panel-restyle (not yet merged to main).
+- Branded error pages: 403, 404, 419, 429, 500, 503.
+- Security patch: laravel/framework 13.45.0 (advisory GHSA-c25c-x5r7-2v5m). See [[laravel-security-patch-2026-12-04]].
+- A11y: axe serious fixes (27 down to 1; the last one is the hero keys target size, owner decision).
+- Hero console perf fix: mobile Lighthouse about 75 locally, desktop 99.
+- MySQL 8.0.46: migrate and seed check clean.
+- `LAUNCH-DAY.md` added; `DEPLOY.md` and the checklist updated.
+- E2E scripts: `tests/e2e/release_sweep.py` and `tests/e2e/release_flows.py`.
+- Admin restyle v2 choices: [[admin-restyle-v2-owner-decisions]] (NEEDS OWNER CONFIRMATION).
 
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+
