@@ -16,6 +16,7 @@ Per viewport (390x844 phone, 1440x900 desktop):
     screenshots); "Back to admin" -> /admin; then Exit preview clears the flag.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -96,6 +97,9 @@ def run(base, shots):
             login(page, base, ADMIN)
             check('admin lands on /admin', path_of(page, base) == '/admin', page.url)
 
+            # Phones/tablets (admin restyle v2): the link sits in the "More" sheet.
+            if page.locator('[data-preview-site-link]:visible').count() == 0:
+                page.get_by_role('button', name=re.compile(r'^More', re.I)).locator('visible=true').first.click()
             page.locator('[data-preview-site-link]:visible').first.click()
             page.wait_for_load_state('domcontentloaded')
             banner = page.locator('[data-preview-banner]')
