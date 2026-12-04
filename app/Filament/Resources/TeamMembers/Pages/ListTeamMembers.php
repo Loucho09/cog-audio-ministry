@@ -13,10 +13,16 @@ class ListTeamMembers extends ListRecords
 {
     protected static string $resource = TeamMemberResource::class;
 
+    /** Same short name as the menu (was "Team Members"). */
+    public function getTitle(): string
+    {
+        return 'Team';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label(__('terms.team_list.new'))->icon(null),
         ];
     }
 

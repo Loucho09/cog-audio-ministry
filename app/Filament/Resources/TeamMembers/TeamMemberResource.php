@@ -12,7 +12,10 @@ use App\Models\TeamMember;
 use App\Support\PublishGuard;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -28,7 +31,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -212,48 +214,47 @@ class TeamMemberResource extends Resource
                     ->label('Photo')
                     ->state(fn (TeamMember $record) => $record->photo_url ? url($record->photo_url) : null)
                     ->circular()
-                    ->imageSize(44),
+                    ->imageSize(44)
+                    ->extraImgAttributes(['class' => 'cog-thumb object-cover']),
                 TextColumn::make('name')
                     ->label('Name')
                     ->weight(FontWeight::SemiBold)
-                    ->description(fn (TeamMember $record) => $record->role_title ?: 'No role title yet')
+                    ->description(fn (TeamMember $record) => $record->role_title ?: __('terms.team_list.no_role'))
+                    ->wrap()
                     ->searchable(['name', 'role_title'])
                     ->sortable(),
                 TextColumn::make('branch.name')
                     ->label('Branch')
-                    ->icon(Heroicon::OutlinedBuildingLibrary)
-                    ->iconColor('gray')
+                    ->color('gray')
                     ->placeholder('All churches')
                     ->visibleFrom('md'),
-                IconColumn::make('is_full_time')
-                    ->label('Full-time')
-                    ->boolean()
-                    ->trueIcon(Heroicon::OutlinedClock)
-                    ->falseIcon(Heroicon::OutlinedMinus)
-                    ->trueColor('primary')
-                    ->falseColor('gray')
-                    ->alignCenter()
+                // Pills instead of tick icons: Featured = blue (shown on the homepage), Full-time = grey (neutral fact).
+                TextColumn::make('highlights')
+                    ->label('Shown as')
+                    ->badge()
+                    ->state(fn (TeamMember $record) => array_values(array_filter([
+                        $record->is_featured ? __('terms.team_list.featured') : null,
+                        $record->is_full_time ? __('terms.team_list.full_time') : null,
+                    ])))
+                    ->color(fn (string $state) => $state === __('terms.team_list.featured') ? 'primary' : 'gray')
                     ->visibleFrom('md'),
-                IconColumn::make('is_featured')
-                    ->label('Featured')
-                    ->boolean()
-                    ->trueIcon(Heroicon::OutlinedStar)
-                    ->falseIcon(Heroicon::OutlinedMinus)
-                    ->trueColor('info')
-                    ->falseColor('gray')
-                    ->alignCenter()
-                    ->visibleFrom('md'),
-                PublishStatus::column()->visibleFrom('sm'),
+                PublishStatus::column(),
             ])
             ->defaultSort('sort_order')
             // Reordering writes to every listed row, including global ones, so it is super-admin only.
             ->reorderable('sort_order', fn () => self::isSuperAdmin())
-            ->striped()
             ->searchPlaceholder('Search name or role')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
-            ->emptyStateHeading('No team members yet')
-            ->emptyStateDescription('People you add here can be shown in the Meet the Team section.')
+            ->emptyStateHeading(__('terms.team_list.empty_heading'))
+            ->emptyStateDescription(__('terms.team_list.empty_body'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.team_list.add'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -266,9 +267,26 @@ class TeamMemberResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
+            // One outline button per row: Edit, or a greyed Edit on shared people the admin cannot change. Delete sits in the ⋮ menu.
             ->recordActions([
-                // Greyed out (not hidden) on view-only rows so columns stay aligned.
-                EditAction::make()->iconButton()->tooltip('Edit')->authorizationTooltip(),
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+                // Shared people a branch admin cannot change: a greyed "Edit" that says why (one button on every row).
+                Action::make('locked')
+                    ->label('Edit')
+                    ->color('gray')
+                    ->button()
+                    ->outlined()
+                    ->disabled()
+                    ->tooltip(__('terms.team_list.locked'))
+                    ->visible(fn (TeamMember $record) => ! self::canEdit($record)),
+                ActionGroup::make([
+                    DeleteAction::make(),
+                ])->tooltip('More actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

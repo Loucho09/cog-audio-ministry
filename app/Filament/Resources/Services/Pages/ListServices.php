@@ -16,7 +16,7 @@ class ListServices extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label(__('terms.services_list.new'))->icon(null),
         ];
     }
 

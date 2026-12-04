@@ -513,6 +513,43 @@ return [
         'add' => 'Add a skill',
     ],
 
+    // Admin setup lists: branches, services, gallery, team (restyle v2 S6).
+    'branches_list' => [
+        'new' => 'New branch',
+        'add' => 'Add a branch',
+        'main' => 'Main',
+        'accounts' => '{0} No accounts|{1} :count account|[2,*] :count accounts',
+        'services' => '{0} No services|{1} :count service|[2,*] :count services',
+        'empty_heading' => 'No branches yet',
+        'empty_body' => 'Add a branch and it can start receiving members and applications.',
+    ],
+
+    'services_list' => [
+        'new' => 'New service',
+        'add' => 'Add a service',
+        'empty_heading' => 'No services yet',
+        'empty_body' => 'Add your weekly services and they will show in the public schedule.',
+    ],
+
+    'gallery_list' => [
+        'new' => 'Add photo',
+        'add' => 'Add photo',
+        'empty_heading' => 'No photos yet',
+        'empty_body' => 'Add a photo and it can show in the homepage gallery once approved.',
+        'view' => 'View',
+    ],
+
+    'team_list' => [
+        'new' => 'Add team member',
+        'add' => 'Add team member',
+        'featured' => 'Featured',
+        'full_time' => 'Full-time',
+        'no_role' => 'No role title yet',
+        'locked' => 'Shared with all churches. Only the Audio Head can change this.',
+        'empty_heading' => 'No team members yet',
+        'empty_body' => 'People you add here can be shown in the Meet the Team section.',
+    ],
+
     // Admin forms (Filament): training and announcements (Simple UX phase 6).
     'admin_form' => [
         'member' => 'Member',

@@ -14,7 +14,10 @@ use App\Models\TeamMember;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -247,58 +250,78 @@ class BranchResource extends Resource
                     ->description(fn (Branch $record) => $record->slug)
                     ->searchable()
                     ->sortable(),
+                // Blue pill on the main branch only (no icon, like the design tags).
                 TextColumn::make('main_badge')
                     ->label('Main')
                     ->badge()
                     ->color('primary')
-                    ->icon(Heroicon::OutlinedStar)
-                    ->state(fn (Branch $record) => $record->is_main ? 'Main' : null),
+                    ->state(fn (Branch $record) => $record->is_main ? __('terms.branches_list.main') : null),
                 TextColumn::make('address')
                     ->label('Address')
-                    ->icon(Heroicon::OutlinedMapPin)
-                    ->iconColor('gray')
+                    ->color('gray')
                     ->placeholder('No address yet')
                     ->wrap()
                     ->visibleFrom('md'),
                 TextColumn::make('contact_number')
                     ->label('Contact')
-                    ->icon(Heroicon::OutlinedPhone)
-                    ->iconColor('gray')
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
                     ->copyable()
                     ->copyMessage('Number copied')
-                    ->visibleFrom('lg'),
+                    ->visibleFrom('xl'),
                 TextColumn::make('email')
                     ->label('Email')
-                    ->icon(Heroicon::OutlinedEnvelope)
-                    ->iconColor('gray')
+                    ->color('gray')
                     ->copyable()
                     ->copyMessage('Email copied')
-                    ->visibleFrom('lg'),
+                    ->visibleFrom('xl'),
                 TextColumn::make('users_count')
                     ->label('Accounts')
-                    ->badge()
                     ->color('gray')
-                    ->icon(Heroicon::OutlinedUsers)
-                    ->formatStateUsing(fn ($state) => $state.' '.str('account')->plural((int) $state))
-                    ->visibleFrom('lg'),
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->formatStateUsing(fn ($state) => trans_choice('terms.branches_list.accounts', (int) $state, ['count' => (int) $state]))
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('services_count')
                     ->label('Services')
-                    ->badge()
                     ->color('gray')
-                    ->icon(Heroicon::OutlinedRectangleStack)
-                    ->formatStateUsing(fn ($state) => $state.' '.str('service')->plural((int) $state))
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->formatStateUsing(fn ($state) => trans_choice('terms.branches_list.services', (int) $state, ['count' => (int) $state]))
+                    ->sortable()
                     ->visibleFrom('lg'),
             ])
             ->defaultSort('name')
-            ->striped()
             ->searchPlaceholder('Search branches')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedBuildingOffice2)
-            ->emptyStateHeading('No branches yet')
-            ->emptyStateDescription('Add a branch and it can start receiving members and applications.')
+            ->emptyStateHeading(__('terms.branches_list.empty_heading'))
+            ->emptyStateDescription(__('terms.branches_list.empty_body'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.branches_list.add'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
+            // One outline button per row; Delete sits in the ⋮ menu with the same safety checks as the edit page.
             ->recordActions([
-                EditAction::make()->iconButton()->tooltip('Edit'),
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+                ActionGroup::make([
+                    DeleteAction::make()
+                        ->hidden(fn (Branch $record) => $record->is_main)
+                        ->before(function (DeleteAction $action, Branch $record) {
+                            if ($reason = self::deleteBlocker($record)) {
+                                Notification::make()->danger()->title('Cannot delete')->body($reason)->send();
+                                $action->cancel();
+                            }
+                        }),
+                ])->tooltip('More actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

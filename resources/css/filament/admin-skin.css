@@ -748,3 +748,47 @@
         overflow-wrap: anywhere;
     }
 }
+
+/* ---- 14. Thumbnails (admin restyle v2 S6): gallery photos and team faces --------------------------------------------- */
+/* Flat bordered tile like the design cards: 1px border, rounded-console, no shadow. Team faces stay round (->circular()). */
+.cog-thumb {
+    border: 1px solid rgb(var(--color-text) / 0.12);
+    box-shadow: none;
+}
+
+.fi-ta-image:not(.fi-circular) .cog-thumb {
+    border-radius: var(--cog-radius);
+}
+
+.dark .cog-thumb {
+    border-color: rgb(var(--color-text) / 0.2);
+}
+
+/* Phone stacked rows with a thumbnail: the picture sits on the left, title + sub line + tag on its right (not a picture on
+   its own line above the title). The cell after the picture is the bold title. */
+@media (max-width: 639.98px) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td.fi-ta-cell .fi-ta-image) {
+        position: relative;
+        padding-left: 4.75rem;
+        min-height: 4.5rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-image) {
+        position: absolute;
+        left: 1rem;
+        top: 0.875rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-image) + td.fi-ta-cell > .fi-ta-cell-content {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: rgb(var(--color-text));
+    }
+}
+
+/* Phone stacked rows with one row button and no ⋮ menu: less room reserved on the right, so titles wrap later. */
+@media (max-width: 639.98px) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td > .fi-ta-actions):not(:has(> td > .fi-ta-actions .fi-dropdown)) {
+        padding-right: 6.25rem;
+    }
+}
