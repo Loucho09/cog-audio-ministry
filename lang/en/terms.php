@@ -665,6 +665,8 @@ return [
         'download' => 'Download CSV',
         'empty' => 'No duties in this period. Pick another period above.',
         'duties' => 'duties',
+        'duties_count' => '{1} :count duty|[0,*] :count duties',
+        'people_count' => '{1} :count person|[0,*] :count people',
         'replied' => 'replied',
         'people' => 'people',
         'yes' => 'yes',

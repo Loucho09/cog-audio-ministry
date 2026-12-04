@@ -2,13 +2,16 @@
 
 use App\Actions\ApproveJoinApplication;
 use App\Actions\RejectJoinApplication;
+use App\Enums\DutyStatus;
 use App\Exceptions\JoinApplicationReviewException;
+use App\Filament\Pages\Reports;
 use App\Models\Branch;
 use App\Models\EquipmentItem;
 use App\Models\JoinApplication;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Support\QrLabel;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
@@ -175,4 +178,25 @@ test('labels page handles junk ids with a validation error, not a 500', function
     }
     $this->actingAs($a)->get('/admin/equipment/labels?ids[]='.$item->id.'&ids[]=zz')->assertSessionHasErrors();
     $this->actingAs($a)->get('/admin/equipment/labels?ids='.$item->id.',99999')->assertOk();
+});
+
+test('a form posted without a valid token gets the friendly 419 page, for join and login', function () {
+    // Tests skip CSRF when the app environment is "testing"; switch it so the real middleware runs.
+    app()['env'] = 'local';
+
+    $join = $this->post('/join', qaJoin());
+    $join->assertStatus(419)->assertSee('This page expired. Please refresh and try again.');
+    expect(JoinApplication::count())->toBe(0);
+
+    User::factory()->create(['email' => 'abc@example.com']);
+    $this->post('/login', ['email' => 'abc@example.com', 'password' => 'password'])->assertStatus(419)->assertSee('This page expired');
+    $this->assertGuest();
+});
+
+test('reports say "1 duty" and "1 person" in the phone list, not "1 duties"', function () {
+    Filament::setCurrentPanel('admin');
+    $b = Branch::factory()->create();
+    reportDuty($b, DutyStatus::Accepted, User::factory()->member($b)->create(['name' => 'Solo Person']));
+    $html = Livewire\Livewire::actingAs(User::factory()->branchAdmin($b)->create())->test(Reports::class)->html();
+    expect($html)->toContain('1 duty')->and($html)->toContain('1 person')->and($html)->not->toContain('1 duties')->and($html)->not->toContain('1 people');
 });
