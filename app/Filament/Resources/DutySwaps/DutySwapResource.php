@@ -35,6 +35,9 @@ class DutySwapResource extends Resource
 
     protected static ?string $modelLabel = 'swap';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     /** Rows are limited in the query so list and URL access are branch scoped. */
     public static function getEloquentQuery(): Builder
     {

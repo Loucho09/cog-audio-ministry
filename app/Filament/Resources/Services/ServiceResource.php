@@ -57,6 +57,9 @@ class ServiceResource extends Resource
 
     protected static ?string $modelLabel = 'service';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     public const DAYS = [
         0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday',
         4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday',
@@ -282,18 +285,19 @@ class ServiceResource extends Resource
                             Repeater::make('dutySlots')
                                 ->hiddenLabel()
                                 ->relationship('dutySlots')
-                                ->addActionLabel('Add role')
+                                ->addActionLabel('Add a duty role')
                                 ->defaultItems(0)
                                 ->columns(2)
                                 ->schema([
                                     Select::make('duty_role_id')
-                                        ->label('Role')
+                                        ->label('Duty role')
                                         ->options(fn (Get $get, $livewire) => self::roleOptions($get('../../branch_id'), self::pageRecord($livewire)))
                                         ->required()
                                         ->distinct()
                                         ->searchable()
                                         ->rules([fn (Get $get, $livewire) => self::roleRule($get('../../branch_id'), self::pageRecord($livewire))]),
                                     TextInput::make('quantity')
+                                        ->label('How many people?')
                                         ->required()
                                         ->integer()
                                         ->minValue(1)
@@ -308,6 +312,8 @@ class ServiceResource extends Resource
                         ->schema([
                             Toggle::make('is_active')->label('Active')->default(true),
                             TextInput::make('sort_order')
+                                ->label('Order on the schedule')
+                                ->helperText('Lower numbers show first.')
                                 ->numeric()
                                 ->minValue(0)
                                 ->default(0)

@@ -45,6 +45,9 @@ class AnnouncementResource extends Resource
 
     protected static ?string $modelLabel = 'announcement';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */
     public static function getEloquentQuery(): Builder
     {
@@ -129,6 +132,7 @@ class AnnouncementResource extends Resource
                 ->visible(fn () => self::isSuperAdmin()),
             TextInput::make('title')->required()->maxLength(120)->live(debounce: 400),
             Textarea::make('body')
+                ->label('Message')
                 ->required()
                 ->rows(6)
                 ->maxLength(2000)

@@ -55,6 +55,12 @@ class GalleryImageResource extends Resource
 
     protected static ?string $modelLabel = 'gallery image';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    /** Breadcrumb on create / edit pages: the same short name as the menu. */
+    protected static ?string $breadcrumb = 'Gallery';
+
     /** Staff see their own branch rows plus global rows (null branch_id), matching the policy view(). */
     public static function getEloquentQuery(): Builder
     {
@@ -123,7 +129,7 @@ class GalleryImageResource extends Resource
                                 ->maxLength(255)
                                 ->prefixIcon(Heroicon::OutlinedTag),
                             TextInput::make('alt_text')
-                                ->label('Alt text')
+                                ->label('Photo description')
                                 ->helperText('Describe the photo for people using screen readers.')
                                 ->required()
                                 ->maxLength(255)
@@ -143,6 +149,8 @@ class GalleryImageResource extends Resource
                                 ->prefixIcon(Heroicon::OutlinedBuildingLibrary)
                                 ->visible(fn () => self::isSuperAdmin()),
                             TextInput::make('sort_order')
+                                ->label('Order in the gallery')
+                                ->helperText('Lower numbers show first.')
                                 ->numeric()
                                 ->minValue(0)
                                 ->default(0)

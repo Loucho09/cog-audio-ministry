@@ -54,6 +54,12 @@ class TeamMemberResource extends Resource
 
     protected static ?string $modelLabel = 'team member';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    /** Breadcrumb on create / edit pages: the same short name as the menu. */
+    protected static ?string $breadcrumb = 'Team';
+
     /** Staff see their own branch rows plus global rows (null branch_id), matching the policy view(). */
     public static function getEloquentQuery(): Builder
     {
@@ -107,7 +113,7 @@ class TeamMemberResource extends Resource
                                 ->maxLength(255)
                                 ->prefixIcon(Heroicon::OutlinedUser),
                             TextInput::make('role_title')
-                                ->label('Role / title')
+                                ->label('Role or title')
                                 ->maxLength(255)
                                 ->prefixIcon(Heroicon::OutlinedBriefcase),
                             FileUpload::make('photo_path')
@@ -135,6 +141,8 @@ class TeamMemberResource extends Resource
                                 ->label('Featured on homepage')
                                 ->helperText('Shown in Meet the Team when that section is switched on.'),
                             TextInput::make('sort_order')
+                                ->label('Order in the team list')
+                                ->helperText('Lower numbers show first.')
                                 ->numeric()
                                 ->minValue(0)
                                 ->default(0)

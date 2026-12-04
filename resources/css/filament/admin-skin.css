@@ -510,7 +510,7 @@
 }
 
 /* Create / edit forms without their own section cards sit in one flat card (forms in modals are left alone). */
-.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-section:not(.fi-section-not-contained))) {
+.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
     padding: 1.25rem;
     border: 1px solid rgb(var(--color-border));
     border-radius: var(--cog-radius);
@@ -518,7 +518,7 @@
 }
 
 @media (min-width: 768px) {
-    .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-section:not(.fi-section-not-contained))) {
+    .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
         padding: 1.5rem;
     }
 }
@@ -791,4 +791,184 @@
     .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td > .fi-ta-actions):not(:has(> td > .fi-ta-actions .fi-dropdown)) {
         padding-right: 6.25rem;
     }
+}
+
+/* ---- 15. Create / edit forms (admin restyle v2 S7) ------------------------------------------------------------------ */
+/* Every resource form: labels on top in the ink colour, muted helper text, flat section cards (section 3) with a bold heading
+   and no icon, 1px inputs with a primary focus ring, mono dates and times, and one big filled Save. Forms in modals keep the
+   compact Filament look except for the label / helper colours. */
+
+/* Section cards: bold heading, muted description, no header icon, 1px line under the header. */
+.fi-main .fi-section-header > .fi-icon {
+    display: none;
+}
+
+.fi-main .fi-section-header-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+}
+
+.fi-main .fi-section-header-description {
+    color: rgb(var(--color-muted));
+    font-size: 0.8125rem;
+}
+
+.fi-section-content-ctn {
+    border-color: rgb(var(--color-border));
+}
+
+/* Labels on top, never beside the field (also when a field asks for an inline label). */
+.fi-fo-field.fi-fo-field-has-inline-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.fi-fo-field-label-content {
+    color: rgb(var(--color-text));
+    font-weight: 600;
+}
+
+.fi-fo-field-label-required-mark {
+    color: rgb(var(--color-live));
+}
+
+/* Helper text under a field: small and muted. */
+.fi-fo-field [id$='-helper-text'] .fi-sc-text,
+.fi-fo-field [id$='-helper-text'] {
+    color: rgb(var(--color-muted));
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+/* Inputs: 1px control edge, rounded-console (section 1), primary focus ring (section 6). Read-only fields sit on the page grey. */
+.fi-input-wrp.fi-disabled,
+.fi-input-wrp:has(.fi-input:disabled) {
+    background-color: rgb(var(--color-background));
+}
+
+.fi-input-wrp.fi-disabled .fi-input,
+.fi-input-wrp .fi-input:disabled {
+    color: rgb(var(--color-body));
+    -webkit-text-fill-color: rgb(var(--color-body));
+}
+
+.fi-input-wrp .fi-input::placeholder {
+    color: rgb(var(--color-muted));
+}
+
+/* Prefix icons inside inputs: muted, never louder than the text. */
+.fi-input-wrp-prefix .fi-icon,
+.fi-input-wrp-suffix .fi-icon {
+    color: rgb(var(--color-muted));
+}
+
+/* Dates and times are readouts: mono. */
+.fi-fo-date-time-picker .fi-input,
+.fi-fo-date-time-picker-display-text-input,
+input.fi-input[type='date'],
+input.fi-input[type='time'],
+input.fi-input[type='datetime-local'] {
+    font-family: var(--font-family-mono), ui-monospace, monospace;
+    font-size: 0.875rem;
+    letter-spacing: 0.01em;
+}
+
+/* Repeater rows (event spots, service duty roles): flat inner cards with a light header line. */
+.fi-fo-repeater .fi-fo-repeater-item {
+    --tw-ring-color: rgb(var(--color-border));
+}
+
+.fi-fo-repeater-item-header {
+    border-color: rgb(var(--color-border));
+}
+
+/* Save / Cancel under the form: 44px, Save is the one big filled button (PC: a little larger). */
+.fi-main .fi-sc-form .fi-sc-actions .fi-btn {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+}
+
+.fi-main .fi-sc-form .fi-sc-actions .fi-btn.fi-color-primary:not(.fi-outlined) {
+    padding-inline: 1.75rem;
+    font-size: 0.9375rem;
+}
+
+@media (min-width: 1280px) {
+    .fi-main .fi-sc-form .fi-sc-actions .fi-btn {
+        min-height: 3rem;
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-btn.fi-color-primary:not(.fi-outlined) {
+        min-width: 10rem;
+    }
+}
+
+/* Phone: the buttons stay in view above the bottom bar (sticky band, page width), Save first and as wide as it can be. */
+@media (max-width: 767px) {
+    .fi-main .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
+        position: sticky;
+        bottom: calc(4.75rem + env(safe-area-inset-bottom));
+        z-index: 10;
+        margin: 0 -1.25rem -1.25rem;
+        padding: 0.75rem 1.25rem;
+        border-top: 1px solid rgb(var(--color-border));
+        background-color: rgb(var(--color-surface));
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    /* Save fills the row; Cancel sits beside it (a third button, "Create & create another", wraps to its own row). */
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac > * {
+        flex: 0 1 auto;
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac > .fi-btn.fi-color-primary:not(.fi-outlined) {
+        flex: 1 1 8rem;
+    }
+
+    /* Three buttons (create pages): Save gets its own full row, the other two share the next one. */
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac:has(> :nth-child(3)) > * {
+        flex: 1 1 auto;
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac:has(> :nth-child(3)) > .fi-btn.fi-color-primary:not(.fi-outlined) {
+        flex-basis: 100%;
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-btn {
+        justify-content: center;
+    }
+}
+
+/* Delete in the edit header: outline red (DeleteAction is ->outlined() in AdminPanelProvider::boot), never filled. */
+.fi-btn.fi-outlined.fi-color-danger {
+    --tw-ring-color: rgb(var(--color-live) / 0.55);
+    color: rgb(var(--color-live));
+    background-color: rgb(var(--color-surface));
+}
+
+.fi-btn.fi-outlined.fi-color-danger:hover {
+    background-color: rgb(var(--color-live-tint) / 0.35);
+}
+
+.dark .fi-btn.fi-outlined.fi-color-danger:hover {
+    background-color: rgb(var(--color-live-tint) / 0.25);
+}
+
+/* Tables inside edit pages (gear loan history, event assignments) use the list look: flat card, mono headers (sections 3-4). */
+.fi-resource-relation-manager .fi-ta-header-heading,
+.fi-main .fi-ta-header-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgb(var(--color-text));
+}
+
+.fi-main .fi-ta-header-description {
+    color: rgb(var(--color-muted));
+    font-size: 0.8125rem;
 }

@@ -44,6 +44,9 @@ class DutyRoleResource extends Resource
 
     protected static ?string $modelLabel = 'duty role';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */
     public static function getEloquentQuery(): Builder
     {
@@ -75,6 +78,8 @@ class DutyRoleResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')
+                ->label('Duty role name')
+                ->helperText('The spot people fill, like Sound or Lights.')
                 ->required()
                 ->maxLength(255)
                 ->unique(
@@ -94,6 +99,8 @@ class DutyRoleResource extends Resource
                 ->dehydrated(fn (string $operation) => $operation !== 'edit')
                 ->visible(fn () => self::isSuperAdmin()),
             TextInput::make('sort_order')
+                ->label('Order in lists')
+                ->helperText('Lower numbers show first.')
                 ->numeric()
                 ->integer()
                 ->minValue(0)

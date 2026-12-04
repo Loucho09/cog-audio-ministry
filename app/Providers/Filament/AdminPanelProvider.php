@@ -8,6 +8,7 @@ use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\Event;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -45,6 +46,9 @@ class AdminPanelProvider extends PanelProvider
                 : [],
             merge: true,
         ));
+
+        // Create / edit pages (admin restyle v2 S7): the form's Save is the one filled button, so Delete is an outline red button.
+        DeleteAction::configureUsing(fn (DeleteAction $action) => $action->outlined());
     }
 
     public function panel(Panel $panel): Panel
