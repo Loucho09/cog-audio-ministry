@@ -200,3 +200,12 @@ test('reports say "1 duty" and "1 person" in the phone list, not "1 duties"', fu
     $html = Livewire\Livewire::actingAs(User::factory()->branchAdmin($b)->create())->test(Reports::class)->html();
     expect($html)->toContain('1 duty')->and($html)->toContain('1 person')->and($html)->not->toContain('1 duties')->and($html)->not->toContain('1 people');
 });
+
+test('signed-in pages are never stored by the browser, so Back after logout cannot show them', function () {
+    $user = User::factory()->member(Branch::factory()->create())->create();
+    expect($this->actingAs($user)->get('/dashboard')->headers->get('Cache-Control'))->toContain('no-store');
+    expect($this->actingAs($user)->get('/profile')->headers->get('Cache-Control'))->toContain('no-store');
+    // Public pages for visitors stay cacheable by default rules.
+    auth()->logout();
+    expect($this->get('/join')->headers->get('Cache-Control'))->not->toContain('no-store');
+});
