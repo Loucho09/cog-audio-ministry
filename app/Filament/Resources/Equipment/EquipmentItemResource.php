@@ -181,17 +181,17 @@ class EquipmentItemResource extends Resource
             ]);
     }
 
-    /** Shared "Mark returned" action. $resolveItem turns the table record into the item. */
+    /** Shared "Mark brought back" action. $resolveItem turns the table record into the item. */
     public static function markReturnedAction(Closure $resolveItem, Closure $isVisible): Action
     {
         return Action::make('markReturned')
-            ->label('Mark returned')
+            ->label('Mark brought back')
             ->icon(Heroicon::OutlinedArrowUturnLeft)
             ->visible($isVisible)
             // Same rule EquipmentLoanService::return enforces: the borrower, or an admin of the item's branch.
             // Hidden (not a failing toast) when not allowed; the service still checks on submit.
             ->authorize(fn (Model $record): bool => self::canMarkReturned($resolveItem($record)))
-            ->modalHeading('Mark returned')
+            ->modalHeading('Mark brought back')
             ->schema([
                 ToggleButtons::make('condition')
                     ->label(__('terms.gear.how_is_it'))
@@ -337,7 +337,7 @@ class EquipmentItemResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
             ])
             ->recordActions([
-                // One outline button per row: "Mark returned" while it is out, otherwise "Edit". The rest sits in the ⋮ menu.
+                // One outline button per row: "Mark brought back" while it is out, otherwise "Edit". The rest sits in the ⋮ menu.
                 self::markReturnedAction(
                     fn (EquipmentItem $record) => $record,
                     fn (EquipmentItem $record) => $record->openLoan !== null,
@@ -356,7 +356,7 @@ class EquipmentItemResource extends Resource
                         ->url(fn (EquipmentItem $record) => self::getUrl('edit', ['record' => $record]))
                         ->visible(fn (EquipmentItem $record) => $record->openLoan !== null && self::canEdit($record)),
                     Action::make('qrLabel')
-                        ->label('QR label')
+                        ->label('Gear sticker')
                         ->icon(Heroicon::OutlinedQrCode)
                         ->url(fn (EquipmentItem $record) => self::labelsUrl([$record->getKey()]))
                         ->openUrlInNewTab(),
@@ -365,7 +365,7 @@ class EquipmentItemResource extends Resource
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('printQrLabels')
-                        ->label('Print QR labels')
+                        ->label('Print gear stickers')
                         ->icon(Heroicon::OutlinedQrCode)
                         ->deselectRecordsAfterCompletion()
                         ->action(function (Collection $records, $livewire): void {

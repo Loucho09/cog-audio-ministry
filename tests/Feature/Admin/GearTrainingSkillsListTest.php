@@ -52,6 +52,21 @@ it('shows one row button per gear item: Mark returned while out, Edit on the she
         ->assertSee('cog-mono', false);
 });
 
+it('uses the glossary words on the gear list: Mark brought back, Gear sticker, Print gear stickers', function () {
+    $shelf = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id]);
+    $out = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id]);
+    lendItem($out);
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListEquipment::class)
+        ->assertTableActionHasLabel('markReturned', 'Mark brought back', $out)
+        ->assertTableActionHasLabel('qrLabel', 'Gear sticker', $shelf)
+        ->assertTableBulkActionHasLabel('printQrLabels', 'Print gear stickers');
+
+    expect(__('terms.gear.stickers_pick'))->toContain('Print gear stickers')
+        ->and(__('terms.gear.return_for_them'))->toBe('Bring back for them');
+});
+
 it('shows the serial number on the name line when one is set', function () {
     $withSerial = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id, 'category' => 'Microphone', 'serial_no' => 'SN-REVIEW-777']);
     EquipmentItem::factory()->create(['branch_id' => $this->branchA->id, 'serial_no' => null]);
