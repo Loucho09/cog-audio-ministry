@@ -134,3 +134,30 @@ Branch: `feature/admin-panel-restyle` (not committed by the builder; main sessio
 - Training level colours: "Still learning" grey (neutral) and "Can do with help" orange (in progress). OK, or should "Still learning" be orange too?
 - "Being fixed" gear uses the dark red problem pill (same as Overdue). OK?
 - Branch-admin Skills header shows "Add training" (they cannot add skills). Keep?
+
+## S6: Branches, Services, Gallery, Team (lists), 2026-12-04
+
+### What changed
+- `app/Filament/Resources/Branches/BranchResource.php` + `Pages/ListBranches.php` (super-admin; a branch admin can open the URL and sees only their own branch, read only): header = one filled "New branch". Name bold with the slug under it, blue "Main" pill (no icon), address muted (tablet+), contact (mono) and email on PC only, "6 accounts" / "11 services" mono and muted (no grey icon pills). No stripes, no column icons. One outline "Edit" per row; Delete in the ⋮ menu with the same safety checks as the edit page (hidden on the main branch). Empty state "No branches yet" + outline "Add a branch".
+- `app/Filament/Resources/Services/ServiceResource.php` + `Pages/ListServices.php`: filled "New service". "When" is a mono readout `Tue 7:00 PM` (new `shortScheduleLabel()`; the edit page keeps the long `Tuesday · 7:00 PM`). Status pill without icon, shown on phones too (tag on top): Active / Scheduled = blue, Inactive / Ended = grey (Ended was orange). Branch column only for super-admin (tablet+), "Runs" mono on PC. One outline "Edit", Delete in the ⋮ menu (same delete note as the edit page). Empty state "No services yet" + "Add a service".
+- `app/Filament/Resources/GalleryImages/GalleryImageResource.php` + `Pages/ListGalleryImages.php`: title "Gallery" (was "Gallery Images"), filled "Add photo". Rows with a 48px thumbnail in a flat bordered tile (`cog-thumb`: 1px border, rounded-console, no shadow). Published = blue, Pending approval = orange (no icon), shown on phones. One outline row button: "Edit", or "View" (opens the full photo in a new tab) on shared "All churches" photos a branch admin cannot change; Delete in the ⋮ menu (only where allowed). Empty state "No photos yet" + "Add photo".
+- `app/Filament/Resources/TeamMembers/TeamMemberResource.php` + `Pages/ListTeamMembers.php`: title "Team", filled "Add team member". Round face with the same 1px border, name bold + role title, "Shown as" pills (Featured = blue, Full-time = grey) instead of tick icons, publish pill. One outline "Edit"; shared people a branch admin cannot change get a greyed "Edit" with the tooltip "Shared with all churches. Only the Audio Head can change this."; Delete in the ⋮ menu. Empty state "No team members yet" + "Add team member".
+- `app/Filament/Support/PublishStatus.php`: the list column has no icon (the view/edit summary entry keeps it, S7).
+- `resources/css/filament/admin-skin.css`: new section 14: `.cog-thumb` tile; phone stacked rows with a picture put it on the left of title + sub line + tag (the cell after it is the bold title). All lists: phone rows with one row button and no ⋮ reserve 6.25rem on the right instead of 8.5rem (titles wrap later; also helps Training, Duty roles).
+- `lang/en/terms.php`: `branches_list.*`, `services_list.*`, `gallery_list.*`, `team_list.*`.
+- Tests: new `tests/Feature/Admin/SetupListsTest.php` (row buttons + ⋮ per role, main branch not deletable from the menu, delete blocker still holds, mono time, pills, thumbnails, empty states, branch admin read-only branches, cross-branch, member/visitor blocked). Existing branch / service / gallery / team tests unchanged and passing.
+
+### Screenshots (`docs/design/admin-dashboard/reference/`)
+`built-branches-1440.png`, `-834`, `-390` (as super-admin), `built-services-*`, `built-gallery-*`, `built-team-*` (as branch admin), each also `-dark`.
+
+### Not matching yet
+- Team list shot shows the empty state (the demo data has no team members).
+- Filter tabs (All / Active / Inactive etc.) keep their small icons, like Join applications.
+- Phone lists still show the "Sort by" row and row checkboxes (bulk delete).
+- No view pages for these four; rows open the edit form (S7).
+- Branch slug under the name is plain muted text (not mono).
+
+### Needs owner
+- Services "Ended" moved from orange to grey (nothing for the admin to do). OK?
+- Shared gallery photos: branch admins get "View" (opens the photo); shared team members get a greyed "Edit" with a tooltip (no tooltip on phones). OK, or hide the button on those rows?
+- `tests/Feature/Admin/TmpProbeTest.php` is an empty leftover from this slice (the builder could not delete files). Not committed; please delete it.

@@ -30,8 +30,7 @@ class PublishStatus
             ->label('Status')
             ->badge()
             ->state(fn ($record) => self::label((bool) $record->is_published))
-            ->color(fn (string $state) => self::color($state))
-            ->icon(fn (string $state) => self::icon($state));
+            ->color(fn (string $state) => self::color($state));
     }
 
     public static function entry(): TextEntry

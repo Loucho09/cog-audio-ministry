@@ -11,7 +11,10 @@ use App\Models\Service;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -170,6 +173,15 @@ class ServiceResource extends Resource
         return trim($day.' · '.$time, ' ·');
     }
 
+    /** Short list readout, e.g. "Tue 7:00 PM". */
+    public static function shortScheduleLabel(Service $record): string
+    {
+        $day = substr(self::DAYS[(int) $record->day_of_week] ?? '', 0, 3);
+        $time = filled($record->start_time) ? Carbon::parse($record->start_time)->format('g:i A') : '';
+
+        return trim($day.' '.$time);
+    }
+
     /** Active, Inactive, Scheduled (starts later) or Ended (end date passed). */
     public static function statusOf(Service $record): string
     {
@@ -186,9 +198,8 @@ class ServiceResource extends Resource
     public static function statusColor(string $state): string
     {
         return match ($state) {
-            'Active' => 'success',
-            'Scheduled' => 'info',
-            'Ended' => 'warning',
+            // Blue = running or about to start, grey = hidden or over (nothing for the admin to do).
+            'Active', 'Scheduled' => 'primary',
             default => 'gray',
         };
     }
@@ -360,39 +371,48 @@ class ServiceResource extends Resource
                 TextColumn::make('name')
                     ->label('Name')
                     ->weight(FontWeight::SemiBold)
+                    ->wrap()
                     ->searchable()
                     ->sortable(),
+                // Readout: "Tue 7:00 PM" in mono, like the admin home times.
                 TextColumn::make('schedule')
                     ->label('When')
                     ->color('gray')
-                    ->state(fn (Service $record) => self::scheduleLabel($record))
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->state(fn (Service $record) => self::shortScheduleLabel($record))
                     ->sortable(['day_of_week', 'start_time']),
+                // Branch admins only ever see their own branch, so the column is for the super-admin.
                 TextColumn::make('branch.name')
                     ->label('Branch')
-                    ->icon(Heroicon::OutlinedBuildingLibrary)
-                    ->iconColor('gray')
+                    ->color('gray')
                     ->sortable()
+                    ->visible(fn () => self::isSuperAdmin())
                     ->visibleFrom('md'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->state(fn (Service $record) => self::statusOf($record))
-                    ->color(fn (string $state) => self::statusColor($state))
-                    ->icon(fn (string $state) => self::statusIcon($state))
-                    ->visibleFrom('sm'),
+                    ->color(fn (string $state) => self::statusColor($state)),
                 TextColumn::make('date_range')
                     ->label('Runs')
                     ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
                     ->state(fn (Service $record) => self::dateRangeLabel($record))
-                    ->visibleFrom('lg'),
+                    ->visibleFrom('xl'),
             ])
             ->defaultSort('sort_order')
-            ->striped()
             ->searchPlaceholder('Search services')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedRectangleStack)
-            ->emptyStateHeading('No services yet')
-            ->emptyStateDescription('Add your weekly services and they will show in the public schedule.')
+            ->emptyStateHeading(__('terms.services_list.empty_heading'))
+            ->emptyStateDescription(__('terms.services_list.empty_body'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.services_list.add'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -404,8 +424,17 @@ class ServiceResource extends Resource
                 TernaryFilter::make('is_active')->label('Active'),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
+            // One outline button per row; Delete sits in the ⋮ menu (same note as the edit page).
             ->recordActions([
-                EditAction::make()->iconButton()->tooltip('Edit'),
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+                ActionGroup::make([
+                    DeleteAction::make()->modalDescription(self::DELETE_NOTE),
+                ])->tooltip('More actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

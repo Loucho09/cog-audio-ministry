@@ -13,10 +13,16 @@ class ListGalleryImages extends ListRecords
 {
     protected static string $resource = GalleryImageResource::class;
 
+    /** Same short name as the menu (was "Gallery Images"). */
+    public function getTitle(): string
+    {
+        return 'Gallery';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label(__('terms.gallery_list.new'))->icon(null),
         ];
     }
 

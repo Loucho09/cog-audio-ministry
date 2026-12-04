@@ -12,7 +12,10 @@ use App\Models\GalleryImage;
 use App\Support\PublishGuard;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -204,8 +207,9 @@ class GalleryImageResource extends Resource
                     ->label('Photo')
                     ->state(fn (GalleryImage $record) => $record->url ? url($record->url) : null)
                     ->square()
-                    ->imageSize(56)
-                    ->extraImgAttributes(['class' => 'rounded-lg object-cover']),
+                    ->imageSize(48)
+                    // Flat bordered tile (rounded-console, no shadow): admin-skin.css section 14.
+                    ->extraImgAttributes(['class' => 'cog-thumb object-cover']),
                 TextColumn::make('title')
                     ->label('Title')
                     ->weight(FontWeight::SemiBold)
@@ -216,21 +220,26 @@ class GalleryImageResource extends Resource
                     ->wrap(),
                 TextColumn::make('branch.name')
                     ->label('Branch')
-                    ->icon(Heroicon::OutlinedBuildingLibrary)
-                    ->iconColor('gray')
+                    ->color('gray')
                     ->placeholder('All churches')
                     ->visibleFrom('md'),
-                PublishStatus::column()->visibleFrom('sm'),
+                PublishStatus::column(),
             ])
             ->defaultSort('sort_order')
             // Reordering writes to every listed row, including global ones, so it is super-admin only.
             ->reorderable('sort_order', fn () => self::isSuperAdmin())
-            ->striped()
             ->searchPlaceholder('Search title or description')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedPhoto)
-            ->emptyStateHeading('No photos yet')
-            ->emptyStateDescription('Add a photo and it can show in the homepage gallery once approved.')
+            ->emptyStateHeading(__('terms.gallery_list.empty_heading'))
+            ->emptyStateDescription(__('terms.gallery_list.empty_body'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.gallery_list.add'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -243,9 +252,25 @@ class GalleryImageResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
+            // One outline button per row: Edit, or View on shared photos the admin cannot change. Delete sits in the ⋮ menu.
             ->recordActions([
-                // Greyed out (not hidden) on view-only rows so columns stay aligned.
-                EditAction::make()->iconButton()->tooltip('Edit')->authorizationTooltip(),
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+                // Shared photos a branch admin cannot change still get one button: open the full photo.
+                Action::make('viewPhoto')
+                    ->label(__('terms.gallery_list.view'))
+                    ->color('gray')
+                    ->button()
+                    ->outlined()
+                    ->url(fn (GalleryImage $record) => $record->url ? url($record->url) : null, shouldOpenInNewTab: true)
+                    ->visible(fn (GalleryImage $record) => ! self::canEdit($record) && filled($record->url)),
+                ActionGroup::make([
+                    DeleteAction::make(),
+                ])->tooltip('More actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
