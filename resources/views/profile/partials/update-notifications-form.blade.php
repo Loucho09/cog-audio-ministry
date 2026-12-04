@@ -29,7 +29,7 @@
                 <span aria-hidden="true" class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none peer-checked:translate-x-5"></span>
             </span>
             <span>
-                <span class="block text-sm font-medium text-text">{{ __('Email me about my duties (new assignments, swaps, reminders)') }}</span>
+                <span class="block text-sm font-medium text-text">{{ __('Email me about my duties (new duties, covers, reminders)') }}</span>
                 <span id="email_notifications_help" class="mt-1 block text-sm text-text/70">{{ __('You will always see notifications in the app (the bell).') }}</span>
             </span>
         </label>
