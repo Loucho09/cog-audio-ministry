@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ __('QR labels') }}</title>
+    <title>{{ __('terms.things.gear_stickers') }}</title>
     <style>
         /* Print-only label sheet: plain black on white hex colours on purpose (not the app theme). */
         * { box-sizing: border-box; }
@@ -44,7 +44,7 @@
                     <p class="name">{{ $label['item']->name }}</p>
                     <p class="branch">{{ $label['item']->branch?->name }}</p>
                     <p class="code">{{ $label['code'] }}</p>
-                    <p class="hint">{{ __('Scan to borrow or return') }}</p>
+                    <p class="hint">{{ __('Scan to borrow or bring back') }}</p>
                 </div>
             </section>
         @endforeach

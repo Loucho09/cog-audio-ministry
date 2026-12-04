@@ -13,7 +13,7 @@
                         <p class="break-words text-[0.9375rem] font-semibold text-text">{{ $loan->item->name }}</p>
                         <p class="text-[0.8125rem] text-body">{{ __('terms.home.gear_since', ['when' => $loan->borrowed_at->timezone(config('app.timezone'))->format('D')]) }}</p>
                     </div>
-                    <a href="{{ route('equipment.scan', $loan->item) }}" aria-label="{{ __('Return :name', ['name' => $loan->item->name]) }}" class="inline-flex min-h-11 shrink-0 items-center rounded-console border border-control px-3.5 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('Return') }}</a>
+                    <a href="{{ route('equipment.scan', $loan->item) }}" aria-label="{{ __('Bring back :name', ['name' => $loan->item->name]) }}" class="inline-flex min-h-11 shrink-0 items-center rounded-console border border-control px-3.5 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.things.bring_back') }}</a>
                 </li>
             @endforeach
         </ul>
