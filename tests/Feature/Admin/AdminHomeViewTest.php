@@ -290,3 +290,15 @@ it('shows the empty states when there is nothing to show', function () {
         // The services card still points to the week board.
         ->and(Str::between($html, 'data-services', '</section>'))->toContain('href="'.route('roster.board', ['branch' => $this->alpha->id]).'"');
 });
+
+it('gives activity links a 44px tap height on phone and tablet', function () {
+    $branch = Branch::factory()->create();
+    $admin = User::factory()->branchAdmin($branch)->create();
+    JoinApplication::factory()->create(['branch_id' => $branch->id]);
+
+    $html = $this->actingAs($admin)->get('/admin')->assertOk()->getContent();
+
+    expect($html)->toContain('data-activity');
+    preg_match('/data-activity.*?<\/section>/s', $html, $m);
+    expect($m[0] ?? '')->toContain('min-h-11');
+});
