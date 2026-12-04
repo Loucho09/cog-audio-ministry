@@ -1,5 +1,5 @@
 # Admin panel restyle
-Status: done (built, reviewed; owner check + merge pending). Built and reviewed 2026-12-04 on `feature/admin-panel-restyle` (branched from `feature/account-settings`), uncommitted, NOT merged.
+Status: done (v1 built, reviewed; owner check + merge pending). v2 (per-screen restyle, 2026-12-04): built, awaiting owner review + reviewer fixes, see "v2" below. Built and reviewed 2026-12-04 on `feature/admin-panel-restyle` (branched from `feature/account-settings`), uncommitted, NOT merged.
 Phase: 7 (post-launch UX; owner request 2026-12-03, branch `feature/admin-panel-restyle`)
 Goal: `/admin` (Filament) looks like the new admin home at `/dashboard` (console style, brand tokens, light + navy dark), and the `/admin` home page shows the same overview as [[admin-dashboard-mix]], built from the same module and partials.
 Users: branch-admin, super-admin (members and guests never see `/admin`)
@@ -74,6 +74,67 @@ None.
 ## Reviewer (2026-12-04)
 - No must-fix. Should-fix fixed: `?branch=` cast safely, Livewire 403 test added, PRODUCTION-CHECKLIST build line.
 - Parked items are in [[Backlog]] (section "Parked from admin-panel-restyle review").
+
+## Menu regroup (2026-12-04, commit 245bf7e, branch `feature/admin-panel-restyle`, not merged)
+Owner-specified menu. Labels, groups and order only; no route, table or permission changes.
+- No group: Overview, Week board (`/roster`), Join applications (count badge), Members, Announcements, Reports.
+- Roster (expanded): Events, Duty roles, Covers & swaps (renamed from "Swaps", count badge).
+- Gear & Training (expanded): Gear, Training, Skills (moved out of Setup).
+- Setup (collapsed by default, last): Branches (super-admin only), Services, Gallery, Team.
+- Group order and collapsed state are defined once in `AdminPanelProvider` via `NavigationGroup::make()`. Resources and pages set `navigationGroup` / `navigationSort` only. Filament remembers per browser if a user opens Setup.
+- `/admin` home sidebar (`partials/admin-home/sidebar.blade.php`) keeps its 8 locked-design links. The phone "More" sheet (`more.blade.php`) uses the same names.
+- Tablet rail keeps "News" (76px rail item, 11px text; "Announcements" would clip or wrap). See [[admin-menu-news-on-rail]].
+- Logo: `brandLogoHeight` 3rem (48px, was 40px; script "Audio" was too small). CSS rule in `resources/css/filament/admin-skin.css` stops squeeze and crop.
+- Test: `tests/Feature/Admin/AdminMenuTest.php` (4 tests: order per role, branch-admin has no Branches, no duplicates and only Setup collapsed, rendered label order, guests and members kept out).
+- Full suite: 1832 tests, 1831 passed, 1 skipped, 0 failed (6890 assertions). Pint clean.
+- Screenshots: `docs/design/admin-dashboard/reference/built-sidebar-{super-admin,branch-admin}-{1440,390}.png` (taken on `/admin/events` with Setup opened).
+- Pending: owner visual check; merge (owner decides).
+
+## v2: per-screen restyle (S1-S7), 2026-12-04
+Status: built, awaiting owner review + reviewer fixes. Report: [[admin-restyle-v2]] (source of truth, includes the Summary).
+Commits on `feature/admin-panel-restyle`: e42078b (S1), 9995c54 (S2), ffeaa92 (S3), 2f85c6b (S4), 70b4a05 (S5), 3217aa1 (S6), 64382ed (S7). Full suite 1884 passed, 1 skipped. Pint clean.
+
+### Slices
+- S1 shared chrome: PC sidebar (220px, plain text menu, light-blue active box, count chip), tablet 96px icon rail, phone bottom bar + "More" sheet (full menu, appearance, settings, log out), page frame (mono kicker, bold title). Tables become stacked cards below 640px.
+- S2 Members, Join applications: one outline row button, Approve / Reject in the ⋮ menu, one filled primary per header, mono dates, empty states.
+- S3 Announcements, Reports: outline "Edit" row button, one status tag cell, Reports rebuilt with `CH 01`-style total boxes and per-card "Download CSV". Central fix: Filters "0" chip hidden, empty toolbar band hidden.
+- S4 Events, Duty roles, Covers & swaps, Week board: one filled "New event", mono "Starts", spots pill, Covers & swaps list with status pills (no filled buttons), week board orange "spots empty" tag, covers card flat, service fill bars.
+- S5 Gear, Training, Skills: status pills (Overdue and Being fixed = dark red), "Borrowed by" with mono due line, level pills, Skills buttons per role.
+- S6 Branches, Services, Gallery, Team: one filled header button each, mono readouts, 48px thumbnails, Published / Pending and Featured / Full-time pills, shared rows get "View" or greyed "Edit".
+- S7 create / edit forms: flat section cards, bold headings, labels on top, outline Delete, Save as the one filled button, sticky Save band on phone, sentence-case titles, plain-English labels, Gear loan history and Event assignments restyled.
+
+### Screenshots
+`docs/design/admin-dashboard/reference/built-<page>-{1440,834,390}.png`, each also `-dark`. Pages: `desktop`, `tablet`, `phone` (admin home), `dashboard-admin` / `dashboard-super`, `roster-admin` / `roster-super`, `sidebar-branch-admin` / `sidebar-super-admin`, `members`, `join-applications`, `member-edit`, `announcements`, `announcement-create`, `reports`, `events`, `event-create`, `event-edit`, `duty-roles`, `covers-swaps`, `week-board`, `gear`, `gear-edit`, `training`, `skills`, `branches`, `branch-edit`, `services`, `service-edit`, `gallery`, `gallery-create`, `team`. Team shots show the empty state (no demo team members).
+
+### Remaining mismatches
+- Phone lists show Filament's "Sort by" row and row checkboxes (bulk actions).
+- No view pages for most resources; rows open the edit form.
+- PC sidebar user menu (avatar + name, theme, log out) sits under "View homepage as visitor".
+- Week board keeps older chip colours (red for empty spots and cover readouts) and its card grid.
+- No "Seen by X of Y" on announcement rows (only on the admin home pinned card).
+- No form screens in the design lock; forms follow its card, button and type rules.
+- Repeater rows keep the red trash icon and reorder handle.
+- Members role dropdown shows raw role names (`member`, `branch-admin`, `super-admin`).
+- Team screenshots are empty (no demo team members).
+- Stacked phone cards start below 640px, not 768px.
+
+## Open decisions (owner)
+All items below are PENDING. None is decided. The current build is listed for each.
+1. PENDING: orange vs grey "needs action" pills. Build uses orange (`warning`). If approved, supersedes the grey "Waiting" in [[simple-ux-principles]].
+2. PENDING: week board "red only for covers" ([[admin-red-only-covers]]) vs the design-lock orange. Build keeps red chips.
+3. PENDING: Draft announcements orange or grey (build: orange). Services "Ended" grey (build: grey).
+4. PENDING: training level colours (build: Still learning grey, Can do with help orange) and "Being fixed" gear in dark red.
+5. PENDING: branch-admin substitute filled buttons: "Review join applications" on Members, "Add training" on Skills.
+6. PENDING: row button words "Open" / "Review" and sentence-case titles.
+7. PENDING: dropping the year on event dates and the time on loan history dates.
+8. PENDING: sticky Save band on phone (build: on).
+9. PENDING: plain-English label renames (Body to Message, Slug to Web address name, Alt text to Photo description, and the others listed in the S7 section of [[admin-restyle-v2]]).
+10. PENDING: Reports with no filled header button (downloads stay per card).
+11. PENDING: shared rows: Gallery "View" for branch admins; Team greyed "Edit" with tooltip.
+12. PENDING: keep the `ServiceResource::shortScheduleLabel()` helper (short mono "When" readout; edit page keeps the long label).
+13. PENDING: delete the unused `resources/views/filament/preview-site-link.blade.php` and the leftover `tests/Feature/Admin/TmpProbeTest.php`. Deleting needs owner OK.
+
+Other owner questions (PC sidebar user menu, branch-admin Members header, raw role names) are in the "Needs owner (combined)" list of [[admin-restyle-v2]].
 
 Tasks: [[admin-panel-restyle-tasks]]
 Notes / decisions: [[admin-panel-skin-no-tailwind4]] (skin without a Filament theme package), [[admins-land-on-admin]] (supersedes the landing part of [[admin-home-blade]]), [[filament-widget-styling]] (updated), [[admin-dashboard-mix]], [[admin-home-design-lock]] (design lock 2026-12-04)

@@ -107,6 +107,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[dev-live-preview]]: Vite refresh paths, VS Code tasks auto-start, `.vscode` files force-added (2026-12-03)
 - [[feature-lead-default]]: `feature-lead` is the default subagent for features and UI/UX (2026-12-03)
 - [[admin-home-design-lock]]: admin home locked to `docs/design/admin-dashboard/reference` images; brand exceptions for that page; open owner questions (2026-12-04)
+- [[admin-menu-news-on-rail]]: tablet rail keeps "News" (76px rail), elsewhere "Announcements" (2026-12-04)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -143,7 +144,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check pending; tasks in [[simple-ux-kit-tasks]])
 - [[simple-ux-gaps]]: Simple UX gap fixes after the 2026-12-02 audit (branch `feature/simple-ux-gaps`, not merged). Report: [[overnight-2026-12-02]]
 - [[member-dashboard-b]]: member dashboard "simple big cards" on phone, tablet and PC, plus pinned announcements (Phase 7 post-launch UX, done on `feature/member-dashboard-b` 2026-12-03, not merged; tasks in [[member-dashboard-b-tasks]])
-- [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; done on `feature/admin-panel-restyle` 2026-12-04, reviewed, NOT merged, owner check pending; tasks in [[admin-panel-restyle-tasks]]
+- [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; done on `feature/admin-panel-restyle` 2026-12-04, reviewed, NOT merged, owner check pending; v2 per-screen restyle (S1-S7) built 2026-12-04, awaiting owner review + reviewer fixes, 13 open owner decisions; tasks in [[admin-panel-restyle-tasks]]
+- [[admin-restyle-v2]]: admin restyle v2 report (slices S1-S7, screenshot list, remaining mismatches, summary; built 2026-12-04, not merged)
 - [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, done on `feature/admin-dashboard-mix` 2026-12-03, NOT merged, owner merge pending; tasks in [[admin-dashboard-mix-tasks]])
 
 ## Folders
