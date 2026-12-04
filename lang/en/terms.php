@@ -339,7 +339,7 @@ return [
         'replies_hint' => 'Members who have not answered yet, or said they cannot come, in the next 2 weeks.',
         'email' => 'Email',
         'email_aria' => 'Email :name',
-        'send_message_aria' => 'Send :name a private message',
+        'send_message_aria' => 'Send message to :name',
         'services' => 'Services this week',
         'services_none' => 'No services this week.',
         'cover_flag' => 'COVER',
