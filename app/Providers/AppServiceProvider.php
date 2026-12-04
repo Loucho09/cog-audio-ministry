@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\SetUserLocale;
+use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Support\LiveNotices;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -78,9 +79,20 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        // Gate::before runs ahead of every Policy: super-admin is allowed everything.
-        // Returning null for everyone else lets their Policy decide.
-        Gate::before(fn (User $user) => $user->hasRole('super-admin') ? true : null);
+        // Gate::before runs ahead of every Policy: super-admin is allowed everything, except personal member actions
+        // (answering, swapping or covering someone's duty, own availability). For those the Policy decides, so a
+        // super-admin cannot act as another member. Returning null for everyone else lets their Policy decide.
+        Gate::before(function (User $user, string $ability, array $arguments = []) {
+            if (! $user->hasRole('super-admin')) {
+                return null;
+            }
+
+            $personal = in_array($ability, ['respond', 'offerSwap', 'claim', 'cancel'], true)
+                || ($arguments[0] ?? null) === MemberUnavailability::class
+                || ($arguments[0] ?? null) instanceof MemberUnavailability;
+
+            return $personal ? null : true;
+        });
 
         // Admin "View site as visitor" mode (App\Support\SitePreview): panel admins only.
         Gate::define('preview-site', fn (User $user) => $user->hasAdminAccess());
