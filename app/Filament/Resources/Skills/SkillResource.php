@@ -5,19 +5,23 @@ namespace App\Filament\Resources\Skills;
 use App\Filament\Resources\Skills\Pages\CreateSkill;
 use App\Filament\Resources\Skills\Pages\EditSkill;
 use App\Filament\Resources\Skills\Pages\ListSkills;
+use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
 use App\Models\Skill;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class SkillResource extends Resource
@@ -51,17 +55,64 @@ class SkillResource extends Resource
         ]);
     }
 
+    private static function isSuperAdmin(): bool
+    {
+        return (bool) auth()->user()?->hasRole('super-admin');
+    }
+
+    /** Training list filtered to one skill (branch admins cannot edit skills, so this is their row action). */
+    public static function trainingUrl(Skill $skill): string
+    {
+        return TrainingRecordResource::getUrl('index', ['filters' => ['skill_id' => ['value' => $skill->getKey()]]]);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->weight('semibold'),
-                TextColumn::make('sort_order')->label('Order')->sortable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
-                TextColumn::make('training_records_count')->counts('trainingRecords')->label('Records'),
+                TextColumn::make('name')->searchable()->weight(FontWeight::SemiBold)->wrap()
+                    ->description(fn (Skill $record) => $record->description ? Str::limit($record->description, 80) : null),
+                TextColumn::make('sort_order')->label('Order')->sortable()->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])->visibleFrom('md'),
+                TextColumn::make('training_records_count')->counts('trainingRecords')->label('Records')
+                    ->formatStateUsing(fn (int $state) => trans_choice('terms.skills_list.records', $state, ['count' => $state]))
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->sortable(),
+                // Pill instead of a tick icon: blue = in use, grey = retired.
+                TextColumn::make('is_active')->label('Status')->badge()
+                    ->formatStateUsing(fn (bool $state) => $state ? __('terms.skills_list.active') : __('terms.skills_list.off'))
+                    ->color(fn (bool $state) => $state ? 'primary' : 'gray'),
             ])
             ->defaultSort('sort_order')
-            ->recordActions([EditAction::make()->iconButton()->tooltip('Edit')]);
+            ->emptyStateIcon(Heroicon::OutlinedAcademicCap)
+            ->emptyStateHeading(__('terms.skills_list.empty_heading'))
+            ->emptyStateDescription(fn () => self::isSuperAdmin()
+                ? __('terms.skills_list.empty_body_super')
+                : __('terms.skills_list.empty_body_admin'))
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label(__('terms.skills_list.add'))
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
+            // One outline button per row: Edit for whoever may edit skills, otherwise "See training" for that skill.
+            ->recordActions([
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+                Action::make('seeTraining')
+                    ->label(__('terms.skills_list.see_training'))
+                    ->color('primary')
+                    ->button()
+                    ->outlined()
+                    ->url(fn (Skill $record) => self::trainingUrl($record))
+                    ->visible(fn (Skill $record) => ! self::canEdit($record) && TrainingRecordResource::canViewAny()),
+            ]);
     }
 
     public static function getPages(): array

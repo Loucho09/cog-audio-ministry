@@ -726,6 +726,16 @@
     justify-content: flex-end;
 }
 
+/* Same box when it only holds the bulk-actions menu, which Alpine hides (inline display: none) until a row is ticked.
+   Without this, search + Filters wrap under an empty 36px band on phones (S5 gear). It comes back once a row is selected. */
+.fi-ta-header-toolbar > .fi-ta-actions:not(:has(> :not([style*="display: none"]))) {
+    display: none;
+}
+
+.fi-ta-header-toolbar:has(> .fi-ta-actions:not(:has(> :not([style*="display: none"])))) {
+    justify-content: flex-end;
+}
+
 /* Phone stacked rows: long titles wrap inside the row instead of running under the row button. */
 @media (max-width: 639.98px) {
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {

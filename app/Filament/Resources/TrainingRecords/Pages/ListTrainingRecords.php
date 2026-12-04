@@ -10,8 +10,13 @@ class ListTrainingRecords extends ListRecords
 {
     protected static string $resource = TrainingRecordResource::class;
 
+    public function getTitle(): string
+    {
+        return __('terms.admin_home.training');
+    }
+
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [CreateAction::make()->label(__('terms.training_list.new'))->icon(null)];
     }
 }
