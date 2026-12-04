@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SecurityHeaders
 {
@@ -20,7 +22,11 @@ class SecurityHeaders
 
         // Signed-in pages are personal: without this the browser Back button can show a dashboard after logout
         // on a shared phone. Visitors keep the normal cache rules.
-        if ($request->user() !== null) {
+        // Downloads (files, CSV streams) keep their own cache headers, and an existing no-store is left as is.
+        if ($request->user() !== null
+            && ! $response instanceof BinaryFileResponse
+            && ! $response instanceof StreamedResponse
+            && ! str_contains((string) $response->headers->get('Cache-Control'), 'no-store')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 

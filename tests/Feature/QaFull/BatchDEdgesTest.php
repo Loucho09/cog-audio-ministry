@@ -15,6 +15,7 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -208,4 +209,39 @@ test('signed-in pages are never stored by the browser, so Back after logout cann
     // Public pages for visitors stay cacheable by default rules.
     auth()->logout();
     expect($this->get('/join')->headers->get('Cache-Control'))->not->toContain('no-store');
+});
+
+test('no-store is not forced onto downloads, and an existing no-store is kept', function () {
+    $user = User::factory()->member(Branch::factory()->create())->create();
+    Route::middleware('web')->get('/qa-download', fn () => response()->streamDownload(fn () => print ('x'), 'a.csv', ['Cache-Control' => 'public, max-age=60']));
+    Route::middleware('web')->get('/qa-file', fn () => response()->download(base_path('composer.json'), 'c.json', ['Cache-Control' => 'public, max-age=60']));
+    Route::middleware('web')->get('/qa-own', fn () => response('ok')->header('Cache-Control', 'no-store, max-age=0'));
+
+    expect($this->actingAs($user)->get('/qa-download')->headers->get('Cache-Control'))->toContain('public')->not->toContain('no-store');
+    expect($this->actingAs($user)->get('/qa-file')->headers->get('Cache-Control'))->toContain('public')->not->toContain('no-store');
+    expect($this->actingAs($user)->get('/qa-own')->headers->get('Cache-Control'))->toContain('no-store')->not->toContain('private, no-store');
+});
+
+test('the live notification JSON route is no-store for the signed-in user', function () {
+    $user = User::factory()->member(Branch::factory()->create())->create();
+    expect($this->actingAs($user)->getJson(route('notifications.live'))->headers->get('Cache-Control'))->toContain('no-store');
+});
+
+test('a 419 never claims to be publicly cacheable, for a guest or a signed-in user', function () {
+    // The CSRF middleware answers before SecurityHeaders runs, so a 419 keeps Laravel's default "no-cache, private".
+    app()['env'] = 'local';
+    $user = User::factory()->member(Branch::factory()->create())->create();
+    $signedIn = $this->actingAs($user)->post('/duties/1/accept');
+    expect($signedIn->status())->toBe(419)->and($signedIn->headers->get('Cache-Control'))->toContain('private')->not->toContain('public');
+    auth()->logout();
+    $guest = $this->post('/login', []);
+    expect($guest->status())->toBe(419)->and($guest->headers->get('Cache-Control'))->toContain('private')->not->toContain('no-store');
+});
+
+test('array-valued emails share one login bucket and the 6th attempt from the same IP is throttled', function () {
+    foreach (range(1, 5) as $i) {
+        $this->post('/login', ['email' => ['a'], 'password' => 'x'])->assertStatus(302);
+    }
+    $this->post('/login', ['email' => ['a'], 'password' => 'x'])->assertStatus(429);
+    RateLimiter::clear('email:|127.0.0.1');
 });

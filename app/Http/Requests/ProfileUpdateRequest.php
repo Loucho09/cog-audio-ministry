@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Support\Input;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -11,7 +12,7 @@ class ProfileUpdateRequest extends FormRequest
 {
     private function emailChanged(): bool
     {
-        return mb_strtolower(is_string($this->input('email')) ? $this->input('email') : '') !== mb_strtolower($this->user()->email);
+        return mb_strtolower(Input::text($this->input('email'))) !== mb_strtolower($this->user()->email);
     }
 
     /**

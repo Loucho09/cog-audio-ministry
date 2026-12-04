@@ -250,4 +250,10 @@ return [
         'more' => 'May iba pang bagong notification.', // TODO owner check
         'see_all' => 'Tingnan lahat', // TODO owner check
     ],
+
+    // Admin reports page lists. Tagalog has no plural form here; "duty" stays English like the rest of the app.
+    'reports' => [
+        'duties_count' => ':count duty', // TODO owner check
+        'people_count' => ':count tao', // TODO owner check
+    ],
 ];
