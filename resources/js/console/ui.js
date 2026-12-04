@@ -160,7 +160,9 @@ export function createUI(root, model, audio, { reduced }) {
     function capControl(cap, get, set) {
         const tip = cap.firstElementChild;
         let hide = 0;
-        let tilt = 1 / (planeScale() * 0.9);
+        // The tilt is measured when a drag starts (below), not here: reading layout per cap during render forced a
+        // layout after every style write (about 20 forced layouts on first paint).
+        let tilt = 1 / (Math.cos((24 * Math.PI) / 180) * 0.9);
         drag(cap, (dy, ctx) => {
             if (dy === null) {
                 clearTimeout(hide);
@@ -522,19 +524,30 @@ export function createUI(root, model, audio, { reduced }) {
         let slotH = Math.round(Math.min(max, Math.max(min, (sh - 24) / 0.9 - 236)));
         setSlot(slotH);
         const sr = stage.getBoundingClientRect();
+        const slots = [...root.querySelectorAll('.cx-slot')];
+        const main = root.querySelector('.cx-capm')?.closest('.cx-slot');
         const fits = () => {
-            const slots = [...root.querySelectorAll('.cx-slot')];
             const bottomOk = slots.every((s) => s.getBoundingClientRect().bottom <= sr.bottom - 40);
-            const main = root.querySelector('.cx-capm')?.closest('.cx-slot');
             // MAIN-inside-stage rule is for phones and tablets (§9a); from lg the console is full-bleed and fades off
             // the right edge, and a shorter slot cannot pull MAIN in anyway, so it would only shrink every fader.
             const mainOk = wide.matches || !main || main.getBoundingClientRect().right + 12 <= sr.right;
             return bottomOk && mainOk;
         };
-        for (let guard = 0; guard < 80 && slotH > min && !fits(); guard++) {
-            slotH = Math.max(min, slotH - 6);
-            setSlot(slotH);
+        // Steps of 6px down from the estimate to min. Each probe writes a size and reads layout, so the steps are
+        // bisected (the fit is monotone: a shorter slot never pushes a fader lower) instead of walked one by one.
+        const base = slotH;
+        const steps = Math.max(0, Math.ceil((base - min) / 6));
+        const at = (k) => (k >= steps ? min : Math.max(min, base - 6 * k));
+        let lo = 0;
+        let hi = steps;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            setSlot(at(mid));
+            if (fits()) hi = mid;
+            else lo = mid + 1;
         }
+        slotH = at(lo);
+        setSlot(slotH);
         model.ch.forEach((_, i) => placeCap(i));
         placeMaster();
     }
@@ -547,7 +560,14 @@ export function createUI(root, model, audio, { reduced }) {
 
     render();
     fit();
-    const ro = new ResizeObserver(fit);
+    // The observer's first callback reports the size fit() just used: skip it, and only refit on a real size change.
+    let fitKey = `${stage.clientWidth}x${stage.clientHeight}`;
+    const ro = new ResizeObserver(() => {
+        const key = `${stage.clientWidth}x${stage.clientHeight}`;
+        if (key === fitKey) return;
+        fitKey = key;
+        fit();
+    });
     ro.observe(stage);
 
     return {
