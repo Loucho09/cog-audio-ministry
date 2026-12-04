@@ -8,7 +8,9 @@ use App\Filament\Resources\DutyRoles\Pages\ListDutyRoles;
 use App\Models\Branch;
 use App\Models\DutyRole;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -18,8 +20,8 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -106,13 +108,34 @@ class DutyRoleResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->withCount('eventSlots as used_on_count'))
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('branch.name')->label('Branch')->sortable()->visible(fn () => self::isSuperAdmin()),
-                TextColumn::make('sort_order')->label('Order')->sortable(),
-                TextColumn::make('used_on_count')->label('Used on')->suffix(' events')->sortable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
+                TextColumn::make('name')->searchable()->sortable()->wrap()->weight(FontWeight::Medium),
+                TextColumn::make('branch.name')->label('Branch')->sortable()->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
+                TextColumn::make('sort_order')->label('Order')->sortable()->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('md'),
+                TextColumn::make('used_on_count')
+                    ->label('Used on')
+                    ->formatStateUsing(fn (int $state) => $state.' '.($state === 1 ? 'event' : 'events'))
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->sortable(),
+                // Pill instead of a tick icon: blue = in use for new events, grey = turned off.
+                TextColumn::make('is_active')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state) => $state ? 'Active' : 'Off')
+                    ->color(fn (bool $state) => $state ? 'primary' : 'gray'),
             ])
             ->defaultSort('sort_order')
+            ->emptyStateIcon(Heroicon::OutlinedUserGroup)
+            ->emptyStateHeading('No duty roles yet')
+            ->emptyStateDescription('Duty roles are the jobs on a service, like sound desk or camera. Add one so you can fill spots on events.')
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label('Add a duty role')
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -120,7 +143,13 @@ class DutyRoleResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
             ])
             ->recordActions([
-                EditAction::make()->iconButton()->tooltip('Edit'),
+                // One outline button per row (no ⋮: delete lives on the edit page and in the bulk menu).
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

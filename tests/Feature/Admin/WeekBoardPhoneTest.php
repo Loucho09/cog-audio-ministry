@@ -134,7 +134,7 @@ it('keeps red for covers only: the EMPTY readout and empty-spot chips use blue, 
     expect($chip[0])->not->toContain('accent')->not->toContain('live');
 });
 
-it('keeps PC/tablet seat chips for empty and declined spots blue, while the covers box stays red', function () {
+it('keeps PC/tablet seat chips for empty and declined spots blue, and the covers box flat with an orange tag (restyle v2)', function () {
     [$cover, $coverRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
     [$declined, $declinedRole] = wbpEvent($this->branch, $this->monday, 2, '19:00', 'Salvation Night', 'Lights');
     wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night', 'Camera');
@@ -153,5 +153,29 @@ it('keeps PC/tablet seat chips for empty and declined spots blue, while the cove
     expect($declinedChip[1])->not->toContain('accent')->not->toContain('live')->toContain('border-dashed border-primary')
         ->and($emptyChip[1])->not->toContain('accent')->not->toContain('live')->toContain('border-dashed border-primary');
 
-    expect($html)->toMatch('#<section id="covers"[^>]*border-accent/40#');
+    expect($html)->toMatch('#<section id="covers"[^>]*border-border#')->not->toMatch('#<section id="covers"[^>]*border-accent#');
+});
+
+it('shows a fill bar per service with a mono count, orange when a cover waits (restyle v2)', function () {
+    [$full, $fullRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
+    [$open] = wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night');
+    $assignment = DutyAssignment::factory()->create(['event_id' => $full->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $fullRole->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::SwapRequested]);
+    DutySwap::create(['branch_id' => $this->branch->id, 'duty_assignment_id' => $assignment->id, 'offered_by' => $assignment->user_id, 'claimed_by' => User::factory()->member($this->branch)->create()->id, 'status' => SwapStatus::Claimed, 'claimed_at' => now()]);
+
+    $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()
+        ->assertSee('data-fill-bar', false)
+        ->assertSee('1/1')->assertSee('0/1')
+        ->assertSee('bg-warn-bar', false)
+        ->assertSee('Waiting for admin OK')
+        ->getContent();
+
+    // The cover card keeps Approve as an outline button; "Send to members" stays the one filled button.
+    expect($html)->not->toContain('tone-needs-you');
+});
+
+it('keeps the fill bar on own branch only: another branch admin cannot open this board', function () {
+    wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night');
+    $other = User::factory()->branchAdmin(Branch::factory()->create())->create();
+
+    $this->actingAs($other)->get(($this->url)(['branch' => $this->branch->id]))->assertDontSee('Revival Night');
 });

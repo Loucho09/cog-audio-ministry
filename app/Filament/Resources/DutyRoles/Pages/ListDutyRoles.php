@@ -10,10 +10,15 @@ class ListDutyRoles extends ListRecords
 {
     protected static string $resource = DutyRoleResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Duty roles';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label('New duty role')->icon(null),
         ];
     }
 }

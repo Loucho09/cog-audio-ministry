@@ -176,3 +176,23 @@ it('shows the claimed live swap count as the nav badge, scoped to the branch', f
     $this->actingAs(User::factory()->branchAdmin(Branch::factory()->create())->create());
     expect(DutySwapResource::getNavigationBadge())->toBeNull();
 });
+
+it('shows Approve as the row button, Reject in the menu and a mono date (restyle v2)', function () {
+    $swap = swapFixture($this->branchA);
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListDutySwaps::class)
+        ->assertTableActionVisible('approve', $swap)
+        ->assertTableActionVisible('reject', $swap)
+        ->assertSee('cog-mono', false)
+        ->assertSee('Claimed');
+});
+
+it('shows a friendly empty state with a week board link', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListDutySwaps::class)
+        ->assertSee('No covers or swaps waiting')
+        ->assertSee('Open week board')
+        ->assertSee(route('roster.board'), false);
+});

@@ -85,3 +85,28 @@ Branch: `feature/admin-panel-restyle` (not committed by the builder; main sessio
 ### Needs owner
 - Draft announcements use the orange "needs action" pill (it isn't posted yet). Keep, or grey?
 - Reports: OK without a filled header button (downloads stay in each card)?
+
+## S4: Events, Duty roles, Covers & swaps, Week board, 2026-12-04
+
+### What changed
+- `app/Filament/Resources/Events/EventResource.php`: name medium + wraps; "Starts" mono and muted (`Sat, Dec 5 · 5:30 PM`, no year so it fits a phone row); "Spots filled" is now a mono pill (`3 / 4`): blue = all filled, orange = spots still empty, grey = no spots set. Branch only for super-admin from tablet. One outline row button ("Edit", or "Open" for started read-only events), Delete in the ⋮ menu (keeps its confirm text). Empty state "No events yet" + outline "Add event". Labelled "Filters" button.
+- `app/Filament/Resources/Events/Pages/ListEvents.php`: header = outline "Generate events" (grey, no icon) + filled "New event" (the only filled button). The `?action=generate` link from the empty week board still works.
+- `app/Filament/Resources/DutyRoles/DutyRoleResource.php` + `Pages/ListDutyRoles.php`: title "Duty roles" (was "Duty Roles"), filled "New duty role". Order + "Used on" (`32 events`) mono; Active tick icon replaced by a pill (Active = blue, Off = grey). One outline "Edit" per row. Empty state "No duty roles yet" + "Add a duty role".
+- `app/Filament/Resources/DutySwaps/DutySwapResource.php` + `Pages/ListDutySwaps.php`: title "Covers & swaps" (was "Swaps"). Columns: Event (bold) with the duty role under it, "When" mono, "Cover" (`Offered by → Covered by`, "No one yet"), status pill (Claimed = orange needs your OK, Approved = blue, Open / Rejected / Cancelled = grey), "Offered to cover" mono (PC only). Row button = outline "Approve"; Reject in the ⋮ menu (both keep their confirm + rule checks). No filled buttons on this screen. Empty state "No covers or swaps waiting" + outline "Open week board".
+- `resources/views/roster/board.blade.php` (Week board): kicker muted, title 30px bold. "N spots still empty" is an orange mono tag (was blue info pill). Covers card is a flat card with a 1px border (was red border) and an orange "Waiting for admin OK" tag; Approve is now an outline primary button so "Send to members" stays the one filled button. Every service card (PC/tablet) has the admin-home "Services this week" fill bar under the name: one segment per seat, blue = someone on it, orange = cover waiting for OK, grey = empty, plus a mono `3/4` count (blue when full, orange when short). Phone card header shows the same bar.
+- Tests: `tests/Feature/Admin/EventResourceTest.php`, `DutyRoleResourceTest.php`, `DutySwapResourceTest.php` (row button + menu, mono, empty states), `WeekBoardPhoneTest.php` (fill bar + orange cover tag, cross-branch board denial; the old "covers box stays red" test now expects the flat card).
+
+### Screenshots (`docs/design/admin-dashboard/reference/`)
+`built-events-1440.png`, `-834`, `-390` (S1 shots overwritten), `built-duty-roles-*`, `built-covers-swaps-*`, `built-week-board-*`, each also `-dark`.
+
+### Not matching yet
+- Week board phone readout ("23 EMPTY" blue, "1 COVER" red), phone service chips (blue empty / red cover edge) and PC seat chips ("CAN'T MAKE IT" etc.) keep the older board colours (decision "red only for covers"); only the header tag and covers card moved to orange. Left as is because tests and an earlier owner decision cover them.
+- Week board is still a card grid with seat chips (needed to assign people), not service rows; the fill bar gives the "Services this week" look per card.
+- Duty roles phone rows show Filament's bulk-select checkbox top right (bulk delete is the only delete for roles); no ⋮ menu there because there is no second row action.
+- Events date column drops the year (fits phone rows); past events from an earlier year read the same as this year.
+- Phone lists still show Filament's "Sort by" row.
+- Swap status words come from `SwapStatus::label()` ("Claimed"); a friendlier "Waiting for your OK" would change shared labels (member side too).
+
+### Needs owner
+- Week board colours: move the phone readout, service chips and seat chips to the design-lock orange for empty spots / covers too (changes the "red only for covers" decision), or keep them?
+- Events "Starts" without the year: OK?

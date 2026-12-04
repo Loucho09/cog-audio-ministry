@@ -13,7 +13,6 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Support\Icons\Heroicon;
 
 class ListEvents extends ListRecords
 {
@@ -24,7 +23,9 @@ class ListEvents extends ListRecords
         return [
             Action::make('generate')
                 ->label('Generate events')
-                ->icon(Heroicon::OutlinedSparkles)
+                // Outline: "New event" is the page's one filled button.
+                ->color('gray')
+                ->outlined()
                 ->modalDescription('Creates events from the active service schedule. Dates already covered are skipped. Up to 3 months at a time.')
                 // The empty week board links here with ?action=generate (Filament opens this form) and its branch in actionArguments.
                 // Filled with this month (from today, since past dates are not allowed) and the board's branch.
@@ -66,7 +67,7 @@ class ListEvents extends ListRecords
 
                     Notification::make()->success()->title("{$count} events created")->send();
                 }),
-            CreateAction::make(),
+            CreateAction::make()->label('New event')->icon(null),
         ];
     }
 }
