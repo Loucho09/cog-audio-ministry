@@ -38,7 +38,7 @@ class RosterBoardController extends Controller
         try {
             $week = $this->board->week(
                 $user,
-                WeekBoard::mondayOf($request->query('week')),
+                WeekBoard::mondayOf(is_string($request->query('week')) ? $request->query('week') : null),
                 $request->integer('branch') ?: null,
             );
         } catch (RosterRuleViolation $e) {
