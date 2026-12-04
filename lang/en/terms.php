@@ -485,6 +485,7 @@ return [
         'note_label' => 'Add a short note if something is wrong (optional)',
         'note_hint' => 'Example: the left cable is missing.',
         'return_for_them' => 'Return for them',
+        'stickers_pick' => 'Pick the gear you want stickers for, then choose Print QR labels.', // TODO owner check
         'scan_title' => 'Scan gear',
         'scan_lead' => 'Point the camera at the QR sticker, or type the code printed under it.',
         'help_title' => 'Need help?',

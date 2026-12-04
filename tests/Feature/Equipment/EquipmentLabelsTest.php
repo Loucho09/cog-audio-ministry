@@ -133,3 +133,13 @@ it('refuses a label sheet for more than 200 selected items', function () {
         ->callTableBulkAction('printQrLabels', $items)
         ->assertNotified('Select up to 200 items per label sheet.');
 });
+
+it('sends a broken sticker link back to the gear list with a message saying what to do', function () {
+    $this->actingAs($this->admin)
+        ->get(route('equipment.labels', ['ids' => 'abc']))
+        ->assertRedirect(EquipmentItemResource::getUrl('index'))
+        ->assertSessionHasErrors('ids.0');
+
+    // Filament keeps the toast in a session mailbox; the browser check (QA step 4) saw it on the gear list.
+    expect(session()->has('filament.notifications'))->toBeTrue();
+});
