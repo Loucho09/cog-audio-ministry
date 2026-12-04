@@ -188,6 +188,9 @@ class EquipmentItemResource extends Resource
             ->label('Mark returned')
             ->icon(Heroicon::OutlinedArrowUturnLeft)
             ->visible($isVisible)
+            // Same rule EquipmentLoanService::return enforces: the borrower, or an admin of the item's branch.
+            // Hidden (not a failing toast) when not allowed; the service still checks on submit.
+            ->authorize(fn (Model $record): bool => self::canMarkReturned($resolveItem($record)))
             ->modalHeading('Mark returned')
             ->schema([
                 ToggleButtons::make('condition')
@@ -215,6 +218,33 @@ class EquipmentItemResource extends Resource
 
                 Notification::make()->success()->title('Marked as returned')->send();
             });
+    }
+
+    /** Borrower of the open loan, or anyone allowed to manage the item (branch-admin of its branch; super-admin via Gate::before). */
+    private static function canMarkReturned(?EquipmentItem $item): bool
+    {
+        $user = auth()->user();
+
+        if ($item === null || $user === null) {
+            return false;
+        }
+
+        return (int) $item->openLoan?->user_id === (int) $user->id || $user->can('update', $item);
+    }
+
+    /** "Microphone · SN 12345": category, plus the serial (mono, muted) when one is set. */
+    private static function nameLine(EquipmentItem $record): HtmlString|string|null
+    {
+        if (blank($record->serial_no)) {
+            return $record->category;
+        }
+
+        // Below PC size the serial drops to its own line (admin-skin.css, .cog-serial) so it never splits or runs under the row button.
+        $serial = '<span class="cog-mono">SN '.e($record->serial_no).'</span>';
+
+        return new HtmlString(blank($record->category)
+            ? $serial
+            : e($record->category).'<span class="cog-serial"><span class="cog-serial-sep"> · </span>'.$serial.'</span>');
     }
 
     /** An open loan whose due date has passed. Uses the eager-loaded openLoan (no extra query). */
@@ -251,7 +281,7 @@ class EquipmentItemResource extends Resource
                 TextColumn::make('name')
                     ->weight(FontWeight::SemiBold)
                     ->wrap()
-                    ->description(fn (EquipmentItem $record) => $record->category)
+                    ->description(fn (EquipmentItem $record) => self::nameLine($record))
                     ->searchable(['name', 'category', 'serial_no'])
                     ->sortable(),
                 TextColumn::make('branch.name')
@@ -279,8 +309,7 @@ class EquipmentItemResource extends Resource
                     ->description(fn (EquipmentItem $record) => ($line = self::loanLine($record))
                         ? new HtmlString('<span class="cog-mono">'.e($line).'</span>')
                         : null),
-                // Serial numbers stay searchable through the name column search (no column toggle button).
-                TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('xl'),
+                TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('lg'),
             ])
             ->defaultSort('name')
             ->searchPlaceholder('Search gear')

@@ -12,6 +12,7 @@ use App\Models\Skill;
 use App\Models\TrainingRecord;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 // Admin restyle v2 S5: Gear, Training and Skills lists.
@@ -49,6 +50,30 @@ it('shows one row button per gear item: Mark returned while out, Edit on the she
         ->assertTableActionVisible('qrLabel', $shelf)
         ->assertSee('New gear')
         ->assertSee('cog-mono', false);
+});
+
+it('shows the serial number on the name line when one is set', function () {
+    $withSerial = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id, 'category' => 'Microphone', 'serial_no' => 'SN-REVIEW-777']);
+    EquipmentItem::factory()->create(['branch_id' => $this->branchA->id, 'serial_no' => null]);
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListEquipment::class)
+        ->assertCanSeeTableRecords([$withSerial])
+        ->assertSee('Microphone')
+        ->assertSee('SN SN-REVIEW-777');
+});
+
+it('hides Mark returned when the user may not return the item', function () {
+    $out = EquipmentItem::factory()->create(['branch_id' => $this->branchA->id]);
+    lendItem($out);
+    $this->actingAs($this->admin);
+
+    // Deny managing gear (the same rule EquipmentLoanService::return enforces for a non-borrower).
+    Gate::before(fn ($user, string $ability, array $args) => $ability === 'update' && ($args[0] ?? null) instanceof EquipmentItem ? false : null);
+
+    Livewire::test(ListEquipment::class)
+        ->assertCanSeeTableRecords([$out])
+        ->assertTableActionHidden('markReturned', $out);
 });
 
 it('marks overdue gear with the problem pill and the due date', function () {

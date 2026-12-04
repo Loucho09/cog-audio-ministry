@@ -230,3 +230,12 @@ Shared chrome (PC sidebar, tablet rail, phone bottom bar + More sheet, page fram
 16. (S7) Sticky Save band on phones above the bottom bar: keep, or plain button at the end of the form?
 17. (S7) Users role select shows raw role names; friendlier labels touch the roles UI. Change?
 18. (S7) Sentence-case titles ("Edit gear item", "Create event") and the renamed field labels listed in S7. OK?
+
+## Review fixes (2026-12-04)
+Owner-approved fixes from the reviewer, one commit on `feature/admin-panel-restyle`.
+1. Gear list: the name's sub line shows the serial again, mono: "Microphone · SN DAS-0003". Below PC size (< 1024px) the serial drops to its own line (`.cog-serial` in `admin-skin.css`) so it never splits mid-number or runs under the "Mark returned" button on phones. `location` now shows from `lg` (1024px, tablet landscape) instead of `xl`. `md` was tried: the 834px table overflowed sideways (705px in a 686px box), so 834 keeps location hidden (search still finds it).
+2. "Mark returned" now uses `->authorize()` with the same rule as `EquipmentLoanService::return` (the borrower, or whoever may manage the item: branch-admin of its branch, super-admin). Hidden instead of failing with a toast; the service check stays.
+3. Phone stacked tables: column labels are visually hidden (sr-only pattern) instead of `display: none`, so screen readers still read them. Looks the same.
+4. New tests: shared Gallery/Team rows hide Delete for branch-admins; own-branch gallery row Delete works; branch-admin cannot delete a branch (hidden + policy); main branch row Delete hidden; Mark returned hidden when not allowed; serial shows on the name line.
+5. `AdminPanelProvider`: `->sidebarWidth()` and the "Brand skin" comment on separate lines.
+Screenshots re-shot: `built-gear-{1440,834,390}(-dark).png`.
