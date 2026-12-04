@@ -3,6 +3,7 @@
 use App\Models\Branch;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Vite;
 
 test('an unknown url renders the branded 404 page, not the default one', function () {
     config(['app.debug' => false]);
@@ -69,4 +70,12 @@ test('the 500 page never prints the exception message', function () {
 
     $this->view('errors.500', ['exception' => new RuntimeException('internal detail xyz')])
         ->assertDontSee('internal detail xyz');
+});
+
+test('the 500 page still renders when the Vite build is missing (bad deploy)', function () {
+    Vite::useManifestFilename('missing-manifest.json');
+
+    $this->view('errors.500')
+        ->assertSee('Something went wrong on our side')
+        ->assertDontSee('/build/assets/', false);
 });
