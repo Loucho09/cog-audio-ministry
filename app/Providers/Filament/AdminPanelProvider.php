@@ -64,7 +64,8 @@ class AdminPanelProvider extends PanelProvider
             // Admin restyle v2 (brain/Reports/admin-restyle-v2.md): no top bar, like the design lock. The sidebar holds the brand, the menu,
             // "View homepage as visitor" and the user menu (Filament moves it there); below PC size the rail / bottom bar take over.
             ->topbar(false)
-            ->sidebarWidth('13.75rem')            // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
+            ->sidebarWidth('13.75rem')
+            // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
             // 500 signal, 400 dark primary), Slate = the brand inks. Self-hosted fonts come from tokens.css via the skin.
             // Status colours (admin restyle v2, same as the admin home tags): blue = good / done, orange = needs action, grey = neutral,
             // dark red = problem. Never green or amber. The soft pill look is in admin-skin.css (section 9), using the brand tokens.

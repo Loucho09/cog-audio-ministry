@@ -176,3 +176,42 @@ it('keeps members and visitors out of the services, gallery and team lists', fun
         $this->get($url)->assertRedirect(route('dashboard'));
     }
 });
+
+// Review fixes (admin restyle v2).
+
+it('hides the row Delete on shared gallery photos and team members for a branch admin', function () {
+    $photo = GalleryImage::factory()->create(['branch_id' => null]);
+    $person = TeamMember::factory()->create(['branch_id' => null]);
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListGalleryImages::class)->assertTableActionHidden('delete', $photo);
+    Livewire::test(ListTeamMembers::class)->assertTableActionHidden('delete', $person);
+});
+
+it('deletes one own-branch gallery photo from the row', function () {
+    $mine = GalleryImage::factory()->create(['branch_id' => $this->branchA->id]);
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListGalleryImages::class)->callTableAction('delete', $mine);
+
+    expect(GalleryImage::find($mine->id))->toBeNull();
+});
+
+it('does not let a branch admin delete a branch from the row menu', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListBranches::class)
+        ->assertTableActionHidden('delete', $this->branchA);
+
+    expect($this->admin->can('delete', $this->branchA))->toBeFalse()
+        ->and(Branch::find($this->branchA->id))->not->toBeNull();
+});
+
+it('hides the row Delete on the main branch', function () {
+    $main = Branch::factory()->create(['is_main' => true]);
+    $this->actingAs($this->super);
+
+    Livewire::test(ListBranches::class)->assertTableActionHidden('delete', $main);
+
+    expect(Branch::find($main->id))->not->toBeNull();
+});

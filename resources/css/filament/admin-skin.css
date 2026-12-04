@@ -586,8 +586,17 @@
         padding: 0.875rem 1rem;
     }
 
+    /* Visually hidden (sr-only), so screen readers still read the column label. */
     .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-label {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border-width: 0;
     }
 
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {
@@ -643,6 +652,21 @@
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-ac-action,
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-link {
         min-height: 2.75rem;
+    }
+}
+
+/* Gear list: "Microphone · SN 12345" on one line at PC size; below it the serial sits on its own line (no split serials). */
+.cog-serial {
+    white-space: nowrap;
+}
+
+@media (max-width: 1023.98px) {
+    .cog-serial {
+        display: block;
+    }
+
+    .cog-serial-sep {
+        display: none;
     }
 }
 
