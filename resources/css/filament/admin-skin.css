@@ -424,6 +424,13 @@
     .fi-input-wrp {
         min-height: 44px;
     }
+
+    /* The back link in the breadcrumb line ("Gallery" > New) is a real link: give it a thumb-sized hit area. */
+    .fi-breadcrumbs ol li a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }
 
 /* ---- 8. Page frame (admin restyle v2): every list / create / edit / custom page ------------------------------------ */
