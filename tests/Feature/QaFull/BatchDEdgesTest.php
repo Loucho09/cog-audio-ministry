@@ -1,0 +1,178 @@
+<?php
+
+use App\Actions\ApproveJoinApplication;
+use App\Actions\RejectJoinApplication;
+use App\Exceptions\JoinApplicationReviewException;
+use App\Models\Branch;
+use App\Models\EquipmentItem;
+use App\Models\JoinApplication;
+use App\Models\User;
+use App\Notifications\WelcomeSetPassword;
+use App\Support\QrLabel;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Spatie\Permission\Models\Role;
+
+beforeEach(function () {
+    RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
+    foreach (['super-admin', 'branch-admin', 'member'] as $r) {
+        Role::findOrCreate($r, 'web');
+    }
+});
+
+function qaJoin(array $o = []): array
+{
+    return array_merge([
+        'full_name' => 'Juan Dela Cruz', 'roles' => ['sound'], 'special_events' => '1', 'experience' => 'some',
+        'contact_number' => '09171234567', 'email' => 'juan@example.com', 'branch_id' => Branch::factory()->create()->id,
+        'consent' => '1', 'website' => '',
+    ], $o);
+}
+
+test('join accepts Tagalog and emoji text and stores HTML as text', function () {
+    $b = Branch::factory()->create();
+    $this->post('/join', qaJoin(['branch_id' => $b->id, 'full_name' => 'Muñoz Peña Niño', 'message' => 'Salamat po 🙏 <script>alert(1)</script>']))
+        ->assertSessionHasNoErrors()->assertRedirect(route('join.thanks'));
+    $app = JoinApplication::first();
+    expect($app->full_name)->toBe('Muñoz Peña Niño')->and($app->message)->toContain('<script>');
+});
+
+test('join limits: name 81, age 0 and 121, note 501, http facebook link, one-word name', function (array $o, string $field) {
+    $this->post('/join', qaJoin($o))->assertSessionHasErrors($field);
+    expect(JoinApplication::count())->toBe(0);
+})->with([
+    'long name' => [['full_name' => str_repeat('a', 40).' '.str_repeat('b', 41)], 'full_name'],
+    'one word' => [['full_name' => 'Juan'], 'full_name'],
+    'age zero' => [['age' => 0], 'age'],
+    'age 121' => [['age' => 121], 'age'],
+    'age text' => [['age' => 'abc'], 'age'],
+    'long note' => [['message' => str_repeat('x', 501)], 'message'],
+    'http link' => [['facebook_url' => 'http://facebook.com/x'], 'facebook_url'],
+    'js link' => [['facebook_url' => 'javascript:alert(1)'], 'facebook_url'],
+    'no consent' => [['consent' => null], 'consent'],
+    'array email' => [['email' => ['a@b.c']], 'email'],
+    'array name' => [['full_name' => ['a b']], 'full_name'],
+]);
+
+test('join survives array and odd inputs without a server error', function () {
+    foreach ([['contact_number' => ['1']], ['roles' => 'sound'], ['available_services' => 'x'], ['branch_id' => ['1']], ['experience' => ['some']]] as $o) {
+        expect($this->post('/join', qaJoin($o))->status())->toBeIn([302, 422]);
+    }
+});
+
+test('join double submit saves one application', function () {
+    $p = qaJoin();
+    $this->post('/join', $p)->assertRedirect(route('join.thanks'));
+    $this->post('/join', $p)->assertSessionHasErrors('email');
+    expect(JoinApplication::count())->toBe(1);
+});
+
+test('join email is case-insensitive duplicate of a member', function () {
+    User::factory()->create(['email' => 'juan@example.com']);
+    $this->post('/join', qaJoin(['email' => ' JUAN@Example.COM ']))->assertSessionHasErrors('email');
+});
+
+test('two admins approving the same application: one account, second told kindly', function () {
+    Notification::fake();
+    $b = Branch::factory()->create();
+    $a1 = User::factory()->branchAdmin($b)->create();
+    $a2 = User::factory()->branchAdmin($b)->create();
+    $app = JoinApplication::factory()->pending()->create(['branch_id' => $b->id, 'email' => 'x@example.test']);
+    $stale = JoinApplication::find($app->id);
+
+    app(ApproveJoinApplication::class)->handle($app, $a1);
+    expect(fn () => app(ApproveJoinApplication::class)->handle($stale, $a2))->toThrow(JoinApplicationReviewException::class);
+    expect(fn () => app(RejectJoinApplication::class)->handle($stale, $a2))->toThrow(JoinApplicationReviewException::class);
+    expect(User::where('email', 'x@example.test')->count())->toBe(1)->and($app->fresh()->status)->toBe('approved');
+    Notification::assertSentToTimes(User::where('email', 'x@example.test')->first(), WelcomeSetPassword::class, 1);
+});
+
+test('rejected application cannot be approved afterwards', function () {
+    $b = Branch::factory()->create();
+    $a1 = User::factory()->branchAdmin($b)->create();
+    $app = JoinApplication::factory()->pending()->create(['branch_id' => $b->id]);
+    app(RejectJoinApplication::class)->handle($app, $a1);
+    expect(fn () => app(ApproveJoinApplication::class)->handle($app->fresh(), $a1))->toThrow(JoinApplicationReviewException::class);
+    expect(User::where('email', $app->email)->exists())->toBeFalse();
+});
+
+test('set-password link works once, then is refused; expired after 3 days', function () {
+    $user = User::factory()->create();
+    $token = Password::broker('invites')->createToken($user);
+    $this->post('/reset-password', ['token' => $token, 'email' => $user->email, 'password' => 'new-Password-123', 'password_confirmation' => 'new-Password-123'])->assertSessionHasNoErrors();
+    $this->post('/reset-password', ['token' => $token, 'email' => $user->email, 'password' => 'other-Password-123', 'password_confirmation' => 'other-Password-123'])->assertSessionHasErrors('email');
+
+    $user2 = User::factory()->create();
+    $t2 = Password::broker('invites')->createToken($user2);
+    $this->travel(4)->days();
+    $this->post('/reset-password', ['token' => $t2, 'email' => $user2->email, 'password' => 'new-Password-123', 'password_confirmation' => 'new-Password-123'])->assertSessionHasErrors('email');
+});
+
+test('login: email is trimmed and case-insensitive; guests hitting logout get a safe answer', function () {
+    $u = User::factory()->create(['email' => 'abc@example.com']);
+    $this->post('/login', ['email' => ' abc@example.com ', 'password' => 'password'])->assertSessionHasNoErrors();
+    $this->assertAuthenticated();
+    $this->post('/logout')->assertRedirect('/');
+    $this->assertGuest();
+    $this->post('/logout')->assertRedirect();
+    expect($this->get('/dashboard')->status())->toBe(302);
+});
+
+test('login with array credentials is a validation error, not a 500', function () {
+    $this->post('/login', ['email' => ['a'], 'password' => ['b']])->assertSessionHasErrors();
+});
+
+test('profile: long name, HTML name, upper-case email, duplicate email', function () {
+    $u = User::factory()->create();
+    $other = User::factory()->create(['email' => 'taken@example.com']);
+    $this->actingAs($u)->patch('/profile', ['name' => str_repeat('a', 256), 'email' => $u->email])->assertSessionHasErrors('name');
+    $this->actingAs($u)->patch('/profile', ['name' => 'Niño <b>x</b>', 'email' => $u->email])->assertSessionHasNoErrors();
+    $this->actingAs($u)->patch('/profile', ['name' => 'N', 'email' => 'TAKEN@example.com', 'current_password' => 'password'])->assertSessionHasErrors('email');
+    $this->actingAs($u)->get('/profile')->assertDontSee('<b>x</b>', false);
+});
+
+test('settings reject unknown locale and theme, and guests are sent to login', function () {
+    $u = User::factory()->create();
+    $this->patch('/settings', ['locale' => 'en'])->assertRedirect(route('login'));
+    $this->actingAs($u)->patch('/settings', ['locale' => 'xx'])->assertSessionHasErrors('locale');
+    $this->actingAs($u)->patch('/settings', ['theme' => 'neon'])->assertSessionHasErrors('theme');
+});
+
+test('scanner accepts messy codes and refuses junk without leaking', function () {
+    $b = Branch::factory()->create();
+    $m = User::factory()->member($b)->create();
+    $item = EquipmentItem::factory()->create(['branch_id' => $b->id]);
+    $code = app(QrLabel::class)->shortCode($item);
+    foreach ([strtolower($code), '  '.$code.'  '] as $c) {
+        $this->actingAs($m)->post(route('equipment.scanner.code'), ['code' => $c])->assertRedirect(route('equipment.scan', $item));
+    }
+    foreach (['<script>', str_repeat('9', 30), 'EQ-', 'EQ-0', '😀'] as $c) {
+        $this->actingAs($m)->post(route('equipment.scanner.code'), ['code' => $c])->assertSessionHasErrors('code');
+    }
+    $this->actingAs($m)->get('/e/not-a-token')->assertNotFound();
+});
+
+test('return: bad condition, long note and HTML note are handled', function () {
+    $b = Branch::factory()->create();
+    $m = User::factory()->member($b)->create();
+    $item = EquipmentItem::factory()->create(['branch_id' => $b->id]);
+    $this->actingAs($m)->post(route('equipment.borrow', $item))->assertSessionHas('status');
+    $this->actingAs($m)->post(route('equipment.borrow', $item))->assertSessionHas('error');
+    $this->actingAs($m)->post(route('equipment.return', $item), ['condition' => 'zzz'])->assertSessionHasErrors('condition');
+    $this->actingAs($m)->post(route('equipment.return', $item), ['condition' => 'ok', 'note' => str_repeat('x', 501)])->assertSessionHasErrors('note');
+    $this->actingAs($m)->post(route('equipment.return', $item), ['condition' => 'ok', 'note' => ['a']])->assertSessionHasErrors('note');
+    $this->actingAs($m)->post(route('equipment.return', $item), ['condition' => 'ok', 'note' => '<script>x</script>'])->assertSessionHas('status');
+    $this->actingAs($m)->post(route('equipment.return', $item), ['condition' => 'ok'])->assertSessionHas('error');
+});
+
+test('labels page handles junk ids with a validation error, not a 500', function () {
+    $b = Branch::factory()->create();
+    $a = User::factory()->branchAdmin($b)->create();
+    $item = EquipmentItem::factory()->create(['branch_id' => $b->id]);
+    foreach (['abc', '0', '-1', '1.5', ',,,', ''] as $ids) {
+        expect($this->actingAs($a)->get('/admin/equipment/labels?ids='.$ids)->status())->toBeIn([302, 404, 422]);
+    }
+    $this->actingAs($a)->get('/admin/equipment/labels?ids[]='.$item->id.'&ids[]=zz')->assertSessionHasErrors();
+    $this->actingAs($a)->get('/admin/equipment/labels?ids='.$item->id.',99999')->assertOk();
+});
