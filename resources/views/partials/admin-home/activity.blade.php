@@ -5,7 +5,7 @@
     @forelse ($activity as $entry)
         <div class="{{ $loop->index >= 2 ? 'hidden md:flex' : 'flex' }} flex-col gap-0.5 text-sm xl:flex-row xl:items-start xl:justify-between xl:gap-2.5">
             @if ($entry->url)
-                <a href="{{ $entry->url }}" class="min-w-0 break-words text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ $entry->text }}</a>
+                <a href="{{ $entry->url }}" class="flex min-h-11 min-w-0 items-center break-words text-text hover:underline xl:min-h-0 xl:items-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ $entry->text }}</a>
             @else
                 <span class="min-w-0 break-words text-text">{{ $entry->text }}</span>
             @endif
