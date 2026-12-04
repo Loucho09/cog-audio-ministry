@@ -21,7 +21,7 @@ it('lets a member mark a date and see it on the dashboard', function () {
     expect(MemberUnavailability::where('user_id', $me->id)->where('part', 'am')->count())->toBe(1);
 
     $this->get('/dashboard')->assertOk()
-        ->assertSee('My availability')
+        ->assertSee("Days I can't serve")
         ->assertSee('Family trip')
         ->assertSee('3:00 PM');
 });
@@ -94,4 +94,18 @@ it('validates the 6-month limit on the route', function () {
 it('redirects guests to login', function () {
     $this->post(route('availability.store'), [])->assertRedirect('/login');
     $this->delete(route('availability.destroy', 1))->assertRedirect('/login');
+});
+
+it('shows a date error right under the date field, not as a list above the form', function () {
+    $me = dashMember();
+
+    $html = $this->actingAs($me)->from('/dashboard')->followingRedirects()
+        ->post(route('availability.store'), ['date' => now()->subDays(2)->toDateString(), 'part' => 'am'])
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->toMatch('/id="availability-date"[^>]*aria-invalid="true"[^>]*aria-describedby="availability-date-error"/')
+        ->and($html)->toMatch('/<ul[^>]*id="availability-date-error" role="alert"/')
+        ->and($html)->not->toContain('list-inside list-disc')
+        ->and($html)->toContain('Add a day I can&#039;t serve');
 });
