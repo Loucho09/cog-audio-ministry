@@ -305,6 +305,8 @@ class EquipmentItemResource extends Resource
                 TextColumn::make('borrowed_by')
                     ->label('Borrowed by')
                     ->state(fn (EquipmentItem $record) => $record->openLoan?->borrower?->name)
+                    // Empty cell (not on loan): no row link to click.
+                    ->disabledClick(fn (EquipmentItem $record) => ! $record->openLoan?->borrower)
                     ->wrap()
                     ->description(fn (EquipmentItem $record) => ($line = self::loanLine($record))
                         ? new HtmlString('<span class="cog-mono">'.e($line).'</span>')

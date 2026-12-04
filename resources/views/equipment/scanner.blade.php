@@ -1,5 +1,5 @@
 @php
-    $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
+    $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
     $btnGhost = 'inline-flex min-h-12 items-center justify-center rounded-console border border-border bg-surface px-5 text-sm font-semibold text-text transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 @endphp
 

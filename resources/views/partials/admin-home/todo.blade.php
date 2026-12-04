@@ -54,7 +54,7 @@
                                     <button type="submit" aria-label="{{ $item->actionLabel }}: {{ $item->title }}" class="{{ $btn }} {{ $style }}"><x-loading-label :loading-text="__('Saving…')">{{ $item->actionLabel }}</x-loading-label></button>
                                 </form>
                             @else
-                                <a href="{{ $item->actionUrl }}" aria-label="{{ $item->actionLabel }}: {{ $item->title }}" class="{{ $btn }} {{ $style }}">
+                                <a href="{{ $item->actionUrl }}" title="{{ $item->actionLabel }}: {{ $item->title }}" class="{{ $btn }} {{ $style }}">
                                     @if ($phoneAction !== $item->actionLabel)
                                         <span class="md:hidden">{{ $phoneAction }}</span><span class="hidden md:inline">{{ $item->actionLabel }}</span>
                                     @else

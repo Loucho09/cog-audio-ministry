@@ -49,7 +49,7 @@ it('renders the layer pill (1–8 and 9–16) and the four scene buttons, WORSHI
 it('renders the speaker pill off by default (no sound before a tap)', function () {
     $xpath = heroConsoleXPath($this->get('/')->assertOk()->getContent());
 
-    expect($xpath->query(HERO_CONSOLE.'//button[@data-cx-speaker][@aria-pressed="false"][@aria-label]')->length)->toBe(1)
+    expect($xpath->query(HERO_CONSOLE.'//button[@data-cx-speaker][@aria-pressed="false"][@title]')->length)->toBe(1)
         ->and(trim($xpath->evaluate('string('.HERO_CONSOLE.'//*[@data-cx-speaker-label])')))->toBe('HEAR IT');
 });
 

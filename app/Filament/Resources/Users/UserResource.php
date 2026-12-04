@@ -411,6 +411,8 @@ class UserResource extends Resource
                     ->circular()
                     ->imageSize(36)
                     ->state(fn (User $record) => filament()->getUserAvatarUrl($record))
+                    // Decorative image: no row link on it.
+                    ->disabledClick()
                     // Phones: drop the avatar so name and role fit without sideways scrolling.
                     ->visibleFrom('sm'),
                 TextColumn::make('name')
