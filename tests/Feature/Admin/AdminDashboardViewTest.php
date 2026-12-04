@@ -21,7 +21,7 @@ test('a branch admin gets the admin dashboard and not the member sections', func
         ->assertDontSee('Needs attention')
         ->assertDontSee('My upcoming duties')
         ->assertDontSee('Can you cover?')
-        ->assertDontSee('My availability');
+        ->assertDontSee('id="availability-heading"', false);
 });
 
 test('a member still gets the member dashboard', function () {

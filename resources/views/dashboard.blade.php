@@ -139,7 +139,7 @@
 
                 @can('create', \App\Models\MemberUnavailability::class)
                     <section data-reveal data-reveal-delay="80" id="availability" aria-labelledby="availability-heading" class="{{ $card }} scroll-mt-20">
-                        <h2 id="availability-heading" class="text-lg font-semibold text-text">{{ __('My availability') }}</h2>
+                        <h2 id="availability-heading" class="text-lg font-semibold text-text">{{ __('terms.things.cant_serve') }}</h2>
                         <p class="mt-1 text-sm text-text/70">
                             {{ __("Let your admin know when you can't serve. AM = before :time, PM = :time and later.", ['time' => \Illuminate\Support\Carbon::createFromFormat('H:i', config('ministry.duty_pm_starts_at'))->format('g:i A')]) }}
                         </p>
@@ -147,9 +147,11 @@
                         @if (session('availability_error'))
                             <p role="alert" class="mt-3 rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('availability_error') }}</p>
                         @endif
-                        @if ($errors->any())
+                        {{-- Date, part and note errors show under their own field; anything else (e.g. a tampered cover form) still shows here. --}}
+                        @php $otherErrors = collect($errors->getMessages())->except(['date', 'part', 'note'])->flatten(); @endphp
+                        @if ($otherErrors->isNotEmpty())
                             <ul role="alert" class="mt-3 list-inside list-disc rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">
-                                @foreach ($errors->all() as $message)
+                                @foreach ($otherErrors as $message)
                                     <li>{{ $message }}</li>
                                 @endforeach
                             </ul>
@@ -159,22 +161,25 @@
                             @csrf
                             <div>
                                 <label for="availability-date" class="block text-sm font-medium text-text">{{ __('Date') }}</label>
-                                <input id="availability-date" name="date" type="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" class="mt-1 block min-h-11 w-full appearance-none rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <input id="availability-date" name="date" type="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" @error('date') aria-invalid="true" aria-describedby="availability-date-error" @enderror class="mt-1 block min-h-11 w-full appearance-none rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <x-input-error id="availability-date-error" role="alert" :messages="$errors->get('date')" class="mt-2" />
                             </div>
                             <div>
                                 <label for="availability-part" class="block text-sm font-medium text-text">{{ __('Part of the day') }}</label>
-                                <select id="availability-part" name="part" required class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <select id="availability-part" name="part" required @error('part') aria-invalid="true" aria-describedby="availability-part-error" @enderror class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
                                     @foreach (\App\Enums\AvailabilityPart::cases() as $part)
                                         <option value="{{ $part->value }}" @selected(old('part', 'whole_day') === $part->value)>{{ __($part->label()) }}</option>
                                     @endforeach
                                 </select>
+                                <x-input-error id="availability-part-error" role="alert" :messages="$errors->get('part')" class="mt-2" />
                             </div>
                             <div class="sm:col-span-2">
                                 <label for="availability-note" class="block text-sm font-medium text-text">{{ __('Note (optional)') }}</label>
-                                <input id="availability-note" name="note" type="text" maxlength="100" value="{{ old('note') }}" class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <input id="availability-note" name="note" type="text" maxlength="100" value="{{ old('note') }}" @error('note') aria-invalid="true" aria-describedby="availability-note-error" @enderror class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <x-input-error id="availability-note-error" role="alert" :messages="$errors->get('note')" class="mt-2" />
                             </div>
                             <div class="sm:col-span-2">
-                                <x-primary-button>{{ __('Mark unavailable') }}</x-primary-button>
+                                <x-primary-button>{{ __('terms.things.add_cant_serve') }}</x-primary-button>
                             </div>
                         </form>
 
