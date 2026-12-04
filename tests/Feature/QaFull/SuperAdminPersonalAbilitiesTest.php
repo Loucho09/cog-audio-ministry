@@ -2,11 +2,14 @@
 
 use App\Enums\AvailabilityPart;
 use App\Enums\DutyStatus;
+use App\Enums\SwapStatus;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
+use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 function qaDuty(DutyStatus $status = DutyStatus::Assigned): DutyAssignment
 {
@@ -45,6 +48,26 @@ test('super-admin cannot claim or cancel a member swap', function () {
     $this->actingAs($sa)->post(route('swaps.claim', $swap))->assertForbidden();
     $this->actingAs($sa)->post(route('swaps.cancel', $swap))->assertForbidden();
     $this->actingAs($sa)->post(route('swaps.ask-everyone', $swap))->assertForbidden();
+
+    expect(DutySwap::count())->toBe(1)
+        ->and($swap->fresh()->status)->toBe(SwapStatus::Open)
+        ->and($swap->fresh()->claimed_by)->toBeNull();
+});
+
+test('super-admin can still approve and reject swaps and update duties', function () {
+    $sa = User::factory()->superAdmin()->create();
+
+    [$swap] = claimedSwap();
+    $this->actingAs($sa)->post(route('swaps.approve', $swap))->assertRedirect();
+    expect($swap->fresh()->status)->toBe(SwapStatus::Approved);
+
+    [$swap2] = claimedSwap();
+    $this->actingAs($sa)->post(route('swaps.reject', $swap2))->assertRedirect();
+    expect($swap2->fresh()->status)->not->toBe(SwapStatus::Claimed);
+
+    $other = qaDuty();
+    expect(Gate::forUser($sa)->allows('update', $other))->toBeTrue()
+        ->and(Gate::forUser($sa)->allows('delete', $other))->toBeTrue();
 });
 
 test('super-admin cannot delete or create member availability', function () {

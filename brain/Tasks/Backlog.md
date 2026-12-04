@@ -254,3 +254,6 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Live refresh of the week board grid when another admin changes it. [[live-notifications]]
 - Browser push notifications (service worker, permission prompt). [[live-notifications]]
 - Live refresh of the bell dropdown list (today: badge is live, list refreshes on reload). [[live-notifications]]
+
+## Parked from QA step 3A (2026-12-04)
+- Dead Filament `/filament/exports|imports` download routes return 500 for signed-in users (no exports/imports tables, no Exporter classes). Harmless; remove or add the tables if exports are ever built.
