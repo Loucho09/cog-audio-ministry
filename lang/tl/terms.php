@@ -202,6 +202,7 @@ return [
     ],
 
     'gear' => [
+        'stickers_pick' => 'Piliin ang gamit na gusto mong lagyan ng sticker, saka piliin ang Print QR labels.', // TODO owner check
         'former_member' => 'isang dating miyembro',
         'branch' => 'Branch',
         'location' => 'Lokasyon',
