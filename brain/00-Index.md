@@ -108,6 +108,9 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[feature-lead-default]]: `feature-lead` is the default subagent for features and UI/UX (2026-12-03)
 - [[admin-home-design-lock]]: admin home locked to `docs/design/admin-dashboard/reference` images; brand exceptions for that page; open owner questions (2026-12-04)
 - [[admin-menu-news-on-rail]]: tablet rail keeps "News" (76px rail), elsewhere "Announcements" (2026-12-04)
+- [[admin-restyle-v2-owner-decisions]]: 18 admin restyle choices kept as built; NEEDS OWNER CONFIRMATION (2026-12-04)
+- [[release-v1-run-decisions]]: release v1 run choices (branch from restyle tip, DB name, error headings, etc.); NEEDS OWNER CONFIRMATION (2026-12-04)
+- [[laravel-security-patch-2026-12-04]]: laravel/framework 13.45.0 security patch, composer audit clean (2026-12-04)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -147,6 +150,10 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; done on `feature/admin-panel-restyle` 2026-12-04, reviewed, NOT merged, owner check pending; v2 per-screen restyle (S1-S7) built 2026-12-04, awaiting owner review + reviewer fixes, 13 open owner decisions; tasks in [[admin-panel-restyle-tasks]]
 - [[admin-restyle-v2]]: admin restyle v2 report (slices S1-S7, screenshot list, remaining mismatches, summary; built 2026-12-04, not merged)
 - [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, done on `feature/admin-dashboard-mix` 2026-12-03, NOT merged, owner merge pending; tasks in [[admin-dashboard-mix-tasks]])
+
+## Reports
+- [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
+- [[release-v1-progress]]: release v1 run progress log (2026-12-04)
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)

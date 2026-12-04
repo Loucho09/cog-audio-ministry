@@ -1,5 +1,5 @@
 # Admin panel restyle
-Status: done (v1 built, reviewed; owner check + merge pending). v2 (per-screen restyle, 2026-12-04): built, awaiting owner review + reviewer fixes, see "v2" below. Built and reviewed 2026-12-04 on `feature/admin-panel-restyle` (branched from `feature/account-settings`), uncommitted, NOT merged.
+Status: done. Merged into `release/v1` 2026-12-04 (not yet in main). Owner check of the v2 choices pending, see "v2" below.
 Phase: 7 (post-launch UX; owner request 2026-12-03, branch `feature/admin-panel-restyle`)
 Goal: `/admin` (Filament) looks like the new admin home at `/dashboard` (console style, brand tokens, light + navy dark), and the `/admin` home page shows the same overview as [[admin-dashboard-mix]], built from the same module and partials.
 Users: branch-admin, super-admin (members and guests never see `/admin`)

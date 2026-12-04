@@ -38,3 +38,24 @@ Newest at the bottom. Watcher sends the tail to the owner.
 - 11:16 [Step 3 perf] frontend-builder: baseline mobile 78 (TBT 940ms, FCP 1.1s), run 1 of 2
 - 11:17 [Step 3 perf] frontend-builder: change 1 console/ui.js: no layout read per cap at render, bisected fit() (was linear 6px walk with layout each step), skip duplicate ResizeObserver fit. building+measuring
 - 11:17 [Step 3 MySQL] main: MySQL 8.0.46: migrate --seed clean (42 migrations, demo seeded), 2nd migrate nothing to do, reset + re-migrate clean. DB dropped.
+- 11:18 [Step 5 docs] main: commit 698e0d1 LAUNCH-DAY + checklist + decisions
+- 11:18 [Step 4 review] reviewer: started
+- 11:19 [Step 4] main: flaky MemberDashboardBTest frozen (aa6f1ca). MySQL check done. Reviewer started on main...release/v1; perf pass still running
+- 11:19 [Step 3 perf] frontend-builder: c1 LH mobile 81/76 (noisy). trace: home-*.js rAF loop runs on phone (~245ms), Layerize 644ms, Paint 506ms. reading home/index.js
+- 11:19 [Step 4 review] reviewer: controllers/services/migration read; now filament resources
+- 11:19 [Step 4 review] reviewer: resources/services read; checking overview scoping, xss, env()
+- 11:20 [Step 3 perf] frontend-builder: trace A/B (playwright, 4x CPU): blocking home-*.js cuts RunTask 4.7s->3.1s; suspects join-button sonar+meter bounce (gsap ticker runs ~always on phone)
+- 11:20 [Step 4 review] main: reviewer: 0 MUST-FIX. Error page Vite guard fixed 44b5f5a; seenBy index -> Backlog
+- 11:21 [Step 3 perf] frontend-builder: change 2 console/meters.js: rAF loop -> setTimeout 80ms (idle wakeups). CSS A/B (box-shadow/mask/grain/border anims off) showed no gain, so JS is the cost
+- 11:25 [Step 3 perf] frontend-builder: change 3 join-button.js: meter bounce GSAP tweens -> CSS transition (app.css .join-meter i). A/B showed bounce off saves ~150ms TBT-ish
+- 11:30 [Step 3 perf] frontend-builder: REVERTED meters.js to HEAD: timer loop made desktop LH 99->73 (TBT 50->700ms). Original desktop 97-99, mobile 84 (HEAD). Bisecting join-button/css next
+- 11:31 [Step 3 perf] frontend-builder: current (ui.js+join CSS): desktop 99; mobile 70 and 85 (noisy). Trying content-visibility below the fold
+- 11:31 [Step 3 perf] frontend-builder: content-visibility already on phones (console.css/app.css ~1050). Now doing cx-key target-size
+- 11:35 [Step 3 perf] frontend-builder: cx-key touch target: button box 27px via padding+negative margin, drop shadow as filter, hit area ::before sideways only (vertical overlap broke MUTE clicks, fixed, click check 0 misses). Crops before/after match. Running final LH
+- 11:37 [Step 3 perf] frontend-builder: REVERTED console.css key change: LH target-size still fails (keys+pan knobs are tilted in 3D plane, projected size under 24px; fixing needs a layout change). Reported to owner instead
+- 11:41 [Step 3 perf] frontend-builder: join-button CSS transition made DESKTOP LH 72 (vs 99); join JS-only change would make bars snap. REVERTED join-button.js and app.css to HEAD. Only console/ui.js change remains
+- 11:44 [Step 3 perf] frontend-builder: FINAL (only console/ui.js changed): mobile 90/88 (TBT 0.4s) vs HEAD 72/71 (TBT 1.9-2.1s, same session); desktop 99 vs HEAD 97-99. Console fit results identical at 6 sizes. Homepage+Hero tests pass. Target-size not fixed (owner decision). Reporting.
+- 11:47 [Step 3 perf] main: hero fit fix committed d5c0871. Lighthouse mobile 73/78/74/77 (median ~75, TBT ~1.1s), desktop 99; a11y 97 (target-size hero keys), BP 100, SEO 69 local-only (robots non-prod)
+- 11:47 [Step 4 gate] main: final gate starting (test, pint, build, composer audit, npm audit)
+- 11:47 [Step 5 brain] brain-keeper: started brain updates (clock time copied from last entry, date command unavailable)
+- 11:47 [Step 5 brain] brain-keeper: done. Roadmap Phase 7 status + release bullets, 00-Index decisions and Reports entries, admin-panel-restyle status set to merged into release/v1
