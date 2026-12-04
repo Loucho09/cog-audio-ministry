@@ -1,0 +1,3 @@
+
+## 2026-12-04 Super-admin and personal member abilities (step 3A)
+NEEDS OWNER CONFIRMATION. Gate::before let super-admin pass `respond`, `offerSwap`, `claim`, swap `cancel` and MemberUnavailability create/delete. Services already rejected other people's duties (no data changed, but a redirect not a 403), and the SA could delete another member's availability entry (real hole). Now Gate::before returns null (policy decides) for those abilities, so a super-admin gets 403 acting as a member. `unpin` stays open to the SA (admin function). Tests: tests/Feature/QaFull/SuperAdminPersonalAbilitiesTest.php.
