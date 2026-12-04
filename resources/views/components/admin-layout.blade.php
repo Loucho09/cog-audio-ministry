@@ -31,7 +31,7 @@
     <body class="min-h-screen bg-section font-sans text-text antialiased dark:bg-background">
         <x-site.page-progress />
 
-        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-primary">{{ __('Skip to content') }}</a>
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-console focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-primary">{{ __('Skip to content') }}</a>
 
         <x-admin-shell :nav="$nav" id="main" role="main">
             @if (auth()->user()->must_change_password && ! request()->routeIs('password.change'))
