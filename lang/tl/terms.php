@@ -144,6 +144,9 @@ return [
         'hi' => 'Hi,',
         'pinned_label' => 'NAKA-PIN · MULA SA ADMIN MO',
         'pinned_short' => 'NAKA-PIN',
+        'private_label' => 'PARA SA IYO · MULA SA ADMIN MO', // TODO owner check
+        'private_aria' => 'Mensahe para sa iyo', // TODO owner check
+        'private_dismissed' => 'Sige. Wala na ang mensahe sa home page mo.', // TODO owner check
         'all_branches_caps' => 'LAHAT NG BRANCH',
         'read_more' => 'Basahin pa',
         'read_less' => 'Paikliin',
@@ -228,5 +231,23 @@ return [
         'remind_greeting' => 'Hello :name,',
         'remind_message' => 'Pakibalik ang :item sa audio team. Salamat!',
         'remind_action' => 'Tingnan ang dashboard ko',
+    ],
+
+    'notice' => [
+        'sent' => 'Ipinadala :time', // TODO owner check
+        'duty_time' => 'Duty: :time',
+    ],
+
+    // Live notification pop-up (x-live-notices) and the bell badge.
+    'live' => [
+        'region' => 'Mga bagong notification', // TODO owner check
+        'new' => 'Bago', // TODO owner check
+        'open' => 'Buksan', // TODO owner check
+        'close' => 'Isara', // TODO owner check
+        'bell_label' => 'Notifications, :count hindi pa nababasa', // TODO owner check
+        'bell_more' => 'May mga bagong notification.', // TODO owner check
+        'bell_more_link' => 'Tingnan', // TODO owner check
+        'more' => 'May iba pang bagong notification.', // TODO owner check
+        'see_all' => 'Tingnan lahat', // TODO owner check
     ],
 ];

@@ -81,6 +81,8 @@ class AdminHome
             'homeUrl' => $homeUrl,
             // The locked design lists only these four kinds; declined duties and drafts stay off the admin home (2026-12-04).
             'inbox' => $inbox,
+            // Duty replies to chase ("No answer yet" / "Can't"), each with Email + Send message. Own card, not part of To do.
+            'replies' => $this->todo->replies($admin, $branch),
             'counts' => $counts,
             'services' => $this->overview->servicesThisWeek($admin, $branch),
             'activity' => $this->overview->recentActivity($admin, $branch, 3),

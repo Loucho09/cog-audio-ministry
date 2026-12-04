@@ -19,6 +19,7 @@ export default {
         './resources/views/components/notification-bell.blade.php',
         './resources/views/components/notification-item.blade.php',
         './resources/views/components/notification-icon.blade.php',
+        './resources/views/components/live-notices.blade.php',
         './resources/views/components/loading-label.blade.php',
         './resources/views/components/tabler-icon.blade.php',
         './resources/views/components/site/button.blade.php',

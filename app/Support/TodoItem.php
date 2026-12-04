@@ -35,6 +35,9 @@ final readonly class TodoItem
         // Shorter wording for smaller screens (admin home only): ['tablet' => ['title', 'hint'], 'phone' => ['title', 'hint', 'action']].
         // Any missing key falls back to title / hint / actionLabel.
         public array $variants = [],
+        // Duty reply rows on the admin home (AdminTodo::replies): the member's email (mailto) and the prefilled "Send message" link.
+        public ?string $contact = null,
+        public ?string $messageUrl = null,
     ) {}
 
     /** Title, hint or action label for 'pc', 'tablet' or 'phone'. */

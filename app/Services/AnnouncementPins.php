@@ -32,13 +32,18 @@ class AnnouncementPins
         }
 
         DB::transaction(function () use ($announcement) {
+            // A private message has its own scope (one pin per member), so it never replaces the branch pin.
             $scope = Announcement::query()
                 ->where('is_pinned', true)
                 ->whereKeyNot($announcement->getKey())
                 ->when(
-                    $announcement->branch_id === null,
-                    fn ($q) => $q->whereNull('branch_id'),
-                    fn ($q) => $q->where('branch_id', $announcement->branch_id),
+                    $announcement->recipient_id !== null,
+                    fn ($q) => $q->where('recipient_id', $announcement->recipient_id),
+                    fn ($q) => $q->whereNull('recipient_id')->when(
+                        $announcement->branch_id === null,
+                        fn ($q) => $q->whereNull('branch_id'),
+                        fn ($q) => $q->where('branch_id', $announcement->branch_id),
+                    ),
                 );
 
             // Lock the scope's current pins so two admins pinning at once run one after the other.
@@ -57,18 +62,33 @@ class AnnouncementPins
         return $announcement->fresh();
     }
 
-    /** @throws AuthorizationException */
+    /**
+     * Admins unpin posts of their branch. The recipient of a private message may also unpin it ("Got it"),
+     * which marks their bell notification for it as read too.
+     *
+     * @throws AuthorizationException
+     */
     public function unpin(User $actor, Announcement $announcement): Announcement
     {
-        Gate::forUser($actor)->authorize('pin', $announcement);
+        Gate::forUser($actor)->authorize('unpin', $announcement);
 
+        $wasPinned = (bool) $announcement->is_pinned;
         $announcement->forceFill(['is_pinned' => false, 'pinned_at' => null])->save();
+
+        // "Got it" on a pinned private message also clears its bell item; unpinning a post that was not pinned changes nothing.
+        if ($wasPinned && $announcement->recipient_id !== null && (int) $announcement->recipient_id === (int) $actor->getKey()) {
+            $actor->unreadNotifications()
+                ->where('type', AnnouncementPosted::class)
+                ->where('data->announcement_id', $announcement->getKey())
+                ->update(['read_at' => now()]);
+        }
 
         return $announcement->fresh();
     }
 
     /**
-     * Live pins the viewer may see: all-branches first, then branch pins (newest first).
+     * Live pins the viewer may see: the viewer's own private message first, then all-branches, then branch pins (newest first).
+     * Nobody sees another member's private pin here (not even the super-admin).
      *
      * @return Collection<int, Announcement>
      */
@@ -80,11 +100,14 @@ class AnnouncementPins
 
         $query = Announcement::query()->with('branch')->live()->where('is_pinned', true);
 
-        if (! $viewer->hasRole('super-admin')) {
+        if ($viewer->hasRole('super-admin')) {
+            $query->notPrivateToOthers($viewer);
+        } else {
             $query->forMember($viewer);
         }
 
         return $query
+            ->orderByRaw('recipient_id is null asc')
             ->orderByRaw('branch_id is null desc')
             ->orderByDesc('pinned_at')
             ->orderByDesc('id')

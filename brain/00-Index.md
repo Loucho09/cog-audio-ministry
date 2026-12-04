@@ -110,7 +110,9 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[admin-menu-news-on-rail]]: tablet rail keeps "News" (76px rail), elsewhere "Announcements" (2026-12-04)
 - [[admin-restyle-v2-owner-decisions]]: 18 admin restyle choices kept as built; NEEDS OWNER CONFIRMATION (2026-12-04)
 - [[release-v1-run-decisions]]: release v1 run choices (branch from restyle tip, DB name, error headings, etc.); NEEDS OWNER CONFIRMATION (2026-12-04)
+- [[duty-response-alerts-decisions]]: private message cascade delete, `AdminTodo::replies()`, "No answer yet" 14-day rule, "Got it" unpins, recipient lock, branch-only policy; NEEDS OWNER CONFIRMATION (2026-12-04)
 - [[laravel-security-patch-2026-12-04]]: laravel/framework 13.45.0 security patch, composer audit clean (2026-12-04)
+- [[live-notifications-decisions]]: polling (20s, no websockets), inline script (CSP later), 15 min idle stop, "Open" marks read, toast limits, Tagalog check, queue worker needed; NEEDS OWNER CONFIRMATION (2026-12-04)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
@@ -149,6 +151,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[member-dashboard-b]]: member dashboard "simple big cards" on phone, tablet and PC, plus pinned announcements (Phase 7 post-launch UX, done on `feature/member-dashboard-b` 2026-12-03, not merged; tasks in [[member-dashboard-b-tasks]])
 - [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; done on `feature/admin-panel-restyle` 2026-12-04, reviewed, NOT merged, owner check pending; v2 per-screen restyle (S1-S7) built 2026-12-04, awaiting owner review + reviewer fixes, 13 open owner decisions; tasks in [[admin-panel-restyle-tasks]]
 - [[admin-restyle-v2]]: admin restyle v2 report (slices S1-S7, screenshot list, remaining mismatches, summary; built 2026-12-04, not merged)
+- [[duty-response-alerts]]: exact sent time, DutyAccepted to admins, private messages to one member (pin, bell, email), admin "Duty replies" card with Email and Send message (post-v1, done and reviewed 2026-12-04 on `feature/duty-response-alerts`, uncommitted; tasks in [[duty-response-alerts-tasks]])
+- [[live-notifications]]: live notification pop-up (toasts and bell badge, 20s polling, no websockets) (post-v1, done and reviewed 2026-12-04 on `feature/duty-response-alerts`, uncommitted, owner browser check pending; tasks in [[live-notifications-tasks]])
 - [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, done on `feature/admin-dashboard-mix` 2026-12-03, NOT merged, owner merge pending; tasks in [[admin-dashboard-mix-tasks]])
 
 ## Reports

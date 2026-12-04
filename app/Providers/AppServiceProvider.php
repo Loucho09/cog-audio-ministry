@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Middleware\SetUserLocale;
 use App\Models\User;
+use App\Support\LiveNotices;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -57,6 +58,9 @@ class AppServiceProvider extends ServiceProvider
         // Public join form: a few submits per minute per IP.
         RateLimiter::for('join-form', fn (Request $request) => Limit::perMinute(5)->by('join:'.$request->ip()));
 
+        // Live notification pop-up polling (every 20s = 3 a minute), per signed-in user.
+        RateLimiter::for('live-notices', fn (Request $request) => Limit::perMinute(12)->by('live-notices:'.$request->user()?->id));
+
         // Bell data for the member navbar only (never runs for guests or public pages).
         View::composer('components.notification-bell', function ($view) {
             $user = auth()->user();
@@ -65,9 +69,12 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
+            // Same per-request read as the live pop-up (x-live-notices), so the page pays 2 queries once.
+            $page = app(LiveNotices::class)->page($user);
+
             $view->with([
-                'latest' => $user->notifications()->limit(5)->get(),
-                'unreadCount' => $user->unreadNotifications()->count(),
+                'latest' => $page['latest'],
+                'unreadCount' => $page['unread'],
             ]);
         });
 

@@ -3,6 +3,11 @@
 @php
     $unread = is_null($notification->read_at);
     $data = $notification->data;
+    $sent = \App\Support\NoticeTime::sent($notification);
+    // Same words as the live pop-up (App\Support\NoticeText). Duty notifications carry the duty start; it is shown in bold so the member sees when to serve.
+    $title = \App\Support\NoticeText::title($notification);
+    $role = \App\Support\NoticeText::role($notification);
+    $dutyTime = \App\Support\NoticeText::dutyTime($notification);
 @endphp
 
 <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
@@ -14,11 +19,19 @@
         <x-notification-icon :type="$data['type'] ?? null" />
         <span class="min-w-0 flex-1">
             @if ($unread)<span class="sr-only">{{ __('Unread') }}: </span>@endif
-            <span class="block break-words text-sm text-text {{ $unread ? 'font-semibold' : 'font-normal text-text/80' }}">{{ $data['message'] ?? '' }}</span>
-            @if (($data['type'] ?? null) === 'join_application' && filled($data['role'] ?? null))
-                <span class="mt-0.5 block text-xs text-text/70">{{ __('Wants to serve in') }}: {{ $data['role'] }}</span>
+            <span class="block break-words text-sm text-text {{ $unread ? 'font-semibold' : 'font-normal text-text/80' }}">{{ $title }}</span>
+            @if ($role)
+                <span class="mt-0.5 block text-xs text-text/70">{{ $role }}</span>
             @endif
-            <span class="mt-0.5 block text-xs text-text/70">{{ $notification->created_at->diffForHumans() }}</span>
+            @if ($dutyTime)
+                <span class="mt-1 block text-sm font-bold text-text">{{ $dutyTime }}</span>
+            @endif
+            @if ($sent)
+                <span class="mt-0.5 block font-mono text-xs text-text/70">
+                    <time datetime="{{ $sent->toIso8601String() }}">{{ __('terms.notice.sent', ['time' => $sent->format('M j, g:i A')]) }}</time>
+                    <span aria-hidden="true">&middot;</span> {{ $notification->created_at->diffForHumans() }}
+                </span>
+            @endif
         </span>
         @if ($unread)
             <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>

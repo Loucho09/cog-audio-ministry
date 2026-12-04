@@ -33,7 +33,9 @@ class AnnouncementPosted extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        $email = $this->announcement->send_email && app(AccountSettings::class)->wantsEmail($notifiable, AccountSettings::EMAIL_ANNOUNCEMENTS);
+        // A private message always goes by email too (bell + email), unless the member turned announcement emails off.
+        $wanted = $this->announcement->send_email || $this->announcement->isPrivate();
+        $email = $wanted && app(AccountSettings::class)->wantsEmail($notifiable, AccountSettings::EMAIL_ANNOUNCEMENTS);
 
         return $email ? ['database', 'mail'] : ['database'];
     }
@@ -41,7 +43,7 @@ class AnnouncementPosted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject(__('mail_text.announcement.subject', ['title' => $this->announcement->title]))
+            ->subject(__($this->announcement->isPrivate() ? 'mail_text.announcement.private_subject' : 'mail_text.announcement.subject', ['title' => $this->announcement->title]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line(self::plain($this->announcement->title));
 
@@ -68,7 +70,7 @@ class AnnouncementPosted extends Notification implements ShouldQueue
             'announcement_id' => $this->announcement->id,
             'title' => $this->announcement->title,
             'url' => route('dashboard'),
-            'message' => 'New announcement: '.$this->announcement->title,
+            'message' => ($this->announcement->isPrivate() ? 'Message for you: ' : 'New announcement: ').$this->announcement->title,
         ];
     }
 }

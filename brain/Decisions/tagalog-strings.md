@@ -27,3 +27,16 @@ Search `TODO owner check` in `lang/tl/`. JSON files cannot hold comments, so `la
 5. `tl.json` "Mark unavailable": "Markahang hindi available".
 6. `mail_text.swap.what`: ":role sa :event, :when" (how a duty is named inside cover emails).
 7. `mail_text.declined.message`: "Hindi makakapunta si :who (:role, :event, :when).:why Pakihanap ng kapalit." (admin email when a member declines).
+
+### Added 2026-12-04 (duty response alerts) - NEEDS OWNER CONFIRMATION
+Lines marked "TODO owner check" in `lang/tl/` as of 2026-12-04 (grep `TODO owner check` in `lang/tl/`):
+8. `lang/tl/mail_text.php` line 47: ":role sa :event, :when" (how a duty is named in mail).
+9. `lang/tl/mail_text.php` line 54: "Hindi makakapunta si :who (:role, :event, :when).:why Pakihanap ng kapalit." (decline mail, same wording as item 7; check both).
+10. `lang/tl/mail_text.php` lines 59 and 60: "Tinanggap: :who, :role" (subject) and "Tinanggap ni :who ang :role para sa :event." (accepted mail).
+11. `lang/tl/mail_text.php` line 72: "Mensahe para sa iyo: :title" (private message subject).
+12. `lang/tl/terms.php` lines 147 to 149: "PARA SA IYO · MULA SA ADMIN MO" (label), "Mensahe para sa iyo" (aria label), "Sige. Wala na ang mensahe sa home page mo." (after "Got it").
+13. `lang/tl/terms.php` line 237: "Ipinadala :time" (sent time on notifications).
+Also in `lang/tl/` with the same marker and not listed above: `settings.php` line 35 (`swaps_hint`, item 1 above) and `terms.php` line 136 (`cover_hint`, item 2 above). Owner to confirm the group and whether they are new.
+
+### Added 2026-12-04 (live notifications) - NEEDS OWNER CONFIRMATION
+14. `lang/tl/terms.php` group `live` (lines 242 to 252, pop-up and bell; see [[live-notifications-decisions]]): "Mga bagong notification" (region), "Bago" (New), "Buksan" (Open), "Isara" (Close), "Notifications, :count hindi pa nababasa" (bell label), "May mga bagong notification." and "Tingnan" (bell more), "May iba pang bagong notification." (more), "Tingnan lahat" (See all). All marked "TODO owner check" in the file.

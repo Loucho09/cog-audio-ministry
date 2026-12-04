@@ -128,6 +128,9 @@ class MemberHome
             'truncated' => mb_strlen($plain) > self::EXCERPT,
             'scope' => $a->branch?->name,
             'readUrl' => null,
+            // A private message for this member: "Got it" unpins it (AnnouncementPins::unpin, recipient only).
+            'private' => $a->isPrivate(),
+            'dismissUrl' => $a->isPrivate() && $a->is_pinned ? route('announcements.unpin', $a) : null,
         ];
     }
 }

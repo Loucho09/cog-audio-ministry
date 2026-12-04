@@ -11,11 +11,16 @@ class AnnouncementPinController extends Controller
 {
     public function __construct(private readonly AnnouncementPins $pins) {}
 
-    /** "Unpin" on the admin home. The branch check lives in AnnouncementPins::unpin (policy `pin`). */
+    /**
+     * "Unpin" on the admin home, and "Got it" on a member's private message.
+     * The checks live in AnnouncementPins::unpin (policy `unpin`).
+     */
     public function destroy(Request $request, Announcement $announcement): RedirectResponse
     {
         $this->pins->unpin($request->user(), $announcement);
 
-        return back()->with('status', __('terms.admin_home.unpinned'));
+        $isRecipient = (int) $announcement->recipient_id === (int) $request->user()->id;
+
+        return back()->with('status', $isRecipient ? __('terms.home.private_dismissed') : __('terms.admin_home.unpinned'));
     }
 }

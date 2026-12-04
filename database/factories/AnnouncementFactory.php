@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Announcement;
 use App\Models\Branch;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Announcement> */
@@ -28,6 +29,12 @@ class AnnouncementFactory extends Factory
     public function allBranches(): static
     {
         return $this->state(['branch_id' => null]);
+    }
+
+    /** A private message for one member, in that member's branch. */
+    public function privateFor(User $member): static
+    {
+        return $this->state(['branch_id' => $member->branch_id, 'recipient_id' => $member->id, 'is_public' => false]);
     }
 
     public function pinned(): static

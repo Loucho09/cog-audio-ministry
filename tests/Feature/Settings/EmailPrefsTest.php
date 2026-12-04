@@ -7,6 +7,7 @@ use App\Models\DutySwap;
 use App\Models\EquipmentLoan;
 use App\Models\User;
 use App\Notifications\AnnouncementPosted;
+use App\Notifications\DutyAccepted;
 use App\Notifications\DutyAssigned;
 use App\Notifications\DutyDeclined;
 use App\Notifications\DutyReminder;
@@ -38,6 +39,7 @@ function notificationsByType(): array
     return [
         'duty' => fn () => new DutyAssigned(new DutyAssignment),
         'duty (declined, admins)' => fn () => new DutyDeclined(new DutyAssignment),
+        'duty (accepted, admins)' => fn () => new DutyAccepted(new DutyAssignment),
         'swaps' => fn () => new DutySwapUpdated(new DutySwap, DutySwapUpdated::APPROVED),
         'reminders' => fn () => new DutyReminder(new DutyAssignment, DutyReminder::DAY_BEFORE),
         'reminders (gear)' => fn () => new GearReturnReminder(new EquipmentLoan),

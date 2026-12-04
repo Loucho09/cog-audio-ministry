@@ -247,3 +247,10 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Scheduled gear return reminder (automatic email/in-app for overdue loans; today only the admin "Remind" button exists). Found in the release v1 run (added 2026-12-04; see [[release-v1-run-decisions]])
 - Remove large tracked files from git (docs/COG-Audio-Feature-Guide.pdf 15 MB, docs/design reference PNGs) if the owner agrees (added 2026-12-04; see [[release-v1-run-decisions]])
 - Admin home "Seen by" counts (`AnnouncementPins::seenByMany`) scan `notifications.data` JSON with no index; cache ~60s or add an indexed `announcement_id` column when the table grows (added 2026-12-04, release v1 review)
+- Phone numbers on member accounts (no column today; admins need a phone to reach a member who has not answered a duty). Parked 2026-12-04 (see [[duty-response-alerts]])
+- Automatic "no answer after X hours" alert for duties (owner chose no timer on 2026-12-04; the admin "Duty replies" card is manual). See [[duty-response-alerts]], [[duty-response-alerts-decisions]]
+## Parked from live-notifications (2026-12-04)
+- Websockets / Laravel Reverb instead of 20s polling for notifications. [[live-notifications]]
+- Live refresh of the week board grid when another admin changes it. [[live-notifications]]
+- Browser push notifications (service worker, permission prompt). [[live-notifications]]
+- Live refresh of the bell dropdown list (today: badge is live, list refreshes on reload). [[live-notifications]]

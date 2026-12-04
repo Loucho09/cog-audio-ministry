@@ -14,11 +14,13 @@ use App\Models\Event;
 use App\Models\EventDutySlot;
 use App\Models\MemberUnavailability;
 use App\Models\User;
+use App\Notifications\DutyAccepted;
 use App\Notifications\DutyAssigned;
 use App\Notifications\DutyDeclined;
 use App\Support\Seat;
 use Carbon\CarbonInterface;
 use Closure;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -401,15 +403,20 @@ class DutyRosterService
 
         $current = $this->saveResponse($assignment, $member, $answer);
 
-        if ($answer === DutyStatus::Declined) {
-            $this->tellAdminsOfDecline($current, $reason);
-        }
+        $this->tellAdmins($current, fn () => $answer === DutyStatus::Declined
+            ? new DutyDeclined($current, $reason)
+            : new DutyAccepted($current));
 
         return $current;
     }
 
-    /** Branch admins and super-admins hear about a decline at once. A notification problem never undoes the answer. */
-    private function tellAdminsOfDecline(DutyAssignment $duty, ?string $reason): void
+    /**
+     * Branch admins and super-admins hear about an answer (accept or "I can't") at once.
+     * A notification problem never undoes the answer.
+     *
+     * @param  Closure(): Notification  $make
+     */
+    private function tellAdmins(DutyAssignment $duty, Closure $make): void
     {
         try {
             // Recipients: every super-admin, plus branch-admins of THIS duty's branch only (grouped orWhere, so no other
@@ -422,7 +429,7 @@ class DutyRosterService
 
             foreach ($admins as $admin) {
                 try {
-                    $admin->notify(new DutyDeclined($duty, $reason));
+                    $admin->notify($make());
                 } catch (Throwable $e) {
                     report($e);
                 }
