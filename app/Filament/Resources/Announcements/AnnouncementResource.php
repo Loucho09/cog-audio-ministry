@@ -10,6 +10,9 @@ use App\Models\Branch;
 use BackedEnum;
 use Carbon\Carbon;
 use Closure;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
@@ -22,6 +25,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -233,27 +237,45 @@ class AnnouncementResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('branch')->ordered())
             ->columns([
-                TextColumn::make('title')->searchable()->limit(60),
-                TextColumn::make('branch.name')->label('Branch')->default('All branches')->visible(fn () => self::isSuperAdmin()),
+                TextColumn::make('title')->searchable()->limit(60)->wrap()->weight(FontWeight::Medium),
+                TextColumn::make('branch.name')->label('Branch')->default('All branches')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
+                // One tag cell: the status pill, plus a "Pinned" pill when it is pinned (blue good, orange draft, grey ended).
                 TextColumn::make('status')
                     ->badge()
-                    ->state(fn (Announcement $record) => $record->status())
-                    ->formatStateUsing(fn (string $state) => __('terms.announcement.'.$state))
+                    ->state(fn (Announcement $record) => array_values(array_filter([$record->status(), $record->is_pinned ? 'pinned' : null])))
+                    ->formatStateUsing(fn (string $state) => $state === 'pinned' ? 'Pinned' : __('terms.announcement.'.$state))
                     ->color(fn (string $state) => match ($state) {
-                        Announcement::STATUS_LIVE => 'success',
+                        Announcement::STATUS_LIVE, 'pinned' => 'primary',
                         Announcement::STATUS_SCHEDULED => 'info',
                         Announcement::STATUS_EXPIRED => 'gray',
                         default => 'warning',
                     }),
-                TextColumn::make('is_pinned')
-                    ->label('Pinned')
-                    ->badge()
-                    ->color('primary')
-                    ->state(fn (Announcement $record) => $record->is_pinned ? 'Pinned' : null)
-                    ->placeholder(''),
-                TextColumn::make('publish_at')->label('Publishes')->dateTime('M j, Y g:i A')->placeholder(__('terms.announcement.draft'))->sortable(),
-                TextColumn::make('expires_at')->label('Expires')->dateTime('M j, Y g:i A')->placeholder('Never'),
+                TextColumn::make('publish_at')
+                    ->label('Publishes')
+                    ->dateTime('M j, Y g:i A')
+                    ->placeholder('Not posted yet')
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->sortable(),
+                TextColumn::make('expires_at')
+                    ->label('Ends')
+                    ->dateTime('M j, Y g:i A')
+                    ->placeholder('Never')
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->visibleFrom('xl'),
             ])
+            ->emptyStateIcon(Heroicon::OutlinedMegaphone)
+            ->emptyStateHeading('No announcements yet')
+            ->emptyStateDescription('Post news for your members here. Pin the important one so it stays on top.')
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label('New announcement')
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([
                 SelectFilter::make('branch_id')
                     ->label('Branch')
@@ -276,8 +298,16 @@ class AnnouncementResource extends Resource
             ])
             ->recordUrl(fn (Announcement $record) => self::getUrl('edit', ['record' => $record]))
             ->recordActions([
-                EditAction::make()->iconButton()->tooltip('Edit'),
-                DeleteAction::make()->iconButton(),
+                // One outline button per row (like the admin home To do rows); delete sits in the ⋮ menu.
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+                ActionGroup::make([
+                    DeleteAction::make(),
+                ])->tooltip('More actions'),
             ]);
     }
 

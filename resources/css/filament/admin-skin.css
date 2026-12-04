@@ -622,7 +622,8 @@
     }
 
     /* Like the To do rows on phone-390.png: the row button sits on the right of the title and sub line (under the tag). */
-    .fi-ta-table-stacked-on-mobile > tbody > tr:has(> td > .fi-ta-actions) {
+    /* Same specificity as the row padding rule above (plus :has), so the room on the right really applies (fixed in S3). */
+    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td > .fi-ta-actions) {
         position: relative;
         padding-right: 8.5rem;
     }
@@ -705,5 +706,35 @@
     .fi-tabs {
         overflow-x: visible;
         flex-wrap: wrap;
+    }
+}
+
+/* ---- 13. Table toolbar: no "0" chip on Filters, no empty band above search on phones (admin restyle v2 S3) ------------ */
+/* AdminPanelProvider::boot marks the Filters button `cog-filters-off` when no filter is on; the chip only shows a real count. */
+
+.cog-filters-off .fi-btn-badge-ctn,
+.cog-filters-off .fi-icon-btn-badge-ctn {
+    display: none;
+}
+
+/* Filament keeps an empty header-actions box (no bulk / header actions) left of the search: it costs a whole row on phones. */
+.fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) {
+    display: none;
+}
+
+.fi-ta-header-toolbar:not(:has(> .fi-ta-actions *)) {
+    justify-content: flex-end;
+}
+
+/* Phone stacked rows: long titles wrap inside the row instead of running under the row button. */
+@media (max-width: 639.98px) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell .fi-ta-text-item {
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }

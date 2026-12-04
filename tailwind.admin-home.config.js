@@ -14,6 +14,7 @@ export default {
         './resources/views/partials/dashboard-borrowed.blade.php',
         './resources/views/filament/pages/overview.blade.php',
         './resources/views/filament/mobile-nav.blade.php',
+        './resources/views/filament/pages/reports.blade.php',
         './resources/views/components/admin-shell.blade.php',
         './resources/views/components/notification-bell.blade.php',
         './resources/views/components/notification-item.blade.php',

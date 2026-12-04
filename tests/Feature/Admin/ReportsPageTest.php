@@ -84,3 +84,23 @@ it('does not crash on garbage dates', function () {
         ->call('downloadMembers')
         ->assertNotified();
 });
+
+it('shows the totals as CH boxes with mono numbers (restyle v2)', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->a)->create());
+
+    Livewire::test(Reports::class)
+        ->assertSee('CH 01 — DUTIES')
+        ->assertSee('CH 05 — COVERED')
+        ->assertSee('data-report-boxes', false)
+        ->assertSee('Download CSV');
+});
+
+it('says what to do when a period has no duties', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->a)->create());
+
+    Livewire::test(Reports::class)
+        ->set('period', 'custom')
+        ->set('from', '2000-01-01')
+        ->set('to', '2000-01-31')
+        ->assertSee('No duties in this period. Pick another period above.');
+});
