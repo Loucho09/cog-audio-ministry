@@ -22,6 +22,22 @@
         \App\Support\Seat::EMPTY => [__('terms.board.seat_empty'), 'text-muted'],
         default => [$seat->assignment?->status === \App\Enums\DutyStatus::SwapRequested ? __('terms.board.seat_cover') : __('terms.board.seat_waiting'), 'text-muted'],
     };
+
+    // Fill bar per service (same look as "Services this week" on the admin home): one segment per seat,
+    // blue = someone is on it, orange = a cover waits for your OK, grey = still empty. Count in mono: blue when full, orange when short.
+    $coverAssignments = $week->covers->pluck('duty_assignment_id');
+    $fill = function (array $card) use ($coverAssignments): array {
+        $segments = $card['seats']->map(fn ($seat) => match (true) {
+            $seat->needsSomeone() => 'bg-border dark:bg-control',
+            $seat->assignment && $coverAssignments->contains($seat->assignment->id) => 'bg-warn-bar',
+            default => 'bg-primary',
+        });
+        $filled = $card['seats']->reject(fn ($seat) => $seat->needsSomeone())->count();
+        $total = $card['seats']->count();
+        $short = $filled < $total || $segments->contains('bg-warn-bar');
+
+        return [$segments, $filled, $total, $short ? 'text-warn' : 'text-primary-dark dark:text-primary'];
+    };
 @endphp
 
 <x-admin-layout :title="__('terms.board.week_board')" :nav="$nav">
@@ -62,11 +78,12 @@
         {{-- PC and tablet header. --}}
         <div class="hidden flex-wrap items-start justify-between gap-4 md:flex">
             <div class="min-w-0">
-                <p class="t-label">{{ __('terms.board.label') }} · {{ $week->branch->name }}</p>
+                <p class="t-label text-muted">{{ __('terms.board.label') }} · {{ $week->branch->name }}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <h1 id="board-heading" class="text-2xl font-bold tracking-tight text-text">{{ __('terms.board.week_of', ['date' => $week->monday->format('M j')]) }}</h1>
+                    <h1 id="board-heading" class="text-[1.875rem] font-bold leading-tight tracking-tight text-text">{{ __('terms.board.week_of', ['date' => $week->monday->format('M j')]) }}</h1>
                     @if ($week->needsSomeone > 0)
-                        <x-status-pill tone="info" :label="trans_choice('terms.board.spots_empty', $week->needsSomeone, ['count' => $week->needsSomeone])" />
+                        {{-- Orange = needs action (design lock: "Empty spots" tag). --}}
+                        <span data-board-empty-pill class="rounded-console bg-warn-tint px-2 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-warn">{{ trans_choice('terms.board.spots_empty', $week->needsSomeone, ['count' => $week->needsSomeone]) }}</span>
                     @elseif ($week->cards->isNotEmpty())
                         <x-status-pill tone="done" :label="__('terms.board.all_filled')" />
                     @endif
@@ -114,10 +131,10 @@
         </nav>
 
         @if ($week->covers->isNotEmpty())
-            <section id="covers" aria-labelledby="covers-heading" class="rounded-console border border-accent/40 bg-surface p-4">
+            <section id="covers" aria-labelledby="covers-heading" class="rounded-console border border-border bg-surface p-4 dark:border-control">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 id="covers-heading" class="text-base font-semibold text-text">{{ __('terms.board.covers_title') }}</h2>
-                    <x-status-pill tone="needs-you" size="sm" :label="__('terms.swap.claimed')" />
+                    <span class="rounded-console bg-warn-tint px-2 py-1 text-xs font-semibold text-warn">{{ __('terms.swap.claimed') }}</span>
                 </div>
                 <ul class="mt-3 divide-y divide-border">
                     @foreach ($week->covers as $cover)
@@ -132,7 +149,7 @@
                                 <form method="POST" action="{{ route('swaps.approve', $cover) }}" data-submit-guard class="flex-1 sm:flex-none">
                                     @csrf
                                     @if ($isSuper) <input type="hidden" name="branch" value="{{ $week->branch->id }}"> @endif
-                                    <x-ux-button type="submit" variant="primary" class="w-full" aria-label="{{ __('terms.board.approve') }}: {{ $cover->offeredBy->name }} → {{ $cover->claimedBy?->name }}">{{ __('terms.board.approve') }}</x-ux-button>
+                                    <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-console border border-primary bg-transparent px-4 py-2 text-sm font-semibold leading-tight text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:text-primary" aria-label="{{ __('terms.board.approve') }}: {{ $cover->offeredBy->name }} → {{ $cover->claimedBy?->name }}">{{ __('terms.board.approve') }}</button>
                                 </form>
                                 <form method="POST" action="{{ route('swaps.reject', $cover) }}" data-submit-guard class="flex-1 sm:flex-none">
                                     @csrf
@@ -190,6 +207,10 @@
                         <div class="border-b border-border p-4">
                             <h2 id="phone-card-{{ $event->id }}" class="break-words text-lg font-bold leading-snug text-text">{{ $event->name }}</h2>
                             <p class="t-label mt-0.5 text-muted">{{ $event->starts_at->timezone($tz)->format('D d') }} · {{ $clock($event->starts_at) }} · {{ __('terms.board.filled_of', ['filled' => $filled, 'total' => $card['seats']->count()]) }}</p>
+                            @php [$segments] = $fill($card); @endphp
+                            <span aria-hidden="true" data-fill-bar class="mt-2.5 flex h-2 gap-[3px]">
+                                @foreach ($segments as $segment)<span class="flex-1 rounded-[1px] {{ $segment }}"></span>@endforeach
+                            </span>
                         </div>
                         <ul>
                             @foreach ($card['seats'] as $seat)
@@ -224,8 +245,15 @@
                     @php $event = $card['event']; @endphp
                     <li class="min-w-0" data-board-event="{{ $event->id }}">
                         <article class="h-full rounded-console border border-border bg-surface p-4">
-                            <h2 class="text-lg font-semibold leading-snug text-text">{{ $short($event->starts_at) }}</h2>
+                            @php [$segments, $filledSeats, $totalSeats, $countClass] = $fill($card); @endphp
+                            <h2 class="text-lg font-bold leading-snug text-text">{{ $short($event->starts_at) }}</h2>
                             <p class="text-sm text-muted">{{ $event->name }}</p>
+                            <div class="mt-3 flex items-center gap-3">
+                                <span role="img" data-fill-bar aria-label="{{ __('terms.board.filled_of', ['filled' => $filledSeats, 'total' => $totalSeats]) }}" class="flex h-2 flex-1 gap-[3px]">
+                                    @foreach ($segments as $segment)<span class="flex-1 rounded-[1px] {{ $segment }}"></span>@endforeach
+                                </span>
+                                <span class="font-mono text-[0.6875rem] tracking-[0.06em] {{ $countClass }}">{{ $filledSeats }}/{{ $totalSeats }}</span>
+                            </div>
                             <ul class="mt-3 space-y-2">
                                 @foreach ($card['seats'] as $seat)
                                     <li>

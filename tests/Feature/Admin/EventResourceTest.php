@@ -367,3 +367,25 @@ it('sorts past events newest first', function () {
         ->filterTable('timing', 'past')
         ->assertCanSeeTableRecords([$newer, $old], inOrder: true);
 });
+
+it('has one filled New event button, an outline row Edit, delete in the menu and mono dates (restyle v2)', function () {
+    $this->eventA->update(['starts_at' => now()->addWeek(), 'ends_at' => now()->addWeek()->addHours(2)]);
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListEvents::class)
+        ->assertActionVisible('generate')
+        ->assertActionVisible('create')
+        ->assertSee('New event')
+        ->assertTableActionVisible('edit', $this->eventA)
+        ->assertTableActionVisible('delete', $this->eventA)
+        ->assertSee('cog-mono', false);
+});
+
+it('shows a friendly empty state with an Add event button', function () {
+    Event::query()->delete();
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListEvents::class)
+        ->assertSee('No events yet')
+        ->assertSee('Add event');
+});

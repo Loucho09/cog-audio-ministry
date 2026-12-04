@@ -10,8 +10,10 @@ use App\Models\DutySwap;
 use App\Services\DutySwapService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -87,27 +89,35 @@ class DutySwapResource extends Resource
             ->columns([
                 TextColumn::make('event')
                     ->label('Event')
+                    ->state(fn (DutySwap $record) => $record->assignment->event->name)
+                    ->description(fn (DutySwap $record) => $record->assignment->dutyRole->name)
+                    ->weight(FontWeight::Medium)
+                    ->wrap(),
+                TextColumn::make('when')
+                    ->label('When')
                     ->state(function (DutySwap $record) {
                         $event = $record->assignment->event;
 
-                        return $event->name.' - '.$event->starts_at->timezone(config('app.timezone'))->format('M j, Y g:i A').' ('.$event->block()->label().')';
+                        return $event->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A');
                     })
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono']),
+                // Who asks → who covers, one line (reads well as a stacked phone row too).
+                TextColumn::make('people')
+                    ->label('Cover')
+                    ->state(fn (DutySwap $record) => $record->offeredBy->name.' → '.($record->claimedBy?->name ?? 'No one yet'))
                     ->wrap(),
-                TextColumn::make('assignment.dutyRole.name')->label('Role'),
-                TextColumn::make('offeredBy.name')->label('Offered by'),
-                TextColumn::make('claimedBy.name')->label('Claimed by')->placeholder('-'),
+                // Orange = waiting for your OK, blue = approved, grey = still open, rejected or cancelled.
                 TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (SwapStatus $state) => $state->label())
                     ->color(fn (SwapStatus $state) => match ($state) {
-                        SwapStatus::Open => 'info',
                         SwapStatus::Claimed => 'warning',
-                        SwapStatus::Approved => 'success',
-                        SwapStatus::Rejected => 'danger',
-                        SwapStatus::Cancelled => 'gray',
+                        SwapStatus::Approved => 'primary',
+                        SwapStatus::Open, SwapStatus::Rejected, SwapStatus::Cancelled => 'gray',
                     }),
-                TextColumn::make('claimed_at')->label('Claimed')->dateTime('M j, Y g:i A')->placeholder('-'),
-                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin()),
+                TextColumn::make('claimed_at')->label('Offered to cover')->dateTime('M j, Y g:i A')->placeholder('-')->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('xl'),
+                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
             ])
             ->defaultSort(fn (Builder $query) => $query
                 ->orderByRaw('duty_swaps.status = ? desc', [SwapStatus::Claimed->value])
@@ -121,24 +131,42 @@ class DutySwapResource extends Resource
                     ->options(fn () => Branch::query()->orderBy('name')->pluck('name', 'id'))
                     ->visible(fn () => self::isSuperAdmin()),
             ])
+            ->emptyStateIcon(Heroicon::OutlinedArrowsRightLeft)
+            ->emptyStateHeading('No covers or swaps waiting')
+            ->emptyStateDescription('When a member asks for a cover and someone offers to take it, it shows here for your OK.')
+            ->emptyStateActions([
+                Action::make('openBoard')
+                    ->label('Open week board')
+                    ->url(fn () => route('roster.board'))
+                    ->color('primary')
+                    ->button()
+                    ->outlined(),
+            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->recordActions([
+                // One outline button per row (Approve, like the To do rows); Reject sits in the ⋮ menu. No filled buttons:
+                // a list can hold many waiting covers, and a screen keeps at most one filled button.
                 Action::make('approve')
                     ->label('Approve')
-                    ->icon(Heroicon::OutlinedCheck)
-                    ->color('success')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined()
                     ->requiresConfirmation()
                     ->visible(fn (DutySwap $record) => $record->status === SwapStatus::Claimed
                         && self::isLive($record)
                         && app(DutySwapService::class)->canDecide(auth()->user(), $record))
                     ->action(fn (DutySwap $record) => self::decide($record, 'approve', 'Swap approved')),
-                Action::make('reject')
-                    ->label('Reject')
-                    ->icon(Heroicon::OutlinedXMark)
-                    ->color('danger')
-                    ->requiresConfirmation()
-                    ->visible(fn (DutySwap $record) => self::isLive($record)
-                        && app(DutySwapService::class)->canDecide(auth()->user(), $record))
-                    ->action(fn (DutySwap $record) => self::decide($record, 'reject', 'Swap rejected')),
+                ActionGroup::make([
+                    Action::make('reject')
+                        ->label('Reject')
+                        ->icon(Heroicon::OutlinedXMark)
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->visible(fn (DutySwap $record) => self::isLive($record)
+                            && app(DutySwapService::class)->canDecide(auth()->user(), $record))
+                        ->action(fn (DutySwap $record) => self::decide($record, 'reject', 'Swap rejected')),
+                ])->tooltip('More actions'),
             ]);
     }
 

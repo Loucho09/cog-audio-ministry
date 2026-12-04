@@ -307,3 +307,24 @@ it('warns when deactivating a role used on upcoming events', function () {
 
     expect($this->roleA->fresh()->is_active)->toBeFalse();
 });
+
+it('shows an outline row Edit, an Active pill and mono counts (restyle v2)', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListDutyRoles::class)
+        ->assertTableActionVisible('edit', $this->roleA)
+        ->assertSee('Active')
+        ->assertSee('0 events')
+        ->assertSee('cog-mono', false)
+        ->assertSee('New duty role')
+        ->assertDontSee('Sound B');
+});
+
+it('shows a friendly empty state with an Add a duty role button', function () {
+    DutyRole::query()->delete();
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListDutyRoles::class)
+        ->assertSee('No duty roles yet')
+        ->assertSee('Add a duty role');
+});

@@ -14,6 +14,9 @@ use App\Models\Service;
 use BackedEnum;
 use Carbon\Carbon;
 use Closure;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -25,6 +28,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -226,13 +230,37 @@ class EventResource extends Resource
                 ->withCount(['assignments as filled_count' => fn ($q) => $q->active()])
                 ->withSum('dutySlots as needed_sum', 'quantity'))
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin()),
-                TextColumn::make('starts_at')->label('Starts')->dateTime('M j, Y g:i A')->sortable(),
+                TextColumn::make('name')->searchable()->sortable()->wrap()->weight(FontWeight::Medium),
+                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
+                TextColumn::make('starts_at')
+                    ->label('Starts')
+                    ->dateTime('D, M j · g:i A')
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->sortable(),
+                // Spots as a pill: blue = every spot filled, orange = spots still empty, grey = no spots set yet.
                 TextColumn::make('filled')
-                    ->label('Filled / needed')
-                    ->state(fn (Event $record) => ((int) $record->filled_count).' / '.((int) $record->needed_sum)),
+                    ->label('Spots filled')
+                    ->badge()
+                    ->state(fn (Event $record) => ((int) $record->filled_count).' / '.((int) $record->needed_sum))
+                    ->color(fn (Event $record) => match (true) {
+                        (int) $record->needed_sum === 0 => 'gray',
+                        (int) $record->filled_count >= (int) $record->needed_sum => 'primary',
+                        default => 'warning',
+                    })
+                    ->extraAttributes(['class' => 'cog-mono']),
             ])
+            ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
+            ->emptyStateHeading('No events yet')
+            ->emptyStateDescription('Add one event, or use "Generate events" to fill a month from your service times.')
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label('Add event')
+                    ->icon(null)
+                    ->button()
+                    ->outlined(),
+            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             // Newest first for past events; upcoming stays ascending.
             ->defaultSort('starts_at', fn ($livewire) => ($livewire->tableFilters['timing']['value'] ?? 'upcoming') === 'past' ? 'desc' : 'asc')
             ->filters([
@@ -255,9 +283,24 @@ class EventResource extends Resource
                 ? self::getUrl('view', ['record' => $record])
                 : self::getUrl('edit', ['record' => $record]))
             ->recordActions([
-                ViewAction::make()->iconButton()->tooltip('View')->visible(fn (Event $record) => self::isLocked($record)),
-                EditAction::make()->iconButton()->tooltip('Edit')->hidden(fn (Event $record) => self::isLocked($record)),
-                DeleteAction::make()->iconButton()->modalDescription('This also removes every duty assigned for this event.')->hidden(fn (Event $record) => self::isLocked($record)),
+                // One outline button per row: "Open" for started (read-only) events, "Edit" otherwise. Delete sits in the ⋮ menu.
+                ViewAction::make()
+                    ->label('Open')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined()
+                    ->visible(fn (Event $record) => self::isLocked($record)),
+                EditAction::make()
+                    ->label('Edit')
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    ->outlined()
+                    ->hidden(fn (Event $record) => self::isLocked($record)),
+                ActionGroup::make([
+                    DeleteAction::make()->modalDescription('This also removes every duty assigned for this event.')->hidden(fn (Event $record) => self::isLocked($record)),
+                ])->tooltip('More actions'),
             ]);
     }
 

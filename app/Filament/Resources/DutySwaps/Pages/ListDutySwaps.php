@@ -8,4 +8,9 @@ use Filament\Resources\Pages\ListRecords;
 class ListDutySwaps extends ListRecords
 {
     protected static string $resource = DutySwapResource::class;
+
+    public function getTitle(): string
+    {
+        return 'Covers & swaps';
+    }
 }
