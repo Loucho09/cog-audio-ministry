@@ -1,11 +1,11 @@
 <section>
     <header>
         <h2 class="text-lg font-semibold text-text">
-            {{ __('Profile Information') }}
+            {{ __('Your details') }}
         </h2>
 
         <p class="mt-1 text-sm text-text/70">
-            {{ __("Update your account's profile information and email address.") }}
+            {{ __('Your name and email.') }}
         </p>
     </header>
 

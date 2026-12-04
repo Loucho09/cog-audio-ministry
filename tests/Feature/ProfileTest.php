@@ -185,3 +185,15 @@ test('member pages and the sign-in page use only the console radius', function (
     'notifications' => ['/notifications', true],
     'login' => ['/login', false],
 ]);
+
+test('profile uses plain words instead of the starter-kit copy', function () {
+    $this->actingAs(User::factory()->member(Branch::factory()->create())->create())
+        ->get('/profile')->assertOk()
+        ->assertSee('Your details')
+        ->assertSee('Change password')
+        ->assertSee('Delete my account')
+        ->assertSee('new duties, covers, reminders')
+        ->assertDontSee('Profile Information')
+        ->assertDontSee('resources and data')
+        ->assertDontSee('assignments, swaps');
+});

@@ -1,11 +1,11 @@
 <section>
     <header>
         <h2 class="text-lg font-semibold text-text">
-            {{ __('Update Password') }}
+            {{ __('Change password') }}
         </h2>
 
         <p class="mt-1 text-sm text-text/70">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
+            {{ __('Use a long password that only you know.') }}
         </p>
     </header>
 
@@ -22,19 +22,19 @@
             <input type="text" autocomplete="username" value="{{ auth()->user()->email }}" hidden readonly>
 
             <div>
-                <x-input-label for="update_password_current_password" :value="__('Current Password')" />
+                <x-input-label for="update_password_current_password" :value="__('Current password')" />
                 <x-password-input id="update_password_current_password" name="current_password" autocomplete="current-password" />
                 <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
             </div>
 
             <div>
-                <x-input-label for="update_password_password" :value="__('New Password')" />
+                <x-input-label for="update_password_password" :value="__('New password')" />
                 <x-password-input id="update_password_password" name="password" />
                 <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
             </div>
 
             <div>
-                <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
+                <x-input-label for="update_password_password_confirmation" :value="__('Type the new password again')" />
                 <x-password-input id="update_password_password_confirmation" name="password_confirmation" />
                 <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
             </div>
