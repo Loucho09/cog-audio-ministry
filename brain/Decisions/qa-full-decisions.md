@@ -9,3 +9,7 @@ NEEDS OWNER CONFIRMATION. Gate::before let super-admin pass `respond`, `offerSwa
 - `verified` middleware is a no-op: User does not implement MustVerifyEmail (Breeze line commented out), and approved accounts have `email_verified_at = null`. No gating difference between `auth` and `auth,verified` routes. Consistent with the approval-by-set-password flow. Left as is.
 - `/filament/exports|imports` download routes exist but there are no exports/imports tables or classes; guests get 401, signed-in users get an error (500, no data). Harmless dead routes.
 - Reports and Overview: branch-admin forging a branch gets own branch only (Reports) or 403 (Overview). Tested.
+
+## Step 3D (batch D) - NEEDS OWNER CONFIRMATION
+- **Signed-in pages send `Cache-Control: no-store, private`** (`SecurityHeaders`). Why: after logout, the browser Back button showed the cached member dashboard (name, duties) on a shared phone. Trade-off: signed-in pages are no longer restored instantly by the browser's back/forward cache; Back re-fetches. Visitor pages are unchanged. Easy to revert (one `if` block).
+- **Bell label says "Notifications, 9+ unread"** when more than 9 are unread (was the exact number). Why: the visible badge reads "9+", and WCAG 2.5.3 (axe `label-content-name-mismatch`, serious) needs the visible text inside the accessible name. The exact count is still in the dropdown.
