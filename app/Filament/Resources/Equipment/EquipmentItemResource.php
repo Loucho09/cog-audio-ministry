@@ -57,6 +57,9 @@ class EquipmentItemResource extends Resource
 
     protected static ?string $modelLabel = 'gear item';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $pluralModelLabel = 'gear';
 
     public const CATEGORIES = ['Microphone', 'Cable', 'IEM', 'Stand', 'DI', 'Other'];
@@ -161,7 +164,8 @@ class EquipmentItemResource extends Resource
                     ->columns(2)
                     ->schema([
                         Select::make('status')
-                            ->options($editable)
+                            // While out, show "Borrowed" (the friendly label), not the raw value. Still never offered as a choice.
+                            ->options(fn (?Model $record) => self::isLocked($record) ? self::statusOptions(EquipmentStatus::cases()) : $editable)
                             ->in(fn (?Model $record) => self::isLocked($record) ? array_column(EquipmentStatus::cases(), 'value') : array_keys($editable))
                             ->default(EquipmentStatus::Available->value)
                             ->required()

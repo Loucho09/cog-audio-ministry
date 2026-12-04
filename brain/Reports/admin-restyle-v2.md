@@ -161,3 +161,72 @@ Branch: `feature/admin-panel-restyle` (not committed by the builder; main sessio
 - Services "Ended" moved from orange to grey (nothing for the admin to do). OK?
 - Shared gallery photos: branch admins get "View" (opens the photo); shared team members get a greyed "Edit" with a tooltip (no tooltip on phones). OK, or hide the button on those rows?
 - `tests/Feature/Admin/TmpProbeTest.php` is an empty leftover from this slice (the builder could not delete files). Not committed; please delete it.
+
+## S7: create / edit forms (all resources), 2026-12-04
+
+### What changed
+- `resources/css/filament/admin-skin.css`, new section 15 (every form, central): section cards keep the flat 1px card (section 3) with a bold 16px heading, muted description and no header icon; labels always on top (inline labels forced on top), ink colour, 600 weight; helper text small and muted; read-only fields sit on the page grey; prefix icons muted; dates and times (native and Filament pickers) in JetBrains Mono; repeater rows with the 1px border. Save / Cancel are 44px (48px on PC), Save is the one big filled button (wider padding, 10rem min on PC). Phone (<768): the button row is a sticky white band above the bottom bar, Save fills the row with Cancel beside it; on create pages (3 buttons) Save gets its own row and "Create & create another" + "Cancel" share the next. Outline danger buttons use the LIVE red tokens (outline, never filled). Table headings inside edit pages (Loan history, Assignments) bold 16px. Section 8: the "one flat card" rule now only skips forms with real schema sections, so the Announcement form (which has the preview card inside) is one flat card too.
+- `app/Providers/Filament/AdminPanelProvider.php`: `DeleteAction::configureUsing(->outlined())`, so Delete in every edit header is an outline red button.
+- All 13 resources: `$hasTitleCaseModelLabel = false`: titles and buttons in sentence case ("Edit gear item", "Create event", "Delete event"). Gallery, Team and Training set `$breadcrumb` to the menu name (was "Gallery images", "Team members", "Trainings").
+- `Users/Pages/EditUser.php`: "Set temporary password" / "Resend" header buttons outline (Save changes is the one filled button).
+- `Equipment/EquipmentItemResource.php`: the locked Status field shows "Borrowed" (was the raw value "borrowed"); still never offered as a choice, same `in` rule.
+- `Equipment/RelationManagers/LoansRelationManager.php` (Loan history on the gear edit page): borrower bold, Borrowed / Due as muted mono dates (`Nov 30, 2026`, "No due date"), one status pill (Still out = orange, Overdue = dark red, "Returned Dec 3" = blue); Returned by / Note on PC only, Condition from tablet. One outline "Mark returned" row button (same action and service), "Set due date" in the ⋮ menu ("More actions"). Empty state "Never borrowed yet".
+- `Events/RelationManagers/AssignmentsRelationManager.php` (event edit page): member bold, role muted, Responded mono (tablet+), "Assign" is an outline primary header button (no icon; Save is the page's filled button), "Remove" an outline red row button (keeps its confirm). Empty state "No one is on this event yet".
+- Plain-English labels (no field / validation changes): Announcements "Body" -> "Message"; Duty roles "Name" -> "Duty role name" (+ "The spot people fill, like Sound or Lights."), "Sort order" -> "Order in lists"; Services "Role" -> "Duty role", "Quantity" -> "How many people?", "Add role" -> "Add a duty role", "Sort order" -> "Order on the schedule"; Gallery "Alt text" -> "Photo description", "Sort order" -> "Order in the gallery"; Team "Role / title" -> "Role or title", "Sort order" -> "Order in the team list" (all order fields: "Lower numbers show first."); Branches "Slug" -> "Web address name" (create hint "Filled in from the name. Small letters, numbers and dashes only."), "Facebook URL" -> "Facebook page link" ("Starts with https://").
+- Tests: new `tests/Feature/Admin/AdminFormsSkinTest.php` (sentence-case title + outline Delete, member header buttons outline, Borrowed label on a locked gear form, loan history pills / row button / ⋮ action per state, cross-branch gear edit + loan history denied, member / visitor blocked).
+
+### Screenshots (`docs/design/admin-dashboard/reference/`, full page)
+`built-event-create-*`, `built-event-edit-*`, `built-announcement-create-*`, `built-member-edit-*`, `built-gear-edit-*`, `built-service-edit-*`, `built-gallery-create-*` (branch admin), `built-branch-edit-*` (super-admin); each `-1440`, `-834`, `-390`, also `-dark`. Spot-checked at 390 light (not saved): announcement edit, duty role create / edit, training create / edit, team create, gear create, service create, skill edit, branch create, member create.
+
+### Not matching yet
+- No form reference image exists in the design lock (it covers the admin home only); forms follow its card / button / type rules.
+- Phone lists inside edit pages still show Filament's "Sort by" row (same as the list pages).
+- Repeater rows (event spots, service duty roles) keep Filament's red trash icon and the reorder handle.
+- Inputs with a prefix icon (Branches, Members, Services, Gallery, Team) keep the icon box; the design shows plain inputs.
+- Edit page side summaries (Account, Summary) keep their small entry icons and the black avatar circle.
+- Users "Role" select shows the raw role names (`member`, `branch-admin`, `super-admin`); left alone because roles are owner-only territory.
+- Loan history dates dropped the time (fits the phone row next to "Mark returned").
+
+## Summary (S1-S7), 2026-12-04
+
+### All pages done
+Shared chrome (PC sidebar, tablet rail, phone bottom bar + More sheet, page frame) on every /admin page; lists: Members, Join applications (+ review page), Announcements, Reports, Events, Duty roles, Covers & swaps, Week board, Gear, Training, Skills, Branches, Services, Gallery, Team; create / edit forms for all of them (incl. Gear loan history and Event assignments). Admin home was locked earlier (DESIGN-LOCK).
+
+### Screenshots (`docs/design/admin-dashboard/reference/`)
+- Admin home / chrome: `built-desktop-1440*`, `built-tablet-834*`, `built-phone-390*`, `built-dashboard-admin-*`, `built-dashboard-super-*`, `built-roster-admin-*`, `built-roster-super-*`, `built-sidebar-branch-admin-*`, `built-sidebar-super-admin-*`.
+- People: `built-members-*`, `built-join-applications-*`, `built-member-edit-*`.
+- News and reports: `built-announcements-*`, `built-announcement-create-*`, `built-reports-*`.
+- Roster: `built-events-*`, `built-event-create-*`, `built-event-edit-*`, `built-duty-roles-*`, `built-covers-swaps-*`, `built-week-board-*`.
+- Gear and training: `built-gear-*`, `built-gear-edit-*`, `built-training-*`, `built-skills-*`.
+- Setup: `built-branches-*`, `built-branch-edit-*`, `built-services-*`, `built-service-edit-*`, `built-gallery-*`, `built-gallery-create-*`, `built-team-*`.
+(`*` = `-1440`, `-834`, `-390`, each also `-dark` from S2 on.)
+
+### Still not matching (all slices)
+- Phone lists show Filament's "Sort by" row and bulk-select checkboxes; stacked cards start below 640px, not 768px.
+- Filter tabs keep small icons; some rows have no button where the admin can't act (own account, other admins).
+- Week board keeps the older chip colours (red only for covers) and its card grid; only header tag, covers card and fill bars changed.
+- No view pages for most resources (rows open the edit form); Announcements have no "Seen by X of Y" in the list.
+- Events / Loan history dates drop the year / time to fit phone rows.
+- Swap status words come from shared labels ("Claimed").
+- Forms: prefix-icon boxes, repeater trash icons, summary-card icons, raw role names in the Users role select.
+- PC user menu (avatar + name) under "View homepage as visitor" in the sidebar; "Hi, name" + bell only on the admin home.
+
+### Needs owner (combined)
+1. Status colour: `warning` badges are orange (needs action) instead of "Waiting grey" from [[simple-ux-principles]]. Confirm.
+2. Delete the unused `resources/views/filament/preview-site-link.blade.php`?
+3. PC sidebar user menu at the bottom: keep, or move into a "More" style menu?
+4. Branch-admin Members header "Review join applications" (filled) instead of "New member". Keep?
+5. Row button wording: Members "Open", Join applications "Review" / "Open". OK?
+6. Draft announcements orange (needs action) or grey?
+7. Reports without a filled header button (downloads stay per card). OK?
+8. Week board colours: move readout / chips to the design-lock orange (changes "red only for covers"), or keep?
+9. Events "Starts" without the year. OK? (S7 also dropped the time from Loan history dates.)
+10. Training levels: "Still learning" grey, "Can do with help" orange. OK?
+11. "Being fixed" gear uses the dark red problem pill. OK?
+12. Branch-admin Skills header shows "Add training". Keep?
+13. Services "Ended" grey instead of orange. OK?
+14. Shared gallery photos: "View" for branch admins; shared team members: greyed "Edit" + tooltip. OK, or hide?
+15. Delete the empty leftover `tests/Feature/Admin/TmpProbeTest.php`.
+16. (S7) Sticky Save band on phones above the bottom bar: keep, or plain button at the end of the form?
+17. (S7) Users role select shows raw role names; friendlier labels touch the roles UI. Change?
+18. (S7) Sentence-case titles ("Edit gear item", "Create event") and the renamed field labels listed in S7. OK?

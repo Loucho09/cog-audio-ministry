@@ -53,6 +53,9 @@ class EventResource extends Resource
 
     protected static ?string $modelLabel = 'event';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */
     public static function getEloquentQuery(): Builder
     {

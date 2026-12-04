@@ -36,6 +36,9 @@ class SkillResource extends Resource
 
     protected static ?string $modelLabel = 'skill';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?int $navigationSort = 3;
 
     /** Gate::before lets super-admin through the policy, so the "in use" rule lives here too. */

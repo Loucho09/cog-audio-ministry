@@ -49,6 +49,12 @@ class TrainingRecordResource extends Resource
 
     protected static ?string $modelLabel = 'training';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    /** Breadcrumb on create / edit pages: the same short name as the menu. */
+    protected static ?string $breadcrumb = 'Training';
+
     protected static ?int $navigationSort = 2;
 
     /** Rows are limited in the query so list, edit and URL access are all branch scoped. */

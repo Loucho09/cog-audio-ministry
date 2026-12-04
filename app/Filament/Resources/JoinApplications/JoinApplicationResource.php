@@ -42,6 +42,9 @@ class JoinApplicationResource extends Resource
 
     protected static ?string $modelLabel = 'join application';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $breadcrumb = 'Join applications';
 
     protected static ?string $recordTitleAttribute = 'full_name';

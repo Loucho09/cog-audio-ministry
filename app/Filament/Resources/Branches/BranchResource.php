@@ -55,6 +55,9 @@ class BranchResource extends Resource
 
     protected static ?string $modelLabel = 'branch';
 
+    /** Sentence case in titles and buttons ("Edit gear item", not "Edit Gear Item"), like the rest of the admin. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     public static function shouldRegisterNavigation(): bool
     {
         return (bool) auth()->user()?->hasRole('super-admin');
@@ -146,13 +149,14 @@ class BranchResource extends Resource
                                     }
                                 }),
                             TextInput::make('slug')
+                                ->label('Web address name')
                                 ->required()
                                 ->maxLength(255)
                                 ->alphaDash()
                                 ->unique(ignoreRecord: true)
                                 ->disabled(fn (string $operation) => $operation === 'edit')
                                 ->dehydrated(fn (string $operation) => $operation !== 'edit')
-                                ->helperText(fn (string $operation) => $operation === 'edit' ? 'The web address name is fixed once the branch is created.' : null)
+                                ->helperText(fn (string $operation) => $operation === 'edit' ? 'The web address name is fixed once the branch is created.' : 'Filled in from the name. Small letters, numbers and dashes only.')
                                 ->prefixIcon(Heroicon::OutlinedLink),
                             Toggle::make('is_main')
                                 ->label('Main branch')
@@ -184,7 +188,8 @@ class BranchResource extends Resource
                                 ->maxLength(255)
                                 ->prefixIcon(Heroicon::OutlinedEnvelope),
                             TextInput::make('facebook_url')
-                                ->label('Facebook URL')
+                                ->label('Facebook page link')
+                                ->helperText('Starts with https://')
                                 ->url()
                                 ->rule('starts_with:https://')
                                 ->maxLength(255)

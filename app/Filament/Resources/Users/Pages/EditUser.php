@@ -106,8 +106,9 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            UserResource::temporaryPasswordAction(),
-            UserResource::resendAction(),
+            // Outline: the form's "Save changes" is the one filled button on this page.
+            UserResource::temporaryPasswordAction()->outlined(),
+            UserResource::resendAction()->outlined(),
             DeleteAction::make()
                 ->visible(fn () => UserResource::isSuperAdmin())
                 ->before(function (DeleteAction $action, User $record) {

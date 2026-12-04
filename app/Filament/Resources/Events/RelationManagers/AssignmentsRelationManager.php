@@ -18,6 +18,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -111,8 +112,8 @@ class AssignmentsRelationManager extends RelationManager
             ->description(fn () => $this->slotSummary())
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'dutyRole']))
             ->columns([
-                TextColumn::make('displayName')->label('Member'),
-                TextColumn::make('dutyRole.name')->label('Role'),
+                TextColumn::make('displayName')->label('Member')->weight(FontWeight::SemiBold),
+                TextColumn::make('dutyRole.name')->label('Role')->color('gray'),
                 TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (DutyStatus $state, DutyAssignment $record) => $record->isGuest() && $state === DutyStatus::Accepted
@@ -124,12 +125,16 @@ class AssignmentsRelationManager extends RelationManager
                         DutyStatus::Declined => 'danger',
                         DutyStatus::Swapped => 'gray',
                     }),
-                TextColumn::make('responded_at')->label('Responded')->dateTime('M j, Y g:i A')->placeholder('-'),
+                TextColumn::make('responded_at')->label('Responded')->dateTime('M j, Y · g:i A')->placeholder('-')
+                    ->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('md'),
             ])
+            ->emptyStateHeading('No one is on this event yet')
+            ->emptyStateDescription('Use Assign to add a member or a guest to a spot.')
             ->headerActions([
                 Action::make('assign')
                     ->label('Assign')
-                    ->icon('heroicon-o-user-plus')
+                    ->color('primary')
+                    ->outlined()
                     ->hidden(fn () => $this->started() || ! $this->canManage())
                     ->authorize(fn () => $this->canManage())
                     ->schema([
@@ -196,8 +201,9 @@ class AssignmentsRelationManager extends RelationManager
             ->recordActions([
                 Action::make('remove')
                     ->label('Remove')
-                    ->icon('heroicon-o-trash')
                     ->color('danger')
+                    ->button()
+                    ->outlined()
                     ->requiresConfirmation()
                     ->hidden(fn (DutyAssignment $record) => $this->started() || in_array($record->status, [DutyStatus::Declined, DutyStatus::Swapped], true) || ! $this->canManage())
                     ->authorize(fn () => $this->canManage())
