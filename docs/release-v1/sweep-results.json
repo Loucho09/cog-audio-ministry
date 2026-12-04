@@ -1,0 +1,232 @@
+{
+ "axe": [
+  {
+   "who": "superadmin",
+   "path": "/admin/branches",
+   "w": 1440,
+   "theme": "light",
+   "id": "link-name",
+   "impact": "serious",
+   "n": 8,
+   "target": [
+    ".fi-ta-row.fi-clickable:nth-child(1) > .fi-ta-cell-contact-number.xl\\:fi-visible > .fi-ta-cell-content > .fi-ta-col",
+    ".fi-ta-row.fi-clickable:nth-child(1) > .fi-ta-cell-email.xl\\:fi-visible > .fi-ta-cell-content > .fi-ta-col",
+    ".fi-ta-row.fi-clickable:nth-child(2) > .fi-ta-cell-contact-number.xl\\:fi-visible > .fi-ta-cell-content > .fi-ta-col"
+   ]
+  }
+ ],
+ "console": [
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "w": 360,
+   "theme": "light",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "w": 834,
+   "theme": "light",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "w": 1440,
+   "theme": "light",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "w": 360,
+   "theme": "dark",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "w": 834,
+   "theme": "dark",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "w": 1440,
+   "theme": "dark",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  }
+ ],
+ "status": [
+  {
+   "who": "visitor",
+   "path": "/",
+   "status": 200,
+   "final": "/"
+  },
+  {
+   "who": "visitor",
+   "path": "/join",
+   "status": 200,
+   "final": "/join"
+  },
+  {
+   "who": "visitor",
+   "path": "/login",
+   "status": 200,
+   "final": "/login"
+  },
+  {
+   "who": "visitor",
+   "path": "/forgot-password",
+   "status": 200,
+   "final": "/forgot-password"
+  },
+  {
+   "who": "visitor",
+   "path": "/nope-404",
+   "status": 404,
+   "final": "/nope-404"
+  },
+  {
+   "who": "member",
+   "path": "/dashboard",
+   "status": 200,
+   "final": "/dashboard"
+  },
+  {
+   "who": "member",
+   "path": "/notifications",
+   "status": 200,
+   "final": "/notifications"
+  },
+  {
+   "who": "member",
+   "path": "/settings",
+   "status": 200,
+   "final": "/settings"
+  },
+  {
+   "who": "member",
+   "path": "/profile",
+   "status": 200,
+   "final": "/profile"
+  },
+  {
+   "who": "member",
+   "path": "/scan",
+   "status": 200,
+   "final": "/scan"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin",
+   "status": 200,
+   "final": "/admin"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/users",
+   "status": 200,
+   "final": "/admin/users"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/join-applications",
+   "status": 200,
+   "final": "/admin/join-applications"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/events",
+   "status": 200,
+   "final": "/admin/events"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/duty-swaps",
+   "status": 200,
+   "final": "/admin/duty-swaps"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/roster",
+   "status": 200,
+   "final": "/roster"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/announcements",
+   "status": 200,
+   "final": "/admin/announcements"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/equipment",
+   "status": 200,
+   "final": "/admin/equipment"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/training-records",
+   "status": 200,
+   "final": "/admin/training-records"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/reports",
+   "status": 200,
+   "final": "/admin/reports"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/gallery-images",
+   "status": 200,
+   "final": "/admin/gallery-images"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/services",
+   "status": 200,
+   "final": "/admin/services"
+  },
+  {
+   "who": "branchadmin",
+   "path": "/admin/events/create",
+   "status": 200,
+   "final": "/admin/events/create"
+  },
+  {
+   "who": "superadmin",
+   "path": "/admin",
+   "status": 200,
+   "final": "/admin"
+  },
+  {
+   "who": "superadmin",
+   "path": "/admin/branches",
+   "status": 200,
+   "final": "/admin/branches"
+  },
+  {
+   "who": "superadmin",
+   "path": "/admin/users",
+   "status": 200,
+   "final": "/admin/users"
+  },
+  {
+   "who": "superadmin",
+   "path": "/admin/skills",
+   "status": 200,
+   "final": "/admin/skills"
+  },
+  {
+   "who": "superadmin",
+   "path": "/admin/reports",
+   "status": 200,
+   "final": "/admin/reports"
+  }
+ ]
+}
