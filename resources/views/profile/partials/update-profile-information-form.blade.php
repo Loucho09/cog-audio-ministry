@@ -33,7 +33,7 @@
                     <p class="mt-2 text-sm text-text">
                         {{ __('Your email address is unverified.') }}
 
-                        <button form="send-verification" class="group inline-flex min-h-11 items-center rounded-md px-2 font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70">
+                        <button form="send-verification" class="group inline-flex min-h-11 items-center rounded-console px-2 font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70">
                             <x-loading-label :loading-text="__('Sending…')">{{ __('Click here to re-send the verification email.') }}</x-loading-label>
                         </button>
                     </p>
