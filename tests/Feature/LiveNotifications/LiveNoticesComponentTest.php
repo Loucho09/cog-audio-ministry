@@ -86,3 +86,12 @@ it('ships the idle stop, the 10s visibility gap, destroy and the see-all link', 
         ->toContain('destroy: function ()')
         ->and(liveConfig($html))->toContain('/notificationsu0022')->toContain('More new notifications came in.');
 });
+
+it('guards Escape on open popups only, not on every aria-expanded (Filament sidebar groups)', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $html = $this->actingAs($member)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($html)->not->toContain("querySelector('[aria-expanded=true]')")
+        ->and($html)->toContain('aria-haspopup');
+});

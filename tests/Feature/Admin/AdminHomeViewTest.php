@@ -300,5 +300,5 @@ it('gives activity links a 44px tap height on phone and tablet', function () {
 
     expect($html)->toContain('data-activity');
     preg_match('/data-activity.*?<\/section>/s', $html, $m);
-    expect($m[0] ?? '')->toContain('min-h-11');
+    expect($m[0] ?? '')->toMatch('/<a [^>]*class="[^"]*min-h-11/');
 });
