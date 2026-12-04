@@ -82,6 +82,11 @@ Seam: none needed beyond the service (no external service). QR rendering is a sm
 Tasks: [[equipment-qr-loans-tasks]]
 Notes / decisions: [[package-php-qrcode]]
 
+QA 2026-12-04/05 (wording only, no behaviour change; commits `a11b63c`, `62a3a0c`; [[qa-full-decisions]], [[qa-full-progress]]):
+- Member home button "Return" -> "Bring back". Sticker sheet title "Gear stickers"; printed hint "Scan to borrow or bring back" (only new prints change).
+- Filament: "Mark returned" -> "Mark brought back", "QR label" -> "Gear sticker", "Print QR labels" -> "Print gear stickers".
+- Scan page: "Return for them" -> "Bring back for them". Action names in code unchanged.
+
 ## Built notes
 - Short code on labels is `EQ-0001` (item id, for humans only; never part of the token).
 - Labels encode the absolute URL from `APP_URL`, so `APP_URL` must be right before printing.

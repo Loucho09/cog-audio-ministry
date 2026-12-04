@@ -6,6 +6,11 @@ Users: member | branch-admin | super-admin
 Tasks: [[duty-roster-tasks]] (written after the spec is approved)
 Notes / decisions: [[Roadmap]] Phase 4; [[login-and-dashboard-decisions]] (members may attend other branches' events)
 
+QA 2026-12-04/05 (wording and fixes; [[qa-full-decisions]]):
+- Events page button "Generate events" -> "Create this month's services" (commit `a672bc0`). Same name as the week board button. Form still allows up to 3 months.
+- Service form "Default duty slots" -> "Default spots". Remove toast "Assignment removed" -> "Duty removed".
+- Week board `?week[]=` array input no longer 500s (fixed in the QA duties batch, see [[qa-full-progress]]).
+
 ## Built (branch `feature/duty-roster`, not merged yet)
 - Duty roles per branch (Filament, Roster group).
 - Service default slots.

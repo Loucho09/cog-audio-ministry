@@ -54,6 +54,11 @@ Flow: offerer offers (open) -> any eligible member claims -> branch-admin approv
 Tasks: [[duty-notifications-tasks]]
 Notes / decisions: [[duty-roster]], [[duty-swaps]], [[duty-guest-assign]], [[Roadmap]]
 
+QA 2026-12-04/05 ([[qa-full-decisions]], [[qa-full-progress]]):
+- Reminder wording says "today" or "tomorrow" (fixed in `36672eb`). The day word is decided when the reminder is scheduled, not when it is sent. NEEDS OWNER CONFIRMATION (wording).
+- In-app reminder text is localised (Tagalog strings added, TODO owner check).
+- Reminder behaviour otherwise unchanged; edge tests added for the day boundary.
+
 ## Final names
 Slice 1 done 2026-11-26 (commits 5e684c6, d1c66ea). See [[duty-notifications-tasks]].
 - Migrations: `2026_11_26_200801_create_notifications_table`, `2026_11_26_200802_add_email_notifications_to_users_table`.

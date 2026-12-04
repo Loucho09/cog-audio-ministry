@@ -1,0 +1,93 @@
+- 18:12 [step 0] main: QA run started; progress log created
+- 18:12 [step 0] main: no other session active (recent files = my brain notes + owner prompt/watcher). Committed duty-response-alerts + live-notifications + More sheet as ed6e3d6 on feature/duty-response-alerts (one commit: shared files could not be split cleanly; NEEDS OWNER CONFIRMATION). Created qa/full-check.
+- 18:13 [step 1 inventory] inventory-agent: started
+- 18:13 [step 1 inventory] inventory-agent: routes done, reading policies/filament
+- 18:13 [step 1 inventory] inventory-agent: policies done, reading filament resources
+- 18:13 [step 1 inventory] inventory-agent: filament done, reading requests/notifs/views
+- 18:13 [step 2] main: QA DB cog_audio_test_qa created + seeded (name differs from brief: DB user can only create cog_audio_test%; NEEDS OWNER CONFIRMATION)
+- 18:14 [step 1 inventory] inventory-agent: views/js scan
+- 18:14 [step 2] main: QA server on http://localhost:8010 (php -S, env-var DB override; artisan serve drops env overrides) verified: sessions land in cog_audio_test_qa only, real DB untouched
+- 18:17 [step 1 inventory] inventory-agent: inventory.md written, done
+- 18:17 [step 1] main: inventory done (131 rows, 12 suspicious items) -> brain/Reports/qa-full/inventory.md
+- 18:20 [step 3A security] backend-builder: started
+- 18:20 [step 2] main: tests 1972/1973 (1 skip), pint, build, composer+npm audit clean. e2e running (python -I lacked user site-packages; rerun without -I). release_flows needs SQLite -> scratch sqlite server :8011. [step 3A] backend-builder started (security/permissions)
+- 18:23 [step 3A security] backend-builder: item1 fixed+committed 53fafbb
+- 18:24 [step 3A security] backend-builder: items 2,3,7,8,9 tests pass (CrossBranchTest)
+- 18:28 [step 3A security] backend-builder: tests committed, running full suite
+- 18:28 [step 2] main: e2e baseline: auth_redirect 33/33, join_modal 388/388, release_flows 12/12, release_sweep all 200/404 as expected; axe 7 serious = label-content-name-mismatch on /admin Duty replies buttons (replies.blade.php) -> queued for step 3C; console 6 = expected 404 on /nope-404
+- 18:33 [step 3A security] backend-builder: DONE, full suite 2041 tests, 0 failed
+- 18:34 [step 3A review] reviewer: started review of 53fafbb 1ff4334
+- 18:34 [step 3B duties] fullstack: started
+- 18:34 [step 3A review] reviewer: finished, no blockers
+- 18:35 [step 3B duties] fullstack: read code, writing probe tests tests/Feature/QaFull/DutiesTimeEdgesTest.php
+- 18:35 [step 3B duties] fullstack: fixed reminder wording today vs tomorrow (committed) + 8 edge tests
+- 18:36 [step 3B duties] fullstack: swap race/edge tests pass (no bugs); now roster board edges
+- 18:37 [step 3B duties] fullstack: fixed board 500 on ?week[]= (committed); board + swap edge tests added. Next: member home/availability render, browser pass
+- 18:39 [step 3B duties] fullstack: browser pass 360/834/1440 light+dark ok; running full suite
+- 18:39 [step 3A security] backend-builder: reviewer fixes committed 35a99a1
+- 18:44 [step 3B duties] fullstack: DONE, full suite 2064 passed 2 skipped
+- 18:45 [step 3B] main: done, 2 bugs fixed (65c9595, 6978bc4), suite 2064 pass/2 skip. Carry to step 4: availability errors shown as list above form, not next to field; untested in browser: cover form, 419, More sheet. [step 3C] fullstack started; [step 3B review] reviewer started
+- 18:45 [step 3C notifications] fullstack: start, fixing replies aria-label first
+- 18:46 [step 3C notifications] fullstack: committed aria-label fix; next: notifications/announcements tests
+- 18:46 [step 3B review] reviewer: no blockers; 3 should-fix (reminder today/tomorrow decided at queue time, in-app text English-only, mail path untested) -> sent back to 3B fullstack
+- 18:46 [step 3B duties] fullstack: starting reviewer fixes (reminder day word at schedule time, localise in-app)
+- 18:47 [step 3C notifications] fullstack: committed 16 edge tests (all pass, no new bugs); starting browser checks
+- 18:49 [step 3B duties] fullstack: reviewer fixes committed 36672eb
+- 18:51 [step 3C notifications] fullstack: committed activity-link tap target fix; label mismatch gone in browser; next live toast e2e
+- 18:55 [step 3C notifications] fullstack: browser OK so far (admin toast at 19s, 44px buttons); private-message toast run in progress
+- 18:57 [step 3C notifications] fullstack: browser done (toasts 360/1440, esc, rm, private msg); running full suite
+- 19:02 [step 3C notifications] fullstack: DONE, full suite 2084 passed 2 skipped
+- 19:02 [step 3C] main: done, 2 bugs fixed (Send message aria-label, activity link tap target 527a4fa), suite 2084 pass/2 skip. Open: Escape didn't close toast on /admin once -> reviewer investigating. [step 3D] fullstack started (homepage, join, auth, settings, equipment, training, reports, gallery, team, services, users)
+- 19:02 [step 3D start] fullstack: reading prompt + inventory
+- 19:03 [step 3C notifications] fullstack: reviewer fixes: Escape guard + activity test
+- 19:03 [step 3C review] reviewer: MUST FIX confirmed: Escape never closes toast on Filament pages (sidebar aria-expanded=true always) -> sent to 3C fullstack
+- 19:03 [step 3D sweep] fullstack: running browser sweep (public/member/admin/super x 3 sizes x 2 themes + axe)
+- 19:05 [step 3D sweep] fullstack: public+member sweep clean (axe 0; only hero console small keys, intentional)
+- 19:09 [step 3D join/auth] fullstack: fixed 500 on array email/name (join, login limiter, profile); commit + BatchDEdgesTest
+- 19:10 [step 3D a11y] fullstack: bell aria-label now contains '9+' (axe serious on admin pages); committed. Sweep: admin tables have 24px badge links on phone (investigating)
+- 19:11 [step 3C notifications] fullstack: committed Escape guard fix (popup-only guard, capture, aria-haspopup on bell/menu)
+- 19:17 [step 3D flows] fullstack: browser: join->approve (2 tabs stale ok, escaped HTML ok), set-password (weak msg, success->login), scanner no-camera/manual errors ok, labels+print ok, 419 pest test. Next: upload wrong type/large in browser, profile/settings, team/gallery/services/users UI
+- 19:19 [step 3D reports] fullstack: fixed '1 duties' plural in reports lists; Filament edge tests added; committed
+- 19:23 [step 3D auth] fullstack: Back after logout showed cached dashboard -> no-store for signed-in pages (verified in browser); committed. Dbl-click borrow/return ok
+- 19:25 [step 3D admin ui] fullstack: breadcrumb link 16px->44px on touch (verified 360); committed. Remaining: write decisions/backlog, full suite
+- 19:25 [step 3D brain] fullstack: decisions + backlog written; running full suite
+- 19:30 [step 3D done] fullstack: full suite 2121 tests (2119 pass, 2 skipped); finished
+- 19:31 [step 3D] main: done, 5 bugs fixed (2cd18f6, a2d7cc4, 5064c9a, 8c5cf6b, 1f055f7), suite 2119 pass/2 skip, axe 0 serious/critical on 198-page sweep. [step 3D review] reviewer + [step 4 ui] feature-lead started
+- 19:31 [step 4 ui] feature-lead: started, reading sources of truth
+- 19:32 [step 4 ui] feature-lead: static audit (hex/radius/black-white greps) done; wording + browser next
+- 19:32 [step 3D review] reviewer: no blockers; should-fix: Escape guard .capture makes defaultPrevented dead + misses Filament dropdowns, tl report plurals missing, no-store scope -> sent to 3D fullstack
+- 19:32 [step 3D reviewer fixes] fullstack: starting items 1-6
+- 19:35 [step 4 ui] feature-lead: slice availability committed 274340d (errors under field, glossary heading/button)
+- 19:37 [step 4 ui] feature-lead: slice buttons committed 8c1836e (app buttons/inputs flat rounded-console)
+- 19:39 [step 4 ui] feature-lead: slice cards committed 4d91b53 (profile/notifications/modal rounded-console, role label)
+- 19:40 [step 3D reviewer fixes] fullstack: items 1-6 done, escape_check.py passes, 2 commits
+- 19:40 [step 4 ui] feature-lead: slice layout committed cb85689 (nav/guest/dropdown rounded-console)
+- 19:42 [step 4 ui] feature-lead: slice auth-radius committed c506907; next admin side audit
+- 19:43 [step 4 ui] feature-lead: slice profile-words committed 73d7c48
+- 19:46 [step 4 ui] feature-lead: slice admin-taps committed f1bbd12 (Filament inputs 42px, checkbox 24px, toggle hit area, title capital; verified by probe)
+- 23:34 [step 4 ui] main: slice sticker-link committed 1e245a4 (resumed after session break)
+- 23:34 [step 4 ui] main: feature-lead relaunched (audit table, admin-side slices, screenshots)
+- 23:34 [step 4 ui] feature-lead: resumed (audit table, admin slices, screenshots)
+- 23:40 [step 4 ui] feature-lead: static + browser probe done (admin skin clean; gaps: gear/roster words, white switch thumbs in dark, skip link radius); starting slices
+- 23:45 [step 4 ui] feature-lead: slice gear-words committed a11b63c (Bring back / Gear stickers on member home + sticker sheet)
+- 23:46 [step 4 ui] feature-lead: slice admin-gear-words committed 62a3a0c
+- 23:49 [step 4 ui] feature-lead: slice admin-roster-words committed a672bc0
+- 23:53 [step 4 ui] feature-lead: slice switches committed 9dd0537 (dark knobs not white, admin skip link radius); stray probe REPLs killed
+- 23:55 [step 4 ui] feature-lead: ui-audit.md written; decisions (NEEDS OWNER CONFIRMATION) + backlog added
+- 23:55 [step 4 ui] feature-lead: done; audit + docs committed e83b4d4; 112 screenshots in brain/Reports/qa-full/screenshots (untracked, 16MB)
+- 23:56 [step 4] main: feature-lead done (a11b63c 62a3a0c a672bc0 9dd0537 e83b4d4). [step 4 review] reviewer started; [step 5] full suite started
+- 23:57 [step 4 review] reviewer: no must-fix; should-fix: Filament toggle tap area may overlap label (to fix after suite), ux-button text-white pre-existing (backlog), tl duties_count plural ok (TODO owner)
+- 00:02 [step 5] main: full suite 2142 (2140 pass, 2 skip); pint, build, composer+npm audit clean; toggle fix 425a1cf. Starting e2e/axe/Lighthouse (fullstack)
+- 00:03 [step 5] main: final reviewer pass over ed6e3d6...qa/full-check started (parallel with e2e)
+- 00:03 [step 5 e2e] fullstack: started; servers 8010/8011 up; rewriting release_sweep.py
+- 00:03 [step 5 review] reviewer: final pass no must-fix. Should-fix checked: Gate::before carve-out abilities used only by member controllers (DutyResponse/DutySwap), already logged NEEDS OWNER CONFIRMATION + suite green; no-store already logged; profile/layout strings missing from tl.json -> backlog (pre-existing gap); label controller Filament import -> backlog nit
+- 00:10 [step 5 e2e] fullstack: release_sweep rewritten; visitor+member 0 axe; admin roles running
+- 00:26 [step 5 e2e] fullstack: axe fixes (gallery alt, placeholder contrast) committed; rerunning sweep admin + other e2e
+- 00:42 [step 5 e2e] fullstack: admin sweep 654 pages 0 axe 0 problems; running visitor/member + auth_redirect + join_modal
+- 00:43 [step 5 e2e] fullstack: release_flows 12/12 pass
+- 00:48 [step 5 e2e] fullstack: sweep 840 pages 0 axe/0 problems, auth_redirect 33/33, join_modal 388/388; starting Lighthouse
+- 00:53 [step 5 e2e] fullstack: done; Lighthouse table + step5-checks.md written
+- 00:54 [step 5] main: e2e done (sweep 840 loads clean, flows 12/12, join 388/388, auth 33/33), axe 0, Lighthouse in qa-full/step5-checks.md, fix 2fa1ea1. Re-running full suite + pint; [step 6] brain-keeper started
+- 00:55 [step 6] brain-keeper: start, brain edits only (times approximate, from last log line; no clock access)
+- 01:00 [step 6] brain-keeper: done. Decisions checklist + ops notes (Gate::before string list, release_flows reseed) in qa-full-decisions; 5 items parked in Backlog "Parked from QA final review"; feature specs noted (equipment-qr-loans, duty-roster, duty-notifications, live-notifications, duty-availability, duty-swaps, dashboards); Roadmap Phase 7 line added. qa-full-check.md NOT written (main session)
+- 00:59 [step 6] main: suite 2142 (2140 pass, 2 skip), pint clean; final report written brain/Reports/qa-full-check.md. RUN FINISHED
