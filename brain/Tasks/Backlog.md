@@ -246,3 +246,4 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - ~~`MemberDashboardBTest` "counts action items..." is time-dependent (fails Fri/Sat).~~ **Done 2026-12-04** (release v1): test frozen on a Monday.
 - Scheduled gear return reminder (automatic email/in-app for overdue loans; today only the admin "Remind" button exists). Found in the release v1 run (added 2026-12-04; see [[release-v1-run-decisions]])
 - Remove large tracked files from git (docs/COG-Audio-Feature-Guide.pdf 15 MB, docs/design reference PNGs) if the owner agrees (added 2026-12-04; see [[release-v1-run-decisions]])
+- Admin home "Seen by" counts (`AnnouncementPins::seenByMany`) scan `notifications.data` JSON with no index; cache ~60s or add an indexed `announcement_id` column when the table grows (added 2026-12-04, release v1 review)

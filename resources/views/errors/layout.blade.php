@@ -37,7 +37,10 @@
         <link rel="preload" href="{{ asset('fonts/ministry/jetbrains-mono-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         <!-- Styles only: no homepage JS, no three.js -->
-        @vite(['resources/css/app.css'])
+        {{-- Guard: a missing build (bad deploy) must not break the error page itself. --}}
+        @if (\Illuminate\Support\Facades\Vite::isRunningHot() || \Illuminate\Support\Facades\Vite::manifestHash())
+            @vite(['resources/css/app.css'])
+        @endif
     </head>
     <body class="flex min-h-screen flex-col bg-background font-sans text-text antialiased">
         <header class="px-5 pt-6 sm:px-8">
