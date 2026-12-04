@@ -1,6 +1,8 @@
 # PRODUCTION-CHECKLIST.md
 
-Tick every box before going live. Steps are in `DEPLOY.md`.
+Tick every box before going live. Launch-day order is in `LAUNCH-DAY.md`; details in `DEPLOY.md`.
+
+Boxes ticked with *(code, release/v1)* were verified on this machine during the release run (2026-12-04; see `brain/Reports/release-v1.md`). Everything else is for the owner on the live server.
 
 ## Server and config
 
@@ -12,7 +14,7 @@ Tick every box before going live. Steps are in `DEPLOY.md`.
 - [ ] `TRUSTED_PROXIES` set if a proxy or CDN is in front (so rate limits see real visitor IPs).
 - [ ] PHP `upload_max_filesize` is 4M or more. PHP `gd` extension is enabled (`php -m`).
 - [ ] MySQL: database backup taken, then `php artisan migrate --force` ran clean.
-- [ ] Migrations and `migrate:fresh --seed` tried once on a MySQL 8 copy (tests use SQLite).
+- [x] Migrations and seeding tried once on a MySQL 8 copy (tests use SQLite). *(code, release/v1: MySQL 8.0.46, empty DB `cog_audio_test_release_check`: migrate + seed, second migrate, reset + re-migrate all clean; DB dropped)*
 - [ ] No demo data on the live site. `SEED_DEMO` is not set. Demo emails (`@cog<branch>.audio`) do not exist.
 - [ ] Only the manually created super-admin exists (`php artisan ministry:create-super-admin`).
 - [ ] `php artisan storage:link` done. Uploaded photos load.
@@ -42,7 +44,7 @@ Tick every box before going live. Steps are in `DEPLOY.md`.
 
 - [ ] `https://<your-domain>/sitemap.xml` loads.
 - [ ] `https://<your-domain>/robots.txt` loads and points to the sitemap.
-- [ ] Each public page has a title and description.
+- [x] Each public page has a title and description (and Open Graph tags). *(code, release/v1)*
 - [ ] Lighthouse 90+ on the homepage (mobile and desktop) for Performance, Accessibility, Best Practices, SEO. Run in Chrome DevTools on the live site, in a private window.
 - [ ] Small-text contrast in light and dark mode is fine (for example the "DASMARIÑAS" eyebrow).
 
@@ -67,12 +69,12 @@ Use a real phone (or 360px width) on the live URL.
 
 ## Security review (owner)
 
-- [ ] Roles: only the super-admin can assign roles. A branch admin cannot.
-- [ ] Branch scoping: a branch admin cannot open another branch's records by changing the URL.
-- [ ] File uploads: only images, size limit works.
-- [ ] Login and password-reset rate limiting works.
-- [ ] `composer audit` shows no unresolved advisories.
-- [ ] `php artisan test` and `./vendor/bin/pint` pass on the release commit.
+- [x] Roles: only the super-admin can assign roles. A branch admin cannot. *(code, release/v1: tests)*
+- [x] Branch scoping: a branch admin cannot open another branch's records by changing the URL. *(code, release/v1: tests + browser check)*
+- [x] File uploads: only images, size limit works. *(code, release/v1: tests)*
+- [x] Login and password-reset rate limiting works. *(code, release/v1: tests)*
+- [x] `composer audit` shows no unresolved advisories. *(code, release/v1: laravel/framework 13.45.0)*
+- [x] `php artisan test` and `./vendor/bin/pint` pass on the release commit. *(code, release/v1)*
 
 ## Runbook
 

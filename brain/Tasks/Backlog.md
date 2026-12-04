@@ -244,3 +244,5 @@ Parked ideas. Add them here instead of starting them mid-feature.
 ## Parked from admin-panel-restyle review (2026-12-04)
 - The inline theme sync script in `resources/views/filament/head.blade.php` (and `x-site.theme-script` it includes) needs a CSP nonce or hash when a Content-Security-Policy lands. [[admin-panel-restyle]]
 - `MemberDashboardBTest` "counts action items and shows the first with real buttons" is time-dependent: it fails on Fri/Sat when now()+3 days crosses into the next week. Freeze time in the test.
+- Scheduled gear return reminder (automatic email/in-app for overdue loans; today only the admin "Remind" button exists). Found in the release v1 run (added 2026-12-04; see [[release-v1-run-decisions]])
+- Remove large tracked files from git (docs/COG-Audio-Feature-Guide.pdf 15 MB, docs/design reference PNGs) if the owner agrees (added 2026-12-04; see [[release-v1-run-decisions]])
