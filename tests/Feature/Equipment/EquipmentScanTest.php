@@ -170,7 +170,7 @@ it('lets a same-branch admin return someone else\'s item from the scan page', fu
 
     $this->actingAs($admin)->get($this->url)
         ->assertOk()
-        ->assertSee('Return for them')
+        ->assertSee('Bring back for them')
         ->assertSee(route('equipment.return', $this->item), false);
 
     $this->actingAs($admin)
@@ -188,7 +188,7 @@ it('lets a super-admin return someone else\'s item from the scan page', function
     app(EquipmentLoanService::class)->borrow($this->member, $this->item);
     $super = User::factory()->superAdmin()->create();
 
-    $this->actingAs($super)->get($this->url)->assertOk()->assertSee('Return for them');
+    $this->actingAs($super)->get($this->url)->assertOk()->assertSee('Bring back for them');
 
     $this->actingAs($super)
         ->post(route('equipment.return', $this->item), ['condition' => 'ok'])
@@ -202,9 +202,9 @@ it('hides return for them from members and other-branch admins', function () {
     app(EquipmentLoanService::class)->borrow($borrower, $this->item);
     $outsideAdmin = User::factory()->branchAdmin($this->other)->create();
 
-    $this->actingAs($this->member)->get($this->url)->assertOk()->assertDontSee('Return for them');
+    $this->actingAs($this->member)->get($this->url)->assertOk()->assertDontSee('Bring back for them');
     $this->actingAs($outsideAdmin)->get($this->url)->assertOk()
-        ->assertDontSee('Return for them')
+        ->assertDontSee('Bring back for them')
         ->assertDontSee(route('equipment.return', $this->item), false);
 
     $this->actingAs($outsideAdmin)
@@ -221,7 +221,7 @@ it('shows the borrower a plain return button, not return for them', function () 
     $this->actingAs($this->member)->get($this->url)
         ->assertOk()
         ->assertSee('How is it?')
-        ->assertDontSee('Return for them');
+        ->assertDontSee('Bring back for them');
 });
 
 it('hides return for them from a branch admin with no branch', function () {
@@ -229,7 +229,7 @@ it('hides return for them from a branch admin with no branch', function () {
     $orphan = User::factory()->branchAdmin($this->branch)->create();
     $orphan->forceFill(['branch_id' => null])->save();
 
-    $this->actingAs($orphan)->get($this->url)->assertOk()->assertDontSee('Return for them');
+    $this->actingAs($orphan)->get($this->url)->assertOk()->assertDontSee('Bring back for them');
 
     $this->actingAs($orphan)
         ->post(route('equipment.return', $this->item), ['condition' => 'ok'])
