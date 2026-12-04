@@ -1046,7 +1046,8 @@ input.fi-input[type='datetime-local'] {
 }
 
 /* Empty-cell placeholders ("—"): muted token, passes AA in light and dark (see tokens.css). */
-.fi-main .fi-ta-placeholder {
+.fi-main .fi-ta-placeholder,
+.fi-main .fi-in-placeholder {
     color: rgb(var(--color-muted));
 }
 
