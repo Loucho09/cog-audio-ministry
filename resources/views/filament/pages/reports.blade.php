@@ -105,7 +105,7 @@
                                     <span class="text-[0.9375rem] font-semibold text-text">{{ $row->label }}</span>
                                     <span class="font-mono text-[0.8125rem] text-text">{{ $row->replyRate() }}% {{ __('terms.reports.replied') }}</span>
                                 </span>
-                                <span class="font-mono text-xs text-body">{{ $row->total }} {{ __('terms.reports.duties') }} · {{ $row->accepted }} {{ __('terms.reports.yes') }} · {{ $row->declined }} {{ __('terms.reports.no') }} · {{ $row->noReply }} {{ __('terms.reports.no_reply') }} · {{ $row->covered }} {{ __('terms.reports.covered') }}</span>
+                                <span class="font-mono text-xs text-body">{{ trans_choice('terms.reports.duties_count', $row->total, ['count' => $row->total]) }} · {{ $row->accepted }} {{ __('terms.reports.yes') }} · {{ $row->declined }} {{ __('terms.reports.no') }} · {{ $row->noReply }} {{ __('terms.reports.no_reply') }} · {{ $row->covered }} {{ __('terms.reports.covered') }}</span>
                             </li>
                         @endforeach
                     </ul>
@@ -156,7 +156,7 @@
                         @foreach ($dutyRoles as $row)
                             <li class="flex flex-col gap-1 px-4 py-3">
                                 <span class="text-[0.9375rem] font-semibold text-text">{{ $row->label }}</span>
-                                <span class="font-mono text-xs text-body">{{ $row->total }} {{ __('terms.reports.duties') }} · {{ $row->people }} {{ __('terms.reports.people') }} · {{ $row->accepted }} {{ __('terms.reports.yes') }} · {{ $row->declined }} {{ __('terms.reports.no') }}</span>
+                                <span class="font-mono text-xs text-body">{{ trans_choice('terms.reports.duties_count', $row->total, ['count' => $row->total]) }} · {{ trans_choice('terms.reports.people_count', $row->people, ['count' => $row->people]) }} · {{ $row->accepted }} {{ __('terms.reports.yes') }} · {{ $row->declined }} {{ __('terms.reports.no') }}</span>
                             </li>
                         @endforeach
                     </ul>
