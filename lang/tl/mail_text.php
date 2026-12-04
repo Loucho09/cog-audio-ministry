@@ -24,6 +24,8 @@ return [
         'intro' => 'Paalala: magse-serve ka :phrase. Salamat sa pagse-serve.',
         'tomorrow' => 'bukas',
         'today' => 'ngayon',
+        'message' => 'Paalala: magse-serve ka :phrase bilang :role sa :event, :when, :place.', // TODO owner check
+        'date_tbc' => 'petsa na kukumpirmahin', // TODO owner check
         'soon' => 'sa loob ng mga :count oras|sa loob ng mga :count oras',
     ],
 

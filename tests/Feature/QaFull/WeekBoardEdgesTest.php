@@ -5,6 +5,7 @@ use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\User;
 use App\Notifications\DutyAssigned;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 function qaBoardSetup(): array
@@ -21,7 +22,10 @@ test('board with no services shows an empty state and survives junk query values
     $this->actingAs($admin)->get(route('roster.board'))->assertOk();
     $this->actingAs($admin)->get(route('roster.board', ['week' => '<script>', 'branch' => 'abc', 'pick' => '1-x']))->assertOk();
     $this->actingAs($admin)->get(route('roster.board', ['week' => '9999-99-99']))->assertOk();
-    $this->actingAs($admin)->get(route('roster.board', ['week' => ['a'], 'branch' => ['b']]))->assertStatus(200);
+    $this->travelTo(Carbon::parse('2026-12-03 10:00', 'Asia/Manila')); // Thursday
+    $this->actingAs($admin)->get(route('roster.board', ['week' => ['a'], 'branch' => ['b']]))
+        ->assertOk()
+        ->assertViewHas('week', fn ($week) => $week->monday->toDateString() === '2026-11-30');
 });
 
 test('guest name with html, accents and emoji is escaped on the board', function () {
