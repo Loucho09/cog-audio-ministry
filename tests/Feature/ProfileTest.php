@@ -155,3 +155,18 @@ test('a member with duty history gets a friendly refusal instead of an error', f
     $this->assertAuthenticatedAs($user);
     expect($user->fresh())->not->toBeNull();
 });
+
+test('profile cards are flat console cards and show the role in plain words', function () {
+    $user = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($user)->get('/profile')->assertOk()
+        ->assertSee('<dd class="text-text/70">Member</dd>', false)
+        ->assertSee('rounded-console border border-text/15 bg-surface p-6 sm:p-8', false);
+});
+
+test('the notifications page uses the console radius', function () {
+    $user = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($user)->get('/notifications')->assertOk()
+        ->assertSee('rounded-console border border-text/15 bg-surface p-2 sm:p-3', false);
+});

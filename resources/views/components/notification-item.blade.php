@@ -14,7 +14,7 @@
     @csrf
     <button
         type="submit"
-        class="flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+        class="flex min-h-11 w-full items-start gap-3 rounded-console px-3 py-3 text-left transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
     >
         <x-notification-icon :type="$data['type'] ?? null" />
         <span class="min-w-0 flex-1">
