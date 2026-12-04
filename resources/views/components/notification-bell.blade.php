@@ -7,7 +7,7 @@
         x-ref="bell"
         @click="open = !open"
         :aria-expanded="open"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         aria-controls="notification-panel"
         {{-- The label repeats the badge text (9+ when over 9) so the visible text is part of the accessible name (WCAG 2.5.3). Two labels on purpose: the static one is the first paint (and no-JS); Alpine's x-bind replaces it when the live count changes. --}}
         aria-label="{{ __('terms.live.bell_label', ['count' => $unreadCount > 9 ? '9+' : $unreadCount]) }}"
@@ -30,6 +30,8 @@
 
     <div
         id="notification-panel"
+        role="dialog"
+        aria-labelledby="notification-panel-title"
         x-show="open"
         x-cloak
         x-transition:enter="transition ease-out duration-150"
@@ -38,7 +40,7 @@
         class="absolute inset-x-0 top-full z-50 border-b border-text/15 bg-surface shadow-lg sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
     >
         <div class="flex items-center justify-between gap-3 px-4 pb-1 pt-3">
-            <h2 class="text-sm font-semibold text-text">{{ __('Notifications') }}</h2>
+            <h2 id="notification-panel-title" class="text-sm font-semibold text-text">{{ __('Notifications') }}</h2>
             @if ($unreadCount > 0)
                 <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
