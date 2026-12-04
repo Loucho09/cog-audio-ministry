@@ -11,7 +11,7 @@ class ProfileUpdateRequest extends FormRequest
 {
     private function emailChanged(): bool
     {
-        return mb_strtolower((string) $this->input('email')) !== mb_strtolower($this->user()->email);
+        return mb_strtolower(is_string($this->input('email')) ? $this->input('email') : '') !== mb_strtolower($this->user()->email);
     }
 
     /**
