@@ -55,3 +55,6 @@ Thumbs.db
 
 # Overnight report screenshots (kept locally, not in git)
 /brain/Reports/**/*.png
+
+# Release v1 browser sweep screenshots (kept local, too large for git)
+/docs/release-v1/screens/
