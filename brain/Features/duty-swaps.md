@@ -54,6 +54,11 @@ Rejected: "ask one person" (stalls when that person doesn't answer; no notificat
 Tasks: [[duty-swaps-tasks]]
 Notes / decisions: [[duty-roster]], [[duty-availability]]. Approver is branch-admin or super-admin (branch-head role removed 2026-11-26, [[remove-branch-head-decision]]).
 
+QA 2026-12-04 ([[qa-full-decisions]], commits `53fafbb`, `35a99a1`, QA step 3A):
+- Super-admin acting on personal abilities (`claim`, `offerSwap`, `cancel`, `respond`) now gets 403 instead of a redirect, because `Gate::before` returns null (policy decides) for those abilities. No data changed. NEEDS OWNER CONFIRMATION.
+- The carve-out is string-matched on ability names. Renaming one of these policy methods restores allow-all for the super-admin. Tests: `tests/Feature/QaFull/SuperAdminPersonalAbilitiesTest.php`.
+- Admin-only function `unpin` stays open to the super-admin.
+
 ## Notes
 - Open-offer flow: offer → claim → admin approve or reject. The offerer can cancel while the swap is `open` or `claimed`.
 - Approve marks the old row `swapped` and creates a new `accepted` row for the claimer, with `assigned_by` = approver and `responded_at` = approval time. The slot is never empty.

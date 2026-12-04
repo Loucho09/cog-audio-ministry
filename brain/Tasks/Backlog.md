@@ -268,3 +268,10 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - One confirm style: "Remove this date?" and "I can't" use the browser `confirm()`, "Delete account" uses the shared modal. A small shared confirm sheet (phone bottom sheet, PC modal) would make them match. Needs a design.
 - `resources/views/partials/dashboard-borrowed.blade.php` is not included anywhere (old member home). Delete it once the owner agrees.
 - Glossary vs admin nav: decide if "Join applications" -> "People who want to join" and "Covers & swaps" -> "Covers" in the Filament menu (design lock says keep for now).
+
+## Parked from QA final review (2026-12-05)
+- `lang/tl.json` is missing profile/layout `__()` strings (e.g. "Delete my account", "Skip to content", "Your details", "New password", "Current password"). Pre-existing gap; add the keys and Tagalog text. See [[qa-full-decisions]].
+- `EquipmentLabelController` imports the Filament Notification and resource, so a web controller depends on the admin panel. Nit; move the logic behind a small service.
+- `ux-button` primary uses `text-white` (convention nit, pre-existing). Use the theme token if it stops reading well.
+- `tl` reports plurals are not parity-shaped with `en` (TODO owner check of the Tagalog wording). See [[qa-full-decisions]].
+- Confirm the CSV exports send `Cache-Control: private` (the no-store rule covers signed-in pages; exports are not checked yet).

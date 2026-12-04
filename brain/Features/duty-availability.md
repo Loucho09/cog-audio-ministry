@@ -44,6 +44,11 @@ Users: member, branch-admin (as a member for their own availability; as admin wh
 Tasks: [[duty-availability-tasks]] (to be written after spec approval)
 Notes / decisions: [[duty-roster]], [[duty-swaps]], [[duty-availability-decision]]
 
+QA 2026-12-04/05 ([[qa-full-decisions]], [[qa-full-progress]]):
+- Availability validation errors now show under the field they belong to, not in a list above the form (`274340d`).
+- Heading and button use the glossary words (step 4 UI). NEEDS OWNER CONFIRMATION (wording).
+- Edge tests added for the availability form in the QA duties batch (`QaFull` tests). No behaviour change beyond the error placement.
+
 ## Notes
 - AM/PM cutoff 15:00, from Sunday times (owner).
 - Members mark only from today to +6 months, one entry per date.

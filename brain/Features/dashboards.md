@@ -65,3 +65,6 @@ Progress (2026-11-25):
 
 Tasks: [[dashboards-tasks]]
 Notes / decisions: [[login-dashboard-polish]], [[member-accounts-roles]], [[join-applications]], [[filament-widget-styling]], [[Roadmap]]
+
+QA 2026-12-05 ([[qa-full-decisions]], QA step 3D, `SecurityHeaders` middleware; progress log 19:23):
+- Signed-in pages send `Cache-Control: no-store, private`. After logout, Back no longer shows the cached member dashboard on a shared phone. Trade-off: no instant back/forward cache for signed-in pages. Visitor pages unchanged. NEEDS OWNER CONFIRMATION.

@@ -47,3 +47,9 @@ Websockets / Reverb, live week board grid refresh, browser push notifications, l
 
 Tasks: [[live-notifications-tasks]]
 Notes / decisions: progress in `brain/Reports/live-notifications-progress.md`
+
+QA 2026-12-04/05 ([[qa-full-decisions]], [[qa-full-progress]]):
+- Escape closes the open live pop-up (guard is pop-up only; the Escape handler was tightened after a browser check on `/admin`, QA step 3C and 3D reviewer fixes). Bell and menu carry `aria-haspopup`. NEEDS OWNER CONFIRMATION.
+- "Send message" button aria-label fixed; activity link tap target raised to 44px (`527a4fa`).
+- Bell label reads "Notifications, 9+ unread" above 9 unread (axe label-content-name-mismatch). NEEDS OWNER CONFIRMATION.
+- Owner browser check still pending. Tagalog `live` strings still TODO owner.
