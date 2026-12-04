@@ -61,3 +61,22 @@ it('merges extra classes with the component classes', function () {
         ->and($html)->toContain('rounded-full')
         ->and($html)->toContain('bg-primary-dark');
 });
+
+it('renders app buttons flat with the one console radius, like the Simple UX kit', function (string $tag, string $tone) {
+    $html = Blade::render("<{$tag} loading-text=\"Saving…\">Save</{$tag}>");
+
+    expect($html)->toContain('rounded-console')
+        ->and($html)->toContain($tone)
+        ->and($html)->not->toContain('rounded-full')
+        ->and($html)->not->toContain('shadow-md')
+        ->and($html)->toContain('min-h-11')
+        ->and($html)->toContain('Saving…');
+})->with([
+    'primary' => ['x-primary-button', 'bg-primary-dark'],
+    'secondary' => ['x-secondary-button', 'border-control'],
+    'danger' => ['x-danger-button', 'text-accent-text'],
+]);
+
+it('keeps text inputs on the console radius', function () {
+    expect(Blade::render('<x-text-input name="a" />'))->toContain('rounded-console')->not->toContain('rounded-xl');
+});
