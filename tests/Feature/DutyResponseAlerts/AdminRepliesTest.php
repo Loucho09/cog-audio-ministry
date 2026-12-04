@@ -95,3 +95,17 @@ it('hides the card when nothing needs chasing and keeps the To do count unchange
 
     $this->actingAs($this->admin)->get('/admin')->assertOk()->assertDontSee('data-replies', false);
 });
+
+it('starts every reply button aria-label with its visible text (WCAG label in name)', function () {
+    replyDuty($this->own, DutyStatus::Declined);
+
+    $html = $this->actingAs($this->admin)->get('/admin')->assertOk()->getContent();
+
+    preg_match_all('/<a [^>]*aria-label="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/', $html, $m, PREG_SET_ORDER);
+    $buttons = array_filter($m, fn ($x) => in_array(trim($x[2]), ['Email', 'Send message'], true));
+
+    expect($buttons)->toHaveCount(2);
+    foreach ($buttons as $x) {
+        expect(html_entity_decode($x[1]))->toContain(trim($x[2]));
+    }
+});
