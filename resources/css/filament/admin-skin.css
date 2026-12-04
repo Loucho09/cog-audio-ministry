@@ -1048,3 +1048,13 @@ input.fi-input[type='datetime-local'] {
 .fi-main .fi-ta-placeholder {
     color: rgb(var(--color-muted));
 }
+
+/* ---- Switch knobs (step 4 UI pass): flat, and the ink colour in dark mode (navy), never pure white -------------------- */
+/* Same look as the member Settings / Profile switches (bg-white, dark:bg-text). */
+.fi-toggle > div {
+    box-shadow: none;
+}
+
+.dark .fi-toggle > div {
+    background-color: rgb(var(--color-text));
+}

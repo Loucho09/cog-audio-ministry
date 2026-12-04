@@ -96,7 +96,7 @@
                                             class="peer sr-only"
                                         >
                                         <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-full bg-text/50 transition-colors motion-reduce:transition-none peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface"></span>
-                                        <span aria-hidden="true" class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform motion-reduce:transition-none peer-checked:translate-x-5"></span>
+                                        <span aria-hidden="true" class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform dark:bg-text motion-reduce:transition-none peer-checked:translate-x-5"></span>
                                     </span>
                                 </label>
                             </li>
