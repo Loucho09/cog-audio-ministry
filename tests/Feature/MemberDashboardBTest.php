@@ -121,7 +121,7 @@ it('shows Looking for cover and Confirmed in This week, and ignores duties beyon
         ->assertSee('Salvation Night');
 });
 
-it('hides the gear section when nothing is borrowed and shows it with Return when something is', function () {
+it('hides the gear section when nothing is borrowed and shows it with Bring back when something is', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertDontSee('Gear with you');
 
     $item = EquipmentItem::factory()->create(['branch_id' => $this->branch->id, 'name' => 'Wireless Mic 2']);
@@ -130,7 +130,9 @@ it('hides the gear section when nothing is borrowed and shows it with Return whe
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('Gear with you')
         ->assertSee('Wireless Mic 2')
-        ->assertSee(route('equipment.scan', $item), false);
+        ->assertSee(route('equipment.scan', $item), false)
+        ->assertSee('Bring back Wireless Mic 2')
+        ->assertSee('>Bring back</a>', false);
 });
 
 it('shows Got it only for an announcement with an unread notification', function () {

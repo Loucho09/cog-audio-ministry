@@ -22,7 +22,7 @@
                             @endif
                         </p>
                     </div>
-                    <x-site.button variant="secondary" :href="route('equipment.scan', $loan->item)" aria-label="{{ __('Return :name', ['name' => $loan->item->name]) }}">{{ __('Return') }}</x-site.button>
+                    <x-site.button variant="secondary" :href="route('equipment.scan', $loan->item)" aria-label="{{ __('Bring back :name', ['name' => $loan->item->name]) }}">{{ __('terms.things.bring_back') }}</x-site.button>
                 </li>
             @endforeach
         </ul>

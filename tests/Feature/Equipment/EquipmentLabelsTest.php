@@ -33,11 +33,11 @@ it('shows labels for an admin with names, codes and svg', function () {
 
     $this->actingAs($this->admin)->get(route('equipment.labels', ['ids' => $ids]))
         ->assertOk()
-        ->assertSee('QR labels')
+        ->assertSee('Gear stickers')
         ->assertSee('Alpha Mic')
         ->assertSee('Alpha Cable')
         ->assertSee('EQ-'.str_pad((string) $this->itemA->id, 4, '0', STR_PAD_LEFT))
-        ->assertSee('Scan to borrow or return')
+        ->assertSee('Scan to borrow or bring back')
         ->assertSee('<svg', false);
 });
 
