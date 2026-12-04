@@ -12,7 +12,7 @@
 <x-guest-layout :title="__('Log in')" :description="__('Log in to the COG Audio Ministry member area to see your duties and schedule.')" :split="true">
     <!-- Session Status (success alert) -->
     @if (session('status'))
-        <div role="status" class="mb-5 flex items-start gap-3 rounded-xl border border-primary-dark/40 bg-primary-dark/10 px-4 py-3 text-sm font-medium text-text">
+        <div role="status" class="mb-5 flex items-start gap-3 rounded-console border border-primary-dark/40 bg-primary-dark/10 px-4 py-3 text-sm font-medium text-text">
             <svg class="mt-0.5 h-5 w-5 shrink-0 text-primary-dark dark:text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
@@ -24,7 +24,7 @@
     @if ($throttleMessage)
         <div
             role="alert"
-            class="mb-5 rounded-xl border border-accent-text/40 bg-accent-text/10 px-4 py-3 text-sm text-text"
+            class="mb-5 rounded-console border border-accent-text/40 bg-accent-text/10 px-4 py-3 text-sm text-text"
             x-data="{ remaining: {{ $retrySeconds }}, timer: null }"
             x-init="timer = setInterval(() => { if (remaining > 0) { remaining--; } if (remaining <= 0) { clearInterval(timer); } }, 1000)"
         >
@@ -85,7 +85,7 @@
                 <button
                     type="button"
                     x-cloak
-                    class="absolute inset-y-0 right-0 my-auto mr-1 inline-flex h-11 w-11 items-center justify-center rounded-lg text-text/70 transition-opacity duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark motion-reduce:transition-none"
+                    class="absolute inset-y-0 right-0 my-auto mr-1 inline-flex h-11 w-11 items-center justify-center rounded-console text-text/70 transition-opacity duration-200 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark motion-reduce:transition-none"
                     x-bind:class="hasPassword ? 'opacity-100' : 'pointer-events-none opacity-0'"
                     x-bind:disabled="!hasPassword"
                     x-bind:tabindex="hasPassword ? 0 : -1"
@@ -125,7 +125,7 @@
 
         <div class="flex flex-col-reverse gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
             @if (Route::has('password.request'))
-                <a class="inline-flex min-h-11 items-center justify-center rounded-md px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
+                <a class="inline-flex min-h-11 items-center justify-center rounded-console px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif

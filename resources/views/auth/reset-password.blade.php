@@ -21,7 +21,7 @@
     </p>
 
     @if ($linkExpired)
-        <div role="alert" class="mb-5 rounded-xl border border-accent-text/40 bg-accent-text/10 px-4 py-3 text-sm text-text">
+        <div role="alert" class="mb-5 rounded-console border border-accent-text/40 bg-accent-text/10 px-4 py-3 text-sm text-text">
             <p class="flex items-start gap-3">
                 <svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
@@ -35,7 +35,7 @@
                 </span>
             </p>
             @if (Route::has('password.request'))
-                <a class="mt-2 ml-8 inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
+                <a class="mt-2 ml-8 inline-flex min-h-11 items-center rounded-console text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
                     {{ $isInvite ? __('Forgot password') : __('Request a new reset link') }}
                 </a>
             @endif
