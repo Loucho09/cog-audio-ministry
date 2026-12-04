@@ -233,3 +233,12 @@ it('hides the branches nav item from non-super-admins', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     expect(BranchResource::shouldRegisterNavigation())->toBeTrue();
 });
+
+it('gives empty contact cells a visible placeholder so row links are never empty (axe link-name)', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $this->other->update(['contact_number' => null, 'email' => null]);
+
+    Livewire::test(ListBranches::class)
+        ->assertSee('No number yet')
+        ->assertSee('No email yet');
+});

@@ -354,6 +354,8 @@ class JoinApplicationResource extends Resource
                     ->color('danger')
                     ->state(fn (JoinApplication $record) => self::emailHasAccount($record) ? 'Account exists' : null)
                     ->tooltip('This email already belongs to a user. Reject instead of approving.')
+                    // Empty cell when no account exists: no row link to click.
+                    ->disabledClick(fn (JoinApplication $record) => ! self::emailHasAccount($record))
                     ->visibleFrom('sm'),
                 TextColumn::make('branch.name')
                     ->label('Branch')

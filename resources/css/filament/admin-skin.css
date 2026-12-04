@@ -996,3 +996,8 @@ input.fi-input[type='datetime-local'] {
     color: rgb(var(--color-muted));
     font-size: 0.8125rem;
 }
+
+/* Empty-cell placeholders ("—"): muted token, passes AA in light and dark (see tokens.css). */
+.fi-main .fi-ta-placeholder {
+    color: rgb(var(--color-muted));
+}

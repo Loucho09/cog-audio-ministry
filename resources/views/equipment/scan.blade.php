@@ -2,7 +2,7 @@
     use App\Enums\ScanState;
 
     $loan = $item->openLoan;
-    $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
+    $btn = 'inline-flex min-h-12 w-full items-center justify-center rounded-console bg-primary-dark px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
     $since = fn ($date) => $date?->timezone(config('app.timezone'))->format('D, M j · g:i A');
     $reasonWords = ['name' => $borrowerFirstName ?? __('terms.gear.former_member'), 'when' => $since($loan?->borrowed_at), 'branch' => $item->branch?->name];
 @endphp

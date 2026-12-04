@@ -260,7 +260,9 @@ class BranchResource extends Resource
                     ->label('Main')
                     ->badge()
                     ->color('primary')
-                    ->state(fn (Branch $record) => $record->is_main ? __('terms.branches_list.main') : null),
+                    ->state(fn (Branch $record) => $record->is_main ? __('terms.branches_list.main') : null)
+                    // Empty cell when not the main branch: no row link to click.
+                    ->disabledClick(fn (Branch $record) => ! $record->is_main),
                 TextColumn::make('address')
                     ->label('Address')
                     ->color('gray')
@@ -273,12 +275,14 @@ class BranchResource extends Resource
                     ->extraAttributes(['class' => 'cog-mono'])
                     ->copyable()
                     ->copyMessage('Number copied')
+                    ->placeholder('No number yet')
                     ->visibleFrom('xl'),
                 TextColumn::make('email')
                     ->label('Email')
                     ->color('gray')
                     ->copyable()
                     ->copyMessage('Email copied')
+                    ->placeholder('No email yet')
                     ->visibleFrom('xl'),
                 TextColumn::make('users_count')
                     ->label('Accounts')
