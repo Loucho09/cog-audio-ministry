@@ -5,13 +5,13 @@
             @if ($hasUnread)
                 <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
-                    <button type="submit" class="inline-flex min-h-11 items-center rounded-md border border-text/15 bg-surface px-4 text-sm font-medium text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('Mark all as read') }}</button>
+                    <button type="submit" class="inline-flex min-h-11 items-center rounded-console border border-text/15 bg-surface px-4 text-sm font-medium text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('Mark all as read') }}</button>
                 </form>
             @endif
         </div>
     </x-slot>
 
-    <section aria-label="{{ __('Notifications') }}" class="rounded-2xl border border-text/15 bg-surface p-2 shadow-sm sm:p-3">
+    <section aria-label="{{ __('Notifications') }}" class="rounded-console border border-text/15 bg-surface p-2 sm:p-3">
         @forelse ($notifications as $notification)
             <x-notification-item :notification="$notification" />
         @empty
