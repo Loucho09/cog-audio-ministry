@@ -66,6 +66,9 @@ it('shows the all-set empty state when there is nothing to do', function () {
 });
 
 it('counts action items and shows the first with real buttons', function () {
+    // Freeze on a Monday: on Fri/Sat now()+3 days falls into next week and drops out of "this week".
+    $this->travelTo(now(config('app.timezone'))->next('Monday')->setTime(9, 0));
+
     $first = weekDuty($this->member, DutyStatus::Assigned, 2, 'Sunday Service');
     weekDuty($this->member, DutyStatus::Assigned, 3, 'Empowered Night');
     $nextDate = now()->addDays(3)->setTime(19, 0)->timezone(config('app.timezone'))->format('M j');
