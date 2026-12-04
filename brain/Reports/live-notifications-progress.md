@@ -1,0 +1,11 @@
+- 17:33 [start] feature-lead: started live notifications, reading files
+- 17:36 [S0] feature-lead: spec, tasks, backlog written
+- 17:37 [S1] feature-lead: NoticeText, LiveNotices, GET notifications.live + limiter; 10 tests pass
+- 17:39 [S2] feature-lead: inline Alpine store + poller, x-live-notices toast stack, bell badge/aria-label live; bell + dashboard tests pass
+- 17:41 [S3] feature-lead: mounted on layouts/app, x-admin-layout, Filament head + BODY_END; scoped Tailwind content; 16 live tests pass
+- 17:44 [S3] feature-lead: fixed scoped-CSS wrapper for Filament; build ok; full suite running
+- 17:47 [fix] feature-lead: bell + pop-up share one per-request read (query budget tests), submit-guard on toast form; full suite rerun
+- 17:53 [done] feature-lead: full suite 1969 (1968 pass, 1 skip), build ok, pint clean; ready for reviewer
+- 17:54 [review-fix] feature-lead: started reviewer fixes (idle stop, more flag, visibility 10s, destroy, nice-to-haves, tl strings)
+- 17:56 [review-fix] feature-lead: idle stop 15 min, more flag + see-all toast, 10s visibility gap, destroy(), latest folded (3 queries), meta CSRF, Escape, known cap 50, tl strings; live tests pass
+- 18:01 [review-fix done] feature-lead: full suite 1973 (1972 pass, 1 skip), build ok, pint clean

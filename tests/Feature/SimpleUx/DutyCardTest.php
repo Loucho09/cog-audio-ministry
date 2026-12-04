@@ -51,14 +51,15 @@ it('declines without a reason', function () {
     Notification::assertSentTo($admin, DutyDeclined::class, fn ($n) => ! str_contains($n->toArray($admin)['message'], 'Reason'));
 });
 
-it('does not tell admins when the member accepts', function () {
+it('sends no decline notice when the member accepts (admins get DutyAccepted instead)', function () {
     [$duty, $member] = dcDuty();
     $admin = User::factory()->branchAdmin($duty->event->branch)->create();
     Notification::fake();
 
     svc()->respond($duty, $member, DutyStatus::Accepted, 'work');
 
-    Notification::assertNothingSent();
+    Notification::assertNotSentTo($admin, DutyDeclined::class);
+    Notification::assertNothingSentTo($member);
     expect($duty->fresh()->status)->toBe(DutyStatus::Accepted);
 });
 

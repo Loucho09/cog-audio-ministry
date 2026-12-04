@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\DutyStatus;
 use App\Enums\SwapStatus;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\Announcement;
 use App\Models\Branch;
+use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\EquipmentLoan;
 use App\Models\Event;
@@ -132,6 +134,60 @@ class AdminTodo
         }
 
         return $items->values();
+    }
+
+    /**
+     * Duty replies to chase in the next WINDOW_DAYS, one row per duty, soonest first:
+     * "No answer yet" (the member was told and has not answered) and "Can't" (the member declined).
+     * Each row carries the member's email (contact) and a "Send message" link (messageUrl) that opens a
+     * prefilled private message. Starts from DutyAssignment::visibleTo($admin), like for().
+     *
+     * @param  Branch|null  $branch  only this branch (the caller already authorized it, see AdminOverview::branchFor)
+     * @return Collection<int, TodoItem> kinds duty-waiting, duty-declined
+     */
+    public function replies(User $admin, ?Branch $branch = null): Collection
+    {
+        if (! $admin->isAdminRole() || (! $admin->hasRole('super-admin') && $admin->branch_id === null)) {
+            return collect();
+        }
+
+        $tz = config('app.timezone');
+
+        $duties = DutyAssignment::query()->visibleTo($admin)
+            ->when($branch !== null, fn ($q) => $q->where('duty_assignments.branch_id', $branch->id))
+            ->whereNotNull('user_id')
+            ->where(fn ($q) => $q
+                ->where(fn ($w) => $w->where('status', DutyStatus::Assigned->value)->whereNotNull('notified_at'))
+                ->orWhere('status', DutyStatus::Declined->value))
+            ->whereHas('event', fn ($q) => $q->where('starts_at', '>', now())->where('starts_at', '<=', now()->addDays(self::WINDOW_DAYS)))
+            ->with(['user:id,name,email', 'dutyRole:id,name', 'event.branch:id,name'])
+            ->get()
+            ->sortBy(fn (DutyAssignment $d) => [$d->event->starts_at->getTimestamp(), $d->id]);
+
+        return $duties->map(function (DutyAssignment $duty) use ($tz) {
+            $waiting = $duty->status === DutyStatus::Assigned;
+            $start = $duty->event->starts_at->copy()->timezone($tz);
+            $name = (string) $duty->user?->name;
+            $role = (string) $duty->dutyRole?->name;
+            $messageUrl = AnnouncementResource::getUrl('create', ['recipient' => $duty->user_id, 'assignment' => $duty->id]);
+
+            return new TodoItem(
+                kind: $waiting ? 'duty-waiting' : 'duty-declined',
+                key: 'duty-reply-'.$duty->id,
+                title: $this->join([$name, $role]),
+                hint: $this->join([$start->format('D, M j'), $duty->event->name, $start->format('g:i A')]),
+                tone: $waiting ? 'waiting' : 'needs-you',
+                status: $waiting ? __('terms.inbox.no_answer') : __('terms.inbox.cant'),
+                meta: $duty->event->branch?->name,
+                actionLabel: __('terms.inbox.send_message'),
+                actionUrl: $messageUrl,
+                subjectId: $duty->id,
+                startsAt: $start,
+                variants: ['phone' => ['title' => $this->join([$this->first($name), $role]), 'hint' => $this->join([$start->format('D M j'), $start->format('g:i A')])]],
+                contact: $duty->user?->email,
+                messageUrl: $messageUrl,
+            );
+        })->values();
     }
 
     private function group(string $kind, string $lang, int $count, string $button, string $url, string $where, string $tone = 'needs-you'): TodoItem

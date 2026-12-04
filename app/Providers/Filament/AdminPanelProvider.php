@@ -86,6 +86,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-footer'))
             ->renderHook(PanelsRenderHook::LAYOUT_START, fn () => view('filament.mobile-nav'))
             ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.page-kicker'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.live-notices'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // The /admin home is App\Filament\Pages\Overview (found by discoverPages): the design-locked overview, no widgets.

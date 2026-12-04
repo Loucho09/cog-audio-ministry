@@ -7,6 +7,7 @@ use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
 use App\Models\Announcement;
 use App\Models\Branch;
+use App\Models\User;
 use BackedEnum;
 use Carbon\Carbon;
 use Closure;
@@ -31,7 +32,10 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class AnnouncementResource extends Resource
 {
@@ -67,6 +71,92 @@ class AnnouncementResource extends Resource
         }
 
         return $data;
+    }
+
+    /** The branch a post will be saved into: the picked one for the super-admin, otherwise the admin's own. */
+    public static function targetBranchId(mixed $selected): ?int
+    {
+        $id = self::isSuperAdmin() ? $selected : auth()->user()?->branch_id;
+
+        return filled($id) ? (int) $id : null;
+    }
+
+    /**
+     * "Only for this member" choices: accounts with the member role in the post's branch (none for an all-branches post).
+     *
+     * @return array<int, string>
+     */
+    public static function recipientOptions(mixed $branchId): array
+    {
+        if (blank($branchId)) {
+            return [];
+        }
+
+        return User::query()
+            ->where('branch_id', $branchId)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'member'))
+            ->orderBy('name')
+            ->pluck('name', 'id')
+            ->all();
+    }
+
+    /**
+     * The select's choices: own-branch members, plus the saved recipient on edit (even if they moved branch or lost the member role).
+     *
+     * @return array<int, string>
+     */
+    public static function recipientChoices(mixed $selectedBranch, ?Announcement $record): array
+    {
+        $choices = self::recipientOptions(self::targetBranchId($selectedBranch));
+
+        if ($record?->recipient !== null) {
+            $choices[$record->recipient->id] = $record->recipient->name;
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Sets (or clears) the private-message recipient on the server; never mass-assigned from the form.
+     * A member outside the admin's own branch is a 403 (AnnouncementPolicy::messageMember); a member who is not
+     * in the post's branch (super-admin picked another branch) is a validation error. A private post is never public.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public static function applyRecipient(Announcement $announcement, mixed $recipientId): Announcement
+    {
+        $current = $announcement->exists ? $announcement->getOriginal('recipient_id') : null;
+        $wanted = blank($recipientId) ? null : (int) $recipientId;
+
+        // Unchanged on edit: keep it as saved, even if the member has since moved branch or lost the member role.
+        if ($announcement->exists && $wanted === ($current === null ? null : (int) $current)) {
+            return $announcement;
+        }
+
+        // Once members were told, the audience is fixed: a sent post cannot become private, public, or go to someone else.
+        if ($announcement->exists && $announcement->notified_at !== null) {
+            throw ValidationException::withMessages(['data.recipient_id' => __('terms.admin_form.recipient_locked')]);
+        }
+
+        if ($wanted === null) {
+            return $announcement->forceFill(['recipient_id' => null]);
+        }
+
+        $member = User::query()->find($recipientId);
+
+        Gate::authorize('messageMember', [Announcement::class, $member]);
+
+        $inBranch = $member !== null
+            && $announcement->branch_id !== null
+            && (int) $member->branch_id === (int) $announcement->branch_id
+            && $member->hasRole('member');
+
+        if (! $inBranch) {
+            throw ValidationException::withMessages(['data.recipient_id' => __('terms.admin_form.recipient_branch')]);
+        }
+
+        return $announcement->forceFill(['recipient_id' => $member->id, 'is_public' => false]);
     }
 
     /**
@@ -130,6 +220,25 @@ class AnnouncementResource extends Resource
                 ->searchable()
                 ->live()
                 ->visible(fn () => self::isSuperAdmin()),
+            // Private message: saved by the Create/Edit pages through applyRecipient (not mass-assigned).
+            Select::make('recipient_id')
+                ->label(__('terms.admin_form.recipient'))
+                ->placeholder(__('terms.admin_form.recipient_placeholder'))
+                ->helperText(fn (Get $get, ?Announcement $record) => match (true) {
+                    $record?->notified_at !== null => __('terms.admin_form.recipient_locked'),
+                    self::targetBranchId($get('branch_id')) === null => __('terms.admin_form.recipient_pick_branch'),
+                    default => __('terms.admin_form.recipient_hint'),
+                })
+                // The saved recipient always stays a choice on edit, even if they moved branch or lost the member role.
+                ->options(fn (Get $get, ?Announcement $record) => self::recipientChoices($get('branch_id'), $record))
+                ->in(fn (Get $get, ?Announcement $record) => array_keys(self::recipientChoices($get('branch_id'), $record)))
+                ->getOptionLabelUsing(fn ($value, ?Announcement $record) => $record?->recipient && (int) $value === (int) $record->recipient_id
+                    ? $record->recipient->name
+                    : User::query()->whereKey($value)->value('name'))
+                ->disabled(fn (Get $get, ?Announcement $record) => $record?->notified_at !== null || self::targetBranchId($get('branch_id')) === null)
+                ->searchable()
+                ->live()
+                ->dehydrated(false),
             TextInput::make('title')->required()->maxLength(120)->live(debounce: 400),
             Textarea::make('body')
                 ->label('Message')
@@ -181,9 +290,12 @@ class AnnouncementResource extends Resource
             Toggle::make('is_pinned')->label(__('terms.admin_form.pin'))->live()->dehydrated(false)
                 ->helperText(__('terms.admin_form.pin_live_only'))
                 ->rules([fn (Get $get, ?Announcement $record) => self::pinRule($get, $record)]),
+            // A private message is always emailed (if the member allows it) and never on the homepage.
             Toggle::make('send_email')->label(__('terms.admin_form.email'))
-                ->helperText(__('terms.admin_form.email_hint')),
-            Toggle::make('is_public')->label(__('terms.admin_form.homepage')),
+                ->helperText(__('terms.admin_form.email_hint'))
+                ->visible(fn (Get $get) => blank($get('recipient_id'))),
+            Toggle::make('is_public')->label(__('terms.admin_form.homepage'))
+                ->visible(fn (Get $get) => blank($get('recipient_id'))),
         ]);
     }
 
@@ -239,10 +351,11 @@ class AnnouncementResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('branch')->ordered())
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['branch', 'recipient:id,name'])->ordered())
             ->columns([
                 TextColumn::make('title')->searchable()->limit(60)->wrap()->weight(FontWeight::Medium),
                 TextColumn::make('branch.name')->label('Branch')->default('All branches')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
+                TextColumn::make('recipient.name')->label(__('terms.admin_form.recipient_column'))->placeholder(__('terms.admin_form.recipient_everyone'))->color('gray')->visibleFrom('md'),
                 // One tag cell: the status pill, plus a "Pinned" pill when it is pinned (blue good, orange draft, grey ended).
                 TextColumn::make('status')
                     ->badge()

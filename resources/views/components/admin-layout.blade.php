@@ -43,5 +43,7 @@
 
             {{ $slot }}
         </x-admin-shell>
+
+        <x-live-notices />
     </body>
 </html>

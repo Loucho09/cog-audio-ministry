@@ -55,6 +55,12 @@ return [
         'action' => 'Buksan ang week board',
     ],
 
+    'accepted' => [
+        'subject' => 'Tinanggap: :who, :role', // TODO owner check
+        'message' => 'Tinanggap ni :who ang :role para sa :event.', // TODO owner check
+        'action' => 'Buksan ang week board',
+    ],
+
     'gear' => [
         'subject' => 'Pakibalik ang :item',
         'message' => 'Pakibalik ang :item sa audio team. Salamat!',
@@ -63,5 +69,6 @@ return [
 
     'announcement' => [
         'subject' => 'Anunsyo: :title',
+        'private_subject' => 'Mensahe para sa iyo: :title', // TODO owner check
     ],
 ];

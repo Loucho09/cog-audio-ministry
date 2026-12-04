@@ -56,6 +56,13 @@ return [
         'action' => 'Open the week board',
     ],
 
+    // To branch admins when a member accepts a duty (DutyAccepted).
+    'accepted' => [
+        'subject' => 'Accepted: :who, :role',
+        'message' => ':who accepted :role for :event.',
+        'action' => 'Open the week board',
+    ],
+
     // Gear return reminder (GearReturnReminder).
     'gear' => [
         'subject' => 'Please return :item',
@@ -65,5 +72,6 @@ return [
 
     'announcement' => [
         'subject' => 'Announcement: :title',
+        'private_subject' => 'A message for you: :title',
     ],
 ];

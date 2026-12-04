@@ -50,7 +50,7 @@ class HomeController extends Controller
         $servicesPerWeek = $branch ? Service::query()->active()->where('branch_id', $branch->id)->count() : 0;
 
         // One cheap query: public, live, pinned first (branch names come from $churches).
-        $announcements = Announcement::query()->live()->where('is_public', true)->with('branch:id,name')->ordered()->limit(3)->get();
+        $announcements = Announcement::query()->live()->publicSite()->with('branch:id,name')->ordered()->limit(3)->get();
 
         return view('welcome', [
             'announcements' => $announcements,

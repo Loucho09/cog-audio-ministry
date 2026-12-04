@@ -73,5 +73,7 @@
                 {{ $slot }}
             </div>
         </main>
+
+        <x-live-notices />
     </body>
 </html>

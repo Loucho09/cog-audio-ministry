@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
+use App\Http\Requests\LiveNoticesRequest;
+use App\Support\LiveNotices;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,6 +19,12 @@ class NotificationController extends Controller
             'notifications' => $request->user()->notifications()->paginate(20),
             'hasUnread' => $request->user()->unreadNotifications()->exists(),
         ]);
+    }
+
+    /** Live pop-up check (polled by x-live-notices): unread count + notifications newer than "after". */
+    public function live(LiveNoticesRequest $request, LiveNotices $notices): JsonResponse
+    {
+        return response()->json($notices->since($request->user(), $request->validated('after')));
     }
 
     public function read(Request $request, string $id): RedirectResponse

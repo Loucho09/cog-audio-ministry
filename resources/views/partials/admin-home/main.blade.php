@@ -1,5 +1,5 @@
 {{-- The admin overview content column (design lock, docs/design/admin-dashboard/reference), shared by the /admin home
-     (filament/pages/overview.blade.php) and /dashboard (dashboard-admin.blade.php). Order: header, pinned, CH 01–04, To do, Services, Recent activity.
+     (filament/pages/overview.blade.php) and /dashboard (dashboard-admin.blade.php). Order: header, pinned, CH 01–04, To do, Services, Recent activity, Duty replies (only when there are any).
      PC (xl): To do | Services + Recent activity stacked. Tablet (md): To do full width, then Services | Recent activity. Phone: one column.
      All data comes from App\Services\AdminHome. --}}
 <div class="mx-auto flex w-full min-w-0 max-w-[72.5rem] flex-col gap-4 md:gap-5 xl:gap-[1.375rem]">
@@ -15,4 +15,6 @@
             @include('partials.admin-home.activity')
         </div>
     </div>
+
+    @include('partials.admin-home.replies')
 </div>

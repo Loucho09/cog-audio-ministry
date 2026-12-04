@@ -1,9 +1,10 @@
-{{-- Pinned announcement(s) from the member's admin. Members cannot close it. $home->pinned = list of cards. Tablet and PC: full width, "Read more" on the right. --}}
+{{-- Pinned announcement(s) from the member's admin. Members cannot close a branch pin; a private message (for this member only, listed first)
+     has "Got it", which unpins it. $home->pinned = list of cards. Tablet and PC: full width, "Read more" on the right. --}}
 @foreach ($home->pinned as $pin)
-    <section aria-label="{{ __('Pinned') }}" x-data="{ open: false }" data-pinned="{{ $pin['id'] }}" class="flex flex-col gap-1.5 rounded-console border border-primary/30 bg-primary/10 px-4 py-3.5 md:flex-row md:items-center md:gap-6 md:px-6 md:py-4">
+    <section aria-label="{{ $pin['private'] ?? false ? __('terms.home.private_aria') : __('Pinned') }}" x-data="{ open: false }" data-pinned="{{ $pin['id'] }}" class="flex flex-col gap-1.5 rounded-console border border-primary/30 bg-primary/10 px-4 py-3.5 md:flex-row md:items-center md:gap-6 md:px-6 md:py-4">
         <div class="flex min-w-0 flex-1 flex-col gap-1.5">
             <div class="flex items-center justify-between gap-3">
-                <span class="font-mono text-[0.6875rem] tracking-[0.06em] text-primary-dark dark:text-primary">{{ __('terms.home.pinned_label') }}</span>
+                <span class="font-mono text-[0.6875rem] tracking-[0.06em] text-primary-dark dark:text-primary">{{ ($pin['private'] ?? false) ? __('terms.home.private_label') : __('terms.home.pinned_label') }}</span>
                 <span class="shrink-0 font-mono text-[0.6875rem] uppercase text-body">{{ $pin['date'] }}</span>
             </div>
             <h2 class="break-words text-base font-bold text-text md:text-lg">{{ $pin['title'] }}</h2>
@@ -18,7 +19,12 @@
                 <span x-show="open" x-cloak>{{ __('terms.home.read_less') }}</span>
             </button>
         @endif
-        @if ($pin['readUrl'])
+        @if ($pin['dismissUrl'] ?? null)
+            <form method="POST" action="{{ $pin['dismissUrl'] }}" data-submit-guard class="md:shrink-0">
+                @csrf
+                <button type="submit" aria-label="{{ __('terms.todo.got_it') }}: {{ $pin['title'] }}" class="group inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.todo.got_it') }}</x-loading-label></button>
+            </form>
+        @elseif ($pin['readUrl'])
             <form method="POST" action="{{ $pin['readUrl'] }}" data-submit-guard class="md:shrink-0">
                 @csrf
                 <button type="submit" aria-label="{{ __('terms.todo.got_it') }}: {{ $pin['title'] }}" class="group inline-flex min-h-11 items-center rounded-console border border-control bg-surface px-4 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.todo.got_it') }}</x-loading-label></button>

@@ -246,6 +246,9 @@ return [
         'hi' => 'Hi,',
         'pinned_label' => 'PINNED · FROM YOUR ADMIN',
         'pinned_short' => 'PINNED',
+        'private_label' => 'FOR YOU · FROM YOUR ADMIN',
+        'private_aria' => 'Message for you',
+        'private_dismissed' => 'Got it. The message is off your home page.',
         'all_branches_caps' => 'ALL BRANCHES',
         'read_more' => 'Read more',
         'read_less' => 'Show less',
@@ -328,7 +331,15 @@ return [
             'declined-duties' => 'Declined',
             'gear' => 'Gear',
             'announcement-drafts' => 'Drafts',
+            'duty-waiting' => 'No answer yet',
+            'duty-declined' => "Can't",
         ],
+        'replies' => 'Duty replies',
+        'replies_count' => '{1} :count TO CHASE|[0,*] :count TO CHASE',
+        'replies_hint' => 'Members who have not answered yet, or said they cannot come, in the next 2 weeks.',
+        'email' => 'Email',
+        'email_aria' => 'Email :name',
+        'send_message_aria' => 'Send :name a private message',
         'services' => 'Services this week',
         'services_none' => 'No services this week.',
         'cover_flag' => 'COVER',
@@ -375,6 +386,9 @@ return [
 
     // Admin home "What needs you today?" (App\Services\AdminTodo).
     'inbox' => [
+        'no_answer' => 'No answer yet',
+        'cant' => "Can't",
+        'send_message' => 'Send message',
         'label' => 'To do',
         'heading' => 'What needs you today?',
         'all_clear' => 'Nothing needs you right now. Thank you!',
@@ -552,6 +566,16 @@ return [
 
     // Admin forms (Filament): training and announcements (Simple UX phase 6).
     'admin_form' => [
+        'recipient' => 'Only for this member',
+        'recipient_placeholder' => 'Everyone in the branch',
+        'recipient_hint' => 'Leave empty to post for everyone. Pick one member to send a private message: only they see it, on their home page, by bell and email.',
+        'recipient_pick_branch' => 'Pick a branch first to send a private message to one member.',
+        'recipient_branch' => 'Pick a member of this branch.',
+        'recipient_locked' => 'This post was already sent, so who it is for cannot change.',
+        'recipient_column' => 'Only for',
+        'recipient_everyone' => 'Everyone',
+        'duty_title' => 'About your duty: :role, :when',
+        'duty_body' => 'Hi :name, this is about your :role duty for :event on :when.',
         'member' => 'Member',
         'skill' => 'Skill',
         'level' => 'How well can they do it?',
@@ -647,5 +671,24 @@ return [
         'no' => 'no',
         'no_reply' => 'no reply',
         'covered' => 'covered',
+    ],
+
+    // Notification items (bell + notifications page): exact sent time and the duty time.
+    'notice' => [
+        'sent' => 'Sent :time',
+        'duty_time' => 'Duty: :time',
+    ],
+
+    // Live notification pop-up (x-live-notices) and the bell badge that follows it.
+    'live' => [
+        'region' => 'New notifications',
+        'new' => 'New',
+        'open' => 'Open',
+        'close' => 'Close',
+        'bell_label' => 'Notifications, :count unread',
+        'bell_more' => 'New notifications came in.',
+        'bell_more_link' => 'See them',
+        'more' => 'More new notifications came in.',
+        'see_all' => 'See all',
     ],
 ];

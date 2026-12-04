@@ -28,7 +28,10 @@ class Announcement extends Model
 
     public const STATUS_EXPIRED = 'expired';
 
-    /** user_id and notified_at are set by the app only. */
+    /**
+     * user_id, notified_at and recipient_id are set by the app only (recipient_id: the admin form,
+     * after AnnouncementResource checks the member is in the post's branch).
+     */
     protected $fillable = [
         'branch_id', 'title', 'body', 'send_email', 'is_public', 'publish_at', 'expires_at',
     ];
@@ -56,21 +59,37 @@ class Announcement extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Live = published already and not expired. */
+    /** The one member a private message is for (null = a branch or all-branches post). */
+    public function recipient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recipient_id');
+    }
+
+    public function isPrivate(): bool
+    {
+        return $this->recipient_id !== null;
+    }
+
     /**
      * The members this post is for: accounts with the member role in its branch (every branch for an all-branches post),
-     * minus its author. The one definition used to send it (NotifyAnnouncementRecipients) and to count "Seen by X of Y".
+     * minus its author. A private message is for its recipient only. The one definition used to send it
+     * (NotifyAnnouncementRecipients) and to count "Seen by X of Y".
      *
      * @return Builder<User>
      */
     public function audience(): Builder
     {
+        if ($this->recipient_id !== null) {
+            return User::query()->whereKey($this->recipient_id);
+        }
+
         return User::query()
             ->whereHas('roles', fn ($q) => $q->where('name', 'member'))
             ->when($this->branch_id !== null, fn ($q) => $q->where('users.branch_id', $this->branch_id))
             ->when($this->user_id !== null, fn ($q) => $q->where('users.id', '!=', $this->user_id));
     }
 
+    /** Live = published already and not expired. */
     public function scopeLive(Builder $query): Builder
     {
         $table = $query->getModel()->getTable();
@@ -80,18 +99,42 @@ class Announcement extends Model
             ->where(fn (Builder $q) => $q->whereNull("$table.expires_at")->orWhere("$table.expires_at", '>', now()));
     }
 
-    /** What a member sees: their own branch plus all-branch posts. No branch = only all-branch ones. */
+    /**
+     * What a member sees: their own branch plus all-branch posts (no branch = only all-branch ones),
+     * plus private messages addressed to them. Other members' private messages never match.
+     */
     public function scopeForMember(Builder $query, User $user): Builder
     {
         $table = $query->getModel()->getTable();
 
         return $query->where(function (Builder $q) use ($user, $table) {
-            $q->whereNull("$table.branch_id");
+            $q->where(function (Builder $shared) use ($user, $table) {
+                $shared->whereNull("$table.recipient_id")
+                    ->where(function (Builder $scope) use ($user, $table) {
+                        $scope->whereNull("$table.branch_id");
 
-            if ($user->branch_id !== null) {
-                $q->orWhere("$table.branch_id", $user->branch_id);
-            }
+                        if ($user->branch_id !== null) {
+                            $scope->orWhere("$table.branch_id", $user->branch_id);
+                        }
+                    });
+            })->orWhere("$table.recipient_id", $user->getKey());
         });
+    }
+
+    /** Shared posts plus the viewer's own private messages (super-admin views that must not list everyone's private notes). */
+    public function scopeNotPrivateToOthers(Builder $query, User $user): Builder
+    {
+        $table = $query->getModel()->getTable();
+
+        return $query->where(fn (Builder $q) => $q->whereNull("$table.recipient_id")->orWhere("$table.recipient_id", $user->getKey()));
+    }
+
+    /** Never on the public site: public, and not a private message. */
+    public function scopePublicSite(Builder $query): Builder
+    {
+        $table = $query->getModel()->getTable();
+
+        return $query->where("$table.is_public", true)->whereNull("$table.recipient_id");
     }
 
     /** Pinned first, then newest publish date. */
