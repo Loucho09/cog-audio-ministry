@@ -7,10 +7,11 @@
         x-ref="bell"
         @click="open = !open"
         :aria-expanded="open"
+        aria-haspopup="true"
         aria-controls="notification-panel"
-        {{-- Two labels on purpose: the static one is the first paint (and no-JS); Alpine's x-bind replaces it when the live count changes. --}}
-        aria-label="{{ __('terms.live.bell_label', ['count' => $unreadCount]) }}"
-        x-bind:aria-label="@js(__('terms.live.bell_label')).replace(':count', unread)"
+        {{-- The label repeats the badge text (9+ when over 9) so the visible text is part of the accessible name (WCAG 2.5.3). Two labels on purpose: the static one is the first paint (and no-JS); Alpine's x-bind replaces it when the live count changes. --}}
+        aria-label="{{ __('terms.live.bell_label', ['count' => $unreadCount > 9 ? '9+' : $unreadCount]) }}"
+        x-bind:aria-label="@js(__('terms.live.bell_label')).replace(':count', unread > 9 ? '9+' : unread)"
         @class([
             'relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark',
             'border border-border bg-surface dark:border-control' => $variant === 'round',

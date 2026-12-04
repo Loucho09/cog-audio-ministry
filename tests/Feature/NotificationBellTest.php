@@ -38,7 +38,7 @@ test('bell shows the unread count and caps at 9+', function () {
     foreach (range(1, 9) as $i) {
         bellNote($user);
     }
-    $this->actingAs($user)->get(route('dashboard'))->assertSee('Notifications, 11 unread')->assertSee('9+');
+    $this->actingAs($user)->get(route('dashboard'))->assertSee('Notifications, 9+ unread')->assertSee('9+');
 });
 
 test('index lists only own notifications', function () {
