@@ -36,6 +36,15 @@ class AdminPanelProvider extends PanelProvider
     public function boot(): void
     {
         Table::configureUsing(fn (Table $table) => $table->stackedOnMobile());
+
+        // Filament always shows a count chip on the "Filters" button, even "0". Mark the button when no filter is on so the
+        // skin can hide the chip (admin-skin.css section 13).
+        Action::configureUsing(fn (Action $action) => $action->extraAttributes(
+            fn (): array => $action->getName() === 'openFilters' && $action->getTable()?->getActiveFiltersCount() === 0
+                ? ['class' => 'cog-filters-off']
+                : [],
+            merge: true,
+        ));
     }
 
     public function panel(Panel $panel): Panel

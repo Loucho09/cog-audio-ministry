@@ -268,3 +268,31 @@ it('does not let a branch-admin preview or save into another branch', function (
 
     expect(Announcement::where('title', 'Sneaky')->firstOrFail()->branch_id)->toBe($this->trece->id);
 });
+
+it('gives each row one Edit button, delete in the menu, and mono dates (restyle v2)', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(ListAnnouncements::class)
+        ->assertTableActionVisible('edit', $this->treceNews)
+        ->assertTableActionVisible('delete', $this->treceNews)
+        ->assertSee('cog-mono', false)
+        ->assertSee('cog-filters-off', false);
+});
+
+it('shows a friendly empty state with a New announcement button', function () {
+    Announcement::query()->delete();
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(ListAnnouncements::class)
+        ->assertSee('No announcements yet')
+        ->assertSee('New announcement');
+});
+
+it('hides the Filters zero chip only while no filter is on', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
+
+    Livewire::test(ListAnnouncements::class)
+        ->assertSee('cog-filters-off', false)
+        ->filterTable('status', 'draft')
+        ->assertDontSee('cog-filters-off', false);
+});

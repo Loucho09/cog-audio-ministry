@@ -60,3 +60,28 @@ Branch: `feature/admin-panel-restyle` (not committed by the builder; main sessio
 ### Needs owner
 - Branch-admin Members header button "Review join applications" (filled primary) replaces "New member", which they can't use. Keep?
 - Row button wording: Members "Open", Join applications "Review" (pending) / "Open" (reviewed). OK?
+
+## S3: Announcements and Reports, 2026-12-04
+
+### What changed
+- `app/Filament/Resources/Announcements/AnnouncementResource.php`: one outline "Edit" button per row, Delete in the ⋮ menu ("More actions", keeps Filament's confirm). Status + "Pinned" now one tag cell (Posted / Pinned / Scheduled = blue, Draft = orange, Ended = grey). Publishes / Ends dates mono and muted; "Ends" only on PC (xl), Branch only for super-admin from tablet. Title wraps. Empty state "No announcements yet" + outline "New announcement". Filters is a labelled "Filters" button (like Members). Header keeps exactly one filled "New announcement". No view page exists (rows open the edit form, S7).
+- `resources/views/filament/pages/reports.blade.php`: rebuilt with the scoped admin-home Tailwind (`.cog-admin-home`): period card with mono labels and mono dates, totals as `CH 01 — DUTIES` … `CH 05 — COVERED` boxes (same classes as the admin home boxes; short labels on tablet; "No reply" number orange when above 0), "By member" / "By duty type" cards with bold title + mono count ("5 MEMBERS") + one outline "Download CSV", mono table headers and numbers. Phone: one row per member/type with a mono summary line. Empty: "No duties in this period. Pick another period above." Error line has `role="alert"`; period line is `aria-live`.
+- `tailwind.admin-home.config.js`: scans the reports view. `lang/en/terms.php`: new `reports.*` keys.
+- Central fixes (`resources/css/filament/admin-skin.css` + `AdminPanelProvider::boot`), all list pages:
+  - Filters "0" chip hidden: `Action::configureUsing` adds `cog-filters-off` to the `openFilters` button when no filter is on; section 13 hides its chip. A real count still shows.
+  - Empty band above search on phone removed: the empty header-actions box is hidden (`.fi-ta-header-toolbar > .fi-ta-actions:not(:has(*))`), search + Filters align right.
+  - Bug fix in section 10: the phone row's right padding (room for row button + ⋮) never applied (lower specificity than the row padding rule). Now it does, and long titles wrap instead of running under the button. Members / Join applications re-checked at 390.
+- Tests: `tests/Feature/Announcements/AnnouncementResourceTest.php` (row Edit + Delete in menu + mono, empty state, Filters chip on/off), `tests/Feature/Admin/ReportsPageTest.php` (CH boxes, empty period message). Existing role / cross-branch tests unchanged and passing.
+
+### Screenshots (`docs/design/admin-dashboard/reference/`)
+`built-announcements-1440.png`, `-834`, `-390`, `built-reports-1440.png`, `-834`, `-390`, each also `-dark`; re-shot `built-members-390.png`, `built-members-390-dark.png`.
+
+### Not matching yet
+- Phone list still shows Filament's "Sort by" row (Filament default).
+- Announcements rows have no "Seen by X of Y" (only on the admin home pinned card); adding it is a data change, not a restyle.
+- Reports header has no filled primary button: its actions are the two per-card "Download CSV" (outline). Period selects are native selects (styled with tokens), not Filament's select look.
+- Reports "More" is the active rail / bottom bar item on tablet and phone (Reports is not on the rail).
+
+### Needs owner
+- Draft announcements use the orange "needs action" pill (it isn't posted yet). Keep, or grey?
+- Reports: OK without a filled header button (downloads stay in each card)?
