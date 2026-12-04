@@ -23,6 +23,7 @@ return [
         'subject' => 'Reminder: :role :phrase',
         'intro' => "Reminder: you're serving :phrase. Thank you for serving.",
         'tomorrow' => 'tomorrow',
+        'today' => 'today',
         'soon' => 'in about :count hour|in about :count hours',
     ],
 
