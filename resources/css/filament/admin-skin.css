@@ -425,6 +425,33 @@
         min-height: 44px;
     }
 
+    /* The field inside the 44px frame was 36px, so a tap on the frame's edge missed it. 42px + the 1px frame = 44px (QA step 4). */
+    .fi-input-wrp .fi-input,
+    .fi-input-wrp .fi-select-input,
+    .fi-select-input-btn,
+    .fi-fo-date-time-picker-trigger {
+        min-height: 42px;
+    }
+
+    /* Table row and "select all" checkboxes: 16px -> 24px (WCAG 2.5.8 minimum; the row's Edit/Open button stays the 44px target). */
+    .fi-ta-record-checkbox,
+    .fi-ta-page-checkbox,
+    .fi-ta-group-checkbox {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    /* On/off switches stay 24px tall to look the same, but get an invisible 44px tap area. */
+    .fi-fo-toggle.fi-toggle {
+        position: relative;
+    }
+
+    .fi-fo-toggle.fi-toggle::before {
+        content: '';
+        position: absolute;
+        inset: -10px -4px;
+    }
+
     /* The back link in the breadcrumb line ("Gallery" > New) is a real link: give it a thumb-sized hit area. */
     .fi-breadcrumbs ol li a {
         display: inline-flex;
@@ -472,6 +499,12 @@
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
+}
+
+/* Resources keep sentence-case labels ($hasTitleCaseModelLabel = false), so list titles came out as "services" / "gear".
+   Capitalise the first letter only, like the custom titles ("Gallery", "Team"). */
+.fi-header-heading::first-letter {
+    text-transform: uppercase;
 }
 
 @media (min-width: 768px) {
@@ -659,6 +692,13 @@
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-ac-action,
     .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-link {
         min-height: 2.75rem;
+    }
+
+    /* Row checkbox: inside the row's top-right corner instead of sitting on the divider and spilling past the card (QA step 4). */
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-selection-cell {
+        top: 0.75rem;
+        right: 0.75rem;
+        width: auto;
     }
 }
 
