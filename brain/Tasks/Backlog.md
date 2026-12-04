@@ -257,3 +257,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
 
 ## Parked from QA step 3A (2026-12-04)
 - Dead Filament `/filament/exports|imports` download routes return 500 for signed-in users (no exports/imports tables, no Exporter classes). Harmless; remove or add the tables if exports are ever built.
+
+## Parked from QA step 3D (2026-12-04)
+- Phone tap targets: Filament table rows on phones repeat status badges and names as 18-24px links (the row already has a 44px Edit/Open button). Idea: make the whole row card one 44px target or drop the duplicate cell links on `pointer: coarse`. Also the Filament bulk-select checkbox on phone cards is about 20px.
+- Homepage hero console keys (MUTE/SOLO/KICK/SNARE, "NEXT" link) are 16-30px on a 360px phone. Left alone: hero console is a brand exception.
+- `/admin/equipment/labels?ids=abc` with no Referer redirects silently instead of showing a message (only reachable by hand-editing the URL).
+- QA server runs with CSRF skipped (app env is "testing"), so the 419 page could only be tested in Pest, not in the browser. A real browser 419 check belongs in the production smoke test.
