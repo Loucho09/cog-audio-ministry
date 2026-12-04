@@ -62,7 +62,7 @@
             aria-hidden="true"
             data-skeleton="block"
             @if ($style !== '') style="{{ $style }}" @endif
-            {{ $attributes->class(['skeleton rounded-xl', $height ? '' : 'h-24', $width ? '' : 'w-full', $class]) }}
+            {{ $attributes->class(['skeleton rounded-console', $height ? '' : 'h-24', $width ? '' : 'w-full', $class]) }}
         ></div>
         @break
 
@@ -80,7 +80,7 @@
             aria-hidden="true"
             data-skeleton="card"
             @if ($style !== '') style="{{ $style }}" @endif
-            {{ $attributes->class(['rounded-2xl border border-text/15 bg-surface p-6 shadow-sm', $width ? '' : 'w-full', $class]) }}
+            {{ $attributes->class(['rounded-console border border-text/15 bg-surface p-6', $width ? '' : 'w-full', $class]) }}
         >
             <div class="skeleton skeleton-text h-5 w-1/2"></div>
             <div class="mt-5 space-y-3">

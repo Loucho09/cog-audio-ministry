@@ -170,3 +170,18 @@ test('the notifications page uses the console radius', function () {
     $this->actingAs($user)->get('/notifications')->assertOk()
         ->assertSee('rounded-console border border-text/15 bg-surface p-2 sm:p-3', false);
 });
+
+test('member pages and the sign-in page use only the console radius', function (string $path, bool $signedIn) {
+    if ($signedIn) {
+        $this->actingAs(User::factory()->member(Branch::factory()->create())->create());
+    }
+
+    $this->get($path)->assertOk()
+        ->assertDontSee('rounded-2xl', false)
+        ->assertDontSee('rounded-xl', false)
+        ->assertDontSee('rounded-md', false);
+})->with([
+    'profile' => ['/profile', true],
+    'notifications' => ['/notifications', true],
+    'login' => ['/login', false],
+]);
