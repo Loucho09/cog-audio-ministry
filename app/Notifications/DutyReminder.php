@@ -59,7 +59,7 @@ class DutyReminder extends Notification implements ShouldQueue
         $hours = (int) config('ministry.reminders.soon_hours', 2);
         $phrase = $this->kind === self::SOON
             ? trans_choice('mail_text.reminder.soon', $hours, ['count' => $hours])
-            : __('mail_text.reminder.tomorrow');
+            : __($this->isSameDay() ? 'mail_text.reminder.today' : 'mail_text.reminder.tomorrow');
 
         return (new MailMessage)
             ->subject(__('mail_text.reminder.subject', ['role' => $d['role'], 'phrase' => $phrase]))
@@ -89,6 +89,14 @@ class DutyReminder extends Notification implements ShouldQueue
         ];
     }
 
+    /** A late accept can leave the day reminder inside the same calendar day as the duty (Manila time); say "today" then. */
+    private function isSameDay(): bool
+    {
+        $start = $this->assignment->loadMissing('event')->event?->starts_at;
+
+        return $start !== null && $start->copy()->timezone(config('app.timezone'))->isSameDay(now(config('app.timezone')));
+    }
+
     /** @return array<string, string> */
     private function details(): array
     {
@@ -100,7 +108,7 @@ class DutyReminder extends Notification implements ShouldQueue
         $hours = (int) config('ministry.reminders.soon_hours', 2);
         $phrase = $this->kind === self::SOON
             ? 'in about '.$hours.' '.($hours === 1 ? 'hour' : 'hours')
-            : 'tomorrow';
+            : ($this->isSameDay() ? 'today' : 'tomorrow');
 
         return [
             'role' => (string) $assignment->dutyRole?->name,

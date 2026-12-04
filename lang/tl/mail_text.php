@@ -23,6 +23,7 @@ return [
         'subject' => 'Paalala: :role :phrase',
         'intro' => 'Paalala: magse-serve ka :phrase. Salamat sa pagse-serve.',
         'tomorrow' => 'bukas',
+        'today' => 'ngayon',
         'soon' => 'sa loob ng mga :count oras|sa loob ng mga :count oras',
     ],
 
