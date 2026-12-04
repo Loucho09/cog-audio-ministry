@@ -263,3 +263,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Homepage hero console keys (MUTE/SOLO/KICK/SNARE, "NEXT" link) are 16-30px on a 360px phone. Left alone: hero console is a brand exception.
 - `/admin/equipment/labels?ids=abc` with no Referer redirects silently instead of showing a message (only reachable by hand-editing the URL).
 - QA server runs with CSRF skipped (app env is "testing"), so the 419 page could only be tested in Pest, not in the browser. A real browser 419 check belongs in the production smoke test.
+
+## Parked from QA step 4 UI (2026-12-04)
+- One confirm style: "Remove this date?" and "I can't" use the browser `confirm()`, "Delete account" uses the shared modal. A small shared confirm sheet (phone bottom sheet, PC modal) would make them match. Needs a design.
+- `resources/views/partials/dashboard-borrowed.blade.php` is not included anywhere (old member home). Delete it once the owner agrees.
+- Glossary vs admin nav: decide if "Join applications" -> "People who want to join" and "Covers & swaps" -> "Covers" in the Filament menu (design lock says keep for now).
