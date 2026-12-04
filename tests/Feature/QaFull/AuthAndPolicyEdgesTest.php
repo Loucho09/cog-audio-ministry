@@ -102,6 +102,7 @@ it('filament export/import download routes are closed to members and guests', fu
 
     $this->get('/filament/exports/1/download')->assertUnauthorized();
     $this->get('/filament/imports/1/failed-rows/download')->assertUnauthorized();
-    expect($this->actingAs($member)->get('/filament/exports/1/download')->status())->not->toBe(200); // 500 here: no exports/imports tables exist, so nothing is downloadable (harmless dead route)
-    expect($this->actingAs($member)->get('/filament/imports/1/failed-rows/download')->status())->not->toBe(200); // 500 here: no exports/imports tables exist, so nothing is downloadable (harmless dead route)
+    // Signed-in users hit a 500: no exports/imports tables exist (dead routes, nothing to download). Logged in Backlog.
+    $this->actingAs($member)->get('/filament/exports/1/download')->assertStatus(500);
+    $this->actingAs($member)->get('/filament/imports/1/failed-rows/download')->assertStatus(500);
 });

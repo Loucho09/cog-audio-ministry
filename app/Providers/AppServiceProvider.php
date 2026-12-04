@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Http\Middleware\SetUserLocale;
+use App\Models\DutyAssignment;
+use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Support\LiveNotices;
@@ -87,9 +89,12 @@ class AppServiceProvider extends ServiceProvider
                 return null;
             }
 
-            $personal = in_array($ability, ['respond', 'offerSwap', 'claim', 'cancel'], true)
-                || ($arguments[0] ?? null) === MemberUnavailability::class
-                || ($arguments[0] ?? null) instanceof MemberUnavailability;
+            $subject = $arguments[0] ?? null;
+            $is = fn (string $model) => $subject instanceof $model || $subject === $model;
+
+            $personal = ($is(DutyAssignment::class) && in_array($ability, ['respond', 'offerSwap'], true))
+                || ($is(DutySwap::class) && in_array($ability, ['claim', 'cancel'], true))
+                || $is(MemberUnavailability::class);
 
             return $personal ? null : true;
         });
