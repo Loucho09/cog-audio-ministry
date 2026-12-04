@@ -37,7 +37,7 @@
 
         <a
             href="#main"
-            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-accent"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-console focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-accent"
         >
             Skip to content
         </a>
@@ -81,7 +81,7 @@
             <header class="flex w-full max-w-md items-center justify-between gap-4">
                 <a
                     href="{{ route('home') }}"
-                    class="flex min-h-11 min-w-0 items-center gap-3 rounded-md transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+                    class="flex min-h-11 min-w-0 items-center gap-3 rounded-console transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
                 >
                     <x-site.logo />
                     <span class="min-w-0 leading-tight">
@@ -94,7 +94,7 @@
             </header>
 
             <main id="main" class="mt-6 w-full max-w-md sm:mt-8">
-                <div class="rounded-2xl border border-text/15 bg-surface p-6 shadow-sm sm:p-8">
+                <div class="rounded-console border border-text/15 bg-surface p-6 sm:p-8">
                     @if (filled($title))
                         <h1 class="text-2xl font-bold tracking-tight text-text">{{ $title }}</h1>
                     @endif
@@ -107,7 +107,7 @@
                 <p class="mt-6 text-center">
                     <a
                         href="{{ route('home') }}"
-                        class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+                        class="inline-flex min-h-11 items-center rounded-console px-3 text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
                     >&larr; Back to homepage</a>
                 </p>
             </main>

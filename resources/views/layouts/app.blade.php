@@ -37,7 +37,7 @@
 
         <a
             href="#main"
-            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-accent"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-console focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-accent"
         >
             Skip to content
         </a>
@@ -53,7 +53,7 @@
                         </p>
                         <a
                             href="{{ route('password.change') }}"
-                            class="inline-flex shrink-0 items-center justify-center rounded-md bg-primary-dark px-4 py-2 text-sm font-semibold text-surface hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent"
+                            class="inline-flex shrink-0 items-center justify-center rounded-console bg-primary-dark px-4 py-2 text-sm font-semibold text-surface hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent"
                         >
                             Change password
                         </a>

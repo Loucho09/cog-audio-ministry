@@ -17,7 +17,7 @@
         <a
             href="{{ \App\Support\HomeRedirect::url($user) }}"
             data-brand-link
-            class="flex min-h-11 min-w-0 items-center gap-2 rounded-md sm:gap-3 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+            class="flex min-h-11 min-w-0 items-center gap-2 rounded-console sm:gap-3 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
         >
             <x-site.logo />
             <span class="min-w-0 leading-tight">
@@ -60,7 +60,7 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="group inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-text/80 transition-colors duration-200 hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"
+                                class="group inline-flex min-h-11 items-center rounded-console px-3 text-sm font-medium text-text/80 transition-colors duration-200 hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"
                             ><x-loading-label :loading-text="__('Logging out…')">Log out</x-loading-label></button>
                         </form>
                     </li>
@@ -112,23 +112,23 @@
 
             <ul class="flex flex-col gap-1">
                 <li>
-                    <a href="{{ route('dashboard') }}" @click="open = false" @if (request()->routeIs('dashboard')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" @click="open = false" @if (request()->routeIs('dashboard')) aria-current="page" @endif class="block rounded-console px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Dashboard</a>
                 </li>
                 <li>
-                    <a href="{{ route('equipment.scanner') }}" @click="open = false" @if (request()->routeIs('equipment.scanner')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Scan gear</a>
+                    <a href="{{ route('equipment.scanner') }}" @click="open = false" @if (request()->routeIs('equipment.scanner')) aria-current="page" @endif class="block rounded-console px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Scan gear</a>
                 </li>
                 <li>
-                    <a href="{{ route('profile.edit') }}" @click="open = false" @if (request()->routeIs('profile.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Profile</a>
+                    <a href="{{ route('profile.edit') }}" @click="open = false" @if (request()->routeIs('profile.*')) aria-current="page" @endif class="block rounded-console px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Profile</a>
                 </li>
                 <li>
-                    <a href="{{ route('settings.edit') }}" @click="open = false" @if (request()->routeIs('settings.*')) aria-current="page" @endif data-settings-link class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('settings.link') }}</a>
+                    <a href="{{ route('settings.edit') }}" @click="open = false" @if (request()->routeIs('settings.*')) aria-current="page" @endif data-settings-link class="block rounded-console px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('settings.link') }}</a>
                 </li>
                 @if ($canSeePanel)
                     <li>
-                        <a href="{{ route('roster.board') }}" @click="open = false" @if (request()->routeIs('roster.*')) aria-current="page" @endif class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.board.week_board') }}</a>
+                        <a href="{{ route('roster.board') }}" @click="open = false" @if (request()->routeIs('roster.*')) aria-current="page" @endif class="block rounded-console px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">{{ __('terms.board.week_board') }}</a>
                     </li>
                     <li>
-                        <a href="{{ $panel->getUrl() }}" @click="open = false" class="block rounded-2xl px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Admin panel</a>
+                        <a href="{{ $panel->getUrl() }}" @click="open = false" class="block rounded-console px-4 py-3.5 text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-primary-dark dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark">Admin panel</a>
                     </li>
                 @endif
                 <li>
@@ -136,7 +136,7 @@
                         @csrf
                         <button
                             type="submit"
-                            class="group block w-full rounded-2xl px-4 py-3.5 text-left text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"
+                            class="group block w-full rounded-console px-4 py-3.5 text-left text-base font-medium text-text transition-colors duration-200 hover:bg-background hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-wait disabled:opacity-70"
                         ><x-loading-label :loading-text="__('Logging out…')">Log out</x-loading-label></button>
                     </form>
                 </li>
