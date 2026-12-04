@@ -7,6 +7,7 @@ use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Models\User;
+use App\Support\Input;
 use App\Support\LiveNotices;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -16,7 +17,6 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 
@@ -54,7 +54,7 @@ class AppServiceProvider extends ServiceProvider
         // Per email+IP so people sharing one church IP do not lock each other out,
         // plus a looser IP-only ceiling against floods.
         RateLimiter::for('auth-attempts', fn (Request $request) => [
-            Limit::perMinute(5)->by('email:'.Str::transliterate(Str::lower(is_string($request->input('email')) ? $request->input('email') : '')).'|'.$request->ip()),
+            Limit::perMinute(5)->by('email:'.Input::loginThrottleKey($request->input('email'), $request->ip())),
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 

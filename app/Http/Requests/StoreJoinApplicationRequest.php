@@ -6,6 +6,7 @@ use App\Enums\JoinExperience;
 use App\Enums\JoinRole;
 use App\Models\JoinApplication;
 use App\Models\User;
+use App\Support\Input;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
@@ -39,7 +40,7 @@ class StoreJoinApplicationRequest extends FormRequest
                     ? response()->json([
                         'ok' => true,
                         'message' => self::successMessage(),
-                        'first_name' => Str::before(trim(self::text($this->input('full_name'))), ' '),
+                        'first_name' => Str::before(trim(Input::text($this->input('full_name'))), ' '),
                         'contact_number' => self::displayNumber(self::normalizeNumber($this->input('contact_number'))),
                     ], 201)
                     : redirect()->route('join.thanks')
@@ -47,17 +48,11 @@ class StoreJoinApplicationRequest extends FormRequest
         }
 
         $this->merge([
-            'email' => mb_strtolower(trim(self::text($this->input('email')))),
-            'full_name' => trim((string) preg_replace('/\s+/u', ' ', self::text($this->input('full_name')))),
+            'email' => mb_strtolower(trim(Input::text($this->input('email')))),
+            'full_name' => trim((string) preg_replace('/\s+/u', ' ', Input::text($this->input('full_name')))),
             'contact_number' => self::normalizeNumber($this->input('contact_number')),
             'special_events' => $this->boolean('special_events'),
         ]);
-    }
-
-    /** Scalar input as a string; an array sent by a script becomes '' so validation answers instead of a 500. */
-    private static function text(mixed $value): string
-    {
-        return is_scalar($value) ? (string) $value : '';
     }
 
     /** Returns the 10 digits after +63 (e.g. 9171234567) when the input looks like a PH mobile; otherwise the digits as typed. */
