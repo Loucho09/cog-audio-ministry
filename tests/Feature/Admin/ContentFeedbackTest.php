@@ -95,6 +95,8 @@ it('defaults service sort order to 0 in the form and never saves NULL', function
     $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
 
     Livewire::test(CreateService::class)
+        ->assertSee('Default spots')
+        ->assertDontSee('Default duty slots')
         ->assertFormSet(['sort_order' => 0])
         ->fillForm(['name' => 'Sorted', 'day_of_week' => 3, 'start_time' => '19:00', 'sort_order' => null])
         ->call('create');

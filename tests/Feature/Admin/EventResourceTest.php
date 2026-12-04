@@ -387,5 +387,14 @@ it('shows a friendly empty state with an Add event button', function () {
 
     Livewire::test(ListEvents::class)
         ->assertSee('No events yet')
-        ->assertSee('Add event');
+        ->assertSee('Add event')
+        ->assertSee("Create this month's services")
+        ->assertDontSee('Generate events');
+});
+
+it('names the month button with the glossary words, like the week board', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+
+    Livewire::test(ListEvents::class)
+        ->assertActionHasLabel('generate', "Create this month's services");
 });

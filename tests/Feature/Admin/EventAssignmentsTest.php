@@ -77,7 +77,7 @@ it('removes an assignment and frees the slot', function () {
     $a = makeAssignment($this);
     $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
 
-    manager($this->event)->callTableAction('remove', $a)->assertNotified();
+    manager($this->event)->callTableAction('remove', $a)->assertNotified('Duty removed');
 
     expect(DutyAssignment::count())->toBe(0);
     manager($this->event)

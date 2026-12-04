@@ -216,7 +216,7 @@ class AssignmentsRelationManager extends RelationManager
                             return;
                         }
 
-                        Notification::make()->success()->title('Assignment removed')->send();
+                        Notification::make()->success()->title('Duty removed')->send();
                     }),
             ]);
     }

@@ -255,7 +255,7 @@ class EventResource extends Resource
             ])
             ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
             ->emptyStateHeading('No events yet')
-            ->emptyStateDescription('Add one event, or use "Generate events" to fill a month from your service times.')
+            ->emptyStateDescription(__('Add one event, or use ":action" to fill a month from your service times.', ['action' => __('terms.board.create_month')]))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label('Add event')

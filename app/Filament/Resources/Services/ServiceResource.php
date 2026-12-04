@@ -278,8 +278,8 @@ class ServiceResource extends Resource
                                 ->prefixIcon(Heroicon::OutlinedStop)
                                 ->afterOrEqual('starts_on'),
                         ]),
-                    Section::make('Default duty slots')
-                        ->description('How many people each role needs when events are made from this service.')
+                    Section::make('Default spots')
+                        ->description('How many people each duty role needs each time this service is added to the calendar.')
                         ->icon(Heroicon::OutlinedUserGroup)
                         ->schema([
                             Repeater::make('dutySlots')

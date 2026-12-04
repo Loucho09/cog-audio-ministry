@@ -22,7 +22,7 @@ class ListEvents extends ListRecords
     {
         return [
             Action::make('generate')
-                ->label('Generate events')
+                ->label(__('terms.board.create_month'))
                 // Outline: "New event" is the page's one filled button.
                 ->color('gray')
                 ->outlined()
