@@ -24,6 +24,8 @@ return [
         'intro' => "Reminder: you're serving :phrase. Thank you for serving.",
         'tomorrow' => 'tomorrow',
         'today' => 'today',
+        'message' => "Reminder: you're serving :phrase as :role at :event, :when, :place.",
+        'date_tbc' => 'a date to be confirmed',
         'soon' => 'in about :count hour|in about :count hours',
     ],
 

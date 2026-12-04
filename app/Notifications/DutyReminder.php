@@ -25,9 +25,14 @@ class DutyReminder extends Notification implements ShouldQueue
     /** Event start the reminder was claimed for; if it moves before sending, the reminder is dropped. */
     public ?CarbonInterface $expectedStart;
 
+    /** "today" or "tomorrow" for a day-before reminder, decided when it is created (not when the queue runs it). */
+    public string $day;
+
     public function __construct(public DutyAssignment $assignment, public string $kind, ?CarbonInterface $expectedStart = null)
     {
         $this->expectedStart = $expectedStart ?? $assignment->loadMissing('event')->event?->starts_at;
+        $tz = config('app.timezone');
+        $this->day = $this->expectedStart?->copy()->timezone($tz)->isSameDay(now($tz)) ? 'today' : 'tomorrow';
         $this->afterCommit();
     }
 
@@ -59,7 +64,7 @@ class DutyReminder extends Notification implements ShouldQueue
         $hours = (int) config('ministry.reminders.soon_hours', 2);
         $phrase = $this->kind === self::SOON
             ? trans_choice('mail_text.reminder.soon', $hours, ['count' => $hours])
-            : __($this->isSameDay() ? 'mail_text.reminder.today' : 'mail_text.reminder.tomorrow');
+            : __('mail_text.reminder.'.$this->day);
 
         return (new MailMessage)
             ->subject(__('mail_text.reminder.subject', ['role' => $d['role'], 'phrase' => $phrase]))
@@ -85,16 +90,8 @@ class DutyReminder extends Notification implements ShouldQueue
             'event_title' => $d['event'],
             'starts_at' => $d['starts_at'],
             'place' => $d['place'],
-            'message' => "Reminder: you're serving {$d['phrase']} as {$d['role']} at {$d['event']}, {$d['when']}, {$d['place']}.",
+            'message' => __('mail_text.reminder.message', ['phrase' => $d['phrase'], 'role' => $d['role'], 'event' => $d['event'], 'when' => $d['when'], 'place' => $d['place']]),
         ];
-    }
-
-    /** A late accept can leave the day reminder inside the same calendar day as the duty (Manila time); say "today" then. */
-    private function isSameDay(): bool
-    {
-        $start = $this->assignment->loadMissing('event')->event?->starts_at;
-
-        return $start !== null && $start->copy()->timezone(config('app.timezone'))->isSameDay(now(config('app.timezone')));
     }
 
     /** @return array<string, string> */
@@ -107,13 +104,13 @@ class DutyReminder extends Notification implements ShouldQueue
 
         $hours = (int) config('ministry.reminders.soon_hours', 2);
         $phrase = $this->kind === self::SOON
-            ? 'in about '.$hours.' '.($hours === 1 ? 'hour' : 'hours')
-            : ($this->isSameDay() ? 'today' : 'tomorrow');
+            ? trans_choice('mail_text.reminder.soon', $hours, ['count' => $hours])
+            : __('mail_text.reminder.'.$this->day);
 
         return [
             'role' => (string) $assignment->dutyRole?->name,
             'event' => (string) $event?->name,
-            'when' => $start?->format('l, F j \a\t g:i A') ?? 'a date to be confirmed',
+            'when' => $start?->format('l, F j \a\t g:i A') ?? __('mail_text.reminder.date_tbc'),
             'starts_at' => $start?->toIso8601String() ?? '',
             'place' => filled($branch?->address) ? $branch->address : (string) $branch?->name,
             'phrase' => $phrase,
