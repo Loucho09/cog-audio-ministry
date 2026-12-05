@@ -1,7 +1,8 @@
 {{-- CH 06. Join: the intro, Apply button and role chips (left); the path to serving (right on desktop).
      The apply form is a modal: teleported to <body> by components/join/form (bottom sheet below 640px, centred dialog above),
      so it never sits inside this section. One shared form (components/join/*, resources/js/join-form.js) also powers /join.
-     Opens from the Apply button, the role chips, the hero's "join:open" event, and links like /#join?role=sound. --}}
+     Opens from the Apply button, the role chips, the hero's "join:open" event, and links like /#join?role=sound.
+     Set up lazily (resources/js/alpine-lazy.js) so the first load stays light; at once when the page came back with errors. --}}
 @props(['churches' => null, 'schedule' => null])
 
 @php
@@ -11,7 +12,7 @@
 @endphp
 
 <x-section id="join" tone="surface">
-    <x-join.scope :sheet="true" :listen="true" :branches="$branchOptions" :services="$serviceOptions" class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+    <x-join.scope :sheet="true" :listen="true" :branches="$branchOptions" :services="$serviceOptions" :x-ignore="! $errors->any()" :data-alpine-lazy="$errors->any() ? null : 'join:open'" :data-alpine-lazy-hash="$errors->any() ? null : '#join'" :data-alpine-lazy-param="$errors->any() ? null : 'role'" class="grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div class="lg:col-span-5">
             <div data-fx="fader-heading">
                 <x-section-heading

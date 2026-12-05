@@ -8,6 +8,8 @@ const GAIN_PX = 90;
 const EQ_PX = 80;
 const BANDS = ['LOW', 'MID', 'HIGH'];
 const pad = (i) => String(i + 1).padStart(2, '0');
+// Gives the browser a turn, so the first fit runs as a few short tasks instead of one long one.
+const yieldToMain = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function vibrate() {
@@ -515,8 +517,9 @@ export function createUI(root, model, audio, { reduced }) {
     };
     /* Fit: start from the height formula, then shrink in 6px steps until every fader slot ends 40px above the stage
        bottom (the fade) and the MAIN slot's right edge + 12px is inside the stage. The tilt projects differently per
-       width, so the measurement is the only reliable check. Desktop allows taller faders (480px). */
-    function fit() {
+       width, so the measurement is the only reliable check. Desktop allows taller faders (480px).
+       A generator: it pauses after each layout read, so the first fit can spread its probes over several tasks. */
+    function* fitSteps() {
         const sh = stage.clientHeight;
         if (!sh) return;
         const min = wide.matches ? 96 : 64;
@@ -524,6 +527,7 @@ export function createUI(root, model, audio, { reduced }) {
         let slotH = Math.round(Math.min(max, Math.max(min, (sh - 24) / 0.9 - 236)));
         setSlot(slotH);
         const sr = stage.getBoundingClientRect();
+        yield;
         const slots = [...root.querySelectorAll('.cx-slot')];
         const main = root.querySelector('.cx-capm')?.closest('.cx-slot');
         const fits = () => {
@@ -545,11 +549,44 @@ export function createUI(root, model, audio, { reduced }) {
             setSlot(at(mid));
             if (fits()) hi = mid;
             else lo = mid + 1;
+            yield;
         }
         slotH = at(lo);
         setSlot(slotH);
         model.ch.forEach((_, i) => placeCap(i));
         placeMaster();
+    }
+
+    // Each fit gets a number, so a newer fit (resize, breakpoint) stops an older stepped one that is still running.
+    let fitRun = 0;
+    function fit() {
+        fitRun++;
+        bank.style.visibility = '';
+        for (const step of fitSteps()) void step;
+    }
+
+    /** The first fit: the same probes, one per task, with the strips hidden until their final size is set.
+     *  A newer fit takes over from it; if it has not finished in FIT_STEPS_MAX_MS, one plain fit finishes the job. */
+    const FIT_STEPS_MAX_MS = 600;
+    async function fitInSteps() {
+        const run = ++fitRun;
+        bank.style.visibility = 'hidden';
+        const guard = setTimeout(() => {
+            if (run === fitRun) fit();
+        }, FIT_STEPS_MAX_MS);
+        try {
+            await yieldToMain();
+            if (run !== fitRun) return;
+            for (const step of fitSteps()) {
+                void step;
+                await yieldToMain();
+                if (run !== fitRun) return;
+            }
+        } finally {
+            clearTimeout(guard);
+            // Never leave the strips hidden, also when a probe throws.
+            if (run === fitRun) bank.style.visibility = '';
+        }
     }
 
     wide.addEventListener('change', () => {
@@ -559,7 +596,10 @@ export function createUI(root, model, audio, { reduced }) {
     });
 
     render();
-    fit();
+    fitInSteps().catch((error) => {
+        console.error(error);
+        fit();
+    });
     // The observer's first callback reports the size fit() just used: skip it, and only refit on a real size change.
     let fitKey = `${stage.clientWidth}x${stage.clientHeight}`;
     const ro = new ResizeObserver(() => {
