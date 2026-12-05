@@ -35,7 +35,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 // Signed-in users never land on `/` (sent to their dashboard), except admins in "View site" preview.
 Route::get('/', HomeController::class)->middleware([RedirectAuthenticatedFromHome::class, MinifyHtml::class])->name('home');
 
-Route::middleware(['auth', 'can:preview-site'])->group(function () {
+Route::middleware(['auth', 'can:preview-site', 'throttle:30,1,site-preview'])->group(function () {
     Route::get('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
 });
@@ -98,8 +98,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/live', [NotificationController::class, 'live'])->middleware('throttle:live-notices')->name('notifications.live');
-    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1,notices')->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->middleware('throttle:30,1,notices')->name('notifications.read');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
