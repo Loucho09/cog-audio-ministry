@@ -1,8 +1,16 @@
 # Secrets
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 auth.json
+
+# Database dumps and local databases
+*.sql
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+*.bak
 
 # Dependencies and build output
 /vendor
@@ -50,7 +58,9 @@ Thumbs.db
 
 # Playwright MCP screenshots and snapshots (local only)
 /.playwright-mcp/
-/.claude/skills/
+# Local skills stay untracked, except the shared security-audit skill
+/.claude/skills/*
+!/.claude/skills/security-audit/
 /.impeccable/
 
 # Overnight report screenshots (kept locally, not in git)
