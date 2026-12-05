@@ -45,7 +45,18 @@ Goal: make feature statuses match git, update Roadmap and Index, record the mobi
 - No Features spec exists for release-v1, qa-full-check or production-launch. Release v1 is in Reports only.
 - [[equipment-in-app-scanner]], [[training-records]], [[equipment-qr-loans]] agree with main per their own status lines; not checked against git.
 
-## Open items
-- Owner real-phone check of `feature/mobile-pass` at 375/390/414/430, then commit.
-- Owner merges `qa/full-check` into main (never merged by the agent).
-- Backlog: test flake, three Lighthouse perf fixes.
+## Addendum: mobile-perf run (2026-12-05, later)
+- `feature/mobile-pass` committed: c8ff576 (feat), 92ac90d (docs), 82b6758 (brain). Status changed from uncommitted to committed, not merged.
+- `feature/mobile-perf` (stacked on `feature/mobile-pass`, on `qa/full-check`) committed: dd3c5a3 (flaky icon test fix: strips HTML comments, parallel view-cache markers) and 995f066 (perf). Not merged or pushed; owner merges. Ready branch for merge is now `feature/mobile-perf`.
+- Perf work: [[mobile-perf]] (spec), [[lazy-alpine-roots]] (decision). Join form and gallery lightbox lazy; console first fit in short tasks; MUTE/SOLO split hit areas (WCAG 2.5.8).
+- Results: Lighthouse mobile local A11y 100 (was 97). Perf median about 84 on a steady machine (was about 78-81); local runs noisy (68-97), TBT dominated by headless GPU wait. Final runs unusable due to machine load. Production number still needed (LAUNCH-DAY step 12).
+- Reviewer: no blockers; 2 must-fix and 4 should-fix, all applied and verified.
+- Suite: 2150 tests, 2148 pass, 2 skip, 0 fail (parallel). Pint clean. Build ok.
+- Backlog: added "Parked from mobile-perf" (hero text glitch on phones, two next perf ideas, test flake, desktop Lighthouse).
+- Roadmap Phase 7 and Index updated.
+
+## Open items (updated)
+- Owner real-phone check of `feature/mobile-pass` at 375/390/414/430 (not yet done), then merge `feature/mobile-perf` (contains both).
+- Owner merges `feature/mobile-perf` into main (never merged by the agent).
+- Owner runs Lighthouse mobile on production (LAUNCH-DAY step 12).
+- Backlog: hero text glitch on phones (fix before production Lighthouse), perf next ideas if below 90.

@@ -6,7 +6,7 @@ Replace `<your-domain>`, `<db-name>`, `<db-user>` and `/var/www/cog-audio` with 
 
 ## Before the day
 
-- [ ] Merge the ready branch into `main` and push. `qa/full-check` holds everything (release/v1 + dashboards, account settings, admin restyle, duty response alerts, live notifications, QA fixes). If newer branches are stacked on it (for example `feature/mobile-pass`), merge the newest one you signed off.
+- [ ] Merge the ready branch into `main` and push. `qa/full-check` holds everything (release/v1 + dashboards, account settings, admin restyle, duty response alerts, live notifications, QA fixes). Newest ready branch: `feature/mobile-perf` (contains qa/full-check + mobile-pass + mobile perf). Merge the newest one you signed off.
 - [ ] Domain bought, DNS access confirmed.
 - [ ] Host gives PHP 8.2+, MySQL 8, SSH, cron, Supervisor (best). Asked the host whether a proxy/CDN sits in front (needed for `TRUSTED_PROXIES`).
 - [ ] Gmail App Password created for the ministry sender address (Google Account → Security → 2-Step Verification on → App passwords → "COG Audio site"). Stored in your password manager. Shown only once.
