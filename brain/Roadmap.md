@@ -225,6 +225,10 @@ Final report: [[release-v1]]. Run choices: [[release-v1-run-decisions]]. Progres
 - E2E scripts: `tests/e2e/release_sweep.py` and `tests/e2e/release_flows.py`.
 - Admin restyle v2 choices: [[admin-restyle-v2-owner-decisions]] (NEEDS OWNER CONFIRMATION).
 
+### Pre-launch safety gate (2026-12-05): branch `chore/ai-safety-rules`, not merged
+- Security-audit skill, AI safety rules, throttle on write routes. See [[security-audit-skill-and-ai-safety-rules]]. Run the `PRE-LAUNCH.md` gate before deploy.
+- Open pre-launch item: Privacy Policy, Terms and cookie notice pages (not built). See [[Backlog]].
+
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+
 - Check `text-primary` contrast for small text (e.g., the "DASMARIÑAS" eyebrow on the placeholder page); see [[primary-dark-contrast-token]]

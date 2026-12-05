@@ -115,6 +115,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[live-notifications-decisions]]: polling (20s, no websockets), inline script (CSP later), 15 min idle stop, "Open" marks read, toast limits, Tagalog check, queue worker needed; NEEDS OWNER CONFIRMATION (2026-12-04)
 - [[mobile-pass-judgment-calls]]: mobile pass calls (menu background token, py-24 rhythm kept, backdrop tap inert, gallery pin rule) (2026-12-05; owner to confirm on phone)
 - [[lazy-alpine-roots]]: homepage join form and gallery lightbox start with `x-ignore`, wake on near-viewport, touch, focus, click or `#join`/`?role`; no new package (2026-12-05, `feature/mobile-perf`)
+- [[security-audit-skill-and-ai-safety-rules]]: Cloudflare security-audit skill at project level, AI safety rules in `CLAUDE.md`, `.env.*` and DB dumps ignored, write-route throttles; branch `chore/ai-safety-rules`, not merged (2026-12-05)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)

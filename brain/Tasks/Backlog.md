@@ -291,3 +291,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
   2. `content-visibility` on below-fold sections on phones (risky with ScrollTrigger; test pins first).
 - Test flake: `SectionComponentsTest` icon test under `--parallel` (fixed by stripping HTML comments in dd3c5a3; root cause is the shared compiled view cache). Separate compiled view path per worker is still the clean fix. See [[mobile-perf]].
 - Desktop Lighthouse not re-measured reliably after [[lazy-alpine-roots]]. Re-measure on the production host.
+
+## Pre-launch (added 2026-12-05)
+- Privacy Policy, Terms and cookie notice pages are missing. Pre-launch item, not started. Needs ministry wording from the owner and a feature spec in `Features/` before any build. See [[security-audit-skill-and-ai-safety-rules]] and `PRE-LAUNCH.md`.
+- Unnamed `throttle:N,1` limits (duties, swaps, equipment, settings, roster) share one counter per user, so a busy member can hit 429 early. Give each group its own prefix (`throttle:30,1,duties` etc.) with a test. Found by reviewer 2026-12-05; the new notification and site-preview limits already use their own counters.
+- `.vscode/settings.json` and `.vscode/tasks.json` are tracked but ignored by `.gitignore`; decide to keep (remove `/.vscode` rule) or untrack (`git rm --cached`).

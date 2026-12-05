@@ -45,6 +45,14 @@ Goal: take this project from first commit to a live, maintained production site.
 - Use [[wikilinks]]. Never delete notes; mark them obsolete.
 - After finishing work, update the brain (delegate to `brain-keeper`).
 
+## Safety rules (AI-assisted coding)
+- **Plan first:** For any change touching more than one file, propose a plan first and wait for my approval.
+- **Save points:** Before any big change, remind me to commit, or offer: `git add -A && git commit -m 'checkpoint: before <change>'`.
+- **Secrets:** Never write real secrets into code. Always use `.env` (read through `config()`; call `env()` only inside `config/` files). `.env.example` holds placeholders only.
+- **Stop the fix loop:** If a fix fails twice in a row, stop. Explain the cause, show the diff, and suggest rewinding to the last commit or starting a fresh session.
+- **Audit before deploy:** Before any deploy, remind me to run the security-audit skill (`.claude/skills/security-audit`, "security audit this codebase"; reports go to `~/security-audit-skill/COG_AUDIO/run-N`, never inside the repo) and to follow `PRE-LAUNCH.md`.
+- **Paid services:** Budget caps and alerts are listed in `SPENDING-LIMITS.md`. Any route that sends mail or calls a paid API needs throttle middleware.
+
 ## Roadmap: from start to production
 Work one phase at a time. Do not start a phase until the previous one is marked done in `brain/Roadmap.md`.
 
