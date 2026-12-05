@@ -1,5 +1,5 @@
 # Controllable console hero
-Status: done (2026-11-29, pending the push)
+Status: done (2026-11-29), merged to local main via `homepage-hero-redesign` (not pushed)
 Phase: 1 (homepage follow-up, branch `homepage-hero-redesign`)
 Goal: The hero's CSS console becomes a playable mixing desk (owner brief "Controllable Console Hero (Full Build + Light/Dark Polish)"). Replaces [[hero-css-console]] and [[hero-console-story]].
 Users: visitor

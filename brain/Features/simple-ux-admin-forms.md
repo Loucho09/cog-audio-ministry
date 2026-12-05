@@ -1,5 +1,5 @@
 # Simple UX Phase 6: Admin forms
-Status: done (built, owner browser check pending) (2026-12-01, branch `feature/simple-ux-admin-forms`, auto-approved under autonomous run mode 2026-12-01)
+Status: done, merged to local main (not pushed); owner browser check pending (2026-12-01, branch `feature/simple-ux-admin-forms`)
 Phase: 6 of [[simple-ux]]
 Goal: the two admin forms that confused people read in plain words. Training uses Glossary level words and shows ONE trainer field. Announcements show a live preview and three clear choices: Post now, Schedule, Save draft.
 Users: branch-admin, super-admin (Filament `/admin`). Members never reach these forms.

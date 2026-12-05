@@ -1,5 +1,5 @@
 # Temporary password and forced change
-Status: done (built and reviewed on `feature/temp-password`; merge pending owner OK, 2026-11-25)
+Status: done, merged to local main (merge 401f7b3, not pushed) (built and reviewed on `feature/temp-password`, 2026-11-25)
 Phase: 2 (add-on, after Phase 2 merged)
 Goal: Let staff give a member a temporary password. The user must change it on next login. Also switch demo seed emails to branch domains.
 Users: super-admin, branch-head, member

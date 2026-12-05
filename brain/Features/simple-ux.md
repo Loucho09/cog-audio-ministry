@@ -1,5 +1,5 @@
 # Simple UX for non-tech users (umbrella)
-Status: done 2026-12-01 (all phases 0-7 built; owner checks and merges of phases 1-7 pending)
+Status: done, merged to local main (not pushed) (2026-12-01, all phases 0-7 built); owner checks of phases 1-7 pending
 Phase: cross-cutting follow-up to Phases 2-6, runs before Phase 6 reports (owner 2026-12-01)
 Goal: members and admins open the app and know what to do in seconds. Plain words, one main button per card, status with colour + icon + word, daily tasks on simple Blade pages.
 Users: member, branch-admin, super-admin, visitor (join form only)

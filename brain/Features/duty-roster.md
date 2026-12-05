@@ -1,5 +1,5 @@
 # Duty Roster (v1)
-Status: done (v1, awaiting owner merge)
+Status: done (v1), merged to local main (merge 7942360, not pushed)
 Phase: 4 (v1 of 2; v2 = swaps + availability, see "Out of scope")
 Goal: branch-admins put members on duty for dated events, in fixed slots per duty role; members accept or decline their duties from the dashboard.
 Users: member | branch-admin | super-admin

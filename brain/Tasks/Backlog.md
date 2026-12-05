@@ -241,6 +241,14 @@ Parked ideas. Add them here instead of starting them mid-feature.
   - 5. The profile page "Email me about my duties" master switch overlaps Settings > Emails; consider moving it into Settings (needs a test update).
   - 6. Windows filesystem is case-insensitive: a lang file named like a JSON key (`notifications.php` vs `__('Notifications')`) breaks pages. Keep lang file names distinct from sentence keys (hence `mail_text.php`).
 
+## Parked from mobile pass (2026-12-05)
+- Test flake: `SectionComponentsTest` icon test gets Livewire BLOCK markers from the shared compiled view cache under `--parallel`. Passes alone. Fix: separate compiled view path per worker. Suite on `feature/mobile-pass`: 2148 tests, 2145 pass, 2 skip, 1 flake. (see [[mobile-pass]])
+- Lighthouse mobile perf (local, median 81; see [[mobile-pass]]). Top 3 fixes:
+  1. JS bootup: app.js ~625ms, home.js ~616ms, console.js ~397ms scripting. Defer hero console and home motion init to idle on touch devices.
+  2. Hero console key tap size (A11y target-size). Invisible enlarged hit area or larger keys on phones (owner to choose).
+  3. ~22 KiB unused JS in home.js and ~23 KiB unused CSS. Split by section or lazy-init.
+- Lighthouse SEO 69 locally is expected (local robots disallow). Re-check on production.
+
 ## Parked from admin-panel-restyle review (2026-12-04)
 - The inline theme sync script in `resources/views/filament/head.blade.php` (and `x-site.theme-script` it includes) needs a CSP nonce or hash when a Content-Security-Policy lands. [[admin-panel-restyle]]
 - ~~`MemberDashboardBTest` "counts action items..." is time-dependent (fails Fri/Sat).~~ **Done 2026-12-04** (release v1): test frozen on a Monday.

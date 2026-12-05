@@ -1,5 +1,5 @@
 # Simple UX Phase 3: Admin home "What needs you today?"
-Status: done 2026-12-01 (branch `feature/simple-ux-admin-inbox`; plan auto-approved under autonomous run mode 2026-12-01)
+Status: done, merged to local main (not pushed) (2026-12-01, branch `feature/simple-ux-admin-inbox`)
 Phase: Simple UX v3 (see [[simple-ux]]); Phase 6 follow-up
 Goal: a branch-admin or super-admin opens `/dashboard` and sees first a short inbox: one card per kind of work, with a count and ONE main button. Nothing waiting shows "Nothing needs you right now. Salamat!".
 Users: branch-admin (own branch), super-admin (all branches). Members never see it.

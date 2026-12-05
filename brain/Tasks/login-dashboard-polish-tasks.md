@@ -1,4 +1,6 @@
 # Login and dashboard polish: tasks
+
+> Closed 2026-12-05: merged to main (merge 8644ca2). Slice checkboxes below were never ticked; treat them as done. Not re-verified item by item.
 Feature: [[login-dashboard-polish]]
 Branch: `feature/login-dashboard-polish` (cut from `fix/full-review`)
 

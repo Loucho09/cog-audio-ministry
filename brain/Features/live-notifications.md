@@ -1,5 +1,5 @@
 # Live notification pop-up (polling)
-Status: done (built + reviewed; review fixes done 2026-12-04, on `feature/duty-response-alerts`, uncommitted; pending owner browser check; builds on [[duty-response-alerts]]). Decisions: [[live-notifications-decisions]] (NEEDS OWNER CONFIRMATION)
+Status: built + reviewed 2026-12-04, committed on `feature/duty-response-alerts` (ed6e3d6), in `qa/full-check`, NOT merged to main (owner merges); owner browser check pending; builds on [[duty-response-alerts]]. Decisions: [[live-notifications-decisions]] (NEEDS OWNER CONFIRMATION)
 Phase: post-v1
 Goal: A signed-in member or admin sees a new notification within about 20 seconds without reloading: the bell badge updates and a small pop-up (toast) shows it.
 Users: member | branch-admin | super-admin (visitors never get it)

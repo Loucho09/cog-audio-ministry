@@ -1,5 +1,5 @@
 # Admin dashboard mix (A + B + C)
-Status: done (built 2026-12-03 on `feature/admin-dashboard-mix`, NOT merged; owner check and merge pending)
+Status: built 2026-12-03 on `feature/admin-dashboard-mix`, in `qa/full-check`, NOT merged to main (owner merges)
 Phase: 7 (post-launch UX; owner prompt `docs/admin-dashboard-prompt.md`, 2026-12-03)
 Goal: One admin home where a branch-admin or the super-admin sees everything that needs them, on phone, tablet and PC: number boxes (C), a To do list with one button per thing (A), services this week with fill bars and recent activity (C), the pinned announcement with "Seen by X of Y", and a phone-friendly week board (B).
 Users: branch-admin, super-admin (members and guests never see it)

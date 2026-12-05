@@ -1,5 +1,5 @@
 # Reports
-Status: done (2026-12-01, owner browser check pending)
+Status: done, merged to local main (not pushed) (2026-12-01); owner browser check pending
 Phase: 6
 Goal: Give admins a simple picture of how duties are going: who replied, who said yes, who couldn't make it, and how many people serve in each duty type, with a CSV download for each table.
 Users: branch-admin (own branch only), super-admin (all branches, can filter by branch)

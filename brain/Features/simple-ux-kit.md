@@ -1,5 +1,5 @@
 # Simple UX kit (Phase 1 of [[simple-ux]])
-Status: done 2026-12-01 (branch `feature/simple-ux-kit`, not merged; owner check of /dev/kit pending)
+Status: done, merged to local main (not pushed) (2026-12-01, branch `feature/simple-ux-kit`); owner check of /dev/kit pending
 Phase: Simple UX v1
 Goal: one small set of shared Blade parts that every later phase uses, so status, actions and steps look and read the same everywhere.
 Users: member, branch-admin, super-admin (indirectly); the owner checks it on `/dev/kit`.

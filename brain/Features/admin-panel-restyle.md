@@ -1,5 +1,5 @@
 # Admin panel restyle
-Status: done. Merged into `release/v1` 2026-12-04 (not yet in main). Owner check of the v2 choices pending, see "v2" below.
+Status: built, in `qa/full-check` (contains `release/v1`), NOT merged to main (owner merges). Owner check of the v2 choices pending, see "v2" below.
 Phase: 7 (post-launch UX; owner request 2026-12-03, branch `feature/admin-panel-restyle`)
 Goal: `/admin` (Filament) looks like the new admin home at `/dashboard` (console style, brand tokens, light + navy dark), and the `/admin` home page shows the same overview as [[admin-dashboard-mix]], built from the same module and partials.
 Users: branch-admin, super-admin (members and guests never see `/admin`)
@@ -91,7 +91,7 @@ Owner-specified menu. Labels, groups and order only; no route, table or permissi
 - Pending: owner visual check; merge (owner decides).
 
 ## v2: per-screen restyle (S1-S7), 2026-12-04
-Status: built, awaiting owner review + reviewer fixes. Report: [[admin-restyle-v2]] (source of truth, includes the Summary).
+Status: v2 (S1-S7) built, in `qa/full-check`, NOT merged to main; owner review pending. Report: [[admin-restyle-v2]] (source of truth, includes the Summary).
 Commits on `feature/admin-panel-restyle`: e42078b (S1), 9995c54 (S2), ffeaa92 (S3), 2f85c6b (S4), 70b4a05 (S5), 3217aa1 (S6), 64382ed (S7). Full suite 1884 passed, 1 skipped. Pint clean.
 
 ### Slices

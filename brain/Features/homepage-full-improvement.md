@@ -1,5 +1,5 @@
 # Homepage full improvement
-Status: done (pending owner check + push; branch `homepage-hero-redesign`, not pushed)
+Status: done, merged to local main via `homepage-hero-redesign` (not pushed; origin/main is 10 commits behind); owner check pending
 Phase: 1 homepage follow-up (owner brief 2026-11-29, "HOMEPAGE — FULL IMPROVEMENT")
 Goal: fix the hero and homepage bugs, add working homepage features (3-step join form, live/next service, schedule with .ics, interactive console, header nav), realistic CSS console in light and dark, site palette refresh.
 Users: visitor (homepage, join form); branch-admin + super-admin (receive join notifications).

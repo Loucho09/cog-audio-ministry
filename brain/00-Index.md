@@ -113,24 +113,25 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[duty-response-alerts-decisions]]: private message cascade delete, `AdminTodo::replies()`, "No answer yet" 14-day rule, "Got it" unpins, recipient lock, branch-only policy; NEEDS OWNER CONFIRMATION (2026-12-04)
 - [[laravel-security-patch-2026-12-04]]: laravel/framework 13.45.0 security patch, composer audit clean (2026-12-04)
 - [[live-notifications-decisions]]: polling (20s, no websockets), inline script (CSP later), 15 min idle stop, "Open" marks read, toast limits, Tagalog check, queue worker needed; NEEDS OWNER CONFIRMATION (2026-12-04)
+- [[mobile-pass-judgment-calls]]: mobile pass calls (menu background token, py-24 rhythm kept, backdrop tap inert, gallery pin rule) (2026-12-05; owner to confirm on phone)
 
 ## Features
-- [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done on `homepage-hero-redesign` 2026-11-30, not merged)
+- [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
 - [[join-modal-fix-and-audit]]: Apply sheet fix below 1024px (content-visibility containment), PH phone validation, full-site audit; done, pushed 2026-11-30 with owner approval (Lighthouse mobile perf below 90, see the Phase 7 item in [[Backlog]]); decisions b-i still open in [[Backlog]]
-- [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done pending owner check and push 2026-11-29; branch `homepage-hero-redesign`; tasks in [[homepage-full-improvement-tasks]])
+- [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done 2026-11-29, merged to local main via `homepage-hero-redesign` (not pushed); tasks in [[homepage-full-improvement-tasks]])
 - [[hero-controllable-console]]: playable 16-channel mixing desk hero with Web Audio "Amazing Grace", scenes, EQ, challenge (Phase 1 follow-up, done pending push 2026-11-29; replaces [[hero-css-console]] and [[hero-console-story]])
 - ~~[[hero-css-console]]~~ (obsolete 2026-11-29): CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])
-- [[hero-master-fix]]: hero bug fixes, 100svh per breakpoint, light/dark palette site-wide (Phase 1 follow-up, in progress 2026-11-29; tasks in [[hero-master-fix-tasks]]; absorbs mobile-pass slice 3)
-- [[homepage-redesign]]: "console at night, but clean" homepage: 3D dLive-style hero, CH 01 to CH 07 sections, GSAP/Lenis motion (Phase 1 rework, done 2026-11-27, owner browser check pending)
+- [[hero-master-fix]]: hero bug fixes, 100svh per breakpoint, light/dark palette site-wide (Phase 1 follow-up, superseded / done via later hero work, merged to main; tasks in [[hero-master-fix-tasks]]; absorbed mobile-pass slice 3)
+- [[homepage-redesign]]: "console at night, but clean" homepage: 3D dLive-style hero, CH 01 to CH 07 sections, GSAP/Lenis motion (Phase 1 rework, done 2026-11-27, merged to main, owner browser check pending)
 - [[public-layout]]: navbar, footer, theme tokens, placeholder home page (Phase 1, done)
 - [[homepage-sections]]: ~~homepage sections as Blade components~~ (superseded 2026-11-27 by [[homepage-redesign]]) (Phase 1; tasks in [[homepage-sections-tasks]])
-- [[dark-mode]]: light/dark theme toggle on public pages (Phase 1, done pending owner check; added 2026-11-24)
-- [[homepage-hooks]]: impact strip, "One sound, many churches", stay updated, ~~FAQ hidden from homepage~~ (obsolete: FAQ removed, see [[faq-removed]]) (Phase 1, done, owner browser check pending; tasks in [[homepage-hooks-tasks]])
+- [[dark-mode]]: light/dark theme toggle on public pages (Phase 1, done, merged to main; owner check pending; added 2026-11-24)
+- [[homepage-hooks]]: impact strip, "One sound, many churches", stay updated, ~~FAQ hidden from homepage~~ (obsolete: FAQ removed, see [[faq-removed]]) (Phase 1, done, merged to main, owner browser check pending; tasks in [[homepage-hooks-tasks]])
 - [[homepage-theme-polish]]: ~~stage lighting, section rhythm, card consistency on `/`~~ (superseded 2026-11-27 by [[homepage-redesign]]) (Phase 1; 2026-11-24)
 - [[services-section-v2]]: shorter Services section, spotlight, date window, calendar and directions (Phase 1 polish, in progress; tasks in [[services-section-v2-tasks]])
 - [[member-accounts-roles]]: branches on users, roles, route throttles, policies, branch scoping, themed auth (Phase 2, in progress: 2a done and merged 2026-11-25; 2b in progress; tasks in [[member-accounts-roles-tasks]])
-- [[temp-password]]: temporary passwords and forced password change, add-on to Phase 2 (done 2026-11-25, merge pending owner OK; tasks in [[temp-password-tasks]])
-- [[login-dashboard-polish]]: split-photo login and member dashboard with all-branch services (Phase 2 add-on, in progress, branch `feature/login-dashboard-polish`; tasks in [[login-dashboard-polish-tasks]])
+- [[temp-password]]: temporary passwords and forced password change, add-on to Phase 2 (done 2026-11-25, merged to local main (merge 401f7b3, not pushed); tasks in [[temp-password-tasks]])
+- [[login-dashboard-polish]]: split-photo login and member dashboard with all-branch services (Phase 2 add-on, done, merged to main (merge 8644ca2); tasks in [[login-dashboard-polish-tasks]])
 - [[dashboards]]: member dashboard and admin widgets (Phase 2 add-on, done, merged to main 2026-11-25; slice 5 built in Phase 3; replaces the missing slice 2 of [[login-dashboard-polish]]; tasks in [[dashboards-tasks]])
 - [[admin-resources-polish]]: Team, Services, Gallery, Branches Filament resources restyled like Users; add-on before Phase 3 (done, merged to main 2026-11-25)
 - [[join-applications]]: public join form, branch review, approval creates member account (Phase 3, planned, spec written 2026-11-25; tasks in [[join-applications-tasks]])
@@ -144,21 +145,35 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[dashboard-ux-polish]]: member and admin dashboard UX polish from a UI audit (Phase 5, done 2026-11-26)
 - [[remove-branch-head]]: remove branch-head role, admin limit per branch (Phase 4, done, merged; tasks in [[remove-branch-head-tasks]])
 - [[loading-states]]: progress bar, view transitions, image skeletons, submit guard, admin skeletons, scroll reveal (UI polish add-on before Phase 3, done and merged 2026-11-25; tasks in [[loading-states-tasks]])
-- [[equipment-qr-loans]]: QR labels on audio gear, scan with phone to borrow and return, Filament admin, label sheet (Phase 6 v1, done 2026-11-30 on `feature/equipment-qr-loans`, not merged; tasks in [[equipment-qr-loans-tasks]])
-- [[simple-ux]]: Simple UX for non-tech users, umbrella for phases 1-7 (cross-cutting, runs before reports; Phase 1 built 2026-12-01 on `feature/simple-ux-kit`, not merged)
-- [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, not merged; owner check pending; tasks in [[simple-ux-kit-tasks]])
-- [[simple-ux-gaps]]: Simple UX gap fixes after the 2026-12-02 audit (branch `feature/simple-ux-gaps`, not merged). Report: [[overnight-2026-12-02]]
-- [[member-dashboard-b]]: member dashboard "simple big cards" on phone, tablet and PC, plus pinned announcements (Phase 7 post-launch UX, done on `feature/member-dashboard-b` 2026-12-03, not merged; tasks in [[member-dashboard-b-tasks]])
-- [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; done on `feature/admin-panel-restyle` 2026-12-04, reviewed, NOT merged, owner check pending; v2 per-screen restyle (S1-S7) built 2026-12-04, awaiting owner review + reviewer fixes, 13 open owner decisions; tasks in [[admin-panel-restyle-tasks]]
+- [[equipment-qr-loans]]: QR labels on audio gear, scan with phone to borrow and return, Filament admin, label sheet (Phase 6 v1, done 2026-11-30 on `feature/equipment-qr-loans`, merged to local main (not pushed); tasks in [[equipment-qr-loans-tasks]])
+- [[equipment-in-app-scanner]]: scan a QR label with the phone to borrow or return gear (2026-12-01, `feature/equipment-scanner`), merged to local main (not pushed); owner phone check pending
+- [[training-records]]: training records (Phase 6), merged to local main (not pushed) 2026-12-01; owner browser check OK
+- [[reports]]: Phase 6 reports (2026-12-01), merged to local main (not pushed); owner browser check pending
+- [[simple-ux]]: Simple UX for non-tech users, umbrella for phases 1-7 (cross-cutting, runs before reports; Phase 1 built 2026-12-01 on `feature/simple-ux-kit`, merged to local main, not pushed)
+- [[simple-ux-kit]]: Simple UX Phase 1: status pill, action card, step tracker, `terms.php`, `/dev/kit` (built 2026-12-01 on `feature/simple-ux-kit`, merged to local main (not pushed); owner check pending; tasks in [[simple-ux-kit-tasks]])
+- [[simple-ux-gaps]]: Simple UX gap fixes after the 2026-12-02 audit (branch `feature/simple-ux-gaps`, merged to main). Report: [[overnight-2026-12-02]]
+- [[simple-ux-admin-forms]]: Simple UX phase 6, admin forms wording (2026-12-01, `feature/simple-ux-admin-forms`), merged to local main (not pushed); owner check pending
+- [[simple-ux-admin-inbox]]: Simple UX phase 3, admin home "What needs you today?" (2026-12-01, `feature/simple-ux-admin-inbox`), merged to local main (not pushed)
+- [[simple-ux-member-home]]: Simple UX phase 2, member home "What do I need to do?" (2026-12-01, `feature/simple-ux-member-home`), merged to local main (not pushed)
+- [[simple-ux-equipment]]: Simple UX phase 5, equipment wording (2026-12-01, `feature/simple-ux-equipment`), merged to local main (not pushed); owner check pending
+- [[simple-ux-join-login]]: Simple UX phase 7, join and first login wording (2026-12-01, `feature/simple-ux-join-login`), merged to local main (not pushed); owner check pending
+- [[duty-easy-flows]]: Simple UX duty flows follow-up, planned, waiting for owner OK; not started (2026-12-05)
+- [[member-dashboard-b]]: member dashboard "simple big cards" on phone, tablet and PC, plus pinned announcements (Phase 7 post-launch UX, done on `feature/member-dashboard-b` 2026-12-03, merged to main; tasks in [[member-dashboard-b-tasks]])
+- [[admin-panel-restyle]]: whole `/admin` panel skinned (console style, light + navy dark), `/admin` home = shared overview; built on `feature/admin-panel-restyle` 2026-12-04, in qa/full-check, NOT in main, owner check pending; v2 per-screen restyle (S1-S7) built 2026-12-04, awaiting owner review + reviewer fixes, 13 open owner decisions; tasks in [[admin-panel-restyle-tasks]]
 - [[admin-restyle-v2]]: admin restyle v2 report (slices S1-S7, screenshot list, remaining mismatches, summary; built 2026-12-04, not merged)
-- [[duty-response-alerts]]: exact sent time, DutyAccepted to admins, private messages to one member (pin, bell, email), admin "Duty replies" card with Email and Send message (post-v1, done and reviewed 2026-12-04 on `feature/duty-response-alerts`, uncommitted; tasks in [[duty-response-alerts-tasks]])
-- [[live-notifications]]: live notification pop-up (toasts and bell badge, 20s polling, no websockets) (post-v1, done and reviewed 2026-12-04 on `feature/duty-response-alerts`, uncommitted, owner browser check pending; tasks in [[live-notifications-tasks]])
-- [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, done on `feature/admin-dashboard-mix` 2026-12-03, NOT merged, owner merge pending; tasks in [[admin-dashboard-mix-tasks]])
+- [[duty-response-alerts]]: exact sent time, DutyAccepted to admins, private messages to one member (pin, bell, email), admin "Duty replies" card with Email and Send message (post-v1, done and reviewed 2026-12-04 committed ed6e3d6 on `feature/duty-response-alerts`, in qa/full-check, NOT in main; tasks in [[duty-response-alerts-tasks]])
+- [[live-notifications]]: live notification pop-up (toasts and bell badge, 20s polling, no websockets) (post-v1, done and reviewed 2026-12-04, committed ed6e3d6 on `feature/duty-response-alerts`, in qa/full-check, NOT in main; owner browser check pending; tasks in [[live-notifications-tasks]])
+- [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, built on `feature/admin-dashboard-mix` 2026-12-03, in qa/full-check, NOT in main, owner merges; tasks in [[admin-dashboard-mix-tasks]])
+- [[account-settings]]: Settings page for every signed-in account (locale, theme, email prefs), built on `feature/account-settings` 2026-12-03, in qa/full-check, NOT in main
+- [[mobile-pass]]: mobile pass for the homepage and nav (375-430px, then 768px), built on `feature/mobile-pass` 2026-12-05, UNCOMMITTED, owner phone check pending; decisions [[mobile-pass-judgment-calls]]
+- [[duty-ux-simple]]: Simple UX duty flows (week board, two-button card, cover request), built 2026-12-01 on `feature/duty-ux-simple`, merged to main; owner check pending
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
 - [[release-v1-progress]]: release v1 run progress log (2026-12-04)
 - [[prod-rehearsal-2026-12-05]]: local production rehearsal of LAUNCH-DAY.md steps (2026-12-05)
+- [[session-2026-12-05-finish-run]]: status sync with git, Roadmap and Index update, mobile pass record (2026-12-05)
+- `docs/launch-checklist.md` (repo file, not a vault note): tick-list for launch steps, pointing to `LAUNCH-DAY.md`; full `.env` key list with no secrets (2026-12-05)
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)
