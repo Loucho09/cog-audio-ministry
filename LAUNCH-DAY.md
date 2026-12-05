@@ -218,8 +218,8 @@ Copy `~/backups` off the server now and then.
 1. `https://<your-domain>` loads, light and dark, no sideways scroll.
 2. `http://<your-domain>` jumps to `https://`.
 3. Submit a join application with your own second email. You (super-admin) get the email.
-4. In `/admin` → Join applications → Review → Approve. The applicant gets the set-password email; set the password; you land on the member home.
-5. Log out. Try 6 wrong passwords: the 6th is blocked for a minute.
+4. In `/admin` → Join applications → Review → Approve. The applicant gets the set-password email; set the password; you land on the login page with a "password set" message. Log in: you land on the member home.
+5. Log out. Try wrong passwords for that email: after 5 tries in a minute you see "Too many tries. Please wait a minute and try again." (Setting the password counts as one try, so this can show on the 5th wrong password.)
 6. Log in as the new member and open `/admin`: you are sent back to the member home.
 7. Upload a gallery photo in `/admin` → Gallery. It shows on the homepage.
 8. Open `/scan` on the phone: the camera asks for permission and scans a printed QR label.
