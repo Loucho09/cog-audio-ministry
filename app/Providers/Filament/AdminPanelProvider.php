@@ -59,7 +59,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('COG Audio Ministry')
-            ->brandLogo(file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null)
+            // Closure: asset() must run per request, after HTTPS / trusted proxies are known (an eager call froze http://).
+            ->brandLogo(fn (): ?string => file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null)
             ->brandLogoHeight('3rem')
             // Admin restyle v2 (brain/Reports/admin-restyle-v2.md): no top bar, like the design lock. The sidebar holds the brand, the menu,
             // "View homepage as visitor" and the user menu (Filament moves it there); below PC size the rail / bottom bar take over.
