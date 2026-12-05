@@ -112,6 +112,34 @@ it('wires the hamburger to the mobile menu with aria state', function () {
         ->assertSee(':aria-expanded="open.toString()"', false);
 });
 
+it('renders the phone menu full screen with channel labels and member login inside', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('data-menu-panel')
+        ->toContain('h-[calc(100dvh-4rem)]')
+        ->toContain('CH 01')
+        ->toContain('x-ref="firstMenuLink"')
+        ->toContain('$scrollLock.lock({ keep: $el })');
+
+    // The login link sits inside the full-screen menu panel itself (phones), not only in the header.
+    $start = strpos($html, 'id="mobile-menu"');
+    $panel = substr($html, $start, strpos($html, '</header>', $start) - $start);
+    expect($panel)->toContain('href="'.route('login').'"')
+        ->toContain('Member Login');
+});
+
+it('shows Member Login in the header from tablet width and hides the header on scroll down below xl', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('hidden md:inline-flex')
+        ->toContain(':data-hide="(hide && !open).toString()"')
+        ->toContain('max-xl:data-[hide=true]:-translate-y-full')
+        ->toContain('@scroll.window.passive="onScroll()"')
+        ->toContain('canHide: true');
+});
+
 it('hides the Messenger link when messenger_url is null', function () {
     config(['ministry.messenger_url' => null]);
 

@@ -13,6 +13,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
     cascade,
     countUp,
+    DESKTOP_QUERY,
     desktopMotion,
     faderHeading,
     hscroll,
@@ -135,11 +136,12 @@ const LAZY_SETUPS = [
     ['[data-fx="led"]', led],
 ];
 
-/** Desktop: the gallery pins and slides sideways. Mobile keeps the two-column grid (nothing to set up). */
+/**
+ * Desktop (wide screen + fine pointer, the same test as smooth scroll): the gallery pins and slides sideways.
+ * Touch screens of any width, iPads in landscape included, keep the native scroll-snap swipe strip.
+ */
 function pinGallery(track) {
-    gsap.matchMedia().add({ desktop: '(min-width: 1024px)' }, ({ conditions }) => {
-        if (conditions.desktop) hscroll(track);
-    });
+    gsap.matchMedia().add(DESKTOP_QUERY, () => hscroll(track));
 }
 
 /**
