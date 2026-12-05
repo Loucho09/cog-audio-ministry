@@ -46,7 +46,9 @@ it('renders the split heading layout and omits the label when there is no eyebro
 
 it('renders an inline svg for known icon names and nothing for unknown ones', function () {
     $known = Blade::render('<x-tabler-icon name="mail" class="h-6 w-6" />');
-    $unknown = trim(Blade::render('<x-tabler-icon name="does-not-exist" />'));
+    // Strip HTML comments: under --parallel a compiled view shared with the admin panel can carry the empty
+    // <!--[if BLOCK]><![endif]--> markers that Filament's Livewire precompiler adds. They render nothing.
+    $unknown = trim(preg_replace('/<!--.*?-->/s', '', Blade::render('<x-tabler-icon name="does-not-exist" />')));
 
     expect($known)->toContain('<svg')
         ->toContain('stroke-width="1.5"')
