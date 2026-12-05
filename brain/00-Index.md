@@ -114,6 +114,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[laravel-security-patch-2026-12-04]]: laravel/framework 13.45.0 security patch, composer audit clean (2026-12-04)
 - [[live-notifications-decisions]]: polling (20s, no websockets), inline script (CSP later), 15 min idle stop, "Open" marks read, toast limits, Tagalog check, queue worker needed; NEEDS OWNER CONFIRMATION (2026-12-04)
 - [[mobile-pass-judgment-calls]]: mobile pass calls (menu background token, py-24 rhythm kept, backdrop tap inert, gallery pin rule) (2026-12-05; owner to confirm on phone)
+- [[lazy-alpine-roots]]: homepage join form and gallery lightbox start with `x-ignore`, wake on near-viewport, touch, focus, click or `#join`/`?role`; no new package (2026-12-05, `feature/mobile-perf`)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
@@ -165,7 +166,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[live-notifications]]: live notification pop-up (toasts and bell badge, 20s polling, no websockets) (post-v1, done and reviewed 2026-12-04, committed ed6e3d6 on `feature/duty-response-alerts`, in qa/full-check, NOT in main; owner browser check pending; tasks in [[live-notifications-tasks]])
 - [[admin-dashboard-mix]]: admin home on `/dashboard` (PC sidebar, tablet rail, phone bottom menu), To do per row, Seen by, gear reminder, week board phone view (Phase 7 post-launch UX, built on `feature/admin-dashboard-mix` 2026-12-03, in qa/full-check, NOT in main, owner merges; tasks in [[admin-dashboard-mix-tasks]])
 - [[account-settings]]: Settings page for every signed-in account (locale, theme, email prefs), built on `feature/account-settings` 2026-12-03, in qa/full-check, NOT in main
-- [[mobile-pass]]: mobile pass for the homepage and nav (375-430px, then 768px), built on `feature/mobile-pass` 2026-12-05, UNCOMMITTED, owner phone check pending; decisions [[mobile-pass-judgment-calls]]
+- [[mobile-pass]]: mobile pass for the homepage and nav (375-430px, then 768px), built on `feature/mobile-pass` 2026-12-05, committed (c8ff576, 92ac90d, 82b6758), not merged, owner phone check pending; decisions [[mobile-pass-judgment-calls]]
+- [[mobile-perf]]: lazy Alpine roots (join form, gallery lightbox) and console first fit for mobile Lighthouse; committed on `feature/mobile-perf` (dd3c5a3, 995f066), stacked on `feature/mobile-pass`, not merged; owner merges; production Lighthouse pending
 - [[duty-ux-simple]]: Simple UX duty flows (week board, two-button card, cover request), built 2026-12-01 on `feature/duty-ux-simple`, merged to main; owner check pending
 
 ## Reports

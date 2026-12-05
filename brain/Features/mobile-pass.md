@@ -1,5 +1,5 @@
 # Mobile pass (375–430px portrait, then 768px)
-Status: built on `feature/mobile-pass` (from qa/full-check), slices 1-7 done (slice 3 absorbed by hero work); UNCOMMITTED, awaiting owner phone check (375/390/414/430) + commit. Local Lighthouse mobile: Perf median 81, A11y 97, BP 100. See [[mobile-pass-tasks]] and [[mobile-pass-judgment-calls]].
+Status: committed, not merged; owner phone check pending (375/390/414/430). Commits c8ff576 (feat), 92ac90d (docs), 82b6758 (brain) on `feature/mobile-pass` (from qa/full-check). Slices 1-7 done (slice 3 absorbed by hero work). Perf follow-up on [[mobile-perf]] (`feature/mobile-perf`, stacked on this branch). Local Lighthouse mobile before perf follow-up: Perf median 81, A11y 97, BP 100. See [[mobile-pass-tasks]] and [[mobile-pass-judgment-calls]].
 Phase: 1 (homepage rework)
 Goal: the homepage feels built for phones first: stacked console hero with its own short chapter story, a full-screen menu, one even rhythm across sections, no horizontal scroll, smooth scrolling.
 Users: visitor (phones and tablets)

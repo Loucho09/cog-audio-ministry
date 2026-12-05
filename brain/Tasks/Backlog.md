@@ -283,3 +283,11 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - `ux-button` primary uses `text-white` (convention nit, pre-existing). Use the theme token if it stops reading well.
 - `tl` reports plurals are not parity-shaped with `en` (TODO owner check of the Tagalog wording). See [[qa-full-decisions]].
 - Confirm the CSV exports send `Cache-Control: private` (the no-store rule covers signed-in pages; exports are not checked yet).
+
+## Parked from mobile-perf (2026-12-05)
+- Phone hero glitch (bug): on phones the hero text is visible, then disappears, then fades back about 1-2s after load. The hero entrance hides text after load on phones. Hurts Speed Index. Fix before the production Lighthouse run. See [[mobile-perf]], [[mobile-pass]].
+- If production Lighthouse mobile Perf is below 90 (see [[mobile-perf]]):
+  1. Hide the console shell until ready (about +5 on the local sample; console appears later).
+  2. `content-visibility` on below-fold sections on phones (risky with ScrollTrigger; test pins first).
+- Test flake: `SectionComponentsTest` icon test under `--parallel` (fixed by stripping HTML comments in dd3c5a3; root cause is the shared compiled view cache). Separate compiled view path per worker is still the clean fix. See [[mobile-perf]].
+- Desktop Lighthouse not re-measured reliably after [[lazy-alpine-roots]]. Re-measure on the production host.
