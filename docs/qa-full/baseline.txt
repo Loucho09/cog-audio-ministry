@@ -1,0 +1,13 @@
+{"tool":"pest","result":"passed","tests":1973,"passed":1972,"assertions":7579,"duration_ms":344888,"skipped":1}
+===PINT
+{"tool":"pint","result":"passed"}===BUILD
+public/build/assets/app-CLoeYEU4.js                     79.86 kB │ gzip: 27.82 kB
+public/build/assets/home-CMe6qWKl.js                   138.69 kB │ gzip: 52.93 kB
+
+[32m✓ built in 2.16s[39m
+===COMPOSER
+Deprecation Notice: Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead in phar://C:/composer/composer.phar/src/Composer/EventDispatcher/EventDispatcher.php:701
+More deprecation notices were hidden, run again with `-v` to show them.
+No security vulnerability advisories found.
+===NPM
+found 0 vulnerabilities

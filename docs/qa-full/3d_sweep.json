@@ -1,0 +1,1642 @@
+{
+ "admin/admin-360-light": {
+  "url": "/admin",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/users-360-light": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Member h=24",
+   "A:Member h=24",
+   "A:Member h=24",
+   "A:Member h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/users/create-360-light": {
+  "url": "/admin/users/create",
+  "errs": [
+   "403 http://localhost:8010/admin/users/create"
+  ],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images-360-light": {
+  "url": "/admin/gallery-images",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images/create-360-light": {
+  "url": "/admin/gallery-images/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GALLERY h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members-360-light": {
+  "url": "/admin/team-members",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/team-members/create-360-light": {
+  "url": "/admin/team-members/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TEAM h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "BUTTON: h=24",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/services-360-light": {
+  "url": "/admin/services",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Revival Night h=21",
+   "A:Tue 7:00 PM h=18",
+   "A:Scheduled h=24",
+   "A:Audio Fellowship h=21",
+   "A:Wed 6:00 PM h=18",
+   "A:Scheduled h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment-360-light": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Borrowed h=24",
+   "A:Baby Stanton\n\nSince Dec 1 h=43",
+   "A:Borrowed h=24",
+   "A:Herta Ritchie\n\nSince Dec  h=43"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment/create-360-light": {
+  "url": "/admin/equipment/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GEAR h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON:Ready to borrow h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records-360-light": {
+  "url": "/admin/training-records",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Miss Connie Sanford V h=21",
+   "A:Mixing console h=18",
+   "A:Can do alone h=24",
+   "A:Nov 29, 2026 h=18",
+   "A:Baby Stanton h=21",
+   "A:Livestream audio h=18"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records/create-360-light": {
+  "url": "/admin/training-records/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TRAINING h=16",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/reports-360-light": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/join-applications-360-light": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24"
+  ],
+  "axe": []
+ },
+ "admin/profile-360-light": {
+  "url": "/profile",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/settings-360-light": {
+  "url": "/settings",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/scan-360-light": {
+  "url": "/scan",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/admin-360-dark": {
+  "url": "/admin",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/users-360-dark": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Member h=24",
+   "A:Member h=24",
+   "A:Member h=24",
+   "A:Member h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/users/create-360-dark": {
+  "url": "/admin/users/create",
+  "errs": [
+   "403 http://localhost:8010/admin/users/create"
+  ],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images-360-dark": {
+  "url": "/admin/gallery-images",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images/create-360-dark": {
+  "url": "/admin/gallery-images/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GALLERY h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members-360-dark": {
+  "url": "/admin/team-members",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/team-members/create-360-dark": {
+  "url": "/admin/team-members/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TEAM h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "BUTTON: h=24",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/services-360-dark": {
+  "url": "/admin/services",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Revival Night h=21",
+   "A:Tue 7:00 PM h=18",
+   "A:Scheduled h=24",
+   "A:Audio Fellowship h=21",
+   "A:Wed 6:00 PM h=18",
+   "A:Scheduled h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment-360-dark": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Borrowed h=24",
+   "A:Baby Stanton\n\nSince Dec 1 h=43",
+   "A:Borrowed h=24",
+   "A:Herta Ritchie\n\nSince Dec  h=43"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment/create-360-dark": {
+  "url": "/admin/equipment/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GEAR h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON:Ready to borrow h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records-360-dark": {
+  "url": "/admin/training-records",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Miss Connie Sanford V h=21",
+   "A:Mixing console h=18",
+   "A:Can do alone h=24",
+   "A:Nov 29, 2026 h=18",
+   "A:Baby Stanton h=21",
+   "A:Livestream audio h=18"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records/create-360-dark": {
+  "url": "/admin/training-records/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TRAINING h=16",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/reports-360-dark": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/join-applications-360-dark": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24"
+  ],
+  "axe": []
+ },
+ "admin/profile-360-dark": {
+  "url": "/profile",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/settings-360-dark": {
+  "url": "/settings",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/scan-360-dark": {
+  "url": "/scan",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/admin-834-light": {
+  "url": "/admin",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/users-834-light": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Admins\n2 h=40",
+   "BUTTON:Members\n4 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/users/create-834-light": {
+  "url": "/admin/users/create",
+  "errs": [
+   "403 http://localhost:8010/admin/users/create"
+  ],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images-834-light": {
+  "url": "/admin/gallery-images",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Published\n6 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:TITLE h=20",
+   "A:View h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/gallery-images/create-834-light": {
+  "url": "/admin/gallery-images/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GALLERY h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members-834-light": {
+  "url": "/admin/team-members",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n0 h=40",
+   "BUTTON:Featured\n0 h=40",
+   "BUTTON:Full-time\n0 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members/create-834-light": {
+  "url": "/admin/team-members/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TEAM h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "BUTTON: h=24",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/services-834-light": {
+  "url": "/admin/services",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n11 h=40",
+   "BUTTON:Active\n11 h=40",
+   "BUTTON:Inactive\n0 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:WHEN h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment-834-light": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment/create-834-light": {
+  "url": "/admin/equipment/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GEAR h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON:Ready to borrow h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records-834-light": {
+  "url": "/admin/training-records",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:MEMBER h=20",
+   "BUTTON:SKILL h=20",
+   "BUTTON:TRAINED ON h=20",
+   "A:Edit h=32",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records/create-834-light": {
+  "url": "/admin/training-records/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TRAINING h=16",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/reports-834-light": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/join-applications-834-light": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n8 h=40",
+   "BUTTON:Approved\n1 h=40",
+   "BUTTON:Rejected\n1 h=40",
+   "BUTTON:All\n10 h=40",
+   "BUTTON:NAME h=20",
+   "BUTTON:SUBMITTED h=20"
+  ],
+  "axe": []
+ },
+ "admin/profile-834-light": {
+  "url": "/profile",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/settings-834-light": {
+  "url": "/settings",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/scan-834-light": {
+  "url": "/scan",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/admin-834-dark": {
+  "url": "/admin",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/users-834-dark": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Admins\n2 h=40",
+   "BUTTON:Members\n4 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/users/create-834-dark": {
+  "url": "/admin/users/create",
+  "errs": [
+   "403 http://localhost:8010/admin/users/create"
+  ],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images-834-dark": {
+  "url": "/admin/gallery-images",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Published\n6 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:TITLE h=20",
+   "A:View h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/gallery-images/create-834-dark": {
+  "url": "/admin/gallery-images/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GALLERY h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members-834-dark": {
+  "url": "/admin/team-members",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n0 h=40",
+   "BUTTON:Featured\n0 h=40",
+   "BUTTON:Full-time\n0 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members/create-834-dark": {
+  "url": "/admin/team-members/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TEAM h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "BUTTON: h=24",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/services-834-dark": {
+  "url": "/admin/services",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n11 h=40",
+   "BUTTON:Active\n11 h=40",
+   "BUTTON:Inactive\n0 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:WHEN h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment-834-dark": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment/create-834-dark": {
+  "url": "/admin/equipment/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GEAR h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON:Ready to borrow h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records-834-dark": {
+  "url": "/admin/training-records",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:MEMBER h=20",
+   "BUTTON:SKILL h=20",
+   "BUTTON:TRAINED ON h=20",
+   "A:Edit h=32",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records/create-834-dark": {
+  "url": "/admin/training-records/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TRAINING h=16",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/reports-834-dark": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/join-applications-834-dark": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n8 h=40",
+   "BUTTON:Approved\n1 h=40",
+   "BUTTON:Rejected\n1 h=40",
+   "BUTTON:All\n10 h=40",
+   "BUTTON:NAME h=20",
+   "BUTTON:SUBMITTED h=20"
+  ],
+  "axe": []
+ },
+ "admin/profile-834-dark": {
+  "url": "/profile",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/settings-834-dark": {
+  "url": "/settings",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/scan-834-dark": {
+  "url": "/scan",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/admin-1440-light": {
+  "url": "/admin",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Baby said yes to Duty rol h=20",
+   "A:Baby said yes to Duty rol h=20",
+   "A:Baby said yes to Duty rol h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/users-1440-light": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Admins\n2 h=40",
+   "BUTTON:Members\n4 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/users/create-1440-light": {
+  "url": "/admin/users/create",
+  "errs": [
+   "403 http://localhost:8010/admin/users/create"
+  ],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images-1440-light": {
+  "url": "/admin/gallery-images",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Published\n6 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:TITLE h=20",
+   "A:View h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/gallery-images/create-1440-light": {
+  "url": "/admin/gallery-images/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GALLERY h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members-1440-light": {
+  "url": "/admin/team-members",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n0 h=40",
+   "BUTTON:Featured\n0 h=40",
+   "BUTTON:Full-time\n0 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members/create-1440-light": {
+  "url": "/admin/team-members/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TEAM h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "BUTTON: h=24",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/services-1440-light": {
+  "url": "/admin/services",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n11 h=40",
+   "BUTTON:Active\n11 h=40",
+   "BUTTON:Inactive\n0 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:WHEN h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment-1440-light": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment/create-1440-light": {
+  "url": "/admin/equipment/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GEAR h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON:Ready to borrow h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records-1440-light": {
+  "url": "/admin/training-records",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:MEMBER h=20",
+   "BUTTON:SKILL h=20",
+   "BUTTON:TRAINED ON h=20",
+   "A:Edit h=32",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records/create-1440-light": {
+  "url": "/admin/training-records/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TRAINING h=16",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/reports-1440-light": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/join-applications-1440-light": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n8 h=40",
+   "BUTTON:Approved\n1 h=40",
+   "BUTTON:Rejected\n1 h=40",
+   "BUTTON:All\n10 h=40",
+   "BUTTON:NAME h=20",
+   "BUTTON:SUBMITTED h=20"
+  ],
+  "axe": []
+ },
+ "admin/profile-1440-light": {
+  "url": "/profile",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/settings-1440-light": {
+  "url": "/settings",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/scan-1440-light": {
+  "url": "/scan",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/admin-1440-dark": {
+  "url": "/admin",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Herta said yes to Duty ro h=20",
+   "A:Baby said yes to Duty rol h=20",
+   "A:Baby said yes to Duty rol h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/users-1440-dark": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Admins\n2 h=40",
+   "BUTTON:Members\n4 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/users/create-1440-dark": {
+  "url": "/admin/users/create",
+  "errs": [
+   "403 http://localhost:8010/admin/users/create"
+  ],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/gallery-images-1440-dark": {
+  "url": "/admin/gallery-images",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n6 h=40",
+   "BUTTON:Published\n6 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:TITLE h=20",
+   "A:View h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/gallery-images/create-1440-dark": {
+  "url": "/admin/gallery-images/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GALLERY h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members-1440-dark": {
+  "url": "/admin/team-members",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n0 h=40",
+   "BUTTON:Featured\n0 h=40",
+   "BUTTON:Full-time\n0 h=40",
+   "BUTTON:Pending approval h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/team-members/create-1440-dark": {
+  "url": "/admin/team-members/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TEAM h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "BUTTON: h=24",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/services-1440-dark": {
+  "url": "/admin/services",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n11 h=40",
+   "BUTTON:Active\n11 h=40",
+   "BUTTON:Inactive\n0 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:WHEN h=20"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment-1440-dark": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/equipment/create-1440-dark": {
+  "url": "/admin/equipment/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:GEAR h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON:Ready to borrow h=36"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records-1440-dark": {
+  "url": "/admin/training-records",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:MEMBER h=20",
+   "BUTTON:SKILL h=20",
+   "BUTTON:TRAINED ON h=20",
+   "A:Edit h=32",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "admin/admin/training-records/create-1440-dark": {
+  "url": "/admin/training-records/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:TRAINING h=16",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "BUTTON:Select an option h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24"
+  ],
+  "axe": []
+ },
+ "admin/admin/reports-1440-dark": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "admin/admin/join-applications-1440-dark": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n8 h=40",
+   "BUTTON:Approved\n1 h=40",
+   "BUTTON:Rejected\n1 h=40",
+   "BUTTON:All\n10 h=40",
+   "BUTTON:NAME h=20",
+   "BUTTON:SUBMITTED h=20"
+  ],
+  "axe": []
+ },
+ "admin/profile-1440-dark": {
+  "url": "/profile",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/settings-1440-dark": {
+  "url": "/settings",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "admin/scan-1440-dark": {
+  "url": "/scan",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": [
+   "label-content-name-mismatch:1:button[x-ref=\"bell\"]"
+  ]
+ },
+ "super/admin/branches-360-light": {
+  "url": "/admin/branches",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Main h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/branches/create-360-light": {
+  "url": "/admin/branches/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:BRANCHES h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/users-360-light": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Branch Admin h=24",
+   "A:Branch Admin h=24",
+   "A:Branch Admin h=24",
+   "A:Branch Admin h=24",
+   "A:Member h=24",
+   "A:Member h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/reports-360-light": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "super/admin/join-applications-360-light": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/equipment-360-light": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/branches-360-dark": {
+  "url": "/admin/branches",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Main h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/branches/create-360-dark": {
+  "url": "/admin/branches/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:BRANCHES h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/users-360-dark": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Branch Admin h=24",
+   "A:Branch Admin h=24",
+   "A:Branch Admin h=24",
+   "A:Branch Admin h=24",
+   "A:Member h=24",
+   "A:Member h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/reports-360-dark": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "super/admin/join-applications-360-dark": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24",
+   "A:Pending h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/equipment-360-dark": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24",
+   "A:Ready to borrow h=24"
+  ],
+  "axe": []
+ },
+ "super/admin/branches-834-light": {
+  "url": "/admin/branches",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:NAME h=20",
+   "BUTTON:ACCOUNTS h=20",
+   "A:Edit h=32",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "super/admin/branches/create-834-light": {
+  "url": "/admin/branches/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:BRANCHES h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/users-834-light": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Admins\n6 h=40",
+   "BUTTON:Members\n16 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/reports-834-light": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "super/admin/join-applications-834-light": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n14 h=40",
+   "BUTTON:Approved\n4 h=40",
+   "BUTTON:Rejected\n4 h=40",
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/equipment-834-light": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:BRANCH h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "super/admin/branches-834-dark": {
+  "url": "/admin/branches",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:NAME h=20",
+   "BUTTON:ACCOUNTS h=20",
+   "A:Edit h=32",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "super/admin/branches/create-834-dark": {
+  "url": "/admin/branches/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:BRANCHES h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/users-834-dark": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Admins\n6 h=40",
+   "BUTTON:Members\n16 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/reports-834-dark": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "super/admin/join-applications-834-dark": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n14 h=40",
+   "BUTTON:Approved\n4 h=40",
+   "BUTTON:Rejected\n4 h=40",
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/equipment-834-dark": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:BRANCH h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "super/admin/branches-1440-light": {
+  "url": "/admin/branches",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:NAME h=20",
+   "BUTTON:ACCOUNTS h=20",
+   "BUTTON:SERVICES h=20",
+   "A:Edit h=32",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/branches/create-1440-light": {
+  "url": "/admin/branches/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:BRANCHES h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/users-1440-light": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Admins\n6 h=40",
+   "BUTTON:Members\n16 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/reports-1440-light": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "super/admin/join-applications-1440-light": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n14 h=40",
+   "BUTTON:Approved\n4 h=40",
+   "BUTTON:Rejected\n4 h=40",
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/equipment-1440-light": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:BRANCH h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ },
+ "super/admin/branches-1440-dark": {
+  "url": "/admin/branches",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:NAME h=20",
+   "BUTTON:ACCOUNTS h=20",
+   "BUTTON:SERVICES h=20",
+   "A:Edit h=32",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/branches/create-1440-dark": {
+  "url": "/admin/branches/create",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "A:BRANCHES h=16",
+   "INPUT: h=36",
+   "INPUT: h=36",
+   "BUTTON: h=24",
+   "INPUT: h=36",
+   "INPUT: h=36"
+  ],
+  "axe": []
+ },
+ "super/admin/users-1440-dark": {
+  "url": "/admin/users",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Admins\n6 h=40",
+   "BUTTON:Members\n16 h=40",
+   "BUTTON:Needs attention h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/reports-1440-dark": {
+  "url": "/admin/reports",
+  "errs": [],
+  "sideways": false,
+  "small": [],
+  "axe": []
+ },
+ "super/admin/join-applications-1440-dark": {
+  "url": "/admin/join-applications",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Pending\n14 h=40",
+   "BUTTON:Approved\n4 h=40",
+   "BUTTON:Rejected\n4 h=40",
+   "BUTTON:All\n22 h=40",
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20"
+  ],
+  "axe": []
+ },
+ "super/admin/equipment-1440-dark": {
+  "url": "/admin/equipment",
+  "errs": [],
+  "sideways": false,
+  "small": [
+   "BUTTON:Filters h=36",
+   "BUTTON:NAME h=20",
+   "BUTTON:BRANCH h=20",
+   "A:Edit h=32",
+   "BUTTON:Actions h=36",
+   "A:Edit h=32"
+  ],
+  "axe": []
+ }
+}
