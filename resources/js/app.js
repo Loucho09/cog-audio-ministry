@@ -8,6 +8,7 @@ import { initNextService } from './home/next-service';
 import joinForm from './join-form';
 import equipmentScanner from './equipment-scanner';
 import { lockScroll, unlockScroll } from './scroll-lock';
+import { initLazyRoots } from './alpine-lazy';
 
 window.Alpine = Alpine;
 Alpine.data('joinForm', joinForm);
@@ -16,6 +17,8 @@ Alpine.data('equipmentScanner', equipmentScanner);
 Alpine.magic('scrollLock', () => ({ lock: lockScroll, unlock: unlockScroll }));
 
 Alpine.start();
+// Big components below the first screen (marked data-alpine-lazy) are set up when the reader gets near them.
+initLazyRoots(Alpine);
 
 // Each init is isolated so one failure never breaks the others (e.g. leaves buttons or content stuck).
 // Order matters: the submit guard's double-submit block must run before the progress bar's submit listener.

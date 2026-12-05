@@ -48,6 +48,8 @@
     --kn: 20px;
     --key-h: 15px;
     --key-fs: 7.5px;
+    /* MUTE to SOLO: far enough apart that each key's 24px tap circle stays clear of the other (WCAG 2.5.8). */
+    --key-gap: 9px;
     --lcd-h: 24px;
 
     position: relative;
@@ -345,7 +347,7 @@ html.theme-transition .cx .cx-knob i {
 .cx-keys {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--key-gap);
     width: 100%;
 }
 
@@ -368,15 +370,23 @@ html.theme-transition .cx .cx-knob i {
     box-shadow: 0 2px 3px var(--sh), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Finger target of the keys: about 32px tall, the drawn key stays small. */
+/* Finger target of the keys: about 32px tall, the drawn key stays small. MUTE and SOLO split the gap between them. */
 .cx-key::before {
     content: '';
     position: absolute;
     inset: -8px -2px;
 }
 
+.cx-keys .cx-mute::before {
+    bottom: calc(var(--key-gap) / -2);
+}
+
+.cx-keys .cx-solo::before {
+    top: calc(var(--key-gap) / -2);
+}
+
 .cx-mmute {
-    height: calc(var(--key-h) * 2 + 3px);
+    height: calc(var(--key-h) * 2 + var(--key-gap));
 }
 
 .cx-key.cx-mute.is-on {

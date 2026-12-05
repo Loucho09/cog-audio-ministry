@@ -223,3 +223,15 @@ it('lays out Sunday services as a compact two-up grid on phones', function () {
         ->toContain('last:odd:col-span-2')
         ->toContain('data-next-card');
 });
+
+it('sets the gallery lightbox up lazily, without waking on a hash or query', function () {
+    GalleryImage::factory()->create(['path' => 'images/gallery/only.jpg', 'alt_text' => 'Only photo']);
+
+    $html = $this->get('/')->assertOk()->getContent();
+    // The lightbox root: x-ignore and data-alpine-lazy sit before its x-data.
+    $root = str($html)->after('id="gallery"')->match('/<div\s+x-ignore[^>]*?x-data=/')->toString();
+
+    expect($root)->toContain('data-alpine-lazy')
+        ->not->toContain('data-alpine-lazy-hash')
+        ->not->toContain('data-alpine-lazy-param');
+});

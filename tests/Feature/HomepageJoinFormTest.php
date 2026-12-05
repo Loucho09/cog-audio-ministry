@@ -101,3 +101,19 @@ it('puts a visible add-to-calendar link on every service in the schedule', funct
 
     expect($html)->toContain(route('services.calendar', $this->service))->and($html)->toContain('+ Add to calendar');
 });
+
+it('sets the homepage join form up lazily, but at once when the page came back with errors', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+    $scope = str($html)->match('/<div x-data="joinForm\([^>]*>/')->toString();
+    expect($scope)->toContain('x-ignore')
+        ->toContain('data-alpine-lazy="join:open"')
+        ->toContain('data-alpine-lazy-hash="#join"')
+        ->toContain('data-alpine-lazy-param="role"');
+
+    // A failed no-JS submit comes back to the homepage with errors: the form must be ready to show them.
+    $withErrors = $this->followingRedirects()->from('/')
+        ->post(route('join.store'), ['email' => 'not-an-email'])
+        ->assertOk()->getContent();
+    expect($withErrors)->not->toContain('data-alpine-lazy="join:open"')
+        ->and($withErrors)->toContain('x-data="joinForm(');
+});
