@@ -58,3 +58,13 @@ Thumbs.db
 
 # Release v1 browser sweep screenshots (kept local, too large for git)
 /docs/release-v1/screens/
+
+# Full QA run artifacts (kept local, too large for git)
+/docs/qa-full/screens/
+/docs/qa-full/e2e/
+/docs/qa-full/*.log
+/docs/qa-full/big.*
+/docs/qa-full/notimage.txt
+
+# Personal phone-notify watcher (contains a private ntfy topic)
+/scripts/progress-notify.ps1
