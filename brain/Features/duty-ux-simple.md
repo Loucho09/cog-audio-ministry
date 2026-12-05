@@ -1,5 +1,5 @@
 # Duty flows, simple (Simple UX phase 4)
-Status: built 2026-12-01 on `feature/duty-ux-simple` (not merged; owner check pending). Plan and interface auto-approved under autonomous run mode 2026-12-01.
+Status: built 2026-12-01 on `feature/duty-ux-simple`, merged to main; owner check pending. Plan and interface auto-approved under autonomous run mode 2026-12-01.
 Phase: cross-cutting follow-up, Simple UX phase 4 of [[simple-ux]]
 Goal: replace "events, then assignments, then a modal" with a week board for admins, a two-button duty card for members, and a plain cover request with a 3-step tracker. Words: [[Glossary]]. Rules: [[simple-ux-principles]]. Mockup: owner image 4 (2026-12-01).
 Users: member, branch-admin, super-admin (picks a branch)

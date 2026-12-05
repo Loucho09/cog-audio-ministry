@@ -1,5 +1,5 @@
 # Member dashboard B ("Simple big cards")
-Status: done (built 2026-12-03 on `feature/member-dashboard-b`, not merged; owner browser check and merge pending)
+Status: done, merged to main (`feature/member-dashboard-b`); owner browser check pending
 Phase: 7 (post-launch UX; owner prompt `docs/member-dashboard-b-prompt.md`, 2026-12-03)
 Goal: Redesign the member `/dashboard` to Design B (simple big cards, Tagalog-friendly, easy for non-techy members) on phone, tablet and PC, and add one pinned announcement per scope that every member and admin of that scope sees.
 Users: member (dashboard), branch-admin + super-admin (pin/unpin, see pin on admin overview)

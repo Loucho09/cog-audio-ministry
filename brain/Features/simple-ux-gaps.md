@@ -1,5 +1,5 @@
 # Simple UX gaps (overnight 2026-12-02)
-Status: done (2026-12-02, branch `feature/simple-ux-gaps`, not merged; owner check pending)
+Status: done (2026-12-02), merged to main (`feature/simple-ux-gaps`); owner check pending
 Phase: Simple UX follow-up (owner brief `docs/simple-ux-prompt.md`, run rules `docs/overnight-run.md`)
 Goal: close the places where the shipped Simple UX phases 1-7 differ from the owner brief. No new features beyond the brief.
 Users: member | branch-admin | super-admin

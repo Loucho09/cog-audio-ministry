@@ -1,5 +1,5 @@
 # Homepage redesign
-Status: done (pending owner browser check on a real GPU desktop and on a phone)
+Status: done, merged to main; owner check pending (real GPU desktop and phone)
 Phase: 1 (homepage rework, done during the Phase 5 timeline, 2026-11-27)
 
 Related: [[00-Index]], [[Roadmap]], [[homepage-console-brand]], [[motion-and-3d-packages]], [[what-we-do-removed]], [[homepage-sections]], [[homepage-theme-polish]], [[typography-matches-logo]], [[stage-palette]]

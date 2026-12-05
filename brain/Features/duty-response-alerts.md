@@ -1,5 +1,5 @@
 # Duty response alerts and private member messages
-Status: done (built and reviewed 2026-12-04 on `feature/duty-response-alerts`, uncommitted; owner browser check and commit pending). Suite 1953 (1952 pass, 1 skip), pint clean, build ok. Reviewer: no blockers; 4 should-fix and 2 nits fixed with tests.
+Status: built and reviewed 2026-12-04 on `feature/duty-response-alerts`, committed (ed6e3d6), in `qa/full-check`, NOT merged to main (owner merges); owner browser check pending. Suite 1953 (1952 pass, 1 skip), pint clean, build ok. Reviewer: no blockers; 4 should-fix and 2 nits fixed with tests.
 Phase: post-v1 (after release/v1; builds on Phase 5 notifications and the member/admin homes)
 Goal: A member never misses a new duty, the admins always know who accepted, said "I can't", or has not answered yet, and an admin can send one member a private pinned message.
 Users: member | branch-admin | super-admin

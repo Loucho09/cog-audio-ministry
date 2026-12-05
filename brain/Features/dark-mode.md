@@ -1,5 +1,5 @@
 # Dark mode
-Status: done (pending owner check in browser)
+Status: done, merged to main; owner check pending (in browser)
 Phase: 1
 
 Goal: let visitors switch the public site between light and dark themes.

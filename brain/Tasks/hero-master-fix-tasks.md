@@ -1,4 +1,6 @@
 # Hero master fix tasks
+
+> Closed 2026-12-05: superseded / done via later hero work ([[hero-css-console]], [[hero-controllable-console]], [[homepage-full-improvement]]), merged to main via homepage-hero-redesign. The boxes below were never ticked. Leftover items, if any, are in [[Backlog]].
 Spec: [[hero-master-fix]]
 Decision: [[dark-palette-navy]]
 

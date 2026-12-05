@@ -1,5 +1,5 @@
 # Login and dashboard polish
-Status: in progress
+Status: done (merged to main, merge 8644ca2)
 Phase: 2 add-on (UI polish of existing Phase 2 screens; sits between Phase 2 and Phase 3). No new schema, no new packages.
 
 Goal: Make the login and member dashboard interactive and welcoming, without changing auth or role logic.

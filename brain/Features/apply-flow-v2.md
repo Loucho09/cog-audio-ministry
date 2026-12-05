@@ -1,5 +1,5 @@
 # Apply flow v2
-Status: done (branch `homepage-hero-redesign`, not merged; owner brief `docs/hero/apply-flow-fix-prompt.md`, mockups `docs/hero/apply-*.png`)
+Status: done, merged to local main via `homepage-hero-redesign` (not pushed; origin/main is 10 commits behind); owner brief `docs/hero/apply-flow-fix-prompt.md`, mockups `docs/hero/apply-*.png`)
 Phase: 3 follow-up (homepage)
 Goal: a clear, short apply flow for the homepage Join section, usable on phones, tablets and desktop. Replaces the inline join form on the homepage with a 3-step Apply sheet and a success screen.
 Users: visitor

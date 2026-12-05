@@ -1,5 +1,5 @@
 # Simple UX Phase 2: Member home "What do I need to do?"
-Status: done 2026-12-01 (branch `feature/simple-ux-member-home`; plan auto-approved under autonomous run mode 2026-12-01)
+Status: done, merged to local main (not pushed) (2026-12-01, branch `feature/simple-ux-member-home`)
 Phase: Simple UX v2 (see [[simple-ux]]); Phase 6 follow-up
 Goal: a member opens the dashboard and sees, first, a short list of things to do now, each with ONE main button. Nothing to do shows "You're all set. Salamat!".
 Users: member (admins have their own dashboard, Phase 3)

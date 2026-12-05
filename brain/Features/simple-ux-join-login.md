@@ -1,5 +1,5 @@
 # Simple UX phase 7: join and first login wording
-Status: done 2026-12-01 (`feature/simple-ux-join-login`, not merged; owner check pending)
+Status: done, merged to local main (not pushed) (2026-12-01, `feature/simple-ux-join-login`); owner check pending
 Phase: 6 (last phase of [[simple-ux]])
 Goal: the join form, login, forgot-password, set-password and forced password change use plain, warm words. Errors never blame the person. Say WHY a new password is needed, and show the password rules before typing.
 Users: visitor (join form), member, branch-admin, super-admin (login and password screens)

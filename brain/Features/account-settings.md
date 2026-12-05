@@ -1,5 +1,5 @@
 # Account settings
-Status: done (v1, 2026-12-03, on `feature/account-settings`, NOT merged; merge after [[admin-dashboard-mix]])
+Status: built (v1, 2026-12-03) on `feature/account-settings`, in `qa/full-check`, NOT merged to main (owner merges; after [[admin-dashboard-mix]])
 Phase: 7 (post-launch feature, queued after [[admin-dashboard-mix]])
 Goal: Every signed-in account (member, branch-admin, super-admin) has one Settings page where they change their own preferences.
 Users: member | branch-admin | super-admin

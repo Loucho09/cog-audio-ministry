@@ -1,5 +1,5 @@
 # Simple UX Phase 5: Equipment
-Status: done 2026-12-01 (`feature/simple-ux-equipment`, not merged; owner check pending)
+Status: done, merged to local main (not pushed) (2026-12-01, `feature/simple-ux-equipment`); owner check pending
 Phase: Simple UX phase 5 (see [[simple-ux]]); touches Phase 6 equipment ([[equipment-qr-loans]], [[equipment-in-app-scanner]])
 Goal: borrowing and returning gear is obvious: 3 big condition buttons, a plain reason when gear can't be borrowed, and help on the scanner page.
 Users: member, branch-admin, super-admin

@@ -2,7 +2,7 @@
 
 > Superseded in part 2026-11-29 by [[hero-css-console]] (3D desk off, CSS console, chapters as SCENEs, desktop only).
 
-Status: in progress (owner brief 2026-11-29; owner chose run all slices, report at end)
+Status: superseded / done via later hero work ([[hero-css-console]], [[hero-controllable-console]], [[homepage-full-improvement]]), merged to main via homepage-hero-redesign; checkboxes never ticked, leftover items tracked in Backlog if any (see [[hero-master-fix-tasks]])
 Phase: 1 homepage redesign follow-up
 Goal: fix hero bugs, fit the hero to 100svh at every breakpoint, and apply a light/dark palette across the whole site including the hero.
 Users: visitor

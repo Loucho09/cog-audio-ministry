@@ -1,5 +1,5 @@
 # Homepage hooks
-Status: done (pending owner browser check at 360px and dark mode)
+Status: done, merged to main; owner check pending (360px and dark mode)
 Phase: 1
 
 Related: [[00-Index]], [[Roadmap]], [[homepage-sections]], [[churches-list-in-config]], [[owner-wording-our-churches]]

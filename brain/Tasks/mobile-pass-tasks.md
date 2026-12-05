@@ -17,9 +17,9 @@ v1 (hero + nav):
   - Verified on emulated iPhone 13: tap -> "Let's go" -> /join, no sticky hover.
   - Known leftover, not fixed (see [[Backlog]]): on a mouse-primary laptop with a touchscreen, a finger tap still fires mouseenter hover scramble/scale.
 - [ ] 3. (Absorbed 2026-11-29 by [[hero-master-fix]] slices 2-3; do there.) Mobile 3D + chapters: lighter scene, portrait shots, 250vh pin, chapter text top third, poster fallback with text, iOS pin safety.
-- [ ] 4. Mobile navigation: full-screen menu, member login inside, hide-on-scroll header. + md: Member login in header.
+- [x] 4. Mobile navigation: full-screen menu, member login inside, hide-on-scroll header. + md: Member login in header. Built 2026-12-05 on `feature/mobile-pass`, uncommitted. Judgment calls: [[mobile-pass-judgment-calls]].
 
 v2 (sections + checks):
-- [ ] 5. Section rhythm and grids (px-5, py-16, 1 column, cards, type sizes, tap targets, overflow).
-- [ ] 6. Gallery scroll-snap swipe; schedule compact Sunday grid with next service on top.
-- [ ] 7. Lighter mobile entrances; Lighthouse mobile; screenshots at 375/390/414/430/768.
+- [x] 5. Section rhythm and grids (px-5, py-16, 1 column, cards, type sizes, tap targets, overflow). Built 2026-12-05: container `px-5 sm:px-6 lg:px-8`; kept `py-24 lg:py-32` (see [[mobile-pass-judgment-calls]]).
+- [x] 6. Gallery scroll-snap swipe; schedule compact Sunday grid with next service on top. Built 2026-12-05: phone/tablet swipe strip, desktop pin only on `(min-width:1024px) and (pointer:fine)`, Sunday 2-up grid on phones.
+- [ ] 7. Lighter mobile entrances; Lighthouse mobile; screenshots at 375/390/414/430/768. Code done 2026-12-05 (uncommitted): fade-up entrances on touch and below 1024px; Lighthouse local median Perf 81 / A11y 97 / BP 100 / SEO 69 (local robots disallow, expected). Still open: screenshots and owner real-phone check.

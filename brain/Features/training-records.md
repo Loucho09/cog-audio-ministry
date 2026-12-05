@@ -1,5 +1,5 @@
 # Training records
-Status: done 2026-12-01 (owner browser check OK; `feature/training-records` merged to main 2026-12-01)
+Status: done, merged to local main (not pushed) (2026-12-01, `feature/training-records`; owner browser check OK)
 Phase: 6 (Training)
 Goal: know who is trained on what. Admins log a training (member, skill, level, date, trainer). Members see their own skills on the dashboard. Later, reports and the duty roster can use it ("who can run FOH solo?").
 Users: member (sees own records), branch-admin (manages own branch's records), super-admin (all branches, manages the skills list).
