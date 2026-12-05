@@ -1,5 +1,7 @@
 # Full QA check: final report
 
+Follow-up: [[prod-rehearsal-2026-12-05]]
+
 Run: 2026-12-04 18:12 to 2026-12-05, brief `docs/full-qa-prompt.md`. Progress log: [[qa-full-progress]].
 
 ## 1. Verdict

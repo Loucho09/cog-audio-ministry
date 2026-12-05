@@ -158,6 +158,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
 - [[release-v1-progress]]: release v1 run progress log (2026-12-04)
+- [[prod-rehearsal-2026-12-05]]: local production rehearsal of LAUNCH-DAY.md steps (2026-12-05)
 
 ## Folders
 - `Features/`: one spec per feature (template in `CLAUDE.md`)
