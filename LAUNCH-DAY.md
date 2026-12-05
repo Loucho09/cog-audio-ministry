@@ -7,11 +7,11 @@ Replace `<your-domain>`, `<db-name>`, `<db-user>` and `/var/www/cog-audio` with 
 
 ## Before the day
 
-1. Merge `release/v1` into `main` on your computer and push `main`.
+1. Merge the ready branch into `main` on your computer and push `main`. `qa/full-check` contains `release/v1` plus the later fixes; if you signed off a newer branch stacked on it (for example `feature/mobile-pass`), merge that one instead.
 
    ```bash
    git checkout main
-   git merge --no-ff release/v1
+   git merge --no-ff qa/full-check
    git push origin main
    ```
 
