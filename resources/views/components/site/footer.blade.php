@@ -17,7 +17,7 @@
 @endphp
 
 <footer class="bg-console text-white/80">
-    <div class="mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-20">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-20">
 
         {{-- Brand --}}
         <div class="min-w-0 sm:col-span-2 lg:col-span-5">
@@ -105,7 +105,7 @@
     </div>
 
     <div class="border-t border-white/10">
-        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>&copy; {{ now()->year }} {{ config('ministry.name') }}. All rights reserved.</p>
             <div class="flex items-center gap-4">
                 <span class="font-mono uppercase tracking-[0.12em] text-white/60">CH OUT</span>

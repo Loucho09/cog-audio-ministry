@@ -31,7 +31,30 @@ const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)'
  * Desktop motion: wide screen with a fine pointer. Only here do we pin the hero and gallery, run smooth scroll
  * (Lenis) and load SplitText. Phones and tablets keep native scroll and skip those downloads.
  */
-export const desktopMotion = () => window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
+export const DESKTOP_QUERY = '(min-width: 1024px) and (pointer: fine)';
+export const desktopMotion = () => window.matchMedia(DESKTOP_QUERY).matches;
+
+/**
+ * Phones and tablets (touch iPads in landscape included) get one light entrance everywhere: a short fade-up, 0.5s,
+ * small stagger. Desktop keeps each section's signature move. Same predicate as desktopMotion(), run through
+ * gsap.matchMedia(), so a rotate or resize across the line reverts one variant and sets up the other.
+ * (Reduced motion never loads this file, see app.js.)
+ */
+const LIGHT_QUERY = `not all and ${DESKTOP_QUERY}`;
+function perDevice(desktop, light) {
+    const mm = gsap.matchMedia();
+    mm.add(DESKTOP_QUERY, desktop);
+    mm.add(LIGHT_QUERY, light);
+}
+const LIGHT = { y: 16, duration: 0.5, ease: 'power2.out', stagger: 0.06 };
+
+/** The light entrance for a set of elements, played once when `trigger` reaches `start`. */
+function fadeUp(trigger, targets, start) {
+    gsap.set(targets, { autoAlpha: 0, y: LIGHT.y });
+    revealWhen(trigger, start, () =>
+        gsap.to(targets, { autoAlpha: 1, y: 0, duration: LIGHT.duration, ease: LIGHT.ease, stagger: LIGHT.stagger }),
+    );
+}
 
 /**
  * Runs `play` once, when the trigger's start is reached. If the page is already past it (load at an anchor,
@@ -171,25 +194,35 @@ export function faderHeading(wrapper) {
     const heading = wrapper.querySelector('h2');
     if (!heading) return;
 
-    const holder = heading.parentElement;
-    const cap = document.createElement('span');
-    cap.className = 'fader-cap';
-    cap.setAttribute('aria-hidden', 'true');
-    holder.append(cap);
+    perDevice(
+        () => {
+            const holder = heading.parentElement;
+            const cap = document.createElement('span');
+            cap.className = 'fader-cap';
+            cap.setAttribute('aria-hidden', 'true');
+            holder.append(cap);
 
-    gsap.set(holder, { position: 'relative' });
-    // opacity, not autoAlpha: visibility:hidden would also hide the heading from screen readers (and the outline) until it plays.
-    gsap.set(heading, { x: -56, opacity: 0 });
-    gsap.set(cap, { autoAlpha: 0 });
+            gsap.set(holder, { position: 'relative' });
+            // opacity, not autoAlpha: visibility:hidden would also hide the heading from screen readers (and the outline) until it plays.
+            gsap.set(heading, { x: -56, opacity: 0 });
+            gsap.set(cap, { autoAlpha: 0 });
 
-    const tl = gsap
-        .timeline({ paused: true, defaults: { ease: 'expo.out' } })
-        .to(heading, { x: 0, opacity: 1, duration: 0.9 })
-        .to(cap, { autoAlpha: 1, duration: 0.2 }, 0.1)
-        .to(cap, { x: () => Math.max(0, holder.offsetWidth - cap.offsetWidth), duration: 0.9, ease: 'power3.inOut' }, 0.1)
-        .to(cap, { autoAlpha: 0, duration: 0.4 }, '>-0.1');
+            const tl = gsap
+                .timeline({ paused: true, defaults: { ease: 'expo.out' } })
+                .to(heading, { x: 0, opacity: 1, duration: 0.9 })
+                .to(cap, { autoAlpha: 1, duration: 0.2 }, 0.1)
+                .to(cap, { x: () => Math.max(0, holder.offsetWidth - cap.offsetWidth), duration: 0.9, ease: 'power3.inOut' }, 0.1)
+                .to(cap, { autoAlpha: 0, duration: 0.4 }, '>-0.1');
 
-    revealWhen(wrapper, 'top 86%', () => tl.play());
+            revealWhen(wrapper, 'top 86%', () => tl.play());
+            return () => cap.remove();
+        },
+        () => {
+            // opacity, not autoAlpha: keeps the heading in the accessibility tree before it plays.
+            gsap.set(heading, { opacity: 0, y: LIGHT.y });
+            revealWhen(wrapper, 'top 90%', () => gsap.to(heading, { opacity: 1, y: 0, duration: LIGHT.duration, ease: LIGHT.ease }));
+        },
+    );
 }
 
 /** A patch line draws across the list, then each row is patched in. */
@@ -197,21 +230,27 @@ export function patchRows(container) {
     const rows = container.querySelectorAll('[data-patch-row]');
     if (rows.length === 0) return;
 
-    const line = document.createElement('span');
-    line.className = 'patch-line';
-    line.setAttribute('aria-hidden', 'true');
-    container.append(line);
+    perDevice(
+        () => {
+            const line = document.createElement('span');
+            line.className = 'patch-line';
+            line.setAttribute('aria-hidden', 'true');
+            container.append(line);
 
-    gsap.set(container, { position: 'relative' });
-    gsap.set(line, { scaleX: 0 });
-    gsap.set(rows, { autoAlpha: 0, x: -24 });
+            gsap.set(container, { position: 'relative' });
+            gsap.set(line, { scaleX: 0 });
+            gsap.set(rows, { autoAlpha: 0, x: -24 });
 
-    const tl = gsap
-        .timeline({ paused: true, defaults: { ease: 'expo.out' } })
-        .to(line, { scaleX: 1, duration: 1.2, ease: 'power3.inOut' })
-        .to(rows, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.12 }, '-=0.7');
+            const tl = gsap
+                .timeline({ paused: true, defaults: { ease: 'expo.out' } })
+                .to(line, { scaleX: 1, duration: 1.2, ease: 'power3.inOut' })
+                .to(rows, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.12 }, '-=0.7');
 
-    revealWhen(container, 'top 82%', () => tl.play());
+            revealWhen(container, 'top 82%', () => tl.play());
+            return () => line.remove();
+        },
+        () => fadeUp(container, rows, 'top 88%'),
+    );
 }
 
 /** Service rows get small level bars beside the day name; they rise as each row enters. */
@@ -247,13 +286,18 @@ export function strips(container) {
         : container.querySelectorAll(':scope > li');
     if (items.length === 0) return;
 
-    gsap.set(items, { autoAlpha: 0, y: 48 });
-    revealWhen(container, 'top 84%', () =>
-        gsap.to(items, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12 }),
+    perDevice(
+        () => {
+            gsap.set(items, { autoAlpha: 0, y: 48 });
+            revealWhen(container, 'top 84%', () =>
+                gsap.to(items, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12 }),
+            );
+        },
+        () => fadeUp(container, items, 'top 88%'),
     );
 }
 
-/** Desktop only: the section pins and the track slides sideways as you scroll. Mobile keeps the grid. */
+/** Desktop only (DESKTOP_QUERY): the section pins and the track slides sideways as you scroll. Touch keeps the native swipe strip. */
 export function hscroll(track) {
     const section = track.closest('section');
     if (!section) return;
@@ -282,8 +326,13 @@ export function cascade(list) {
     const items = list.querySelectorAll('[data-cascade-item]');
     if (items.length === 0) return;
 
-    gsap.set(items, { autoAlpha: 0 });
-    revealWhen(list, 'top 88%', () => gsap.to(items, { autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12 }));
+    perDevice(
+        () => {
+            gsap.set(items, { autoAlpha: 0 });
+            revealWhen(list, 'top 88%', () => gsap.to(items, { autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12 }));
+        },
+        () => fadeUp(list, items, 'top 88%'),
+    );
 }
 
 /**

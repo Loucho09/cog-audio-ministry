@@ -37,7 +37,7 @@
 @endphp
 
 <header
-    class="group z-header w-full transition-[background-color] duration-300 data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 '.$top : 'sticky '.$top }}"
+    class="group z-header w-full transition-[background-color,transform] duration-300 motion-reduce:transition-none max-xl:data-[hide=true]:-translate-y-full data-[solid=true]:bg-background/85 data-[solid=true]:backdrop-blur-md data-[dark=true]:bg-background/70 data-[dark=true]:backdrop-blur-md dark:data-[dark=true]:bg-console/70 {{ $transparent ? 'fixed inset-x-0 '.$top : 'sticky '.$top }}"
     data-solid="{{ $transparent ? 'false' : 'true' }}"
     data-dark="false"
     x-data="{
@@ -46,6 +46,23 @@
         transparent: {{ $transparent ? 'true' : 'false' }},
         solid: {{ $transparent ? 'false' : 'true' }},
         dark: false,
+        // Below xl the header slides away while reading down and returns on any scroll up. Never while the menu is open,
+        // while keyboard focus is inside it, or in admin preview (the banner above would leave a strip of it showing).
+        hide: false,
+        canHide: {{ $offset ? 'false' : 'true' }},
+        lastY: 0,
+        lastH: 0,
+        ticking: false,
+        // One sync per frame at most (scroll fires far more often than the screen paints).
+        onScroll() {
+            if (this.ticking) return;
+            this.ticking = true;
+            requestAnimationFrame(() => { this.ticking = false; this.sync(); });
+        },
+        keyboardFocusInside() {
+            const el = document.activeElement;
+            return !!el && this.$el.contains(el) && el.matches(':focus-visible');
+        },
         active: '',
         // Scroll-spy: the section crossing a band just above the middle of the screen is the active link.
         spy() {
@@ -65,17 +82,36 @@
             const inHero = hero ? hero.getBoundingClientRect().bottom > 64 : false;
             this.solid = !this.transparent || (scrolled && !inHero);
             this.dark = this.transparent && scrolled && inHero;
+            const y = Math.max(0, window.scrollY);
+            const h = window.innerHeight;
+            const delta = y - this.lastY;
+            // iOS: the address bar growing or shrinking changes the viewport and nudges scrollY; not a real scroll.
+            const resized = this.lastH !== 0 && h !== this.lastH;
+            this.lastY = y;
+            this.lastH = h;
+            if (!this.canHide || this.open || y < 80) { this.hide = false; return; }
+            if (resized) return;
+            if (delta < -4) this.hide = false;
+            else if (delta > 4 && !this.keyboardFocusInside()) this.hide = true;
         },
     }"
     x-init="
         sync(); {{ request()->routeIs('home') ? 'spy()' : '' }}
-        // Open menu: lock the page behind it (position restored on close). Closed when the wide nav takes over.
-        $watch('open', (value) => { if (value) lockToken = $scrollLock.lock(); else { $scrollLock.unlock(lockToken); lockToken = null; } });
+        // Open menu: lock the page behind it (position restored on close) and make it inert, so focus stays in the
+        // header and menu; focus moves to the first link. Closed when the wide nav takes over.
+        $watch('open', (value) => {
+            if (value) {
+                lockToken = $scrollLock.lock({ keep: $el });
+                $nextTick(() => requestAnimationFrame(() => $refs.firstMenuLink?.focus()));
+            } else { $scrollLock.unlock(lockToken); lockToken = null; }
+        });
         window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => { if (e.matches) open = false });
     "
-    @scroll.window="sync()"
+    @scroll.window.passive="onScroll()"
     :data-solid="(solid || open).toString()"
     :data-dark="(dark && !open).toString()"
+    :data-hide="(hide && !open).toString()"
+    @focusin="if ($event.target.matches(':focus-visible')) hide = false"
     @keydown.escape.window="if (open) { open = false; $refs.menuButton.focus() }"
 >
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
@@ -160,7 +196,8 @@
                     </div>
                 </div>
             @else
-                <x-site.button :href="route('login')" class="hidden xl:inline-flex">Member Login</x-site.button>
+                {{-- Tablets (md) and up: Member Login sits next to the menu button; phones find it inside the menu. --}}
+                <x-site.button :href="route('login')" class="hidden md:inline-flex">Member Login</x-site.button>
             @endif
 
             {{-- Light/dark theme toggle (all screen sizes). The saved choice is applied early by the layout's head script. --}}
@@ -192,7 +229,8 @@
         <div x-show="open" x-cloak x-transition.opacity.duration.150ms @click="open = false" @touchmove.prevent aria-hidden="true" data-menu-backdrop class="fixed inset-0 z-menu-backdrop bg-slate-900/40 dark:bg-slate-950/70 xl:hidden"></div>
     </template>
 
-    {{-- Mobile menu: always a solid surface panel, sized to the viewport below the 4rem header. --}}
+    {{-- Mobile menu: full-screen solid panel below the 4rem header (the header's X closes it). Big links with mono
+         channel labels; they rise in one after another (CSS transitions, skipped with reduced motion). --}}
     <div
         id="mobile-menu"
         data-lenis-prevent
@@ -201,23 +239,35 @@
         x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        class="{{ $offset ? 'max-h-[calc(100dvh-6rem)] sm:max-h-[calc(100dvh-6.25rem)]' : 'max-h-[calc(100dvh-4rem)]' }} overflow-y-auto overscroll-contain border-t border-border bg-background xl:hidden"
+        data-menu-panel
+        class="{{ $offset ? 'h-[calc(100dvh-6rem)] sm:h-[calc(100dvh-6.25rem)]' : 'h-[calc(100dvh-4rem)]' }} overflow-y-auto overscroll-contain border-t border-border bg-background xl:hidden"
     >
-        <nav aria-label="Mobile" class="mx-auto max-w-7xl px-5 py-4 sm:px-6">
-            <ul class="flex flex-col gap-1">
+        <nav aria-label="Mobile" class="mx-auto flex min-h-full max-w-7xl flex-col px-5 py-6 sm:px-6">
+            <ul class="flex flex-col divide-y divide-border border-y border-border">
                 @foreach ($links as $link)
-                    <li>
+                    <li
+                        x-show="open"
+                        x-transition:enter="transition ease-out duration-300 motion-reduce:transition-none"
+                        x-transition:enter-start="opacity-0 translate-y-3"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        style="transition-delay: {{ 40 + $loop->index * 40 }}ms"
+                    >
                         <a
                             href="{{ $link['href'] }}"
+                            @if ($loop->first) x-ref="firstMenuLink" @endif
                             @click="open = false"
                             :aria-current="active === '{{ $link['id'] }}' ? 'location' : null"
-                            class="flex min-h-11 items-center gap-2 rounded-console px-4 py-3.5 font-mono text-sm uppercase tracking-[0.12em] text-body transition-colors duration-200 hover:bg-surface aria-[current=location]:bg-primary/10 aria-[current=location]:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                        >{{ $link['label'] }}@if (! empty($link['led']))<span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-signal"></span>@endif</a>
+                            class="flex min-h-14 items-center gap-4 rounded-console px-1 py-2 text-text transition-colors duration-200 hover:text-primary-dark aria-[current=location]:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:text-primary dark:aria-[current=location]:text-primary"
+                        >
+                            <span aria-hidden="true" class="t-label w-12 shrink-0 text-muted">CH {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="text-[1.75rem] font-semibold leading-tight tracking-tight">{{ $link['label'] }}</span>
+                            @if (! empty($link['led']))<span aria-hidden="true" class="h-2 w-2 rounded-full bg-signal"></span>@endif
+                        </a>
                     </li>
                 @endforeach
             </ul>
 
-            <div class="mt-4 border-t border-border pt-4">
+            <div class="mt-auto pt-8">
                 @if ($user)
                     <p class="px-4 pb-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">Signed in as <span class="normal-case tracking-normal text-text">{{ $user->name }}</span></p>
                     <div class="grid gap-2">

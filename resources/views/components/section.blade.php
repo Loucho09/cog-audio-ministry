@@ -20,7 +20,8 @@
     @endif
     {{ $attributes->class(['relative py-24 lg:py-32', $toneClasses]) }}
 >
-    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+    {{-- Same gutter as the navbar and footer: 20px on phones, 24px from sm, 32px from lg. --}}
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         {{ $slot }}
     </div>
 </section>

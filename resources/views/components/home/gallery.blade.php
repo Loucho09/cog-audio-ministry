@@ -21,8 +21,8 @@
         />
     </div>
 
-    {{-- Desktop: one horizontal track (the motion layer pins it later; plain scroll-snap works without JS).
-         Mobile: a normal two-column grid. --}}
+    {{-- Real photos: one horizontal track on every size. Phones and tablets swipe it (CSS scroll-snap, full bleed to the
+         screen edge, the next photo peeks in); from lg the motion layer pins it and scrubs it sideways. --}}
     @if ($images->isEmpty())
         <div class="mt-12 lg:mt-16">
             <p class="font-mono text-sm text-body">Photos coming soon.</p>
@@ -105,13 +105,27 @@
                 x-on:keydown.arrow-right.window="open && next()"
                 x-on:keydown.arrow-left.window="open && prev()"
             >
-                <ul class="mt-12 grid grid-cols-2 gap-6 lg:mt-16 lg:flex lg:snap-x lg:gap-8 lg:overflow-x-auto lg:pb-4" data-fx="hscroll">
+                @if ($images->count() > 1)
+                    <p class="t-label mt-12 text-muted sm:hidden" aria-hidden="true">Swipe for more &rarr;</p>
+                @endif
+                {{-- The scroll strip is a focusable region, so keyboard users can scroll it with the arrow keys even when
+                     it holds only placeholders (nothing focusable inside). The list inside is max-content wide, so the
+                     strip's end padding is kept after the last photo. --}}
+                <div
+                    data-gallery-track
+                    role="region"
+                    aria-label="Photos, scroll sideways for more"
+                    tabindex="0"
+                    class="{{ $images->count() > 1 ? 'mt-4 sm:mt-12' : 'mt-12' }} -mx-5 snap-x snap-mandatory scroll-px-5 overflow-x-auto overscroll-x-contain rounded-console px-5 pb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:mt-16 lg:snap-proximity lg:scroll-px-0 lg:px-0"
+                    data-fx="hscroll"
+                >
+                <ul class="flex w-max gap-4 lg:gap-8">
                     @foreach ($images as $image)
                         @php
-                            // Rendered width: half the viewport on mobile, a fixed track card on desktop.
-                            $sizes = '(min-width: 1024px) 26rem, 50vw';
+                            // Rendered width: most of the screen on phones, under half on tablets, a fixed track card on desktop.
+                            $sizes = '(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 82vw';
                         @endphp
-                        <li class="aspect-[4/3] lg:w-[26rem] lg:shrink-0 lg:snap-start">
+                        <li class="aspect-[4/3] w-[82vw] shrink-0 snap-start sm:w-[45vw] lg:w-[26rem]">
                             @if ($image['placeholder'])
                                 <x-skeleton-image src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" class="h-full w-full rounded-console border border-border"/>
                             @else
@@ -136,6 +150,7 @@
                         </li>
                     @endforeach
                 </ul>
+                </div>
 
                 {{-- Teleported to <body> so the fixed dialog is not trapped inside this section's stacking context
                      (the section uses isolate, and the navbar sits above it at z-50). The dialog uses z-modal. --}}

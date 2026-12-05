@@ -122,23 +122,25 @@
                     @if ($sundaySlots->isNotEmpty())
                         <div class="mt-6">
                             <p class="t-label text-body">Sunday @if ($todayName === 'Sunday')<span class="sr-only"> (today)</span>@endif</p>
-                            {{-- One row per Sunday start. next-service.js marks each one past, LIVE or NEXT. --}}
-                            <ul class="mt-3 divide-y divide-border rounded-console border border-border bg-surface" data-fx="strips">
+                            {{-- One cell per Sunday start. next-service.js marks each one past, LIVE or NEXT.
+                                 Phones: a compact 2-up time grid split by 1px hairlines (an odd last cell spans both columns).
+                                 From sm: one row per start, as before. --}}
+                            <ul data-sunday-grid class="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-console border border-border bg-border sm:block sm:divide-y sm:divide-border sm:bg-surface" data-fx="strips">
                                 @foreach ($sundaySlots as $slot)
                                     <li
                                         {!! $slotAttrs($slot) !!}
-                                        class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 data-[state=live]:bg-live-tint/50 data-[state=next]:bg-primary/5 dark:data-[state=live]:bg-live-tint/20 sm:gap-x-6"
+                                        class="flex flex-col gap-1 bg-surface p-4 last:odd:col-span-2 data-[state=live]:bg-live-tint/50 data-[state=next]:bg-primary/5 dark:data-[state=live]:bg-live-tint/20 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-4 sm:py-3"
                                     >
-                                        <p class="w-28 shrink-0 font-mono text-xl font-medium tabular-nums tracking-tight">{{ $slot['time'] }}</p>
-                                        <p class="min-w-0 flex-1 text-base font-medium">
+                                        <p class="font-mono text-xl font-medium tabular-nums tracking-tight sm:w-28 sm:shrink-0">{{ $slot['time'] }}</p>
+                                        <p class="min-w-0 text-sm font-medium sm:flex-1 sm:text-base">
                                             {{ $slot['name'] }}
                                             @if ($slot['note'])
-                                                <span class="ml-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $slot['note'] }}</span>
+                                                <span class="block font-mono text-xs uppercase tracking-[0.12em] text-muted sm:ml-2 sm:inline">{{ $slot['note'] }}</span>
                                             @endif
                                         </p>
                                         <span class="{{ $ledClasses }}"><span aria-hidden="true" class="led-dot"></span><span class="js-led-label"></span></span>
                                         @if ($slot['url'])
-                                            <a href="{{ $slot['url'] }}" class="{{ $calendarLink }}">+ Add to calendar<span class="sr-only">: {{ $slot['name'] }} Sunday {{ $slot['time'] }}</span></a>
+                                            <a href="{{ $slot['url'] }}" class="{{ $calendarLink }} self-start sm:self-auto">+ <span class="sm:hidden">Calendar</span><span class="hidden sm:inline">Add to calendar</span><span class="sr-only">: {{ $slot['name'] }} Sunday {{ $slot['time'] }}</span></a>
                                         @endif
                                     </li>
                                 @endforeach
