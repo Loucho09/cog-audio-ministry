@@ -30,3 +30,19 @@ The source-only security audit (run-1, report kept outside the repo in `~/securi
 
 ## Not done here
 The remaining hardening notes from the audit report (section 6) are parked in [[Backlog]] under "Security hardening (audit run-1, 2026-12-06)".
+
+## Hardening batch 2 (2026-12-06)
+Small defense-in-depth items from the audit report (section 6), each with a Pest test in `tests/Feature/Security/`. Left uncommitted on `feature/security-audit-fixes` for owner review. Login, auth and role flows (Filament `/admin/login`, `EnsurePasswordChanged`, invite/reset token storage) were not touched and stay in [[Backlog]].
+
+1. **Trusted hosts.** `bootstrap/app.php` calls `trustHosts()` with only the exact `APP_URL` host (anchored `^host$`, `subdomains: false`; no `www` or other subdomains). Laravel skips the check in `local` and in tests, so `TrustedHostsTest` swaps in a copy that always applies it. Choice: exact host only. The owner sets `APP_URL` to the real public address and lets the web server redirect the other spelling (`www` or not); noted in `DEPLOY.md`.
+2. **Site preview is a POST.** `site-preview.start` is now `POST /admin/preview-site` with CSRF. The 4 "View homepage as visitor" links (Filament sidebar footer, Filament mobile sheet, admin-home sidebar and "More" sheet) are now small forms with a submit button that keeps `data-preview-site-link`. `button.cog-admin-visit` got button resets in `resources/css/filament/admin-skin.css` (needs `npm run build`). Test: `SitePreviewPostTest`; `AuthDashboardRedirectTest` now posts.
+3. **CSV formula check.** `DutyReport::safeCell` strips leading ASCII and Unicode spaces (`\s`, `\p{Z}`, U+200B-200D, U+2060, U+FEFF) before the `= + - @` check. Test: `CsvUnicodeFormulaTest`.
+4. **Bundled upload paths.** `DeletesOldUploads` now rejects `..`, a leading slash or a backslash in `images/...` paths too (one shared `isSafeRelativePath`). Test: `UploadPathTest`.
+5. **Intended URL after login.** New `App\Support\SafeUrl::sameSite()` holds the same-site rule (moved from `NotificationController::safeUrl`, which now calls it). `HomeRedirect::intended()` uses it, so an off-site, protocol-relative or `/\host` value falls back to the user's home. Test: `IntendedUrlTest`.
+6. **Queued notification re-checks.** `DutyAssigned::shouldSend()` re-loads the duty: it must still exist, still belong to the notifiable, and not be Declined or Swapped. `NewJoinApplication::shouldSend()`: a `User` must still be super-admin, or branch-admin of the application's branch (fresh from the database); the anonymous inbox route always sends. `AnnouncementPosted::shouldSend()` also requires the member still be in `audience()`. Test: `QueuedNotificationRecheckTest`.
+7. **Guest duty branch.** `DutyRosterService::assignGuest()` throws `RosterRuleViolation` ("That duty belongs to a different branch.") when the role's branch is not the event's, checked before the slot check like `assign()`. `GuestAssignRulesTest` "no slot" case now uses a same-branch role. Test: `GuestAssignBranchTest`.
+8. **SkillPolicy::viewAny** now also requires `branch_id !== null` (super-admin unaffected through `Gate::before`). Test: `SkillPolicyBranchTest`.
+9. **Admin home `?branch=`.** Test only: `AdminHomeBranchParamTest` (branch-admin asking for another branch gets 403; own branch and super-admin OK).
+10. **Docs.** `DEPLOY.md` and `LAUNCH-DAY.md` now recommend the real proxy IPs or the Cloudflare ranges for `TRUSTED_PROXIES`; `*` only as a last resort when the origin cannot be reached directly.
+
+Dependency audits (read-only, 2026-12-06): `composer audit` found no advisories; `npm audit --omit=dev` found 0 vulnerabilities. Nothing was upgraded.

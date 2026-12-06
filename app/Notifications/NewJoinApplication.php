@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\JoinApplication;
+use App\Models\User;
 use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -26,6 +27,22 @@ class NewJoinApplication extends Notification implements ShouldQueue
 
         // Kept as a plain string so each queued job needs no extra branch query.
         $this->branchName = $application->loadMissing('branch')->branch->name;
+    }
+
+    /**
+     * Queued: an account must still be the super-admin or a branch-admin of the application's branch when it sends
+     * (demoted or moved admins get nothing). The shared ministry inbox (anonymous route) always gets its copy.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        if (! $notifiable instanceof User) {
+            return true;
+        }
+
+        $user = $notifiable->fresh();
+
+        return $user !== null && ($user->hasRole('super-admin')
+            || ($user->hasRole('branch-admin') && (int) $user->branch_id === (int) $this->application->branch_id));
     }
 
     /** @return array<int, string> */

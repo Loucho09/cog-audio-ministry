@@ -34,6 +34,9 @@
     @endforeach
 
     @can('preview-site')
-        <a href="{{ route('site-preview.start') }}" data-preview-site-link class="{{ $item }} mt-auto whitespace-nowrap text-sm"><span>{{ __('terms.admin_home.view_homepage') }}</span></a>
+        <form method="POST" action="{{ route('site-preview.start') }}" class="mt-auto">
+            @csrf
+            <button type="submit" data-preview-site-link class="{{ $item }} w-full whitespace-nowrap text-left text-sm"><span>{{ __('terms.admin_home.view_homepage') }}</span></button>
+        </form>
     @endcan
 </nav>

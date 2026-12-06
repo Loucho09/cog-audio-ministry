@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\DutyStatus;
 use App\Models\DutyAssignment;
 use App\Services\AccountSettings;
 use App\Support\MailText;
@@ -20,6 +21,17 @@ class DutyAssigned extends Notification implements ShouldQueue
     public function __construct(public DutyAssignment $assignment)
     {
         $this->afterCommit();
+    }
+
+    /** Queued: send only if the duty still exists, still belongs to this member and was not declined or swapped away. */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        $assignment = $this->assignment->fresh();
+
+        return $assignment !== null
+            && $assignment->user_id !== null
+            && (int) $assignment->user_id === (int) $notifiable->getKey()
+            && ! in_array($assignment->status, [DutyStatus::Declined, DutyStatus::Swapped], true);
     }
 
     /** @return array<int, string> */

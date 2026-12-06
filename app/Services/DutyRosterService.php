@@ -309,6 +309,10 @@ class DutyRosterService
                 throw new RosterRuleViolation('This event has already started, so duties can no longer be assigned.');
             }
 
+            if ((int) $role->branch_id !== (int) $event->branch_id) {
+                throw new RosterRuleViolation('That duty belongs to a different branch.');
+            }
+
             if (! $slot) {
                 throw new RosterRuleViolation('This event has no slot for that duty.');
             }

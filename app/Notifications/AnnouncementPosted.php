@@ -24,10 +24,15 @@ class AnnouncementPosted extends Notification implements ShouldQueue
         $this->afterCommit();
     }
 
-    /** Last check at send time: a deleted, unpublished or expired post is not announced. */
+    /**
+     * Last check at send time: a deleted, unpublished or expired post is not announced, and the member must still be
+     * in its audience (a branch move after the send was queued is respected).
+     */
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        return Announcement::query()->live()->whereKey($this->announcement->getKey())->exists();
+        $live = Announcement::query()->live()->whereKey($this->announcement->getKey())->first();
+
+        return $live !== null && $live->audience()->whereKey($notifiable->getKey())->exists();
     }
 
     /** @return array<int, string> */

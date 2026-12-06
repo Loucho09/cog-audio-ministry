@@ -138,6 +138,16 @@
     color: rgb(var(--color-body));
 }
 
+/* The "View homepage as visitor" control is a POST button (not a link), so reset button defaults. */
+button.cog-admin-visit {
+    width: calc(100% - 1.5rem);
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 .cog-admin-visit:hover {
     background-color: rgb(var(--color-text) / 0.05);
     color: rgb(var(--color-text));

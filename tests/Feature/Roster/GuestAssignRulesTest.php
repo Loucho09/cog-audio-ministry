@@ -3,6 +3,7 @@
 use App\Enums\DutyStatus;
 use App\Exceptions\RosterRuleViolation;
 use App\Models\DutyAssignment;
+use App\Models\DutyRole;
 use App\Models\User;
 
 test('guest is created auto-confirmed in the event branch', function () {
@@ -54,7 +55,8 @@ test('guest cannot be assigned after the event started', function () {
 
 test('guest cannot be assigned to a duty the event has no slot for', function () {
     [$event] = rosterEvent();
-    [, $otherRole] = rosterEvent();
+    // Same branch, but no slot on this event (a role of another branch now fails the branch check first, like assign()).
+    $otherRole = DutyRole::factory()->create(['branch_id' => $event->branch_id]);
 
     expect(fn () => svc()->assignGuest($event, $otherRole, 'Guest One'))
         ->toThrow(RosterRuleViolation::class, 'no slot');

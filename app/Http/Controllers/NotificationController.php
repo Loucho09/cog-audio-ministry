@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Http\Requests\LiveNoticesRequest;
 use App\Support\LiveNotices;
+use App\Support\SafeUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
@@ -54,23 +54,9 @@ class NotificationController extends Controller
         return JoinApplicationResource::getUrl('view', ['record' => (int) $data['application_id']], isAbsolute: false, panel: 'admin');
     }
 
-    /** Only same-app URLs: a relative path (not protocol-relative) or one under APP_URL. */
+    /** Only same-app URLs (App\Support\SafeUrl). */
     private function safeUrl(mixed $url): ?string
     {
-        if (! is_string($url) || $url === '' || preg_match('/[\x00-\x20\x7f]/', $url)) {
-            return null;
-        }
-
-        if (preg_match('#^/(?![/\\\\])#', $url)) {
-            return $url;
-        }
-
-        $base = rtrim((string) config('app.url'), '/');
-
-        if ($base !== '' && (Str::startsWith($url, $base.'/') || $url === $base)) {
-            return $url;
-        }
-
-        return null;
+        return SafeUrl::sameSite($url);
     }
 }

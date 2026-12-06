@@ -175,7 +175,7 @@ it('points the signed-in header logo at the user home, never the homepage', func
 
 it('lets an admin preview the homepage as a guest', function () {
     $this->actingAs($this->admin)
-        ->get(route('site-preview.start'))
+        ->post(route('site-preview.start'))
         ->assertRedirect(route('home'))
         ->assertSessionHas(SitePreview::SESSION_KEY);
 
@@ -193,7 +193,7 @@ it('lets an admin preview the homepage as a guest', function () {
 });
 
 it('keeps the preview banner on other public pages', function () {
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
 
     $this->get(route('join.create'))
         ->assertOk()
@@ -203,7 +203,7 @@ it('keeps the preview banner on other public pages', function () {
 });
 
 it('keeps the header in place during the admin preview (the banner sits above it)', function () {
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
 
     $this->get('/')
         ->assertOk()
@@ -213,7 +213,7 @@ it('keeps the header in place during the admin preview (the banner sits above it
 });
 
 it('ends the preview after 30 minutes', function () {
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
 
     $this->travel(29)->minutes();
     $this->get('/')->assertOk()->assertSee('data-preview-banner', false);
@@ -224,7 +224,7 @@ it('ends the preview after 30 minutes', function () {
 });
 
 it('keeps the flag on Back to admin and clears it on Exit preview', function () {
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
     $this->get($this->adminHome)->assertOk()->assertSee(route('site-preview.start'), false);
     $this->get('/')->assertOk();
 
@@ -236,10 +236,10 @@ it('keeps the flag on Back to admin and clears it on Exit preview', function () 
 });
 
 it('does not let members or guests start a preview', function () {
-    $this->get(route('site-preview.start'))->assertRedirect(route('login'));
+    $this->post(route('site-preview.start'))->assertRedirect(route('login'));
     $this->post(route('site-preview.exit'))->assertRedirect(route('login'));
 
-    $this->actingAs($this->member)->get(route('site-preview.start'))->assertForbidden();
+    $this->actingAs($this->member)->post(route('site-preview.start'))->assertForbidden();
     $this->actingAs($this->member)->post(route('site-preview.exit'))->assertForbidden();
     expect(session()->has(SitePreview::SESSION_KEY))->toBeFalse();
 });
@@ -254,7 +254,7 @@ it('never lets a member bypass the homepage redirect, even with a planted flag',
 it('saves and sends nothing when the apply form is posted in preview (JSON)', function () {
     RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
     Notification::fake();
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
     $before = JoinApplication::count();
 
     $this->postJson(route('join.store'), previewJoinPayload($this->branch))
@@ -268,7 +268,7 @@ it('saves and sends nothing when the apply form is posted in preview (JSON)', fu
 it('saves nothing when the apply form is posted in preview (no JavaScript)', function () {
     RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
     Notification::fake();
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
     $before = JoinApplication::count();
 
     $this->post(route('join.store'), previewJoinPayload($this->branch))
@@ -283,7 +283,7 @@ it('saves nothing when the apply form is posted in preview (no JavaScript)', fun
 
 it('still validates the apply form in preview', function () {
     RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
-    $this->actingAs($this->admin)->get(route('site-preview.start'));
+    $this->actingAs($this->admin)->post(route('site-preview.start'));
 
     $this->postJson(route('join.store'), ['email' => 'nope'])->assertUnprocessable();
 });
