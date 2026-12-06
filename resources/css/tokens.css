@@ -148,6 +148,17 @@
     --color-hero-dock-line: 100 116 139; /* #64748B button border on the dock */
     --color-hero-pill: 30 41 59; /* #1E293B volunteers pill below lg */
     --color-hero-pill-line: 51 65 85; /* #334155 */
+    /* App shell "V14 mix" (member + admin pages only, brain/Decisions/app-redesign-v14-mix.md). Homepage keeps rounded-console. */
+    --radius-card: 16px; /* cards */
+    --radius-inner: 12px; /* tiles inside a card */
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.06);
+    --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 14px 32px rgb(15 23 42 / 0.1); /* hover lift, desktop only */
+    --motion-fast: 150ms; /* hover, press */
+    --motion-base: 240ms; /* pill slide, sheet, fade */
+    --motion-slow: 420ms; /* page entrance */
+    --motion-wipe: 600ms; /* dark-mode circle wipe */
+    --motion-stagger: 50ms; /* per card in the entrance */
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
     color-scheme: light;
 }
 
@@ -191,5 +202,8 @@
     --color-hw-plane: 27 37 56; /* #1B2538 */
     --color-hw-div: 40 52 74; /* #28344A */
     --color-hw-dim: 126 142 166; /* #7E8EA6 */
+    /* Shadows on navy: deeper slate-950, never pure black; the 1px border carries the edge. */
+    --shadow-card: 0 1px 2px rgb(2 6 23 / 0.3), 0 8px 24px rgb(2 6 23 / 0.28);
+    --shadow-lift: 0 2px 4px rgb(2 6 23 / 0.35), 0 14px 32px rgb(2 6 23 / 0.4);
     color-scheme: dark;
 }
