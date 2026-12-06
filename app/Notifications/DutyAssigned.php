@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\DutyAssignment;
 use App\Services\AccountSettings;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -35,10 +36,11 @@ class DutyAssigned extends Notification implements ShouldQueue
             ->subject(__('mail_text.assigned.subject', ['role' => $d['role']]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line(__('mail_text.assigned.intro'))
-            ->line(__('mail_text.duty', ['value' => $d['role']]))
-            ->line(__('mail_text.event', ['value' => $d['event']]))
+            // Admin-typed names and addresses are escaped so they cannot form Markdown links.
+            ->line(__('mail_text.duty', ['value' => MailText::escape($d['role'])]))
+            ->line(__('mail_text.event', ['value' => MailText::escape($d['event'])]))
             ->line(__('mail_text.when', ['value' => $d['when']]))
-            ->line(__('mail_text.where', ['value' => $d['place']]))
+            ->line(__('mail_text.where', ['value' => MailText::escape($d['place'])]))
             ->action(__('mail_text.open_dashboard'), route('dashboard'))
             ->line(__('mail_text.assigned.outro'));
     }

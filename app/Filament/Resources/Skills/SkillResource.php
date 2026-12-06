@@ -20,6 +20,7 @@ use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use UnitEnum;
@@ -77,7 +78,10 @@ class SkillResource extends Resource
                     ->description(fn (Skill $record) => $record->description ? Str::limit($record->description, 80) : null),
                 TextColumn::make('sort_order')->label('Order')->sortable()->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])->visibleFrom('md'),
-                TextColumn::make('training_records_count')->counts('trainingRecords')->label('Records')
+                // Counted inside the viewer's branch only (super-admin sees all), same scope as the Training list.
+                TextColumn::make('training_records_count')
+                    ->counts(['trainingRecords' => fn (Builder $query) => $query->visibleTo(auth()->user())])
+                    ->label('Records')
                     ->formatStateUsing(fn (int $state) => trans_choice('terms.skills_list.records', $state, ['count' => $state]))
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])

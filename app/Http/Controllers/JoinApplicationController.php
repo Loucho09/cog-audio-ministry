@@ -11,8 +11,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class JoinApplicationController extends Controller
 {
@@ -62,18 +63,24 @@ class JoinApplicationController extends Controller
             ]);
         });
 
-        if (! $saved) {
-            throw ValidationException::withMessages(['email' => StoreJoinApplicationRequest::duplicateMessage()]);
-        }
+        // A taken email (member or pending request) gets the same thank-you as a new one, so the form never
+        // reveals who has an account. Nothing is saved and nobody is emailed for it.
+        if ($saved) {
+            // Dispatched after the lock is released; failures are logged, never shown to the applicant.
+            // Daily cap on staff emails (ministry.join_daily_limit) protects the shared mail quota. Over the cap the
+            // application is still saved and shown in the admin list; only the email is skipped.
+            $sent = RateLimiter::attempt('join:notify-day', (int) config('ministry.join_daily_limit'), fn () => $notifyStaff->handle($saved), 86400);
 
-        // Dispatched after the lock is released; failures are logged, never shown to the applicant.
-        $notifyStaff->handle($saved);
+            if (! $sent) {
+                Log::warning('Join staff-mail daily cap reached; application saved without email', ['id' => $saved->id]);
+            }
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
                 'ok' => true,
                 'message' => StoreJoinApplicationRequest::successMessage(),
-                'first_name' => Str::before($saved->full_name, ' '),
+                'first_name' => Str::before((string) $request->validated('full_name'), ' '),
                 'contact_number' => StoreJoinApplicationRequest::displayNumber($ten),
             ], 201);
         }

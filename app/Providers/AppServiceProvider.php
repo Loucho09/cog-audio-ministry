@@ -58,7 +58,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
-        // Public join form: a few submits per minute per IP.
+        // Public join form: a few submits per minute per IP. The daily cap on staff emails
+        // lives in JoinApplicationController (only real new applications count toward it).
         RateLimiter::for('join-form', fn (Request $request) => Limit::perMinute(5)->by('join:'.$request->ip()));
 
         // Live notification pop-up polling (every 20s = 3 a minute), per signed-in user.

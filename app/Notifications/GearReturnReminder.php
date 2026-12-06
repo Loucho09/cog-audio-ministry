@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\EquipmentLoan;
 use App\Services\AccountSettings;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -41,7 +42,7 @@ class GearReturnReminder extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject(__('mail_text.gear.subject', ['item' => $this->itemName()]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line($this->message(app()->getLocale()))
+            ->line($this->message(app()->getLocale(), forMail: true))
             ->action(__('mail_text.gear.action'), $this->url());
     }
 
@@ -63,9 +64,12 @@ class GearReturnReminder extends Notification implements ShouldQueue
     }
 
     /** In-app messages are stored in English; the email passes the recipient's language. */
-    private function message(string $locale = 'en'): string
+    private function message(string $locale = 'en', bool $forMail = false): string
     {
-        return __('mail_text.gear.message', ['item' => $this->itemName()], $locale);
+        // The email line is Markdown, so the item name is escaped there; the in-app text stays plain.
+        $item = $forMail ? MailText::escape($this->itemName()) : $this->itemName();
+
+        return __('mail_text.gear.message', ['item' => $item], $locale);
     }
 
     /** The dashboard, never the item's QR scan link: the QR token works like a key and stays out of email. */

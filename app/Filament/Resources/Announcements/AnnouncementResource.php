@@ -232,9 +232,10 @@ class AnnouncementResource extends Resource
                 // The saved recipient always stays a choice on edit, even if they moved branch or lost the member role.
                 ->options(fn (Get $get, ?Announcement $record) => self::recipientChoices($get('branch_id'), $record))
                 ->in(fn (Get $get, ?Announcement $record) => array_keys(self::recipientChoices($get('branch_id'), $record)))
-                ->getOptionLabelUsing(fn ($value, ?Announcement $record) => $record?->recipient && (int) $value === (int) $record->recipient_id
-                    ? $record->recipient->name
-                    : User::query()->whereKey($value)->value('name'))
+                // Labels come only from the branch-scoped choices, so a typed-in id never reveals another branch's name.
+                ->getOptionLabelUsing(fn ($value, Get $get, ?Announcement $record) => blank($value) || ! is_numeric($value)
+                    ? null
+                    : (self::recipientChoices($get('branch_id'), $record)[(int) $value] ?? null))
                 ->disabled(fn (Get $get, ?Announcement $record) => $record?->notified_at !== null || self::targetBranchId($get('branch_id')) === null)
                 ->searchable()
                 ->live()

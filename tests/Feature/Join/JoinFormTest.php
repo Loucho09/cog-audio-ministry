@@ -226,19 +226,22 @@ it('accepts a young age since there is no minimum', function () {
     $this->post(route('join.store'), joinPayload(['age' => 1]))->assertRedirect(route('join.thanks'));
 });
 
-it('blocks an email that belongs to a user with a generic message', function () {
+// Security audit 2026-12-06: a taken email gets the normal thank-you (no account hint), but nothing is saved.
+it('quietly skips an email that belongs to a user, with the normal thank-you', function () {
     User::factory()->create(['email' => 'juan@example.com']);
 
     $this->post(route('join.store'), joinPayload(['email' => '  JUAN@Example.com ']))
-        ->assertSessionHasErrors(['email' => GENERIC_DUPLICATE]);
+        ->assertRedirect(route('join.thanks'))
+        ->assertSessionHasNoErrors();
     expect(JoinApplication::count())->toBe(0);
 });
 
-it('blocks an email with a pending application using the same message', function () {
+it('quietly skips an email with a pending application, with the normal thank-you', function () {
     JoinApplication::factory()->pending()->create(['email' => 'juan@example.com']);
 
     $this->post(route('join.store'), joinPayload(['email' => 'JUAN@example.com']))
-        ->assertSessionHasErrors(['email' => GENERIC_DUPLICATE]);
+        ->assertRedirect(route('join.thanks'))
+        ->assertSessionHasNoErrors();
     expect(JoinApplication::count())->toBe(1);
 });
 
@@ -274,12 +277,14 @@ it('shows plain, friendly validation messages', function () {
         ->assertJsonPath('errors.consent.0', 'Please tick the box so we can contact you about your request.');
 });
 
-it('gives the same neutral duplicate message for a member and a pending request, with no account hint', function () {
+it('answers a member, a pending request and a new email the same way, with no account hint', function () {
     User::factory()->create(['email' => 'a@example.com']);
     JoinApplication::factory()->pending()->create(['email' => 'b@example.com']);
 
-    $member = $this->postJson(route('join.store'), joinPayload(['email' => 'a@example.com']))->json('errors.email.0');
-    $pending = $this->postJson(route('join.store'), joinPayload(['email' => 'b@example.com']))->json('errors.email.0');
+    $member = $this->postJson(route('join.store'), joinPayload(['email' => 'a@example.com']))->assertCreated()->json();
+    $pending = $this->postJson(route('join.store'), joinPayload(['email' => 'b@example.com']))->assertCreated()->json();
+    $new = $this->postJson(route('join.store'), joinPayload(['email' => 'c@example.com']))->assertCreated()->json();
 
-    expect($member)->toBe(GENERIC_DUPLICATE)->and($pending)->toBe($member);
+    expect($member)->toBe($new)->and($pending)->toBe($new)
+        ->and(json_encode($member))->not->toContain(GENERIC_DUPLICATE);
 });

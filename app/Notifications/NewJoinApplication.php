@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\JoinApplication;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\AnonymousNotifiable;
@@ -25,12 +26,6 @@ class NewJoinApplication extends Notification implements ShouldQueue
 
         // Kept as a plain string so each queued job needs no extra branch query.
         $this->branchName = $application->loadMissing('branch')->branch->name;
-    }
-
-    /** Backslash-escape Markdown characters so user text cannot form links or formatting. */
-    private static function escapeMarkdown(string $text): string
-    {
-        return preg_replace('/([\\\\`*_{}\[\]()#+\-.!|])/', '\\\\$1', $text);
     }
 
     /** @return array<int, string> */
@@ -62,13 +57,13 @@ class NewJoinApplication extends Notification implements ShouldQueue
             ->subject('New join application for '.$this->branchName)
             ->markdown('mail.new-join-application', [
                 'ministry' => $ministry,
-                'name' => self::escapeMarkdown($application->full_name),
-                'branch' => self::escapeMarkdown($this->branchName),
+                'name' => MailText::escape($application->full_name),
+                'branch' => MailText::escape($this->branchName),
                 'submitted' => $submitted,
-                'role' => self::escapeMarkdown((string) $application->rolesLabel()),
-                'experience' => self::escapeMarkdown((string) $application->experienceLabel()),
-                'services' => array_map(self::escapeMarkdown(...), $application->availabilityLabels()),
-                'note' => $application->message ? self::escapeMarkdown(str_replace(["\r", "\n"], ' ', $application->message)) : null,
+                'role' => MailText::escape((string) $application->rolesLabel()),
+                'experience' => MailText::escape((string) $application->experienceLabel()),
+                'services' => array_map(MailText::escape(...), $application->availabilityLabels()),
+                'note' => $application->message ? MailText::escape(str_replace(["\r", "\n"], ' ', $application->message)) : null,
                 // Panel passed explicitly: a queue worker has no current panel.
                 'url' => JoinApplicationResource::getUrl('view', ['record' => $application], panel: 'admin'),
             ]);
