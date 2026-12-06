@@ -66,6 +66,21 @@ export default {
             // One radius token for the homepage: flat cards, buttons and strips.
             borderRadius: {
                 console: '6px',
+                // App shell "V14 mix" (member + admin pages only). Values live in tokens.css.
+                card: 'var(--radius-card)',
+                inner: 'var(--radius-inner)',
+            },
+            boxShadow: {
+                card: 'var(--shadow-card)',
+                lift: 'var(--shadow-lift)',
+            },
+            transitionDuration: {
+                fast: 'var(--motion-fast)',
+                base: 'var(--motion-base)',
+                slow: 'var(--motion-slow)',
+            },
+            transitionTimingFunction: {
+                'out-soft': 'var(--ease-out-soft)',
             },
             // Layer scale for fixed UI: header < menu backdrop < modal (backdrop + dialog, covers the header).
             zIndex: {

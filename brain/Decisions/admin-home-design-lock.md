@@ -1,6 +1,7 @@
 # Admin home design lock
 Date: 2026-12-04
 Status: accepted. Open owner questions listed below.
+Superseded for layout only (2026-12-07) by [[app-redesign-v14-mix]]. The content rules here (To-do items, pinned card, 3 activity items) stay.
 Related: [[admin-panel-restyle]], [[admin-dashboard-mix]], [[admins-land-on-admin]], [[admin-home-blade]]
 
 ## Decision

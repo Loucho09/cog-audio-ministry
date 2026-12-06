@@ -1,5 +1,6 @@
 # Card style and section rhythm
 Status: accepted (2026-11-24)
+Superseded for member and admin pages (2026-12-07) by [[app-redesign-v14-mix]]: app cards are 16px with a soft shadow. The homepage still follows this note.
 
 Update 2026-11-27: the homepage follows [[homepage-console-brand]]. Card rule (opposite background) still applies. Cards use `rounded-console` (6px), 1px border and no shadow. Section rhythm is `py-24 lg:py-32` via the `x-section` component.
 Related: [[homepage-theme-polish]], [[section-backdrops]], [[stage-palette]], [[00-Index]]
