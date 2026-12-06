@@ -68,13 +68,15 @@ test('join survives array and odd inputs without a server error', function () {
 test('join double submit saves one application', function () {
     $p = qaJoin();
     $this->post('/join', $p)->assertRedirect(route('join.thanks'));
-    $this->post('/join', $p)->assertSessionHasErrors('email');
+    // Same thank-you either way (no account hint), but only one application is saved.
+    $this->post('/join', $p)->assertRedirect(route('join.thanks'));
     expect(JoinApplication::count())->toBe(1);
 });
 
 test('join email is case-insensitive duplicate of a member', function () {
     User::factory()->create(['email' => 'juan@example.com']);
-    $this->post('/join', qaJoin(['email' => ' JUAN@Example.COM ']))->assertSessionHasErrors('email');
+    $this->post('/join', qaJoin(['email' => ' JUAN@Example.COM ']))->assertRedirect(route('join.thanks'));
+    expect(JoinApplication::where('email', 'juan@example.com')->exists())->toBeFalse();
 });
 
 test('two admins approving the same application: one account, second told kindly', function () {

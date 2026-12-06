@@ -72,6 +72,12 @@ return [
     // Duty reminders (hours before the event starts): the "tomorrow" reminder and the "soon" reminder.
     'reminders' => ['day_before_hours' => 24, 'soon_hours' => 2],
 
+    // Join form: most new applications per day (site-wide) that email staff. Each one emails every
+    // super-admin, the branch's admins and the inbox, so this keeps join mail well inside the shared
+    // daily mail quota (see SPENDING-LIMITS.md). Over the cap, applications are still saved and shown
+    // in the admin list; only the email is skipped. Empty or 0 uses the default.
+    'join_daily_limit' => ((int) env('JOIN_DAILY_LIMIT')) > 0 ? (int) env('JOIN_DAILY_LIMIT') : 30,
+
     // Join form: the branch label to show for a branch slug (others use the branch name).
     'join_branch_labels' => ['dasma' => 'Dasma · Marilag'],
 

@@ -6,6 +6,7 @@ use App\Enums\SwapStatus;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
 use App\Models\DutySwap;
 use App\Services\AccountSettings;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -59,14 +60,16 @@ class DutySwapUpdated extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         // Email in the recipient's language (the sender sets it from User::preferredLocale).
+        // Names go into Markdown lines escaped, so they cannot become links; the subject stays plain text.
         $d = $this->details($notifiable, app()->getLocale());
+        $md = $this->details($notifiable, app()->getLocale(), forMail: true);
 
         return (new MailMessage)
             ->subject($d['subject'])
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line($d['message'])
-            ->line(__('mail_text.duty', ['value' => $d['role']]))
-            ->line(__('mail_text.event', ['value' => $d['event']]))
+            ->line($md['message'])
+            ->line(__('mail_text.duty', ['value' => $md['role']]))
+            ->line(__('mail_text.event', ['value' => $md['event']]))
             ->line(__('mail_text.when', ['value' => $d['when']]))
             ->line(__('mail_text.status', ['value' => $d['status']]))
             ->action($d['action'], $d['url']);
@@ -92,8 +95,9 @@ class DutySwapUpdated extends Notification implements ShouldQueue
     }
 
     /** @return array<string, string> */
-    private function details(object $notifiable, string $locale = 'en'): array
+    private function details(object $notifiable, string $locale = 'en', bool $forMail = false): array
     {
+        $e = fn (?string $text): string => $forMail ? MailText::escape($text) : (string) $text;
         // In-app messages are stored in English; emails pass the recipient's language.
         $t = fn (string $key, array $replace = []) => __('mail_text.swap.'.$key, $replace, $locale);
 
@@ -101,11 +105,11 @@ class DutySwapUpdated extends Notification implements ShouldQueue
         $event = $swap->assignment?->event;
         $start = $event?->starts_at?->copy()->timezone(config('app.timezone'));
 
-        $role = $swap->assignment?->dutyRole?->name ?? 'a duty';
-        $title = $event?->name ?? 'an event';
+        $role = $e($swap->assignment?->dutyRole?->name ?? 'a duty');
+        $title = $e($event?->name ?? 'an event');
         $when = $start?->format('l, F j, Y \a\t g:i A') ?? 'a date to be confirmed';
-        $offerer = $swap->offeredBy?->name ?? 'A member';
-        $claimer = $swap->claimedBy?->name ?? 'a member';
+        $offerer = $e($swap->offeredBy?->name ?? 'A member');
+        $claimer = $e($swap->claimedBy?->name ?? 'a member');
         $isAdmin = method_exists($notifiable, 'isAdminRole') && $notifiable->isAdminRole();
         $isOfferer = (int) $notifiable->getKey() === (int) $swap->offered_by;
         $what = $t('what', ['role' => $role, 'event' => $title, 'when' => $when]);

@@ -144,20 +144,15 @@ class StoreJoinApplicationRequest extends FormRequest
         return __('join.attributes');
     }
 
-    /** One generic message for "already a member" and "already pending" so neither case is revealed. */
+    /**
+     * No "email taken" error here: the form must answer the same for known and unknown emails,
+     * so it cannot reveal who has an account. The controller quietly skips a taken email instead.
+     */
     public function after(): array
     {
         return [function ($validator) {
             if (! $this->boolean('special_events') && blank(array_filter((array) $this->input('available_services')))) {
                 $validator->errors()->add('availability', __('join.messages.availability'));
-            }
-
-            if ($validator->errors()->has('email')) {
-                return;
-            }
-
-            if (self::emailTaken($this->input('email'))) {
-                $validator->errors()->add('email', self::duplicateMessage());
             }
         }];
     }

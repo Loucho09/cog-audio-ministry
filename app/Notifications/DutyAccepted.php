@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\DutyAssignment;
 use App\Services\AccountSettings;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -33,14 +34,16 @@ class DutyAccepted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         // Email in the recipient's language (the sender sets it from User::preferredLocale).
+        // Names go into Markdown lines escaped, so they cannot become links; the subject stays plain text.
         $d = $this->details(app()->getLocale());
+        $md = $this->details(app()->getLocale(), forMail: true);
 
         return (new MailMessage)
             ->subject(__('mail_text.accepted.subject', ['who' => $d['who'], 'role' => $d['role']]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line($d['message'])
-            ->line(__('mail_text.duty', ['value' => $d['role']]))
-            ->line(__('mail_text.event', ['value' => $d['event']]))
+            ->line($md['message'])
+            ->line(__('mail_text.duty', ['value' => $md['role']]))
+            ->line(__('mail_text.event', ['value' => $md['event']]))
             ->line(__('mail_text.when', ['value' => $d['when']]))
             ->action(__('mail_text.accepted.action'), $d['url']);
     }
@@ -64,22 +67,24 @@ class DutyAccepted extends Notification implements ShouldQueue
     }
 
     /** @return array<string, string> */
-    private function details(string $locale = 'en'): array
+    private function details(string $locale = 'en', bool $forMail = false): array
     {
+        $e = fn (?string $text): string => $forMail ? MailText::escape($text) : (string) $text;
         // In-app messages are stored in English; the email passes the recipient's language.
         $assignment = $this->assignment->loadMissing('event', 'dutyRole', 'user');
         $start = $assignment->event->starts_at->copy()->timezone(config('app.timezone'));
-        $role = $assignment->dutyRole->name;
-        $who = $assignment->user?->name ?? __('mail_text.declined.someone', [], $locale);
+        $role = $e($assignment->dutyRole->name);
+        $who = $e($assignment->user?->name ?? __('mail_text.declined.someone', [], $locale));
+        $event = $e($assignment->event->name);
         $when = $start->format('l, F j, Y \a\t g:i A');
 
         return [
             'who' => $who,
             'role' => $role,
-            'event' => $assignment->event->name,
+            'event' => $event,
             'when' => $when,
             'starts_at' => $start->toIso8601String(),
-            'message' => __('mail_text.accepted.message', ['who' => $who, 'role' => $role, 'event' => $assignment->event->name], $locale),
+            'message' => __('mail_text.accepted.message', ['who' => $who, 'role' => $role, 'event' => $event], $locale),
             'url' => route('roster.board', ['week' => $start->copy()->startOfWeek()->toDateString(), 'branch' => $assignment->branch_id]),
         ];
     }
