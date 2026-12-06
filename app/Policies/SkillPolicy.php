@@ -15,7 +15,7 @@ class SkillPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('branch-admin');
+        return $user->branch_id !== null && $user->hasRole('branch-admin');
     }
 
     public function view(User $user, Skill $skill): bool

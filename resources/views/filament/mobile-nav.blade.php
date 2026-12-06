@@ -132,7 +132,12 @@
                     <ul class="flex flex-col">
                         <li><a href="{{ route('settings.edit') }}" class="{{ $sheetLink }}">{{ __('settings.link') }}</a></li>
                         @can('preview-site')
-                            <li><a href="{{ route('site-preview.start') }}" data-preview-site-link class="{{ $sheetLink }} text-body">{{ __('terms.admin_home.view_homepage') }}</a></li>
+                            <li>
+                                <form method="POST" action="{{ route('site-preview.start') }}">
+                                    @csrf
+                                    <button type="submit" data-preview-site-link class="{{ $sheetLink }} w-full text-left text-body">{{ __('terms.admin_home.view_homepage') }}</button>
+                                </form>
+                            </li>
                         @endcan
                         <li>
                             <form method="POST" action="{{ route('logout') }}">

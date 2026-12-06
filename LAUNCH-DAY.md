@@ -81,7 +81,7 @@ Set every line below. Anything not listed: keep the `.env.example` value.
 | `APP_DEBUG` | `false` |
 | `APP_URL` | `https://<your-domain>` (exact, no slash at the end) |
 | `APP_TIMEZONE` | `Asia/Manila` |
-| `TRUSTED_PROXIES` | empty if no proxy; `*` or the proxy IPs if the host or Cloudflare is in front |
+| `TRUSTED_PROXIES` | empty if no proxy; the proxy IPs, or the Cloudflare ranges from https://www.cloudflare.com/ips/ (comma separated), if the host or Cloudflare is in front. `*` only as a last resort, and only when the server cannot be reached directly (otherwise visitors can fake their IP and skip the login limits). |
 | `SEED_DEMO` | `false` (never `true` live) |
 | `LOG_LEVEL` | `warning` |
 | `DB_CONNECTION` | `mysql` |

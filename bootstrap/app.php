@@ -20,6 +20,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Only the APP_URL host (and its www./apex twin) is accepted (Host header attacks, poisoned
+        // absolute URLs in mails). Laravel skips this check in the local environment and while running tests.
+        $middleware->trustHosts(
+            at: fn () => ($host = parse_url((string) config('app.url'), PHP_URL_HOST))
+                ? ['^(www\.)?'.preg_quote(preg_replace('/^www\./i', '', $host)).'$']
+                : [],
+            subdomains: false,
+        );
+
         $middleware->web(append: [
             SecurityHeaders::class,
             AuthenticateSession::class,

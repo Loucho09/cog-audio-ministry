@@ -101,7 +101,7 @@ with sync_playwright() as p:
         pages = [(x, 'ok') for x in ok_paths] + [(x, 'deny') for x in deny_paths] + [(x, 'any') for x in extra]
         if who in ('branchadmin', 'superadmin'):
             pages.append(('/admin/equipment/labels', 'any'))  # bounces to the equipment list without picked items
-            pages.append(('/admin/preview-site', 'any'))  # last: sets the preview flag in the session
+            # /admin/preview-site is POST-only now (CSRF form); auth_redirect.py clicks the button instead
         if who == 'visitor':
             pages += [(x, 'raw') for x in RAW]
         for theme in ('light', 'dark'):

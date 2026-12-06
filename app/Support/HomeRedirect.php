@@ -34,13 +34,14 @@ final class HomeRedirect
 
     /**
      * Back to the page that sent them to login, unless that page was the homepage
-     * (signed-in users never land on `/`) or, for non-admins, the admin panel; otherwise their home. $suffix is appended to the home URL only.
+     * (signed-in users never land on `/`), another site (App\Support\SafeUrl), or, for non-admins, the admin panel;
+     * otherwise their home. $suffix is appended to the home URL only.
      */
     public static function intended(User $user, string $suffix = ''): RedirectResponse
     {
-        $intended = session()->pull('url.intended');
+        $intended = SafeUrl::sameSite(session()->pull('url.intended'));
 
-        if (is_string($intended) && $intended !== '' && ! self::isHomepage($intended)
+        if ($intended !== null && ! self::isHomepage($intended)
             && ($user->hasAdminAccess() || ! self::isAdminPanel($intended))) {
             return redirect()->to($intended);
         }

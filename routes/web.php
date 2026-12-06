@@ -36,7 +36,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::get('/', HomeController::class)->middleware([RedirectAuthenticatedFromHome::class, MinifyHtml::class])->name('home');
 
 Route::middleware(['auth', 'can:preview-site', 'throttle:30,1,site-preview'])->group(function () {
-    Route::get('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
+    Route::post('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
 });
 
