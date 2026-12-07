@@ -1,25 +1,35 @@
 /*
- * Admin panel skin: makes Filament (/admin) look like the admin home at /dashboard (console style, brand tokens,
- * light + navy dark). Spec: brain/Features/admin-panel-restyle.md.
+ * Admin panel skin: makes Filament (/admin) match the V14 app pages (brain/Decisions/app-redesign-v14-mix.md): brand tokens,
+ * light + navy dark, 16px cards with a soft shadow and the 1px hairline, full-pill buttons / tabs / tags, 12px inputs.
+ * Spec: brain/Features/app-redesign-v14.md (earlier: brain/Features/admin-panel-restyle.md).
  *
  * Plain CSS on purpose. Filament 5 ships Tailwind v4 CSS and the site is on Tailwind v3, so a Filament theme build would
  * need new packages. This file is loaded after Filament's CSS (STYLES_AFTER render hook), so an unlayered rule with the
  * same specificity wins. Order of preference: Filament CSS variables first, then `.fi-*` classes. If a Filament update
  * renames a class, that part quietly falls back to Filament's own look (check /admin after upgrading Filament).
  *
- * Colors are brand tokens only (resources/css/tokens.css, switch with the `dark` class). No gradients, no glows,
- * no shadows: flat surfaces with a 1px border and one 6px radius (rounded-console). No `@layer` here (Tailwind v3's
- * PostCSS plugin would claim it).
+ * Colors, radii, shadows and motion are tokens only (resources/css/tokens.css, switch with the `dark` class): no hex in this
+ * file. The skin's own aliases live once in section 1. No gradients, no glows, no glass. No `@layer` here (Tailwind v3's
+ * PostCSS plugin would claim it). Sections 2 and 5 style Filament's sidebar, which is off (->navigation(false)); they stay in
+ * case it is turned back on. The navigation itself is components/admin-nav.blade.php (section 16).
  */
 @import '../tokens.css';
 @import '../theme-wipe.css';
 
-/* ---- 1. Base: radius, fonts, page ------------------------------------------------------------------------------ */
+/* ---- 1. Base: skin tokens, radius, fonts, page ------------------------------------------------------------------- */
+/* V14 skin tokens (S6a), one place. Every value comes from tokens.css; the rest of this file only uses these names or the
+   tokens themselves. Filament's own radius variables follow: small parts (inputs, inner tiles) 12px, cards and panels 16px. */
 
 :root {
-    --cog-radius: 6px; /* rounded-console */
-    --radius-md: var(--cog-radius);
-    --radius-lg: var(--cog-radius);
+    --cog-radius: var(--radius-card); /* cards, panels, dialogs: 16px */
+    --cog-radius-inner: var(--radius-inner); /* inputs, inner tiles: 12px */
+    --cog-radius-pill: 9999px; /* buttons, tabs, tags, nav */
+    --cog-shadow: var(--shadow-card); /* resting cards */
+    --cog-shadow-lift: var(--shadow-lift); /* floating layers: menus, dialogs, toasts */
+    --cog-shadow-none: 0 0 transparent;
+    --cog-scrim: rgb(var(--color-console) / 0.4); /* behind dialogs, same as the app sheets */
+    --radius-md: var(--cog-radius-inner);
+    --radius-lg: var(--cog-radius-inner);
     --radius-xl: var(--cog-radius);
     --radius-2xl: var(--cog-radius);
 }
@@ -29,7 +39,7 @@
     color: rgb(var(--color-text));
 }
 
-/* Headings in the brand ink (dark mode #E2E8F0, never pure white). */
+/* Headings in the brand ink (`text` token: navy-light in dark mode, never pure white). */
 .fi-header-heading,
 .fi-section-header-heading,
 .fi-modal-heading,
@@ -77,7 +87,7 @@
 .fi-sidebar-header-ctn,
 .fi-sidebar-header {
     background-color: transparent;
-    --tw-shadow: 0 0 #0000;
+    --tw-shadow: var(--cog-shadow-none);
     --tw-ring-color: transparent;
 }
 
@@ -194,7 +204,7 @@ button.cog-admin-visit {
 .fi-no-notification:not(.fi-inline) {
     background-color: rgb(var(--color-surface));
     border-radius: var(--cog-radius);
-    --tw-shadow: 0 0 #0000;
+    --tw-shadow: var(--cog-shadow-none);
     --tw-ring-color: rgb(var(--color-border));
 }
 
@@ -357,7 +367,7 @@ button.cog-admin-visit {
 
 /* ---- 6. Buttons and inputs ------------------------------------------------------------------------------------- */
 
-/* Filled primary buttons use the brand button blue (#0369A1, white text passes AA) in both themes. */
+/* Filled primary buttons use the brand `button` blue (white text passes AA) in both themes. */
 .fi-btn.fi-color.fi-color-primary:not(.fi-outlined) {
     --bg: rgb(var(--color-button));
     --dark-bg: rgb(var(--color-button));
@@ -373,7 +383,7 @@ button.cog-admin-visit {
 .fi-btn:not(.fi-outlined):not(.fi-color),
 .fi-input-wrp {
     background-color: rgb(var(--color-surface));
-    --tw-shadow: 0 0 #0000;
+    --tw-shadow: var(--cog-shadow-none);
     --tw-ring-color: rgb(var(--color-control));
 }
 
@@ -381,7 +391,7 @@ button.cog-admin-visit {
    plain outline = control edge + ink text. Exactly one filled primary per header is a per-page choice (later slices). */
 .fi-btn.fi-outlined {
     background-color: rgb(var(--color-surface));
-    --tw-shadow: 0 0 #0000;
+    --tw-shadow: var(--cog-shadow-none);
 }
 
 .fi-btn.fi-outlined:not(.fi-color) {
@@ -1079,14 +1089,6 @@ input.fi-input[type='datetime-local'] {
    1px hairline, buttons / filters / tabs / tags as full pills, inputs 12px. Tokens only (tokens.css). Sections 2 and 5 style
    Filament's sidebar, which is no longer drawn; they are left in place in case the sidebar is turned back on. */
 
-:root {
-    --cog-radius: var(--radius-card);
-    --radius-md: var(--radius-inner);
-    --radius-lg: var(--radius-inner);
-    --radius-xl: var(--radius-card);
-    --radius-2xl: var(--radius-card);
-}
-
 .fi-body > .fi-layout {
     min-height: calc(100dvh - 4rem);
 }
@@ -1130,13 +1132,25 @@ input.fi-input[type='datetime-local'] {
 .fi-dropdown-panel,
 .fi-simple-main,
 .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
-    border-radius: var(--radius-card);
-    --tw-shadow: var(--shadow-card);
+    border-radius: var(--cog-radius);
+    --tw-shadow: var(--cog-shadow);
     --tw-ring-color: rgb(var(--color-border));
 }
 
 .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--cog-shadow);
+}
+
+/* Floating layers (S6a): menus, dialogs and Filament's toasts sit above the page, so they get the lift shadow (still the 1px
+   hairline, no glow). The dimmed backdrop behind a dialog is the same scrim as the app sheets (x-sheet, admin-nav More). */
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window,
+.fi-dropdown-panel,
+.fi-no-notification:not(.fi-inline) {
+    --tw-shadow: var(--cog-shadow-lift);
+}
+
+.fi-modal-close-overlay {
+    background-color: var(--cog-scrim);
 }
 
 /* Pills: buttons, icon buttons, tags, filter tabs, pagination, the table search. */
@@ -1147,13 +1161,13 @@ input.fi-input[type='datetime-local'] {
 .fi-pagination-item-btn,
 .fi-ta-search-field .fi-input-wrp,
 .fi-dropdown-list-item {
-    border-radius: 9999px;
+    border-radius: var(--cog-radius-pill);
 }
 
 .fi-tabs:not(.fi-contained) {
-    border-radius: var(--radius-card); /* wraps to two rows on phones, so a card corner, not a full pill */
+    border-radius: var(--cog-radius); /* wraps to two rows on phones, so a card corner, not a full pill */
     padding: 0.25rem;
-    --tw-shadow: var(--shadow-card);
+    --tw-shadow: var(--cog-shadow);
 }
 
 .fi-tabs-item.fi-active {
@@ -1177,7 +1191,7 @@ input.fi-input[type='datetime-local'] {
 .fi-fo-repeater .fi-fo-repeater-item,
 .fi-fo-builder .fi-fo-builder-item,
 .fi-in-repeatable.fi-contained > .fi-in-repeatable-item {
-    border-radius: var(--radius-inner);
+    border-radius: var(--cog-radius-inner);
 }
 
 /* Soft row hover in tables. */

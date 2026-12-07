@@ -112,3 +112,10 @@ Changed: `equipment/labels.blade.php` (screen toolbar card, preview card; print 
 Print check: before/after print-media screenshots byte-identical (light + dark); PDF 1 page, same size (6 bytes differ = creation date).
 Tests: 2279 (2277 pass, 2 skip) on rerun; agent's run had the known MailMarkdownEscapeTest parallel flake. Build OK. Pint OK. Playwright 390/834/1440 light+dark: no console errors, no sideways scroll; admin nav identical. Committed.
 Next: S6a Filament panel + admin-skin tokens.
+
+## 2026-12-07 23:09 — S6a Filament panel + admin-skin tokens
+Changed: `filament/admin-skin.css` (section 1 one set of V14 skin tokens, section 16 uses them, floating layers lift shadow + sheet scrim, no hex, header comment), `AdminPanelProvider` (comment: shared nav is the rail + pill top bar, no `sidebarCollapsibleOnDesktop`), `tests/Feature/Admin/AdminPanelSkinTest.php` (+2).
+Admin nav untouched (same `x-admin-nav` on Filament, overview, roster, labels).
+Tests: 2281 (2279 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin `/admin /admin/join-applications` + superadmin `/admin /admin/branches`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6a/`. Not committed (run brief).
+Choices: [[app-redesign-v14-auto-choices]] #49-#51.
+Next: S6b Overview.

@@ -93,3 +93,29 @@ it('stacks every admin table into cards on phones', function () {
         ->assertOk()
         ->assertSee('fi-ta-table-stacked-on-mobile', false);
 });
+
+it('keeps the V14 skin on tokens only: no hex colours, one set of skin radius and shadow tokens (S6a)', function () {
+    $css = file_get_contents(resource_path('css/filament/admin-skin.css'));
+
+    expect($css)->toContain("@import '../tokens.css';")
+        ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $css))->toBe(0)
+        ->and(substr_count($css, '--cog-radius: var(--radius-card)'))->toBe(1)
+        ->and(substr_count($css, '--cog-shadow: var(--shadow-card)'))->toBe(1)
+        ->and(substr_count($css, '--cog-shadow-lift: var(--shadow-lift)'))->toBe(1)
+        ->and($css)->not->toContain('gradient(');
+});
+
+it('uses the shared admin nav as the pill top bar and icon rail, never Filament\'s own sidebar or top bar (S6a)', function () {
+    $panel = Filament\Facades\Filament::getPanel('admin');
+
+    expect($panel->hasTopbar())->toBeFalse()
+        ->and($panel->hasNavigation())->toBeFalse()
+        ->and($panel->isSidebarCollapsibleOnDesktop())->toBeFalse();
+
+    $html = $this->actingAs(User::factory()->branchAdmin(Branch::factory()->create())->create())->get('/admin/join-applications')
+        ->assertOk()->getContent();
+
+    expect($html)->toContain('data-admin-rail')
+        ->and($html)->toContain('data-admin-pills')
+        ->and($html)->not->toContain('fi-sidebar-nav');
+});
