@@ -120,6 +120,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
 - [[join-modal-fix-and-audit]]: Apply sheet fix below 1024px (content-visibility containment), PH phone validation, full-site audit; done, pushed 2026-11-30 with owner approval (Lighthouse mobile perf below 90, see the Phase 7 item in [[Backlog]]); decisions b-i still open in [[Backlog]]
+- [[homepage-immersive]]: approved 3D light homepage (cloud of light morphing per chapter, cross above the mixer, CoG logo), in progress 2026-12-07; brand exception [[homepage-immersive-brand]]
 - [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done 2026-11-29, merged to local main via `homepage-hero-redesign` (not pushed); tasks in [[homepage-full-improvement-tasks]])
 - [[hero-controllable-console]]: playable 16-channel mixing desk hero with Web Audio "Amazing Grace", scenes, EQ, challenge (Phase 1 follow-up, done pending push 2026-11-29; replaces [[hero-css-console]] and [[hero-console-story]])
 - ~~[[hero-css-console]]~~ (obsolete 2026-11-29): CSS mixing console as the hero visual on all sizes, 3D desk off, desktop SCENE story (Phase 1 follow-up, done pending owner sign-off 2026-11-29; tasks in [[hero-css-console-tasks]])

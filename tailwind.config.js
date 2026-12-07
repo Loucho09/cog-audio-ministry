@@ -48,6 +48,8 @@ export default {
                 signal: 'rgb(var(--color-signal) / <alpha-value>)',
                 // Dark band / dark hero surface. Same value in both themes.
                 console: 'rgb(var(--color-console) / <alpha-value>)',
+                // Homepage immersive accent (light #A16207, dark #F4C978). Defined only on the homepage (app.css, brain/Decisions/homepage-immersive-brand.md).
+                gold: 'rgb(var(--color-gold, 161 98 7) / <alpha-value>)',
                 // Dimmed page behind app sheets and phone menus (tokens.css --scrim: navy 40% light, slate-950 70% dark). No opacity modifier.
                 scrim: 'var(--scrim)',
                 // Hero surface and ink (scoped hero theme: studio grey in light, console navy in dark). See app.css.

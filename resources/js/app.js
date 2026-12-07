@@ -45,20 +45,21 @@ if (consoleRoot) {
     requestAnimationFrame(() => setTimeout(startConsole, 0));
 }
 
-// Homepage motion layer (GSAP, Lenis, Three.js): its own chunk, fetched only on pages that opt in,
-// and never with reduced motion. If it fails, the server-rendered page is already complete.
-if (document.querySelector('[data-home-fx]') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const startHome = () =>
-        import('./home/index')
-            .then(({ initHome }) => initHome())
+// Homepage cloud of light (three.js, resources/js/home/light-scene.js): its own chunk, fetched only on the homepage, never
+// with reduced motion. If it fails, the server-rendered page is already complete.
+const immersive = document.querySelector('[data-immersive]');
+if (immersive && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const startScene = () =>
+        import('./home/light-scene')
+            .then(({ initLightScene }) => initLightScene(immersive))
             .catch((error) => console.error(error));
 
     // Desktop starts at once. Phones wait for the page to load and the browser to go idle, so the first paint
-    // (the hero photo) is not competing with the motion code for the main thread.
+    // is not competing with the 3D code for the main thread.
     if (window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) {
-        startHome();
+        startScene();
     } else {
-        const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(startHome, { timeout: 1500 }) : setTimeout(startHome, 300));
+        const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(startScene, { timeout: 1500 }) : setTimeout(startScene, 300));
         if (document.readyState === 'complete') whenIdle();
         else window.addEventListener('load', whenIdle, { once: true });
     }

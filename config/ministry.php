@@ -36,10 +36,10 @@ return [
 
     'tagline' => env('MINISTRY_TAGLINE', 'Serving together with heart and harmony.'),
 
-    // Theme verse, as used on the ministry's Facebook page. Shown in the hero; hidden if the text is empty.
+    // Hero verse (approved homepage design 2026-12-07). Hidden if the text is empty. Psalm 66:8 now sits in "Why we do it".
     'verse' => [
-        'text' => env('MINISTRY_VERSE_TEXT', 'Praise our God, all peoples, let the sound of his praise be heard.'),
-        'reference' => env('MINISTRY_VERSE_REFERENCE', 'Psalm 66:8 (NIV)'),
+        'text' => env('MINISTRY_VERSE_TEXT', 'Let everything that has breath praise the Lord.'),
+        'reference' => env('MINISTRY_VERSE_REFERENCE', 'Psalm 150:6 (NIV)'),
     ],
 
     'facebook_url' => $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),
@@ -84,9 +84,9 @@ return [
     // "Meet the Team" section and nav link. Default OFF.
     'show_team' => filter_var(env('MINISTRY_SHOW_TEAM', false), FILTER_VALIDATE_BOOLEAN),
 
-    // TODO: owner to provide the vision and mission text (About section). Null shows "Coming soon".
-    'vision' => env('MINISTRY_VISION') ?: null,
-    'mission' => env('MINISTRY_MISSION') ?: null,
+    // Vision and mission (About section), owner-provided 2026-12 with the approved homepage design. Empty shows "Coming soon".
+    'vision' => env('MINISTRY_VISION', 'We envision an atmosphere of excellent worship by enhancing ears to become sensitive with hearts fully committed and passionate in producing heavenly sound.') ?: null,
+    'mission' => env('MINISTRY_MISSION', 'To enhance the worship experience of the congregation by providing quality and excellent sound.') ?: null,
 
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,

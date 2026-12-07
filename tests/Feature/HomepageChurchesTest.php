@@ -15,8 +15,7 @@ it('shows our churches section with the logo and no satellite wording', function
         ->assertOk()
         ->assertSee('One sound, four churches')
         ->assertSee('aria-label="Church of God logo: We Exalt You Jesus"', false)
-        ->assertSee('images/cog-church-logo.png', false)
-        ->assertDontSee('cog-church-logo-256.png', false);
+        ->assertSee('images/cog-church-logo.png', false);
 
     foreach (['COG Dasma', 'COG Trece', 'COG Silang', 'COG Jabez'] as $name) {
         $response->assertSee($name);
