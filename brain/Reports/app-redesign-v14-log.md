@@ -82,3 +82,12 @@ Changed:
 - new `ProfileSettingsV14Test`; `ProfileTest`, `QaFull/Step4SwitchesTest`, `Settings/SettingsPageTest` follow new markup
 Tests: 2264 (2262 pass, 2 skip). Build OK. Pint OK. Playwright member + branchadmin /profile /settings: 0 problems. Committed.
 Next: S4d scan + equipment item.
+
+## 2026-12-07 19:00 — S4d scan + equipment item
+Changed:
+- `equipment/scanner` full-screen phone camera, viewfinder, torch/flip pills, app card on PC
+- `equipment/scan` big item card + action area, sticky Borrow on phone; `_return-form` return tiles (same form/route)
+- `js/equipment-scanner.js` `canFlip` + `flipCamera()`; `lang/en/terms.php` gear.* keys (torch no longer hardcoded)
+- new `tests/Feature/Equipment/ScanV14LayoutTest.php` (4)
+Tests: 2268 (2266 pass, 2 skip). Build OK. Pint OK. Playwright member /scan + /e/{token}: 0 problems (headless shows no-camera state). Committed.
+Next: S4e confirm-password + verify-email.
