@@ -4,7 +4,7 @@ import { labelPath, parseLabel } from './equipment/parse-label';
 /**
  * Alpine component for /scan: reads equipment QR labels with the back camera.
  *
- * Interface: start(), stop(), toggleTorch(). The qr-scanner package is fetched only here
+ * Interface: start(), stop(), toggleTorch(), flipCamera(). Torch and flip show only when the device supports them. The qr-scanner package is fetched only here
  * (dynamic import), never on other pages. A valid label goes to /e/{token} on this host;
  * anything else shows a message and keeps scanning. The camera stops when the page is
  * left or the tab is hidden, and restarts when the member comes back.
@@ -14,6 +14,7 @@ const NOT_OURS = 'This is not a COG Audio equipment label.';
 export default function equipmentScanner({ origin }) {
     // Kept outside Alpine's reactive state: the library object must not be proxied.
     let scanner = null;
+    let QrScannerClass = null;
     let video = null;
     let resumeOnShow = false;
     let hintTimer = null;
@@ -29,6 +30,8 @@ export default function equipmentScanner({ origin }) {
         hint: '',
         torchAvailable: false,
         torchOn: false,
+        canFlip: false,
+        facing: 'environment',
 
         get status() {
             return {
@@ -109,8 +112,9 @@ export default function equipmentScanner({ origin }) {
                     if (current !== run) {
                         return;
                     }
+                    QrScannerClass = QrScanner;
                     scanner = new QrScanner(video, (result) => this.onDecode(result.data), {
-                        preferredCamera: 'environment',
+                        preferredCamera: this.facing,
                         maxScansPerSecond: 8,
                         returnDetailedScanResult: true,
                     });
@@ -135,6 +139,10 @@ export default function equipmentScanner({ origin }) {
                 if (current === run) {
                     this.torchAvailable = torch;
                     this.torchOn = false;
+                }
+                const cameras = await QrScannerClass.listCameras(false).catch(() => []);
+                if (current === run) {
+                    this.canFlip = cameras.length > 1;
                 }
             } catch (error) {
                 if (current !== run) {
@@ -167,6 +175,25 @@ export default function equipmentScanner({ origin }) {
                 this.torchAvailable = false;
             }
             this.torchOn = scanner.isFlashOn();
+        },
+
+        async flipCamera() {
+            if (!scanner || this.state !== 'scanning') {
+                return;
+            }
+
+            const current = run;
+            this.facing = this.facing === 'environment' ? 'user' : 'environment';
+            try {
+                await scanner.setCamera(this.facing);
+                const torch = await scanner.hasFlash().catch(() => false);
+                if (current === run) {
+                    this.torchAvailable = torch;
+                    this.torchOn = false;
+                }
+            } catch {
+                this.canFlip = false;
+            }
         },
 
         onDecode(text) {

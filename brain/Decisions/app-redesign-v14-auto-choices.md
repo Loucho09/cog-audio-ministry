@@ -44,3 +44,7 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 35 | S4c | Profile has 4 separate forms: no sticky bars (would stack), full-width Save on phone. Settings + change password have sticky save above the tabs. | Plainest. |
 | 36 | S4c | Theme/language stay radios in toggle-row style; role chips use `Str::headline` wording; change password keeps the guest centered card. | Not on/off settings; no layout change outside the slice. |
 | 37 | S4c | No /change-password screenshot (only renders when a change is forced; demo accounts not touched). Feature test covers it. | Demo accounts are fixed. |
+| 38 | S4d | Phone camera edge-to-edge but stops above the bottom tabs; viewfinder = centred 2/3 square (the scan region), corners `signal` while scanning. Torch/Flip pills only when supported (`hasFlash`, >1 camera). | Tabs stay usable; no fake controls. |
+| 39 | S4d | Items have no photo field: icon by category (mic, headphones, cable/power, else mixer). | No schema change. |
+| 40 | S4d | No "Report problem" route exists: that action is the existing "Damaged" return tile (LIVE red); "Missing a part" warn orange; "Good" solid blue. Free item shows Borrow only. | Only real actions. |
+| 41 | S4d | Return-state (tiles) screenshot not taken: borrowing in the browser would change demo data. Feature test covers it. | Demo data untouched. |
