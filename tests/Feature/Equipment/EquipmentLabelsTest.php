@@ -143,3 +143,34 @@ it('sends a broken sticker link back to the gear list with a message saying what
     // Filament keeps the toast in a session mailbox; the browser check (QA step 4) saw it on the gear list.
     expect(session()->has('filament.notifications'))->toBeTrue();
 });
+
+it('shows the V14 toolbar card on screen and keeps the print sheet rules unchanged', function () {
+    $html = $this->actingAs($this->admin)->get(route('equipment.labels', ['ids' => (string) $this->itemA->id]))
+        ->assertOk()
+        ->assertSee('data-labels-toolbar', false)
+        ->assertSee('data-card="app"', false)
+        ->assertSee('data-labels-print', false)
+        ->assertSee('window.print()', false)
+        ->assertSee('Back to gear')
+        ->assertSee(EquipmentItemResource::getUrl('index'), false)
+        ->assertSee('1 label')
+        ->getContent();
+
+    // The Print pill is a V14 app button (full pill), the toolbar never prints.
+    expect($html)->toMatch('/<button[^>]*rounded-full[^>]*data-labels-print/s')
+        ->and($html)->toContain('@media print { [data-labels-toolbar] { display: none; } }');
+
+    // The printed label sheet: same stylesheet and markup as before the redesign.
+    foreach ([
+        '.sheet { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 34mm; width: 189mm; margin: 12px auto; }',
+        '.label { display: flex; align-items: center; gap: 2mm; padding: 2mm; border: 1px dashed #888; overflow: hidden; break-inside: avoid; }',
+        '.qr { flex: none; width: 26mm; height: 26mm; }',
+        '@page { size: A4; margin: 10mm 10.5mm; }',
+        ".bar { display: none; }\n            .sheet { margin: 0; width: 189mm; }",
+        '<main class="sheet">',
+        '<section class="label" aria-label="Alpha Mic">',
+        '<p class="hint">Scan to borrow or bring back</p>',
+    ] as $needle) {
+        expect($html)->toContain($needle);
+    }
+});
