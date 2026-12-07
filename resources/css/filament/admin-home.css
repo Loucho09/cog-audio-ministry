@@ -1,6 +1,6 @@
 /*
  * The admin overview partials inside Filament (/admin home): a scoped Tailwind v3 build (tailwind.admin-home.config.js).
- * Loaded on every panel page: it also styles the tablet rail / phone bottom bar (filament/mobile-nav.blade.php). Tokens and fonts come from the skin (admin-skin.css).
+ * Loaded on every panel page: it also styles the one admin navigation (components/admin-nav.blade.php). Tokens and fonts come from the skin (admin-skin.css).
  */
 @config '../../../tailwind.admin-home.config.js';
 
@@ -65,34 +65,15 @@
 @tailwind utilities;
 
 /*
- * The /admin home draws its own navigation (design lock, docs/design/admin-dashboard/reference): Filament's sidebar, top bar
- * and page header are hidden, and its main column loses its padding and max width, on this page only. Plain unlayered CSS after
- * Filament's, so it wins. If a Filament update renames these classes, the page shows Filament's chrome again around the overview.
+ * The /admin home (Overview page) prints its own h1 and greeting, so Filament's empty page header is hidden there. The navigation
+ * is the one admin nav on every panel page (components/admin-nav.blade.php, BODY_START hook), sized by admin-skin.css section 16.
  */
-.fi-body:has([data-admin-shell]) .fi-sidebar,
-.fi-body:has([data-admin-shell]) [data-fi-nav],
-.fi-body:has([data-admin-shell]) .fi-sidebar-close-overlay,
-.fi-body:has([data-admin-shell]) .fi-layout-sidebar-toggle-btn-ctn,
-.fi-body:has([data-admin-shell]) .fi-topbar-ctn,
-.fi-body:has([data-admin-shell]) .fi-header {
+.fi-body:has([data-admin-overview]) .fi-header {
     display: none !important;
 }
 
-.fi-body:has([data-admin-shell]) .fi-main-ctn {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    opacity: 1 !important;
-}
-
-.fi-body:has([data-admin-shell]) .fi-main,
-.fi-body:has([data-admin-shell]) .fi-page,
-.fi-body:has([data-admin-shell]) .fi-page-header-main-ctn,
-.fi-body:has([data-admin-shell]) .fi-page-main,
-.fi-body:has([data-admin-shell]) .fi-page-content {
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+.fi-body:has([data-admin-overview]) .fi-page-header-main-ctn,
+.fi-body:has([data-admin-overview]) .fi-page-main,
+.fi-body:has([data-admin-overview]) .fi-page-content {
     gap: 0 !important;
 }

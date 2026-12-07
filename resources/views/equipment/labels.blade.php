@@ -29,8 +29,20 @@
             .sheet { width: auto; grid-template-columns: 1fr; margin: 12px; }
         }
     </style>
+    {{-- On screen only: the one admin navigation (x-admin-nav). Its scoped styles (admin-skin tokens + the .cog-admin-home build, no
+         preflight) never touch the label sheet, and admin-skin.css hides the nav when printing. --}}
+    <x-site.theme-script />
+    @vite(['resources/css/filament/admin-skin.css', 'resources/css/filament/admin-home.css', 'resources/js/app.js'])
+    <style>
+        [x-cloak] { display: none !important; }
+        @media screen and (min-width: 640px) { .cog-labels-screen { padding-left: 4rem; } }
+        @media screen and (max-width: 639.98px) { .cog-labels-screen { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); } }
+    </style>
 </head>
 <body>
+    <x-admin-nav current="equipment-item" />
+
+    <div class="cog-labels-screen">
     <div class="bar">
         <p>{{ trans_choice(':count label|:count labels', $labels->count()) }}</p>
         <button type="button" onclick="window.print()">{{ __('Print') }}</button>
@@ -49,5 +61,6 @@
             </section>
         @endforeach
     </main>
+    </div>
 </body>
 </html>

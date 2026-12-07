@@ -28,16 +28,16 @@
 
         <style>[x-cloak] { display: none !important; }</style>
     </head>
-    <body class="min-h-screen bg-section font-sans text-text antialiased dark:bg-background">
+    <body class="min-h-screen bg-background font-sans text-text antialiased">
         <x-site.page-progress />
 
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-console focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-primary">{{ __('Skip to content') }}</a>
 
         <x-admin-shell :nav="$nav" id="main" role="main">
             @if (auth()->user()->must_change_password && ! request()->routeIs('password.change'))
-                <div role="status" class="mb-4 flex flex-col gap-3 rounded-console border border-accent/30 bg-accent/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div role="status" class="mb-4 flex flex-col gap-3 rounded-card border border-accent/30 bg-accent/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm font-medium text-accent-text">You're using a temporary password. Please change it to keep your account safe.</p>
-                    <a href="{{ route('password.change') }}" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-console bg-button px-4 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-primary-dark">Change password</a>
+                    <a href="{{ route('password.change') }}" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-button px-4 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-primary-dark">Change password</a>
                 </div>
             @endif
 

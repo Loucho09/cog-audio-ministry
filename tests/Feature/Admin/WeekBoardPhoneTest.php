@@ -56,8 +56,8 @@ it('shows the phone board: header, one chip and one card per service, Assign lin
         // Sticky bar: guarded POST forms to Copy and Send.
         ->and($html)->toMatch('#data-board-bar.*?action="'.preg_quote(route('roster.copy'), '#').'" data-submit-guard data-board-action="copy"#s')
         ->and($html)->toMatch('#data-board-bar.*?action="'.preg_quote(route('roster.send'), '#').'" data-submit-guard data-board-action="send"#s')
-        // Board is the current page in the bottom menu.
-        ->and($html)->toMatch('#href="'.preg_quote(route('roster.board', ['branch' => $this->branch->id]), '#').'"\s+aria-current="page"#');
+        // Week board is the current page in the bottom menu (the one admin nav links the plain /roster).
+        ->and($html)->toMatch('#href="'.preg_quote(route('roster.board'), '#').'" data-nav-item="week-board"\s+aria-current="page"#');
 });
 
 it('opens the picker as a sheet with a search box, free people and the ones who cannot be picked', function () {

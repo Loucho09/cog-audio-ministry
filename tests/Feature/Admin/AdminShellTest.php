@@ -32,19 +32,19 @@ it('puts the week board inside the admin shell with Week board active and no mem
     $html = $this->actingAs($this->admin)->get(route('roster.board'))->assertOk()->getContent();
 
     expect($html)->toContain('data-admin-shell')
-        ->toContain('data-admin-sidebar')->toContain('data-admin-rail')->toContain('data-admin-bottom')
+        ->toContain('data-admin-pills')->toContain('data-admin-rail')->toContain('data-admin-bottom')
         ->not->toContain('data-member-navbar');
 
-    preg_match('#<nav[^>]*data-admin-sidebar.*?</nav>#s', $html, $sidebar);
-    expect($sidebar[0])->toMatch('#aria-current="page"[^>]*>\s*<span>Week board</span>#');
+    preg_match('#<nav[^>]*data-admin-pills.*?</nav>#s', $html, $sidebar);
+    expect($sidebar[0])->toMatch('#aria-current="page"[^>]*>\s*<span data-nav-label>Week board</span>#');
 });
 
 it('puts /dashboard for admins inside the admin shell, Overview active, linking to /admin', function () {
     $html = $this->actingAs($this->admin)->get('/dashboard')->assertOk()->getContent();
 
-    preg_match('#<nav[^>]*data-admin-sidebar.*?</nav>#s', $html, $sidebar);
+    preg_match('#<nav[^>]*data-admin-pills.*?</nav>#s', $html, $sidebar);
     expect($html)->toContain('data-admin-shell')->not->toContain('data-member-navbar')
-        ->and($sidebar[0])->toMatch('#href="'.preg_quote(Overview::getUrl(), '#').'"\s+aria-current="page"#');
+        ->and($sidebar[0])->toMatch('#href="'.preg_quote(Overview::getUrl(), '#').'" data-nav-item="overview"\s+aria-current="page"#');
 });
 
 it('keeps the normal member layout for members', function () {
@@ -53,12 +53,11 @@ it('keeps the normal member layout for members', function () {
         ->assertDontSee('data-admin-shell', false);
 });
 
-it('uses the same eight menu names in the admin shell', function () {
+it('uses the same menu names in the admin shell', function () {
     $html = $this->actingAs($this->admin)->get(route('roster.board'))->getContent();
-    preg_match('#<nav[^>]*data-admin-sidebar.*?</nav>#s', $html, $sidebar);
 
     foreach (['Overview', 'Week board', 'Members', 'Join applications', 'Announcements', 'Gear', 'Training', 'Reports'] as $name) {
-        expect($sidebar[0])->toContain('<span>'.$name.'</span>');
+        expect($html)->toContain('<span data-nav-label>'.$name.'</span>');
     }
 });
 
@@ -115,7 +114,7 @@ it('shows the super-admin the same Overview badge on /admin, /dashboard and /ros
 
     $badge = function (string $url) use ($super): ?string {
         $html = $this->actingAs($super)->get($url)->assertOk()->getContent();
-        preg_match('#<nav[^>]*data-admin-sidebar.*?</nav>#s', $html, $sidebar);
+        preg_match('#<nav[^>]*data-admin-pills.*?</nav>#s', $html, $sidebar);
         preg_match('#bg-button[^"]*text-white">(\d+)</span>#', $sidebar[0], $m);
 
         return $m[1] ?? null;

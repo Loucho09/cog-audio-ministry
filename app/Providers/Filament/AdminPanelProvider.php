@@ -29,6 +29,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -62,10 +63,11 @@ class AdminPanelProvider extends PanelProvider
             // Closure: asset() must run per request, after HTTPS / trusted proxies are known (an eager call froze http://).
             ->brandLogo(fn (): ?string => file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null)
             ->brandLogoHeight('3rem')
-            // Admin restyle v2 (brain/Reports/admin-restyle-v2.md): no top bar, like the design lock. The sidebar holds the brand, the menu,
-            // "View homepage as visitor" and the user menu (Filament moves it there); below PC size the rail / bottom bar take over.
+            // Admin nav fix (2026-12-07, V14 mix): Filament's own top bar and sidebar are off. Every panel page renders the one admin
+            // navigation (x-admin-nav, BODY_START hook below), the same component as /roster and /dashboard. Its items still come from
+            // this panel's navigation (App\Support\AdminNavigation reads Filament::getNavigation()), so groups and permissions stay here.
             ->topbar(false)
-            ->sidebarWidth('13.75rem')
+            ->navigation(false)
             // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
             // 500 signal, 400 dark primary), Slate = the brand inks. Self-hosted fonts come from tokens.css via the skin.
             // Status colours (admin restyle v2, same as the admin home tags): blue = good / done, orange = needs action, grey = neutral,
@@ -81,11 +83,10 @@ class AdminPanelProvider extends PanelProvider
             ->font('Schibsted Grotesk', provider: LocalFontProvider::class)
             ->monoFont('JetBrains Mono', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.head'))
-            // The scoped Tailwind build: the /admin home partials and the tablet rail / phone bottom bar (filament/mobile-nav) on every page.
+            // The scoped Tailwind build: the /admin home partials and the admin navigation (components/admin-nav) on every page.
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/filament/admin-home.css'))
-            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn () => view('filament.brand-where'))
-            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.sidebar-footer'))
-            ->renderHook(PanelsRenderHook::LAYOUT_START, fn () => view('filament.mobile-nav'))
+            // The one admin navigation (top bar, icon rail, phone tabs, More sheet) on every panel page except the login page.
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => auth()->check() ? Blade::render('<x-admin-nav />') : '')
             ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.page-kicker'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.live-notices'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

@@ -1,7 +1,6 @@
 <?php
 
 use App\Filament\Pages\Reports;
-use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\Equipment\EquipmentItemResource;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
@@ -158,9 +157,9 @@ it('lets a member neither unpin nor open the admin home or panel', function () {
     $this->actingAs($member)->post(route('announcements.unpin', $pin))->assertForbidden();
     expect($pin->fresh()->is_pinned)->toBeTrue();
 
-    $this->actingAs($member)->get('/dashboard')->assertOk()->assertViewIs('dashboard')->assertDontSee('data-admin-sidebar', false);
+    $this->actingAs($member)->get('/dashboard')->assertOk()->assertViewIs('dashboard')->assertDontSee('data-admin-nav', false);
     $this->actingAs($member)->get('/dashboard?branch='.$this->bravo->id)->assertOk()->assertViewIs('dashboard')
-        ->assertViewMissing('counts')->assertDontSee('data-admin-sidebar', false)->assertDontSee('Bravo Branch');
+        ->assertViewMissing('counts')->assertDontSee('data-admin-nav', false)->assertDontSee('Bravo Branch');
     $this->actingAs($member)->get('/admin')->assertRedirect(route('dashboard'));
 });
 
@@ -178,7 +177,7 @@ it('lands admins on the /admin home after login (changed 2026-12-03, admin-panel
 
 it('prints the sidebar links and the header buttons for an admin', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
-        ->assertSee('data-admin-sidebar', false)
+        ->assertSee('data-admin-pills', false)
         ->assertSee('Week board')->assertSee('Join applications')->assertSee('Reports')
         ->assertSee('View homepage as visitor')
         ->assertSee('Add event')->assertSee('New announcement')
@@ -200,19 +199,19 @@ it('shows only the first 8 to-do rows with a Show all toggle', function () {
         ->assertSee('Show all 10');
 });
 
-it('prints one bottom navigation with an aria label and a New announcement + button to the create page', function () {
+it('prints one bottom navigation with an aria label and the raised Scan gear button', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertOk()
         ->assertSee('data-admin-bottom', false)
         ->assertSee('aria-label="Bottom navigation"', false)
-        ->assertSee('href="'.AnnouncementResource::getUrl('create').'" aria-label="New announcement"', false)
+        ->assertSee('href="'.route('equipment.scanner').'" data-nav-item="scan" aria-label="Scan gear"', false)
         ->assertSee('/admin/announcements/create', false);
 });
 
 it('puts Join applications, Gear, Training, Reports and the homepage link in the More sheet', function () {
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
 
-    foreach (['admin-more-bottom', 'admin-more-rail'] as $id) {
+    foreach (['admin-more'] as $id) {
         $sheet = Str::between($html, 'id="'.$id.'" x-show', '</ul>');
 
         expect($sheet)->toContain('role="dialog"')
@@ -227,16 +226,17 @@ it('puts Join applications, Gear, Training, Reports and the homepage link in the
             ->toContain('Reports');
     }
 
-    expect($html)->toContain('aria-controls="admin-more-bottom"')->toContain('aria-controls="admin-more-rail"');
+    expect(substr_count($html, 'aria-controls="admin-more"'))->toBe(3);
 });
 
-it('prints the tablet side rail with Overview, Board, Members, News and More', function () {
+it('prints the tablet side rail with the same names as everywhere else, and More', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertOk()
         ->assertSee('data-admin-rail', false)
         ->assertSee('aria-label="Side navigation"', false)
         ->assertSee('aria-current="page"', false)
-        ->assertSee('News')
+        ->assertSee('Announcements')
+        ->assertDontSee('>News<', false)
         ->assertSee('More');
 });
 
@@ -271,7 +271,7 @@ it('never paints overdue gear red', function () {
 it('traps focus inside the More sheet while it is open', function () {
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
 
-    foreach (['admin-more-bottom', 'admin-more-rail'] as $id) {
+    foreach (['admin-more'] as $id) {
         expect($html)->toMatch('#id="'.$id.'"[^>]*data-focus-trap x-on:keydown\.tab="trap\(\$event\)"#');
     }
     expect($html)->toContain('x-ref="panel"')->toContain('trap(e)');

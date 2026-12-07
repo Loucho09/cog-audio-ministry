@@ -17,6 +17,10 @@
                 if (mode === 'light' || mode === 'dark') { localStorage.setItem('theme', mode); }
                 else { localStorage.removeItem('theme'); }
             });
+            // The admin nav's site theme toggle (x-site.theme-toggle) tells Filament too, so both stay on the same theme.
+            window.addEventListener('theme-saved', function (event) {
+                window.dispatchEvent(new CustomEvent('theme-changed', { detail: event.detail.theme }));
+            });
         } catch (e) {}
     })();
 </script>

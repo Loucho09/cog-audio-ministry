@@ -47,7 +47,7 @@ it('draws its own navigation on /admin and leaves the widgets out', function () 
     $html = $this->actingAs($this->admin)->get('/admin')->assertOk()->getContent();
 
     expect($html)->toContain('data-admin-shell')
-        ->toContain('data-admin-sidebar')
+        ->toContain('data-admin-pills')
         ->toContain('data-admin-rail')
         ->toContain('data-admin-bottom')
         ->toContain('View homepage as visitor')

@@ -1070,3 +1070,127 @@ input.fi-input[type='datetime-local'] {
 .dark .fi-toggle > div {
     background-color: rgb(var(--color-text));
 }
+
+/* ---- 16. One admin navigation + V14 mix look (admin nav fix, 2026-12-07) --------------------------------------------- */
+/* The panel has ->topbar(false) and ->navigation(false): Filament draws no sidebar and no top bar. Every panel page gets the one admin
+   nav (components/admin-nav.blade.php, BODY_START hook): a sticky 64px top bar, a fixed 64px icon rail from 640px, fixed bottom tabs
+   below 640px. The layout clears them here. V14 mix (brain/Decisions/app-redesign-v14-mix.md): cards 16px with a soft shadow and the
+   1px hairline, buttons / filters / tabs / tags as full pills, inputs 12px. Tokens only (tokens.css). Sections 2 and 5 style
+   Filament's sidebar, which is no longer drawn; they are left in place in case the sidebar is turned back on. */
+
+:root {
+    --cog-radius: var(--radius-card);
+    --radius-md: var(--radius-inner);
+    --radius-lg: var(--radius-inner);
+    --radius-xl: var(--radius-card);
+    --radius-2xl: var(--radius-card);
+}
+
+.fi-body > .fi-layout {
+    min-height: calc(100dvh - 4rem);
+}
+
+/* Filament's main column only fades in when its own sidebar script runs; without a sidebar it must simply show. */
+.fi-body .fi-main-ctn {
+    display: flex;
+    opacity: 1;
+}
+
+.fi-main {
+    padding: 0.75rem 1rem calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+    .fi-body > .fi-layout {
+        padding-inline-start: 4rem;
+    }
+
+    .fi-main {
+        padding: 1rem 1.5rem 3rem 1.25rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .fi-main {
+        padding: 1.25rem 2rem 3rem 1.25rem;
+    }
+}
+
+/* Cards: 16px, soft shadow + 1px hairline (the ring). */
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-empty-state:not(.fi-empty-state-not-contained),
+.fi-callout,
+.fi-sc-tabs.fi-contained,
+.fi-sc-wizard.fi-contained,
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window,
+.fi-dropdown-panel,
+.fi-simple-main,
+.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
+    border-radius: var(--radius-card);
+    --tw-shadow: var(--shadow-card);
+    --tw-ring-color: rgb(var(--color-border));
+}
+
+.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
+    box-shadow: var(--shadow-card);
+}
+
+/* Pills: buttons, icon buttons, tags, filter tabs, pagination, the table search. */
+.fi-btn,
+.fi-icon-btn,
+.fi-badge,
+.fi-tabs-item,
+.fi-pagination-item-btn,
+.fi-ta-search-field .fi-input-wrp,
+.fi-dropdown-list-item {
+    border-radius: 9999px;
+}
+
+.fi-tabs:not(.fi-contained) {
+    border-radius: var(--radius-card); /* wraps to two rows on phones, so a card corner, not a full pill */
+    padding: 0.25rem;
+    --tw-shadow: var(--shadow-card);
+}
+
+.fi-tabs-item.fi-active {
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active .fi-icon {
+    color: rgb(var(--color-background));
+}
+
+/* Count tags inside the filled active tab: solid page colour + ink text, so they pass contrast in both themes. */
+.fi-tabs-item.fi-active .fi-badge {
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-text));
+}
+
+/* Inputs and inner tiles: 12px. */
+.fi-input-wrp:not(.fi-ta-search-field .fi-input-wrp),
+.fi-fo-repeater .fi-fo-repeater-item,
+.fi-fo-builder .fi-fo-builder-item,
+.fi-in-repeatable.fi-contained > .fi-in-repeatable-item {
+    border-radius: var(--radius-inner);
+}
+
+/* Soft row hover in tables. */
+.fi-ta-row:hover {
+    background-color: rgb(var(--color-text) / 0.025);
+}
+
+/* Print (QR labels and any admin page): the navigation never prints, and the page uses the full sheet. */
+@media print {
+    [data-admin-nav] {
+        display: none !important;
+    }
+
+    .fi-body > .fi-layout {
+        padding: 0 !important;
+    }
+}

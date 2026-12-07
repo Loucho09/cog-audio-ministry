@@ -18,3 +18,10 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 9 | S2a | Phone user menu is a bottom sheet with a theme row (the rail with the toggle is hidden on phones). | Spec: sheets on phones. |
 | 10 | S2a | Unread dot = LIVE red, first count from `LiveNotices::page()` (no extra query). | Same as the bell. |
 | 11 | S2a | Old `layouts/navigation.blade.php` and `partials/member-b/menu.blade.php` are unused but kept (no deletes). Needs owner. | No deleting files. |
+| 12 | admin nav fix | One source `app/Support/AdminNavigation.php` built from Filament's own navigation (labels, order, icons, visibility, badges unchanged; no permission logic copied). Filament's own nav off (`->navigation(false)`), shared `x-admin-nav` injected with `BODY_START` hook. | Owner bug: 3 different admin menus. |
+| 13 | admin nav fix | Main items: Overview, Week board, Join applications, Members, Announcements, Reports; the rest under one "More" in the existing groups (Roster, Gear & Training, Setup). "News"/"Board" names gone. | Same names at every width. |
+| 14 | admin nav fix | Phone tabs: Overview, Week board, raised Scan, Alerts, More. The old "+ New announcement" tab is gone (still on the Overview header). | Spec bottom tabs. |
+| 15 | admin nav fix | Settings, Log out, "View homepage as visitor" moved to the user menu. | One place for account actions. |
+| 16 | admin nav fix | One badge style: solid `button` blue pill, white mono number. Bell keeps the red unread count (same as member pages). | Owner: one badge style. |
+| 17 | admin nav fix | Week board link is plain `/roster` (no `?branch=`). Overview badge on Filament pages counts the default scope. | One link per item everywhere. |
+| 18 | admin nav fix | Desktop shows the pill nav AND the icon rail (both per spec). | Brief section 4. |
