@@ -303,5 +303,5 @@
         </div>
     </div>
 
-    @include('partials.member-b.menu')
+    {{-- Phone bottom menu now comes from the app shell (x-bottom-tabs); partials/member-b/menu.blade.php is unused. --}}
 </x-app-layout>

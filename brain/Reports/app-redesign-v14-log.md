@@ -12,3 +12,13 @@ Branch: `feature/app-redesign-v14` (from feature/dashboard-redesign 617b4e2).
 Next: S2 shared components, after owner OK.
 Tests: 2212 (2210 pass, 2 skip). Build OK. Committed.
 Need from owner: OK on tokens; OK to edit CLAUDE.md "Brand and content" line.
+
+## 2026-12-07 14:05 — S2a app shell (member layout)
+Changed:
+- new `components/app-shell`, `pill-nav`, `icon-rail`, `bottom-tabs` (top bar, sliding pill nav, 64px rail, phone tabs + raised Scan)
+- `layouts/app.blade.php` uses the shell; `dashboard.blade.php` drops the old member-b bottom menu
+- `tabler-icon` new icons; `lang/en/terms.php` `shell.*` strings
+- `tests/e2e/v14_shots.py` screenshot + console + 360px check script
+Tests: 2212 (2210 pass, 2 skip). Build OK. Pint OK. Playwright member + branch-admin: 0 problems. Committed.
+Choices: see [[app-redesign-v14-auto-choices]] #5-#11.
+Next: owner-reported admin nav bug (3 different admin menus) before S2b.
