@@ -39,3 +39,8 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 30 | S4b | All/Unread tabs filter the rendered page client-side (Alpine; no controller filter exists). Unread = current page (20/page); empty text "No unread notifications here." | No route/controller change. |
 | 31 | S4b | Tabs are `aria-pressed` buttons in a labelled group (not a full tablist). Page strings under new `terms.notices_page` (`terms.inbox` is the admin To-do). | Simple keyboard use; no key clash. |
 | 32 | S4b | `ProfileTest` old 6px console-card assertion on /notifications replaced by the V14 app card assertion. | V14 decision supersedes the 6px rule for app pages. |
+| 33 | S4c | Profile skills chips read `TrainingRecordService::currentSkills()` from the view (same read as the dashboard). | No controller change. |
+| 34 | S4c | `x-toggle-row` disabled rows send nothing (no name, no off value), so a disabled email switch never overwrites the stored setting. | Bug-safe. |
+| 35 | S4c | Profile has 4 separate forms: no sticky bars (would stack), full-width Save on phone. Settings + change password have sticky save above the tabs. | Plainest. |
+| 36 | S4c | Theme/language stay radios in toggle-row style; role chips use `Str::headline` wording; change password keeps the guest centered card. | Not on/off settings; no layout change outside the slice. |
+| 37 | S4c | No /change-password screenshot (only renders when a change is forced; demo accounts not touched). Feature test covers it. | Demo accounts are fixed. |

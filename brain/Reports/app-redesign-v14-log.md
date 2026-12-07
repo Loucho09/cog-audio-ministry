@@ -72,3 +72,13 @@ Changed:
 - new `tests/Feature/NotificationsInboxV14Test.php` (6); `ProfileTest` V14 card assertion
 Tests: 2249 (2247 pass, 2 skip). Build OK. Pint OK. Playwright member + branchadmin /notifications: 0 problems. Committed.
 Next: S4c profile / settings / change password.
+
+## 2026-12-07 18:35 — S4c profile / settings / change password
+Changed:
+- `profile/edit` header card (avatar, branch, role chips), skills chips, app cards; 4 profile partials pill buttons + toggle-row
+- `settings/edit` grouped cards, toggle rows, radio rows, sticky save on phone
+- `auth/change-password` strength hint (visual only) + sticky save
+- `components/toggle-row` disabled rows send nothing, `describedBy`; `lang/en/terms.php` profile_page + password_strength
+- new `ProfileSettingsV14Test`; `ProfileTest`, `QaFull/Step4SwitchesTest`, `Settings/SettingsPageTest` follow new markup
+Tests: 2264 (2262 pass, 2 skip). Build OK. Pint OK. Playwright member + branchadmin /profile /settings: 0 problems. Committed.
+Next: S4d scan + equipment item.

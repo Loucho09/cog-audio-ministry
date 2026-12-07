@@ -156,12 +156,14 @@ test('a member with duty history gets a friendly refusal instead of an error', f
     expect($user->fresh())->not->toBeNull();
 });
 
-test('profile cards are flat console cards and show the role in plain words', function () {
+// V14 mix (brain/Decisions/app-redesign-v14-mix.md) replaced the flat console cards on this page with the app card.
+test('profile cards are V14 app cards and show the role in plain words', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->get('/profile')->assertOk()
-        ->assertSee('<dd class="text-text/70">Member</dd>', false)
-        ->assertSee('rounded-console border border-text/15 bg-surface p-6 sm:p-8', false);
+        ->assertSee('data-card="app"', false)
+        ->assertSee('rounded-card', false)
+        ->assertSeeInOrder(['data-role-chip', 'Member'], false);
 });
 
 // V14 mix (brain/Decisions/app-redesign-v14-mix.md) replaced the console radius on this page with the app card.

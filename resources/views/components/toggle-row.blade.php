@@ -12,7 +12,8 @@
         value        value sent when on (default "1")
         offValue     when set, a hidden field sends this value when the switch is off (e.g. "0")
         id           input id (default: derived from the name)
-        disabled     greys the row out
+        disabled     greys the row out and sends nothing (no name, no off value), so a save keeps the stored choice
+        describedBy  extra element ids for aria-describedby (e.g. a note that explains why the row is disabled)
 --}}
 @props([
     'name',
@@ -24,10 +25,12 @@
     'offValue' => null,
     'id' => null,
     'disabled' => false,
+    'describedBy' => null,
 ])
 
 @php
     $id = $id ?: 'toggle-'.trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
+    $describedBy = trim((filled($description) ? $id.'-desc ' : '').($describedBy ?? ''));
 @endphp
 
 <label for="{{ $id }}" data-toggle-row {{ $attributes->class([
@@ -48,7 +51,7 @@
         @endif
     </span>
 
-    @if ($offValue !== null)
+    @if ($offValue !== null && ! $disabled)
         <input type="hidden" name="{{ $name }}" value="{{ $offValue }}">
     @endif
 
@@ -57,10 +60,10 @@
             type="checkbox"
             role="switch"
             id="{{ $id }}"
-            name="{{ $name }}"
+            @unless ($disabled) name="{{ $name }}" @endunless
             value="{{ $value }}"
             aria-labelledby="{{ $id }}-title"
-            @if (filled($description)) aria-describedby="{{ $id }}-desc" @endif
+            @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
             @checked($checked)
             @disabled($disabled)
             class="peer sr-only"
