@@ -106,3 +106,9 @@ Changed: `roster/board.blade.php` (app column cards, status pills, x-sheet picke
 Tests: 2278 (2276 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin /roster: 0 problems; admin nav still identical; phone sheet shot `built/branchadmin-roster-sheet-390-light.png`. Committed.
 Not built: desktop drag-and-drop (needs new endpoint, Backlog).
 Next: S5b QR labels (screen only).
+
+## 2026-12-07 19:33 — S5b QR labels (screen only)
+Changed: `equipment/labels.blade.php` (screen toolbar card, preview card; print block untouched), `lang/en/terms.php` (2 strings), `tailwind.admin-home.config.js` (content paths), `EquipmentLabelsTest` (+1).
+Print check: before/after print-media screenshots byte-identical (light + dark); PDF 1 page, same size (6 bytes differ = creation date).
+Tests: 2279 (2277 pass, 2 skip) on rerun; agent's run had the known MailMarkdownEscapeTest parallel flake. Build OK. Pint OK. Playwright 390/834/1440 light+dark: no console errors, no sideways scroll; admin nav identical. Committed.
+Next: S6a Filament panel + admin-skin tokens.

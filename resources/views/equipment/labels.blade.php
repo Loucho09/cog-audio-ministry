@@ -37,17 +37,34 @@
         [x-cloak] { display: none !important; }
         @media screen and (min-width: 640px) { .cog-labels-screen { padding-left: 4rem; } }
         @media screen and (max-width: 639.98px) { .cog-labels-screen { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); } }
+        /* V14 screen shell (screen only, never in print): theme page, toolbar card, and the sheet shown as paper in a soft card.
+           The paper stays white in dark mode too, so the preview matches the printed stickers. */
+        @media screen {
+            body { background-color: rgb(var(--color-background)); }
+            .cog-labels-wrap { max-width: 48rem; margin: 0 auto; padding: 1rem; }
+            .cog-labels-paper { margin-top: 1rem; overflow-x: auto; border: 1px solid rgb(var(--color-border)); border-radius: var(--radius-card); background-color: white; box-shadow: var(--shadow-card); }
+        }
+        @media print { [data-labels-toolbar] { display: none; } }
     </style>
 </head>
 <body>
     <x-admin-nav current="equipment-item" />
 
     <div class="cog-labels-screen">
-    <div class="bar">
-        <p>{{ trans_choice(':count label|:count labels', $labels->count()) }}</p>
-        <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+    <div class="cog-labels-wrap">
+    <div class="cog-admin-home" data-labels-toolbar>
+        <x-card look="app" data-labels-card>
+            <p class="font-mono text-xs uppercase tracking-[0.12em] text-text/70">{{ trans_choice(':count label|:count labels', $labels->count()) }}</p>
+            <h1 class="mt-1 text-2xl font-semibold text-text">{{ __('terms.things.gear_stickers') }}</h1>
+            <p class="mt-2 text-sm text-text/80">{{ __('terms.gear.stickers_hint') }}</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+                <x-button look="app" class="flex-1 sm:flex-none" onclick="window.print()" data-labels-print>{{ __('Print') }}</x-button>
+                <x-button look="app" variant="ghost" class="whitespace-nowrap" :href="\App\Filament\Resources\Equipment\EquipmentItemResource::getUrl('index')">{{ __('terms.gear.back_to_gear') }}</x-button>
+            </div>
+        </x-card>
     </div>
 
+    <div class="cog-labels-paper">
     <main class="sheet">
         @foreach ($labels as $label)
             <section class="label" aria-label="{{ $label['item']->name }}">
@@ -61,6 +78,8 @@
             </section>
         @endforeach
     </main>
+    </div>
+    </div>
     </div>
 </body>
 </html>

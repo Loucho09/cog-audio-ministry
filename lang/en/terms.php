@@ -525,6 +525,8 @@ return [
         'note_hint' => 'Example: the left cable is missing.',
         'return_for_them' => 'Bring back for them',
         'stickers_pick' => 'Pick the gear you want stickers for, then choose Print gear stickers.',
+        'stickers_hint' => 'Print on A4 paper at 100% scale, then cut along the dashed lines.',
+        'back_to_gear' => 'Back to gear',
         'scan_title' => 'Scan gear',
         'scan_lead' => 'Point the camera at the QR sticker, or type the code printed under it.',
         'help_title' => 'Need help?',
