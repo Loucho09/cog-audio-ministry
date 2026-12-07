@@ -277,6 +277,16 @@ return [
         'days_off' => "Days I can't serve",
         'my_training' => 'My training',
         'my_profile' => 'My profile',
+        // V14 member dashboard (S4a).
+        'greeting' => ':greeting, :name',
+        'stats' => 'My numbers',
+        'stat_duties' => 'Duties left this month',
+        'stat_cover' => 'Waiting for cover',
+        'stat_gear' => 'Items borrowed',
+        'next_duty' => 'Next duty',
+        'next_duty_empty' => 'No duty coming up. Your branch admin will assign you.',
+        'next_duty_answer' => 'Answer this duty',
+        'next_duty_all' => 'See all my duties',
     ],
 
     // App shell V14 (components/app-shell, pill-nav, icon-rail, bottom-tabs): top bar, icon rail, phone tabs.

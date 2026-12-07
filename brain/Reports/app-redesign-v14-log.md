@@ -54,3 +54,13 @@ Changed:
 - `tests/Feature/DarkModeTest.php` 5-page wiring dataset
 Tests: 2235 (2233 pass, 2 skip). Build OK. Pint OK. Playwright member `/ /dashboard`, branchadmin `/admin /roster`: 0 problems; click check: wipe runs, instant under reduced motion, no console errors. Mid-wipe shots `built/theme-wipe-*-1440.png`. Committed.
 Next: S4a member dashboard.
+
+## 2026-12-07 17:45 — S4a member dashboard
+Changed:
+- `dashboard.blade.php` new top layout (greeting, pinned blue card, stat tiles, 1/2/3-col grid), old sidebar + double phone padding removed
+- `partials/member-b/` header, pinned, todo, week, gear, updates, announcements restyled; new `next-duty`
+- `lang/en/terms.php` 9 `terms.home.*`; new `tests/Feature/MemberDashboardV14Test.php` (8); `MemberDashboardBTest` 2 tests follow the shell rail
+- `tests/e2e/v14_shots.py` scrolls through the page before full-page shots in `--motion` mode
+Tests: 2243 (2241 pass, 2 skip). Build OK. Pint OK. Playwright member /dashboard: 0 problems. Committed.
+Polish for S7: lower-section buttons (cover, availability) still square corners.
+Next: S4b notifications.
