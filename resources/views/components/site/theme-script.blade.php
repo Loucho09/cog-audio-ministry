@@ -26,5 +26,30 @@
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
         } catch (e) {}
+
+        // Dark-mode circle wipe (V14 mix): the one shared theme switch animation, used by every theme toggle (site navbar,
+        // member app shell, admin navigation, Filament pages). apply(wiping) must switch the theme synchronously.
+        // The new theme grows as a circle from `origin` (the clicked button); CSS in resources/css/theme-wipe.css.
+        // Reduced motion or no View Transitions support: apply(false) runs at once (instant switch).
+        window.cogThemeWipe = function (origin, apply) {
+            var root = document.documentElement;
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce || typeof document.startViewTransition !== 'function') { apply(false); return; }
+            var w = window.innerWidth, h = window.innerHeight;
+            var box = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+            var x = box && box.width ? box.left + box.width / 2 : w / 2;
+            var y = box && box.height ? box.top + box.height / 2 : h / 2;
+            root.style.setProperty('--wipe-x', x + 'px');
+            root.style.setProperty('--wipe-y', y + 'px');
+            root.style.setProperty('--wipe-r', Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 'px');
+            root.classList.add('theme-wipe');
+            var done = function () {
+                root.classList.remove('theme-wipe');
+                ['--wipe-x', '--wipe-y', '--wipe-r'].forEach(function (p) { root.style.removeProperty(p); });
+            };
+            try {
+                document.startViewTransition(function () { apply(true); }).finished.then(done, done);
+            } catch (e) { done(); apply(false); }
+        };
     })();
 </script>

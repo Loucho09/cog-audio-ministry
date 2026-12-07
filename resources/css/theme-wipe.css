@@ -1,0 +1,29 @@
+/* Dark-mode circle wipe (V14 mix, brain/Decisions/app-redesign-v14-mix.md). Shared by the site (app.css) and the admin
+   panel skin (filament/admin-skin.css). window.cogThemeWipe (components/site/theme-script) adds html.theme-wipe and sets
+   --wipe-x / --wipe-y / --wipe-r, then runs the switch inside document.startViewTransition. The new theme grows as a circle
+   from the clicked toggle; the old snapshot stays still (no cross-fade, no page-change fade). Only while html.theme-wipe is
+   set, so page-change transitions keep their own fade. Reduced motion or no View Transitions: the script switches instantly. */
+html.theme-wipe::view-transition-old(root),
+html.theme-wipe::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-wipe::view-transition-new(root) {
+    animation: theme-wipe var(--motion-wipe) var(--ease-out-soft) both;
+}
+
+@keyframes theme-wipe {
+    from {
+        clip-path: circle(0 at var(--wipe-x) var(--wipe-y));
+    }
+    to {
+        clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-wipe::view-transition-new(root) {
+        animation: none !important;
+    }
+}

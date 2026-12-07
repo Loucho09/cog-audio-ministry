@@ -12,6 +12,7 @@
  * PostCSS plugin would claim it).
  */
 @import '../tokens.css';
+@import '../theme-wipe.css';
 
 /* ---- 1. Base: radius, fonts, page ------------------------------------------------------------------------------ */
 

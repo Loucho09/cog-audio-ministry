@@ -3,6 +3,7 @@
 <button
     type="button"
     data-theme-toggle
+    data-theme-wipe
     @auth
         data-theme-save-url="{{ route('settings.update') }}"
     @endauth
@@ -16,23 +17,32 @@
                 if (!saved) { this.apply(e.matches); }
             });
         },
-        apply(dark) {
+        apply(dark, tween = true) {
             const root = document.documentElement;
             this.dark = dark;
-            // Short colour tween (~400ms). Class is removed after 450ms; never set on first load.
-            root.classList.add('theme-transition');
-            clearTimeout(window.__themeTransitionTimer);
-            window.__themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 450);
+            // Short colour tween (~400ms) when there is no circle wipe. Class is removed after 450ms; never set on first load.
+            if (tween) {
+                root.classList.add('theme-transition');
+                clearTimeout(window.__themeTransitionTimer);
+                window.__themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 450);
+            }
             root.classList.toggle('dark', dark);
             root.style.colorScheme = dark ? 'dark' : 'light';
             // Lets slice 5 tween the 3D lights with the page.
             window.dispatchEvent(new CustomEvent('theme-change', { detail: { dark } }));
         },
         toggle() {
-            this.apply(!this.dark);
-            const theme = this.dark ? 'dark' : 'light';
-            try { localStorage.setItem('theme', theme); } catch (e) {}
-            window.dispatchEvent(new CustomEvent('theme-saved', { detail: { theme } }));
+            const dark = !this.dark;
+            const theme = dark ? 'dark' : 'light';
+            // The shared circle wipe (window.cogThemeWipe, components/site/theme-script) grows the new theme from this button.
+            // Everything that changes the page (incl. Filament's theme via theme-saved) runs inside the switch callback,
+            // so the old snapshot is still the old theme. Instant switch when the wipe is unavailable.
+            const run = (wiping) => {
+                this.apply(dark, !wiping);
+                try { localStorage.setItem('theme', theme); } catch (e) {}
+                window.dispatchEvent(new CustomEvent('theme-saved', { detail: { theme } }));
+            };
+            if (typeof window.cogThemeWipe === 'function') { window.cogThemeWipe(this.$el, run); } else { run(false); }
             // Signed in: save to the account in the background (Settings > Appearance). On success, mark it synced
             // (see theme-script); a failure keeps the local choice and changes nothing else.
             const url = this.$el.dataset.themeSaveUrl;

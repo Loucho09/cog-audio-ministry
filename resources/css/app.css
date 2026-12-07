@@ -4,6 +4,9 @@
 /* Brand tokens (:root light, .dark navy) and the self-hosted @font-face rules: shared with the admin panel skin. */
 @import './tokens.css';
 
+/* Dark-mode circle wipe from the theme toggle: shared with the admin panel skin. */
+@import './theme-wipe.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
