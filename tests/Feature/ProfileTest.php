@@ -164,11 +164,13 @@ test('profile cards are flat console cards and show the role in plain words', fu
         ->assertSee('rounded-console border border-text/15 bg-surface p-6 sm:p-8', false);
 });
 
-test('the notifications page uses the console radius', function () {
+// V14 mix (brain/Decisions/app-redesign-v14-mix.md) replaced the console radius on this page with the app card.
+test('the notifications page uses the V14 app card', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->get('/notifications')->assertOk()
-        ->assertSee('rounded-console border border-text/15 bg-surface p-2 sm:p-3', false);
+        ->assertSee('data-card="app"', false)
+        ->assertSee('rounded-card', false);
 });
 
 test('member pages and the sign-in page use only the console radius', function (string $path, bool $signedIn) {

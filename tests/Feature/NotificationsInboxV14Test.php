@@ -1,0 +1,73 @@
+<?php
+
+use App\Models\Branch;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+// V14 notifications page (S4b): All / Unread tabs, Today / Earlier groups, mark-all-read pill, empty states.
+
+beforeEach(function () {
+    $this->travelTo(Carbon::parse('2026-12-07 15:00', config('app.timezone')));
+    $this->branch = Branch::factory()->create();
+});
+
+function inboxNote(User $user, string $message, Carbon $at, bool $read = false): void
+{
+    $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'App\\Notifications\\DutyAssigned',
+        'data' => ['type' => 'duty_assigned', 'message' => $message, 'url' => route('dashboard')],
+        'read_at' => $read ? $at : null,
+        'created_at' => $at,
+        'updated_at' => $at,
+    ]);
+}
+
+it('shows tabs, groups rows by Today and Earlier, and posts mark-all-read to the same route', function (string $role) {
+    $user = match ($role) {
+        'member' => User::factory()->member($this->branch)->create(),
+        'branch-admin' => User::factory()->branchAdmin($this->branch)->create(),
+        'super-admin' => User::factory()->superAdmin()->create(),
+    };
+    inboxNote($user, 'Fresh today note', now()->subHour());
+    inboxNote($user, 'Old read note', now()->subDays(3), read: true);
+
+    $html = $this->actingAs($user)->get(route('notifications.index'))->assertOk()
+        ->assertSee('data-inbox-tabs', false)
+        ->assertSeeInOrder(['All', 'Unread'])
+        ->assertSeeInOrder(['Today', 'Fresh today note', 'Earlier', 'Old read note'])
+        ->assertSee('action="'.route('notifications.read-all').'"', false)
+        ->assertSee('Mark all as read')
+        ->assertSee('bg-signal', false)
+        ->getContent();
+
+    expect(substr_count($html, 'data-group="today"'))->toBe(1)
+        ->and(substr_count($html, 'data-group="earlier"'))->toBe(1)
+        ->and($html)->not->toContain('data-empty="unread"');
+})->with(['member', 'branch-admin', 'super-admin']);
+
+it('shows the empty state with no tabs and no mark-all button when there are no notifications', function () {
+    $member = User::factory()->member($this->branch)->create();
+
+    $this->actingAs($member)->get(route('notifications.index'))->assertOk()
+        ->assertSee('data-empty="all"', false)
+        ->assertSee("You're all caught up.")
+        ->assertDontSee('data-inbox-tabs', false)
+        ->assertDontSee('Mark all');
+});
+
+it('shows the no-unread empty state for the Unread tab when everything is read', function () {
+    $member = User::factory()->member($this->branch)->create();
+    inboxNote($member, 'Already seen', now()->subDays(2), read: true);
+
+    $this->actingAs($member)->get(route('notifications.index'))->assertOk()
+        ->assertSee('data-empty="unread"', false)
+        ->assertSee('No unread notifications here.')
+        ->assertDontSee('data-group="today"', false)
+        ->assertDontSee('Mark all');
+});
+
+it('sends guests to login', function () {
+    $this->get(route('notifications.index'))->assertRedirect(route('login'));
+});

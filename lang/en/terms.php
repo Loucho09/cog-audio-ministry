@@ -716,6 +716,19 @@ return [
         'duty_time' => 'Duty: :time',
     ],
 
+    // Notifications page (V14 inbox): tabs, day groups and empty states.
+    'notices_page' => [
+        'lead' => 'Duty updates, swaps and news for you.',
+        'filter' => 'Show notifications',
+        'all' => 'All',
+        'unread' => 'Unread',
+        'today' => 'Today',
+        'earlier' => 'Earlier',
+        'empty_hint' => 'New duty updates and news will show up here.',
+        'no_unread' => 'No unread notifications here.',
+        'no_unread_hint' => 'Pick All to see the ones you have read.',
+    ],
+
     // Live notification pop-up (x-live-notices) and the bell badge that follows it.
     'live' => [
         'region' => 'New notifications',

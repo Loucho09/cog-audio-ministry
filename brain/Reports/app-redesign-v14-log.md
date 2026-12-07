@@ -64,3 +64,11 @@ Changed:
 Tests: 2243 (2241 pass, 2 skip). Build OK. Pint OK. Playwright member /dashboard: 0 problems. Committed.
 Polish for S7: lower-section buttons (cover, availability) still square corners.
 Next: S4b notifications.
+
+## 2026-12-07 18:10 — S4b notifications
+Changed:
+- `notifications/index.blade.php` messages-style app card, All/Unread pill tabs, Today/Earlier groups, empty states
+- `components/notification-item` optional `look="app"` (bell dropdown unchanged); `lang/en/terms.php` `notices_page`
+- new `tests/Feature/NotificationsInboxV14Test.php` (6); `ProfileTest` V14 card assertion
+Tests: 2249 (2247 pass, 2 skip). Build OK. Pint OK. Playwright member + branchadmin /notifications: 0 problems. Committed.
+Next: S4c profile / settings / change password.
