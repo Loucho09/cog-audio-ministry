@@ -279,6 +279,25 @@ return [
         'my_profile' => 'My profile',
     ],
 
+    // App shell V14 (components/app-shell, pill-nav, icon-rail, bottom-tabs): top bar, icon rail, phone tabs.
+    'shell' => [
+        'main_nav' => 'Main',
+        'rail' => 'Pages',
+        'tabs' => 'Bottom navigation',
+        'dashboard' => 'Dashboard',
+        'duties' => 'Duties',
+        'notifications' => 'Notifications',
+        'profile' => 'Profile',
+        'admin' => 'Admin',
+        'home' => 'Home',
+        'alerts' => 'Alerts',
+        'me' => 'Me',
+        'new' => '(new)',
+        'account_menu' => 'Account menu for :name',
+        'close_menu' => 'Close menu',
+        'theme' => 'Dark mode',
+    ],
+
     // Admin home (resources/views/dashboard-admin.blade.php, partials/admin-home/*).
     'admin_home' => [
         'menu' => 'Admin menu',
