@@ -313,3 +313,4 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Roster legend `terms.board.legend` says "red = can't make it" but declined seats are blue (pre-existing wording mismatch). Owner to confirm new wording.
 - Roster drag-and-drop on desktop (V14 brief) not built: needs a new endpoint that returns eligible members for a dragged seat. Needs owner OK (new route).
 - Members list (and other lists with a custom empty state): a search or filter with no hits still shows the "No members yet / Approve a join application ..." empty text. Suggest a separate "No matches. Clear the search or filters." text when a search/filter is on (resource change, V14 S6c found it). Owner to confirm wording.
+- Event View page (`/admin/events/{id}`) is the disabled edit form (grey boxes). A read-only details list like the join application view would read better (resource PHP change, V14 S6d skinned it as one card only). Owner to confirm.
