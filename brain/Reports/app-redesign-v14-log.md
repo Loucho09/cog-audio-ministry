@@ -46,3 +46,11 @@ Changed:
 - new `tests/Feature/AppComponentsTest.php` (10)
 Tests: 2229 (2227 pass, 2 skip) on rerun; first run had a parallel-only flake in MailMarkdownEscapeTest (passes alone, Backlog). Build OK. Pint OK. Playwright member `/ /dashboard /profile` + visitor `/dev/kit`: 0 problems. Committed.
 Next: S3 theme circle wipe (site + admin).
+
+## 2026-12-07 17:10 — S3 theme circle wipe
+Changed:
+- `site/theme-script` shared `cogThemeWipe()`; `site/theme-toggle` uses it (`data-theme-wipe`)
+- new `resources/css/theme-wipe.css`, imported by `app.css` + `filament/admin-skin.css`
+- `tests/Feature/DarkModeTest.php` 5-page wiring dataset
+Tests: 2235 (2233 pass, 2 skip). Build OK. Pint OK. Playwright member `/ /dashboard`, branchadmin `/admin /roster`: 0 problems; click check: wipe runs, instant under reduced motion, no console errors. Mid-wipe shots `built/theme-wipe-*-1440.png`. Committed.
+Next: S4a member dashboard.
