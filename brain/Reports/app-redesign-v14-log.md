@@ -131,3 +131,14 @@ Tests: 2288 (2286 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + sup
 Choices: [[app-redesign-v14-auto-choices]] #52-#57.
 Polish for S7: live pop-up toasts still 6px corners.
 Next: S6c List pages.
+
+## 2026-12-07 23:43 — S6c List pages
+Changed:
+- `filament/admin-skin.css`: new section 17 (rows, bulk strip, LIVE-red destructive buttons / menu items / dialog icon, roomier pill menu items, round page pills with ink current page, pill per-page + phone sort pickers); scrim alias reads the new token; phone row button centred without `transform` (fixes the ⋮ menu opening under the next row on phones)
+- `tokens.css`: `--scrim` per theme (dark scrim was invisible on navy)
+- new `tests/Feature/Admin/AdminListPagesV14Test.php` (7: skin rules + tokens only, phone actions no transform, branch admin list + cross-branch hidden, super admin all branches, member/visitor denied)
+Admin nav untouched (nav-same check: 0 problems).
+Dialog check (S6a leftover): Join applications row ⋮ menu + Reject confirm dialog opened and cancelled (no data changed) at 1440/834/390, light + dark, both admin roles: 16px window, lift shadow, scrim light `console`/40, dark slate-950/70.
+Tests: 2295 (2293 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin `/admin/join-applications /admin/users /admin/equipment /admin/events /admin/announcements`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6c/` (incl. `states-*` menu, dialog, bulk, empty). Not committed (run brief).
+Choices: [[app-redesign-v14-auto-choices]] #58-#63.
+Next: S6d Forms.
