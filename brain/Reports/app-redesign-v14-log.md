@@ -142,3 +142,13 @@ Dialog check (S6a leftover): Join applications row ⋮ menu + Reject confirm dia
 Tests: 2295 (2293 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin `/admin/join-applications /admin/users /admin/equipment /admin/events /admin/announcements`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6c/` (incl. `states-*` menu, dialog, bulk, empty). Not committed (run brief).
 Choices: [[app-redesign-v14-auto-choices]] #58-#63.
 Next: S6d Forms.
+
+## 2026-12-08 00:07 — S6d Create / edit / view forms
+Changed:
+- `filament/admin-skin.css`: new section 18 (16px fields below 640px incl. mono dates and select search; LIVE-red validation message, edge and label; dashed 12px upload zone with a primary "Browse"; repeater rows as page-colour inner tiles, LIVE-red delete, primary outline "Add a spot"; switch on = `button` blue; mono console labels on read-only details; the event View form in one card; fieldsets; hairline above one-card form actions from 640px). Section 15 phone Save band: sticky below 640px only, card-footer look (round bottom) in one-card forms, page-wide band on the page colour in section-card forms (side overhang fixed).
+- new `tests/Feature/Admin/AdminFormsV14Test.php` (6: skin rules + tokens only, phone sticky band, branch admin own-branch edit, cross-branch event edit / view + join application view 404, super admin any branch + details + create, member/visitor denied)
+No published Filament views, no resource PHP. Admin nav untouched.
+Validation check: empty Create on gear (browser `required` check off in the test browser only): server errors shown in LIVE red at 390 light and 1440 dark; nothing saved (gear count 40 before and after). No upload or Save done.
+Tests: 2301 (2299 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin `/admin/events/2/edit /admin/join-applications/1` + superadmin `/admin/equipment/create /admin/events/1`, 390/834/1440 light+dark + 360: 0 problems. Extra check (no shots kept): superadmin gallery/announcement/team create, service/member/gear/branch edit; branchadmin gear edit, training create: 0 problems (branchadmin `/admin/skills/create` is 403 by policy, as expected). Screens `built/s6d/` (26, incl. `states-*` validation). Not committed (run brief).
+Choices: [[app-redesign-v14-auto-choices]] #64-#72. Parked: event View as a details list (Backlog "Needs owner").
+Next: S6e Reports.
