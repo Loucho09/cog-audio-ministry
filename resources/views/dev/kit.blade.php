@@ -116,6 +116,52 @@
                         </div>
                     </div>
                 </section>
+
+                <section aria-labelledby="kit-app">
+                    <h2 id="kit-app" class="t-label">CH 04 — App components (V14)</h2>
+
+                    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                        <x-stat-tile data-enter label="Duties this month" :value="12" trend="+3 from last month" trend-direction="up" />
+                        <x-stat-tile data-enter label="Accepted" :value="92.5" :decimals="1" suffix="%" tone="primary" hint="Of every duty you were given." />
+                        <x-stat-tile data-enter label="Open swaps" :value="0" hint="Nothing to do right now." />
+                    </div>
+
+                    <div class="mt-6 grid gap-4 md:grid-cols-2">
+                        <x-card look="app" interactive data-enter>
+                            <p class="t-label">Card controls</p>
+                            <form method="POST" action="#" class="mt-2 divide-y divide-border" x-on:submit.prevent>
+                                <x-toggle-row name="email_alerts" title="Email alerts" description="Get an email when you are given a duty." icon="mail" checked off-value="0" />
+                                <x-toggle-row name="reminders" title="Reminders" description="A reminder the day before you serve." icon="bell" />
+                                <x-toggle-row name="locked" title="Locked setting" description="This one cannot be changed here." icon="lock" disabled />
+                            </form>
+                        </x-card>
+
+                        <x-card look="app" data-enter>
+                            <p class="t-label">Buttons and sheet</p>
+                            <div class="mt-4 flex flex-wrap gap-3">
+                                <x-button look="app">Save</x-button>
+                                <x-button look="app" variant="ghost">Cancel</x-button>
+                            </div>
+                            <x-sheet id="kit-sheet" title="Filters" class="mt-4">
+                                <x-slot:trigger>
+                                    <x-button look="app" variant="ghost" x-on:click="show($el)" aria-haspopup="dialog" aria-controls="kit-sheet">Open sheet</x-button>
+                                </x-slot:trigger>
+                                <p class="text-body">Bottom sheet on a phone, a dialog on bigger screens. Press Escape or tap outside to close.</p>
+                                <div class="mt-4">
+                                    <x-toggle-row name="only_mine" title="Only my duties" icon="user" />
+                                </div>
+                                <x-slot:footer>
+                                    <x-button look="app" class="w-full" x-on:click="hide()">Show results</x-button>
+                                </x-slot:footer>
+                            </x-sheet>
+                        </x-card>
+                    </div>
+
+                    <div class="mt-6 grid gap-4 md:grid-cols-2">
+                        <x-skeleton look="app" variant="card" :lines="3" />
+                        <x-skeleton look="app" variant="block" height="9rem" />
+                    </div>
+                </section>
             </main>
         </div>
     </body>

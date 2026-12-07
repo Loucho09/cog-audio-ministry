@@ -9,10 +9,14 @@ import joinForm from './join-form';
 import equipmentScanner from './equipment-scanner';
 import { lockScroll, unlockScroll } from './scroll-lock';
 import { initLazyRoots } from './alpine-lazy';
+import sheet from './sheet';
+import { initCountUp, initPageEnter } from './app-motion';
 
 window.Alpine = Alpine;
 Alpine.data('joinForm', joinForm);
 Alpine.data('equipmentScanner', equipmentScanner);
+// <x-sheet>: bottom sheet on phones, dialog on larger screens (V14 app pages).
+Alpine.data('sheet', sheet);
 // $scrollLock.lock() / .unlock(): shared page scroll lock for overlays (mobile menu; the join form imports it directly).
 Alpine.magic('scrollLock', () => ({ lock: lockScroll, unlock: unlockScroll }));
 
@@ -22,7 +26,7 @@ initLazyRoots(Alpine);
 
 // Each init is isolated so one failure never breaks the others (e.g. leaves buttons or content stuck).
 // Order matters: the submit guard's double-submit block must run before the progress bar's submit listener.
-[initReveal, initSubmitGuard, initPageProgress, initNextService].forEach((init) => {
+[initReveal, initSubmitGuard, initPageProgress, initNextService, initCountUp, initPageEnter].forEach((init) => {
     try {
         init();
     } catch (error) {

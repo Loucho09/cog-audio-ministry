@@ -5,7 +5,10 @@
     // hero-outline: outline on the hero surface (ink in light and dark, see app.css hero tokens).
     'variant' => 'primary',
     // Fader underline on hover (real pointers only, see app.css .btn-underline). Off for the hero's See Service Times.
-    'underline' => true,
+    // Null = on for the homepage look, off for look="app".
+    'underline' => null,
+    // null: homepage look (rounded-console). app: V14 member/admin pages (full pill, no fader underline by default).
+    'look' => null,
 ])
 
 @php
@@ -17,8 +20,10 @@
         default => 'bg-primary-dark text-white hover:brightness-110',
     };
 
+    $underline = $underline ?? ($look !== 'app');
+
     $classes = [
-        'group relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-console px-6',
+        'group relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden '.($look === 'app' ? 'rounded-full' : 'rounded-console').' px-6',
         'font-mono text-sm font-medium uppercase tracking-[0.12em] transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         $variantClasses,

@@ -15,6 +15,7 @@
         width, height: CSS lengths ("12rem", "60%", "120px") or numbers (px). Anything else is ignored.
         lines: how many text lines (line and card variants only, 1 to 6)
         class: extra classes on the wrapper
+        look: null (homepage, rounded-console) | app (V14 member/admin pages: rounded-card, soft shadow on the card variant)
 
     Do not use it where nothing loads async: server-rendered content arrives complete.
 --}}
@@ -24,6 +25,7 @@
     'height' => null,
     'lines' => 1,
     'class' => null,
+    'look' => null,
 ])
 
 @php
@@ -62,7 +64,7 @@
             aria-hidden="true"
             data-skeleton="block"
             @if ($style !== '') style="{{ $style }}" @endif
-            {{ $attributes->class(['skeleton rounded-console', $height ? '' : 'h-24', $width ? '' : 'w-full', $class]) }}
+            {{ $attributes->class(['skeleton', $look === 'app' ? 'rounded-card' : 'rounded-console', $height ? '' : 'h-24', $width ? '' : 'w-full', $class]) }}
         ></div>
         @break
 
@@ -80,7 +82,7 @@
             aria-hidden="true"
             data-skeleton="card"
             @if ($style !== '') style="{{ $style }}" @endif
-            {{ $attributes->class(['rounded-console border border-text/15 bg-surface p-6', $width ? '' : 'w-full', $class]) }}
+            {{ $attributes->class([$look === 'app' ? 'rounded-card border border-border bg-surface p-5 shadow-card sm:p-6' : 'rounded-console border border-text/15 bg-surface p-6', $width ? '' : 'w-full', $class]) }}
         >
             <div class="skeleton skeleton-text h-5 w-1/2"></div>
             <div class="mt-5 space-y-3">

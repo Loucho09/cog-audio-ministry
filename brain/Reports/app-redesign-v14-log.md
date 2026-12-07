@@ -37,3 +37,12 @@ Changed:
 - tests: new `AdminNavigationUnifiedTest` (7), `tests/e2e/v14_admin_nav_same.py`; 7 existing admin tests updated for new markers
 Tests: 2219 (2216 pass, 2 skip, 1 known flake TrainingResourceTest, passes alone, Backlog). Build OK. Pint OK. Playwright branchadmin 7 + superadmin 9 pages: 0 problems. Menu identical on every page at 390/834/1440. Screens: `docs/design/app-redesign-v14/built/admin-nav-fix/`. Committed.
 Next: S2b (stat tile, toggle row, sheet, card/button/skeleton).
+
+## 2026-12-07 16:50 — S2b shared components
+Changed:
+- new `components/stat-tile`, `toggle-row`, `sheet`; `resources/js/sheet.js`, `app-motion.js` (count-up once); `app.js` registers them
+- `app.css` `.app-lift` hover lift (desktop mouse, not reduced motion) + `[data-enter]` CSS fade-up stagger
+- `card`, `button`, `skeleton` new `look="app"` prop (homepage output unchanged); `terms.sheet.close`; `/dev/kit` CH 04 demo
+- new `tests/Feature/AppComponentsTest.php` (10)
+Tests: 2229 (2227 pass, 2 skip) on rerun; first run had a parallel-only flake in MailMarkdownEscapeTest (passes alone, Backlog). Build OK. Pint OK. Playwright member `/ /dashboard /profile` + visitor `/dev/kit`: 0 problems. Committed.
+Next: S3 theme circle wipe (site + admin).

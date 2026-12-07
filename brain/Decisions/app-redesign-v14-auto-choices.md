@@ -25,3 +25,7 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 16 | admin nav fix | One badge style: solid `button` blue pill, white mono number. Bell keeps the red unread count (same as member pages). | Owner: one badge style. |
 | 17 | admin nav fix | Week board link is plain `/roster` (no `?branch=`). Overview badge on Filament pages counts the default scope. | One link per item everywhere. |
 | 18 | admin nav fix | Desktop shows the pill nav AND the icon rail (both per spec). | Brief section 4. |
+| 19 | S2b | V14 look is opt-in via `look="app"` on `x-card`, `x-button`, `x-skeleton` (+ `interactive` on card for hover lift). Homepage output byte-identical (checked; one test locks it). | `variant` already used for shape/colour; homepage must not change. |
+| 20 | S2b | `x-sheet` is a new component; the S2a/admin-nav menus keep their own sheets (tests rely on their markup). Sheet moves to the end of body; forms must sit inside it. | No behaviour change to the menus. |
+| 21 | S2b | Page entrance is CSS-only `[data-enter]` (stagger by sibling, cap 8) so content shows if JS fails; count-up animates a hidden copy, screen readers get the fixed number. | Robust + accessible. |
+| 22 | S2b | Stat number = heading colour, `tone="primary"` for blue; up-trend `primary-dark` light / `primary` dark (light primary too faint for small text). | Contrast; no green. |
