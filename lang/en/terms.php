@@ -280,6 +280,11 @@ return [
     ],
 
     // App shell V14 (components/app-shell, pill-nav, icon-rail, bottom-tabs): top bar, icon rail, phone tabs.
+    // <x-sheet> (V14 app pages).
+    'sheet' => [
+        'close' => 'Close',
+    ],
+
     'shell' => [
         'main_nav' => 'Main',
         'rail' => 'Pages',

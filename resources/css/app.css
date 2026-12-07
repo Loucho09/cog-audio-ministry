@@ -423,6 +423,52 @@
     }
 }
 
+/* V14 app pages (brain/Decisions/app-redesign-v14-mix.md). Homepage never uses these.
+   .app-lift: hover lift -3px + shadow-lift on interactive cards, desktop pointers only, never with reduced motion.
+   [data-enter]: page entrance, items fade up 12px with a stagger of --motion-stagger per sibling (or style="--enter-i: N").
+   Pure CSS, so content still appears when JS fails; fill-mode backwards keeps no transform after the end (hover lift works).
+   resources/js/app-motion.js marks items data-entered when done so the entrance never replays. Reduced motion: nothing. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .app-lift {
+        transition:
+            transform var(--motion-base) var(--ease-out-soft),
+            box-shadow var(--motion-base) var(--ease-out-soft);
+    }
+
+    .app-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lift);
+    }
+}
+
+@keyframes app-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-enter]:not([data-entered]) {
+        animation: app-enter var(--motion-slow) var(--ease-out-soft) backwards;
+        animation-delay: calc(var(--enter-i, 0) * var(--motion-stagger));
+    }
+
+    [data-enter]:nth-child(2) { --enter-i: 1; }
+    [data-enter]:nth-child(3) { --enter-i: 2; }
+    [data-enter]:nth-child(4) { --enter-i: 3; }
+    [data-enter]:nth-child(5) { --enter-i: 4; }
+    [data-enter]:nth-child(6) { --enter-i: 5; }
+    [data-enter]:nth-child(7) { --enter-i: 6; }
+    [data-enter]:nth-child(8) { --enter-i: 7; }
+    [data-enter]:nth-child(n + 9) { --enter-i: 8; }
+}
+
 /* Scroll reveal (resources/js/reveal.js). Elements with data-reveal fade in and rise 8px once they scroll
    into view (~400ms). Only hidden when <html> has the "js" class (added by components/site/theme-script
    before first paint) AND the user has no reduced-motion preference, so content is never hidden without
