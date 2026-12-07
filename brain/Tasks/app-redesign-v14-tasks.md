@@ -16,5 +16,5 @@ Rule per slice: <=5 files where possible, `php artisan test` green, pint, build,
 - [x] S6b Overview
 - [x] S6c List pages
 - [x] S6d Create / Edit / View forms
-- [ ] S6e Reports
+- [x] S6e Reports
 - [ ] S7 Final QA (screenshots 390/834/1440 light+dark, 360 no h-scroll, web design guidelines audit, reviewer, brain-keeper)
