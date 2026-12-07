@@ -91,3 +91,8 @@ Changed:
 - new `tests/Feature/Equipment/ScanV14LayoutTest.php` (4)
 Tests: 2268 (2266 pass, 2 skip). Build OK. Pint OK. Playwright member /scan + /e/{token}: 0 problems (headless shows no-camera state). Committed.
 Next: S4e confirm-password + verify-email.
+
+## 2026-12-07 19:25 — S4e confirm password + verify email
+Changed: `auth/confirm-password` (x-password-input, pill), `auth/verify-email` (pill resend/log out, aria-live status); new `tests/Feature/AuthCardsV14Test.php`.
+Tests: 2273 (2271 pass, 2 skip). Build OK. Pint OK. Playwright member /confirm-password + visitor /login: 0 problems. Committed.
+Next: S5a roster board.

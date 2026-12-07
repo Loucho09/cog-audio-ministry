@@ -48,3 +48,5 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 39 | S4d | Items have no photo field: icon by category (mic, headphones, cable/power, else mixer). | No schema change. |
 | 40 | S4d | No "Report problem" route exists: that action is the existing "Damaged" return tile (LIVE red); "Missing a part" warn orange; "Good" solid blue. Free item shows Borrow only. | Only real actions. |
 | 41 | S4d | Return-state (tiles) screenshot not taken: borrowing in the browser would change demo data. Feature test covers it. | Demo data untouched. |
+| 42 | S4e | Confirm-password and verify-email keep the login card (guest layout `rounded-console`), V14 only inside the card (pill buttons, inner intro box, password show/hide). Changing the guest layout would change login/register/reset too. | Brief: "same auth card style as login". |
+| 43 | S4e | No /verify-email screenshot: demo accounts are verified (redirect); feature test with an unverified user covers it. | Demo accounts untouched. |
