@@ -75,6 +75,9 @@ final class AdminNavigation
      * Filament's navigation, built fresh for this render: the panel caches it per request (and per app instance in tests),
      * which would keep an old active item or badge.
      *
+     * Relies on Filament internals (checked on filament/filament 5.12): the panel's NavigationManager is a container
+     * singleton. If an upgrade renames or rebinds it, AdminNavigationUnifiedTest (items per role) must catch it.
+     *
      * @return array<NavigationGroup>
      */
     private function filamentNavigation(): array
