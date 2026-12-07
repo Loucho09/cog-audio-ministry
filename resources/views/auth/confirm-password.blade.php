@@ -1,24 +1,24 @@
 <x-guest-layout :title="__('Confirm password')">
-    <p class="text-sm leading-relaxed text-text/70">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </p>
+    {{-- V14 S4e: same guest card as login and change password; app pills, 16px inputs, show/hide password. --}}
+    <div class="mb-5 rounded-inner border border-border bg-background p-4 text-sm leading-relaxed text-body">
+        <p>{{ __('This is a secure area of the application. Please confirm your password before continuing.') }}</p>
+    </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}" class="mt-6 space-y-5" data-submit-guard>
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-5" data-submit-guard>
         @csrf
         {{-- Hidden username so password managers know which account this password is for (no name: not submitted). --}}
         <input type="text" autocomplete="username" value="{{ auth()->user()->email }}" hidden readonly>
 
-        <!-- Password -->
         <div>
             <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="mt-1" type="password" name="password" required autocomplete="current-password" />
+            <x-password-input id="password" name="password" autocomplete="current-password" required autofocus />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <div class="flex justify-end pt-2">
-            <x-primary-button class="w-full sm:w-auto" :loading-text="__('Confirming…')">
-                {{ __('Confirm') }}
-            </x-primary-button>
+            <x-button look="app" type="submit" class="w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+                <x-loading-label :loading-text="__('Confirming…')">{{ __('Confirm') }}</x-loading-label>
+            </x-button>
         </div>
     </form>
 </x-guest-layout>
