@@ -50,3 +50,6 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 41 | S4d | Return-state (tiles) screenshot not taken: borrowing in the browser would change demo data. Feature test covers it. | Demo data untouched. |
 | 42 | S4e | Confirm-password and verify-email keep the login card (guest layout `rounded-console`), V14 only inside the card (pill buttons, inner intro box, password show/hide). Changing the guest layout would change login/register/reset too. | Brief: "same auth card style as login". |
 | 43 | S4e | No /verify-email screenshot: demo accounts are verified (redirect); feature test with an unverified user covers it. | Demo accounts untouched. |
+| 44 | S5a | One app card per service column in week order (not regrouped by day) so existing board markup/tests stay. Tags: red = cover waiting, orange = open seats, full = blue count only; no `signal` "next" marker (would need new wording). | Reuse existing wording. |
+| 45 | S5a | No drag-and-drop: eligible members are computed per seat by the server (`?pick=`), so DnD needs a new endpoint. Click/tap assign unchanged. | No route/controller changes. |
+| 46 | S5a | Seat picker is an `x-sheet` (bottom sheet on phone, dialog from 640px) opened by `?pick=`; same assign/guest forms. First focus on the spot line so the phone keyboard doesn't cover the list. | Spec: sheet on phone. |
