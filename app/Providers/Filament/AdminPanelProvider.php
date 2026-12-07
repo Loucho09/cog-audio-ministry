@@ -66,6 +66,8 @@ class AdminPanelProvider extends PanelProvider
             // Admin nav fix (2026-12-07, V14 mix): Filament's own top bar and sidebar are off. Every panel page renders the one admin
             // navigation (x-admin-nav, BODY_START hook below), the same component as /roster and /dashboard. Its items still come from
             // this panel's navigation (App\Support\AdminNavigation reads Filament::getNavigation()), so groups and permissions stay here.
+            // V14 S6a: that shared nav IS the pill top bar + 64px icon rail, so ->sidebarCollapsibleOnDesktop() is not used (it would
+            // bring back Filament's own sidebar as a second menu). V14 radius / shadow / scrim tokens: admin-skin.css section 1.
             ->topbar(false)
             ->navigation(false)
             // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
