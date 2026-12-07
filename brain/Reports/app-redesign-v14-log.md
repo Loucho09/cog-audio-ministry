@@ -152,3 +152,13 @@ Validation check: empty Create on gear (browser `required` check off in the test
 Tests: 2301 (2299 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin `/admin/events/2/edit /admin/join-applications/1` + superadmin `/admin/equipment/create /admin/events/1`, 390/834/1440 light+dark + 360: 0 problems. Extra check (no shots kept): superadmin gallery/announcement/team create, service/member/gear/branch edit; branchadmin gear edit, training create: 0 problems (branchadmin `/admin/skills/create` is 403 by policy, as expected). Screens `built/s6d/` (26, incl. `states-*` validation). Not committed (run brief).
 Choices: [[app-redesign-v14-auto-choices]] #64-#72. Parked: event View as a details list (Backlog "Needs owner").
 Next: S6e Reports.
+
+## 2026-12-08 00:16 — S6e Reports
+Changed:
+- `filament/pages/reports.blade.php` (our own view, scoped `.cog-admin-home` build): Overview look. 16px cards + soft shadow, pill fields (16px on phone, one column), primary outline "Download CSV" pills, CH 01-05 as stat tiles (sr-only value + count-up), decorative reply-rate meter per member (phone; next to "Replied" from `lg`), phone "no reply" count `warn` when above 0, hairline table rows with a soft hover. Entrance on first load only (not after a filter change). Wording, columns, filters, data and downloads unchanged. No PHP, no skin CSS, no published Filament views.
+- new `tests/Feature/Admin/AdminReportsV14Test.php` (8: cards + pills, stat tiles count-up, meter, no entrance replay on filter change, branch admin own branch only, super admin all branches + picker, both CSVs still download, member/visitor blocked)
+Admin nav untouched.
+Export check: `DutyReport` untouched; md5 of both CSVs (3 admin accounts, fixed period) identical before and after. Reports has no print styles; the admin print block is unchanged.
+Tests: 2309 (2307 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin `/admin/reports`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6e/` (12). Not committed (run brief).
+Choices: [[app-redesign-v14-auto-choices]] #73-#78. Parked: `fputcsv` deprecation warning in `DutyReport` (Backlog "Needs owner").
+Next: S7 Final QA.
