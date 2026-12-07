@@ -1,5 +1,5 @@
 {{--
-    One seat on the week board: icon + who + a state word, so state is never colour alone.
+    One seat on the week board: icon + who + a state word, so state is never colour alone. V14: a full pill (rounded-full).
     States (App\Support\Seat): yes = blue (said yes), waiting = grey outline, declined and empty = blue dashed (needs someone),
     like the phone board's Assign spot. Red is for covers only (brain/Decisions/admin-red-only-covers.md). Tones are the brand-only set (no green, no amber). With href it is a 44px+ link (used to open the picker), otherwise a box.
     Class names are written out in full so Tailwind keeps them (brain/Decisions/tailwind-literal-class-names.md).
@@ -20,12 +20,12 @@
     $who = $seat->name();
     $label = $who ? $who.' · '.$seat->role->name : $seat->role->name;
     $ring = $selected ? 'ring-2 ring-primary' : '';
-    $base = 'flex min-h-11 w-full items-start gap-2 rounded-console px-3 py-2 text-left '.$boxClasses.' '.$ring;
+    $base = 'flex min-h-11 w-full items-center gap-2 rounded-full px-4 py-2 text-left '.$boxClasses.' '.$ring;
 @endphp
 
 @if (filled($href))
     <a href="{{ $href }}" aria-label="{{ $label }}: {{ $word }}" @if ($selected) aria-current="true" @endif class="{{ $base }} transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
-        <x-tabler-icon :name="$icon" class="mt-0.5 h-4 w-4 shrink-0 {{ $wordClasses }}" />
+        <x-tabler-icon :name="$icon" class="h-4 w-4 shrink-0 {{ $wordClasses }}" />
         <span class="min-w-0">
             <span class="block break-words text-sm font-semibold leading-snug text-text">{{ $label }}</span>
             <span class="block font-mono text-xs uppercase tracking-[0.12em] {{ $wordClasses }}">{{ $word }}</span>
@@ -33,7 +33,7 @@
     </a>
 @else
     <div class="{{ $base }}">
-        <x-tabler-icon :name="$icon" class="mt-0.5 h-4 w-4 shrink-0 {{ $wordClasses }}" />
+        <x-tabler-icon :name="$icon" class="h-4 w-4 shrink-0 {{ $wordClasses }}" />
         <span class="min-w-0">
             <span class="block break-words text-sm font-semibold leading-snug text-text">{{ $label }}</span>
             <span class="block font-mono text-xs uppercase tracking-[0.12em] {{ $wordClasses }}">{{ $word }}</span>

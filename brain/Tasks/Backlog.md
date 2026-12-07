@@ -310,3 +310,5 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Delete unused `resources/views/partials/member-b/sidebar.blade.php` (V14 S4a). Needs owner OK.
 - Owner check: V14 dashboard tile labels "Duties left this month" and "Waiting for cover" (see [[app-redesign-v14-auto-choices]] #26).
 - Profile Name field has `autofocus` (pre-existing): on phones the keyboard may open on load. Consider removing autofocus on /profile.
+- Roster legend `terms.board.legend` says "red = can't make it" but declined seats are blue (pre-existing wording mismatch). Owner to confirm new wording.
+- Roster drag-and-drop on desktop (V14 brief) not built: needs a new endpoint that returns eligible members for a dragged seat. Needs owner OK (new route).

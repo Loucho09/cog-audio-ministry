@@ -96,3 +96,13 @@ Next: S4e confirm-password + verify-email.
 Changed: `auth/confirm-password` (x-password-input, pill), `auth/verify-email` (pill resend/log out, aria-live status); new `tests/Feature/AuthCardsV14Test.php`.
 Tests: 2273 (2271 pass, 2 skip). Build OK. Pint OK. Playwright member /confirm-password + visitor /login: 0 problems. Committed.
 Next: S5a roster board.
+
+## 2026-12-07 18:58 — Time correction + S5a pause
+Note: the headings "17:45" to "19:25" above were estimated, not read from the clock. They are too late. In real clock time S4a to S4e were committed between about 17:10 and 18:40. From here on, times come from the system clock.
+S5a roster board: the agent stopped early on the 5-hour usage limit before editing any file (tree clean). Resumed after the reset.
+
+## 2026-12-07 19:18 — S5a roster board
+Changed: `roster/board.blade.php` (app column cards, status pills, x-sheet picker, phone snap scroller + chips), `components/seat-chip` (full pill); new `tests/Feature/Admin/WeekBoardV14Test.php` (5).
+Tests: 2278 (2276 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin /roster: 0 problems; admin nav still identical; phone sheet shot `built/branchadmin-roster-sheet-390-light.png`. Committed.
+Not built: desktop drag-and-drop (needs new endpoint, Backlog).
+Next: S5b QR labels (screen only).
