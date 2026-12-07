@@ -1,5 +1,5 @@
 # App redesign "V14 mix"
-Status: in progress
+Status: done (built and reviewed 2026-12-08; awaiting owner browser check + merge)
 Phase: 7 (post-launch polish; restyle only)
 Goal: Restyle every logged-in member page and the whole admin panel to the layout and motion of the "Dashboard V14" reference video, in COG brand colors. Phone must feel like an app (bottom tab bar, sheets, big tap targets).
 Users: member | branch-admin | super-admin
@@ -24,3 +24,9 @@ Brief: `docs/app-redesign-v14-prompt.md`. References: `docs/design/app-redesign-
 - All pages above use the shell, both themes, 390/834/1440 screenshots saved.
 - No hex outside `tokens.css`, no green, no gradients. QR labels print as before.
 - Tests green; brain-keeper updated the index.
+
+## Result
+- Slices S1-S7 built on `feature/app-redesign-v14` (2026-12-08). Not merged; owner merges after the browser check.
+- Final suite: 2313 tests (2311 pass, 2 skip). Pint clean, build OK.
+- Progress log: [[app-redesign-v14-log]]. Auto choices: [[app-redesign-v14-auto-choices]].
+- Open owner questions: Backlog "Needs owner: app redesign V14".

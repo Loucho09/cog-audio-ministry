@@ -170,12 +170,14 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[mobile-pass]]: mobile pass for the homepage and nav (375-430px, then 768px), built on `feature/mobile-pass` 2026-12-05, committed (c8ff576, 92ac90d, 82b6758), not merged, owner phone check pending; decisions [[mobile-pass-judgment-calls]]
 - [[mobile-perf]]: lazy Alpine roots (join form, gallery lightbox) and console first fit for mobile Lighthouse; committed on `feature/mobile-perf` (dd3c5a3, 995f066), stacked on `feature/mobile-pass`, not merged; owner merges; production Lighthouse pending
 - [[duty-ux-simple]]: Simple UX duty flows (week board, two-button card, cover request), built 2026-12-01 on `feature/duty-ux-simple`, merged to main; owner check pending
+- [[app-redesign-v14]]: V14 "mix" restyle of member pages, `/roster` and the whole `/admin` panel (S1-S7 done 2026-12-08 on `feature/app-redesign-v14`, not merged; owner browser check pending; log [[app-redesign-v14-log]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
 - [[release-v1-progress]]: release v1 run progress log (2026-12-04)
 - [[prod-rehearsal-2026-12-05]]: local production rehearsal of LAUNCH-DAY.md steps (2026-12-05)
 - [[session-2026-12-05-finish-run]]: status sync with git, Roadmap and Index update, mobile pass record (2026-12-05)
+- [[app-redesign-v14-log]]: V14 app redesign progress log, S1-S7, reviewer wrap-up and owner browser check list (2026-12-08)
 - `docs/launch-checklist.md` (repo file, not a vault note): tick-list for launch steps, pointing to `LAUNCH-DAY.md`; full `.env` key list with no secrets (2026-12-05)
 
 ## Folders
