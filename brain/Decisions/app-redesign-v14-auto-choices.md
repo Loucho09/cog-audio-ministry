@@ -36,3 +36,6 @@ The owner asked (2026-12-07) to finish all remaining V14 slices without stopping
 | 27 | S4a | Next duty card shows date/time/role/status and links to the reply/duties list; the accept/decline/cover forms stay where they were (not duplicated). | No form changes. |
 | 28 | S4a | Only one blue hero card (the pinned one); the to-do card is white. "Waiting for cover" tile stays neutral (no orange `warn` tone on stat tile). | One hero; small scope. |
 | 29 | S4a | Old `partials/member-b/sidebar.blade.php` no longer used, kept (delete = Needs owner). | No deletes. |
+| 30 | S4b | All/Unread tabs filter the rendered page client-side (Alpine; no controller filter exists). Unread = current page (20/page); empty text "No unread notifications here." | No route/controller change. |
+| 31 | S4b | Tabs are `aria-pressed` buttons in a labelled group (not a full tablist). Page strings under new `terms.notices_page` (`terms.inbox` is the admin To-do). | Simple keyboard use; no key clash. |
+| 32 | S4b | `ProfileTest` old 6px console-card assertion on /notifications replaced by the V14 app card assertion. | V14 decision supersedes the 6px rule for app pages. |

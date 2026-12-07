@@ -1,4 +1,5 @@
-@props(['notification'])
+{{-- Default: bell dropdown row. look="app": V14 notifications page row (rounder, signal unread dot). --}}
+@props(['notification', 'look' => null])
 
 @php
     $unread = is_null($notification->read_at);
@@ -14,7 +15,12 @@
     @csrf
     <button
         type="submit"
-        class="flex min-h-11 w-full items-start gap-3 rounded-console px-3 py-3 text-left transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+        @class([
+            'flex min-h-11 w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2',
+            'rounded-console focus-visible:ring-primary-dark' => $look !== 'app',
+            'min-h-14 rounded-card focus-visible:ring-signal sm:px-4' => $look === 'app',
+            'bg-signal/5' => $look === 'app' && $unread,
+        ])
     >
         <x-notification-icon :type="$data['type'] ?? null" />
         <span class="min-w-0 flex-1">
@@ -34,7 +40,7 @@
             @endif
         </span>
         @if ($unread)
-            <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+            <span @class(['mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full', 'bg-accent' => $look !== 'app', 'bg-signal' => $look === 'app']) aria-hidden="true"></span>
         @endif
     </button>
 </form>
