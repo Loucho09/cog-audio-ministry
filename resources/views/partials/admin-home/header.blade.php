@@ -1,4 +1,4 @@
-{{-- Admin home header (design lock). Phone (below md): mono "ADMIN · BRANCH" + "Hi, name" with the round bell on the right, then the h1; no buttons
+{{-- Admin home header (design lock). Phone (below md): mono "ADMIN · BRANCH" + "Hi, name" (the bell is in the admin nav top bar), then the h1; no buttons
      (the "+" in the bottom menu replaces them). Tablet (md to xl): "Good morning, name · branch", h1, then Add event + New announcement on their own row.
      PC (xl): "Good morning, name · Dec 1 – 7", h1, the two buttons on the right. The h1 number is the To do count.
      Uses $inbox, $weekRange, $greeting, $links, $where. --}}
@@ -13,7 +13,6 @@
             <p class="font-mono text-[0.6875rem] tracking-[0.06em] text-body">{{ __('terms.admin_home.admin_label', ['where' => mb_strtoupper($where)]) }}</p>
             <p class="truncate text-lg font-bold leading-tight text-text">{{ __('terms.admin_home.hi', ['name' => $firstName]) }}</p>
         </div>
-        <x-notification-bell variant="round" />
     </div>
 
     <div class="flex min-w-0 flex-col gap-0.5">

@@ -53,7 +53,7 @@ it('maps status colours like the admin home tags: blue good, orange needs action
         ->and($colors)->not->toContain(Color::Amber);
 });
 
-it('draws the design-lock chrome on every admin page: brand text, page kicker, homepage link, rail and bottom bar, no top bar', function () {
+it('draws the one admin nav on every admin page: brand text, page kicker, homepage link, rail and bottom bar, no Filament top bar', function () {
     $branch = Branch::factory()->create(['name' => 'Alpha Branch']);
 
     $html = $this->actingAs(User::factory()->branchAdmin($branch)->create())->get('/admin/events')
@@ -62,8 +62,8 @@ it('draws the design-lock chrome on every admin page: brand text, page kicker, h
         ->assertSee('data-page-kicker', false)
         ->assertSee('data-preview-site-link', false)
         ->assertSee('View homepage as visitor')
-        ->assertSee('data-fi-rail', false)
-        ->assertSee('data-fi-bottom', false)
+        ->assertSee('data-admin-rail', false)
+        ->assertSee('data-admin-bottom', false)
         ->assertSee('All admin pages')
         ->getContent();
 
@@ -75,17 +75,17 @@ it('draws the design-lock chrome on every admin page: brand text, page kicker, h
 function moreSheet(User $user): string
 {
     return str(test()->actingAs($user)->get('/admin/events')->assertOk()->getContent())
-        ->after('id="fi-admin-more"')->toString();
+        ->after('id="admin-more"')->toString();
 }
 
 it('lists the full admin menu in the More sheet for a branch admin (no Branches)', function () {
     expect(moreSheet(User::factory()->branchAdmin(Branch::factory()->create())->create()))
-        ->toContain('Covers &amp; swaps')->toContain('Skills')->toContain('Log out')
-        ->not->toContain('<span>Branches</span>');
+        ->toContain('Covers &amp; swaps')->toContain('Skills')
+        ->not->toContain('<span data-nav-label>Branches</span>');
 });
 
 it('lists Branches in the More sheet for the super admin', function () {
-    expect(moreSheet(User::factory()->superAdmin()->create()))->toContain('<span>Branches</span>');
+    expect(moreSheet(User::factory()->superAdmin()->create()))->toContain('<span data-nav-label>Branches</span>');
 });
 
 it('stacks every admin table into cards on phones', function () {

@@ -105,9 +105,15 @@ class AdminHome
     {
         return $this->shell(
             $admin, $branch, $current,
-            $this->todo->for($admin, $branch)->whereIn('kind', self::TODO_KINDS)->count(),
+            $this->todoCount($admin, $branch),
             $this->overview->counts($admin, $branch)->applications,
         );
+    }
+
+    /** The To do count on the admin home: the Overview badge in the admin menu (App\Support\AdminNavigation). $branch must be authorized. */
+    public function todoCount(User $admin, ?Branch $branch): int
+    {
+        return $this->todo->for($admin, $branch)->whereIn('kind', self::TODO_KINDS)->count();
     }
 
     private function shell(User $admin, ?Branch $branch, string $current, int $todoCount, int $applications): array

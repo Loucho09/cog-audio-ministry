@@ -22,3 +22,18 @@ Changed:
 Tests: 2212 (2210 pass, 2 skip). Build OK. Pint OK. Playwright member + branch-admin: 0 problems. Committed.
 Choices: see [[app-redesign-v14-auto-choices]] #5-#11.
 Next: owner-reported admin nav bug (3 different admin menus) before S2b.
+
+## 2026-12-07 14:10 — Update to owner
+1. Slices done: S1, S2a (+ commit 957cd1f). Left: admin nav fix (in progress), S2b, S3, S4a-e, S5a-b, S6a-e, S7.
+2. Files: app-shell, pill-nav, icon-rail, bottom-tabs (new); layouts/app, dashboard, tabler-icon, lang terms; tests/e2e/v14_shots.py.
+3. Tests 2210 pass / 2 skip; build OK; Playwright 0 problems.
+4. Next: owner bug "3 different admin navigations" -> one admin nav source for Filament, /admin, /roster, labels (feature-lead building).
+
+## 2026-12-07 15:45 — Admin nav fix (owner bug: 3 different admin menus)
+Changed:
+- new `app/Support/AdminNavigation.php` (one source) + `components/admin-nav.blade.php` (top bar, rail, phone tabs, one More sheet)
+- `AdminPanelProvider` Filament nav off + BODY_START hook; `admin-shell`, `admin-layout`, `overview`, `equipment/labels` (screen only, print untouched), `admin-home/header`, `filament/head`
+- `admin-skin.css` section 16 V14 look (16px cards, soft shadow, pills); `admin-home.css`, `tailwind.admin-home.config.js`; `AdminHome::todoCount()`
+- tests: new `AdminNavigationUnifiedTest` (7), `tests/e2e/v14_admin_nav_same.py`; 7 existing admin tests updated for new markers
+Tests: 2219 (2216 pass, 2 skip, 1 known flake TrainingResourceTest, passes alone, Backlog). Build OK. Pint OK. Playwright branchadmin 7 + superadmin 9 pages: 0 problems. Menu identical on every page at 390/834/1440. Screens: `docs/design/app-redesign-v14/built/admin-nav-fix/`. Committed.
+Next: S2b (stat tile, toggle row, sheet, card/button/skeleton).

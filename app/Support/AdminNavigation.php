@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Support;
+
+use App\Filament\Pages\Overview;
+use App\Models\Branch;
+use App\Models\User;
+use App\Services\AdminHome;
+use BackedEnum;
+use Filament\Facades\Filament;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
+use Filament\Navigation\NavigationManager;
+use Filament\Support\Enums\IconSize;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
+
+/**
+ * The one admin menu (admin nav fix, 2026-12-07). Every admin page (all Filament pages, /roster, /dashboard for admins,
+ * /admin/equipment/labels) renders it with x-admin-nav, so the items never change between pages.
+ *
+ * Items, labels, order, icons and who may see them come from the Filament panel's own navigation (each resource's /
+ * page's navigationLabel, navigationSort, navigationIcon, navigationGroup, shouldRegisterNavigation() and canAccess()),
+ * so no permission logic lives here. Badges: each resource's getNavigationBadge(); Overview = the admin To do count
+ * (AdminHome). Items without a group are the "main" items (pill nav, rail); grouped items go under "More".
+ */
+final class AdminNavigation
+{
+    public function __construct(private AdminHome $home) {}
+
+    /**
+     * @param  ?Branch  $branch  branch the page is scoped to (already authorized by the caller); null = the user's default
+     *                           (own branch for a branch-admin, all branches for the super-admin)
+     * @param  ?string  $current  item key to mark active when the route is not a Filament page (overview | week-board | equipment-item ...)
+     * @param  ?int  $todoCount  the Overview badge when the page already counted it
+     * @return array{main: list<array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool}>, groups: array<string, list<array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool}>>, where: string}
+     */
+    public function for(User $user, ?Branch $branch = null, ?string $current = null, ?int $todoCount = null): array
+    {
+        $isSuper = $user->hasRole('super-admin');
+        $branch ??= $isSuper ? null : $user->branch;
+        $current = $current === 'board' ? 'week-board' : $current;
+        $todoCount ??= $this->home->todoCount($user, $branch);
+
+        $main = [];
+        $groups = [];
+
+        foreach ($this->filamentNavigation() as $group) {
+            $items = collect($group->getItems())
+                ->filter(fn (NavigationItem $item): bool => $item->isVisible())
+                ->map(fn (NavigationItem $item): array => $this->item($item, $current, $todoCount))
+                ->values()
+                ->all();
+
+            if ($items === []) {
+                continue;
+            }
+
+            $label = (string) $group->getLabel();
+            if ($label === '') {
+                $main = array_merge($main, $items);
+            } else {
+                $groups[$label] = $items;
+            }
+        }
+
+        return [
+            'main' => $main,
+            'groups' => $groups,
+            'where' => $branch?->name ?? ($isSuper ? __('terms.inbox.all_branches') : ''),
+        ];
+    }
+
+    /**
+     * Filament's navigation, built fresh for this render: the panel caches it per request (and per app instance in tests),
+     * which would keep an old active item or badge.
+     *
+     * @return array<NavigationGroup>
+     */
+    private function filamentNavigation(): array
+    {
+        app()->forgetInstance(NavigationManager::class);
+
+        return Filament::getPanel('admin')->getNavigation();
+    }
+
+    /** @return array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool} */
+    private function item(NavigationItem $item, ?string $current, int $todoCount): array
+    {
+        $rawKey = $item->getKey();
+        $key = class_exists($rawKey)
+            ? Str::of(class_basename($rawKey))->beforeLast('Resource')->kebab()->toString()
+            : Str::slug($rawKey);
+
+        $badge = $key === Str::kebab(class_basename(Overview::class))
+            ? ($todoCount > 0 ? (string) $todoCount : null)
+            : $item->getBadge();
+
+        return [
+            'key' => $key,
+            'label' => (string) $item->getLabel(),
+            'url' => (string) $item->getUrl(),
+            'icon' => $this->icon($item->getIcon()),
+            'badge' => filled($badge) ? (string) $badge : null,
+            'active' => $current !== null ? $key === $current : $item->isActive(),
+        ];
+    }
+
+    /** Blade Icons name (heroicon-o-*) for svg(): works on Filament and plain Blade pages alike. */
+    private function icon(mixed $icon): string
+    {
+        return match (true) {
+            $icon instanceof Heroicon => $icon->getIconForSize(IconSize::Medium),
+            $icon instanceof BackedEnum => (string) $icon->value,
+            is_string($icon) && $icon !== '' => $icon,
+            default => Heroicon::OutlinedSquares2x2->getIconForSize(IconSize::Medium),
+        };
+    }
+}

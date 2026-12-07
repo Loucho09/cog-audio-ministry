@@ -19,13 +19,15 @@ it('renders the More sheet from the Filament navigation for a branch-admin, on /
     foreach (['/admin', '/dashboard'] as $url) {
         $html = $this->actingAs($admin)->get($url)->assertOk()->getContent();
 
-        foreach (['admin-more-bottom', 'admin-more-rail'] as $id) {
+        foreach (['admin-more'] as $id) {
             expect(msSheet($html, $id))
                 ->toContain('href="'.AnnouncementResource::getUrl('index').'"')
                 ->toContain('href="'.JoinApplicationResource::getUrl('index').'"')
-                ->toContain('href="'.route('settings.edit').'"')
                 ->not->toContain('href="'.BranchResource::getUrl('index').'"');
         }
+
+        // Settings and Log out moved to the user menu (one admin nav, 2026-12-07).
+        expect(Str::between($html, 'id="admin-user-menu"', '</ul>'))->toContain('href="'.route('settings.edit').'"')->toContain('Log out');
     }
 });
 
@@ -35,7 +37,7 @@ it('renders the More sheet for the super-admin, including super-admin pages', fu
     foreach (['/admin', '/dashboard'] as $url) {
         $html = $this->actingAs($super)->get($url)->assertOk()->getContent();
 
-        expect(msSheet($html, 'admin-more-bottom'))
+        expect(msSheet($html, 'admin-more'))
             ->toContain('href="'.AnnouncementResource::getUrl('index').'"')
             ->toContain('href="'.BranchResource::getUrl('index').'"');
     }

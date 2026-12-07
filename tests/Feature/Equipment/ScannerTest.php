@@ -97,11 +97,11 @@ it('shows the Scan gear link on the member dashboard, even with no loans', funct
         ->assertSee('href="'.route('equipment.scanner').'"', false);
 });
 
-it('puts Scan gear in the admin More sheet (not the old dashboard gear card)', function () {
+it('puts Scan gear in the admin bottom tabs (not the old dashboard gear card)', function () {
     $admin = User::factory()->branchAdmin($this->branch)->create();
 
     $html = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
 
     expect($html)->not->toContain('aria-labelledby="borrowed-heading"')
-        ->and(Str::betweenFirst($html, 'id="admin-more-bottom"', '</ul>'))->toContain('href="'.route('equipment.scanner').'"');
+        ->and(Str::betweenFirst($html, 'data-admin-bottom', '</nav>'))->toContain('href="'.route('equipment.scanner').'" data-nav-item="scan"');
 });
