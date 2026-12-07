@@ -4,12 +4,13 @@
             {{ __('Delete my account') }}
         </h2>
 
-        <p class="mt-1 text-sm text-text/70">
+        <p class="mt-1 text-sm text-body">
             {{ __('This deletes your account for good. It cannot be undone.') }}
         </p>
     </header>
 
     <x-danger-button
+        class="w-full !rounded-full sm:w-auto"
         x-data=""
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
     >{{ __('Delete my account') }}</x-danger-button>
@@ -42,11 +43,11 @@
             </div>
 
             <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
+                <x-secondary-button class="!rounded-full" x-on:click="$dispatch('close')">
                     {{ __('Cancel') }}
                 </x-secondary-button>
 
-                <x-danger-button :loading-text="__('Deleting…')">
+                <x-danger-button class="!rounded-full" :loading-text="__('Deleting…')">
                     {{ __('Delete my account') }}
                 </x-danger-button>
             </div>

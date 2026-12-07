@@ -130,7 +130,7 @@ test('with every email off in the profile, the switches are disabled and saving 
     $this->actingAs($user)->get('/settings')
         ->assertSee('data-emails-locked', false)
         ->assertDontSee('name="emails[duty]"', false)
-        ->assertSee('aria-describedby="emails_duty_hint emails-master-off-note"', false);
+        ->assertSee('aria-describedby="emails_duty-desc emails-master-off-note"', false);
 
     // The page then posts no emails[...] keys, so the saved choices stay as they were.
     $this->patch('/settings', ['theme' => 'dark'])->assertSessionHasNoErrors();

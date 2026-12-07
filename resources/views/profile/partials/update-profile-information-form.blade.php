@@ -4,7 +4,7 @@
             {{ __('Your details') }}
         </h2>
 
-        <p class="mt-1 text-sm text-text/70">
+        <p class="mt-1 text-sm text-body">
             {{ __('Your name and email.') }}
         </p>
     </header>
@@ -54,7 +54,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-4">
-            <x-primary-button :loading-text="__('Saving…')">{{ __('Save') }}</x-primary-button>
+            <x-button look="app" type="submit" class="w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto"><x-loading-label :loading-text="__('Saving…')">{{ __('Save') }}</x-loading-label></x-button>
 
             @if (session('status') === 'profile-updated')
                 <p

@@ -741,4 +741,24 @@ return [
         'more' => 'More new notifications came in.',
         'see_all' => 'See all',
     ],
+
+    // V14 profile page (resources/views/profile/edit.blade.php).
+    'profile_page' => [
+        'lead' => 'Your details, your skills and how we reach you.',
+        'branch' => 'Branch',
+        'no_branch' => 'No branch yet',
+        'roles' => 'Role',
+        'skills_label' => 'Training',
+        'skills_heading' => 'My skills',
+        'skills_empty' => 'No training recorded yet. Your branch admin adds it after a session.',
+    ],
+
+    // Change password page: plain hint while typing. Visual only; the server rules decide.
+    'password_strength' => [
+        'label' => 'Password check',
+        'min' => 'Use at least :min characters.',
+        'letter' => 'Add a letter.',
+        'number' => 'Add a number.',
+        'good' => 'Looks good. Type it again below.',
+    ],
 ];

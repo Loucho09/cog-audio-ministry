@@ -309,3 +309,4 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Flaky under `--parallel`: `MailMarkdownEscapeTest` (5 tests failed once on 2026-12-07, pass alone and on rerun). Likely the same shared compiled-view cache race as `SectionComponentsTest`; per-worker compiled view path is the fix.
 - Delete unused `resources/views/partials/member-b/sidebar.blade.php` (V14 S4a). Needs owner OK.
 - Owner check: V14 dashboard tile labels "Duties left this month" and "Waiting for cover" (see [[app-redesign-v14-auto-choices]] #26).
+- Profile Name field has `autofocus` (pre-existing): on phones the keyboard may open on load. Consider removing autofocus on /profile.
