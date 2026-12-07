@@ -1,6 +1,6 @@
 {{-- Services this week (design lock): name, one small bar per seat, mono count. PC: up to 5 rows, "Week board" top right and "+ N more (Sunday) services".
      Tablet and phone: 4 rows and "Open week board" at the bottom. Bars: filled = primary, cover pending = orange, empty = light grey.
-     Count: full = blue "4/4", short = orange-red "2/4", cover pending = "COVER" (PC) / "CVR". $services = Collection<ServiceFill> (AdminOverview). --}}
+     Count: full = blue "4/4", short = orange-red "2/4", cover pending = "COVER" (PC) / "CVR". $services = Collection<ServiceFill> (AdminOverview). V14 (S6b): 16px card, round-ended bars. --}}
 @php
     $pcRows = 5;
     $smallRows = 4;
@@ -10,9 +10,9 @@
     $allSunday = $rest->every(fn ($fill) => $fill->event->starts_at->copy()->timezone($tz)->isSunday());
     $cell = fn (int $index) => $index >= $smallRows ? 'hidden xl:flex' : 'flex';
 @endphp
-<section aria-labelledby="services-heading" data-services class="flex min-w-0 flex-col gap-3 rounded-console border border-border bg-surface p-3.5 md:p-4 xl:px-[1.125rem] dark:border-control">
+<section aria-labelledby="services-heading" data-services class="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface shadow-card p-5 md:p-6 dark:border-control">
     <div class="flex items-center justify-between gap-3">
-        <h2 id="services-heading" class="text-[1.0625rem] font-bold text-text md:text-base xl:text-[1.0625rem]">{{ __('terms.admin_home.services') }}</h2>
+        <h2 id="services-heading" class="text-lg font-bold text-text">{{ __('terms.admin_home.services') }}</h2>
         <a href="{{ $links['board'] }}" class="hidden min-h-11 items-center text-sm font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark xl:inline-flex dark:text-primary">{{ __('terms.admin_home.week_board') }}</a>
     </div>
 
@@ -35,9 +35,9 @@
                     <span class="hidden truncate xl:inline">{{ \App\Support\ServiceLabel::for($fill->event) }}</span>
                 </span>
                 <span role="img" aria-label="{{ __('terms.admin_home.bar_label', ['filled' => $fill->filled, 'total' => $fill->total]) }}" class="{{ $cell($loop->index) }} h-2 gap-[3px]">
-                    @for ($i = 0; $i < $blue; $i++)<span class="flex-1 rounded-[1px] bg-primary"></span>@endfor
-                    @for ($i = 0; $i < $fill->cover; $i++)<span class="flex-1 rounded-[1px] bg-warn-bar"></span>@endfor
-                    @for ($i = 0; $i < $fill->empty; $i++)<span class="flex-1 rounded-[1px] bg-border dark:bg-control"></span>@endfor
+                    @for ($i = 0; $i < $blue; $i++)<span class="flex-1 rounded-full bg-primary"></span>@endfor
+                    @for ($i = 0; $i < $fill->cover; $i++)<span class="flex-1 rounded-full bg-warn-bar"></span>@endfor
+                    @for ($i = 0; $i < $fill->empty; $i++)<span class="flex-1 rounded-full bg-border dark:bg-control"></span>@endfor
                 </span>
                 <span class="{{ $cell($loop->index) }} justify-end font-mono text-[0.6875rem] tracking-[0.06em] {{ $count }}">
                     @if ($fill->cover > 0)

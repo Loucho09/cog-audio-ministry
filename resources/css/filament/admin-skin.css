@@ -15,6 +15,7 @@
  */
 @import '../tokens.css';
 @import '../theme-wipe.css';
+@import '../app-motion.css';
 
 /* ---- 1. Base: skin tokens, radius, fonts, page ------------------------------------------------------------------- */
 /* V14 skin tokens (S6a), one place. Every value comes from tokens.css; the rest of this file only uses these names or the

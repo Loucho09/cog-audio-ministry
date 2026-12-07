@@ -2,7 +2,7 @@
      The site keeps the theme in localStorage "theme" (plus the account setting, x-site.theme-script); Filament reads
      "filament:theme:mode". The site choice is copied over before Filament's own script runs, so /admin opens in the same
      theme as the rest of the site. A change made with Filament's own switcher is copied back to the site key (browser only). --}}
-@vite('resources/css/filament/admin-skin.css')
+@vite(['resources/css/filament/admin-skin.css', 'resources/js/admin-motion.js'])
 <x-site.theme-script />
 {{-- Live notification pop-ups: the script must run before Livewire starts Alpine; the toast stack comes from BODY_END (filament/live-notices). --}}
 @auth
