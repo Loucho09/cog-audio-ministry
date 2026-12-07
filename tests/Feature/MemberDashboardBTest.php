@@ -96,15 +96,15 @@ it('prints exactly one h1 on the member home', function () {
     expect(substr_count($html, '<h1'))->toBe(1);
 });
 
-it('gives the two member navigations distinct labels and marks Home as the current page', function () {
+it('gives the shell icon rail and the bottom tabs distinct labels and marks Home as the current page', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
 
-    preg_match('/<nav aria-label="Side navigation".*?<\/nav>/s', $html, $side);
+    preg_match('/<nav aria-label="Pages".*?<\/nav>/s', $html, $rail);
     preg_match('/<nav aria-label="Bottom navigation".*?<\/nav>/s', $html, $bottom);
 
-    expect(substr_count($html, 'aria-label="Side navigation"'))->toBe(1)
+    expect(substr_count($html, 'aria-label="Pages"'))->toBe(1)
         ->and(substr_count($html, 'aria-label="Bottom navigation"'))->toBe(1)
-        ->and($side[0] ?? '')->toContain('aria-current="page"')
+        ->and($rail[0] ?? '')->toContain('aria-current="page"')
         ->and($bottom[0] ?? '')->toContain('aria-current="page"');
 });
 
@@ -185,15 +185,17 @@ it('keeps covers, availability and training reachable', function () {
         ->assertSee('id="training"', false);
 });
 
-it('shows the tablet rail and PC sidebar with labelled links and the Scan gear button', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('aria-label="Side navigation"', false)
+it('keeps schedule, days off, training, profile and Scan gear reachable without the old page sidebar', function () {
+    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('My schedule')
         ->assertSee("Days I can't serve")
         ->assertSee('My training')
-        ->assertSee('My profile')
         ->assertSee('Scan gear')
         ->assertSee('href="'.route('equipment.scanner').'"', false)
+        ->assertSee('href="'.route('profile.edit').'"', false)
         ->assertSee('href="#availability"', false)
-        ->assertSee('href="#training"', false);
+        ->assertSee('href="#training"', false)
+        ->getContent();
+
+    expect($html)->not->toContain('aria-label="Side navigation"');
 });

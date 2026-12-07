@@ -72,6 +72,11 @@ with sync_playwright() as p:
             if code >= 500:
                 problems.append(f'{tag}: HTTP {code}')
             page.wait_for_timeout(700 if MOTION else 300)
+            if shoot and MOTION:
+                # scroll through once so scroll reveals run before the full-page capture
+                page.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+                    scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } scrollTo(0, 0); }""")
+                page.wait_for_timeout(700)
             if shoot:
                 page.screenshot(path=str(OUT / f'{ROLE}-{slug(path)}-{w}-{theme}.png'), full_page=True)
                 if AXE:

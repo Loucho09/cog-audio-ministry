@@ -1,37 +1,52 @@
-<x-app-layout :title="__('Dashboard')" :bell="false" :wide="true">
+<x-app-layout :title="__('Dashboard')" :wide="true">
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     @php
-        $card = 'rounded-console border border-text/15 bg-surface p-5 sm:p-8';
+        $card = 'rounded-card border border-border bg-surface p-5 shadow-card sm:p-6';
+        // Stat tiles: plain counts of data this page already has (no extra queries).
+        $monthEnd = now()->timezone(config('app.timezone'))->endOfMonth();
+        $dutiesThisMonth = $duties
+            ->reject(fn ($duty) => $duty->status === \App\Enums\DutyStatus::Declined)
+            ->filter(fn ($duty) => $duty->event->starts_at->lte($monthEnd))
+            ->count();
+        $waitingForCover = $duties->filter(fn ($duty) => $duty->status === \App\Enums\DutyStatus::SwapRequested)->count();
+        $itemsBorrowed = $home->borrowed->count();
     @endphp
 
-    {{-- Design B member home, one set of partials for every size. Phone: single column + fixed bottom menu (bottom padding keeps it off the content).
-         Tablet (md): icon rail on the left, 2 columns (This week | Gear + announcements). PC (lg+): sidebar with words, 2 columns (wider left). --}}
-    <div class="pb-[calc(6rem+env(safe-area-inset-bottom))] md:grid md:grid-cols-[6rem_minmax(0,1fr)] md:items-start md:gap-6 md:pb-0 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
-        @include('partials.member-b.sidebar')
+    {{-- V14 member home (option B, big simple cards). The app shell gives the top bar, icon rail (640+), phone bottom tabs and the
+         phone bottom padding, so this page adds no sidebar and no padding of its own (partials/member-b/sidebar.blade.php is unused).
+         Phone: one column. Tablet (md): 2 columns. PC (xl): 3 columns (to-do + next duty | this week | gear, updates, announcements). --}}
+    <div class="min-w-0 space-y-6 sm:space-y-8">
+        <div class="flex flex-col gap-4 sm:gap-5 xl:gap-6">
+            @include('partials.member-b.header')
+            @if (session('error'))
+                <p role="alert" class="rounded-card border border-accent-text/40 bg-accent/10 px-4 py-3 text-sm text-accent-text">{{ session('error') }}</p>
+            @endif
+            @include('partials.member-b.pinned')
 
-        <div class="min-w-0 space-y-6 sm:space-y-8">
-            <div class="flex flex-col gap-[1.125rem] md:gap-6">
-                @include('partials.member-b.header')
-                @if (session('error'))
-                    <p role="alert" class="rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('error') }}</p>
-                @endif
-                @include('partials.member-b.pinned')
+            <section aria-label="{{ __('terms.home.stats') }}" class="grid grid-cols-3 gap-3 sm:gap-4 xl:gap-6">
+                <x-stat-tile data-enter data-stat="duties" class="!p-4 sm:!p-6" :label="__('terms.home.stat_duties')" :value="$dutiesThisMonth" tone="primary" />
+                <x-stat-tile data-enter data-stat="cover" class="!p-4 sm:!p-6" :label="__('terms.home.stat_cover')" :value="$waitingForCover" />
+                <x-stat-tile data-enter data-stat="gear" class="!p-4 sm:!p-6" :label="__('terms.home.stat_gear')" :value="$itemsBorrowed" />
+            </section>
 
-                <div class="flex flex-col gap-[1.125rem] md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                    <div class="md:col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-1">
-                        @include('partials.member-b.todo')
-                    </div>
-                    <div class="md:col-start-1 md:row-start-2 lg:col-start-1 lg:row-start-2">
-                        @include('partials.member-b.week')
-                    </div>
-                    <div class="flex flex-col gap-[1.125rem] md:col-start-2 md:row-start-2 md:gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-                        @include('partials.member-b.gear')
-                        @include('partials.member-b.updates')
-                        @include('partials.member-b.announcements')
-                    </div>
+            <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 md:items-start xl:grid-cols-3 xl:gap-6">
+                <div data-enter class="min-w-0 md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1">
+                    @include('partials.member-b.todo')
+                </div>
+                <div data-enter class="min-w-0 md:col-start-1 md:row-start-2 xl:col-start-1 xl:row-start-2">
+                    @include('partials.member-b.next-duty')
+                </div>
+                <div data-enter class="min-w-0 md:col-start-1 md:row-start-3 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+                    @include('partials.member-b.week')
+                </div>
+                <div data-enter class="flex min-w-0 flex-col gap-4 sm:gap-5 md:col-start-2 md:row-span-2 md:row-start-2 xl:col-start-3 xl:row-start-1 xl:gap-6">
+                    @include('partials.member-b.gear')
+                    @include('partials.member-b.updates')
+                    @include('partials.member-b.announcements')
                 </div>
             </div>
+        </div>
 
             @if ($needsReply->isNotEmpty())
                 <section data-reveal aria-labelledby="reply-heading">
@@ -145,12 +160,12 @@
                         </p>
 
                         @if (session('availability_error'))
-                            <p role="alert" class="mt-3 rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('availability_error') }}</p>
+                            <p role="alert" class="mt-3 rounded-card border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">{{ session('availability_error') }}</p>
                         @endif
                         {{-- Date, part and note errors show under their own field; anything else (e.g. a tampered cover form) still shows here. --}}
                         @php $otherErrors = collect($errors->getMessages())->except(['date', 'part', 'note'])->flatten(); @endphp
                         @if ($otherErrors->isNotEmpty())
-                            <ul role="alert" class="mt-3 list-inside list-disc rounded-console border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">
+                            <ul role="alert" class="mt-3 list-inside list-disc rounded-card border border-accent-text/40 bg-accent/10 px-3 py-2 text-sm text-accent-text">
                                 @foreach ($otherErrors as $message)
                                     <li>{{ $message }}</li>
                                 @endforeach
@@ -293,6 +308,10 @@
                 <ul class="mt-3 flex flex-wrap gap-3">
                     <li><x-site.button :href="route('equipment.scanner')">{{ __('terms.todo.shortcut_gear') }}</x-site.button></li>
                     <li><x-site.button variant="secondary" href="#duties-heading">{{ __('terms.todo.shortcut_schedule') }}</x-site.button></li>
+                    @can('create', \App\Models\MemberUnavailability::class)
+                        <li><x-site.button variant="secondary" href="#availability">{{ __('terms.home.days_off') }}</x-site.button></li>
+                    @endcan
+                    <li><x-site.button variant="secondary" href="#training">{{ __('terms.home.my_training') }}</x-site.button></li>
                     <li><x-site.button variant="secondary" :href="route('profile.edit')">{{ __('Edit profile') }}</x-site.button></li>
                     <li><x-site.button variant="secondary" :href="route('password.change')">{{ __('Change password') }}</x-site.button></li>
                     @if ($isAdmin)
@@ -300,7 +319,6 @@
                     @endif
                 </ul>
             </nav>
-        </div>
     </div>
 
     {{-- Phone bottom menu now comes from the app shell (x-bottom-tabs); partials/member-b/menu.blade.php is unused. --}}
