@@ -119,3 +119,15 @@ Admin nav untouched (same `x-admin-nav` on Filament, overview, roster, labels).
 Tests: 2281 (2279 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin `/admin /admin/join-applications` + superadmin `/admin /admin/branches`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6a/`. Not committed (run brief).
 Choices: [[app-redesign-v14-auto-choices]] #49-#51.
 Next: S6b Overview.
+
+## 2026-12-07 23:22 — S6b Overview
+Changed:
+- `partials/admin-home/` main, header, switcher, pinned, boxes, todo, services, activity, replies: V14 app look (16px cards + soft shadow, pills, solid-blue pin hero, stat-tile numbers with count-up, `[data-enter]` entrance). Wording, order, data and links unchanged; same partials on `/admin` and the admin `/dashboard`.
+- new `resources/css/app-motion.css` (entrance + lift, moved out of `app.css`), imported by `app.css` + `filament/admin-skin.css`; `filament/admin-home.css` lift shadow in the scoped build
+- new `resources/js/admin-motion.js` (count-up + entrance in Filament), `vite.config.js` input, `filament/head.blade.php` loads it
+- new `tests/Feature/Admin/AdminOverviewV14Test.php` (7: cards, count-up boxes + cross-branch counts, pin hero, switcher pills, /dashboard same markup, motion wiring, member/guest/cross-branch denial)
+Admin nav untouched.
+Tests: 2288 (2286 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin `/admin`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6b/`. Not committed (run brief).
+Choices: [[app-redesign-v14-auto-choices]] #52-#57.
+Polish for S7: live pop-up toasts still 6px corners.
+Next: S6c List pages.
