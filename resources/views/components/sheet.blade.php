@@ -42,7 +42,7 @@
                 x-transition:enter-start="opacity-0"
                 x-transition:enter-end="opacity-100"
                 x-on:click="hide()"
-                class="absolute inset-0 bg-console/40"
+                class="absolute inset-0 bg-scrim"
                 aria-hidden="true"
             ></div>
 

@@ -45,7 +45,7 @@
         <a
             href="{{ \App\Support\HomeRedirect::url($user) }}"
             data-brand-link
-            class="flex min-h-11 shrink-0 items-center gap-2 rounded-full transition-opacity duration-fast hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark sm:py-1 sm:pl-1 sm:pr-4 {{ $pill }} lg:pr-1 xl:pr-4"
+            class="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full transition-opacity duration-fast hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark sm:py-1 sm:pl-1 sm:pr-4 {{ $pill }} lg:pr-1 xl:pr-4"
         >
             <x-site.logo class="h-9 w-9" />
             {{-- Name: screen-reader only on phone and at lg (room for the pill nav), visible on tablet and xl. --}}
@@ -99,7 +99,7 @@
                 </button>
 
                 {{-- Phone backdrop --}}
-                <div x-show="open" x-cloak @click="open = false" class="fixed inset-0 z-menu-backdrop bg-console/40 sm:hidden" aria-hidden="true"></div>
+                <div x-show="open" x-cloak @click="open = false" class="fixed inset-0 z-menu-backdrop bg-scrim sm:hidden" aria-hidden="true"></div>
 
                 <div
                     id="user-menu"

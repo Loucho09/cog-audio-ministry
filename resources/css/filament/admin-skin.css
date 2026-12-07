@@ -1585,6 +1585,29 @@ input.fi-input[type='datetime-local'] {
     }
 }
 
+/* ---- 19. Final QA (V14 S7): focus and tap fixes found in the sweep ------------------------------------------------- */
+
+/* Filter tabs (All / Pending / Admins ...): Filament shows no ring on keyboard focus, and the filled active tab hides the
+   background change. A primary outline makes the focus visible in both themes. */
+.fi-tabs-item:focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+}
+
+/* Select "Clear selection" x: a 16px icon. A transparent 24px hit area (WCAG 2.5.8; not 44px, so a tap meant to open the select
+   does not clear it; the button is absolute, so the layout does not move) and a visible keyboard ring. */
+.fi-select-input-value-remove-btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+}
+
+.fi-select-input-value-remove-btn:focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+    border-radius: var(--cog-radius-pill);
+}
+
 /* Print (QR labels and any admin page): the navigation never prints, and the page uses the full sheet. */
 @media print {
     [data-admin-nav] {

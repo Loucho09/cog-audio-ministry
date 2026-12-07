@@ -162,3 +162,17 @@ Export check: `DutyReport` untouched; md5 of both CSVs (3 admin accounts, fixed 
 Tests: 2309 (2307 pass, 2 skip). Build OK. Pint OK. Playwright branchadmin + superadmin `/admin/reports`, 390/834/1440 light+dark + 360: 0 problems. Screens `built/s6e/` (12). Not committed (run brief).
 Choices: [[app-redesign-v14-auto-choices]] #73-#78. Parked: `fputcsv` deprecation warning in `DutyReport` (Backlog "Needs owner").
 Next: S7 Final QA.
+
+## 2026-12-08 00:44 — S7 Final QA (polish + check)
+Changed:
+- `components/live-notices`: toasts `rounded-card` + `shadow-lift`, round close x and Open link (parked #57)
+- `tailwind.config.js` new `scrim` colour (`var(--scrim)`); `x-sheet`, `x-admin-nav` (phone More + user menu), `x-app-shell` phone menu use `bg-scrim` (parked #60; dark scrim now visible)
+- `dashboard.blade.php` + `components/duty-row`: lower-section buttons pills, tags round, "Can't serve" fields 12px with 16px text on phone (parked S4a polish)
+- `x-app-shell` logo link 44px wide on phone
+- `filament/admin-skin.css` new section 19: visible keyboard focus on filter tabs and the select "Clear selection" x, 24px hit area for that x
+- new `tests/Feature/V14FinalQaTest.php` (4)
+Sweep: member (dashboard, notifications, profile, settings, change password, scan, gear item, confirm password), branchadmin + superadmin (roster, QR labels, /admin, join applications / members / branches / gear lists, event edit + gear create, reports), visitor (/, /login); 390/834/1440 light + dark with axe 4.10 + 360 sideways check: 0 console errors, 0 axe serious/critical, 0 sideways scroll. States: live toast, roster seat sheet, admin More sheet (light + dark). Tap/focus script (390 targets, 1440 first 25 tab stops): fixed the items above; accepted the rest (#84). Saved 37 shots in `docs/design/app-redesign-v14/built/s7/`.
+Homepage: V14 range (`49802bd^..HEAD`) touches no home/hero views, homepage components or hero/home JS. Shared files only: `x-card`/`x-button` (new `look="app"`, default output unchanged), `app.css` (2 imports, rules unused on the homepage), `tokens.css` (additions only), `theme-toggle`/`theme-script` (circle wipe now also on the homepage toggle: Backlog "Needs owner").
+Tests: 2313 (2311 pass, 2 skip). Build OK. Pint OK. Not committed (run brief).
+Choices: [[app-redesign-v14-auto-choices]] #79-#85. Parked: homepage wipe question, `x-cover-form`/`x-duty-card` 6px (Backlog).
+Next: reviewer, then brain-keeper.

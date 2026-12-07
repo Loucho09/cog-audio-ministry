@@ -3,7 +3,7 @@
     'withScript' => true,
 ])
 {{-- Live notification pop-ups (brain/Features/live-notifications.md). Signed-in users only; one per page (@once).
-     Phone: stack at the top, full width. Tablet/PC (sm+): top right, 384px. Flat console cards, tokens only, light + dark.
+     Phone: stack at the top, full width. Tablet/PC (sm+): top right, 384px. V14 app cards (rounded-card + shadow-lift), tokens only, light + dark.
      The wrapper carries .cog-admin-home so the scoped Tailwind build styles it inside Filament too (tailwind.admin-home.config.js).
      Escape closes the newest pop-up (unless a menu or dropdown is open). --}}
 @auth
@@ -21,7 +21,7 @@
                 'known' => $snap['known'],
                 'unread' => $snap['unread'],
             ];
-            $link = 'inline-flex min-h-11 items-center rounded-console px-2 text-sm font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary';
+            $link = 'inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-primary';
         @endphp
         {{-- Wrapper: the scoped build's utilities match descendants of .cog-admin-home only. --}}
         <div class="cog-admin-home">
@@ -35,7 +35,7 @@
                 <div aria-live="polite" class="flex flex-col gap-2">
                     <template x-for="toast in toasts" :key="toast.id">
                         <div
-                            class="pointer-events-auto flex items-start gap-3 rounded-console border border-border bg-surface py-2 pl-3 pr-1 text-text dark:border-control"
+                            class="pointer-events-auto flex items-start gap-3 rounded-card border border-border bg-surface py-2 pl-3 pr-1 text-text shadow-lift dark:border-control"
                             x-transition:enter="motion-safe:transition motion-safe:duration-200 motion-safe:ease-out"
                             x-transition:enter-start="opacity-0 motion-safe:-translate-y-2"
                             x-transition:enter-end="opacity-100 translate-y-0"
@@ -60,7 +60,7 @@
                                     <button type="submit" class="-ml-2 {{ $link }}">{{ __('terms.live.open') }}</button>
                                 </form>
                             </div>
-                            <button type="button" @click="dismiss(toast.id)" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-console text-body hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" aria-label="{{ __('terms.live.close') }}">
+                            <button type="button" @click="dismiss(toast.id)" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-body hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" aria-label="{{ __('terms.live.close') }}">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                                 </svg>
