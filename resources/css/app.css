@@ -1875,3 +1875,461 @@ html.theme-transition *::after {
 .dark .photo-tone img {
     filter: saturate(0.82) contrast(1.03) brightness(0.9);
 }
+
+/* ======================================================================================================================
+   Homepage immersive (spec: brain/Features/homepage-immersive.md, brand: brain/Decisions/homepage-immersive-brand.md).
+   `/` only: the page carries [data-immersive]. Palette: warm paper + gold (light), night + gold light (dark).
+   The navbar and footer read the same tokens, so they follow on this page only.
+   ====================================================================================================================== */
+html:has([data-immersive]) {
+    --color-background: 244 241 234; /* #F4F1EA */
+    --color-section: 244 241 234;
+    --color-surface: 250 248 243; /* #FAF8F3 cards inside panels */
+    --color-border: 212 210 207; /* ink 14% on paper */
+    --color-control: 186 182 175;
+    --color-text: 15 23 42; /* #0F172A */
+    --color-body: 51 65 85; /* #334155 */
+    --color-muted: 91 100 116; /* #5B6474 */
+    --color-primary: 3 105 161; /* #0369A1 */
+    --color-primary-dark: 3 105 161;
+    --color-signal: 3 105 161;
+    --color-gold: 161 98 7; /* #A16207 */
+    --color-marquee-bg: 244 241 234;
+    --color-marquee-ink: 15 23 42;
+    --color-marquee-stroke: 15 23 42;
+    --color-marquee-line: 212 210 207;
+    --color-marquee-dot: 161 98 7;
+    --color-hero-bg: 244 241 234;
+    --color-hero-ink: 15 23 42;
+    --color-hero-body: 51 65 85;
+    --color-hero-muted: 91 100 116;
+    --color-hero-line: 212 210 207;
+    --imm-panel: rgb(244 241 234 / 0.8);
+    --imm-panel-line: rgb(15 23 42 / 0.1);
+    --imm-chip: rgb(15 23 42 / 0.05);
+    --imm-btn: #0f172a;
+    --imm-btn-ink: #f8fafc;
+    background-color: rgb(var(--color-background));
+}
+
+html.dark:has([data-immersive]) {
+    --color-background: 4 6 12; /* #04060C */
+    --color-section: 4 6 12;
+    --color-surface: 12 16 26;
+    --color-border: 38 39 43; /* warm white 14% on night */
+    --color-control: 72 74 80;
+    --color-text: 245 241 232; /* #F5F1E8 */
+    --color-body: 201 206 216; /* #C9CED8 */
+    --color-muted: 139 147 163; /* #8B93A3 */
+    --color-primary: 92 200 255; /* #5CC8FF */
+    --color-primary-dark: 92 200 255;
+    --color-signal: 92 200 255;
+    --color-gold: 244 201 120; /* #F4C978 */
+    --color-marquee-bg: 4 6 12;
+    --color-marquee-ink: 245 241 232;
+    --color-marquee-stroke: 245 241 232;
+    --color-marquee-line: 38 39 43;
+    --color-marquee-dot: 244 201 120;
+    --color-hero-bg: 4 6 12;
+    --color-hero-ink: 245 241 232;
+    --color-hero-body: 201 206 216;
+    --color-hero-muted: 139 147 163;
+    --color-hero-line: 38 39 43;
+    --imm-panel: rgb(6 9 18 / 0.66);
+    --imm-panel-line: rgb(245 241 232 / 0.1);
+    --imm-chip: rgb(245 241 232 / 0.06);
+    --imm-btn: #f5f1e8;
+    --imm-btn-ink: #0b0d12;
+}
+
+/* The page colour lives on <html> here; <body> must stay clear, or its background would cover the fixed canvas. */
+html:has([data-immersive]) body {
+    background-color: transparent;
+}
+
+html:has([data-immersive]) :focus-visible {
+    outline-color: rgb(var(--color-gold));
+}
+
+/* The stage: fixed behind the page (negative z in the root context, so every section paints over it). */
+.imm-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+    display: block;
+    opacity: 0;
+    transition: opacity 900ms ease;
+    pointer-events: none;
+}
+
+.imm-canvas.is-on {
+    opacity: 1;
+}
+
+.imm-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 50%, transparent 50%, rgb(var(--color-background) / 0.85) 100%);
+}
+
+/* Chapter rail (desktop, filled by light-scene.js). */
+.imm-rail {
+    position: fixed;
+    right: 14px;
+    top: 50%;
+    z-index: 30;
+    display: none;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.imm-rail a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 16px;
+    color: rgb(var(--color-muted));
+    text-decoration: none;
+}
+
+.imm-rail a span {
+    font-size: 11px;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 300ms, transform 300ms;
+}
+
+.imm-rail a i {
+    width: 14px;
+    height: 2px;
+    background: rgb(var(--color-border));
+    transition: width 300ms, background-color 300ms;
+}
+
+.imm-rail a.on i {
+    width: 30px;
+    background: rgb(var(--color-gold));
+}
+
+.imm-rail a:hover span,
+.imm-rail a:focus-visible span {
+    opacity: 1;
+    transform: none;
+    color: rgb(var(--color-text));
+}
+
+@media (min-width: 900px) {
+    .imm-live .imm-rail {
+        display: flex;
+    }
+}
+
+/* Sections are transparent on this page: the light shows between the panels. */
+.imm section {
+    background-color: transparent;
+}
+
+/* Chapters: tall, the panel on one side and the shape on the other. Phones: the panel sits low, the shape above it. */
+.imm-ch {
+    display: flex;
+    align-items: center;
+    min-height: 115vh;
+    min-height: 115svh;
+    padding: 6rem clamp(1rem, 5vw, 4.5rem);
+}
+
+.imm-ch.is-right {
+    justify-content: flex-end;
+}
+
+.imm-ch.is-center {
+    justify-content: center;
+}
+
+.imm-ch > section {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0;
+}
+
+.imm-ch.is-mid > section {
+    max-width: 52rem;
+}
+
+.imm-ch.is-wide > section {
+    max-width: 66rem;
+}
+
+/* The panel is the section's container. Its glass blur sits on ::before, never on the panel itself, because a
+   backdrop-filter (or transform) on an ancestor would trap the gallery viewer and the join sheet (position: fixed). */
+.imm-ch > section > div {
+    position: relative;
+    max-width: none;
+    padding: clamp(1.375rem, 3vw, 2.5rem);
+    border: 1px solid var(--imm-panel-line);
+    border-radius: 16px;
+    background: var(--imm-panel);
+}
+
+.imm-ch > section > div::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+/* Panels fade in as their chapter arrives (opacity only, for the same reason). Only while the scene runs. */
+.imm-live .imm-ch > section > div {
+    opacity: 0;
+    transition: opacity 1100ms cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.imm-live .imm-ch.in > section > div {
+    opacity: 1;
+}
+
+@media (max-width: 767px) {
+    .imm-ch {
+        align-items: flex-end;
+        padding-bottom: 9vh;
+    }
+
+    .imm-ch.is-right,
+    .imm-ch.is-center {
+        justify-content: flex-start;
+    }
+}
+
+/* Hero: copy over the light mixer. */
+.imm-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 600px;
+    height: 100vh;
+    height: 100svh;
+    padding: 5.5rem clamp(1.25rem, 5vw, 4.5rem) 1.75rem;
+}
+
+.imm-hero-copy,
+.imm-hero-dock {
+    position: relative;
+    max-width: 37.5rem;
+}
+
+.imm-eyebrow {
+    color: rgb(var(--color-muted));
+}
+
+.imm-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: rgb(var(--color-body));
+}
+
+.imm-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: rgb(var(--color-primary));
+}
+
+.imm-dot[data-state='live'] {
+    background: rgb(var(--color-live-dot));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .imm-dot[data-state='live'] {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+}
+
+.imm-wordmark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    line-height: 0.82;
+}
+
+.imm-wordmark .font-logo {
+    font-weight: 800;
+    font-size: clamp(4rem, 17vw, 11.875rem);
+    letter-spacing: -0.03em;
+    color: rgb(var(--color-text));
+}
+
+.imm-wordmark .font-script {
+    margin-left: -0.04em;
+    font-size: clamp(3.875rem, 16vw, 10.625rem);
+    color: rgb(var(--color-gold));
+    transform: rotate(-6deg) translateY(0.12em);
+}
+
+.imm-tagline {
+    margin-top: 1rem;
+    font-weight: 600;
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    color: rgb(var(--color-text));
+}
+
+.imm-hero-verse {
+    max-width: 44ch;
+    margin-top: 0.875rem;
+    padding-left: 0.875rem;
+    border-left: 2px solid rgb(var(--color-gold));
+    font-style: italic;
+    font-size: clamp(0.9375rem, 1.5vw, 1.1875rem);
+    color: rgb(var(--color-text));
+}
+
+.imm-hero-verse figcaption {
+    margin-top: 0.25rem;
+    font-style: normal;
+    color: rgb(var(--color-muted));
+}
+
+.imm-hero-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.imm-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.imm-readout span {
+    padding: 6px 12px;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: 999px;
+    background: var(--imm-chip);
+    font-size: 11px;
+    color: rgb(var(--color-body));
+}
+
+.imm-readout .is-on {
+    color: rgb(var(--color-primary));
+}
+
+.imm-ctas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.imm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: 999px;
+    background: var(--imm-chip);
+    font-weight: 700;
+    color: rgb(var(--color-text));
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 200ms;
+}
+
+.imm-btn.is-solid {
+    border-color: var(--imm-btn);
+    background: var(--imm-btn);
+    color: var(--imm-btn-ink);
+}
+
+.imm-btn:hover {
+    border-color: rgb(var(--color-gold));
+}
+
+@media (min-width: 768px) {
+    .imm-ctas {
+        display: flex;
+    }
+}
+
+@media (min-width: 1024px) {
+    .imm-hero {
+        justify-content: center;
+        gap: 2.125rem;
+    }
+
+    .imm-hero-copy,
+    .imm-hero-dock {
+        margin-left: max(0px, calc((100vw - 1440px) / 2));
+    }
+
+    .imm-wordmark {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .imm-wordmark .font-logo {
+        font-size: clamp(6.875rem, 10.5vw, 11.875rem);
+    }
+
+    .imm-wordmark .font-script {
+        margin: -0.42em 0 0 0.7em;
+        font-size: clamp(6rem, 9.5vw, 10.625rem);
+    }
+
+    .imm-tagline {
+        margin-top: 1.875rem;
+    }
+}
+
+/* Verses and the Church of God logo row. */
+.imm-verse {
+    margin-top: 1.25rem;
+}
+
+.imm-verse blockquote {
+    font-style: italic;
+    font-size: clamp(1.1875rem, 2vw, 1.625rem);
+    line-height: 1.35;
+    color: rgb(var(--color-text));
+}
+
+.imm-verse figcaption {
+    margin-top: 0.5rem;
+    color: rgb(var(--color-muted));
+}
+
+.imm-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 1.375rem;
+    margin-top: 1.25rem;
+}
+
+.imm-logo {
+    width: clamp(6.875rem, 14vw, 10.5rem);
+    height: auto;
+    flex: none;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: 14px;
+}
+
+@media (max-width: 480px) {
+    .imm-logo-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

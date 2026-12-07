@@ -44,19 +44,10 @@ it('links the hero buttons to the join form and #services', function () {
 
     $hero = '//section[@aria-labelledby="hero-title"]';
 
-    expect($xpath->evaluate("string($hero//a[normalize-space()='Join Us']/@href)"))
+    expect($xpath->evaluate("string($hero//a[normalize-space()='Join the team']/@href)"))
         ->toBe(route('home').'#join')
-        ->and($xpath->evaluate("string($hero//a[normalize-space()='See Service Times']/@href)"))
+        ->and($xpath->evaluate("string($hero//a[normalize-space()='Service times']/@href)"))
         ->toBe(route('home').'#services');
-});
-
-it('links the hero volunteers pill to #join and shows the short line on phones only', function () {
-    $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
-    $hero = '//section[@aria-labelledby="hero-title"]';
-
-    expect($xpath->evaluate("string($hero//a[contains(@class,'hero-pill')]/@href)"))->toBe('#join')
-        ->and($xpath->query($hero.'//a[contains(@class,"hero-pill")]//span[contains(@class,"md:hidden")][normalize-space()="Volunteers needed"]')->length)->toBe(1)
-        ->and(homepageText($xpath, $hero.'//a[contains(@class,"hero-pill")]'))->toContain('sound, stream, stage');
 });
 
 it('renders the about section as an anchor target with its heading and the what-we-do section with five roles', function () {
@@ -70,7 +61,9 @@ it('renders the about section as an anchor target with its heading and the what-
         ->and($xpath->query('//section[@id="what-we-do"]//h3')->length)->toBe(5);
 });
 
-it('shows the vision and mission placeholders in the about section', function () {
+it('shows the vision and mission placeholders in the about section when none are set', function () {
+    config(['ministry.vision' => null, 'ministry.mission' => null]);
+
     $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
 
     $placeholders = $xpath->query('//section[@id="about"]//p[normalize-space()="Coming soon"]');
@@ -80,15 +73,39 @@ it('shows the vision and mission placeholders in the about section', function ()
         ->and($placeholders->length)->toBe(2);
 });
 
-it('renders the controllable console and the attention-seeking join button in the hero', function () {
+it('renders the light scene stage: one hidden canvas, the chapter rail and a shape per chapter', function () {
     $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
-    $hero = '//section[@aria-labelledby="hero-title"]';
+    $stage = '//*[@data-immersive]';
 
-    expect($xpath->query($hero.'//*[@data-hero-panel]')->length)->toBe(0)
-        ->and($xpath->query($hero.'//*[@data-console]')->length)->toBe(1)
-        ->and($xpath->query($hero.'//*[@data-join-cta]//a[@data-join-button]')->length)->toBe(1)
-        ->and($xpath->query($hero.'//*[@data-join-meter]/i')->length)->toBe(5)
-        ->and(homepageText($xpath, $hero.'//*[@data-join-tip]'))->toContain('Volunteers needed');
+    expect($xpath->query($stage.'//canvas[@data-imm-canvas][@aria-hidden="true"]')->length)->toBe(1)
+        ->and($xpath->evaluate("string($stage//canvas/@data-logo)"))->toContain('images/cog-church-logo-256.png')
+        ->and($xpath->query($stage.'//nav[@data-imm-rail][@aria-label="Chapters"]')->length)->toBe(1)
+        ->and($xpath->query('//section[@aria-labelledby="hero-title"][@data-chapter][@data-shape="0"]')->length)->toBe(1)
+        ->and($xpath->query('//*[@data-console]')->length)->toBe(0);
+
+    $shapes = [];
+    foreach ($xpath->query($stage.'//*[@data-chapter]') as $chapter) {
+        $shapes[] = (int) $chapter->getAttribute('data-shape');
+    }
+    // Notices (6) and Team (9) only show with content / the flag on.
+    expect($shapes)->toBe([0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12]);
+});
+
+it('adds the team chapter when the Meet the Team flag is on', function () {
+    config(['ministry.show_team' => true]);
+
+    $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
+
+    expect($xpath->query('//*[@data-chapter="Team"][@data-shape="9"]//section[@id="team"]')->length)->toBe(1);
+});
+
+it('shows the verses of the new chapters', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('Faith comes from hearing the message.')->toContain('Romans 10:17')
+        ->toContain('In the beginning was the Word')->toContain('John 1:1')
+        ->toContain('let the sound of his praise be heard.')->toContain('Psalm 66:8 (NIV)')
+        ->toContain('alt="Church of God logo: We Exalt You Jesus"');
 });
 
 it('renders the hero decorative shapes without blur-3xl', function () {
@@ -146,7 +163,7 @@ it('renders every homepage section in the console order with its channel label',
     }
 
     // Team is behind a config flag (off by default), so it is not in this list.
-    expect($ids)->toBe(['about', 'what-we-do', 'services', 'churches', 'gallery', 'join', 'contact']);
+    expect($ids)->toBe(['top', 'cog', 'about', 'hearing', 'what-we-do', 'services', 'churches', 'gallery', 'praise', 'join', 'contact']);
 
     foreach (['CH 01', 'CH 02', 'CH 03', 'CH 04', 'CH 05', 'CH 07'] as $label) {
         expect($xpath->evaluate('count(//main//p[contains(normalize-space(), "'.$label.'")])'))->toBeGreaterThan(0);

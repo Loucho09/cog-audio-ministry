@@ -20,6 +20,11 @@
         />
     </div>
 
+    <figure class="imm-verse">
+        <blockquote><p>&ldquo;In the beginning was the Word, and the Word was with God, and the Word was God.&rdquo;</p></blockquote>
+        <figcaption class="t-label">John 1:1</figcaption>
+    </figure>
+
     {{-- One editorial block: the statement runs cols 1-7; vision and mission stack in cols 9-12 with a hairline. --}}
     <div class="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
         <div class="lg:col-span-7">
