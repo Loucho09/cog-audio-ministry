@@ -86,12 +86,12 @@ class DutyReport
         return response()->streamDownload(function () use ($rows, $header, $isMembers) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows names like Muñoz correctly
-            fputcsv($out, $header);
+            fputcsv($out, $header, escape: "\\");
             foreach ($rows as $r) {
                 $cells = $isMembers
                     ? [$r->label, $r->total, $r->accepted, $r->declined, $r->noReply, $r->covered, $r->replyRate()]
                     : [$r->label, $r->total, $r->people, $r->accepted, $r->declined];
-                fputcsv($out, array_map([$this, 'safeCell'], $cells));
+                fputcsv($out, array_map([$this, 'safeCell'], $cells), escape: "\\");
             }
             fclose($out);
         }, "report-{$table}-{$filter->from->toDateString()}-{$filter->to->toDateString()}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
