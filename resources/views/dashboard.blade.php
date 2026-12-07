@@ -114,7 +114,7 @@
                     @if ($claimedSwaps->isNotEmpty())
                         <ul class="mt-4 space-y-2">
                             @foreach ($claimedSwaps as $claimedSwap)
-                                <li class="rounded-console border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-text">
+                                <li class="rounded-inner border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-text">
                                     {{ __('You offered to cover :role at :event, :when. Waiting for your admin.', [
                                         'role' => $claimedSwap->assignment->dutyRole->name,
                                         'event' => $claimedSwap->assignment->event->name,
@@ -135,7 +135,7 @@
                                     <div class="min-w-0">
                                         <p class="break-words font-medium text-text">
                                             {{ $swapEvent->name }}
-                                            <span class="ms-2 rounded-console bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($swapEvent->block()->label()) }}</span>
+                                            <span class="ms-2 rounded-full bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($swapEvent->block()->label()) }}</span>
                                         </p>
                                         <p class="mt-1 text-sm text-text/70">
                                             <time datetime="{{ $swapEvent->starts_at->toIso8601String() }}">{{ $swapEvent->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A') }}</time>
@@ -144,7 +144,7 @@
                                     </div>
                                     <form method="POST" action="{{ route('swaps.claim', $openSwap) }}" data-submit-guard>
                                         @csrf
-                                        <x-primary-button :loading-text="__('Saving…')" aria-label="{{ __('I can cover: :event', ['event' => $swapEvent->name]) }}">{{ __('I can cover') }}</x-primary-button>
+                                        <x-primary-button class="!rounded-full" :loading-text="__('Saving…')" aria-label="{{ __('I can cover: :event', ['event' => $swapEvent->name]) }}">{{ __('I can cover') }}</x-primary-button>
                                     </form>
                                 </li>
                             @endforeach
@@ -176,12 +176,12 @@
                             @csrf
                             <div>
                                 <label for="availability-date" class="block text-sm font-medium text-text">{{ __('Date') }}</label>
-                                <input id="availability-date" name="date" type="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" @error('date') aria-invalid="true" aria-describedby="availability-date-error" @enderror class="mt-1 block min-h-11 w-full appearance-none rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <input id="availability-date" name="date" type="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" @error('date') aria-invalid="true" aria-describedby="availability-date-error" @enderror class="mt-1 block min-h-11 w-full appearance-none rounded-inner border border-text/20 bg-background px-3 py-2 text-base text-text focus:border-primary focus:ring-primary sm:text-sm">
                                 <x-input-error id="availability-date-error" role="alert" :messages="$errors->get('date')" class="mt-2" />
                             </div>
                             <div>
                                 <label for="availability-part" class="block text-sm font-medium text-text">{{ __('Part of the day') }}</label>
-                                <select id="availability-part" name="part" required @error('part') aria-invalid="true" aria-describedby="availability-part-error" @enderror class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <select id="availability-part" name="part" required @error('part') aria-invalid="true" aria-describedby="availability-part-error" @enderror class="mt-1 block min-h-11 w-full rounded-inner border border-text/20 bg-background px-3 py-2 text-base text-text focus:border-primary focus:ring-primary sm:text-sm">
                                     @foreach (\App\Enums\AvailabilityPart::cases() as $part)
                                         <option value="{{ $part->value }}" @selected(old('part', 'whole_day') === $part->value)>{{ __($part->label()) }}</option>
                                     @endforeach
@@ -190,11 +190,11 @@
                             </div>
                             <div class="sm:col-span-2">
                                 <label for="availability-note" class="block text-sm font-medium text-text">{{ __('Note (optional)') }}</label>
-                                <input id="availability-note" name="note" type="text" maxlength="100" value="{{ old('note') }}" @error('note') aria-invalid="true" aria-describedby="availability-note-error" @enderror class="mt-1 block min-h-11 w-full rounded-console border border-text/20 bg-background px-3 py-2 text-sm text-text focus:border-primary focus:ring-primary">
+                                <input id="availability-note" name="note" type="text" maxlength="100" value="{{ old('note') }}" @error('note') aria-invalid="true" aria-describedby="availability-note-error" @enderror class="mt-1 block min-h-11 w-full rounded-inner border border-text/20 bg-background px-3 py-2 text-base text-text focus:border-primary focus:ring-primary sm:text-sm">
                                 <x-input-error id="availability-note-error" role="alert" :messages="$errors->get('note')" class="mt-2" />
                             </div>
                             <div class="sm:col-span-2">
-                                <x-primary-button>{{ __('terms.things.add_cant_serve') }}</x-primary-button>
+                                <x-primary-button class="!rounded-full">{{ __('terms.things.add_cant_serve') }}</x-primary-button>
                             </div>
                         </form>
 
@@ -207,7 +207,7 @@
                                         <div class="min-w-0">
                                             <p class="text-sm font-medium text-text">
                                                 <time datetime="{{ $entry->date->toDateString() }}">{{ $entry->date->format('D, M j') }}</time>
-                                                <span class="ms-2 rounded-console bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($entry->part->label()) }}</span>
+                                                <span class="ms-2 rounded-full bg-text/10 px-2 py-0.5 text-xs font-medium text-text">{{ __($entry->part->label()) }}</span>
                                             </p>
                                             @if ($entry->note)
                                                 <p class="mt-0.5 break-words text-sm text-text/70">{{ $entry->note }}</p>
@@ -216,7 +216,7 @@
                                         <form method="POST" action="{{ route('availability.destroy', $entry) }}" data-submit-guard onsubmit="return confirm(@js(__('Remove this date?')))">
                                             @csrf
                                             @method('DELETE')
-                                            <x-secondary-button type="submit" aria-label="{{ __('Remove :date', ['date' => $entry->date->format('D, M j')]) }}">{{ __('Remove') }}</x-secondary-button>
+                                            <x-secondary-button type="submit" class="!rounded-full" aria-label="{{ __('Remove :date', ['date' => $entry->date->format('D, M j')]) }}">{{ __('Remove') }}</x-secondary-button>
                                         </form>
                                     </li>
                                 @endforeach

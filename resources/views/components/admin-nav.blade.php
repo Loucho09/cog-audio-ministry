@@ -119,7 +119,7 @@
                         <x-tabler-icon name="chevron-down" class="hidden h-4 w-4 text-muted md:block lg:hidden xl:block" />
                     </button>
 
-                    <div x-show="open" x-cloak style="display: none" @click="open = false" class="fixed inset-0 z-40 bg-console/40 sm:hidden" aria-hidden="true"></div>
+                    <div x-show="open" x-cloak style="display: none" @click="open = false" class="fixed inset-0 z-40 bg-scrim sm:hidden" aria-hidden="true"></div>
 
                     <div id="admin-user-menu" x-show="open" x-cloak style="display: none" @click.outside="if (! $refs.chip.contains($event.target)) open = false"
                         x-transition:enter="motion-safe:transition motion-safe:duration-base motion-safe:ease-out-soft"
@@ -254,7 +254,7 @@
          PC: panel under the pill nav. Focus moves in, Tab stays inside, Escape or the backdrop closes it and returns focus. --}}
     <div id="admin-more" x-show="more" x-cloak style="display: none" role="dialog" aria-modal="true" aria-labelledby="admin-more-title" data-focus-trap x-on:keydown.tab="trap($event)"
         class="fixed inset-0 z-50 flex items-end justify-center font-sans sm:items-start sm:justify-start sm:pl-20 sm:pt-[4.5rem] lg:justify-center lg:pl-0">
-        <div x-on:click="closeMore()" class="absolute inset-0 bg-console/40 sm:bg-console/10" aria-hidden="true"></div>
+        <div x-on:click="closeMore()" class="absolute inset-0 bg-scrim sm:bg-console/10" aria-hidden="true"></div>
 
         <div x-ref="panel" class="relative flex max-h-[85dvh] w-full max-w-md flex-col rounded-t-card border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-lift sm:max-h-[calc(100dvh-6rem)] sm:w-80 sm:rounded-card sm:pb-0">
             <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
