@@ -176,3 +176,26 @@ Homepage: V14 range (`49802bd^..HEAD`) touches no home/hero views, homepage comp
 Tests: 2313 (2311 pass, 2 skip). Build OK. Pint OK. Not committed (run brief).
 Choices: [[app-redesign-v14-auto-choices]] #79-#85. Parked: homepage wipe question, `x-cover-form`/`x-duty-card` 6px (Backlog).
 Next: reviewer, then brain-keeper.
+
+## 2026-12-08 — Reviewer + wrap-up
+Changed:
+- S7 ticked in [[app-redesign-v14-tasks]].
+- `app/Support/AdminNavigation.php`: comment no longer pins Filament internals (reviewer fix, commit ce20b07).
+Reviewer (2026-12-08): no blockers. CSRF on nav forms verified. Branch-scoped nav covered by `AdminNavigationUnifiedTest`.
+Parked in [[Backlog]]: admin nav per-request query cost; labels print page loads full `app.js` (owner to do one real print preview).
+Final checks:
+- Tests: 2313 (2311 pass, 2 skip). Pint clean. `npm run build` OK.
+- axe: 0 serious/critical and 0 console errors on every V14 page (member, branchadmin, superadmin, visitor `/` and `/login`) at 390/834/1440, light and dark.
+- No sideways scroll at 360 on those pages.
+- Screens: `docs/design/app-redesign-v14/built/s7/`.
+
+Owner check in the browser:
+1. Phone (390): member dashboard, notifications, profile, settings, scan.
+2. `/roster` on phone and PC (branch admin or super-admin).
+3. `/admin`: overview, one list page, one form, reports.
+4. Dark mode on the screens above.
+5. QR labels: one real print preview.
+
+Needs owner: see [[Backlog]] "Needs owner: app redesign V14" (homepage circle wipe keep or limit, `x-cover-form` / `x-duty-card` restyle, members empty-search text, event View as details list, `fputcsv` escape, deleting unused nav partials, roster drag-and-drop endpoint).
+
+Next: owner check, answer Needs owner items, merge (owner merges).
