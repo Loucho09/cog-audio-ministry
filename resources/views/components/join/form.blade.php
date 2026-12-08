@@ -135,12 +135,17 @@
 
                     <div>
                         <label for="join-branch_id" class="js-label">Your church</label>
+                        @if (empty($branchList))
+                            {{-- No branches in the database (e.g. production not seeded): say so instead of an empty list. --}}
+                            <p id="join-branch_id" role="status" class="js-hint">No churches available right now. Please check back soon.</p>
+                        @else
                         <select id="join-branch_id" name="branch_id" x-model="data.branch_id" required aria-required="true" @change="touch('branch_id')" :aria-invalid="error('branch_id') ? 'true' : 'false'" aria-describedby="join-err-branch_id" class="js-input">
                             <option value="">Choose your church</option>
                             @foreach ($branchList as $branch)
                                 <option value="{{ $branch['id'] }}" @selected((string) old('branch_id') === (string) $branch['id'])>{{ $branch['label'] }}</option>
                             @endforeach
                         </select>
+                        @endif
                         <p id="join-err-branch_id" x-show="error('branch_id')" x-text="error('branch_id')" class="js-error"></p>
                     </div>
                 </div>
