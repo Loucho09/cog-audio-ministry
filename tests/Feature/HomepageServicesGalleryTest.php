@@ -24,29 +24,28 @@ function seedServices(): void
     test()->seed([BranchSeeder::class, ServiceSeeder::class]);
 }
 
-it('shows today and upcoming services in chronological order', function () {
+it('shows the next service card first, then the weekly times', function () {
     seedServices();
 
+    // Saturday 10:00: the next service is tonight's Empowered Night.
     $this->get('/')
         ->assertOk()
-        ->assertSeeInOrder(['Saturday, Nov 28', '5:30 PM', 'Empowered Night', 'Sunday, Nov 29', 'Sunday Service', '5:30 AM', '7:30 AM']);
+        ->assertSeeInOrder(['data-next-card', 'Next service', '5:30 PM', 'Saturday', 'Empowered Night', 'Weekly schedule', 'Sunday Service', '5:30 AM', '7:30 AM'], false);
 });
 
-it('puts the Today and Tomorrow badges on the correct dates only', function () {
+it('marks the next service card as next (not live) on first paint', function () {
     seedServices();
 
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect(substr_count($html, '>Today</span>'))->toBe(1)
-        ->and(substr_count($html, '>Tomorrow</span>'))->toBe(1)
-        ->and($html)->toMatch('/Saturday, Nov 28<\/h3>\s*<span[^>]*>Today<\/span>/')
-        ->and($html)->toMatch('/Sunday, Nov 29<\/h3>\s*<span[^>]*>Tomorrow<\/span>/');
+    expect($html)->toMatch('/data-next-card\s+data-state="next"/')
+        ->and($html)->not->toContain('>Today</span>');
 });
 
 it('shows the branch name and weekly schedule', function () {
     seedServices();
 
-    $this->get('/')->assertSee('At COG Dasmariñas')->assertSee('Weekly schedule');
+    $this->get('/')->assertSee('Manila time · COG Dasmariñas')->assertSee('Weekly schedule');
 });
 
 it('hides inactive services', function () {
@@ -120,13 +119,12 @@ it('keeps the homepage query count small', function () {
     expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(6); // + weekly services list, + public announcements
 });
 
-it('does not render dates beyond the next 7 days', function () {
+it('does not render a dated list or a show-more control', function () {
     seedServices();
 
-    // Dec 5 is exactly 7 days after Nov 28, so it is outside the upcoming window and not shown.
+    // The immersive homepage shows the weekly timetable, not a list of dates.
     $this->get('/')
         ->assertOk()
-        ->assertSee('Saturday, Nov 28')
         ->assertDontSee('Saturday, Dec 5')
         ->assertDontSee('more-service-dates')
         ->assertDontSee('Show more dates');
@@ -191,7 +189,8 @@ it('renders data-day, data-time and data-name hooks for the next-service script'
     // Tuesday (2) Revival Night at 19:00 and Sunday (0) first service at 05:30, both 24h.
     expect($html)->toMatch('/data-day="2"\s+data-time="19:00"\s+data-name="Revival Night"/')
         ->and($html)->toMatch('/data-day="0"\s+data-time="05:30"\s+data-name="Sunday Service"/')
-        ->and($html)->toContain('js-led');
+        ->and($html)->toContain('data-next-card')
+        ->and($html)->toContain('data-nc-time');
 });
 
 it('makes the real photo track a swipeable scroll-snap strip on phones and tablets', function () {

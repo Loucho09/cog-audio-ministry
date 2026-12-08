@@ -42,6 +42,18 @@ return [
         'reference' => env('MINISTRY_VERSE_REFERENCE', 'Psalm 66:8 (NIV)'),
     ],
 
+    // Homepage hero verse (immersive design, brain/Decisions/homepage-immersive-3d.md). Hidden if the text is empty.
+    'hero_verse' => [
+        'text' => env('MINISTRY_HERO_VERSE_TEXT', 'Let everything that has breath praise the Lord.'),
+        'reference' => env('MINISTRY_HERO_VERSE_REFERENCE', 'Psalm 150:6 (NIV)'),
+    ],
+
+    // Homepage chapter verses (immersive design): the Word (About) and Hearing chapters.
+    'scripture' => [
+        'word' => ['text' => 'In the beginning was the Word, and the Word was with God, and the Word was God.', 'reference' => 'John 1:1'],
+        'hearing' => ['text' => 'Faith comes from hearing the message.', 'reference' => 'Romans 10:17'],
+    ],
+
     'facebook_url' => $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),
 
     // Where the hero "WATCH" link goes while a service is live. Defaults to the Facebook page.
@@ -84,9 +96,9 @@ return [
     // "Meet the Team" section and nav link. Default OFF.
     'show_team' => filter_var(env('MINISTRY_SHOW_TEAM', false), FILTER_VALIDATE_BOOLEAN),
 
-    // TODO: owner to provide the vision and mission text (About section). Null shows "Coming soon".
-    'vision' => env('MINISTRY_VISION') ?: null,
-    'mission' => env('MINISTRY_MISSION') ?: null,
+    // Vision and mission in the owner's own words (About section). Override in .env if they change.
+    'vision' => env('MINISTRY_VISION') ?: 'We envision an atmosphere of excellent worship by enhancing ears to become sensitive with hearts fully committed and passionate in producing heavenly sound.',
+    'mission' => env('MINISTRY_MISSION') ?: 'To enhance the worship experience of the congregation by providing quality and excellent sound.',
 
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,

@@ -230,6 +230,7 @@ Final report: [[release-v1]]. Run choices: [[release-v1-run-decisions]]. Progres
 ### Pre-launch safety gate (2026-12-05): branch `chore/ai-safety-rules`, not merged
 - Security-audit skill, AI safety rules, throttle on write routes. See [[security-audit-skill-and-ai-safety-rules]]. Run the `PRE-LAUNCH.md` gate before deploy.
 - Open pre-launch item: Privacy Policy, Terms and cookie notice pages (not built). See [[Backlog]].
+- Homepage (2026-12-08): immersive homepage synced to the approved reference `docs/design/homepage-immersive/3d.html` (see [[homepage-immersive]], [[homepage-immersive-3d]]). Merged into `feature/app-redesign-v14` 2026-12-08 (theme-switch blink fix and VS Code browser crossfade included); owner browser check pending.
 
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+

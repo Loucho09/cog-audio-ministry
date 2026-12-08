@@ -7,14 +7,13 @@ beforeEach(function () {
     $this->withoutVite();
 });
 
-it('marks the homepage sections for scroll reveal', function () {
+it('reveals the homepage chapters with the immersive panel reveal, not the shared data-reveal', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    // Other sections get their own GSAP entrances (data-fx hooks); only About uses the shared reveal.
-    expect($html)->toMatch('/<section[^>]*id="about"[^>]*data-reveal/')
-        // The join section is deliberately not revealed: its phone sheet is position: fixed (a transform would break it).
+    // resources/js/immersive/index.js fades each chapter's panel in (and never with reduced motion or without JS).
+    expect($html)->toMatch('/<section[^>]*id="about"[^>]*data-chapter/')
         ->and($html)->not->toMatch('/<section[^>]*id="join"[^>]*data-reveal/')
-        ->and(substr_count($html, 'data-reveal'))->toBeGreaterThanOrEqual(1);
+        ->and($html)->not->toContain('data-reveal');
 });
 
 it('never reveal-animates the hero (above the fold)', function () {

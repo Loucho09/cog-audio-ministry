@@ -104,8 +104,9 @@ it('renders a skip link to the main landmark', function () {
         ->assertSee('id="main"', false);
 });
 
-it('wires the hamburger to the mobile menu with aria state', function () {
-    $this->get('/')
+it('wires the hamburger to the mobile menu with aria state on the shared public layout', function () {
+    // The homepage has its own immersive header (no hamburger); the shared navbar serves every other public page.
+    $this->get(route('join.create'))
         ->assertOk()
         ->assertSee('aria-controls="mobile-menu"', false)
         ->assertSee('id="mobile-menu"', false)

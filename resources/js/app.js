@@ -34,6 +34,14 @@ initLazyRoots(Alpine);
     }
 });
 
+// Immersive homepage (components/immersive): its own chunk; the three.js stage is a further chunk loaded after first paint.
+const immersiveRoot = document.querySelector('[data-immersive]');
+if (immersiveRoot) {
+    import('./immersive/index')
+        .then(({ initImmersive }) => initImmersive(immersiveRoot))
+        .catch((error) => console.error(error));
+}
+
 // The controllable hero console (resources/js/console): its own chunk, on every device and with reduced motion too (the
 // controls work without motion). Fetched after the hero paints, so the hero text is never blocked.
 const consoleRoot = document.querySelector('[data-console]');

@@ -1,22 +1,60 @@
-<x-public-layout
+{{-- Homepage: the immersive 3D design (brain/Features/homepage-immersive.md, brain/Decisions/homepage-immersive-3d.md).
+     Each chapter carries data-shape (the 3D shape it morphs to) and data-name (the chapter rail label).
+     Old console homepage components (components/home/*, resources/js/home/*) are kept on disk, unused. --}}
+@php
+    // Chapter numbers follow the chapters that are actually shown (Notices and Team can be hidden).
+    $numbered = array_values(array_filter([
+        'about', 'hearing', 'what', 'services',
+        $announcements->isNotEmpty() ? 'notices' : null,
+        'churches', 'gallery',
+        config('ministry.show_team') ? 'team' : null,
+        'praise', 'join', 'contact',
+    ]));
+    $n = fn (string $key) => str_pad((string) (array_search($key, $numbered, true) + 1), 2, '0', STR_PAD_LEFT);
+    $hearing = config('ministry.scripture.hearing');
+    $praise = config('ministry.verse');
+@endphp
+
+<x-immersive.layout
     title="Home"
     description="Learn about the COG Audio Ministry in Dasmariñas and the sound, stage, and livestream roles we serve in."
 >
-    {{-- Wrapper for the signal line: a 1px line in the left gutter (lg+) with a node at each section after the hero. --}}
-    <div class="signal-wrap relative">
-        <div aria-hidden="true" data-fx="signal-line" class="signal-line pointer-events-none absolute inset-y-0 left-4 z-10 hidden w-px bg-text/10 lg:block"></div>
+    <x-immersive.hero :next-service="$nextService" :slots="$nextServiceSlots" />
+    <x-immersive.marquee />
+    <x-immersive.church />
+    <x-immersive.about :n="$n('about')" :services-per-week="$servicesPerWeek" :churches-count="$churches->count()" />
 
-        <x-home.hero :next-service="$nextService" :slots="$nextServiceSlots" />
-        <x-home.marquee />
-        <x-home.about :services-per-week="$servicesPerWeek" :churches-count="$churches->count()" />
-        <x-home.what-we-do />
-        <x-home.services :branch="$branch" :schedule="$schedule" />
-        <x-home.notices :announcements="$announcements" :churches="$churches" />
-        <x-home.churches :churches="$churches" />
-        <x-home.gallery :images="$galleryImages" />
-        <x-home.team :members="$teamMembers" />
-        <x-home.join :churches="$churches" :schedule="$schedule" />
-        <x-home.contact />
-    </div>
-    {{-- Not used on the homepage any more (files kept on disk): home/impact (now in About), home/stay-updated (now in Contact). --}}
-</x-public-layout>
+    <x-immersive.chapter id="hearing" name="Hearing" shape="3" align="right" labelledby="hearing-title">
+        <span class="imm-k imm-mono">{{ $n('hearing') }} &middot; Faith comes from hearing</span>
+        <div class="imm-cols imm-end"><div>
+        <h2 id="hearing-title">So the message has to be <span class="imm-blue">heard</span>.</h2>
+        @if (filled($hearing['text'] ?? null))
+            <p class="imm-verse">&ldquo;{{ $hearing['text'] }}&rdquo;</p>
+            <span class="imm-ref imm-mono">{{ $hearing['reference'] }}</span>
+        @endif
+        </div><p>Every song and every sermon travels as sound. If one word is lost, someone in the back row misses it. That is why we serve.</p></div>
+    </x-immersive.chapter>
+
+    <x-immersive.what-we-do :n="$n('what')" />
+    <x-immersive.services :n="$n('services')" :branch="$branch" :schedule="$schedule" />
+    <x-immersive.notices :n="$n('notices')" :announcements="$announcements" :churches="$churches" />
+    <x-immersive.churches :n="$n('churches')" :churches="$churches" />
+    <x-immersive.gallery :n="$n('gallery')" :images="$galleryImages" />
+    <x-immersive.team :n="$n('team')" :members="$teamMembers" />
+
+    <x-immersive.chapter id="praise" name="His praise" shape="10" labelledby="praise-title">
+        <span class="imm-k imm-mono">{{ $n('praise') }} &middot; Why we do it</span>
+        <div class="imm-cols imm-end"><div>
+        <h2 id="praise-title">God is good. <span class="imm-gold">Let it be heard.</span></h2>
+        @if (filled($praise['text'] ?? null))
+            <p class="imm-verse">&ldquo;{{ $praise['text'] }}&rdquo;</p>
+            @if (filled($praise['reference'] ?? null))
+                <span class="imm-ref imm-mono">{{ $praise['reference'] }}</span>
+            @endif
+        @endif
+        </div><p>Every fader we move points here. We are not the message. We just make sure nothing gets in its way.</p></div>
+    </x-immersive.chapter>
+
+    <x-immersive.join :n="$n('join')" :churches="$churches" :schedule="$schedule" />
+    <x-immersive.contact :n="$n('contact')" />
+</x-immersive.layout>

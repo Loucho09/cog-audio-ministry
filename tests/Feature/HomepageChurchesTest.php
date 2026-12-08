@@ -13,10 +13,9 @@ it('shows our churches section with the logo and no satellite wording', function
 
     $response = $this->get('/')
         ->assertOk()
-        ->assertSee('One sound, four churches')
-        ->assertSee('aria-label="Church of God logo: We Exalt You Jesus"', false)
-        ->assertSee('images/cog-church-logo.png', false)
-        ->assertDontSee('cog-church-logo-256.png', false);
+        ->assertSee('Four churches. One team.')
+        ->assertSee('alt="Church of God logo: We Exalt You Jesus"', false)
+        ->assertSee('images/cog-church-logo-256.png', false);
 
     foreach (['COG Dasma', 'COG Trece', 'COG Silang', 'COG Jabez'] as $name) {
         $response->assertSee($name);
@@ -56,7 +55,7 @@ it('lists the main branch first and reads names from the database', function () 
     Branch::factory()->create(['name' => 'Aaa Branch', 'slug' => 'aaa']);
     Branch::factory()->create(['name' => 'Zzz Main', 'slug' => 'zzz', 'is_main' => true]);
 
-    $this->get('/')->assertOk()->assertSeeInOrder(['Zzz Main', 'Main church', 'Aaa Branch']);
+    $this->get('/')->assertOk()->assertSeeInOrder(['Main church', 'Zzz Main', 'Aaa Branch']);
 });
 
 it('does not overwrite an admin-edited facebook_url when reseeding', function () {

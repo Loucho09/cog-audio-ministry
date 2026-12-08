@@ -16,10 +16,10 @@ beforeEach(function () {
     $this->hidden = Service::factory()->create(['branch_id' => $this->dasma->id, 'name' => 'Paused Service', 'day_of_week' => 2, 'start_time' => '18:00:00', 'is_active' => false]);
 });
 
-it('renders the path stepper, the apply button and the role chips in the join section', function () {
+it('renders the three steps, the apply button and the role chips in the join section', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    foreach (['Your path to serve', 'Apply', 'Meet the head', 'Orientation', 'Shadow a service', 'Serve on rotation'] as $text) {
+    foreach (['Step 1', 'Pick your church and send the form.', 'Step 2', 'Your branch admin reviews it.', 'Step 3', 'Get your account and first duty.'] as $text) {
         expect($html)->toContain($text);
     }
     foreach (JoinRole::cases() as $role) {
