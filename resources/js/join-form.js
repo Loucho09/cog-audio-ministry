@@ -7,9 +7,12 @@ import { lockScroll, unlockScroll } from './scroll-lock';
  *   filtered or contained section can clip them. Below 640px: a bottom sheet (93dvh, swipe down on the handle closes).
  *   From 640px: a centred dialog (max 560px wide, 86dvh tall). Overlay z-join-overlay (90), sheet z-join-sheet (100).
  * - Open: page scroll locked (scroll-lock.js; Lenis pauses through the body class; position restored on close), the rest of
- *   the page inert, focus trapped, Esc / overlay tap / x close (confirm when answers are filled in). history.pushState on
- *   open; popstate (Android back) closes; a close from the UI goes back one history entry so none is left behind.
- * - Draft: every change is saved to localStorage (try/catch). Reopening keeps it; a successful send clears it.
+ *   the page inert, focus trapped, Esc / overlay tap / x / swipe / back close. With answers filled in, closing first shows
+ *   the in-sheet "Leave for now?" box (confirming); Leave closes and shows the "Draft saved" toast (outside the sheet,
+ *   components/join/scope), Keep going returns to the form. history.pushState on open; popstate (Android back) closes;
+ *   a close from the UI goes back one history entry so none is left behind.
+ * - Draft: every change is saved to localStorage (try/catch). Reopening keeps it ("Welcome back" strip, Start over
+ *   clears it); a successful send clears it.
  * - Keyboard: the overlay follows visualViewport, so the focused field and the footer stay on screen.
  * - Steps: client checks on blur and on CONTINUE. The server (StoreJoinApplicationRequest) stays the source of truth; its
  *   422 errors are mapped to fields and the first step with an error is shown. Without JS the form posts normally.
@@ -29,7 +32,7 @@ const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
 const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'consent'];
 const SHEET_LAYOUT = '(max-width: 639.98px)';
 const DRAG_CLOSE = 80;
-const CLOSE_CONFIRM = 'Leave? Your answers are saved.';
+const TOAST_MS = 6000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE = /^9\d{9}$/;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -92,6 +95,16 @@ export default (config) => {
         pushed: false,
         ignorePop: false,
         drag: null,
+        // "Leave for now?" box inside the sheet, and the element to refocus on Keep going.
+        confirming: false,
+        confirmReturn: null,
+        // "Draft saved" toast after Leave (step shown in it, opener reused by Continue).
+        toast: false,
+        toastStep: 1,
+        toastOpener: null,
+        toastTimer: null,
+        // "Welcome back" strip: a restored draft, or answers kept after Leave.
+        resumed: false,
 
         init() {
             const serverErrors = config.serverErrors || {};
@@ -114,7 +127,9 @@ export default (config) => {
                 window.addEventListener('keydown', (event) => {
                     if (event.key === 'Escape' && this.open) {
                         event.preventDefault();
-                        this.requestClose();
+                        // The box first: Esc returns to the form.
+                        if (this.confirming) this.keepGoing();
+                        else this.requestClose();
                     }
                 });
                 window.addEventListener('popstate', () => this.onPop());
@@ -168,6 +183,7 @@ export default (config) => {
             if (this.done) this.reset();
             if (!this.sheet || this.open) return;
 
+            this.hideToast();
             this.opener = opener || document.activeElement;
             if (scroll) document.getElementById('join')?.scrollIntoView({ block: 'start', behavior: 'instant' });
             this.open = true;
@@ -184,15 +200,96 @@ export default (config) => {
             });
         },
 
-        /** x, Esc and overlay tap. Asks first when answers are filled in. */
+        /** x, Esc, overlay tap and swipe. Shows the "Leave for now?" box first when answers are filled in. */
         requestClose() {
-            if (!this.sheet || !this.open) return;
-            if (!this.done && this.hasAnswers() && !window.confirm(CLOSE_CONFIRM)) return;
+            if (!this.sheet || !this.open || this.confirming) return;
+            if (!this.done && this.hasAnswers()) {
+                this.askLeave();
+                return;
+            }
             this.close();
+        },
+
+        /** Opens the in-sheet box; Keep going has the focus. */
+        askLeave() {
+            if (this.confirming) return;
+            const active = document.activeElement;
+            this.confirmReturn = this.$refs.panel?.contains(active) ? active : null;
+            this.confirming = true;
+            this.$nextTick(() => this.$refs.keepGoing?.focus({ preventScroll: true }));
+        },
+
+        /** Box: Keep going, Esc or a tap on the dim layer. Back to the form, focus where it was. */
+        keepGoing() {
+            if (!this.confirming) return;
+            const target = this.confirmReturn;
+            this.confirming = false;
+            this.confirmReturn = null;
+            this.$nextTick(() => {
+                if (target && target.offsetParent !== null) target.focus({ preventScroll: true });
+                else this.$refs.panel?.focus({ preventScroll: true });
+            });
+        },
+
+        /** Box: Leave. Closes the sheet (answers stay saved) and shows the "Draft saved" toast. */
+        leave() {
+            const kept = !this.done && this.hasAnswers();
+            const opener = this.opener;
+            this.confirming = false;
+            this.confirmReturn = null;
+            this.close();
+            if (!kept) return;
+            this.resumed = true;
+            this.saveDraft();
+            this.showToast(opener);
+        },
+
+        showToast(opener = null) {
+            this.toastStep = this.step;
+            this.toastOpener = opener;
+            this.toast = true;
+            this.startToastTimer();
+        },
+
+        startToastTimer() {
+            clearTimeout(this.toastTimer);
+            this.toastTimer = setTimeout(() => this.hideToast(), TOAST_MS);
+        },
+
+        /** Hover or focus on the toast holds it; leaving restarts the timer. */
+        holdToast() {
+            clearTimeout(this.toastTimer);
+        },
+
+        hideToast() {
+            clearTimeout(this.toastTimer);
+            this.toastTimer = null;
+            this.toast = false;
+        },
+
+        /** Toast: Continue. Reopens the sheet on the same step. */
+        resume() {
+            const opener = this.toastOpener;
+            this.toastOpener = null;
+            this.hideToast();
+            this.openForm(null, opener, false);
+        },
+
+        /** Strip: Start over. Clears the draft and the answers, back to step 1. */
+        startOver() {
+            this.clearDraft();
+            this.reset();
+            this.resumed = false;
+            this.$nextTick(() => {
+                if (coarsePointer() && this.sheet) this.$refs.panel?.focus({ preventScroll: true });
+                else this.$refs.panel?.querySelector('[data-step="1"] input')?.focus({ preventScroll: true });
+            });
         },
 
         close() {
             if (!this.open) return;
+            this.confirming = false;
+            this.confirmReturn = null;
             const opener = this.opener;
             this.opener = null;
             this.open = false;
@@ -210,16 +307,17 @@ export default (config) => {
             this.$nextTick(() => opener?.focus?.({ preventScroll: true }));
         },
 
-        /** Browser back (Android) while open: close, unless the user keeps answers and cancels. */
+        /** Browser back (Android) while open: close; with answers, stay open (entry pushed again) and show the box. */
         onPop() {
             if (this.ignorePop) {
                 this.ignorePop = false;
                 return;
             }
             if (!this.open) return;
-            if (!this.done && this.hasAnswers() && !window.confirm(CLOSE_CONFIRM)) {
+            if (!this.done && this.hasAnswers()) {
                 history.pushState({ joinSheet: true }, '', window.location.href);
                 this.pushed = true;
+                this.askLeave();
                 return;
             }
             this.pushed = false;
@@ -238,6 +336,7 @@ export default (config) => {
 
         reset() {
             this.done = false;
+            this.resumed = false;
             this.step = 1;
             this.errors = {};
             this.formError = '';
@@ -273,7 +372,7 @@ export default (config) => {
         // ---- swipe down to close (phone sheet) ----
 
         dragStart(event) {
-            if (!this.sheet || !this.open || !window.matchMedia(SHEET_LAYOUT).matches) return;
+            if (!this.sheet || !this.open || this.confirming || !window.matchMedia(SHEET_LAYOUT).matches) return;
             // From the handle always; from the rest of the sheet only when the body is scrolled to the top.
             if (!event.target.closest('[data-drag-handle]') && this.$refs.body.scrollTop > 0) return;
             if (event.target.closest('input, select, textarea')) return;
@@ -299,10 +398,10 @@ export default (config) => {
             if (dy > DRAG_CLOSE) this.requestClose();
         },
 
-        /** Keeps Tab inside the dialog (the rest of the page is inert while open). */
+        /** Keeps Tab inside the dialog, or inside the "Leave for now?" box while it is open. */
         trapFocus(event) {
             if (!this.sheet || !this.open) return;
-            const panel = this.$refs.panel;
+            const panel = this.confirming ? this.$refs.confirm : this.$refs.panel;
             const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
             if (!items.length) return;
             const first = items[0];
@@ -386,6 +485,7 @@ export default (config) => {
                 });
                 if (Array.isArray(draft.available_services)) this.data.available_services = draft.available_services.map(String);
                 if (typeof draft.special_events === 'boolean') this.data.special_events = draft.special_events;
+                this.resumed = this.hasAnswers();
             } catch {
                 // Unreadable draft: start empty.
             }
@@ -576,6 +676,7 @@ export default (config) => {
                     this.phone = body.contact_number || `+63 ${formatMobile(this.data.contact_number)}`;
                     this.errors = {};
                     this.done = true;
+                    this.resumed = false;
                     this.clearDraft();
                     // Admin "View site" preview: the server saved nothing; say so (toast in the preview banner).
                     if (body.preview) window.dispatchEvent(new CustomEvent('site-toast', { detail: body.message }));

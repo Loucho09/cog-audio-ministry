@@ -997,57 +997,222 @@ html.dark .imm-next .imm-live {
     }
 }
 
-/* ---------- Churches ---------- */
-.imm-churches {
+/* ---------- Churches: map of light + live preview (approved 2026-12-08, reference 3d.html `.cmap`) ---------- */
+.imm-cmap {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 16px;
     margin-top: 22px;
-    list-style: none;
+    align-items: start;
 }
 
-.imm-churches li {
+.imm-lmap {
+    position: relative;
+    height: 460px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--im-line);
+    background: var(--im-chip);
+}
+
+.imm-lmap canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.imm-panel .imm-lmap .imm-attr,
+.imm-panel .imm-lmap .imm-attr a {
+    text-shadow: none;
+}
+
+.imm-lmap .imm-attr {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font: 500 11px system-ui, sans-serif;
+    padding: 4px 9px;
+    border-top-left-radius: 6px;
+    background: color-mix(in srgb, var(--im-bg) 82%, transparent);
+    color: var(--im-muted);
+}
+
+.imm-lmap .imm-attr a {
+    color: inherit;
+}
+
+.imm-cchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.imm-cchips button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 14px 4px 4px;
+    border-radius: 999px;
+    border: 1px solid var(--im-line);
+    background: var(--im-chip);
+    color: var(--im-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.imm-cchips button img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.imm-cchips button:hover {
+    border-color: var(--im-gold);
+}
+
+.imm-cchips button[aria-pressed='true'] {
+    border-color: var(--im-gold);
+    box-shadow: 0 0 0 1px var(--im-gold);
+}
+
+.imm-cchips button:focus-visible {
+    outline: 2px solid var(--im-gold);
+    outline-offset: 2px;
+}
+
+.imm-cpv {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+}
+
+.imm-gmap {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--im-line);
+    background: var(--im-chip);
+    display: grid;
+    place-items: center;
+}
+
+.imm-gmap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.imm-card .imm-gmap p.imm-todo {
+    margin: 0;
+    font-size: 14px;
+}
+
+html.dark .imm-gmap iframe {
+    filter: invert(0.92) hue-rotate(180deg) saturate(0.7) brightness(0.95);
+}
+
+.imm-cbox {
     border: 1px solid var(--im-line);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 16px;
     background: var(--im-chip);
-    min-width: 0;
 }
 
-.imm-churches h3 {
+.imm-cbox.imm-cbox-main {
+    border-color: var(--im-gold);
+}
+
+.imm-pvh {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.imm-pvh img {
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--im-line);
+}
+
+.imm-cbox .imm-mono {
+    color: var(--im-muted);
+    font-size: 11px;
+}
+
+.imm-cbox b {
     display: block;
     font-size: 22px;
     letter-spacing: -0.02em;
+    margin: 4px 0;
     overflow-wrap: anywhere;
 }
 
-.imm-churches .imm-mono {
-    color: var(--im-muted);
-    font-size: 11px;
-    display: block;
-}
-
-.imm-churches .imm-main-church {
-    border-color: var(--im-gold);
-    grid-column: 1 / -1;
-}
-
-.imm-card .imm-churches p {
+.imm-card .imm-cbox p {
+    color: var(--im-body);
     font-size: 14px;
-    margin-top: 4px;
+    line-height: 1.5;
+    margin-top: 0;
 }
 
-.imm-churches a {
+.imm-card .imm-cbox p.imm-todo {
+    color: var(--im-muted);
+}
+
+.imm-panel .imm-cbox a.imm-dir {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
+    margin-top: 12px;
     min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--im-btn-bg);
+    color: var(--im-btn-ink);
+    text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    text-decoration: none;
+    text-shadow: none;
 }
 
-.imm-churches a:hover {
-    color: var(--im-gold-text);
+.imm-cbox a.imm-dir:focus-visible {
+    outline: 2px solid var(--im-gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+    .imm-cmap {
+        grid-template-columns: 1fr;
+    }
+
+    .imm-lmap {
+        height: 340px;
+    }
+}
+
+@media (max-width: 420px) {
+    .imm-pvh {
+        grid-template-columns: 72px 1fr;
+    }
+
+    .imm-pvh img {
+        width: 72px;
+        height: 72px;
+    }
 }
 
 /* ---------- Gallery ---------- */
@@ -1540,14 +1705,6 @@ html.imm-html.dark {
     text-align: left;
 }
 
-.imm-churches {
-    grid-template-columns: repeat(4, 1fr);
-}
-
-.imm-churches .imm-main-church {
-    grid-column: auto;
-}
-
 .imm-gal {
     grid-template-columns: 2fr 1fr 1fr;
     grid-auto-rows: clamp(120px, 13vw, 190px);
@@ -1616,8 +1773,7 @@ html:not(.dark) .imm-panel {
         grid-template-columns: 1fr;
     }
 
-    .imm-wk,
-    .imm-churches {
+    .imm-wk {
         grid-template-columns: 1fr 1fr;
     }
 }

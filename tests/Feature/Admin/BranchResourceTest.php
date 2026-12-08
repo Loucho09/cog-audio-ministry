@@ -242,3 +242,72 @@ it('gives empty contact cells a visible placeholder so row links are never empty
         ->assertSee('No number yet')
         ->assertSee('No email yet');
 });
+
+it('saves the map fields for a branch', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+
+    Livewire::test(EditBranch::class, ['record' => $this->other->id])
+        ->fillForm([
+            'latitude' => '14.2807427',
+            'longitude' => '120.8686719',
+            'map_url' => 'https://maps.app.goo.gl/4ZhsVWCymt7yMJGw7',
+            'logo_path' => 'images/churches/trece.webp',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $branch = $this->other->fresh();
+    expect((float) $branch->latitude)->toBe(14.2807427)
+        ->and((float) $branch->longitude)->toBe(120.8686719)
+        ->and($branch->map_url)->toBe('https://maps.app.goo.gl/4ZhsVWCymt7yMJGw7')
+        ->and($branch->logo_path)->toBe('images/churches/trece.webp');
+});
+
+it('rejects bad map fields', function (array $data, string $field) {
+    $this->actingAs(User::factory()->superAdmin()->create());
+
+    Livewire::test(EditBranch::class, ['record' => $this->other->id])
+        ->fillForm($data)
+        ->call('save')
+        ->assertHasFormErrors([$field]);
+})->with([
+    'latitude above 90' => [['latitude' => '91', 'longitude' => '120'], 'latitude'],
+    'latitude below -90' => [['latitude' => '-90.5', 'longitude' => '120'], 'latitude'],
+    'longitude above 180' => [['latitude' => '14', 'longitude' => '181'], 'longitude'],
+    'longitude below -180' => [['latitude' => '14', 'longitude' => '-181'], 'longitude'],
+    'latitude without longitude' => [['latitude' => '14', 'longitude' => null], 'longitude'],
+    'map link over http' => [['map_url' => 'http://maps.app.goo.gl/x'], 'map_url'],
+    'map link not a url' => [['map_url' => 'javascript:alert(1)'], 'map_url'],
+    'map link on another host' => [['map_url' => 'https://evil.example.com/maps'], 'map_url'],
+    'map link with a look-alike host' => [['map_url' => 'https://google.com.evil.example/maps'], 'map_url'],
+    'map link with user info' => [['map_url' => 'https://maps.google.com@evil.example/x'], 'map_url'],
+    'logo path with a scheme' => [['logo_path' => 'javascript:alert(1)'], 'logo_path'],
+    'logo as an https url' => [['logo_path' => 'https://example.com/logo.png'], 'logo_path'],
+    'logo path with a backslash' => [['logo_path' => 'images\churches\x.webp'], 'logo_path'],
+    'logo path from the root' => [['logo_path' => '/etc/passwd'], 'logo_path'],
+    'logo path going up' => [['logo_path' => '../.env'], 'logo_path'],
+]);
+
+it('does not let a mass-assigned map field set is_main', function () {
+    $branch = Branch::create(['name' => 'Mass', 'slug' => 'mass', 'latitude' => 1, 'longitude' => 2, 'is_main' => true]);
+
+    expect($branch->fresh()->is_main)->toBeFalse()
+        ->and((float) $branch->fresh()->latitude)->toBe(1.0);
+});
+
+it('accepts Google Maps links on any allowed host, with any letter case in https', function (string $url) {
+    $this->actingAs(User::factory()->superAdmin()->create());
+
+    Livewire::test(EditBranch::class, ['record' => $this->other->id])
+        ->fillForm(['map_url' => $url])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->other->fresh()->safeMapUrl())->toBe($url);
+})->with([
+    'https://maps.app.goo.gl/4ZhsVWCymt7yMJGw7',
+    'https://goo.gl/maps/abc',
+    'https://maps.google.com/?q=14.3,120.9',
+    'https://www.google.com/maps/place/x',
+    'HTTPS://www.google.com/maps',
+]);

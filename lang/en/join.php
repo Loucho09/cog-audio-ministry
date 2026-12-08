@@ -38,4 +38,20 @@ return [
         'facebook_url' => 'Facebook link',
         'consent' => 'permission to contact you',
     ],
+
+    // Closing the form with answers filled in (components/join/form + scope, resources/js/join-form.js).
+    'leave' => [
+        'title' => 'Leave for now?',
+        'body' => 'Your answers stay saved on this device for 7 days.',
+        'leave' => 'Leave',
+        'keep_going' => 'Keep going',
+    ],
+
+    'draft' => [
+        'saved' => 'Draft saved',
+        'saved_line' => 'Step :step of 3 · kept 7 days',
+        'continue' => 'Continue',
+        'welcome_back' => 'Welcome back. We kept your answers.',
+        'start_over' => 'Start over',
+    ],
 ];
