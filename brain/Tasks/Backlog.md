@@ -334,13 +334,14 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 ## Clean platinum theme follow-ups (added 2026-12-09; see [[clean-platinum-theme]])
 - e. 360px real-device check pending for `/` and `/login` in the platinum palette (light and dark). Owner to check on a phone.
 - f. Owner review of the platinum look (light and dark) on `/` and `/login`; branch `feature/clean-platinum-theme`, uncommitted.
-- g. 4 unrelated failing tests seen during the platinum run: TrustedHostsTest (x3) and SecurityHeadersTest (HSTS). Likely from the local `.env` (APP_ENV=production and a live APP_URL). Investigate and fix the local `.env` (same cause as item d below).
+- ~~g. 4 unrelated failing tests seen during the platinum run: TrustedHostsTest (x3) and SecurityHeadersTest (HSTS).~~ **Done 2026-12-09, commit 2ef047d:** test bugs, not the `.env`. Cause: the trusted-hosts test overrode `TrustHosts`, but `bootstrap/app.php` uses `TrustHostsExceptHealthCheck`; the HSTS test requested `localhost` while `APP_URL` is the Laravel Cloud domain. Tests fixed, app code unchanged (see [[security-audit-fixes-2026-12-06]]).
+- h. **8 tests failing in the password-change area** (added 2026-12-09; see [[recovery-email]], [[clean-platinum-theme]]): `PlainAuthWordingTest` (x6, "plain weak password messages on the forced change screen"), `TemporaryPasswordTest` (x1), `ProfileSettingsV14Test` (x1). Cause: the uncommitted recovery-email work replaces the old "change temporary password" screen (`password.change`) with the "Secure your account" setup page (`security.setup`). Owner decided 2026-12-09 to leave these for the recovery-email work to update. The full suite must be green before merging `feature/clean-platinum-theme`.
 
 ## Login immersive follow-ups (added 2026-12-09; see [[login-immersive]], [[login-immersive-exception]])
 - a. Hardcoded English 'Show password' / 'Hide password' aria-labels and 'Skip to content' (pre-existing) -> move to `lang/en`.
 - b. Optional `destroy()` for `login-dust` (stop the canvas and listeners on page leave).
 - c. ~~CLAUDE.md brand-exception line still says "HOMEPAGE `/` ONLY".~~ Done 2026-12-09: line now says `/` AND `/login` ONLY.
-- d. 4 TrustedHostsTest / SecurityHeadersTest HSTS failures come from the local `.env` (APP_ENV=production and a live APP_URL). Not this feature. Fix the local `.env`.
+- ~~d. 4 TrustedHostsTest / SecurityHeadersTest HSTS failures come from the local `.env` (APP_ENV=production and a live APP_URL). Not this feature. Fix the local `.env`.~~ **Resolved 2026-12-09, commit 2ef047d:** they were test bugs, not the `.env` (see clean platinum item g).
 
 ## Open owner questions (added 2026-12-09; see [[mobile-header-login]], [[homepage-immersive]])
 - a. Admins in "View site as visitor" mode see "Dashboard" on the mobile header, which breaks "same as guest". Should they see "Login" instead?
