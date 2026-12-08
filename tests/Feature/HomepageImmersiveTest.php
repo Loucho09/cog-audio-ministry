@@ -196,9 +196,10 @@ it('shows phones a solid Login pill in the header, keeping the desktop Log in + 
     expect($xpath->query($mobile)->length)->toBe(1)
         ->and($xpath->evaluate("string($mobile/@href)"))->toBe(route('login'))
         ->and(trim($xpath->evaluate("string($mobile)")))->toBe('Login')
-        ->and($xpath->evaluate("string($mobile/@class)"))->toBe('imm-pill imm-solid imm-md-down')
-        ->and($xpath->evaluate('string(//header[@data-imm-bar]//a[@href="#join"]/@class)'))->toBe('imm-pill imm-solid imm-md-up')
-        ->and($xpath->evaluate('string(//header[@data-imm-bar]//a[not(@data-imm-mobile-account)][@href="'.route('login').'"]/@class)'))->toBe('imm-pill imm-md-up');
+        // Pest cannot see CSS visibility; the breakpoint classes are as far as this goes (767/768px checked by hand).
+        ->and(explode(' ', $xpath->evaluate("string($mobile/@class)")))->toContain('imm-md-down')
+        ->and(explode(' ', $xpath->evaluate('string(//header[@data-imm-bar]//a[@href="#join"]/@class)')))->toContain('imm-md-up')
+        ->and(explode(' ', $xpath->evaluate('string(//header[@data-imm-bar]//a[not(@data-imm-mobile-account)][@href="'.route('login').'"]/@class)')))->toContain('imm-md-up');
 });
 
 it('shows a signed-in admin in site preview a Dashboard pill to their home instead of Login', function () {

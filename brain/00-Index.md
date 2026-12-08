@@ -172,6 +172,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[duty-ux-simple]]: Simple UX duty flows (week board, two-button card, cover request), built 2026-12-01 on `feature/duty-ux-simple`, merged to main; owner check pending
 - [[homepage-churches-map]]: homepage churches "map of light" (OSM canvas, live Google preview, branch map fields in Filament); done 2026-12-08, committed 2c2b38a on `feature/app-redesign-v14`, not pushed
 - [[app-redesign-v14]]: V14 "mix" restyle of member pages, `/roster` and the whole `/admin` panel (S1-S7 done 2026-12-08 on `feature/app-redesign-v14`, not merged; owner browser check pending; log [[app-redesign-v14-log]])
+- [[mobile-header-login]]: homepage header below 768px shows one Login (guest) or Dashboard (signed-in) pill instead of Join (Phase 7, done 2026-12-09, commit 1980451 on `feature/mobile-header-login`, not merged; open questions in [[Backlog]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

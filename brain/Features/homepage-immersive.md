@@ -8,7 +8,7 @@ Data changes (tables, columns): none. Config only: `ministry.vision`, `ministry.
 Permissions: none new. Public page.
 Out of scope: restyling the join form modal (kept as-is), the `/join` page, other public pages, deleting the old `x-home.*` components and `resources/js/home` (kept on disk, unused).
 Tasks: slices below
-Notes / decisions: [[homepage-immersive-3d]]
+Notes / decisions: [[homepage-immersive-3d]]. Mobile header follow-up (below 768px Login/Dashboard pill, 2026-12-09): [[mobile-header-login]]
 
 ## Design note
 - Screens: one long page of 13 chapters over a fixed three.js canvas: Mixer (hero), Church of God, About, Hearing, What we do, Services, Notices (only when there are public notices), Churches, Gallery, Team (only when `show_team` is on), His praise, Join, Contact, then the footer.

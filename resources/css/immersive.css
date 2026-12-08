@@ -247,10 +247,6 @@ html.imm-html.dark {
 }
 
 @media (max-width: 480px) {
-    .imm-hide-xs {
-        display: none;
-    }
-
     .imm-brand small {
         display: none;
     }

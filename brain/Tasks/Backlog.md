@@ -330,3 +330,9 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Church logo images are about 170 KB each (webp). Make small square versions. COG Dasma logo: owner to send the official image (currently `public/images/cog-church-logo-256.png`).
 - Pin label overlap on 360px phones (Dasmariñas and Jabez labels touch).
 - Dev environment: recurring "Maximum execution time of 30 seconds" timeouts on random file loads (46 in the log since 2026-11-24). Not app code. Main cause found 2026-12-08: OPcache was full in the owner's `php.ini`; limits raised (backup `php.ini.bak-2026-12-08`), so restart `php artisan serve`. If it still happens: Windows Defender exclusions for the project folder and `php.exe`, and close leftover PHP processes.
+
+## Open owner questions (added 2026-12-09; see [[mobile-header-login]], [[homepage-immersive]])
+- a. Admins in "View site as visitor" mode see "Dashboard" on the mobile header, which breaks "same as guest". Should they see "Login" instead?
+- b. Wording: mobile pill says "Login", desktop says "Log in". Unify?
+- c. Signed-in browser check of the mobile header is pending (needs `php artisan db:seed` locally). Only the test covers it so far.
+- d. Stray untracked `tests/Feature/Tmp/HstsProbeTest.php` debug file (repo `tests/Feature/Tmp/`). Owner to delete.
