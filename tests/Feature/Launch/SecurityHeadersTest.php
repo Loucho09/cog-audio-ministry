@@ -7,6 +7,9 @@ use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Production requests set Symfony's trusted hosts, a static that outlives the test: reset it so later tests are not 400s.
+afterEach(fn () => Request::setTrustedHosts([]));
+
 it('sends security headers and no HSTS outside production', function () {
     $this->get('/join')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
@@ -17,9 +20,11 @@ it('sends security headers and no HSTS outside production', function () {
 });
 
 it('sends HSTS in production over https', function () {
+    // In production only the APP_URL host is trusted (trustHosts in bootstrap/app.php); pin it so .env cannot break this.
     app()->detectEnvironment(fn () => 'production');
+    config(['app.url' => 'https://cog-audio.test']);
 
-    $this->get('https://localhost/join')->assertHeader('Strict-Transport-Security');
+    $this->get('https://cog-audio.test/join')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 });
 
 it('seeds demo users outside production', function () {
