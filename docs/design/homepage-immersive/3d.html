@@ -175,13 +175,33 @@ html.dark .next .live{color:#B91C1C}
 .note .br{margin-top:auto;color:var(--blue)}
 @media(max-width:860px){.notes{grid-template-columns:1fr}}
 
-/* ---------- Churches ---------- */
-.churches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
-.churches div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--chip)}
-.churches b{display:block;font-size:22px;letter-spacing:-.02em}
-.churches .mono{color:var(--muted);font-size:11px}
-.churches .main{border-color:var(--gold);grid-column:1/-1}
-.churches .main .todo{font-size:14px;display:block;margin-top:4px}
+/* ---------- Churches: map of light + live preview (approved 2026-12-08) ---------- */
+.cmap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
+.lmap{position:relative;height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--chip)}
+.lmap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.lmap .attr{position:absolute;right:0;bottom:0;font:500 11px system-ui,sans-serif;padding:4px 9px;border-top-left-radius:6px;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--muted);text-shadow:none}
+.lmap .attr a{color:inherit}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cchips button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.cchips button img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.cchips button:hover{border-color:var(--gold)}
+.cchips button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.cchips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cpv{display:grid;gap:10px;align-content:start}
+.cpv .gmap{position:relative;aspect-ratio:16/11;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--chip)}
+.cpv .gmap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+html.dark .cpv .gmap iframe{filter:invert(.92) hue-rotate(180deg) saturate(.7) brightness(.95)}
+.cbox{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--chip)}
+.cbox.main{border-color:var(--gold)}
+.cbox .pvh{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.cbox .pvh img{width:96px;height:96px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+.cbox .mono{color:var(--muted);font-size:11px}
+.cbox b{display:block;font-size:22px;letter-spacing:-.02em;margin:4px 0}
+.cbox p{color:var(--body);font-size:14px;line-height:1.5}
+.cbox .dir{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border-radius:8px;background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;font-size:14px;font-weight:600;text-shadow:none}
+.cbox .dir:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:860px){.cmap{grid-template-columns:1fr}.lmap{height:340px}}
+@media(max-width:420px){.cbox .pvh{grid-template-columns:72px 1fr}.cbox .pvh img{width:72px;height:72px}}
 
 /* ---------- Gallery ---------- */
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
@@ -249,8 +269,6 @@ html.dark{--panel:rgba(6,9,18,.5)}
 .svc{grid-template-columns:1fr 2fr;align-items:stretch}
 .wk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:0}
 .wk li{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--chip);align-items:flex-start}
-.churches{grid-template-columns:repeat(4,1fr)}
-.churches .main{grid-column:auto}
 .gal{grid-template-columns:2fr 1fr 1fr;grid-auto-rows:clamp(120px,13vw,190px)}
 .gal figure{aspect-ratio:auto}
 .gal figure:nth-child(1){grid-column:auto;grid-row:span 2;aspect-ratio:auto}
@@ -263,7 +281,7 @@ html.dark{--panel:rgba(6,9,18,.5)}
 html.dark .panel{--muted:#A3ABB9;--chip:rgba(6,9,18,.62)}
 html:not(.dark) .panel{--muted:#4B5563;--chip:rgba(250,248,243,.7)}
 /* inner boxes hold the small text, so they are more solid than the 50% card */
-@media(max-width:1023px){.roles{grid-template-columns:repeat(3,1fr)}.svc{grid-template-columns:1fr}.wk,.churches{grid-template-columns:1fr 1fr}}
+@media(max-width:1023px){.roles{grid-template-columns:repeat(3,1fr)}.svc{grid-template-columns:1fr}.wk{grid-template-columns:1fr 1fr}}
 @media(max-width:767px){
   .ch,.ch.right,.ch.center{padding:22px 14px;align-items:center}
   .cols{grid-template-columns:1fr}
@@ -460,11 +478,17 @@ html.tfade body,html.tfade .panel,html.tfade .bar,html.tfade .pill,html.tfade .b
     <div class="card panel">
       <span class="k mono">06 · Our churches</span>
       <h2>Four churches. One team.</h2>
-      <div class="churches">
-        <div class="main"><span class="mono">Strip 01 · Main church</span><b>COG Dasma</b><span class="mono">Marilag Subdivision</span><span class="todo">Address to be added.</span></div>
-        <div><span class="mono">Strip 02</span><b>Trece</b></div>
-        <div><span class="mono">Strip 03</span><b>Silang</b></div>
-        <div><span class="mono">Strip 04</span><b>Jabez</b></div>
+      <div class="cmap">
+        <div>
+          <div class="lmap"><canvas id="cmap" role="img" aria-label="Map of Cavite with the four churches at their real locations"></canvas><span class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</span></div>
+          <div class="cchips" id="cchips" role="group" aria-label="Choose a church">
+            <button type="button" aria-pressed="true" data-name="COG Dasma" data-tag="Main church" data-addr="Marilag Subdivision, Aguinaldo Hwy, Dasmariñas, 4114 Cavite" data-lat="14.3295571" data-lng="120.9408217" data-url="https://maps.app.goo.gl/jUnUeLnz5ohavA9U7" data-img="/public/images/cog-church-logo-256.png" data-crop="0,0,256" data-main><img src="/public/images/cog-church-logo-256.png" alt="" width="34" height="34" loading="lazy">COG Dasma</button>
+            <button type="button" aria-pressed="false" data-name="Trece" data-tag="Church" data-addr="Trece Martires–Indang Rd, Trece Martires City, 4109 Cavite" data-lat="14.2807427" data-lng="120.8686719" data-url="https://maps.app.goo.gl/4ZhsVWCymt7yMJGw7" data-img="/docs/design/homepage-immersive/churches/trece.webp" data-crop="245,80,600"><img src="/docs/design/homepage-immersive/churches/trece.webp" alt="" width="34" height="34" loading="lazy">Trece</button>
+            <button type="button" aria-pressed="false" data-name="Silang" data-tag="Church" data-addr="Emilio Aguinaldo Hwy, Lucsuhin, Silang, 4118 Cavite" data-lat="14.2429345" data-lng="120.9738057" data-url="https://maps.app.goo.gl/tEmAFF33bN87je6h6" data-img="/docs/design/homepage-immersive/churches/silang.webp" data-crop="245,80,600"><img src="/docs/design/homepage-immersive/churches/silang.webp" alt="" width="34" height="34" loading="lazy">Silang</button>
+            <button type="button" aria-pressed="false" data-name="Jabez" data-tag="Church" data-addr="Km. 36 Governor&#39;s Drive, Brgy. IV, Sampaloc, Dasmariñas, Cavite" data-lat="14.2974655" data-lng="120.9657564" data-url="https://maps.app.goo.gl/C1wY2PbsqGjdknTM9" data-img="/docs/design/homepage-immersive/churches/jabez.webp" data-crop="245,80,600"><img src="/docs/design/homepage-immersive/churches/jabez.webp" alt="" width="34" height="34" loading="lazy">Jabez</button>
+          </div>
+        </div>
+        <div class="cpv" id="cpv" aria-live="polite"></div>
       </div>
     </div>
   </section>
@@ -927,6 +951,71 @@ if (renderer) {
     renderer.render(scene, camera);
   })();
 }
+</script>
+<script>
+/* Churches: real map (OpenStreetMap tiles, exact Web Mercator positions), logo pins, lines of light from the main church, live Google preview */
+(() => {
+  const cv = document.getElementById('cmap'), chipsEl = document.getElementById('cchips'), pv = document.getElementById('cpv');
+  if (!cv) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
+  const C = [...chipsEl.querySelectorAll('button')].map(b => ({b, n: b.dataset.name, tag: b.dataset.tag, a: b.dataset.addr, lat: +b.dataset.lat, lng: +b.dataset.lng, u: b.dataset.url, img: b.dataset.img, crop: b.dataset.crop.split(',').map(Number), main: b.hasAttribute('data-main')}));
+  C.forEach(c => { c.logo = new Image(); c.logo.src = c.img; c.logo.onload = () => draw(performance.now()); });
+  const esc = s => s.replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
+  let di = 0, pins = [], visible = false, raf = 0;
+  function select(i) {
+    di = i; const c = C[i];
+    C.forEach((x, k) => x.b.setAttribute('aria-pressed', k === i));
+    pv.innerHTML = `<div class="gmap"><iframe title="Google map of ${esc(c.n)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${c.lat},${c.lng}&z=16&t=m&output=embed"></iframe></div>`
+      + `<div class="cbox${c.main ? ' main' : ''}"><div class="pvh"><img src="${esc(c.img)}" alt="Church of God ${esc(c.n)} logo" width="96" height="96"><div><span class="mono">${esc(c.tag)}</span><b>${esc(c.n)}</b><p>${esc(c.a)}</p></div></div><a class="dir" href="${esc(c.u)}" target="_blank" rel="noopener">Get directions →</a></div>`;
+    draw(performance.now());
+  }
+  chipsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(C.findIndex(c => c.b === b)); });
+  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; let best = -1, bd = 40; pins.forEach((p, i) => { const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = i; } }); if (best >= 0) select(best); });
+  const wx = (lng, z) => (lng + 180) / 360 * 256 * 2 ** z;
+  const wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+  const tiles = new Map();
+  function tile(z, x, y) { const k = z + '/' + x + '/' + y; let t = tiles.get(k); if (!t) { t = new Image(); t.onload = () => draw(performance.now()); t.src = `https://tile.openstreetmap.org/${z}/${x}/${y}.png`; tiles.set(k, t); } return t; }
+  function draw(t) {
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    const dark = root.classList.contains('dark'), gold = dark ? '244,201,120' : '161,98,7';
+    const xs = C.map(c => wx(c.lng, 0)), ys = C.map(c => wy(c.lat, 0)), pad = w < 500 ? 48 : 80;
+    const zf = Math.min(Math.log2((w - pad * 2) / (Math.max(...xs) - Math.min(...xs))), Math.log2((h - pad * 2) / (Math.max(...ys) - Math.min(...ys))), 16);
+    const S = 2 ** zf, ox = (Math.max(...xs) + Math.min(...xs)) / 2 * S - w / 2, oy = (Math.max(...ys) + Math.min(...ys)) / 2 * S - h / 2;
+    const z = Math.min(19, Math.ceil(zf) + (dpr > 1 ? 1 : 0)), ts = 256 * 2 ** (zf - z);
+    x.filter = dark ? 'invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9)' : 'saturate(.85)';
+    for (let ty = Math.floor(oy / ts); ty * ts < oy + h; ty++) for (let tx = Math.floor(ox / ts); tx * ts < ox + w; tx++) { const im = tile(z, tx, ty); if (im.complete && im.naturalWidth) x.drawImage(im, tx * ts - ox, ty * ts - oy, ts + .5, ts + .5); }
+    x.filter = 'none';
+    pins = C.map(c => ({x: wx(c.lng, zf) - ox, y: wy(c.lat, zf) - oy}));
+    const m = pins[C.findIndex(c => c.main)] || pins[0];
+    pins.forEach((p, i) => {
+      if (p === m) return;
+      x.strokeStyle = `rgba(${gold},.55)`; x.lineWidth = 1.5; x.setLineDash([5, 6]); x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(p.x, p.y); x.stroke(); x.setLineDash([]);
+      if (reduce) return;
+      const k = (t / 1800 + i * .33) % 1, qx = m.x + (p.x - m.x) * k, qy = m.y + (p.y - m.y) * k, g = x.createRadialGradient(qx, qy, 0, qx, qy, 9);
+      g.addColorStop(0, `rgba(${gold},.95)`); g.addColorStop(1, `rgba(${gold},0)`); x.fillStyle = g; x.beginPath(); x.arc(qx, qy, 9, 0, 7); x.fill();
+    });
+    const cs = getComputedStyle(document.body), ink = cs.color, bg = getComputedStyle(root).getPropertyValue('--bg').trim() || cs.backgroundColor;
+    pins.forEach((p, i) => {
+      const c = C[i], on = i === di, r = on ? 26 : 19, pulse = reduce ? 1 : 1 + .12 * Math.sin(t / 450 + i), G = r * 2.1 * pulse, g = x.createRadialGradient(p.x, p.y, r * .6, p.x, p.y, G);
+      g.addColorStop(0, `rgba(${gold},${on ? .55 : .3})`); g.addColorStop(1, `rgba(${gold},0)`); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, G, 0, 7); x.fill();
+      x.save(); x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fillStyle = '#1E2A8A'; x.fill(); x.clip();
+      if (c.logo.complete && c.logo.naturalWidth) x.drawImage(c.logo, c.crop[0], c.crop[1], c.crop[2], c.crop[2], p.x - r, p.y - r, r * 2, r * 2);
+      x.restore();
+      x.lineWidth = on ? 3 : 2; x.strokeStyle = on || c.main ? `rgb(${gold})` : 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.stroke();
+      x.font = '700 12px system-ui,sans-serif'; const lw = x.measureText(c.n).width + 14, lx = p.x - lw / 2, ly = p.y + r + 6;
+      x.fillStyle = bg; x.globalAlpha = .9; x.beginPath(); x.roundRect(lx, ly, lw, 20, 10); x.fill(); x.globalAlpha = 1;
+      if (on) { x.strokeStyle = `rgb(${gold})`; x.lineWidth = 1; x.stroke(); }
+      x.fillStyle = ink; x.textAlign = 'center'; x.fillText(c.n, p.x, ly + 14);
+    });
+  }
+  function loop(t) { draw(t); raf = visible && !reduce ? requestAnimationFrame(loop) : 0; }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(loop); }, {rootMargin: '200px'}).observe(cv);
+  addEventListener('resize', () => draw(performance.now()));
+  new MutationObserver(() => draw(performance.now())).observe(root, {attributes: true, attributeFilter: ['class']});
+  select(0);
+})();
 </script>
 </body>
 </html>

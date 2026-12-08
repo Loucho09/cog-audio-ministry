@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Churches section · live map options · COG Audio Ministry</title>
+<script>(function(){var t=localStorage.getItem('cog3dTheme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);})();</script>
+<style>
+:root{--bg:#F4F1EA;--ink:#0F172A;--body:#334155;--muted:#4B5563;--gold:#A16207;--blue:#0369A1;--line:rgba(15,23,42,.14);--panel:rgba(250,248,243,.5);--pb:rgba(15,23,42,.1);--chip:rgba(250,248,243,.7);--btn-bg:#0F172A;--btn-ink:#F8FAFC}
+html.dark{--bg:#04060C;--ink:#F5F1E8;--body:#C9CED8;--muted:#A3ABB9;--gold:#F4C978;--blue:#5CC8FF;--line:rgba(245,241,232,.14);--panel:rgba(6,9,18,.5);--pb:rgba(245,241,232,.12);--chip:rgba(6,9,18,.62);--btn-bg:#F5F1E8;--btn-ink:#0B0D12}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.55}
+canvas#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px clamp(14px,4vw,56px);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top b{margin-right:auto;font-size:14px}
+.top button{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.top button[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}
+main{position:relative;z-index:1;padding:28px clamp(14px,4vw,56px) 80px;display:grid;gap:60px}
+.opt>h1{font:600 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 auto 10px;max-width:1120px}
+.opt>h1 em{font-style:normal;color:var(--gold)}
+.card{max-width:1120px;margin:0 auto;background:var(--panel);border:1px solid var(--pb);border-radius:16px;padding:clamp(20px,3.4vw,44px);backdrop-filter:blur(1.1px)}
+.k{display:block;font:500 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+h2{font-weight:800;letter-spacing:-.035em;line-height:1;font-size:clamp(32px,4.6vw,64px);margin-bottom:24px}
+.mono{font:500 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card :is(h2,p,b,.mono,.k){text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
+.box{background:var(--chip);border:1px solid var(--pb);border-radius:12px;padding:16px}
+.box.main{border-color:var(--gold)}
+.box b{display:block;font-size:20px;letter-spacing:-.02em;margin:6px 0 4px}
+.box p{color:var(--body);font-size:14px;line-height:1.5}
+.dir{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;background:transparent;cursor:pointer;font-family:inherit}
+.dir:hover{border-color:var(--gold)}
+.dir.solid{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}
+.map{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--pb);background:var(--chip)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+html.dark.night .map iframe:not([src*="t=k"]){filter:invert(.92) hue-rotate(180deg) saturate(.7) brightness(.95)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid4 .map{aspect-ratio:4/3;margin:-4px -4px 12px}
+@media(max-width:1023px){.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid4{grid-template-columns:1fr}}
+/* 2 featured */
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px}
+.list{display:grid;gap:10px;align-content:start}
+.list .box{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.list .box[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.feat .map{min-height:420px}
+.seg{position:absolute;top:10px;right:10px;z-index:2;display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.seg button{font:inherit;font-size:12px;font-weight:600;padding:7px 10px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-ink)}
+@media(max-width:860px){.feat{grid-template-columns:1fr}.feat .map{min-height:300px}}
+/* 3 flip */
+.flip{perspective:1200px;min-height:320px}
+.flip .in{position:relative;height:100%;min-height:320px;transition:transform .7s cubic-bezier(.2,.7,.1,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.flip .b{transform:rotateY(180deg);padding:8px}
+.flip .b .map{flex:1}
+.flip .f{justify-content:space-between}
+.flip .f .ph{flex:1;border-radius:10px;margin-bottom:12px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--gold) 25%,transparent),transparent 70%);font-size:40px;color:var(--gold)}
+/* 4 light map + preview */
+.lm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.lmap{position:relative;height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--pb);background:var(--chip)}
+.lmap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.lmap .attr{position:absolute;right:0;bottom:0;font:500 11px system-ui;padding:4px 9px;border-top-left-radius:6px;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--muted)}
+.lmap .attr a{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--pb);background:var(--chip);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.chips button img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.chips button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.lm .pv{display:grid;gap:10px;align-content:start}
+.lm .pv .map{aspect-ratio:16/11}
+.pvh{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.pvh img{width:96px;height:96px;border-radius:10px;object-fit:cover;border:1px solid var(--pb)}
+@media(max-width:860px){.lm{grid-template-columns:1fr}.lmap{height:340px}}
+@media(max-width:420px){.pvh{grid-template-columns:72px 1fr}.pvh img{width:72px;height:72px}}
+.note{max-width:1120px;margin:10px auto 0;color:var(--body);font-size:14px}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="top">
+  <b>Churches section · live map options</b>
+  <button type="button" id="theme" aria-pressed="false">Dark mode</button>
+  <button type="button" id="night" aria-pressed="true">Night-style maps in dark mode</button>
+</div>
+<main>
+
+<section class="opt" aria-labelledby="o1">
+  <h1 id="o1"><em>Option A</em> · Live map in every card</h1>
+  <div class="card">
+    <span class="k">06 · Our churches</span>
+    <h2>Four churches. One team.</h2>
+    <div class="grid4" id="a"></div>
+  </div>
+  <p class="note"><b>A.</b> Each church card shows its own small live map with the pin, plus the address and Get directions. Everyone sees all four places at once. Heaviest: four Google maps load (each only when it scrolls into view).</p>
+</section>
+
+<section class="opt" aria-labelledby="o2">
+  <h1 id="o2"><em>Option B</em> · One big live map, pick a church</h1>
+  <div class="card">
+    <span class="k">06 · Our churches</span>
+    <h2>Four churches. One team.</h2>
+    <div class="feat"><div class="list" id="b"></div><div class="map" id="bmap"><div class="seg" role="group" aria-label="Map type"><button type="button" aria-pressed="true" data-t="m">Map</button><button type="button" aria-pressed="false" data-t="k">Satellite</button></div><iframe title="Map of the selected church" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
+  </div>
+  <p class="note"><b>B.</b> A big live map next to the church list. Tap a church and the map flies there; switch Map / Satellite to see the actual building and roof from above. One map loads, so it stays light. <b>My pick for a real preview.</b></p>
+</section>
+
+<section class="opt" aria-labelledby="o3">
+  <h1 id="o3"><em>Option C</em> · Flip cards: tap to preview the place</h1>
+  <div class="card">
+    <span class="k">06 · Our churches</span>
+    <h2>Four churches. One team.</h2>
+    <div class="grid4" id="c"></div>
+  </div>
+  <p class="note"><b>C.</b> Clean cards first; tap "Preview location" and the card flips in 3D to a satellite view of that church. Playful and fits the immersive style; the map loads only when flipped.</p>
+</section>
+
+<section class="opt" aria-labelledby="o4">
+  <h1 id="o4"><em>Option D</em> · Map of light + live preview</h1>
+  <div class="card">
+    <span class="k">06 · Our churches</span>
+    <h2>Four churches. One team.</h2>
+    <div class="lm"><div><div class="lmap"><canvas id="lm" role="img" aria-label="Map of Cavite with the four churches at their real locations. Tap a logo to preview it."></canvas><span class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</span></div><div class="chips" id="dchips" role="group" aria-label="Choose a church"></div></div><div class="pv" id="d"></div></div>
+  </div>
+  <p class="note"><b>D (updated).</b> Real OpenStreetMap map of Cavite (normal in light mode, night-styled in dark mode) with each church's logo pinned at its exact location, glowing lines of light from COG Dasma to each church. Tap a logo or a name and the live Google map of that church opens beside it with its logo. <b>COG Dasma uses the plain church logo until you send its "Church of God · Dasmariñas" image.</b></p>
+</section>
+
+</main>
+<script>
+const C = [
+  {n: 'COG Dasma', tag: 'Main church', a: 'Marilag Subdivision, Aguinaldo Hwy, Dasmariñas, 4114 Cavite', lat: 14.3295571, lng: 120.9408217, u: 'https://maps.app.goo.gl/jUnUeLnz5ohavA9U7', main: 1},
+  {n: 'Trece', tag: 'Church', a: 'Trece Martires–Indang Rd, Trece Martires City, 4109 Cavite', lat: 14.2807427, lng: 120.8686719, u: 'https://maps.app.goo.gl/4ZhsVWCymt7yMJGw7'},
+  {n: 'Silang', tag: 'Church', a: 'Emilio Aguinaldo Hwy, Lucsuhin, Silang, 4118 Cavite', lat: 14.2429345, lng: 120.9738057, u: 'https://maps.app.goo.gl/tEmAFF33bN87je6h6'},
+  {n: 'Jabez', tag: 'Church', a: "Km. 36 Governor's Drive, Brgy. IV, Sampaloc, Dasmariñas, Cavite", lat: 14.2974655, lng: 120.9657564, u: 'https://maps.app.goo.gl/C1wY2PbsqGjdknTM9'}
+];
+const src = (c, t = 'm', z = 17) => `https://maps.google.com/maps?q=${c.lat},${c.lng}&z=${z}&t=${t}&output=embed`;
+const dir = c => `<a class="dir" href="${c.u}" target="_blank" rel="noopener">Get directions →</a>`;
+const head = c => `<span class="mono">${c.tag}</span><b>${c.n}</b><p>${c.a}</p>`;
+
+/* A */
+document.getElementById('a').innerHTML = C.map(c => `<div class="box${c.main ? ' main' : ''}"><div class="map"><iframe title="Map of ${c.n}" loading="lazy" src="${src(c, 'm', 16)}"></iframe></div>${head(c)}${dir(c)}</div>`).join('');
+
+/* B */
+let bi = 0, bt = 'm';
+const bl = document.getElementById('b'), bf = document.querySelector('#bmap iframe');
+bl.innerHTML = C.map((c, i) => `<button type="button" class="box${c.main ? ' main' : ''}" aria-pressed="${i === 0}" data-i="${i}">${head(c)}</button>`).join('') + `<div>${C.map(c => '').join('')}<span id="bdir"></span></div>`;
+function bset() { bf.src = src(C[bi], bt, bt === 'k' ? 18 : 16); bl.querySelectorAll('[data-i]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === bi)); document.getElementById('bdir').innerHTML = dir(C[bi]).replace('class="dir"', 'class="dir solid"'); }
+bl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { bi = +b.dataset.i; bset(); } });
+document.querySelector('#bmap .seg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; bt = b.dataset.t; e.currentTarget.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); bset(); });
+bset();
+
+/* C */
+document.getElementById('c').innerHTML = C.map((c, i) => `<div class="flip" data-i="${i}"><div class="in"><div class="f box${c.main ? ' main' : ''}"><div class="ph" aria-hidden="true">✝</div>${head(c)}<button type="button" class="dir solid" data-flip>Preview location</button></div><div class="b box"><div class="map"></div><div style="display:flex;gap:8px;flex-wrap:wrap">${dir(c)}<button type="button" class="dir" data-flip>Back</button></div></div></div></div>`).join('');
+document.getElementById('c').addEventListener('click', e => {
+  const btn = e.target.closest('[data-flip]'); if (!btn) return;
+  const f = btn.closest('.flip'), m = f.querySelector('.b .map');
+  if (!m.firstChild) m.innerHTML = `<iframe title="Satellite view of ${C[f.dataset.i].n}" src="${src(C[f.dataset.i], 'k', 18)}"></iframe>`;
+  f.classList.toggle('on');
+});
+
+/* D: real map (OpenStreetMap/CARTO tiles, exact Web Mercator positions) + logo pins + live preview */
+let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const IMG = ['../../../public/images/cog-church-logo-256.png', 'churches/trece.webp', 'churches/silang.webp', 'churches/jabez.webp'];
+const CROP = [[0, 0, 256], [245, 80, 600], [245, 80, 600], [245, 80, 600]]; // square around the logo
+const logos = IMG.map(s => { const i = new Image(); i.src = s; return i; });
+let di = 0;
+const dpv = document.getElementById('d'), dchips = document.getElementById('dchips');
+dchips.innerHTML = C.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><img src="${IMG[i]}" alt="">${c.n}</button>`).join('');
+dchips.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { di = +b.dataset.i; dset(); } });
+function dset() {
+  const c = C[di];
+  dpv.innerHTML = `<div class="map"><iframe title="Map of ${c.n}" src="${src(c, 'm', 16)}"></iframe></div><div class="box${c.main ? ' main' : ''}"><div class="pvh"><img src="${IMG[di]}" alt="Church of God ${c.n} logo"><div>${head(c)}</div></div>${dir(c)}</div>`;
+  dchips.querySelectorAll('[data-i]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === di));
+}
+dset();
+const cv = document.getElementById('lm'); let pins = [];
+const wx = (lng, z) => (lng + 180) / 360 * 256 * 2 ** z;
+const wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+const tiles = new Map();
+function tile(style, z, x, y) {
+  const k = `${style}/${z}/${x}/${y}`; let t = tiles.get(k);
+  if (!t) { t = new Image(); t.src = `https://tile.openstreetmap.org/${z}/${x}/${y}.png`; tiles.set(k, t); }
+  return t;
+}
+function lm(t) {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const dark = document.documentElement.classList.contains('dark'), gold = dark ? '244,201,120' : '161,98,7';
+  // fit all four churches with room for the logos
+  const xs = C.map(c => wx(c.lng, 0)), ys = C.map(c => wy(c.lat, 0)), pad = w < 500 ? 48 : 80;
+  const zf = Math.min(Math.log2((w - pad * 2) / (Math.max(...xs) - Math.min(...xs))), Math.log2((h - pad * 2) / (Math.max(...ys) - Math.min(...ys))), 16);
+  const S = 2 ** zf, ox = (Math.max(...xs) + Math.min(...xs)) / 2 * S - w / 2, oy = (Math.max(...ys) + Math.min(...ys)) / 2 * S - h / 2;
+  // map tiles
+  const z = Math.min(19, Math.ceil(zf) + (dpr > 1 ? 1 : 0)), ts = 256 * 2 ** (zf - z), style = 'osm';
+  x.filter = dark ? 'invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9)' : 'saturate(.85)';
+  for (let ty = Math.floor(oy / ts); ty * ts < oy + h; ty++) for (let tx = Math.floor(ox / ts); tx * ts < ox + w; tx++) {
+    const im = tile(style, z, tx, ty); if (im.complete && im.naturalWidth) x.drawImage(im, tx * ts - ox, ty * ts - oy, ts + .5, ts + .5);
+  }
+  x.filter = 'none';
+  pins = C.map(c => ({x: wx(c.lng, zf) - ox, y: wy(c.lat, zf) - oy}));
+  // lines of light from the main church
+  const m = pins[0];
+  pins.forEach((p, i) => {
+    if (!i) return; const k = (t / 1800 + i * .33) % 1;
+    x.strokeStyle = `rgba(${gold},.55)`; x.lineWidth = 1.5; x.setLineDash([5, 6]); x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(p.x, p.y); x.stroke(); x.setLineDash([]);
+    const qx = m.x + (p.x - m.x) * k, qy = m.y + (p.y - m.y) * k, g = x.createRadialGradient(qx, qy, 0, qx, qy, 9);
+    g.addColorStop(0, `rgba(${gold},.95)`); g.addColorStop(1, `rgba(${gold},0)`); x.fillStyle = g; x.beginPath(); x.arc(qx, qy, 9, 0, 7); x.fill();
+  });
+  // logo pins
+  const ink = getComputedStyle(document.body).color, bg = getComputedStyle(document.body).backgroundColor;
+  pins.forEach((p, i) => {
+    const on = i === di, r = on ? 26 : 19, pulse = 1 + .12 * Math.sin(t / 450 + i), G = r * 2.1 * pulse, g = x.createRadialGradient(p.x, p.y, r * .6, p.x, p.y, G);
+    g.addColorStop(0, `rgba(${gold},${on ? .55 : .3})`); g.addColorStop(1, `rgba(${gold},0)`); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, G, 0, 7); x.fill();
+    x.save(); x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.closePath(); x.fillStyle = '#1E2A8A'; x.fill(); x.clip();
+    const L = logos[i], c = CROP[i]; if (L.complete && L.naturalWidth) x.drawImage(L, c[0], c[1], c[2], c[2], p.x - r, p.y - r, r * 2, r * 2);
+    x.restore();
+    x.lineWidth = on ? 3 : 2; x.strokeStyle = on || C[i].main ? `rgb(${gold})` : 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.stroke();
+    x.font = '700 12px system-ui'; const label = C[i].n, lw = x.measureText(label).width + 14, lx = p.x - lw / 2, ly = p.y + r + 6;
+    x.fillStyle = bg; x.globalAlpha = .9; x.beginPath(); x.roundRect(lx, ly, lw, 20, 10); x.fill(); x.globalAlpha = 1;
+    if (on) { x.strokeStyle = `rgb(${gold})`; x.lineWidth = 1; x.stroke(); }
+    x.fillStyle = ink; x.textAlign = 'center'; x.fillText(label, p.x, ly + 14);
+  });
+  requestAnimationFrame(lm);
+}
+requestAnimationFrame(lm);
+cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; let b = -1, bd = 40; pins.forEach((p, i) => { const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; b = i; } }); if (b >= 0) { di = b; dset(); } });
+
+/* sky + theme */
+const sky = document.getElementById('sky');
+function drawSky() { const w = innerWidth, h = innerHeight; sky.width = w; sky.height = h; const x = sky.getContext('2d'), dark = document.documentElement.classList.contains('dark'); seed = 4; for (let i = 0; i < w * h / 600; i++) { x.fillStyle = `rgba(${dark ? '230,215,180' : '90,100,116'},${.1 + rnd() * .35})`; x.fillRect(rnd() * w, rnd() * h, 1.3, 1.3); } }
+drawSky(); addEventListener('resize', drawSky);
+const tb = document.getElementById('theme'), nb = document.getElementById('night'), root = document.documentElement;
+function ui() { const d = root.classList.contains('dark'); tb.textContent = d ? 'Light mode' : 'Dark mode'; root.classList.toggle('night', nb.getAttribute('aria-pressed') === 'true'); drawSky(); }
+tb.addEventListener('click', () => { const d = !root.classList.contains('dark'); root.classList.toggle('dark', d); try { localStorage.setItem('cog3dTheme', d ? 'dark' : 'light'); } catch (e) {} ui(); });
+nb.addEventListener('click', () => { nb.setAttribute('aria-pressed', nb.getAttribute('aria-pressed') !== 'true'); ui(); });
+ui();
+</script>
+</body>
+</html>

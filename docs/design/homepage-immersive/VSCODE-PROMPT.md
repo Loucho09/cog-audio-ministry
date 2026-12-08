@@ -8,7 +8,7 @@ RULES
 - If a fix fails twice in a row, stop and explain.
 
 STEP 0: sync the reference
-- Copy C:/Users/Loucho/COG_AUDIO/docs/design/homepage-immersive/3d.html over C:/Users/Loucho/COG_AUDIO-main/docs/design/homepage-immersive/3d.html (and copy this VSCODE-PROMPT.md too). The copy in COG_AUDIO-main is an OLDER design; the current code was built from it.
+- Copy C:/Users/Loucho/COG_AUDIO/docs/design/homepage-immersive/3d.html over C:/Users/Loucho/COG_AUDIO-main/docs/design/homepage-immersive/3d.html (and copy this VSCODE-PROMPT.md and the churches/ image folder too). The copy in COG_AUDIO-main is an OLDER design; the current code was built from it.
 - Read the whole new 3d.html first. Then read the current immersive code: resources/views/welcome.blade.php, resources/views/components/immersive/*, resources/css/immersive.css, resources/js/immersive/index.js, resources/js/immersive/scene.js.
 - Write a short gap list (reference vs current code) before editing.
 
@@ -52,14 +52,27 @@ D. Roomy cards (all sections after the hero)
 - What we do: 5 role boxes in a row (3 at <1024px, 1 at <768px). Services: next-service card 1fr + 4 weekly boxes 2fr (stack <1024px, 2x2). Churches: 4 across (2 at <1024px). Gallery: 2fr 1fr 1fr with the first photo spanning 2 rows (2 columns on phones, first full width). Notices 3 across, Team 4 across, Contact 3 across as already styled.
 - The 3D background animation (chapter shapes, morphing, camera moves) stays exactly as in the reference and shows through the glass and in the gaps.
 
+E. Churches section = "map of light + live preview" (approved 2026-12-08; reference markup `.cmap`, CSS block "Churches: map of light", and the last <script> in 3d.html)
+- Copy the logos: C:/Users/Loucho/COG_AUDIO/docs/design/homepage-immersive/churches/{trece,silang,jabez}.webp -> public/images/churches/. COG Dasma uses public/images/cog-church-logo-256.png until the owner sends its image (crop 0,0,256; the others crop 245,80,600).
+- Left: real OpenStreetMap map (tiles from tile.openstreetmap.org drawn on a canvas, exact Web Mercator positions, auto-fit to all branches, 460px tall / 340px under 860px), dark mode = canvas filter `invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9)`, light = `saturate(.85)`. "© OpenStreetMap contributors" link bottom-right (11px). Each branch = round logo pin (r 19, selected 26) with gold glow pulse, name pill under it; dashed gold lines of light from the main branch to each other branch with a moving glow dot. Reduced motion: no pulse/dot. Animate only while on screen (IntersectionObserver). Below the map: one chip button per branch (logo + name, aria-pressed).
+- Right: live Google map iframe of the selected branch (`https://maps.google.com/maps?q=LAT,LNG&z=16&t=m&output=embed`, no API key, loading=lazy; dark mode uses the night filter) + box with the branch logo (96px), tag (Main church / Church), name, address and a "Get directions →" link to the branch's Google Maps link (new tab, rel=noopener). Main branch selected first. Tap a pin or a chip to switch.
+- Data comes from the `branches` table, not hardcoded (more branches can be added). Real values (from the owner's Google Maps links):
+  COG Dasma (main): Marilag Subdivision, Aguinaldo Hwy, Dasmariñas, 4114 Cavite · 14.3295571, 120.9408217 · https://maps.app.goo.gl/jUnUeLnz5ohavA9U7
+  Trece: Trece Martires–Indang Rd, Trece Martires City, 4109 Cavite · 14.2807427, 120.8686719 · https://maps.app.goo.gl/4ZhsVWCymt7yMJGw7
+  Silang: Emilio Aguinaldo Hwy, Lucsuhin, Silang, 4118 Cavite · 14.2429345, 120.9738057 · https://maps.app.goo.gl/tEmAFF33bN87je6h6
+  Jabez: Km. 36 Governor's Drive, Brgy. IV, Sampaloc, Dasmariñas, Cavite · 14.2974655, 120.9657564 · https://maps.app.goo.gl/C1wY2PbsqGjdknTM9
+- SCHEMA CHANGE = ASK FIRST: if `branches` lacks latitude/longitude/map link/logo columns, STOP and show me the proposed migration (nullable `latitude` decimal(10,7), `longitude` decimal(10,7), `map_url`, `logo_path`, all in $fillable, validated in the Filament Branch form: lat -90..90, lng -180..180, map_url must be https) before running it. Fill the 4 branches in the seeder. A branch without coordinates is left off the map but still shown as a chip with its address.
+- Escape all branch values in Blade; pass the branch data to JS as data-* attributes on the chips (like the reference) or @json, never raw HTML. If the app has a Content-Security-Policy, allow img-src tile.openstreetmap.org and frame-src maps.google.com / www.google.com.
+- Record in brain/Decisions/homepage-immersive-3d.md: OpenStreetMap tiles (free, attribution required; heavy traffic would need a paid tile provider) and keyless Google embeds.
+
 STEP 3: tests
-- Update/add Pest tests: hero has the Join button with OPEN and points to the join form / /join; homepage has the theme-switch hook and /login does not; the old preview tag text is absent; sections render with real data (next service, 4 churches, vision/mission text). Pint clean.
+- Update/add Pest tests: hero has the Join button with OPEN and points to the join form / /join; homepage has the theme-switch hook and /login does not; the old preview tag text is absent; sections render with real data (next service, 4 churches, vision/mission text); churches section shows each branch chip with name, address, Google Maps link and coordinates from the database, escaped. Pint clean.
 - npm run build, then full php artisan test: no new failures beyond the 2 known.
 
 STEP 4: visual check against the reference (this is the "no missed design" gate)
 - Serve the reference: python -m http.server 8765 from C:/Users/Loucho/COG_AUDIO-main and open http://localhost:8765/docs/design/homepage-immersive/3d.html.
 - Serve the app: php artisan serve --port=8010 (SQLite main-preview.sqlite, already seeded), open http://127.0.0.1:8010 signed out.
-- Compare side by side at 375x812, 768x1024 and 1440x900, in light AND dark: hero (cross size, beam, EQ bars, buttons, no pills on phone, no preview tag), every section (widths, columns, glass, readable text), theme switch both ways (from the cross at the top, from the toggle when scrolled), Join button (lights, hover fill, label roll, focus ring), join form opens and submits, no horizontal scroll, no console errors. Fix every difference. List anything that intentionally differs (real data vs sample text only).
+- Compare side by side at 375x812, 768x1024 and 1440x900, in light AND dark: hero (cross size, beam, EQ bars, buttons, no pills on phone, no preview tag), every section (widths, columns, glass, readable text), theme switch both ways (from the cross at the top, from the toggle when scrolled), Join button (lights, hover fill, label roll, focus ring), join form opens and submits, churches map (all 4 logos at the right places, tap pin/chip switches the live Google map, light + dark), no horizontal scroll, no console errors. Fix every difference. List anything that intentionally differs (real data vs sample text only).
 - Also open /login and /join: unchanged, normal theme toggle. Stop both servers when done.
 
 STEP 5: review and notes
