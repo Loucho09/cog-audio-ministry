@@ -193,35 +193,7 @@ it('renders data-day, data-time and data-name hooks for the next-service script'
         ->and($html)->toContain('data-nc-time');
 });
 
-it('makes the real photo track a swipeable scroll-snap strip on phones and tablets', function () {
-    GalleryImage::factory()->create(['path' => 'images/gallery/one.jpg', 'alt_text' => 'Real one']);
-    GalleryImage::factory()->create(['path' => 'images/gallery/two.jpg', 'alt_text' => 'Real two']);
-
-    $html = $this->get('/')->assertOk()->getContent();
-
-    expect($html)
-        ->toContain('data-gallery-track')
-        ->toContain('snap-x snap-mandatory')
-        ->toContain('overflow-x-auto')
-        ->toContain('w-[82vw] shrink-0 snap-start')
-        ->toContain('role="region"')
-        ->toContain('tabindex="0"')
-        ->toContain('aria-label="Photos, scroll sideways for more"')
-        ->toContain('Swipe for more')
-        ->toContain('data-fx="hscroll"');
-});
-
-it('lays out Sunday services as a compact two-up grid on phones', function () {
-    seedServices();
-
-    $html = $this->get('/')->assertOk()->getContent();
-
-    expect($html)
-        ->toContain('data-sunday-grid')
-        ->toContain('grid grid-cols-2 gap-px')
-        ->toContain('last:odd:col-span-2')
-        ->toContain('data-next-card');
-});
+// Removed with the immersive homepage: the swipeable scroll-snap photo track and the two-up Sunday grid belonged to the old console layout (the gallery is now a tunnel of frames, services a day picker).
 
 it('sets the gallery lightbox up lazily, without waking on a hash or query', function () {
     GalleryImage::factory()->create(['path' => 'images/gallery/only.jpg', 'alt_text' => 'Only photo']);

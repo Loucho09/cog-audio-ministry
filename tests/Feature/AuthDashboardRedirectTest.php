@@ -205,7 +205,7 @@ it('keeps the preview banner on other public pages', function () {
 it('keeps the header in place during the admin preview (the banner sits above it)', function () {
     $this->actingAs($this->admin)->post(route('site-preview.start'));
 
-    $this->get('/')
+    $this->get(route('join.create'))
         ->assertOk()
         ->assertSee('data-preview-banner', false)
         ->assertSee('canHide: false', false)

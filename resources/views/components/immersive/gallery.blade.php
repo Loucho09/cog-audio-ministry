@@ -35,6 +35,8 @@
         @endif
 
         <div
+            x-ignore
+            data-alpine-lazy
             x-data="{
                 images: @js($viewable),
                 open: false,
