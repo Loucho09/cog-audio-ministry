@@ -1,0 +1,118 @@
+{{-- Homepage-only layout for the immersive 3D design (brain/Features/homepage-immersive.md).
+     Same <head> as components/public-layout (meta, theme script, fonts, Vite) plus the homepage stylesheet; its own
+     header, chapter rail and footer. Every other public page keeps components/public-layout unchanged. --}}
+@props([
+    'title' => null,
+    'description' => null,
+])
+
+@php
+    $siteName = config('ministry.name');
+    $pageTitle = $title ? $title.' | '.$siteName : $siteName;
+    $metaDescription = filled($description) ? $description : $siteName.', '.config('ministry.subheader').'.';
+    $sitePreview = \App\Support\SitePreview::active();
+
+    $links = collect([
+        ['label' => 'About', 'id' => 'about'],
+        ['label' => 'What we do', 'id' => 'what-we-do'],
+        ['label' => 'Services', 'id' => 'services'],
+        ['label' => 'Churches', 'id' => 'churches'],
+        ['label' => 'Gallery', 'id' => 'gallery'],
+        config('ministry.show_team') ? ['label' => 'Team', 'id' => 'team'] : null,
+        ['label' => 'Contact', 'id' => 'contact'],
+    ])->filter()->values();
+@endphp
+
+<!DOCTYPE html>
+<html lang="en" class="imm-html">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+
+        <x-site.theme-script />
+
+        <title>{{ $pageTitle }}</title>
+        <meta name="description" content="{{ $metaDescription }}">
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+
+        <meta property="og:title" content="{{ $pageTitle }}">
+        <meta property="og:description" content="{{ $metaDescription }}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('images/cover-1200.webp') }}">
+        <meta property="og:site_name" content="{{ $siteName }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $pageTitle }}">
+        <meta name="twitter:description" content="{{ $metaDescription }}">
+        <meta name="twitter:image" content="{{ asset('images/cover-1200.webp') }}">
+
+        <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/jetbrains-mono-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/montserrat-latin-800-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/ministry/allison-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+
+        @vite(['resources/css/app.css', 'resources/css/immersive.css', 'resources/js/app.js'])
+
+        <style>[x-cloak] { display: none !important; }</style>
+    </head>
+    <body class="imm-body font-sans antialiased">
+        <x-site.page-progress />
+
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-accent">
+            Skip to content
+        </a>
+
+        @if ($sitePreview)
+            <x-site.preview-banner />
+        @endif
+
+        {{-- The 3D stage (resources/js/immersive/scene.js). Decorative; removed when WebGL is not available. --}}
+        <canvas id="imm-gl" class="imm-gl" aria-hidden="true" data-logo="{{ asset('images/cog-church-logo-256.png') }}"></canvas>
+        <div class="imm-vignette" aria-hidden="true"></div>
+
+        <div class="imm {{ $sitePreview ? 'imm-preview' : '' }}" data-immersive>
+            <header class="imm-bar" data-imm-bar>
+                <a class="imm-brand" href="#top" aria-label="{{ $siteName }} home">
+                    <x-site.logo />
+                    <span><b>{{ $siteName }}</b><small>{{ config('ministry.subheader') }}</small></span>
+                </a>
+                <nav class="imm-nav" aria-label="Sections">
+                    @foreach ($links as $link)
+                        <a href="{{ route('home') }}#{{ $link['id'] }}">{{ $link['label'] }}</a>
+                    @endforeach
+                </nav>
+                <div class="imm-bar-r">
+                    {{-- The site's own toggle (Alpine): same storage key, device-setting follow and theme-change event.
+                         data-imm-theme-switch: resources/js/immersive/index.js reveals the new theme from the cross (homepage only). --}}
+                    <x-site.theme-toggle class="imm-pill imm-ic" data-imm-theme-switch />
+                    <a class="imm-pill imm-hide-xs" href="{{ route('login') }}">Log in</a>
+                    <a class="imm-pill imm-solid" href="#join">Join</a>
+                </div>
+            </header>
+
+            {{-- Chapter rail (PC): filled by resources/js/immersive/index.js from the chapters' data-name. --}}
+            <nav class="imm-rail" data-imm-rail aria-label="Chapters"></nav>
+
+            <main id="main" class="imm-main">
+                {{ $slot }}
+            </main>
+
+            <footer class="imm-footer">
+                <span>&copy; {{ $siteName }} &middot; {{ config('ministry.subheader') }}</span>
+                <span class="imm-footer-links">
+                    <a href="{{ route('join.create') }}">Apply to join</a>
+                    <a href="{{ route('login') }}">Member Login</a>
+                    <a href="#top">Back to the mixer <span aria-hidden="true">&uarr;</span></a>
+                </span>
+            </footer>
+        </div>
+
+        {{-- Back after login can restore this page from the back/forward cache; reload so the server redirects a signed-in user. --}}
+        <script>window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });</script>
+    </body>
+</html>

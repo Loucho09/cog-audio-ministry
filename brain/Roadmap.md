@@ -203,6 +203,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 - Filament 5.12.0 to 5.12.3 security patch (13 advisories). `composer audit` clean, `npm audit` 0.
 - Lighthouse not measured (not installed; local LCP ~560ms). Owner runs Lighthouse on production.
 - Post-launch UX (2026-12-03): Member dashboard B done on `feature/member-dashboard-b` (pins, phone/tablet/PC layouts), NOT merged; awaiting owner browser check and merge. See [[member-dashboard-b]]. Next: prompt 2 (`docs/admin-dashboard-prompt.md`), starts only after this merge.
+- Homepage (2026-12-08): immersive homepage synced to the approved reference `docs/design/homepage-immersive/3d.html` (see [[homepage-immersive]], [[homepage-immersive-3d]]). Uncommitted on `main`, awaiting owner check.
 
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+

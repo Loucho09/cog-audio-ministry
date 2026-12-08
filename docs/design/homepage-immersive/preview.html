@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREVIEW · Immersive homepage · COG Audio Ministry</title>
+<meta name="description" content="Design preview only. Not wired into the app.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="/resources/css/console.css">
+<script type="importmap">{"imports":{"/resources/js/console/audio":"/resources/js/console/audio.js","/resources/js/console/meters":"/resources/js/console/meters.js","/resources/js/console/model":"/resources/js/console/model.js","/resources/js/console/ui":"/resources/js/console/ui.js","/resources/js/console/config":"/resources/js/console/config.js"}}</script>
+<style>
+/* ---------- Fonts (same self-hosted files as the app) ---------- */
+@font-face{font-family:"Schibsted Grotesk";src:url(../../../public/fonts/ministry/schibsted-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(../../../public/fonts/ministry/schibsted-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(../../../public/fonts/ministry/schibsted-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(../../../public/fonts/ministry/schibsted-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(../../../public/fonts/ministry/schibsted-grotesk-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../../../public/fonts/ministry/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../../../public/fonts/ministry/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Montserrat";src:url(../../../public/fonts/ministry/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Allison";src:url(../../../public/fonts/ministry/allison-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+
+/* ---------- Tokens (match the app theme) ---------- */
+:root{
+  --bg:#F8FAFC; --surface:#FFFFFF; --text:#0F172A; --muted:#475569; --line:rgba(15,23,42,.12);
+  --primary:#0284C7; --signal:#0EA5E9; --console:#0F172A; --live:#B91C1C;
+  --radius:6px; --pad:clamp(20px,5vw,64px);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+html.dark{
+  --bg:#0B1120; --surface:#111A2E; --text:#E2E8F0; --muted:#94A3B8; --line:rgba(226,232,240,.12);
+  --primary:#38BDF8; --signal:#38BDF8; --console:#070C18; --live:#FECACA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"Schibsted Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden;transition:background .4s,color .4s}
+img{display:block;max-width:100%}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.wrap{padding-inline:var(--pad);max-width:1440px;margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+
+/* ---------- Preview banner ---------- */
+.preview-tag{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;background:#0F172A;color:#E2E8F0;border:1px solid rgba(255,255,255,.18);border-radius:var(--radius);padding:8px 12px;font-size:11px}
+@media (max-width:600px){.preview-tag{font-size:11px;white-space:nowrap}}
+
+/* ---------- Top bar ---------- */
+.bar{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px var(--pad);color:var(--hink);mix-blend-mode:normal;transition:background .3s,color .3s,border-color .3s;border-bottom:1px solid transparent}
+.bar.solid{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--text);border-color:var(--line);backdrop-filter:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:50%}
+.brand b{font-weight:700;font-size:15px;line-height:1.1}
+.brand small{display:block;font-weight:400;opacity:.7;font-size:12px}
+.bar-r{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;border-radius:var(--radius);padding:9px 14px;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;min-height:40px}
+.btn.fill{background:var(--primary);border-color:var(--primary);color:#fff}
+html.dark .btn.fill{color:#0B1120}
+.icon-btn{width:40px;height:40px;justify-content:center;padding:0}
+.hide-sm{display:none}
+@media(min-width:640px){.hide-sm{display:inline-flex}}
+
+/* ---------- Full-screen menu ---------- */
+.menu{position:fixed;inset:0;z-index:70;background:#0B1120;color:#E2E8F0;display:grid;grid-template-rows:auto 1fr auto;padding:14px var(--pad) 28px;clip-path:circle(0% at calc(100% - 40px) 34px);transition:clip-path .7s var(--ease);visibility:hidden}
+.menu.open{clip-path:circle(150% at calc(100% - 40px) 34px);visibility:visible}
+.menu nav{align-self:center;display:flex;flex-direction:column;gap:2px}
+.menu nav a{display:flex;align-items:baseline;gap:16px;text-decoration:none;font-size:clamp(34px,8vw,88px);font-weight:700;letter-spacing:-.03em;line-height:1.08;padding:4px 0;border-bottom:1px solid rgba(226,232,240,.1);transition:color .2s,padding .3s var(--ease)}
+.menu nav a span{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:400;color:#38BDF8;letter-spacing:.1em}
+.menu nav a:hover{color:#38BDF8;padding-left:12px}
+.menu-foot{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;color:#94A3B8}
+
+/* ---------- 1. HERO: the real controllable console as the stage ---------- */
+:root{--hbg:#E9EEF4;--hink:#0F172A;--hbody:#334155;--hmuted:#475569;--hline:rgba(15,23,42,.16)}
+html.dark{--hbg:#0B1120;--hink:#F1F5F9;--hbody:#CBD5E1;--hmuted:#94A3B8;--hline:rgba(226,232,240,.18)}
+.hero{position:relative;isolation:isolate;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:var(--hbg);color:var(--hink);display:flex;flex-direction:column}
+.hero-grid{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,var(--hline) 1px,transparent 1px);background-size:calc(100% / 12) 100%;opacity:.35}
+.hero-copy{position:relative;z-index:5;flex:none;padding:72px var(--pad) 8px;transform:translateY(var(--ty,0));opacity:var(--op,1)}
+.hero-copy .k{display:flex;align-items:center;gap:10px;color:var(--hmuted);margin-bottom:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.wordmark{line-height:.82;letter-spacing:-.02em;display:flex;align-items:baseline;flex-wrap:wrap}
+.wordmark .cog{font-family:"Montserrat",sans-serif;font-weight:800;font-size:clamp(54px,15vw,180px)}
+.wordmark .aud{font-family:"Allison",cursive;font-weight:400;font-size:clamp(54px,14vw,170px);margin-left:-.05em;color:var(--hbody);transform:rotate(-6deg) translateY(.12em)}
+.hero-lead{max-width:34ch;margin-top:14px;font-size:clamp(15px,1.6vw,20px);font-weight:600;color:var(--hink)}
+.hero .verse{display:none}
+.hero .cx{flex:1 1 auto;min-height:220px}
+.hero-dock{position:relative;z-index:5;flex:none;padding:8px var(--pad) 16px;display:flex;flex-direction:column;gap:10px}
+.hero-chal{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;border:1px solid var(--hline);border-radius:999px;padding:6px 12px;font-size:11px;color:var(--hbody)}
+.hero-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero .btn{color:var(--hink);justify-content:center;min-height:46px}
+.hero .btn.fill{background:var(--hink);border-color:var(--hink);color:var(--hbg)}
+.hero-next{color:var(--hmuted)}
+.scroll-cue{display:none}
+@media(min-width:768px){
+  .hero-copy{padding-top:96px}
+  .hero-cta{display:flex}
+  .hero .verse{display:block;max-width:44ch;margin-top:14px;border-left:2px solid var(--signal);padding-left:14px;font-style:italic;color:var(--hbody);font-size:15px}
+  .hero .verse cite{display:block;font-style:normal;color:var(--hmuted);margin-top:4px}
+}
+@media(min-width:1024px){
+  .hero{justify-content:center}
+  .hero-copy,.hero-dock{width:min(40vw,560px);margin-left:max(var(--pad),calc((100vw - 1440px)/2 + var(--pad)));padding-left:0;padding-right:0}
+  .hero-copy{padding-top:0}
+  .hero-dock{padding-top:28px}
+  .wordmark{flex-direction:column;align-items:flex-start}
+  .wordmark .cog{font-size:clamp(110px,11vw,190px)}
+  .wordmark .aud{font-size:clamp(100px,10vw,170px);margin:-.42em 0 0 .7em}
+  .hero-lead{margin-top:28px}
+  .hero .cx{position:absolute;top:64px;right:0;bottom:0;left:calc(max(var(--pad),(100vw - 1440px)/2 + var(--pad)) + min(40vw,560px) - 24px)}
+  .scroll-cue{display:flex;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);align-items:center;gap:10px;color:var(--hmuted);z-index:5}
+  .scroll-cue i{width:1px;height:32px;background:var(--hline);position:relative;overflow:hidden}
+  .scroll-cue i::after{content:"";position:absolute;inset:0;background:var(--signal);transform:translateY(-100%);animation:drip 1.8s infinite var(--ease)}
+}
+@keyframes drip{to{transform:translateY(100%)}}
+
+/* ---------- 2. Statement: words light up as you scroll ---------- */
+.statement{padding:clamp(96px,16vw,200px) 0;background:var(--bg)}
+.statement p{font-size:clamp(30px,5.4vw,76px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:18ch}
+.statement .w{opacity:.14;transition:opacity .25s}
+.statement .w.on{opacity:1}
+.statement .w.hl.on{color:var(--primary)}
+.statement .mono{color:var(--muted);margin-bottom:28px;display:block}
+
+/* ---------- 3. Signal path: sticky media, scrolling chapters ---------- */
+.path{position:relative;background:var(--console);color:#E2E8F0}
+.path-head{padding:96px 0 24px}
+.path-head h2,.week-head h2,.sec-h{font-size:clamp(34px,5vw,64px);letter-spacing:-.03em;line-height:1.02;font-weight:700}
+.path-grid{display:grid;grid-template-columns:1fr}
+.path-media{display:none}
+.chapter{padding:28px 0 56px;border-top:1px solid rgba(226,232,240,.12)}
+.chapter .num{font-family:"JetBrains Mono",monospace;color:#38BDF8;font-size:13px;letter-spacing:.1em}
+.chapter h3{font-size:clamp(28px,4vw,48px);letter-spacing:-.02em;margin:10px 0 12px;line-height:1.05}
+.chapter p{color:#94A3B8;max-width:42ch;font-size:17px}
+.chapter .m-img{margin-top:20px;aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(226,232,240,.12)}
+.chapter .m-img img{width:100%;height:100%;object-fit:cover}
+@media(min-width:1024px){
+  .path-grid{grid-template-columns:1.1fr 1fr;gap:64px}
+  .path-media{display:block;position:sticky;top:0;height:100vh;padding:96px 0 48px}
+  .path-frame{position:relative;height:100%;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(226,232,240,.14)}
+  .path-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .7s,transform 1.2s var(--ease)}
+  .path-frame img.on{opacity:1;transform:scale(1)}
+  .path-frame .big{position:absolute;left:20px;bottom:6px;font-family:"JetBrains Mono",monospace;font-size:clamp(90px,11vw,180px);color:#F8FAFC;line-height:1;mix-blend-mode:difference}
+  .path-frame .meter{position:absolute;right:16px;top:16px;bottom:16px;width:6px;background:rgba(15,23,42,.6);border-radius:3px;overflow:hidden}
+  .path-frame .meter i{position:absolute;left:0;right:0;bottom:0;background:#38BDF8;height:var(--lvl,20%);transition:height .6s var(--ease)}
+  .chapter{min-height:80vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s}
+  .chapter.on{opacity:1}
+  .chapter .m-img{display:none}
+}
+
+/* ---------- 4. The week: horizontal pinned scroll ---------- */
+.week{position:relative;background:var(--bg)}
+.week-head{padding:96px 0 32px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.week-head p{color:var(--muted);max-width:40ch}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--pad) 72px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.day{flex:0 0 82%;scroll-snap-align:start;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:24px;min-height:62vh;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.day .d{font-size:clamp(64px,10vw,150px);font-weight:800;letter-spacing:-.05em;line-height:.85;color:var(--text)}
+.day .t{font-family:"JetBrains Mono",monospace;font-size:clamp(22px,2.4vw,32px);color:var(--primary)}
+.day h3{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;margin-top:6px}
+.day p{color:var(--muted);margin-top:6px}
+.day .live{display:inline-flex;align-items:center;gap:8px;color:var(--live);border:1px solid currentColor;border-radius:var(--radius);padding:6px 10px;width:max-content}
+.day .live .dot{background:currentColor}
+.day.next{background:var(--console);color:#E2E8F0;border-color:transparent}
+.day.next .d{color:#F8FAFC}.day.next p{color:#94A3B8}.day.next .t{color:#38BDF8}
+.day.next .live{color:#FECACA}
+.day .bars{position:absolute;right:20px;top:24px;display:flex;gap:3px;align-items:end;height:60px}
+.day .bars i{width:4px;background:currentColor;opacity:.25;border-radius:1px}
+@media(min-width:640px){.day{flex-basis:46%}}
+@media(min-width:1024px){
+  .week.pin{height:var(--pinH,300vh)}
+  .week.pin .week-stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  .week.pin .track{overflow:visible;scroll-snap-type:none;transform:translateX(var(--tx,0));will-change:transform;flex:1;padding-bottom:64px}
+  .day{flex-basis:38vw;min-height:0}
+  .week-progress{height:1px;background:var(--line);margin:0 var(--pad) 28px;position:relative}
+  .week-progress i{position:absolute;left:0;top:-1px;height:3px;background:var(--signal);width:var(--p,0%)}
+}
+@media(max-width:1023px){.week-progress{display:none}}
+
+/* ---------- 5. Gallery: full-bleed parallax strips ---------- */
+.gal{background:var(--console);color:#E2E8F0;padding:96px 0;overflow:hidden}
+.gal .sec-h{margin-bottom:40px}
+.gal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-inline:var(--pad)}
+.gal-grid figure{border-radius:var(--radius);overflow:hidden;position:relative;aspect-ratio:4/5;border:1px solid rgba(226,232,240,.1)}
+.gal-grid figure img{width:100%;height:118%;object-fit:cover;transform:translateY(var(--py,0));will-change:transform}
+.gal-grid figcaption{position:absolute;left:10px;bottom:10px;background:rgba(7,12,24,.75);color:#E2E8F0;padding:6px 10px;border-radius:4px}
+@media(min-width:768px){
+  .gal-grid{grid-template-columns:repeat(12,1fr);gap:16px}
+  .gal-grid figure:nth-child(1){grid-column:1/8;aspect-ratio:16/10}
+  .gal-grid figure:nth-child(2){grid-column:8/13;aspect-ratio:auto}
+  .gal-grid figure:nth-child(3){grid-column:1/5}
+  .gal-grid figure:nth-child(4){grid-column:5/9;margin-top:80px}
+  .gal-grid figure:nth-child(5){grid-column:9/13}
+  .gal-grid figure:nth-child(6){grid-column:3/11;aspect-ratio:21/9}
+}
+
+/* ---------- 6. Churches: big rows with hover reveal ---------- */
+.ch{padding:96px 0;background:var(--bg)}
+.ch .sec-h{margin-bottom:32px}
+.ch-row{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:22px 0;border-top:1px solid var(--line);text-decoration:none;position:relative}
+.ch-row:last-child{border-bottom:1px solid var(--line)}
+.ch-row .n{color:var(--muted)}
+.ch-row b{font-size:clamp(30px,6vw,84px);font-weight:700;letter-spacing:-.04em;line-height:1;transition:transform .5s var(--ease),color .3s}
+.ch-row .tag{color:var(--muted)}
+.ch-row .main{color:var(--primary)}
+.ch-row:hover b{transform:translateX(16px);color:var(--primary)}
+.ch-row .arrow{width:28px;height:28px;transition:transform .4s var(--ease)}
+.ch-row:hover .arrow{transform:rotate(-45deg)}
+@media(max-width:560px){.ch-row{grid-template-columns:1fr auto}.ch-row .n{display:none}.ch-row .tag{grid-column:1/-1;margin-top:-6px}}
+
+/* ---------- 7. Join: full-screen closing band ---------- */
+.join{position:relative;min-height:100vh;min-height:100svh;background:#070C18;color:#E2E8F0;display:flex;align-items:center;overflow:hidden}
+.join canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.join .wrap{position:relative;width:100%}
+.join h2{font-size:clamp(52px,12vw,190px);letter-spacing:-.05em;line-height:.88;font-weight:800}
+.join h2 em{font-family:"Schibsted Grotesk";font-style:normal;color:#38BDF8}
+.join p{color:#94A3B8;max-width:44ch;margin:24px 0 32px;font-size:18px}
+.join-btn{position:relative;display:inline-flex;align-items:center;gap:12px;font-size:18px;font-weight:700;padding:18px 26px;border-radius:var(--radius);background:#F1F5F9;color:#0B1120;text-decoration:none;overflow:hidden;isolation:isolate}
+.join-btn::before{content:"";position:absolute;inset:-2px;z-index:-2;background:conic-gradient(from var(--a,0deg),#B91C1C 0 8%,transparent 8% 50%,#0EA5E9 50% 58%,transparent 58%);animation:spin 3.2s linear infinite}
+.join-btn::after{content:"";position:absolute;inset:2px;z-index:-1;background:#F1F5F9;border-radius:4px}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.steps{display:grid;gap:12px;margin-top:56px;grid-template-columns:1fr;max-width:900px}
+@media(min-width:768px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps div{border-top:1px solid rgba(226,232,240,.18);padding-top:12px;color:#94A3B8}
+.steps b{display:block;color:#E2E8F0;font-weight:600;margin-top:4px;text-transform:none;letter-spacing:0;font-family:"Schibsted Grotesk";font-size:16px}
+
+/* ---------- Footer ---------- */
+footer{background:var(--bg);border-top:1px solid var(--line);padding:56px 0 80px}
+.f-grid{display:grid;gap:28px;grid-template-columns:1fr}
+@media(min-width:768px){.f-grid{grid-template-columns:2fr 1fr 1fr}}
+footer .big{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+footer a{text-decoration:none;display:block;padding:4px 0}
+footer a:hover{color:var(--primary)}
+footer .mono{color:var(--muted);display:block;margin-bottom:8px}
+.todo{color:var(--muted);font-style:italic}
+
+/* ========== Awwwards-inspired layer (preloader, headline reveals, velocity marquee, counters, tunnel, footer reveal, magnetic, cursor, meter) ========== */
+/* Preloader: "sound check" counter, then the curtain lifts */
+.loader{position:fixed;inset:0;z-index:100;background:#0B1120;color:#E2E8F0;display:grid;place-items:center;clip-path:inset(0 0 0 0);transition:clip-path .9s var(--ease)}
+.loader.done{clip-path:inset(0 0 100% 0)}
+.loader-in{width:min(560px,84vw);display:grid;gap:14px}
+.loader b{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:clamp(72px,16vw,160px);line-height:.9;letter-spacing:-.04em}
+.ld-meter{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:10px}
+.ld-meter i{background:rgba(226,232,240,.12);border-radius:1px}
+.ld-meter i.on{background:#38BDF8}
+.ld-meter i.on.pk{background:#EF4444}
+.loader .mono{color:#94A3B8}
+/* Hero intro after the loader */
+html.js .hero-copy>*,html.js .hero-dock>*{opacity:0;transform:translateY(28px)}
+html.js.ready .hero-copy>*,html.js.ready .hero-dock>*{opacity:1;transform:none;transition:opacity .9s var(--ease),transform .9s var(--ease)}
+html.js.ready .hero-copy>*:nth-child(2){transition-delay:.08s}
+html.js.ready .hero-copy>*:nth-child(3){transition-delay:.16s}
+html.js.ready .hero-copy>*:nth-child(4){transition-delay:.24s}
+html.js.ready .hero-dock>*{transition-delay:.32s}
+html.js .hero .cx{opacity:0;transform:translateY(40px) scale(.98)}
+html.js.ready .hero .cx{opacity:1;transform:none;transition:opacity 1.2s var(--ease) .2s,transform 1.2s var(--ease) .2s}
+/* Headline line reveals */
+.split .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.split .ln>span{display:block;transform:translateY(110%);transition:transform 1s var(--ease);transition-delay:calc(var(--i) * .09s)}
+.split.in .ln>span{transform:none}
+/* Velocity marquee */
+.mq{background:var(--console);color:#E2E8F0;overflow:hidden;padding:22px 0;border-block:1px solid rgba(226,232,240,.1)}
+.mq-track{display:flex;align-items:center;gap:clamp(20px,3vw,44px);white-space:nowrap;width:max-content;will-change:transform;transform:translateX(var(--mx,0)) skewX(var(--sk,0deg))}
+.mq-track span{font-size:clamp(40px,8vw,112px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.mq-track span:nth-child(4n+3){color:transparent;-webkit-text-stroke:1.5px #E2E8F0}
+.mq-track i{width:14px;height:14px;border-radius:3px;background:#38BDF8;flex:none}
+/* Counters */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:clamp(48px,8vw,96px);border-top:1px solid var(--line);padding-top:20px}
+.kpis div{display:grid;gap:6px}
+.kpis b{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:clamp(44px,8vw,110px);line-height:.9;letter-spacing:-.05em}
+.kpis .mono{color:var(--muted)}
+/* Tunnel: one photo opens from a card to full screen */
+.tunnel{height:220vh;background:var(--console);position:relative}
+.tunnel-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.tunnel-img{position:absolute;inset:0;clip-path:inset(var(--ci,22%) var(--cx2,28%) var(--ci,22%) var(--cx2,28%) round var(--cr,6px))}
+.tunnel-img img{width:100%;height:100%;object-fit:cover;transform:scale(var(--ts,1.3))}
+.tunnel-scrim{position:absolute;inset:0;background:rgba(7,12,24,var(--tsd,0))}
+.tunnel-t{position:relative;color:#F8FAFC;font-size:clamp(36px,7vw,110px);font-weight:800;letter-spacing:-.04em;line-height:.95;text-align:center;padding:0 var(--pad);opacity:var(--to,0);transform:translateY(calc((1 - var(--to,0)) * 30px))}
+.tunnel-t small{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:#CBD5E1;margin-bottom:16px}
+/* Footer reveal: the page lifts off a fixed footer */
+main{position:relative;z-index:1;background:var(--bg)}
+footer.reveal{position:fixed;left:0;right:0;bottom:0;z-index:0;background:var(--console);color:#E2E8F0;border-top:0;padding:56px 0 24px}
+footer.reveal .mono{color:#94A3B8}
+footer.reveal a:hover{color:#38BDF8}
+footer.reveal .todo{color:#94A3B8}
+.f-word{display:flex;align-items:baseline;justify-content:center;line-height:.8;margin-top:40px;overflow:hidden;user-select:none}
+.f-word .cog{font-family:"Montserrat",sans-serif;font-weight:800;font-size:clamp(84px,22vw,340px);letter-spacing:-.03em}
+.f-word .aud{font-family:"Allison",cursive;font-size:clamp(80px,20vw,320px);color:#94A3B8;transform:rotate(-6deg);margin-left:-.05em}
+.f-base{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid rgba(226,232,240,.12);padding-top:16px;margin-top:8px;color:#94A3B8}
+/* Cursor ring and scroll meter (fine pointers / tablets up) */
+.cur{position:fixed;left:0;top:0;z-index:95;width:14px;height:14px;margin:-7px 0 0 -7px;border:1.5px solid var(--signal);border-radius:50%;pointer-events:none;transform:translate(var(--x,-100px),var(--y,-100px));transition:width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease),background .25s;display:none}
+.cur.big{width:56px;height:56px;margin:-28px 0 0 -28px;background:color-mix(in srgb,var(--signal) 12%,transparent)}
+.cur span{position:absolute;inset:0;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--signal);opacity:0}
+.cur.big span{opacity:1}
+@media (pointer:fine){.cur{display:block}}
+.meter-r{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:55;display:none;flex-direction:column-reverse;gap:3px}
+.meter-r i{width:4px;height:10px;border-radius:1px;background:color-mix(in srgb,var(--text) 14%,transparent)}
+.meter-r i.on{background:var(--signal)}
+@media(min-width:768px){.meter-r{display:flex}}
+.mag{will-change:transform;transition:transform .35s var(--ease)}
+@media (prefers-reduced-motion:reduce){
+  .loader{display:none}
+  html.js .hero-copy>*,html.js .hero-dock>*,html.js .hero .cx{opacity:1;transform:none}
+  .split .ln>span{transform:none}
+  .tunnel{height:auto}.tunnel-stick{position:relative;height:80vh}
+  .tunnel-img{clip-path:none}.tunnel-img img{transform:none}.tunnel-t{opacity:1;transform:none}
+  .cur{display:none}
+  .mq-track{transform:none}
+}
+
+/* ---------- Reveal ---------- */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- Reduced motion: everything static ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .hero{height:auto}.hero-stick{position:relative}
+  .rv{opacity:1;transform:none}
+  .statement .w{opacity:1}
+  .chapter{opacity:1!important}
+}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<div class="preview-tag mono">Design preview · not live</div>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader-in"><span class="mono">CH 00 — Sound check</span><b id="ldNum">00</b><div class="ld-meter" id="ldMeter"></div><span class="mono">COG Audio Ministry · Dasmariñas</span></div></div>
+<div class="cur" id="cur" aria-hidden="true"><span id="curT"></span></div>
+<div class="meter-r" id="meterR" aria-hidden="true"></div>
+
+<!-- Top bar -->
+<header class="bar" id="bar">
+  <a class="brand" href="#top" aria-label="COG Audio Ministry home">
+    <img src="../../../public/images/logo-80.webp" alt="" width="34" height="34">
+    <span><b>COG Audio Ministry</b><small>Dasmariñas</small></span>
+  </a>
+  <div class="bar-r">
+    <a class="btn hide-sm" href="#">Log in</a>
+    <button class="btn icon-btn" id="theme" aria-label="Toggle dark mode">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+    <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<!-- Full-screen menu -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span class="mono" style="color:#94A3B8">Channels</span>
+    <button class="btn" id="menuClose" style="color:#E2E8F0">Close</button>
+  </div>
+  <nav>
+    <a href="#path"><span>01</span>What we do</a>
+    <a href="#week"><span>02</span>Services</a>
+    <a href="#gallery"><span>03</span>Gallery</a>
+    <a href="#churches"><span>04</span>Churches</a>
+    <a href="#join"><span>05</span>Join us</a>
+  </nav>
+  <div class="menu-foot mono"><span>Facebook · COGAudioDasma</span><span>Log in</span></div>
+</div>
+
+<main id="main">
+<!-- 1. HERO: same controllable console as the live site (resources/js/console + resources/css/console.css) -->
+<section class="hero" id="top" aria-labelledby="heroTitle">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-copy" id="heroWord">
+    <p class="k mono"><span class="dot" aria-hidden="true"></span> Next · Tue 7:00 PM · Revival Night</p>
+    <h1 id="heroTitle" class="wordmark"><span class="cog">COG</span><span class="aud">Audio</span><span class="sr"> Ministry, Dasmariñas</span></h1>
+    <p class="hero-lead">Serving together with heart and harmony.</p>
+    <p class="verse">“Praise our God, all peoples, let the sound of his praise be heard.”<cite class="mono">Psalm 66:8 (NIV)</cite></p>
+  </div>
+
+  <div data-hero-console data-console class="cx" role="group" aria-label="Mixing console: try the faders, knobs, mute, solo and scenes">
+    <div aria-hidden="true" class="cx-glow"></div>
+    <div class="cx-view">
+      <div class="cx-plane" data-cx-plane><div class="cx-bank" data-cx-bank></div><div class="cx-mstwrap" data-cx-master></div></div>
+      <div aria-hidden="true" class="cx-vig"></div><div aria-hidden="true" class="cx-spot"></div>
+    </div>
+    <div class="cx-pill cx-layers" role="group" aria-label="Channel layer" data-role="layer">
+      <button type="button" class="cx-lay is-on" data-cx-layer="0" data-role="layer-1" aria-pressed="true">1–8</button>
+      <button type="button" class="cx-lay" data-cx-layer="1" data-role="layer-2" aria-pressed="false">9–16</button>
+    </div>
+    <p class="cx-readout" data-cx-readout data-role="readout" aria-hidden="true">SCENE 01 · WORSHIP</p>
+    <button type="button" class="cx-pill cx-spk" data-cx-speaker data-role="speaker" aria-pressed="false" title="Hear the mix: Amazing Grace">
+      <svg class="cx-ico cx-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13 -8z" /></svg>
+      <svg class="cx-ico cx-ico-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8" /><path d="M17.7 5a9 9 0 0 1 0 14" /><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5" /></svg>
+      <span data-cx-speaker-label>HEAR IT</span>
+    </button>
+    <div class="cx-scenes" role="group" aria-label="Scenes"><button type="button" class="cx-scn is-on" data-cx-scene="WORSHIP" data-role="scene" aria-pressed="true">WORSHIP</button><button type="button" class="cx-scn" data-cx-scene="MESSAGE" data-role="scene" aria-pressed="false">MESSAGE</button><button type="button" class="cx-scn" data-cx-scene="PRAYER" data-role="scene" aria-pressed="false">PRAYER</button><button type="button" class="cx-scn" data-cx-scene="ALTAR CALL" data-role="scene" aria-pressed="false">ALTAR CALL</button></div>
+    <p class="cx-warn" data-cx-warn data-role="feedback" aria-hidden="true">⚠ FEEDBACK! BRING PASTOR DOWN</p>
+    <a href="#join" class="cx-pop cx-toast" data-cx-toast data-role="toast" hidden><span class="cx-pop-title">That's it, the message is clear.</span><span class="cx-pop-desc">That's what we do every Sunday.</span><span class="cx-pop-link">JOIN US →</span></a>
+    <div id="cx-card" class="cx-pop cx-card" data-cx-card data-role="eq-card" role="group" aria-label="Channel EQ" hidden>
+      <div class="cx-card-head"><div><p class="cx-pop-link" data-cx-card-ch>CH 06 · PASTOR</p><p class="cx-pop-title" data-cx-card-title>Pulpit mic</p><p class="cx-pop-desc" data-cx-card-desc>The message. Handled by the FOH engineer</p></div><button type="button" class="cx-x" data-cx-card-close data-role="eq-close" aria-label="Close">×</button></div>
+      <div class="cx-eq" data-cx-eq>
+        <svg class="cx-eq-graph" viewBox="0 0 120 50" aria-hidden="true"><g class="cx-eq-grid"><line x1="30" y1="0" x2="30" y2="50" /><line x1="60" y1="0" x2="60" y2="50" /><line x1="90" y1="0" x2="90" y2="50" /><line x1="0" y1="12.5" x2="120" y2="12.5" /><line x1="0" y1="37.5" x2="120" y2="37.5" /></g><line class="cx-eq-zero" x1="0" y1="25" x2="120" y2="25" /><path class="cx-eq-area" data-cx-eq-area d="M0,25 L120,25 Z" /><path class="cx-eq-line" data-cx-eq-line d="M0,25 L120,25" /><text x="3" y="47">100</text><text x="55" y="47">1k</text><text x="104" y="47">10k</text></svg>
+        <div class="cx-bands"><div class="cx-band"><div class="cx-knob cx-knob-eq" data-cx-band="0" data-band="low" data-role="eq-low" role="slider" tabindex="0" aria-label="LOW EQ" aria-valuemin="0" aria-valuemax="100"><i></i></div><span>LOW</span></div><div class="cx-band"><div class="cx-knob cx-knob-eq" data-cx-band="1" data-band="mid" data-role="eq-mid" role="slider" tabindex="0" aria-label="MID EQ" aria-valuemin="0" aria-valuemax="100"><i></i></div><span>MID</span></div><div class="cx-band"><div class="cx-knob cx-knob-eq" data-cx-band="2" data-band="high" data-role="eq-high" role="slider" tabindex="0" aria-label="HIGH EQ" aria-valuemin="0" aria-valuemax="100"><i></i></div><span>HIGH</span></div></div>
+      </div>
+      <a href="#join" class="cx-pop-link cx-learn" data-cx-learn data-role="sound">LEARN THIS ROLE →</a>
+    </div>
+    <div aria-hidden="true" class="cx-fade"></div>
+    <p class="cx-status" data-cx-status data-role="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="hero-dock">
+    <p class="hero-chal mono" data-cx-challenge data-role="challenge">CHALLENGE · Make the pastor clear</p>
+    <div class="hero-cta">
+      <a class="btn fill mag" href="#join">Join the team</a>
+      <a class="btn" href="#week">Service times</a>
+    </div>
+  </div>
+  <p class="scroll-cue mono"><i></i>Scroll</p>
+</section>
+
+<!-- Velocity marquee -->
+<div class="mq" aria-hidden="true"><div class="mq-track" id="mq"></div></div>
+
+<!-- 2. STATEMENT -->
+<section class="statement" aria-label="About">
+  <div class="wrap">
+    <span class="mono">CH 01 — About</span>
+    <p id="stmt">We are the volunteers behind the sound. Before the first song, we are already here, so the message reaches every seat and every home.</p>
+    <div class="kpis">
+      <div><b data-count="4">0</b><span class="mono">Churches</span></div>
+      <div><b data-count="5">0</b><span class="mono">Roles at the desk</span></div>
+      <div><b data-count="16">0</b><span class="mono">Channels to learn</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SIGNAL PATH -->
+<section class="path" id="path" aria-labelledby="pathH">
+  <div class="wrap">
+    <div class="path-head">
+      <span class="mono" style="color:#38BDF8">CH 02 — What we do</span>
+      <h2 id="pathH" class="split" style="margin-top:12px">Five roles,<br>one sound.</h2>
+    </div>
+    <div class="path-grid">
+      <div class="path-media" aria-hidden="true">
+        <div class="path-frame" id="frame">
+          <img src="../../../public/images/gallery/02-sound-console.webp" alt="" class="on">
+          <img src="../../../public/images/gallery/01-team-on-stage.webp" alt="">
+          <img src="../../../public/images/gallery/05-sharing-together.webp" alt="">
+          <img src="../../../public/images/gallery/06-behind-the-scenes.webp" alt="">
+          <img src="../../../public/images/gallery/04-outreach-day.webp" alt="">
+          <span class="big" id="bigNum">01</span>
+          <span class="meter"><i id="lvl"></i></span>
+        </div>
+      </div>
+      <div>
+        <article class="chapter on" data-i="0"><span class="num">CH 01 · FOH</span><h3>Front of House</h3><p>Mixes the sound the congregation hears. Vocals and instruments are balanced so every word and every song comes through clearly.</p><div class="m-img"><img src="../../../public/images/gallery/02-sound-console.webp" alt="The sound console during a service" loading="lazy"></div></article>
+        <article class="chapter" data-i="1"><span class="num">CH 02 · MON</span><h3>Monitors</h3><p>Mixes what singers and musicians hear on stage, so they can hear themselves and each other while they serve.</p><div class="m-img"><img src="../../../public/images/gallery/01-team-on-stage.webp" alt="The team on stage" loading="lazy"></div></article>
+        <article class="chapter" data-i="2"><span class="num">CH 03 · STREAM</span><h3>Broadcast / Livestream</h3><p>Shares the service with those at home, with clear sound and steady video.</p><div class="m-img"><img src="../../../public/images/gallery/05-sharing-together.webp" alt="Members sharing together" loading="lazy"></div></article>
+        <article class="chapter" data-i="3"><span class="num">CH 04 · REC</span><h3>Recording</h3><p>Captures the service so messages and songs can be kept and shared later.</p><div class="m-img"><img src="../../../public/images/gallery/06-behind-the-scenes.webp" alt="Behind the scenes" loading="lazy"></div></article>
+        <article class="chapter" data-i="4"><span class="num">CH 05 · STAGE</span><h3>Stage &amp; Patching</h3><p>Sets up and cares for microphones, cables, and instruments before each service.</p><div class="m-img"><img src="../../../public/images/gallery/04-outreach-day.webp" alt="Outreach day" loading="lazy"></div></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. THE WEEK -->
+<section class="week" id="week" aria-labelledby="weekH">
+  <div class="week-stick">
+    <div class="wrap week-head">
+      <div><span class="mono" style="color:var(--muted)">CH 03 — Services</span><h2 id="weekH" class="split" style="margin-top:12px">Our week, on the board.</h2></div>
+      <p>Every service has a crew on the desk. Come early, sit anywhere, and you will hear it clearly.</p>
+    </div>
+    <div class="week-progress" aria-hidden="true"><i id="weekBar"></i></div>
+    <div class="track" id="track" tabindex="0" aria-label="Weekly services, scroll sideways">
+      <article class="day next">
+        <div><span class="live mono"><span class="dot"></span>Next up</span><div class="bars" aria-hidden="true"></div></div>
+        <div><div class="d">Tue</div><div class="t">7:00 PM</div><h3>Revival Night</h3><p>COG Dasma · Marilag</p></div>
+      </article>
+      <article class="day">
+        <div><span class="mono" style="color:var(--muted)">Midweek</span><div class="bars" aria-hidden="true"></div></div>
+        <div><div class="d">Wed</div><div class="t">7:00 PM</div><h3>Salvation Night</h3><p>COG Dasma · Marilag</p></div>
+      </article>
+      <article class="day">
+        <div><span class="mono" style="color:var(--muted)">Weekend</span><div class="bars" aria-hidden="true"></div></div>
+        <div><div class="d">Sat</div><div class="t">5:30 PM</div><h3>Empowered Night</h3><p>COG Dasma · Marilag</p></div>
+      </article>
+      <article class="day">
+        <div><span class="mono" style="color:var(--muted)">Lord's day</span><div class="bars" aria-hidden="true"></div></div>
+        <div><div class="d">Sun</div><div class="t">AM · PM</div><h3>Sunday Services</h3><p>Morning and afternoon services. Full times are shown live from the schedule.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Tunnel -->
+<section class="tunnel" id="tunnel" aria-label="Every service starts at the desk">
+  <div class="tunnel-stick">
+    <div class="tunnel-img" id="tunImg"><img src="../../../public/images/gallery/02-sound-console.webp" alt="The sound console during a service" loading="lazy"><div class="tunnel-scrim"></div></div>
+    <p class="tunnel-t"><small>CH 04 — Behind the desk</small>Every service<br>starts here.</p>
+  </div>
+</section>
+
+<!-- 5. GALLERY -->
+<section class="gal" id="gallery" aria-labelledby="galH">
+  <div class="wrap"><span class="mono" style="color:#38BDF8">CH 04 — Gallery</span><h2 class="sec-h split" id="galH" style="margin-top:12px">Moments from the booth.</h2></div>
+  <div class="gal-grid">
+    <figure class="rv"><img src="../../../public/images/gallery/01-team-on-stage.webp" alt="Team on stage" loading="lazy"><figcaption class="mono">Team on stage</figcaption></figure>
+    <figure class="rv"><img src="../../../public/images/gallery/02-sound-console.webp" alt="Sound console" loading="lazy"><figcaption class="mono">The desk</figcaption></figure>
+    <figure class="rv"><img src="../../../public/images/gallery/03-fellowship-meal.webp" alt="Fellowship meal" loading="lazy"><figcaption class="mono">Fellowship</figcaption></figure>
+    <figure class="rv"><img src="../../../public/images/gallery/04-outreach-day.webp" alt="Outreach day" loading="lazy"><figcaption class="mono">Outreach</figcaption></figure>
+    <figure class="rv"><img src="../../../public/images/gallery/05-sharing-together.webp" alt="Sharing together" loading="lazy"><figcaption class="mono">Together</figcaption></figure>
+    <figure class="rv"><img src="../../../public/images/gallery/06-behind-the-scenes.webp" alt="Behind the scenes" loading="lazy"><figcaption class="mono">Behind the scenes</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6. CHURCHES -->
+<section class="ch" id="churches" aria-labelledby="chH">
+  <div class="wrap">
+    <span class="mono" style="color:var(--muted)">CH 05 — Churches</span>
+    <h2 class="sec-h split" id="chH" style="margin-top:12px">Four churches. One team.</h2>
+    <a class="ch-row rv" href="#"><span class="n mono">01</span><b>Dasma</b><span class="tag mono main">Main · Marilag</span></a>
+    <a class="ch-row rv" href="#"><span class="n mono">02</span><b>Trece</b><span class="tag mono">Branch</span></a>
+    <a class="ch-row rv" href="#"><span class="n mono">03</span><b>Silang</b><span class="tag mono">Branch</span></a>
+    <a class="ch-row rv" href="#"><span class="n mono">04</span><b>Jabez</b><span class="tag mono">Branch</span></a>
+  </div>
+</section>
+
+<!-- 7. JOIN -->
+<section class="join" id="join" aria-labelledby="joinH">
+  <canvas id="joinWave" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="mono" style="color:#38BDF8">CH 06 — Join us</span>
+    <h2 id="joinH" class="split" style="margin-top:16px">Your seat<br>is at the <em>desk</em>.</h2>
+    <p class="rv">No experience needed. If you have a willing heart, we will teach you the rest, one service at a time.</p>
+    <a class="join-btn mag" href="#">Apply to join
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="steps">
+      <div class="mono">Step 1<b>Pick your church and send the form.</b></div>
+      <div class="mono">Step 2<b>Your branch admin reviews it.</b></div>
+      <div class="mono">Step 3<b>Get your account and first duty.</b></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="reveal" id="foot">
+  <div class="wrap f-grid">
+    <div><span class="mono">Contact</span><p class="big">Talk to the audio team.</p></div>
+    <div><span class="mono">Reach us</span><a href="#">Facebook · COGAudioDasma</a><a href="#">Email us</a><span class="todo">Messenger link (TODO)</span></div>
+    <div><span class="mono">Visit</span><span class="todo">Church address (TODO, map shows when filled in)</span></div>
+  </div>
+  <div class="wrap">
+    <p class="f-word" aria-hidden="true"><span class="cog">COG</span><span class="aud">Audio</span></p>
+    <div class="f-base mono"><span>COG Audio Ministry · Dasmariñas</span><a href="#top">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Theme: device default, toggle
+  if (matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  document.getElementById('theme').onclick = () => root.classList.toggle('dark');
+
+  // Menu
+  const menu = document.getElementById('menu'), mb = document.getElementById('menuBtn');
+  const setMenu = o => { menu.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; };
+  mb.onclick = () => setMenu(true);
+  document.getElementById('menuClose').onclick = () => setMenu(false);
+  menu.querySelectorAll('nav a').forEach(a => a.onclick = () => setMenu(false));
+  addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
+
+  // Statement words
+  const stmt = document.getElementById('stmt');
+  stmt.innerHTML = stmt.textContent.split(' ').map(w => `<span class="w${/sound|every/i.test(w) ? ' hl' : ''}">${w}</span>`).join(' ');
+  const words = [...stmt.querySelectorAll('.w')];
+
+  // Reveals
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), {threshold: .15});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // Chapters (signal path)
+  const frameImgs = document.querySelectorAll('#frame img'), big = document.getElementById('bigNum'), lvl = document.getElementById('lvl');
+  const levels = ['78%', '54%', '66%', '40%', '88%'];
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const i = +e.target.dataset.i;
+    document.querySelectorAll('.chapter').forEach(c => c.classList.toggle('on', c === e.target));
+    frameImgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    big.textContent = String(i + 1).padStart(2, '0');
+    lvl.style.setProperty('--lvl', levels[i]);
+  }), {rootMargin: '-45% 0px -45% 0px'});
+  document.querySelectorAll('.chapter').forEach(c => cio.observe(c));
+
+  // Day card meter bars
+  document.querySelectorAll('.day .bars').forEach(b => { for (let i = 0; i < 12; i++) { const s = document.createElement('i'); s.style.height = (20 + Math.random() * 80) + '%'; b.appendChild(s); } });
+
+  // Week: pin + horizontal on desktop
+  const week = document.getElementById('week'), track = document.getElementById('track'), bar = document.getElementById('weekBar');
+  const desk = matchMedia('(min-width:1024px)');
+  function setupWeek() {
+    const on = desk.matches && !reduce;
+    week.classList.toggle('pin', on);
+    if (on) { const extra = track.scrollWidth - innerWidth; week.style.setProperty('--pinH', (innerHeight + extra) + 'px'); week._extra = extra; }
+    else { week.style.removeProperty('--pinH'); track.style.removeProperty('--tx'); }
+  }
+  setupWeek(); addEventListener('resize', setupWeek); desk.addEventListener('change', setupWeek);
+
+  // Scroll loop
+  const bark = document.getElementById('bar'), hero = document.querySelector('.hero');
+  const word = document.getElementById('heroWord');
+  const galImgs = document.querySelectorAll('.gal-grid img');
+  function onScroll() {
+    const y = scrollY, vh = innerHeight;
+    bark.classList.toggle('solid', y > hero.offsetHeight - 80);
+    if (!reduce) {
+      const p = Math.min(1, y / (vh * .6));
+      word.style.setProperty('--ty', (-p * 80) + 'px');
+      word.style.setProperty('--op', 1 - p * 1.1);
+      // statement words
+      const r = stmt.getBoundingClientRect();
+      const sp = Math.min(1, Math.max(0, (vh * .8 - r.top) / (r.height + vh * .3)));
+      words.forEach((w, i) => w.classList.toggle('on', i / words.length < sp));
+      // week horizontal
+      if (week.classList.contains('pin')) {
+        const wr = week.getBoundingClientRect(); const wp = Math.min(1, Math.max(0, -wr.top / (wr.height - vh)));
+        track.style.setProperty('--tx', (-wp * week._extra) + 'px'); bar.style.setProperty('--p', (wp * 100) + '%');
+      }
+      // gallery parallax
+      galImgs.forEach(im => { const b = im.parentElement.getBoundingClientRect(); const c = (b.top + b.height / 2 - vh / 2) / vh; im.style.setProperty('--py', (-8 - c * 8) + '%'); });
+    }
+  }
+  let tick = false; addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(() => { onScroll(); tick = false; }); } }, {passive: true});
+  onScroll();
+
+  // Waveforms (hero + join)
+  function wave(cv, opts) {
+    const ctx = cv.getContext('2d'); let w, h, t = 0, mx = .5, amp = 1;
+    const size = () => { const d = Math.min(devicePixelRatio, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    size(); addEventListener('resize', size);
+    cv.parentElement.addEventListener('pointermove', e => { mx = e.clientX / innerWidth; amp = 1.6; });
+    const lines = opts.lines;
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      lines.forEach((ln, k) => {
+        ctx.beginPath(); ctx.strokeStyle = ln.c; ctx.lineWidth = ln.lw; ctx.globalAlpha = ln.a;
+        for (let x = 0; x <= w; x += 4) {
+          const nx = x / w, env = Math.exp(-Math.pow((nx - mx) * 2.4, 2));
+          const y = h / 2 + Math.sin(nx * ln.f + t * ln.s + k) * h * .18 * env * amp + Math.sin(nx * ln.f * 3.1 - t * 1.7) * h * .04 * env;
+          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      });
+      amp += (1 - amp) * .02; t += .02;
+      if (!reduce) requestAnimationFrame(draw);
+    }
+    draw();
+  }
+  wave(document.getElementById('joinWave'), {lines: [
+    {c: '#38BDF8', lw: 1.2, a: .5, f: 8, s: .6}, {c: '#E2E8F0', lw: 1, a: .2, f: 12, s: .9}]});
+})();
+</script>
+
+<script>
+(() => {
+  const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+  const fine = matchMedia('(pointer:fine)').matches;
+
+  /* Preloader: once per session */
+  const loader = document.getElementById('loader'), num = document.getElementById('ldNum'), lm = document.getElementById('ldMeter');
+  for (let i = 0; i < 24; i++) { const s = document.createElement('i'); if (i > 20) s.className = 'pk'; lm.appendChild(s); }
+  const segs = [...lm.children];
+  const ready = () => { root.classList.add('ready'); loader.classList.add('done'); setTimeout(() => loader.remove(), 1000); };
+  if (reduce || sessionStorage.getItem('cogLoaded') || new URLSearchParams(location.search).has('noload')) { loader.remove(); root.classList.add('ready'); }
+  else {
+    sessionStorage.setItem('cogLoaded', '1');
+    const t0 = performance.now(), D = 1300;
+    (function step(t) {
+      const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3), v = Math.round(e * 100);
+      num.textContent = String(v).padStart(2, '0');
+      segs.forEach((s, i) => s.classList.toggle('on', i / 24 < e));
+      p < 1 ? requestAnimationFrame(step) : setTimeout(ready, 200);
+    })(t0);
+  }
+
+  /* Headline line reveals */
+  document.querySelectorAll('.split').forEach(h => {
+    const parts = h.innerHTML.split(/<br\s*\/?>/i);
+    h.innerHTML = parts.map((p, i) => `<span class="ln" style="--i:${i}"><span>${p}</span></span>`).join('');
+  });
+  const sio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), sio.unobserve(e.target))), {threshold: .3});
+  document.querySelectorAll('.split').forEach(h => sio.observe(h));
+
+  /* Counters */
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, to = +el.dataset.count, t0 = performance.now();
+    if (reduce) { el.textContent = String(to).padStart(2, '0'); return; }
+    (function f(t) { const p = Math.min(1, (t - t0) / 1400), v = Math.round((1 - Math.pow(1 - p, 3)) * to); el.textContent = String(v).padStart(2, '0'); p < 1 && requestAnimationFrame(f); })(t0);
+  }), {threshold: .6});
+  document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+
+  /* Velocity marquee */
+  const mq = document.getElementById('mq');
+  const words = ['Front of House', 'Monitors', 'Livestream', 'Recording', 'Stage & Patching'];
+  mq.innerHTML = [...words, ...words, ...words].map(w => `<span>${w}</span><i></i>`).join('');
+  let mx = 0, lastY = scrollY, vel = 0;
+  function mqLoop() {
+    const y = scrollY; vel += ((y - lastY) - vel) * .12; lastY = y;
+    mx -= .6 + Math.abs(vel) * .25;
+    const third = mq.scrollWidth / 3; if (-mx > third) mx += third;
+    mq.style.setProperty('--mx', mx + 'px');
+    mq.style.setProperty('--sk', Math.max(-10, Math.min(10, -vel * .4)) + 'deg');
+    requestAnimationFrame(mqLoop);
+  }
+  if (!reduce) mqLoop();
+
+  /* Tunnel + scroll meter */
+  const tunnel = document.getElementById('tunnel'), tun = document.getElementById('tunImg');
+  const meter = document.getElementById('meterR');
+  for (let i = 0; i < 24; i++) meter.appendChild(document.createElement('i'));
+  const ms = [...meter.children];
+  function onS() {
+    const vh = innerHeight;
+    if (!reduce) {
+      const r = tunnel.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
+      const e = Math.min(1, p / .7);
+      tun.style.setProperty('--ci', (22 * (1 - e)) + '%'); tun.style.setProperty('--cx2', ((innerWidth < 768 ? 10 : 28) * (1 - e)) + '%');
+      tun.style.setProperty('--cr', (6 * (1 - e)) + 'px'); tun.style.setProperty('--ts', 1.3 - .3 * e);
+      tun.style.setProperty('--tsd', .55 * e); tunnel.style.setProperty('--to', Math.max(0, (p - .55) / .3));
+    }
+    const doc = document.documentElement, pr = scrollY / (doc.scrollHeight - vh);
+    ms.forEach((m, i) => m.classList.toggle('on', i / 24 < pr));
+  }
+  addEventListener('scroll', () => requestAnimationFrame(onS), {passive: true}); onS();
+
+  /* Footer reveal: leave room under main for the fixed footer */
+  const foot = document.getElementById('foot');
+  const fit = () => { document.body.style.marginBottom = foot.offsetHeight + 'px'; };
+  fit(); addEventListener('resize', fit);
+
+  /* Magnetic buttons + cursor ring (fine pointers only) */
+  if (fine && !reduce) {
+    document.querySelectorAll('.mag').forEach(b => {
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; });
+      b.addEventListener('pointerleave', () => b.style.transform = '');
+    });
+    const cur = document.getElementById('cur'), ct = document.getElementById('curT');
+    let cx = -100, cy = -100, tx = -100, ty = -100;
+    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY;
+      const over = e.target.closest('.cx'), link = e.target.closest('a,button');
+      cur.classList.toggle('big', !!(over || link)); ct.textContent = over && !link ? 'MIX' : '';
+    });
+    (function c() { cx += (tx - cx) * .2; cy += (ty - cy) * .2; cur.style.setProperty('--x', cx + 'px'); cur.style.setProperty('--y', cy + 'px'); requestAnimationFrame(c); })();
+  }
+})();
+</script>
+<script type="module">
+  // The same console module the live homepage loads (resources/js/console/index.js).
+  import { initConsole } from '/resources/js/console/index.js';
+  requestAnimationFrame(() => initConsole(document.querySelector('[data-hero-console]')));
+</script>
+</body>
+</html>
