@@ -38,6 +38,20 @@ it('does not seed demo data in production without SEED_DEMO', function () {
         ->and(Branch::count())->toBeGreaterThan(0);
 });
 
+it('can re-run db:seed in production without duplicating churches or adding users', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['ministry.seed_demo' => false]);
+
+    $this->artisan('db:seed', ['--force' => true]);
+    Branch::where('slug', 'trece')->update(['address' => 'Edited by an admin']);
+    $this->artisan('db:seed', ['--force' => true]);
+
+    expect(Branch::count())->toBe(4)
+        ->and(Branch::where('is_main', true)->count())->toBe(1)
+        ->and(Branch::where('slug', 'trece')->value('address'))->toBe('Edited by an admin')
+        ->and(User::count())->toBe(0);
+});
+
 it('seeds demo data in production only with SEED_DEMO', function () {
     app()->detectEnvironment(fn () => 'production');
     config(['ministry.seed_demo' => true]);
