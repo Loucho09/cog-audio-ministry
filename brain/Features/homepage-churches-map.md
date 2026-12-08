@@ -1,4 +1,5 @@
 # Homepage churches: map of light + live preview
+Palette superseded 2026-12-09 by [[clean-platinum-theme]] (gold colours in the lines below are no longer used on `/`).
 Status: done (2026-12-08, committed 2c2b38a on feature/app-redesign-v14; not yet pushed or merged)
 Phase: 7 (homepage immersive, homepage-only exception)
 Goal: Show every church on a real map of Cavite, with lines of light from the main church, and a live Google map + "Get directions" for the church you pick.

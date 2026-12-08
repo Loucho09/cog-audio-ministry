@@ -331,6 +331,11 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Pin label overlap on 360px phones (Dasmariñas and Jabez labels touch).
 - Dev environment: recurring "Maximum execution time of 30 seconds" timeouts on random file loads (46 in the log since 2026-11-24). Not app code. Main cause found 2026-12-08: OPcache was full in the owner's `php.ini`; limits raised (backup `php.ini.bak-2026-12-08`), so restart `php artisan serve`. If it still happens: Windows Defender exclusions for the project folder and `php.exe`, and close leftover PHP processes.
 
+## Clean platinum theme follow-ups (added 2026-12-09; see [[clean-platinum-theme]])
+- e. 360px real-device check pending for `/` and `/login` in the platinum palette (light and dark). Owner to check on a phone.
+- f. Owner review of the platinum look (light and dark) on `/` and `/login`; branch `feature/clean-platinum-theme`, uncommitted.
+- g. 4 unrelated failing tests seen during the platinum run: TrustedHostsTest (x3) and SecurityHeadersTest (HSTS). Likely from the local `.env` (APP_ENV=production and a live APP_URL). Investigate and fix the local `.env` (same cause as item d below).
+
 ## Login immersive follow-ups (added 2026-12-09; see [[login-immersive]], [[login-immersive-exception]])
 - a. Hardcoded English 'Show password' / 'Hide password' aria-labels and 'Skip to content' (pre-existing) -> move to `lang/en`.
 - b. Optional `destroy()` for `login-dust` (stop the canvas and listeners on page leave).

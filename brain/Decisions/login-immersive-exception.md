@@ -1,5 +1,6 @@
 # Login immersive brand exception (`/login` only)
 Date: 2026-12-09. Owner approved. Status: built on `feature/login-immersive`, uncommitted, awaiting owner review.
+Palette superseded 2026-12-09 by [[clean-platinum-theme]] (the cream/gold palette below is no longer used; the rest of this note still applies).
 Related: [[homepage-immersive-3d]], [[homepage-immersive]], [[login-immersive]], [[login-and-dashboard-decisions]], [[homepage-console-brand]]
 
 ## Decision
