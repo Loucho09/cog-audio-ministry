@@ -129,6 +129,12 @@ Run it in a real terminal (it asks for the password twice, at least 10 character
 php artisan ministry:create-super-admin --name="Your Full Name" --email="you@example.com"
 ```
 
+If your host's console cannot answer prompts (e.g. a web "run command" box), add `--send-reset-link`: no password is asked, and a "Set your password" email (valid 3 days) is sent right away. The mail settings from step 4 must already work.
+
+```bash
+php artisan ministry:create-super-admin --name="Your Full Name" --email="you@example.com" --send-reset-link
+```
+
 ### 7. Storage, thumbnails, permissions, caches
 
 ```bash
