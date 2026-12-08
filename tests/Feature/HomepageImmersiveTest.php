@@ -5,6 +5,9 @@
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\TeamMember;
+use App\Models\User;
+use App\Support\HomeRedirect;
+use App\Support\SitePreview;
 use Carbon\CarbonImmutable;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\ServiceSeeder;
@@ -184,4 +187,31 @@ it('renders the roomy sections with real data: next service, four churches, visi
         ->and($html)->toContain('Four churches. One team.')
         ->and($html)->toContain(e(config('ministry.vision')))
         ->and($html)->toContain(e(config('ministry.mission')));
+});
+
+it('shows phones a solid Login pill in the header, keeping the desktop Log in + Join pair', function () {
+    $xpath = immersiveXPath($this->get('/')->assertOk()->getContent());
+    $mobile = '//header[@data-imm-bar]//a[@data-imm-mobile-account]';
+
+    expect($xpath->query($mobile)->length)->toBe(1)
+        ->and($xpath->evaluate("string($mobile/@href)"))->toBe(route('login'))
+        ->and(trim($xpath->evaluate("string($mobile)")))->toBe('Login')
+        ->and($xpath->evaluate("string($mobile/@class)"))->toBe('imm-pill imm-solid imm-md-down')
+        ->and($xpath->evaluate('string(//header[@data-imm-bar]//a[@href="#join"]/@class)'))->toBe('imm-pill imm-solid imm-md-up')
+        ->and($xpath->evaluate('string(//header[@data-imm-bar]//a[not(@data-imm-mobile-account)][@href="'.route('login').'"]/@class)'))->toBe('imm-pill imm-md-up');
+});
+
+it('shows a signed-in admin in site preview a Dashboard pill to their home instead of Login', function () {
+    $branch = Branch::factory()->create(['is_main' => true]);
+    $admin = User::factory()->branchAdmin($branch)->create();
+
+    $html = $this->actingAs($admin)
+        ->withSession([SitePreview::SESSION_KEY => now()->addMinutes(10)->getTimestamp()])
+        ->get('/')->assertOk()->getContent();
+    $xpath = immersiveXPath($html);
+    $mobile = '//header[@data-imm-bar]//a[@data-imm-mobile-account]';
+
+    expect($xpath->query($mobile)->length)->toBe(1)
+        ->and($xpath->evaluate("string($mobile/@href)"))->toBe(HomeRedirect::url($admin))
+        ->and(trim($xpath->evaluate("string($mobile)")))->toBe('Dashboard');
 });

@@ -90,8 +90,15 @@
                     {{-- The site's own toggle (Alpine): same storage key, device-setting follow and theme-change event.
                          data-imm-theme-switch: resources/js/immersive/index.js reveals the new theme from the cross (homepage only). --}}
                     <x-site.theme-toggle class="imm-pill imm-ic" data-imm-theme-switch />
-                    <a class="imm-pill imm-hide-xs" href="{{ route('login') }}">Log in</a>
-                    <a class="imm-pill imm-solid" href="#join">Join</a>
+                    <a class="imm-pill imm-md-up" href="{{ route('login') }}">Log in</a>
+                    <a class="imm-pill imm-solid imm-md-up" href="#join">Join</a>
+                    {{-- Phones (below md): one solid pill to sign in; the hero's "Join the team" card stays the join entry point.
+                         Signed in (only admins in site preview reach `/`): their home (App\Support\HomeRedirect). --}}
+                    @auth
+                        <a class="imm-pill imm-solid imm-md-down" href="{{ \App\Support\HomeRedirect::url(auth()->user()) }}" data-imm-mobile-account>Dashboard</a>
+                    @else
+                        <a class="imm-pill imm-solid imm-md-down" href="{{ route('login') }}" data-imm-mobile-account>Login</a>
+                    @endauth
                 </div>
             </header>
 
