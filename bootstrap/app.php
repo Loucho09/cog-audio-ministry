@@ -5,11 +5,13 @@ use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetUserLocale;
+use App\Http\Middleware\TrustHostsExceptHealthCheck;
 use App\Support\HomeRedirect;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
 
@@ -28,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 : [],
             subdomains: false,
         );
+
+        // Laravel Cloud's health check hits /up on the internal address, so /up skips the host check.
+        $middleware->replace(TrustHosts::class, TrustHostsExceptHealthCheck::class);
 
         $middleware->web(append: [
             SecurityHeaders::class,
