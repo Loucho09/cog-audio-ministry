@@ -36,7 +36,8 @@ B. The cross, beam and spectrum (scene.js)
 C. Theme switch (homepage only; other pages keep the normal toggle)
 - Smooth reveal ONLY: no flash overlay, no channel cascade, no colour-fade blink.
 - Native View Transitions: `@property --tr` (length), `::view-transition-old/new(root){animation:none;mix-blend-mode:normal}`, new view z-index 2 with the radial mask from (--tx, --ty): `#000 calc(var(--tr) - 90px), transparent calc(var(--tr) + 60px)`.
-- Animate on `::view-transition-new(root)`: --tr 0 -> (farthest corner + 100px) and filter blur(6px) -> blur(0), 500ms, cubic-bezier(.3,.6,.2,1).
+- Animate on `::view-transition-new(root)`: --tr 0 -> (farthest corner + 100px) and filter blur(6px) -> blur(0), 500ms, cubic-bezier(.3,.6,.2,1), `fill: 'forwards'` (without it the last frame snaps back to the old theme = blink).
+- At the end of the scene's applyTheme, call `renderer.render(scene, camera)` so the 3D canvas already shows the new colours when the reveal starts (no old-theme 3D frame inside the circle).
 - Origin = the cross on screen when scrollY < 0.5 viewport, otherwise the toggle button centre.
 - `html.vt` class during the transition disables all CSS transitions (this is what stops the blink). Theme applied with no uLight tween (snap) inside the transition.
 - Ignore clicks while running. Theme still saved like today.

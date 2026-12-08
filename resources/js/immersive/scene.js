@@ -425,11 +425,15 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
         starMat.color.setHex(dark ? 0x9fb4d8 : 0x64748b);
         starMat.opacity = dark ? 0.55 : 0.35;
         isDark = dark;
-        // Draw the new theme at once, so a View Transition snapshot already shows it (no tween: the theme snaps).
-        if (camera.aspect) draw(0);
+        // Hero beam and EQ opacity depend on the theme too; set them before the instant frame below.
+        hbU.uO.value = heroOn * (dark ? 0.65 : 0.5);
+        eqU.uO.value = heroOn * (dark ? 0.3 : 0.24);
+        // Draw the new colours now, so the reveal never shows an old-theme 3D frame (no tween: the theme snaps).
+        if (!lost) renderer.render(scene, camera);
         requestRender();
     }
     let isDark = root.classList.contains('dark');
+    let heroOn = 1; // how much of the hero (beam, EQ) is on screen; set every frame in draw()
 
     /* Camera keys follow the chapters on the page. side: where the text sits (-1 left, 1 right, 0 centre). */
     const shapes = chapters.map((c) => Math.max(0, Math.min(SHAPES - 1, Number(c.dataset.shape) || 0)));
@@ -491,7 +495,7 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
         const beamDistance = shapes[i] === 10 ? e : shapes[j] === 10 ? 1 - e : 1;
         beamU.uO.value = Math.max(0, 1 - beamDistance * 1.4);
         const uS = shapes[i] + (shapes[j] - shapes[i]) * e;
-        const heroOn = Math.max(0, 1 - uS * 1.6);
+        heroOn = Math.max(0, 1 - uS * 1.6);
         hbU.uO.value = heroOn * (isDark ? 0.65 : 0.5);
         eqU.uO.value = heroOn * (isDark ? 0.3 : 0.24);
         if (heroOn > 0) eqStep(dt);

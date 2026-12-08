@@ -583,7 +583,7 @@ themeBtn.addEventListener('click', () => {
   root.classList.add('vt'); // no colour fades inside the new view, so nothing blinks
   const vt = document.startViewTransition(() => setTheme(d, false));
   vt.ready.then(() => root.animate({'--tr': ['0px', far + 'px'], filter: ['blur(6px)', 'blur(0px)']},
-    {duration: 500, easing: 'cubic-bezier(.3,.6,.2,1)', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
+    {duration: 500, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
   vt.finished.finally(() => { root.classList.remove('vt'); themeBusy = false; });
 });
 
@@ -848,6 +848,7 @@ if (renderer) {
     mat.blending = blend; beam.material.blending = blend; mat.needsUpdate = beam.material.needsUpdate = true;
     hbeam.material.blending = eqMat.blending = blend; hbeam.material.needsUpdate = eqMat.needsUpdate = true;
     starMat.color.setHex(dark ? 0x9fb4d8 : 0x64748b); starMat.opacity = dark ? .55 : .35;
+    renderer.render(scene, camera); // draw the new colours now, so the reveal never shows an old-theme 3D frame
   }
   applyTheme(root.classList.contains('dark')); themeListeners.push(applyTheme);
   /* Where the cross is on screen (for the theme burst); null when it is out of view */
