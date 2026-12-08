@@ -19,7 +19,10 @@ it('sends security headers and no HSTS outside production', function () {
 it('sends HSTS in production over https', function () {
     app()->detectEnvironment(fn () => 'production');
 
-    $this->get('https://localhost/join')->assertHeader('Strict-Transport-Security');
+    // Use the APP_URL host: in production the trusted-hosts check rejects any other host before headers are added.
+    $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost';
+
+    $this->get("https://{$host}/join")->assertHeader('Strict-Transport-Security');
 });
 
 it('seeds demo users outside production', function () {
