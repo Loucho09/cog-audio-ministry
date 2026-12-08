@@ -21,7 +21,8 @@ beforeEach(function () {
     $this->branchB = Branch::factory()->create();
     $this->admin = User::factory()->branchAdmin($this->branchA)->create();
     $this->memberA = User::factory()->member($this->branchA)->create();
-    $this->memberB = User::factory()->member($this->branchB)->create();
+    // Fixed plain name: a Faker name with an apostrophe is HTML-escaped in the page and breaks assertSee.
+    $this->memberB = User::factory()->member($this->branchB)->create(['name' => 'Member Bravo']);
     $this->skill = Skill::factory()->create();
     $this->recA = TrainingRecord::factory()->create(['user_id' => $this->memberA->id, 'skill_id' => $this->skill->id]);
     $this->recB = TrainingRecord::factory()->create(['user_id' => $this->memberB->id, 'skill_id' => $this->skill->id]);

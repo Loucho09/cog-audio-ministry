@@ -199,3 +199,10 @@ Owner check in the browser:
 Needs owner: see [[Backlog]] "Needs owner: app redesign V14" (homepage circle wipe keep or limit, `x-cover-form` / `x-duty-card` restyle, members empty-search text, event View as details list, `fputcsv` escape, deleting unused nav partials, roster drag-and-drop endpoint).
 
 Next: owner check, answer Needs owner items, merge (owner merges).
+
+## 2026-12-08 — Safe Backlog fixes
+- `TrainingResourceTest`: memberB has fixed name 'Member Bravo' (no Faker apostrophe flake).
+- `MailMarkdownEscapeTest` flake checked: workers already have own compiled-view folders; no fix needed, cause unknown.
+- Profile Name field: autofocus removed; test `tests/Feature/ProfileNoAutofocusTest.php`.
+- `DutyReport::csv`: both `fputcsv` calls pass `escape: '\\'` (same output, no PHP 8.4+ deprecation).
+Tests: 2314 (2312 pass, 2 skip), pint clean.
