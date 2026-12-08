@@ -15,7 +15,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved
 - [[second-brief-merged]]: second brief merged 2026-11-24 (branch-admin role, DB-managed content, 360px, Inter); "chapters" naming not adopted
 - [[phase-order-roles-before-applications]]: why Phase 2 (roles) comes before Phase 3 (applications)
-- [[login-immersive-exception]]: `/login` follows the immersive look (cream/gold, gold dust canvas), login only; other auth pages keep console rules (2026-12-09)
+- [[clean-platinum-theme]]: `/` and `/login` use the H Platinum light palette (#E4E8ED bg, blue accent), supersedes the cream/gold palette of [[homepage-immersive-3d]] and [[login-immersive-exception]]; built uncommitted on `feature/clean-platinum-theme`, owner review pending (2026-12-09)
+- [[login-immersive-exception]]: `/login` follows the immersive look (cream/gold palette superseded by [[clean-platinum-theme]]), login only; other auth pages keep console rules (2026-12-09)
 - [[package-filament]]: admin panel framework, approved 2026-11-23
 - [[package-spatie-permission]]: roles and permissions, approved 2026-11-23
 - [[package-breeze]]: authentication scaffolding, approved 2026-11-23
