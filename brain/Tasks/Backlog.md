@@ -319,3 +319,14 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - `x-cover-form` (open "Ask someone to cover" form) and `x-duty-card` (schedule page) still have 6px corners and 14px selects; restyle with the schedule page if it gets the V14 look. (V14 S7)
 - Admin nav per-request cost (V14 reviewer, 2026-12-08): `x-admin-nav` rebuilds Filament navigation (`forgetInstance(NavigationManager)` → every resource `getNavigationBadge()` query), plus `todoCount()` and `LiveNotices::page()`, on every admin page and every Livewire request; the Overview counts the same data again. Suggest memoizing the built menu per request + user + branch and skipping badges when the page already passes `$todoCount`. Logic change, so parked (not a V14 look item). Measure on production data first.
 - QR labels print page now loads the full `app.js` bundle + admin CSS (V14 S5b, for the shared admin nav). Print output was verified identical; owner should do one real browser print preview. Option: load a slimmer nav-only bundle there.
+
+## Churches map follow-ups (added 2026-12-08; see [[homepage-churches-map]])
+- BranchSeeder `forceFill` overwrites name and is_main on every reseed (pre-existing). Set them only when the branch is new.
+- 7 stale homepage tests fail against the immersive homepage. Update or remove:
+  - AuthDashboardRedirectTest "header in place during admin preview"
+  - HomepageJoinFormTest "join form up lazily"
+  - HomepageLayoutTest "phone menu full screen" and "Member Login in the header from tablet"
+  - HomepageServicesGalleryTest "photo track scroll-snap", "Sunday two-up grid", "gallery lightbox lazily"
+- Church logo images are about 170 KB each (webp). Make small square versions. COG Dasma logo: owner to send the official image (currently `public/images/cog-church-logo-256.png`).
+- Pin label overlap on 360px phones (Dasmariñas and Jabez labels touch).
+- Dev environment: recurring "Maximum execution time of 30 seconds" timeouts on random file loads (46 in the log since 2026-11-24). Not app code. Main cause found 2026-12-08: OPcache was full in the owner's `php.ini`; limits raised (backup `php.ini.bak-2026-12-08`), so restart `php artisan serve`. If it still happens: Windows Defender exclusions for the project folder and `php.exe`, and close leftover PHP processes.

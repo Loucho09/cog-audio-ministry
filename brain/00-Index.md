@@ -170,6 +170,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[mobile-pass]]: mobile pass for the homepage and nav (375-430px, then 768px), built on `feature/mobile-pass` 2026-12-05, committed (c8ff576, 92ac90d, 82b6758), not merged, owner phone check pending; decisions [[mobile-pass-judgment-calls]]
 - [[mobile-perf]]: lazy Alpine roots (join form, gallery lightbox) and console first fit for mobile Lighthouse; committed on `feature/mobile-perf` (dd3c5a3, 995f066), stacked on `feature/mobile-pass`, not merged; owner merges; production Lighthouse pending
 - [[duty-ux-simple]]: Simple UX duty flows (week board, two-button card, cover request), built 2026-12-01 on `feature/duty-ux-simple`, merged to main; owner check pending
+- [[homepage-churches-map]]: homepage churches "map of light" (OSM canvas, live Google preview, branch map fields in Filament); done 2026-12-08, committed 2c2b38a on `feature/app-redesign-v14`, not pushed
 - [[app-redesign-v14]]: V14 "mix" restyle of member pages, `/roster` and the whole `/admin` panel (S1-S7 done 2026-12-08 on `feature/app-redesign-v14`, not merged; owner browser check pending; log [[app-redesign-v14-log]])
 
 ## Reports

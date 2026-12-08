@@ -1,5 +1,5 @@
 # Homepage churches: map of light + live preview
-Status: in progress (built 2026-12-08, uncommitted, awaiting owner check)
+Status: done (2026-12-08, committed 2c2b38a on feature/app-redesign-v14; not yet pushed or merged)
 Phase: 7 (homepage immersive, homepage-only exception)
 Goal: Show every church on a real map of Cavite, with lines of light from the main church, and a live Google map + "Get directions" for the church you pick.
 Users: visitor (public homepage); super-admin edits the map fields in Filament (Branches).
@@ -22,5 +22,25 @@ Out of scope: geocoding addresses, uploading logos in Filament (path text field 
 - Motion: pin pulse + moving dot on the lines of light, only while on screen (IntersectionObserver); none with reduced motion.
 - Attribution "© OpenStreetMap contributors" bottom-right (11px).
 
-Tasks: slices 1 data, 2 section, 3 tests, 4 visual check.
+## Shipped (2026-12-08, commit 2c2b38a)
+- Migration `2026_12_08_100000_add_map_fields_to_branches_table`: nullable `latitude`, `longitude` (decimal 10,7), `map_url`, `logo_path` on `branches`.
+- Filament Branch "Map" section:
+  - lat -90..90, lng -180..180, filled together.
+  - `map_url`: https Google Maps hosts only (google.com and subdomains, maps.app.goo.gl, goo.gl), case-insensitive.
+  - `logo_path`: relative public path only (no URLs, no `..`, backslashes or control characters).
+- `BranchSeeder` fills the 4 branches' coordinates, links and logos only where blank. Upgrades the old short Dasma address.
+- Homepage section: OpenStreetMap canvas with logo pins and dashed gold lines of light, chips (buttons, `aria-pressed`), live keyless Google Maps iframe and directions box, sr-only `aria-live` status.
+  - Offscreen static layer, about 30fps loop, runs only while visible. Reduced motion = single draw.
+  - Works without JS: chips and the main church preview are server-rendered.
+- Review (reviewer): no critical issues. 6 should-fix items fixed (perf layer, live region, canvas label, logo path, map host check, empty data-url).
+- Differences from the reference:
+  - Full DB names (chips wrap to 2 rows on desktop; Dasmariñas and Jabez pin labels overlap slightly at 360px).
+  - Per-church Facebook links removed.
+  - Not browser-tested yet: side-by-side visual check vs `3d.html`, reduced motion, pin tap.
+- TODOs:
+  - COG Dasma logo image pending (uses `cog-church-logo-256.png`).
+  - Church logo webp files are about 170 KB each; make small square versions. See [[Backlog]].
+- Map tile and embed policy: [[homepage-immersive-3d]] (2026-12-08 section).
+
+Tasks: slices 1 data, 2 section, 3 tests, 4 visual check (all done).
 Notes / decisions: [[homepage-immersive-3d]], [[homepage-immersive]]

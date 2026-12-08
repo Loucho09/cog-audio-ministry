@@ -28,3 +28,9 @@ cross, faith comes from hearing, His praise be heard) better than the console he
 - (a) Owner decision: the "Join the team" button (`.imm-jbtn`) stays animated even with `prefers-reduced-motion`. CSS overrides the global reduced-motion rule in `resources/css/app.css` for this button only.
 - (b) The homepage theme switch is a View Transitions reveal from the cross (or from the toggle when scrolled). No flash, no cascade, no colour fade. Crossfade (0.4s) is the fallback for reduced motion and browsers without View Transitions. See [[homepage-immersive]].
 - (c) Roomy 50% glass cards with a text guard replace the 115vh chapters. Sections fit their content; cards are capped at 1120px.
+
+## 2026-12-08: churches map tiles and embeds
+See [[homepage-churches-map]].
+- Map tiles come from `tile.openstreetmap.org` (free). Attribution "© OpenStreetMap contributors" is required and shown on the map. Follow the OSM tile usage policy; heavy traffic would need a paid tile provider.
+- Live preview uses keyless Google Maps embed iframes (`maps.google.com/maps?q=LAT,LNG&output=embed`). No API key.
+- The app has no CSP yet. If one is added, allow `img-src tile.openstreetmap.org` and `frame-src maps.google.com www.google.com`.
