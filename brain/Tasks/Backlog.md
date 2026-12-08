@@ -335,4 +335,4 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - a. Admins in "View site as visitor" mode see "Dashboard" on the mobile header, which breaks "same as guest". Should they see "Login" instead?
 - b. Wording: mobile pill says "Login", desktop says "Log in". Unify?
 - c. Signed-in browser check of the mobile header is pending (needs `php artisan db:seed` locally). Only the test covers it so far.
-- d. Stray untracked `tests/Feature/Tmp/HstsProbeTest.php` debug file (repo `tests/Feature/Tmp/`). Owner to delete.
+- d. Stray untracked `tests/Feature/Tmp/HstsProbeTest.php` debug file (repo `tests/Feature/Tmp/`). Owner to delete. DONE 2026-12-09: owner deleted it.
