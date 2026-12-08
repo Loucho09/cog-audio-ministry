@@ -2121,3 +2121,399 @@ html.imm-html.tfade .imm-btn,
 html.imm-html.tfade .imm-readout span {
     transition: background-color 0.4s, color 0.4s, border-color 0.4s !important;
 }
+
+/* ---------- Login page (layouts/guest-immersive + auth/login; docs/design/login-immersive/login.html) ---------- */
+.imm-login {
+    --im-login-panel: rgba(244, 241, 234, 0.78);
+    --im-login-field: rgba(255, 255, 255, 0.72);
+    /* Field outline: 3:1 against the panel (WCAG non-text contrast). */
+    --im-login-field-b: color-mix(in srgb, var(--im-ink) 45%, transparent);
+}
+
+html.dark .imm-login {
+    --im-login-panel: rgba(6, 9, 18, 0.62);
+    --im-login-field: rgba(6, 9, 18, 0.55);
+    --im-login-field-b: color-mix(in srgb, var(--im-ink) 42%, transparent);
+}
+
+.imm-login-main {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    gap: 32px;
+    padding: 96px var(--im-pad) 40px;
+}
+
+@media (min-width: 1024px) {
+    .imm-login-main {
+        grid-template-columns: 1.1fr minmax(380px, 460px);
+        gap: 72px;
+    }
+}
+
+/* Intro (decorative): label, wordmark, verse. Centered above the panel below lg. */
+.imm-login-k {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--im-muted);
+    margin-bottom: 10px;
+}
+
+.imm-login-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--im-gold);
+    flex: none;
+}
+
+.imm-login-wm .imm-cog {
+    font-size: clamp(48px, 10vw, 150px);
+}
+
+.imm-login-wm .imm-aud {
+    font-size: clamp(46px, 9.5vw, 140px);
+}
+
+.imm-login-verse {
+    margin-top: 44px;
+    max-width: 40ch;
+    font-style: italic;
+    font-size: clamp(18px, 1.8vw, 24px);
+    line-height: 1.35;
+    color: var(--im-ink);
+}
+
+@media (max-width: 1023.98px) {
+    .imm-login-intro {
+        text-align: center;
+    }
+
+    .imm-login-k,
+    .imm-login-wm {
+        justify-content: center;
+    }
+
+    .imm-login-verse {
+        margin-top: 32px;
+        margin-inline: auto;
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 600px) {
+    .imm-login-main {
+        gap: 24px;
+        padding-top: 84px;
+    }
+
+    .imm-login-verse {
+        display: none;
+    }
+}
+
+/* Frosted panel */
+.imm-login-panel {
+    width: 100%;
+    max-width: 460px;
+    justify-self: center;
+    background: var(--im-login-panel);
+    border: 1px solid var(--im-panel-b);
+    border-radius: var(--im-r);
+    padding: clamp(22px, 3vw, 40px);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.imm-login-h1 {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    font-size: clamp(32px, 3.4vw, 44px);
+}
+
+.imm-login-lead {
+    color: var(--im-body);
+    margin-top: 10px;
+    font-size: 15px;
+}
+
+/* Alerts: session status (gold) and throttle (red, same as the homepage LIVE red) */
+.imm-login-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--im-gold) 55%, transparent);
+    background: color-mix(in srgb, var(--im-gold) 10%, transparent);
+    color: var(--im-ink);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.imm-login-alert svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-top: 1px;
+    color: var(--im-gold-text);
+}
+
+.imm-login-alert.imm-login-alert-error {
+    border-color: color-mix(in srgb, var(--im-live) 50%, transparent);
+    background: color-mix(in srgb, var(--im-live) 9%, transparent);
+}
+
+.imm-login-alert.imm-login-alert-error svg {
+    color: var(--im-live);
+}
+
+.imm-login-timer {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--im-body);
+}
+
+/* Form */
+.imm-login-form {
+    margin-top: 28px;
+    display: grid;
+    gap: 18px;
+}
+
+.imm-login-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--im-ink);
+}
+
+.imm-login-field {
+    position: relative;
+}
+
+.imm-login .imm-login-input {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--im-login-field-b);
+    background: var(--im-login-field);
+    color: var(--im-ink);
+    font: inherit;
+    font-size: 16px;
+    box-shadow: none;
+    transition: border-color 0.2s;
+}
+
+.imm-login .imm-login-input.imm-login-input-eye {
+    padding-right: 54px;
+}
+
+.imm-login .imm-login-input:focus {
+    border-color: var(--im-gold);
+    box-shadow: none;
+    outline: 2px solid var(--im-gold);
+    outline-offset: 2px;
+}
+
+.imm-login .imm-login-input[aria-invalid='true'] {
+    border-color: var(--im-live);
+}
+
+/* Browser autofill keeps the theme colours */
+.imm-login .imm-login-input:-webkit-autofill {
+    -webkit-text-fill-color: var(--im-ink);
+    -webkit-box-shadow: 0 0 0 40px var(--im-bg) inset;
+    caret-color: var(--im-ink);
+}
+
+.imm-login-eye {
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 0;
+    background: none;
+    color: var(--im-muted);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.2s;
+}
+
+.imm-login-eye:hover {
+    color: var(--im-ink);
+}
+
+.imm-login-eye svg {
+    width: 20px;
+    height: 20px;
+}
+
+.imm-login-eye.imm-login-eye-off {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.imm-login-error {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--im-live);
+}
+
+.imm-login-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+}
+
+.imm-login-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 14px;
+    color: var(--im-body);
+    cursor: pointer;
+}
+
+/* @tailwindcss/forms draws the box; currentColor fills it when checked. */
+.imm-login .imm-login-check input {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid var(--im-login-field-b);
+    background-color: var(--im-login-field);
+    color: var(--im-gold-text);
+    box-shadow: none;
+}
+
+html.dark .imm-login .imm-login-check input:checked {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b0d12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+.imm-login .imm-login-check input:checked {
+    background-color: currentColor;
+    border-color: transparent;
+}
+
+.imm-login .imm-login-check input:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.imm-login .imm-login-check input:focus-visible {
+    outline: 2px solid var(--im-gold);
+    outline-offset: 2px;
+}
+
+.imm-login .imm-login-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--im-gold-text);
+    text-decoration: none;
+    text-underline-offset: 4px;
+}
+
+.imm-login .imm-login-link:hover {
+    text-decoration: underline;
+}
+
+.imm-login-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid var(--im-btn-bg);
+    background: var(--im-btn-bg);
+    color: var(--im-btn-ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s var(--im-ease);
+}
+
+.imm-login-submit:hover {
+    transform: translateY(-1px);
+}
+
+.imm-login-submit:disabled {
+    cursor: wait;
+    opacity: 0.8;
+    transform: none;
+}
+
+.imm-login-submit-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.imm-login-submit-label svg {
+    width: 18px;
+    height: 18px;
+}
+
+.imm-login-foot {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--im-line);
+    font-size: 14px;
+    color: var(--im-body);
+    text-align: center;
+}
+
+.imm-login-foot a {
+    color: var(--im-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    display: inline-block;
+    padding: 12px 4px;
+    margin: -12px 0;
+}
+
+/* Entrance: the intro fades up; the panel only slides (never hidden), so the heading paints at once. */
+@media (prefers-reduced-motion: no-preference) {
+    .imm-login-intro {
+        animation: imm-login-rise 1s var(--im-ease) both;
+    }
+
+    .imm-login-panel {
+        animation: imm-login-slide 0.9s var(--im-ease) 0.1s both;
+    }
+}
+
+@keyframes imm-login-rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+@keyframes imm-login-slide {
+    from {
+        transform: translateY(16px);
+    }
+}

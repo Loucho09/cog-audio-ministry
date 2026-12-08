@@ -20,6 +20,7 @@ cross, faith comes from hearing, His praise be heard) better than the console he
 
 ## What stays the same
 - Every other page (login, join page, dashboards, admin) keeps the console brand rules in CLAUDE.md.
+  - Update 2026-12-09: superseded for `/login` only. The login page now follows this immersive look. See [[login-immersive-exception]] and [[login-immersive]]. Other auth pages keep the console rules.
 - The join application form (modal) keeps its existing app styling and backend.
 - No invented church facts: names, addresses and contacts come from the database and `config/ministry.php`.
 - Reduced motion and no-WebGL visitors get a complete, readable page.

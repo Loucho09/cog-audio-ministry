@@ -51,7 +51,7 @@ test('a tagalog member sees the tagalog dashboard', function () {
 });
 
 test('visitors always get english', function () {
-    $this->get('/login')->assertOk()->assertSee('<html lang="en">', false);
+    $this->get('/login')->assertOk()->assertSee('lang="en"', false);
 });
 
 test('a missing tagalog line falls back to english', function () {
