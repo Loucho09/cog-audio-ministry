@@ -331,6 +331,12 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Pin label overlap on 360px phones (Dasmariñas and Jabez labels touch).
 - Dev environment: recurring "Maximum execution time of 30 seconds" timeouts on random file loads (46 in the log since 2026-11-24). Not app code. Main cause found 2026-12-08: OPcache was full in the owner's `php.ini`; limits raised (backup `php.ini.bak-2026-12-08`), so restart `php artisan serve`. If it still happens: Windows Defender exclusions for the project folder and `php.exe`, and close leftover PHP processes.
 
+## Login immersive follow-ups (added 2026-12-09; see [[login-immersive]], [[login-immersive-exception]])
+- a. Hardcoded English 'Show password' / 'Hide password' aria-labels and 'Skip to content' (pre-existing) -> move to `lang/en`.
+- b. Optional `destroy()` for `login-dust` (stop the canvas and listeners on page leave).
+- c. ~~CLAUDE.md brand-exception line still says "HOMEPAGE `/` ONLY".~~ Done 2026-12-09: line now says `/` AND `/login` ONLY.
+- d. 4 TrustedHostsTest / SecurityHeadersTest HSTS failures come from the local `.env` (APP_ENV=production and a live APP_URL). Not this feature. Fix the local `.env`.
+
 ## Open owner questions (added 2026-12-09; see [[mobile-header-login]], [[homepage-immersive]])
 - a. Admins in "View site as visitor" mode see "Dashboard" on the mobile header, which breaks "same as guest". Should they see "Login" instead?
 - b. Wording: mobile pill says "Login", desktop says "Log in". Unify?

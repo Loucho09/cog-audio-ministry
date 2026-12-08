@@ -42,6 +42,17 @@ if (immersiveRoot) {
         .catch((error) => console.error(error));
 }
 
+// Login page background (layouts/guest, immersive variant): a small 2D canvas chunk, fetched after the form has painted.
+const dustCanvas = document.querySelector('[data-imm-dust]');
+if (dustCanvas) {
+    const startDust = () =>
+        import('./immersive/login-dust')
+            .then(({ initLoginDust }) => initLoginDust(dustCanvas))
+            .catch((error) => console.error(error));
+    const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+    requestAnimationFrame(() => idle(startDust));
+}
+
 // The controllable hero console (resources/js/console): its own chunk, on every device and with reduced motion too (the
 // controls work without motion). Fetched after the hero paints, so the hero text is never blocked.
 const consoleRoot = document.querySelector('[data-console]');

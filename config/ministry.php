@@ -48,10 +48,12 @@ return [
         'reference' => env('MINISTRY_HERO_VERSE_REFERENCE', 'Psalm 150:6 (NIV)'),
     ],
 
-    // Homepage chapter verses (immersive design): the Word (About) and Hearing chapters.
+    // Immersive design verses: the Word (About) and Hearing homepage chapters, and the login page.
     'scripture' => [
         'word' => ['text' => 'In the beginning was the Word, and the Word was with God, and the Word was God.', 'reference' => 'John 1:1'],
         'hearing' => ['text' => 'Faith comes from hearing the message.', 'reference' => 'Romans 10:17'],
+        // Login page (decorative, beside the form on PC; hidden on phones).
+        'login' => ['text' => 'Sing to him a new song; play skillfully, and shout for joy.', 'reference' => 'Psalm 33:3'],
     ],
 
     'facebook_url' => $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),

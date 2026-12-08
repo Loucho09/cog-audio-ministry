@@ -15,6 +15,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved
 - [[second-brief-merged]]: second brief merged 2026-11-24 (branch-admin role, DB-managed content, 360px, Inter); "chapters" naming not adopted
 - [[phase-order-roles-before-applications]]: why Phase 2 (roles) comes before Phase 3 (applications)
+- [[login-immersive-exception]]: `/login` follows the immersive look (cream/gold, gold dust canvas), login only; other auth pages keep console rules (2026-12-09)
 - [[package-filament]]: admin panel framework, approved 2026-11-23
 - [[package-spatie-permission]]: roles and permissions, approved 2026-11-23
 - [[package-breeze]]: authentication scaffolding, approved 2026-11-23
@@ -173,6 +174,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[homepage-churches-map]]: homepage churches "map of light" (OSM canvas, live Google preview, branch map fields in Filament); done 2026-12-08, committed 2c2b38a on `feature/app-redesign-v14`, not pushed
 - [[app-redesign-v14]]: V14 "mix" restyle of member pages, `/roster` and the whole `/admin` panel (S1-S7 done 2026-12-08 on `feature/app-redesign-v14`, not merged; owner browser check pending; log [[app-redesign-v14-log]])
 - [[mobile-header-login]]: homepage header below 768px shows one Login (guest) or Dashboard (signed-in) pill instead of Join (Phase 7, done 2026-12-09, commit 1980451 on `feature/mobile-header-login`, not merged; open questions in [[Backlog]])
+- [[login-immersive]]: `/login` immersive redesign (Phase 7 post-launch UX, built on `feature/login-immersive` 2026-12-09, uncommitted, owner review pending; decision [[login-immersive-exception]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

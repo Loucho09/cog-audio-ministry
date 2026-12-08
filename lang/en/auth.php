@@ -14,6 +14,18 @@ return [
     'rules' => 'At least :min characters, with letters and numbers.',
     'rules_example' => 'Example: Marilag2026sound',
 
+    // Login page (immersive design, resources/views/auth/login.blade.php).
+    'login' => [
+        'members_area' => 'Members area',
+        'heading' => 'Welcome back',
+        'lead' => 'Log in to see your duties, schedule, and announcements.',
+        'not_member' => 'Not a member yet?',
+        'apply' => 'Apply to join the team',
+        'home' => 'Home',
+        'time_left' => 'Time left:',
+        'caps_lock' => 'Caps Lock is on.',
+    ],
+
     // Friendly password errors (used by the change-password and set-password forms).
     'messages' => [
         'password_required' => 'Please type a new password.',
