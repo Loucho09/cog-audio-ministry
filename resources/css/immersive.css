@@ -233,6 +233,19 @@ html.imm-html.dark {
     border-color: var(--im-btn-bg);
 }
 
+/* Header pills: desktop pair (Log in + Join) from md up; one Login/Dashboard pill below md. */
+@media (max-width: 767.98px) {
+    .imm-md-up {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .imm-md-down {
+        display: none;
+    }
+}
+
 @media (max-width: 480px) {
     .imm-hide-xs {
         display: none;
