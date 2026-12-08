@@ -213,14 +213,25 @@ def run_flow(page, label, base, shots, phone):
     page.wait_for_timeout(300)
     check(f'[{label}] step 2 shown', form.locator('[data-step="2"]').is_visible())
 
-    # Draft: type, close (confirm accepted), reopen: restored.
+    # Draft: type, Esc shows the in-sheet "Leave for now?" box; Esc again keeps going; Leave closes with a toast; reopen: restored.
     form.locator('#join-full_name').fill('Juan Dela Cruz')
     form.locator('#join-full_name').blur()
     page.wait_for_timeout(300)
     page.keyboard.press('Escape')
+    page.wait_for_timeout(250)
+    box = page.locator('#join-form [role="alertdialog"]')
+    check(f'[{label}] close with answers shows the leave box', is_open(page) and box.is_visible() and not dialogs)
+    check(f'[{label}] leave box focuses Keep going', page.evaluate("document.activeElement?.hasAttribute('data-join-keep') === true"))
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(250)
+    check(f'[{label}] Esc on the box keeps the sheet open', is_open(page) and not box.is_visible())
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(250)
+    page.locator('#join-form [data-join-leave]').click()
     page.wait_for_timeout(450)
-    check(f'[{label}] close with answers asks first, then closes', not is_open(page) and dialogs and 'Leave?' in dialogs[-1])
+    check(f'[{label}] Leave closes and shows the draft toast', not is_open(page) and page.locator('[data-join-toast]').is_visible())
     open_apply(page)
+    check(f'[{label}] reopen hides the toast and shows welcome back', not page.locator('[data-join-toast]').is_visible() and page.locator('#join-form [data-join-resumed]').is_visible())
     restored = page.evaluate("document.getElementById('join-full_name').value") == 'Juan Dela Cruz' or (
         page.locator('#join-form [data-step="1"]').is_visible() and page.evaluate("document.querySelectorAll('#join-form input[name=\"roles[]\"]:checked').length") == 2)
     if form.locator('[data-step="1"]').is_visible():

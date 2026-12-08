@@ -4,6 +4,8 @@
  * Loaded by app.js only when the page has [data-immersive]. If anything here fails, the server-rendered page is complete.
  */
 
+import { initChurches } from './churches';
+
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Chapter rail + scroll progress in chapter units (0 = hero, 1 = the next chapter, ...). */
@@ -259,6 +261,7 @@ export function initImmersive(root) {
         () => initReveal(chapters),
         () => initCounters(root),
         () => initMarquee(root),
+        () => initChurches(root),
         () => {
             const getProgress = initChapters(root, chapters);
             initStage(chapters, getProgress);

@@ -124,7 +124,8 @@ it('shows the main church first with a to-be-added note when its address is miss
     Branch::factory()->create(['name' => 'Main Church', 'is_main' => true, 'address' => null]);
 
     $this->get('/')->assertOk()
-        ->assertSeeInOrder(['Strip 01 · Main church', 'Main Church', 'Address to be added.', 'Strip 02', 'Second Church']);
+        ->assertSeeInOrder(['data-name="Main Church"', 'data-name="Second Church"'], false)
+        ->assertSeeInOrder(['id="churches-preview"', 'Main church', 'Main Church', 'Address to be added.'], false);
 });
 
 it('keeps the immersive layout off every other public page', function () {
@@ -179,7 +180,7 @@ it('renders the roomy sections with real data: next service, four churches, visi
         ->and($xpath->query('//*[@id="join"]//*[contains(@class, "imm-cols")]')->length)->toBe(1)
         ->and(trim($xpath->evaluate('string(//*[@data-next-card]//*[@data-nc-time])')))->toBe('5:30 PM')
         ->and(trim($xpath->evaluate('string(//*[@data-next-card]//*[@data-nc-name])')))->toBe('Empowered Night')
-        ->and($xpath->query('//ul[contains(@class, "imm-churches")]/li')->length)->toBe(4)
+        ->and($xpath->query('//*[@id="churches"]//button[@data-church]')->length)->toBe(4)
         ->and($html)->toContain('Four churches. One team.')
         ->and($html)->toContain(e(config('ministry.vision')))
         ->and($html)->toContain(e(config('ministry.mission')));

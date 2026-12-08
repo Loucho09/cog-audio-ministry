@@ -50,7 +50,7 @@
         @endif
 
         {{-- Header: step, title, helper line, close (sheet only), 3-part progress. --}}
-        <div class="join-head">
+        <div class="join-head" @if ($sheet) :inert="confirming" @endif>
             <div class="flex items-start justify-between gap-4">
                 <p class="js-eyebrow" aria-live="polite">
                     <span x-show="!done">Step <span x-text="step"></span> of 3</span>
@@ -71,7 +71,7 @@
             </div>
         </div>
 
-        <form x-ref="form" x-show="!done" method="POST" action="{{ route('join.store') }}" @submit.prevent="submit()" novalidate class="join-form">
+        <form x-ref="form" x-show="!done" @if ($sheet) :inert="confirming" @endif method="POST" action="{{ route('join.store') }}" @submit.prevent="submit()" novalidate class="join-form">
             @csrf
             <noscript><style>[x-cloak] { display: block !important; }</style></noscript>
 
@@ -80,6 +80,13 @@
                 <div class="hidden" aria-hidden="true">
                     <label for="join-website">Leave this field empty</label>
                     <input type="text" id="join-website" name="website" x-model="data.website" tabindex="-1" autocomplete="off">
+                </div>
+
+                {{-- Welcome back: a restored draft (or answers kept after Leave). Start over clears it. --}}
+                <div x-show="resumed && !done && hasAnswers()" x-cloak data-join-resumed class="js-resume">
+                    <span class="js-dot" aria-hidden="true"></span>
+                    <p class="js-resume-text">{{ __('join.draft.welcome_back') }}</p>
+                    <button type="button" data-join-start-over @click="startOver()" class="js-text-btn">{{ __('join.draft.start_over') }}</button>
                 </div>
 
                 {{-- STEP 1: roles (multi-select cards) --}}
@@ -200,7 +207,7 @@
         </form>
 
         {{-- Success --}}
-        <div x-show="done" x-cloak x-ref="success" tabindex="-1" role="status" data-join-success class="js-done focus:outline-none">
+        <div x-show="done" x-cloak x-ref="success" @if ($sheet) :inert="confirming" @endif tabindex="-1" role="status" data-join-success class="js-done focus:outline-none">
             <div class="js-tick" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             </div>
@@ -217,6 +224,27 @@
                 <a href="{{ route('home') }}" class="js-btn js-btn-primary mt-6 w-full">BACK TO SITE</a>
             @endif
         </div>
+
+        @if ($sheet)
+            {{-- "Leave for now?": closing with answers filled in. Sits over the sheet only; a tap on the dim layer or Esc keeps going. --}}
+            <div x-show="confirming" x-cloak data-join-confirm class="js-confirm-layer" @click.self="keepGoing()">
+                <div
+                    x-ref="confirm"
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-labelledby="join-leave-title"
+                    aria-describedby="join-leave-body"
+                    class="js-confirm"
+                >
+                    <h3 id="join-leave-title" class="js-confirm-title">{{ __('join.leave.title') }}</h3>
+                    <p id="join-leave-body" class="js-confirm-body">{{ __('join.leave.body') }}</p>
+                    <div class="js-confirm-actions">
+                        <button type="button" data-join-leave @click="leave()" class="js-btn js-btn-ghost">{{ __('join.leave.leave') }}</button>
+                        <button type="button" x-ref="keepGoing" data-join-keep @click="keepGoing()" class="js-btn js-btn-primary">{{ __('join.leave.keep_going') }}</button>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 @if ($sheet)

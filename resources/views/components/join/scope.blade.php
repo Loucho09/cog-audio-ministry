@@ -40,4 +40,21 @@
 
 <div x-data="joinForm(@js($config))" {{ $attributes }}>
     {{ $slot }}
+
+    @if ($sheet)
+        {{-- "Draft saved": after Leave, outside the sheet so it shows once the sheet is closed. Teleported to <body> so no
+             transformed section can clip it. Hides after 6s (held while hovered or focused), on Continue, or when the sheet opens. --}}
+        <template x-teleport="body">
+            <div role="status" aria-live="polite" class="join-sheet join-toast-wrap z-join-overlay">
+                <div x-show="toast" x-cloak data-join-toast class="js-toast" @mouseenter="holdToast()" @mouseleave="startToastTimer()" @focusin="holdToast()" @focusout="startToastTimer()">
+                    <span class="js-dot" aria-hidden="true"></span>
+                    <span class="js-toast-text">
+                        <span class="js-toast-title">{{ __('join.draft.saved') }}</span>
+                        <span class="js-toast-line" x-text="{{ \Illuminate\Support\Js::from(__('join.draft.saved_line')) }}.replace(':step', () => toastStep)">{{ __('join.draft.saved_line', ['step' => 1]) }}</span>
+                    </span>
+                    <button type="button" data-join-continue @click="resume()" class="js-text-btn">{{ __('join.draft.continue') }}</button>
+                </div>
+            </div>
+        </template>
+    @endif
 </div>

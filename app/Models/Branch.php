@@ -15,11 +15,79 @@ class Branch extends Model
     use HasFactory;
 
     // is_main is intentionally NOT fillable: only seeders or super-admin code may set it explicitly.
-    protected $fillable = ['name', 'slug', 'address', 'contact_number', 'email', 'facebook_url'];
+    protected $fillable = ['name', 'slug', 'address', 'contact_number', 'email', 'facebook_url', 'latitude', 'longitude', 'map_url', 'logo_path'];
+
+    /** Logo shown on the homepage map when a branch has none (the Church of God logo). */
+    public const DEFAULT_LOGO = 'images/cog-church-logo-256.png';
 
     protected function casts(): array
     {
-        return ['is_main' => 'boolean'];
+        return [
+            'is_main' => 'boolean',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+        ];
+    }
+
+    /** True when the branch can be placed on the homepage map. */
+    public function hasCoordinates(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
+    }
+
+    /** Hosts a branch map link may point to (plus any subdomain of google.com). */
+    public const MAP_HOSTS = ['google.com', 'maps.app.goo.gl', 'goo.gl'];
+
+    /** True for an https Google Maps link (scheme check is case-insensitive). Shared by the Filament form and safeMapUrl(). */
+    public static function isAllowedMapUrl(?string $url): bool
+    {
+        $url = trim((string) $url);
+        if ($url === '' || preg_match('/[\s\x00-\x1F\x7F\x5C]/', $url) || ! str_starts_with(strtolower($url), 'https://')) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+        if ($parts === false || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
+            return false;
+        }
+
+        $host = strtolower($parts['host'] ?? '');
+
+        return in_array($host, self::MAP_HOSTS, true) || str_ends_with($host, '.google.com');
+    }
+
+    /** True for a relative path inside public/ (e.g. images/churches/trece.webp). No URLs, no "..", no backslashes or control characters. */
+    public static function isSafeLogoPath(?string $path): bool
+    {
+        $path = (string) $path;
+
+        return strlen($path) <= 255
+            && preg_match('#^[A-Za-z0-9_-][A-Za-z0-9_./-]*\z#', $path) === 1
+            && ! str_contains($path, '..')
+            && ! str_contains($path, '//');
+    }
+
+    /** Google Maps link for public pages: an allowed https map link, otherwise null. */
+    public function safeMapUrl(): ?string
+    {
+        return self::isAllowedMapUrl($this->map_url) ? trim((string) $this->map_url) : null;
+    }
+
+    /** Public logo URL from a safe relative public path; otherwise the default Church of God logo. */
+    public function logoUrl(): string
+    {
+        $path = trim((string) $this->logo_path);
+
+        return asset(self::isSafeLogoPath($path) ? $path : self::DEFAULT_LOGO);
+    }
+
+    /**
+     * Square crop (x,y,size in image pixels) of the round map pin, or null to use the centred square of the image.
+     * The bundled church posters (images/churches/*) have the logo at 245,80 (600px).
+     */
+    public function logoCrop(): ?string
+    {
+        return str_starts_with(ltrim(trim((string) $this->logo_path), '/'), 'images/churches/') ? '245,80,600' : null;
     }
 
     /** Facebook link for public pages: https only, otherwise null (never render javascript: or http: links). */

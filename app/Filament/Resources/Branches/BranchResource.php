@@ -196,6 +196,52 @@ class BranchResource extends Resource
                                 ->columnSpanFull()
                                 ->prefixIcon(Heroicon::OutlinedGlobeAlt),
                         ]),
+                    Section::make('Map')
+                        ->description('Where this branch shows on the homepage map (all optional). A branch without a location is listed but not pinned.')
+                        ->icon(Heroicon::OutlinedMap)
+                        ->columns(2)
+                        ->schema([
+                            TextInput::make('latitude')
+                                ->numeric()
+                                ->minValue(-90)
+                                ->maxValue(90)
+                                ->requiredWith('longitude')
+                                ->helperText('For example 14.3295571')
+                                ->prefixIcon(Heroicon::OutlinedMapPin),
+                            TextInput::make('longitude')
+                                ->numeric()
+                                ->minValue(-180)
+                                ->maxValue(180)
+                                ->requiredWith('latitude')
+                                ->helperText('For example 120.9408217')
+                                ->prefixIcon(Heroicon::OutlinedMapPin),
+                            TextInput::make('map_url')
+                                ->label('Google Maps link')
+                                ->helperText('A Google Maps link starting with https://, like https://maps.app.goo.gl/…')
+                                ->maxLength(255)
+                                ->rules([
+                                    fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                        if (filled($value) && ! Branch::isAllowedMapUrl((string) $value)) {
+                                            $fail('Use a Google Maps link that starts with https://.');
+                                        }
+                                    },
+                                ])
+                                ->columnSpanFull()
+                                ->prefixIcon(Heroicon::OutlinedLink),
+                            TextInput::make('logo_path')
+                                ->label('Logo image')
+                                ->helperText('A file in the public folder, like images/churches/trece.webp. Empty uses the Church of God logo.')
+                                ->maxLength(255)
+                                ->rules([
+                                    fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                        if (filled($value) && ! Branch::isSafeLogoPath((string) $value)) {
+                                            $fail('Use a file path like images/churches/trece.webp (letters, numbers, dashes, dots and slashes only).');
+                                        }
+                                    },
+                                ])
+                                ->columnSpanFull()
+                                ->prefixIcon(Heroicon::OutlinedPhoto),
+                        ]),
                 ])->columnSpan(fn (string $operation) => $operation === 'edit' ? ['default' => 3, 'lg' => 2] : 'full'),
                 self::summary(),
             ]);
