@@ -180,8 +180,9 @@ function initThemeSwitch(root) {
             if (busy) return;
             const dark = !html.classList.contains('dark');
 
-            // Motion off or no View Transitions: a calm crossfade.
-            if (reduce() || !document.startViewTransition) {
+            // Motion off, no View Transitions, or an embedded Electron browser (VS Code's built-in browser crashes its
+            // render process on repeated snapshot transitions over the WebGL canvas): a calm crossfade.
+            if (reduce() || !document.startViewTransition || /Electron\//.test(navigator.userAgent)) {
                 html.classList.add('tfade');
                 setTheme(dark);
                 setTimeout(() => html.classList.remove('tfade'), 450);
@@ -205,7 +206,8 @@ function initThemeSwitch(root) {
                     .then(() =>
                         html.animate(
                             { '--tr': ['0px', far + 'px'], filter: ['blur(6px)', 'blur(0px)'] },
-                            { duration: 500, easing: 'cubic-bezier(.3,.6,.2,1)', pseudoElement: '::view-transition-new(root)' },
+                            // fill forwards: without it the mask snaps back to 0 for a frame at the end and the old theme flashes.
+                            { duration: 500, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' },
                         ),
                     )
                     .catch(() => {});
