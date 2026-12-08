@@ -10,7 +10,7 @@
 @endphp
 
 <section id="join" class="imm-ch imm-center" data-chapter data-name="Join" data-shape="11" aria-labelledby="join-title">
-    <x-join.scope :sheet="true" :listen="true" :branches="$branchOptions" :services="$serviceOptions" class="imm-card imm-panel">
+    <x-join.scope :sheet="true" :listen="true" :branches="$branchOptions" :services="$serviceOptions" :x-ignore="! $errors->any()" :data-alpine-lazy="$errors->any() ? null : 'join:open'" :data-alpine-lazy-hash="$errors->any() ? null : '#join'" :data-alpine-lazy-param="$errors->any() ? null : 'role'" class="imm-card imm-panel">
         <span class="imm-k imm-mono">{{ $n }} &middot; Join</span>
         <div class="imm-cols"><div>
         <h2 id="join-title">Serve with us.</h2>

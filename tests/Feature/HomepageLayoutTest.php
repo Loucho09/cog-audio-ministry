@@ -113,8 +113,9 @@ it('wires the hamburger to the mobile menu with aria state on the shared public 
         ->assertSee(':aria-expanded="open.toString()"', false);
 });
 
+// Shared public navbar (phone menu, header hide): the immersive homepage has its own header, so these check /join.
 it('renders the phone menu full screen with channel labels and member login inside', function () {
-    $html = $this->get('/')->assertOk()->getContent();
+    $html = $this->get(route('join.create'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('data-menu-panel')
@@ -131,7 +132,7 @@ it('renders the phone menu full screen with channel labels and member login insi
 });
 
 it('shows Member Login in the header from tablet width and hides the header on scroll down below xl', function () {
-    $html = $this->get('/')->assertOk()->getContent();
+    $html = $this->get(route('join.create'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('hidden md:inline-flex')
