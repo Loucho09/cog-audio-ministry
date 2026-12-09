@@ -1,5 +1,6 @@
 # Clean platinum theme (homepage `/` and `/login`)
 Date: 2026-12-09. Owner approved. Status: built on `feature/clean-platinum-theme`, uncommitted, awaiting owner review.
+**Status / PR (2026-12-09):** committed and pushed to origin on `feature/clean-platinum-theme` (82a61fd theme, 2ef047d trusted-hosts and HSTS test fixes, 22342e1 brain notes). PR #2 open against `main`, NOT merged (owner merges): https://github.com/Loucho09/cog-audio-ministry/pull/2 "Clean Platinum theme for homepage and login, plus security test fixes". Merge blockers: (1) full suite green, 8 password-change tests fail because of the uncommitted recovery-email work ([[Backlog]] clean platinum item h); (2) real-phone 360px check of `/` and `/login`, light and dark; (3) on-screen keyboard focus check of the homepage Join button and links. The "uncommitted" line above is superseded.
 Related: [[homepage-immersive-3d]], [[login-immersive-exception]], [[homepage-immersive]], [[login-immersive]], [[homepage-console-brand]]
 Supersedes: the cream/gold palette part of [[homepage-immersive-3d]] and [[login-immersive-exception]].
 
