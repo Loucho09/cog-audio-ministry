@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Notifications\QueuedResetPassword;
+use App\Services\AccountSecurity;
 use App\Services\AccountSettings;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use SensitiveParameter;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -73,6 +75,17 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         return $this->hasMany(MemberUnavailability::class);
     }
 
+    public function securityEvents(): HasMany
+    {
+        return $this->hasMany(SecurityEvent::class);
+    }
+
+    /** True only when a recovery email is set and confirmed (pending ones do not count). */
+    public function hasVerifiedRecoveryEmail(): bool
+    {
+        return filled($this->recovery_email) && $this->recovery_email_verified_at !== null;
+    }
+
     /**
      * Accounts that need an admin's eye: temporary password, invite not accepted yet,
      * and (super-admin view only) no branch. Super-admins have no branch by design.
@@ -106,9 +119,18 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         return $this->getRoleNames()->diff(['member'])->isEmpty();
     }
 
+    /**
+     * The reset link goes to the sign-in email and, when verified, the recovery email too
+     * (AccountSecurity::resetRecipients; pending emails never get one).
+     */
     public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
     {
         $this->notify(new QueuedResetPassword($token));
+
+        foreach (array_slice(app(AccountSecurity::class)->resetRecipients($this), 1) as $email) {
+            Notification::route('mail', $email)
+                ->notify((new QueuedResetPassword($token, $this->email))->locale($this->preferredLocale()));
+        }
     }
 
     /** Queued emails are written in this account's language (Settings > Language). */
@@ -152,6 +174,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'must_change_password' => 'boolean',
             'email_notifications' => 'boolean',
             'notification_prefs' => 'array',
+            'recovery_email_verified_at' => 'datetime',
+            'recovery_email_skipped_at' => 'datetime',
         ];
     }
 }
