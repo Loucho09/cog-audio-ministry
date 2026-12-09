@@ -348,3 +348,12 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - b. Wording: mobile pill says "Login", desktop says "Log in". Unify?
 - c. Signed-in browser check of the mobile header is pending (needs `php artisan db:seed` locally). Only the test covers it so far.
 - d. Stray untracked `tests/Feature/Tmp/HstsProbeTest.php` debug file (repo `tests/Feature/Tmp/`). Owner to delete. DONE 2026-12-09: owner deleted it.
+
+## Recovery email follow-ups (added 2026-12-09; see [[recovery-email]], [[recovery-email-decisions]])
+- a. 2FA for admins. Filament MFA needs `pragmarx/google2fa`: a new package, ask the owner first and note the reason in `Decisions/`.
+- b. Tagalog copy for `lang/en/security.php` (English only today; Tagalog falls back to English).
+- c. Delete the unused `resources/views/auth/change-password.blade.php`. Needs owner OK (delete).
+- d. Let users remove their own recovery email (today only the admin "Clear" action and the Settings change flow exist; check the policy and the audit event first).
+- e. Show recent security events in `/settings` (table `security_events` already exists).
+- f. Verify route still uses `throttle:6,1` per IP. Consider a named limiter (like `recovery-email`) so the counter is not shared with other routes.
+- g. Local `.env` has `APP_ENV=production`, so migration `2026_12_09_100000_add_recovery_email_to_users_table` is still pending locally. Run it (with a backup) before the local browser check.
