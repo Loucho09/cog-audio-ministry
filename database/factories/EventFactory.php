@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\EventKind;
 use App\Models\Branch;
 use App\Models\Event;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,5 +22,15 @@ class EventFactory extends Factory
             'ends_at' => $start->copy()->addHours(2),
             'notes' => null,
         ];
+    }
+
+    public function special(): static
+    {
+        return $this->state(['kind' => EventKind::Special, 'host_ministry' => null]);
+    }
+
+    public function ministry(string $host = 'Youth'): static
+    {
+        return $this->state(['kind' => EventKind::Ministry, 'host_ministry' => $host]);
     }
 }
