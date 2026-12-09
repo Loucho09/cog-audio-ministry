@@ -179,7 +179,7 @@ it('shows the board to an admin and keeps members and visitors out', function ()
     wbEvent($this->branch, $this->monday);
     $url = route('roster.board', ['week' => $this->monday->toDateString()]);
 
-    $this->actingAs($this->admin)->get($url)->assertOk()->assertSee('Week of '.$this->monday->format('M j'))->assertSee('spot still empty')->assertSee('Camera');
+    $this->actingAs($this->admin)->get($url)->assertOk()->assertSee('Week of '.$this->monday->format('M j'))->assertSee('1 needs someone')->assertSee('Camera');
     $this->actingAs(User::factory()->member($this->branch)->create())->get($url)->assertForbidden();
 });
 
@@ -194,7 +194,7 @@ it('opens the picker for an empty spot and strikes people who are away', functio
 
     $this->actingAs($this->admin)
         ->get(route('roster.board', ['week' => $this->monday->toDateString(), 'pick' => $event->id.'-'.$role->id]))
-        ->assertOk()->assertSee('Assign Camera')->assertSee('Free that day')->assertSee('Carlo, free', false)->assertSee('Paul, away', false)->assertSee('+ Guest name');
+        ->assertOk()->assertSee('Who does Camera?')->assertSee('Free that day')->assertSee('Carlo, free', false)->assertSee('Paul, away', false)->assertSee('+ Guest name');
 });
 
 it('assigns from the picker quietly, then tells members on Send', function () {
@@ -314,7 +314,7 @@ it('undoes a fresh assignment and the spot is empty again', function () {
         ->assertSessionHas('undo_id');
     $duty = DutyAssignment::query()->firstOrFail();
 
-    $this->get(route('roster.board', ['week' => $this->monday->toDateString()]))->assertSee('Assigned Carlo', false)->assertSee('Undo');
+    $this->get(route('roster.board', ['week' => $this->monday->toDateString()]))->assertSee('Carlo added to Camera.', false)->assertSee('Undo');
     $this->delete(route('roster.undo', $duty), ['week' => $this->monday->toDateString()])
         ->assertRedirect()->assertSessionHas('status', 'Undone. The spot is empty again.');
 

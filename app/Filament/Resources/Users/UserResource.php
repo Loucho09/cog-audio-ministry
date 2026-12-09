@@ -10,6 +10,8 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Branch;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
+use App\Services\AccountSecurity;
+use App\Support\PhilippinePhone;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -33,6 +35,7 @@ use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -215,6 +218,35 @@ class UserResource extends Resource
             });
     }
 
+    /** Policy check (UserPolicy::clearRecoveryEmail): super-admin anyone, branch-admin own-branch members only. */
+    public static function canClearRecoveryEmail(?User $record): bool
+    {
+        $actor = auth()->user();
+
+        return $actor !== null && $record !== null
+            && (filled($record->recovery_email) || filled($record->pending_recovery_email))
+            && Gate::forUser($actor)->allows('clearRecoveryEmail', $record);
+    }
+
+    /** "Clear recovery email" (brain/Features/recovery-email.md). AccountSecurity::clear re-checks the policy and logs it. */
+    public static function clearRecoveryEmailAction(): Action
+    {
+        return Action::make('clearRecoveryEmail')
+            ->label(__('security.admin.clear'))
+            ->icon(Heroicon::OutlinedEnvelope)
+            ->color('danger')
+            ->requiresConfirmation()
+            ->modalHeading(__('security.admin.clear_heading'))
+            ->modalDescription(__('security.admin.clear_body'))
+            ->modalSubmitActionLabel(__('security.admin.clear_confirm'))
+            ->visible(fn (?User $record) => self::canClearRecoveryEmail($record))
+            ->action(function (User $record): void {
+                app(AccountSecurity::class)->clear($record, auth()->user());
+
+                Notification::make()->success()->title(__('security.admin.cleared'))->send();
+            });
+    }
+
     /**
      * Maps AssignRole's validation errors onto the Filament form fields.
      */
@@ -340,6 +372,15 @@ class UserResource extends Resource
                     ->icon(Heroicon::OutlinedEnvelope)
                     ->copyable()
                     ->state(fn (User $record) => $record->email),
+                // Contact number (brain/Features/member-phone.md): view only; only the account owner edits it in /settings.
+                TextEntry::make('summary_phone')
+                    ->label(__('settings.contact.heading'))
+                    ->columnSpanFull()
+                    ->icon(Heroicon::OutlinedPhone)
+                    ->state(fn (User $record) => filled($record->phone) ? PhilippinePhone::format($record->phone) : null)
+                    ->placeholder(__('settings.contact.none'))
+                    ->copyable()
+                    ->copyableState(fn (User $record) => $record->phone),
                 TextEntry::make('summary_role')
                     ->label('Role')
                     ->badge()
@@ -451,6 +492,21 @@ class UserResource extends Resource
                         default => Heroicon::OutlinedClock,
                     })
                     ->visibleFrom('sm'),
+                TextColumn::make('recovery_email_status')
+                    ->label(__('security.admin.column'))
+                    ->badge()
+                    ->state(fn (User $record) => $record->hasVerifiedRecoveryEmail() ? __('security.admin.verified') : __('security.admin.missing'))
+                    ->color(fn (User $record) => $record->hasVerifiedRecoveryEmail() ? 'success' : 'warning')
+                    ->visibleFrom('md'),
+                TextColumn::make('phone')
+                    ->label(__('settings.contact.heading'))
+                    ->formatStateUsing(fn (?string $state) => PhilippinePhone::format($state))
+                    ->placeholder('—')
+                    ->copyable()
+                    ->copyableState(fn (User $record) => $record->phone)
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('created_at')
                     ->label('Joined')
                     ->since()
@@ -486,6 +542,11 @@ class UserResource extends Resource
                     ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null)
                         ? $query->whereHas('roles', fn (Builder $q) => $q->where('name', $data['value']))
                         : $query),
+                Filter::make('missing_recovery_email')
+                    ->label(__('security.admin.filter_missing'))
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query->where(fn (Builder $q) => $q
+                        ->whereNull('recovery_email')->orWhereNull('recovery_email_verified_at'))),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->recordActions([
@@ -499,6 +560,7 @@ class UserResource extends Resource
                 ActionGroup::make([
                     self::temporaryPasswordAction(),
                     self::resendAction(),
+                    self::clearRecoveryEmailAction(),
                 ])->tooltip('More actions'),
             ])
             ->toolbarActions([

@@ -81,7 +81,7 @@ it('shows no badge and a Create this month\'s services button on an empty week',
         ->toContain(e(EventResource::getUrl('index', ['action' => 'generate'])));
 });
 
-it('still says Every spot has someone when the week has services and all are filled', function () {
+it('marks Fill spots done (all filled) when the week has services and all are filled', function () {
     $monday = WeekBoard::mondayOf();
     $event = Event::factory()->create(['branch_id' => $this->branch->id, 'starts_at' => $monday->addDays(2)->setTime(19, 0), 'ends_at' => $monday->addDays(2)->setTime(21, 0)]);
     $role = DutyRole::factory()->create(['branch_id' => $this->branch->id]);
@@ -90,7 +90,8 @@ it('still says Every spot has someone when the week has services and all are fil
         'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::Accepted]);
 
     $this->actingAs($this->admin)->get(route('roster.board'))->assertOk()
-        ->assertSee('Every spot has someone')
+        ->assertSee('data-step="2" data-step-state="done"', false)
+        ->assertSee('1 of 1 filled')->assertSee('All filled')
         ->assertDontSee('Create this month&#039;s services', false);
 });
 

@@ -126,5 +126,8 @@
                 </p>
             </div>
         </form>
+
+        @include('settings.partials.contact')
+        @include('settings.partials.security')
     </div>
 </x-app-layout>

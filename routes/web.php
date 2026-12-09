@@ -16,6 +16,9 @@ use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
+use App\Http\Controllers\RosterEventController;
+use App\Http\Controllers\SecuritySettingsController;
+use App\Http\Controllers\SecuritySetupController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\SettingsController;
@@ -79,7 +82,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/roster/guest', [RosterBoardController::class, 'guest'])->middleware('throttle:60,1')->name('roster.guest');
     Route::post('/roster/copy', [RosterBoardController::class, 'copy'])->middleware('throttle:10,1')->name('roster.copy');
     Route::delete('/roster/board/assignments/{assignment}', [RosterBoardController::class, 'undo'])->middleware('throttle:60,1')->name('roster.undo');
+    Route::delete('/roster/seats/{assignment}', [RosterBoardController::class, 'removeSeat'])->whereNumber('assignment')->middleware('throttle:30,1')->name('roster.seats.destroy');
     Route::post('/roster/send', [RosterBoardController::class, 'send'])->middleware('throttle:10,1')->name('roster.send');
+    Route::post('/roster/events', [RosterEventController::class, 'store'])->middleware('throttle:30,1')->name('roster.events.store');
+    Route::delete('/roster/events/{event}', [RosterEventController::class, 'destroy'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.destroy');
+    Route::post('/roster/roles', [RosterEventController::class, 'storeRole'])->middleware('throttle:30,1')->name('roster.roles.store');
     Route::post('/swaps/{swap}/approve', [CoverApprovalController::class, 'approve'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.approve');
     Route::post('/announcements/{announcement}/unpin', [AnnouncementPinController::class, 'destroy'])->whereNumber('announcement')->middleware('throttle:30,1')->name('announcements.unpin');
     Route::post('/swaps/{swap}/reject', [CoverApprovalController::class, 'reject'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.reject');
@@ -106,6 +113,21 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:password-change')->name('profile.destroy');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
+    Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
+    Route::post('/settings/recovery-email', [SecuritySettingsController::class, 'update'])->middleware('throttle:recovery-email')->name('settings.recovery-email.update');
 });
+
+// "Secure your account" steps (brain/Features/recovery-email.md). The EnsurePasswordChanged middleware lets these through.
+Route::middleware('auth')->prefix('security/setup')->name('security.setup')->group(function () {
+    Route::get('/', [SecuritySetupController::class, 'show']);
+    Route::post('/password', [SecuritySetupController::class, 'password'])->middleware('throttle:password-change')->name('.password');
+    Route::post('/recovery-email', [SecuritySetupController::class, 'recovery'])->middleware('throttle:recovery-email')->name('.recovery');
+    Route::post('/resend', [SecuritySetupController::class, 'resend'])->middleware('throttle:recovery-email')->name('.resend');
+    Route::post('/skip', [SecuritySetupController::class, 'skip'])->middleware('throttle:recovery-email')->name('.skip');
+});
+
+// Verify link from the email: works signed in or out (the signed URL carries the account id).
+Route::get('/security/recovery-email/verify/{user}/{hash}', [SecuritySetupController::class, 'verify'])
+    ->whereNumber('user')->middleware(['signed', 'throttle:6,1'])->name('security.recovery.verify');
 
 require __DIR__.'/auth.php';

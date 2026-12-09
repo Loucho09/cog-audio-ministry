@@ -32,6 +32,10 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // A fully set-up account: confirmed recovery email (AccountSecurity::nextStep is null).
+            // Use withoutRecoveryEmail() for the "secure your account" flow.
+            'recovery_email' => fake()->unique()->safeEmail(),
+            'recovery_email_verified_at' => now(),
         ];
     }
 
@@ -42,6 +46,36 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /** A confirmed recovery email (pending none). */
+    public function withVerifiedRecoveryEmail(?string $email = null): static
+    {
+        // Factories fill unguarded, so the non-fillable columns are set here safely.
+        return $this->state(fn () => [
+            'recovery_email' => $email ?? fake()->unique()->safeEmail(),
+            'recovery_email_verified_at' => now(),
+            'pending_recovery_email' => null,
+        ]);
+    }
+
+    /** A recovery email waiting for its verify link (no active one yet). */
+    public function withPendingRecoveryEmail(?string $email = null): static
+    {
+        return $this->withoutRecoveryEmail()->state(fn () => [
+            'pending_recovery_email' => $email ?? fake()->unique()->safeEmail(),
+        ]);
+    }
+
+    /** No recovery email at all (a brand-new or pre-feature account). */
+    public function withoutRecoveryEmail(): static
+    {
+        return $this->state(fn () => [
+            'recovery_email' => null,
+            'recovery_email_verified_at' => null,
+            'pending_recovery_email' => null,
+            'recovery_email_skipped_at' => null,
         ]);
     }
 

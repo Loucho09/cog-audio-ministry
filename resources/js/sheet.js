@@ -15,6 +15,8 @@ export default function sheet(id) {
         open: false,
         from: null,
         lock: null,
+        // True while the sheet slides in: taps then must not close it or land on what is underneath.
+        settling: false,
 
         panel() {
             return document.getElementById(id);
@@ -24,6 +26,8 @@ export default function sheet(id) {
             if (this.open) return;
             this.from = trigger ?? document.activeElement;
             this.open = true;
+            this.settling = true;
+            setTimeout(() => { this.settling = false; }, 300);
             this.$nextTick(() => {
                 const panel = this.panel();
                 if (!panel) return;

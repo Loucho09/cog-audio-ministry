@@ -3,8 +3,12 @@
 use App\Models\Branch;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+
+// The forced change happens on the "Secure your account" page (brain/Features/recovery-email.md).
+beforeEach(fn () => Http::fake(['api.pwnedpasswords.com/*' => Http::response('')]));
 
 function tempUser(): User
 {
@@ -15,15 +19,15 @@ function tempUser(): User
 }
 
 it('explains why a new password is needed and shows the rules before typing', function () {
-    $this->actingAs(tempUser())->get(route('password.change'))
+    $this->actingAs(tempUser())->get(route('security.setup'))
         ->assertOk()
         ->assertSee('For your safety, please set your own password before you start.')
-        ->assertSee('At least 10 characters, with letters and numbers.');
+        ->assertSee(__('security.password.rules', ['min' => 10]));
 });
 
 it('shows plain errors on the forced change screen', function () {
-    $this->actingAs(tempUser())->from(route('password.change'))
-        ->post(route('password.change.store'), [
+    $this->actingAs(tempUser())->from(route('security.setup'))
+        ->post(route('security.setup.password'), [
             'current_password' => 'wrong-one',
             'password' => 'short',
             'password_confirmation' => 'other',
@@ -35,8 +39,8 @@ it('shows plain errors on the forced change screen', function () {
 });
 
 it('says the new password must differ, in plain words', function () {
-    $this->actingAs(tempUser())->from(route('password.change'))
-        ->post(route('password.change.store'), [
+    $this->actingAs(tempUser())->from(route('security.setup'))
+        ->post(route('security.setup.password'), [
             'current_password' => 'temp-Pass-123',
             'password' => 'temp-Pass-123',
             'password_confirmation' => 'temp-Pass-123',
@@ -92,14 +96,21 @@ dataset('weak_passwords', [
     'no letters' => ['1234567890123', 'Add at least one letter to your password.'],
 ]);
 
+// The setup page also asks for capital and small letters (stricter than set-password).
+dataset('weak_setup_passwords', [
+    'too short' => ['Ab1', 'Make your password at least 10 characters long.'],
+    'no number' => ['abcdefghijkL', 'Add at least one number to your password.'],
+    'no letters' => ['1234567890123', 'Use at least one capital letter and one small letter.'],
+]);
+
 it('gives plain weak-password messages on the forced change screen', function (string $password, string $message) {
-    $this->actingAs(tempUser())->from(route('password.change'))
-        ->post(route('password.change.store'), [
+    $this->actingAs(tempUser())->from(route('security.setup'))
+        ->post(route('security.setup.password'), [
             'current_password' => 'temp-Pass-123',
             'password' => $password,
             'password_confirmation' => $password,
         ])->assertSessionHasErrors(['password' => $message]);
-})->with('weak_passwords');
+})->with('weak_setup_passwords');
 
 it('gives plain weak-password messages on set-password', function (string $password, string $message) {
     $this->post('/reset-password', [

@@ -23,6 +23,7 @@
                 <p role="alert" class="rounded-card border border-accent-text/40 bg-accent/10 px-4 py-3 text-sm text-accent-text">{{ session('error') }}</p>
             @endif
             @include('partials.member-b.pinned')
+            @include('partials.member-b.recovery-reminder')
 
             <section aria-label="{{ __('terms.home.stats') }}" class="grid grid-cols-3 gap-3 sm:gap-4 xl:gap-6">
                 <x-stat-tile data-enter data-stat="duties" class="!p-4 sm:!p-6" :label="__('terms.home.stat_duties')" :value="$dutiesThisMonth" tone="primary" />

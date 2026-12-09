@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Events;
 
+use App\Enums\EventKind;
 use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\Pages\ListEvents;
@@ -25,6 +26,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -35,6 +37,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 use UnitEnum;
 
 class EventResource extends Resource
@@ -127,7 +130,7 @@ class EventResource extends Resource
             $ok = self::roleQuery($formBranchId, $record)?->whereKey($value)->exists() ?? false;
 
             if (! $ok) {
-                $fail('Pick an active role from this branch.');
+                $fail(__('roster.events.role'));
             }
         };
     }
@@ -154,9 +157,22 @@ class EventResource extends Resource
                 ->exists();
 
             if (! $ok) {
-                $fail('Pick a service from this branch.');
+                $fail(__('roster.events.service'));
             }
         };
+    }
+
+    /** [name => name] from config('ministry.host_ministries'). */
+    private static function hostOptions(): array
+    {
+        $hosts = config('ministry.host_ministries', []);
+
+        return array_combine($hosts, $hosts);
+    }
+
+    private static function isMinistry(mixed $kind): bool
+    {
+        return ($kind instanceof EventKind ? $kind : EventKind::tryFrom((string) $kind)) === EventKind::Ministry;
     }
 
     public static function form(Schema $schema): Schema
@@ -176,11 +192,26 @@ class EventResource extends Resource
                 ->searchable()
                 ->rules([fn (Get $get) => self::serviceRule($get('branch_id'))]),
             TextInput::make('name')->required()->maxLength(255),
+            ToggleButtons::make('kind')
+                ->label(__('terms.admin_form.event_kind'))
+                ->options(EventKind::options())
+                ->default(EventKind::Regular->value)
+                ->inline()
+                ->required()
+                ->live()
+                ->rule(Rule::enum(EventKind::class)),
+            Select::make('host_ministry')
+                ->label(__('terms.admin_form.event_host'))
+                ->helperText(__('terms.admin_form.event_host_hint'))
+                ->options(fn () => self::hostOptions())
+                ->visible(fn (Get $get) => self::isMinistry($get('kind')))
+                ->required(fn (Get $get) => self::isMinistry($get('kind')))
+                ->rule(fn () => Rule::in(config('ministry.host_ministries', []))),
             DateTimePicker::make('starts_at')->label('Starts at')->timezone(config('app.timezone'))->seconds(false)->required()->live()
                 ->rules([fn (string $operation) => function (string $attribute, mixed $value, Closure $fail) use ($operation): void {
                     // New events must be in the future; edits are guarded by the roster service.
                     if ($operation === 'create' && filled($value) && Carbon::parse($value, config('app.timezone'))->lessThanOrEqualTo(now())) {
-                        $fail('Pick a start time in the future.');
+                        $fail(__('roster.events.future'));
                     }
                 }])
                 ->rules([fn (Get $get, ?Event $record) => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
@@ -188,11 +219,7 @@ class EventResource extends Resource
                         return;
                     }
 
-                    $taken = Event::query()
-                        ->where('service_id', $get('service_id'))
-                        ->where('starts_at', Carbon::parse($value, config('app.timezone')))
-                        ->when($record?->exists, fn (Builder $q) => $q->whereKeyNot($record->getKey()))
-                        ->exists();
+                    $taken = Event::serviceStartTaken($get('service_id'), Carbon::parse($value, config('app.timezone')), $record?->exists ? $record->getKey() : null);
 
                     if ($taken) {
                         $fail(self::DUPLICATE_MESSAGE);
@@ -209,6 +236,7 @@ class EventResource extends Resource
                 ->schema([
                     Select::make('duty_role_id')
                         ->label(__('terms.admin_form.event_spot'))
+                        ->helperText(__('terms.admin_form.event_spot_hint'))
                         ->options(fn (Get $get, ?Event $record) => self::roleOptions($get('../../branch_id'), $record))
                         ->required()
                         ->distinct()
@@ -234,6 +262,13 @@ class EventResource extends Resource
                 ->withSum('dutySlots as needed_sum', 'quantity'))
             ->columns([
                 TextColumn::make('name')->searchable()->sortable()->wrap()->weight(FontWeight::Medium),
+                // Kind pill: hidden for regular services; special and ministry events stay grey (blue is kept for "all filled").
+                TextColumn::make('kind')
+                    ->label(__('terms.admin_form.event_kind'))
+                    ->badge()
+                    ->state(fn (Event $record) => $record->kindLabel())
+                    ->color('gray')
+                    ->visibleFrom('md'),
                 TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
                 TextColumn::make('starts_at')
                     ->label('Starts')
@@ -271,6 +306,9 @@ class EventResource extends Resource
                     ->label('Branch')
                     ->options(fn () => Branch::query()->orderBy('name')->pluck('name', 'id'))
                     ->visible(fn () => self::isSuperAdmin()),
+                SelectFilter::make('kind')
+                    ->label(__('terms.admin_form.event_kind'))
+                    ->options(EventKind::options()),
                 SelectFilter::make('timing')
                     ->label('When')
                     ->options(['upcoming' => 'Upcoming', 'past' => 'Past'])
@@ -327,6 +365,6 @@ class EventResource extends Resource
     /** Attributes the update service accepts, from validated form data. */
     public static function attributesFrom(array $data): array
     {
-        return Arr::only($data, ['name', 'starts_at', 'ends_at', 'notes', 'service_id']);
+        return Arr::only($data, ['name', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
     }
 }

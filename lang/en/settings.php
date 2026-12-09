@@ -47,6 +47,22 @@ return [
         'link' => 'Open profile',
     ],
 
+    'contact' => [
+        'label' => 'CH 05 — CONTACT',
+        'heading' => 'Contact number',
+        'intro' => 'Optional. Your branch admin and the ministry head can see it so they can reach you about duties. We never send texts and it is not used to sign in.',
+        'current' => 'Saved number',
+        'none' => 'Not added yet',
+        'field' => 'Mobile number',
+        'hint' => 'Philippine mobile, like 0917 123 4567 or +63 917 123 4567.',
+        'clear_hint' => 'Leave it empty and save to remove your number.',
+        'invalid' => 'Please enter a Philippine mobile number, like 0917 123 4567.',
+        'save' => 'Save number',
+        'saving' => 'Saving…',
+        'saved' => 'Contact number saved.',
+        'cleared' => 'Contact number removed.',
+    ],
+
     'save' => 'Save settings',
     'saving' => 'Saving…',
     'saved' => 'Settings saved.',

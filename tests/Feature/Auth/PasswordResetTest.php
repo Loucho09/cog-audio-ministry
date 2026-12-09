@@ -69,7 +69,8 @@ test('password can be reset with valid token', function () {
 
 test('forgot password answers the same for known and unknown emails', function () {
     Notification::fake();
-    $user = User::factory()->create();
+    // No recovery email, so exactly one reset email goes out (a verified recovery email would get a copy).
+    $user = User::factory()->withoutRecoveryEmail()->create();
 
     $known = $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email]);
     $unknown = $this->from('/forgot-password')->post('/forgot-password', ['email' => 'nobody@example.com']);
@@ -291,4 +292,21 @@ it('does not mention a branch head on the expired reset page', function () {
     $this->get(route('password.reset', ['token' => 'abc', 'email' => 'x@example.test']))
         ->assertOk()
         ->assertDontSee('branch head');
+});
+
+test('reset password gives the same error for an unknown email and a bad token', function () {
+    $user = User::factory()->create();
+    $post = fn (string $email) => $this->from('/reset-password/bogus')->post('/reset-password', [
+        'token' => 'bogus-token',
+        'email' => $email,
+        'password' => 'new-Password-123',
+        'password_confirmation' => 'new-Password-123',
+    ]);
+
+    $post($user->email)->assertSessionHasErrors('email');
+    $known = session('errors')->get('email');
+
+    $post('nobody-here@example.org')->assertSessionHasErrors('email');
+
+    expect(session('errors')->get('email'))->toBe($known);
 });
