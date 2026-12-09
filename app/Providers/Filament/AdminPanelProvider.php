@@ -58,7 +58,6 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
             ->brandName('COG Audio Ministry')
             // Closure: asset() must run per request, after HTTPS / trusted proxies are known (an eager call froze http://).
             ->brandLogo(fn (): ?string => file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null)

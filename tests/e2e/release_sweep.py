@@ -30,7 +30,7 @@ ADMIN_COMMON = ['/admin', '/admin/reports', '/roster', '/dashboard', '/notificat
 # role -> (login email, paths expected 200, paths expected to be denied or redirected)
 ROLES = {
     'visitor': (None,
-                ['/', '/join', '/join/thanks', '/login', '/forgot-password', '/reset-password/faketoken', '/admin/login',
+                ['/', '/join', '/join/thanks', '/login', '/forgot-password', '/reset-password/faketoken',
                  '/dev/kit'],
                 ['/dashboard', '/admin', '/settings', '/roster', '/nope-404']),
     'member': ('member1@cogdasma.audio',

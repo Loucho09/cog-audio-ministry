@@ -33,7 +33,7 @@ beforeEach(function () {
 });
 
 it('sends a guest to the admin login', function () {
-    $this->get('/admin')->assertRedirect('/admin/login');
+    $this->get('/admin')->assertRedirect('/login');
 });
 
 it('sends a member back to their dashboard with the admins-only note', function () {

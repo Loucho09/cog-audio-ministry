@@ -70,5 +70,5 @@ it('keeps list pages closed to members and visitors', function (string $path) {
     $this->actingAs(User::factory()->member($this->alpha)->create())->get($path)->assertRedirect(route('dashboard'));
 
     auth()->logout();
-    $this->get($path)->assertRedirect('/admin/login');
+    $this->get($path)->assertRedirect('/login');
 })->with(['/admin/join-applications', '/admin/users', '/admin/equipment']);

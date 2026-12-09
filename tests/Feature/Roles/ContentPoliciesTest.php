@@ -85,5 +85,4 @@ it('limits branch management to super-admin and own-branch viewing', function ()
 
 it('brands the admin panel', function () {
     expect(Filament::getPanel('admin')->getBrandName())->toBe('COG Audio Ministry');
-    $this->get('/admin/login')->assertOk()->assertSee('COG Audio Ministry');
 });

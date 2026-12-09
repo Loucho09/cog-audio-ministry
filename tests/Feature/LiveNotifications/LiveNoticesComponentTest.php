@@ -73,7 +73,7 @@ it('seeds the page with the newest known notification so old ones never pop up',
 
 it('is never shown to visitors', function () {
     $this->get('/')->assertOk()->assertDontSee('data-live-notices', false)->assertDontSee("Alpine.store('notices'", false);
-    $this->get('/admin/login')->assertOk()->assertDontSee('data-live-notices', false);
+    $this->get('/login')->assertOk()->assertDontSee('data-live-notices', false);
 });
 
 it('ships the idle stop, the 10s visibility gap, destroy and the see-all link', function () {

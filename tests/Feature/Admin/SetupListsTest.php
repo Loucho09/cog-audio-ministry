@@ -58,7 +58,7 @@ it('shows a branch admin only their own branch, read only', function () {
 });
 
 it('keeps members and visitors out of the branches list', function () {
-    $this->get('/admin/branches')->assertRedirect('/admin/login');
+    $this->get('/admin/branches')->assertRedirect('/login');
 
     $this->actingAs(User::factory()->member($this->branchA)->create())
         ->get('/admin/branches')->assertRedirect(route('dashboard'));
@@ -168,7 +168,7 @@ it('shows a friendly empty team state', function () {
 it('keeps members and visitors out of the services, gallery and team lists', function () {
     $urls = ['/admin/services', '/admin/gallery-images', '/admin/team-members'];
     foreach ($urls as $url) {
-        $this->get($url)->assertRedirect('/admin/login');
+        $this->get($url)->assertRedirect('/login');
     }
 
     $this->actingAs(User::factory()->member($this->branchA)->create());

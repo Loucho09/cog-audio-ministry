@@ -103,6 +103,6 @@ it('keeps create and edit pages closed to members and visitors', function () {
 
     auth()->logout();
     foreach ($paths as $path) {
-        $this->get($path)->assertRedirect('/admin/login');
+        $this->get($path)->assertRedirect('/login');
     }
 });

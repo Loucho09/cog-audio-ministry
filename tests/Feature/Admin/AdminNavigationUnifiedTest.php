@@ -96,6 +96,10 @@ it('never gives a member the admin nav, and keeps the redirect / 403', function 
 });
 
 it('sends guests to the login page without any nav', function () {
-    $this->get('/admin/announcements')->assertRedirect('/admin/login');
-    $this->get('/admin/login')->assertOk()->assertDontSee('data-admin-nav', false);
+    $this->get('/admin/announcements')->assertRedirect('/login');
+    $this->get('/login')->assertOk()->assertDontSee('data-admin-nav', false);
+});
+
+it('has no separate admin login page (removed 2026-12-09; admins sign in at /login)', function () {
+    $this->get('/admin/login')->assertNotFound();
 });

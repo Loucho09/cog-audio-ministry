@@ -191,7 +191,7 @@ it('shows a friendly empty skills state', function () {
 
 it('keeps members and visitors out of the gear, training and skills lists', function () {
     foreach (['/admin/equipment', '/admin/training-records', '/admin/skills'] as $url) {
-        $this->get($url)->assertRedirect('/admin/login');
+        $this->get($url)->assertRedirect('/login');
     }
 
     $this->actingAs(User::factory()->member($this->branchA)->create());
