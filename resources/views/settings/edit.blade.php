@@ -126,5 +126,7 @@
                 </p>
             </div>
         </form>
+
+        @include('settings.partials.security')
     </div>
 </x-app-layout>
