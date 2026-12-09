@@ -84,3 +84,14 @@ Fixed:
 Accepted risks:
 - Taken-email enumeration: the "already used by another account" error tells a logged-in user that an address exists. Accepted: accounts are invite-only, the user is signed in, and the routes are throttled.
 - Link reuse after clear + re-request of the same address: a still-valid link for an address that is requested again works. Harmless, because only the mailbox owner holds the link.
+
+## Security audit run-5 (2026-12-09)
+- Scoped quick audit of PR #4 (https://github.com/Loucho09/cog-audio-ministry/pull/4): 0 confirmed findings.
+- Fixed (commit eca6943):
+  - Forgot-password limiter key: accented email variants share the 3/hour bucket (`Input::resetEmailThrottleKey`).
+  - `POST /reset-password` answers unknown emails with the same expired-link text (no account enumeration).
+  - Phone rules bail on array input.
+- Break-glass added: `php artisan ministry:recovery-grace <email> --hours=N` (admins only, 1-72 h, default 24). Stored in the cache, logged as security event `recovery_email.grace_granted`, no web route. Via `AccountSecurity::grantAdminGrace()`.
+  - Reason: deploy-time lockout flagged by the audit critic. Every existing admin hits the hard recovery gate; if mail fails, nobody reaches `/admin`.
+- Still open from the audit: reset page has no `no-store` cache header; a branch admin can see the other branch admin's phone (per spec).
+- Reports: `~/security-audit-skill/COG_AUDIO/run-5`.

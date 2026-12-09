@@ -1,4 +1,4 @@
-{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login page only.
+{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login, forgot password and reset password pages.
      Same look as the homepage (components/immersive/layout, resources/css/immersive.css): platinum light mode (Clean Minimalist Light), navy
      dark mode, blue dust and a soft cross of light (resources/js/immersive/login-dust.js, a small 2D canvas loaded after
      first paint), a frosted panel for the page content. The exception is recorded in brain/Decisions/homepage-immersive-3d.md.
@@ -17,6 +17,8 @@
         <x-site.theme-script />
 
         <title>{{ $pageTitle }}</title>
+
+        <x-site.favicons />
         <meta name="description" content="{{ $description ?? $siteName.', '.config('ministry.subheader').'.' }}">
 
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>

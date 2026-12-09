@@ -91,7 +91,8 @@ test('login shows the throttle message as an alert with a countdown, not under t
 });
 
 test('other auth pages keep the plain layout', function () {
-    $this->get(route('password.request'))
+    $this->actingAs(User::factory()->create())
+        ->get(route('password.confirm'))
         ->assertOk()
         ->assertDontSee('imm-html', false)
         ->assertDontSee('data-imm-dust', false)

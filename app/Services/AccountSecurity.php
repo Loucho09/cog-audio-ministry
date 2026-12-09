@@ -8,11 +8,13 @@ use App\Notifications\RecoveryEmailChanged;
 use App\Notifications\RecoveryEmailRemoved;
 use App\Notifications\VerifyRecoveryEmail;
 use App\Support\MaskedEmail;
+use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -36,11 +38,15 @@ class AccountSecurity
     /** Verify links last this long. */
     public const LINK_MINUTES = 60;
 
+    /** Longest emergency pass ministry:recovery-grace may give an admin. */
+    public const MAX_GRACE_HOURS = 72;
+
     public function __construct(
         private readonly RateLimiter $limiter,
         private readonly Gate $gate,
         private readonly Dispatcher $notifications,
         private readonly AuthFactory $auth,
+        private readonly Cache $cache,
     ) {}
 
     /** The step this account must finish before using the app: 'password', 'recovery' or null. */
@@ -55,8 +61,9 @@ class AccountSecurity
         }
 
         // Admins can never skip; members may skip once (a pending email does not count as done).
+        // The only way past for an admin is a short emergency pass from the server console (grantAdminGrace).
         if ($user->isAdminRole()) {
-            return self::STEP_RECOVERY;
+            return $this->cache->has($this->graceKey($user)) ? null : self::STEP_RECOVERY;
         }
 
         return $user->recovery_email_skipped_at === null ? self::STEP_RECOVERY : null;
@@ -227,6 +234,30 @@ class AccountSecurity
     }
 
     /**
+     * Emergency pass (brain/Features/recovery-email.md, run-5 audit): lets one admin reach /admin without a verified
+     * recovery email for a few hours, e.g. when mail is down at deploy. Only reachable from the server console
+     * (ministry:recovery-grace); there is no web route. Logged as a security event. Returns when the pass ends.
+     *
+     * @throws DomainException when the account is not an admin or the hours are out of range
+     */
+    public function grantAdminGrace(User $user, int $hours = 24): CarbonInterface
+    {
+        if (! $user->isAdminRole()) {
+            throw new DomainException('Only admins need this; members can skip the step themselves.');
+        }
+
+        if ($hours < 1 || $hours > self::MAX_GRACE_HOURS) {
+            throw new DomainException('Hours must be between 1 and '.self::MAX_GRACE_HOURS.'.');
+        }
+
+        $until = now()->addHours($hours);
+        $this->cache->put($this->graceKey($user), true, $until);
+        $this->log($user, 'recovery_email.grace_granted', ['until' => $until->toIso8601String(), 'via' => 'console']);
+
+        return $until;
+    }
+
+    /**
      * Removes $target's recovery email (verified and pending). The member is asked again at next sign-in.
      *
      * @throws AuthorizationException when $actor may not do this (UserPolicy::clearRecoveryEmail)
@@ -291,6 +322,11 @@ class AccountSecurity
         if ($this->limiter->hit($hourKey, 3600) > 5) {
             throw $this->throttled($this->limiter->availableIn($hourKey));
         }
+    }
+
+    private function graceKey(User $user): string
+    {
+        return 'recovery-grace:'.$user->id;
     }
 
     private function throttled(int $seconds): ThrottleRequestsException

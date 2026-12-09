@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Notifications\QueuedResetPassword;
+use App\Support\Input;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 
@@ -72,4 +73,15 @@ it('sends at most 3 reset emails an hour per address, with the same answer and n
     (fn () => $this->terminatingCallbacks = [])->call(app());
     $this->post('/forgot-password', ['email' => 'main@example.org']);
     Notification::assertSentToTimes($user, QueuedResetPassword::class, 4);
+});
+
+it('puts accented and case variants of an address in the same reset-email bucket', function () {
+    // MySQL's default collation finds the "juan@" account for "jüan@", so the limiter must not give variants fresh buckets.
+    $key = Input::resetEmailThrottleKey('juan@example.org');
+
+    foreach (['jüan@example.org', 'JÚAN@example.org', ' juañ@example.org ', 'Juán@Example.org'] as $variant) {
+        expect(Input::resetEmailThrottleKey($variant))->toBe($key);
+    }
+
+    expect(Input::resetEmailThrottleKey(['juan@example.org']))->not->toBe($key);
 });

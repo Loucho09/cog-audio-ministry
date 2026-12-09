@@ -26,7 +26,7 @@ class UpdatePhoneRequest extends FormRequest
         return [
             // Empty clears the number. Otherwise it must be a Philippine mobile number.
             'phone' => [
-                'nullable', 'string', 'max:25',
+                'bail', 'nullable', 'string', 'max:25',
                 function (string $attribute, mixed $value, Closure $fail) {
                     if (PhilippinePhone::normalize((string) $value) === null) {
                         $fail(__('settings.contact.invalid'));
