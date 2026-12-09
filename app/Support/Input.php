@@ -18,4 +18,13 @@ final class Input
     {
         return Str::transliterate(Str::lower(self::text($email)).'|'.$ip);
     }
+
+    /**
+     * The forgot-password bucket: one per address. Transliterated like the login key, because MySQL's default
+     * collation matches "jüan@" to the "juan@" account, so accented variants must share one bucket (run-5 audit).
+     */
+    public static function resetEmailThrottleKey(mixed $email): string
+    {
+        return sha1(Str::transliterate(mb_strtolower(trim(self::text($email)))));
+    }
 }
