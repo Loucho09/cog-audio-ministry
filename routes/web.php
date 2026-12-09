@@ -108,6 +108,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:password-change')->name('profile.destroy');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
+    Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
     Route::post('/settings/recovery-email', [SecuritySettingsController::class, 'update'])->middleware('throttle:recovery-email')->name('settings.recovery-email.update');
 });
 

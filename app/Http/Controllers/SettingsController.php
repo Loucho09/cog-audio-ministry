@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAccountSettingsRequest;
+use App\Http\Requests\UpdatePhoneRequest;
 use App\Services\AccountSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -32,5 +33,15 @@ class SettingsController extends Controller
         }
 
         return redirect()->route('settings.edit')->with('status', 'settings-saved');
+    }
+
+    /** Own contact number (brain/Features/member-phone.md). Empty clears it. */
+    public function updatePhone(UpdatePhoneRequest $request): RedirectResponse
+    {
+        $phone = $request->normalizedPhone();
+        $request->user()->update(['phone' => $phone]);
+
+        return redirect()->to(route('settings.edit').'#contact')
+            ->with('phone_status', $phone === null ? 'cleared' : 'saved');
     }
 }

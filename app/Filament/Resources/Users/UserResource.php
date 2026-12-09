@@ -11,6 +11,7 @@ use App\Models\Branch;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
+use App\Support\PhilippinePhone;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -371,6 +372,15 @@ class UserResource extends Resource
                     ->icon(Heroicon::OutlinedEnvelope)
                     ->copyable()
                     ->state(fn (User $record) => $record->email),
+                // Contact number (brain/Features/member-phone.md): view only; only the account owner edits it in /settings.
+                TextEntry::make('summary_phone')
+                    ->label(__('settings.contact.heading'))
+                    ->columnSpanFull()
+                    ->icon(Heroicon::OutlinedPhone)
+                    ->state(fn (User $record) => filled($record->phone) ? PhilippinePhone::format($record->phone) : null)
+                    ->placeholder(__('settings.contact.none'))
+                    ->copyable()
+                    ->copyableState(fn (User $record) => $record->phone),
                 TextEntry::make('summary_role')
                     ->label('Role')
                     ->badge()
@@ -487,6 +497,15 @@ class UserResource extends Resource
                     ->badge()
                     ->state(fn (User $record) => $record->hasVerifiedRecoveryEmail() ? __('security.admin.verified') : __('security.admin.missing'))
                     ->color(fn (User $record) => $record->hasVerifiedRecoveryEmail() ? 'success' : 'warning')
+                    ->visibleFrom('md'),
+                TextColumn::make('phone')
+                    ->label(__('settings.contact.heading'))
+                    ->formatStateUsing(fn (?string $state) => PhilippinePhone::format($state))
+                    ->placeholder('—')
+                    ->copyable()
+                    ->copyableState(fn (User $record) => $record->phone)
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->toggleable()
                     ->visibleFrom('md'),
                 TextColumn::make('created_at')
                     ->label('Joined')
