@@ -75,8 +75,8 @@ it('gives a friendly throttle message', function () {
 it('uses plain words on forgot password and the set-password page', function () {
     $this->get(route('password.request'))
         ->assertOk()
-        ->assertSee('Type your email and we will send you a link to choose a new one.')
-        ->assertSee('Send me the link');
+        ->assertSee("Type the email on your account and we'll send you a link to choose a new one.")
+        ->assertSee('Send reset link');
 
     $this->get(route('password.reset', ['token' => 'abc', 'email' => 'x@example.test']))
         ->assertOk()
