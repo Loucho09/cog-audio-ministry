@@ -4,6 +4,8 @@ Date: 2026-12-09. Owner approved. Status: built on `feature/clean-platinum-theme
 Related: [[homepage-immersive-3d]], [[login-immersive-exception]], [[homepage-immersive]], [[login-immersive]], [[homepage-console-brand]]
 Supersedes: the cream/gold palette part of [[homepage-immersive-3d]] and [[login-immersive-exception]].
 
+**Update (2026-12-09, 151b6dd):** the Platinum layout now also covers `/forgot-password` and `/reset-password`, and the full suite is green (2,375 passed, 2 skipped). Merge blockers left: real-phone 360px check and on-screen keyboard focus check. See [[password-pages-immersive]].
+
 ## Decision
 The immersive pages `/` and `/login` switch from cream/gold to "Clean Minimalist Light" with the H Platinum background.
 The owner picked H from these preview options: Original, A Soft slate, B Mist, C Cloud grey, D Porcelain, E Pearl, F Ice, G Stone, H Platinum, I Silver.
