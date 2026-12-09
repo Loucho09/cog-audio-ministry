@@ -90,5 +90,5 @@ it('keeps the overview to admins and their own branch', function () {
     $this->actingAs($member)->get('/admin')->assertRedirect(route('dashboard'));
     $this->actingAs($this->admin)->get('/admin?branch='.$this->bravo->id)->assertForbidden();
     auth()->logout();
-    $this->get('/admin')->assertRedirect('/admin/login');
+    $this->get('/admin')->assertRedirect('/login');
 });

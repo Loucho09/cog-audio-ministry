@@ -126,7 +126,7 @@ it('keeps another branch off the locked home and refuses a guest', function () {
 
     $this->actingAs($this->admin)->get('/admin')->assertOk()->assertDontSee('Hidden Person');
     auth()->logout();
-    $this->get('/admin')->assertRedirect('/admin/login');
+    $this->get('/admin')->assertRedirect('/login');
 });
 
 it('lists only Application, Cover, Empty spots and Gear in To do, and at most 3 activity lines', function () {

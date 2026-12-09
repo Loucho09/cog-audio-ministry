@@ -74,8 +74,9 @@ it('trusts configured proxies for the client IP', function () {
     TrustProxies::flushState();
 });
 
-it('sends security headers on the admin panel login too', function () {
-    $this->get('/admin/login')
+it('sends security headers on the admin panel too', function () {
+    $this->get('/admin')
+        ->assertRedirect('/login')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 });
