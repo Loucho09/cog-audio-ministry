@@ -347,6 +347,12 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - a. Reset page: the "passwords match" live region announces on every keystroke (pre-existing). Debounce it.
 - b. Test that the reset page's two password fields have unique error ids.
 
+## Test suite notes (added 2026-12-09)
+- a. Trusted-hosts / HSTS failures seen once more on `feature/clean-platinum-theme`: 3 `TrustedHostsTest` "rejects" tests got 200 and `SecurityHeadersTest` HSTS missing. Did not reproduce in an ordered partial rerun or in a clean full rerun (2373 passed, 2 skipped, 0 failed, 619s; Pint passes). Likely cause: another agent running tests or editing files at the same time. No code change. If they come back, suspect leaked static state: `Symfony Request::setTrustedHosts()` is static, and tests that switch to production via `detectEnvironment` make `TrustHostsExceptHealthCheck` apply. Check the test setup resets it.
+- b. `GalleryUploadTest` once failed with "FilesystemIterator: Failed to open directory" on Windows. Flaky file lock, not a real bug. Re-run before investigating.
+- d. Stray debug file `tests/Feature/Auth/TmpDebugTest.php` was deleted by the owner (2026-12-09). Keep debug tests out of commits.
+- ~~c. Main does not yet contain the test fix `2ef047d`.~~ Done 2026-12-09: PR #2 merged (`bff309a`), so main has it.
+
 ## Open owner questions (added 2026-12-09; see [[mobile-header-login]], [[homepage-immersive]])
 - a. Admins in "View site as visitor" mode see "Dashboard" on the mobile header, which breaks "same as guest". Should they see "Login" instead?
 - b. Wording: mobile pill says "Login", desktop says "Log in". Unify?
