@@ -41,7 +41,8 @@ test('invalid numbers are rejected and nothing is saved', function (string $type
     $this->member->update(['phone' => '+639181112222']);
 
     $this->actingAs($this->member)->patch(route('settings.phone.update'), ['phone' => $typed])
-        ->assertSessionHasErrorsIn('phone', 'phone');
+        ->assertSessionHasErrorsIn('phone', 'phone')
+        ->assertRedirect(route('settings.edit').'#contact');
 
     expect($this->member->refresh()->phone)->toBe('+639181112222');
 })->with(['+63 0917 123 4567', '0917123456', '08171234567', '+6328123456', '12345', 'call me', '091712345678', '(0917) 123 4567']);
