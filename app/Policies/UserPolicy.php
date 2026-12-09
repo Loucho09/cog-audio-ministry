@@ -61,6 +61,15 @@ class UserPolicy
         return $this->manages($user, $target);
     }
 
+    /**
+     * Clear someone's recovery email (App\Services\AccountSecurity::clear). Super-admin: anyone (Gate::before).
+     * Branch-admin: plain members of their own branch only.
+     */
+    public function clearRecoveryEmail(User $user, User $target): bool
+    {
+        return $this->manages($user, $target) && $target->hasRole('member');
+    }
+
     private function manages(User $user, User $target): bool
     {
         return $user->branch_id !== null
