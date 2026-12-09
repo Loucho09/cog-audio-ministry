@@ -135,6 +135,12 @@ If your host's console cannot answer prompts (e.g. a web "run command" box), add
 php artisan ministry:create-super-admin --name="Your Full Name" --email="you@example.com" --send-reset-link
 ```
 
+After you sign in, the site asks every admin (you included) to add and confirm a recovery email before `/admin` opens. If mail is down and an admin is stuck at that step, give them a short emergency pass from the server console (1 to 72 hours, default 24; it is logged as a security event):
+
+```bash
+php artisan ministry:recovery-grace you@example.com --hours=24
+```
+
 ### 7. Storage, thumbnails, permissions, caches
 
 ```bash
