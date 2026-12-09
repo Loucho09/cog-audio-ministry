@@ -12,6 +12,12 @@ class UpdatePhoneRequest extends FormRequest
 {
     protected $errorBag = 'phone';
 
+    /** On error, land back on the contact card so the message is in view (not the top of /settings). */
+    protected function getRedirectUrl(): string
+    {
+        return route('settings.edit').'#contact';
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
