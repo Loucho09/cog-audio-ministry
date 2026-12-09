@@ -23,6 +23,8 @@
         <x-site.theme-script />
 
         <title>{{ $pageTitle }}</title>
+
+        <x-site.favicons />
         <meta name="description" content="{{ $siteName }}, {{ config('ministry.subheader') }}.">
 
         <!-- Fonts -->

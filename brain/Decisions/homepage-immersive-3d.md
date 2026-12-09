@@ -1,5 +1,6 @@
 # Homepage immersive 3D design (homepage-only brand exception)
 Date: 2026-12-08. Owner approved.
+Palette superseded 2026-12-09 by [[clean-platinum-theme]] (the cream/gold palette below is no longer used; layout and the rest of this note still apply).
 Related: [[homepage-immersive]], [[homepage-console-brand]], [[hero-join-brand-exception]], [[console-hero-color-exception]]
 
 ## Decision

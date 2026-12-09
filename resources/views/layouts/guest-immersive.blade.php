@@ -1,6 +1,6 @@
-{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login page only.
-     Same look as the homepage (components/immersive/layout, resources/css/immersive.css): cream/gold light mode, night
-     dark mode, gold dust and a soft cross of light (resources/js/immersive/login-dust.js, a small 2D canvas loaded after
+{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login, forgot password and reset password pages.
+     Same look as the homepage (components/immersive/layout, resources/css/immersive.css): platinum light mode (Clean Minimalist Light), navy
+     dark mode, blue dust and a soft cross of light (resources/js/immersive/login-dust.js, a small 2D canvas loaded after
      first paint), a frosted panel for the page content. The exception is recorded in brain/Decisions/homepage-immersive-3d.md.
      Included by layouts/guest, so $slot, $siteName, $pageTitle and $description come from there. --}}
 @php
@@ -17,6 +17,8 @@
         <x-site.theme-script />
 
         <title>{{ $pageTitle }}</title>
+
+        <x-site.favicons />
         <meta name="description" content="{{ $description ?? $siteName.', '.config('ministry.subheader').'.' }}">
 
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -35,7 +37,7 @@
             Skip to content
         </a>
 
-        {{-- Background: gold dust + cross of light. Decorative; stays empty (plain page colour) without JS. --}}
+        {{-- Background: blue dust + cross of light. Decorative; stays empty (plain page colour) without JS. --}}
         <canvas class="imm-gl" aria-hidden="true" data-imm-dust></canvas>
         <div class="imm-vignette" aria-hidden="true"></div>
 

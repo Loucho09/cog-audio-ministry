@@ -1,4 +1,5 @@
 # Login immersive
+Palette superseded 2026-12-09 by [[clean-platinum-theme]] (cream/gold colours below are no longer used).
 Status: in progress (built on `feature/login-immersive`, uncommitted; awaiting owner review)
 Phase: 7
 Goal: give `/login` the immersive look approved for the homepage (cream/gold light, #04060C dark, gold accent, frosted panel, pill controls, gold-dust canvas). Keep all login behaviour.

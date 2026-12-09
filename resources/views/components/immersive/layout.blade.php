@@ -35,8 +35,7 @@
         <meta name="description" content="{{ $metaDescription }}">
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
-        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+        <x-site.favicons />
 
         <meta property="og:title" content="{{ $pageTitle }}">
         <meta property="og:description" content="{{ $metaDescription }}">

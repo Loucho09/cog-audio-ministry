@@ -15,7 +15,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved
 - [[second-brief-merged]]: second brief merged 2026-11-24 (branch-admin role, DB-managed content, 360px, Inter); "chapters" naming not adopted
 - [[phase-order-roles-before-applications]]: why Phase 2 (roles) comes before Phase 3 (applications)
-- [[login-immersive-exception]]: `/login` follows the immersive look (cream/gold, gold dust canvas), login only; other auth pages keep console rules (2026-12-09)
+- [[clean-platinum-theme]]: `/` and `/login` use the H Platinum light palette (#E4E8ED bg, blue accent), supersedes the cream/gold palette of [[homepage-immersive-3d]] and [[login-immersive-exception]]; pushed on `feature/clean-platinum-theme`, PR #2 open against main, NOT merged, owner review and merge blockers pending (2026-12-09, https://github.com/Loucho09/cog-audio-ministry/pull/2)
+- [[login-immersive-exception]]: `/login` follows the immersive look (cream/gold palette superseded by [[clean-platinum-theme]]), login only; other auth pages keep console rules (2026-12-09)
 - [[package-filament]]: admin panel framework, approved 2026-11-23
 - [[package-spatie-permission]]: roles and permissions, approved 2026-11-23
 - [[package-breeze]]: authentication scaffolding, approved 2026-11-23
@@ -117,6 +118,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[mobile-pass-judgment-calls]]: mobile pass calls (menu background token, py-24 rhythm kept, backdrop tap inert, gallery pin rule) (2026-12-05; owner to confirm on phone)
 - [[lazy-alpine-roots]]: homepage join form and gallery lightbox start with `x-ignore`, wake on near-viewport, touch, focus, click or `#join`/`?role`; no new package (2026-12-05, `feature/mobile-perf`)
 - [[security-audit-skill-and-ai-safety-rules]]: Cloudflare security-audit skill at project level, AI safety rules in `CLAUDE.md`, `.env.*` and DB dumps ignored, write-route throttles; branch `chore/ai-safety-rules`, not merged (2026-12-05)
+- [[brave-theme-crash-fix]]: Brave crashed on rapid theme clicks (View Transition over WebGL); plain crossfade in Brave (2026-12-09, commit 1fb309c on main)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
@@ -175,6 +177,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[app-redesign-v14]]: V14 "mix" restyle of member pages, `/roster` and the whole `/admin` panel (S1-S7 done 2026-12-08 on `feature/app-redesign-v14`, not merged; owner browser check pending; log [[app-redesign-v14-log]])
 - [[mobile-header-login]]: homepage header below 768px shows one Login (guest) or Dashboard (signed-in) pill instead of Join (Phase 7, done 2026-12-09, commit 1980451 on `feature/mobile-header-login`, not merged; open questions in [[Backlog]])
 - [[login-immersive]]: `/login` immersive redesign (Phase 7 post-launch UX, built on `feature/login-immersive` 2026-12-09, uncommitted, owner review pending; decision [[login-immersive-exception]])
+- [[password-pages-immersive]]: forgot and reset password pages in the immersive Platinum layout, shared password field, favicon on every layout (Phase 7 post-launch UX, commit 151b6dd on `feature/clean-platinum-theme`, PR #2 open, not merged; owner phone smoke test pending)
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

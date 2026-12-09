@@ -261,15 +261,15 @@ function particleMaterial(uniforms) {
                 vec2 sp = gl_Position.xy / gl_Position.w;
                 float md = 0.; // no cursor push (owner: removed the 'black hole' around the cursor)
                 gl_PointSize = (1.4 + seed * 2.2) * (1. + md * 1.5 + isCap * w0 * .6 + isCross * .7) * uPx * (8. / -mv.z) * (1. + uLight * .25);
-                // colours. dark: gold, blue and white light. light: ink navy, deep blue and amber.
-                vec3 gold = mix(vec3(1., .82, .52), vec3(.63, .38, .03), uLight);
-                vec3 blue = mix(vec3(.36, .78, 1.), vec3(.01, .41, .63), uLight);
-                vec3 white = mix(vec3(1., .97, .9), vec3(.06, .09, .16), uLight);
+                // colours. dark: sky blue, light blue and cool white light. light: ink navy and deep blues.
+                vec3 accent = mix(vec3(.22, .74, .97), vec3(.01, .52, .78), uLight);
+                vec3 blue = mix(vec3(.49, .83, .99), vec3(.05, .65, .91), uLight);
+                vec3 white = mix(vec3(.94, .97, 1.), vec3(.06, .09, .16), uLight);
                 vec3 red = mix(vec3(1., .3, .3), vec3(.73, .11, .11), uLight);
-                vec3 c = mix(gold, blue, w0 * .75 + w3 * .85 + w4 * .6 + w5 * .55 + w6 * .5 + w7 * .45 + w8 * .4 + w12 * .6);
+                vec3 c = mix(accent, blue, w0 * .75 + w3 * .85 + w4 * .6 + w5 * .55 + w6 * .5 + w7 * .45 + w8 * .4 + w12 * .6);
                 c = mix(c, white, w10 * .6 + w2 * .35 + w9 * .3 + isCap * w0 * .9);
                 c = mix(c, red, w0 * (peak * isMeter + isCap * step(4.6, position.x)));
-                c = mix(c, mix(gold, white, .3 * (1. - uLight)), isCross);
+                c = mix(c, mix(accent, white, .3 * (1. - uLight)), isCross);
                 c = mix(c, col.rgb * mix(1.15, .85, uLight), w1);
                 vC = c;
                 float a = (.35 + seed * .65) * (.55 + w0 * .55 + w2 * .35 + w10 * .35 + w1 * .45 + isCap * w0 * .5) * mix(1., 1.8, uLight);
@@ -351,7 +351,7 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
             uniforms: beamU,
             vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
             fragmentShader:
-                'uniform float uO, uLight; varying vec2 vU; void main(){ float x = 1. - abs(vU.x - .5) * 2.; float y = smoothstep(0., .5, vU.y) * smoothstep(1., .55, vU.y); vec3 c = mix(vec3(1., .86, .6), vec3(.75, .5, .1), uLight); gl_FragColor = vec4(c, pow(x, 3.) * y * .45 * uO); }',
+                'uniform float uO, uLight; varying vec2 vU; void main(){ float x = 1. - abs(vU.x - .5) * 2.; float y = smoothstep(0., .5, vU.y) * smoothstep(1., .55, vU.y); vec3 c = mix(vec3(.6, .85, 1.), vec3(.05, .52, .78), uLight); gl_FragColor = vec4(c, pow(x, 3.) * y * .45 * uO); }',
         }),
     );
     beam.position.set(0, 0.6, -3);
@@ -375,7 +375,7 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
         uniforms: eqU,
         vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
         fragmentShader:
-            'uniform float uO, uLight; varying vec2 vU; void main(){ float y = 1. - abs(vU.y - .5) * 2.; vec3 c = mix(vec3(1., .89, .67), vec3(.66, .45, .09), uLight); gl_FragColor = vec4(c, y * .9 * uO); }',
+            'uniform float uO, uLight; varying vec2 vU; void main(){ float y = 1. - abs(vU.y - .5) * 2.; vec3 c = mix(vec3(.73, .9, .99), vec3(.05, .55, .8), uLight); gl_FragColor = vec4(c, y * .9 * uO); }',
     });
     const EQN = 64;
     const eqBars = [];
@@ -413,7 +413,7 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
 
     /* Theme -> scene */
     function applyTheme(dark) {
-        renderer.setClearColor(dark ? 0x04060c : 0xf4f1ea, 1);
+        renderer.setClearColor(dark ? 0x0b1120 : 0xe4e8ed, 1);
         uni.uLight.value = dark ? 0 : 1;
         beamU.uLight.value = hbU.uLight.value = eqU.uLight.value = dark ? 0 : 1;
         const blend = dark ? AdditiveBlending : NormalBlending;

@@ -1,13 +1,14 @@
 <?php
 
+use App\Http\Middleware\TrustHostsExceptHealthCheck;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\Request;
 
 // Security hardening batch 2 (audit run-1, 2026-12-06): only the APP_URL host is trusted.
 // Laravel skips trusted hosts while running tests, so these tests swap in a copy that always applies them.
+// bootstrap/app.php replaces TrustHosts with TrustHostsExceptHealthCheck, so that is the class to override.
 beforeEach(function () {
-    app()->bind(TrustHosts::class, fn (Application $app) => new class($app) extends TrustHosts
+    app()->bind(TrustHostsExceptHealthCheck::class, fn (Application $app) => new class($app) extends TrustHostsExceptHealthCheck
     {
         protected function shouldSpecifyTrustedHosts()
         {

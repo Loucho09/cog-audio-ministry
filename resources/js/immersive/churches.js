@@ -182,7 +182,7 @@ export function initChurches(root) {
         size(cv, w, h, dpr);
 
         const dark = html.classList.contains('dark');
-        const gold = dark ? '244,201,120' : '161,98,7';
+        const accent = dark ? '56,189,248' : '2,132,199';
         const xs = P.map((c) => wx(c.lng, 0));
         const ys = P.map((c) => wy(c.lat, 0));
         const pad = w < 500 ? 48 : 80;
@@ -215,7 +215,7 @@ export function initChurches(root) {
         const pins = P.map((c) => ({ x: wx(c.lng, zf) - ox, y: wy(c.lat, zf) - oy }));
         const mi = P.findIndex((c) => c.main);
         const m = pins[mi >= 0 ? mi : 0];
-        b.strokeStyle = `rgba(${gold},.55)`;
+        b.strokeStyle = `rgba(${accent},.55)`;
         b.lineWidth = 1.5;
         b.setLineDash([5, 6]);
         pins.forEach((p) => {
@@ -253,7 +253,7 @@ export function initChurches(root) {
             }
             t.restore();
             t.lineWidth = on ? 3 : 2;
-            t.strokeStyle = on || c.main ? `rgb(${gold})` : 'rgba(255,255,255,.95)';
+            t.strokeStyle = on || c.main ? `rgb(${accent})` : 'rgba(255,255,255,.95)';
             t.beginPath();
             t.arc(p.x, p.y, r, 0, 7);
             t.stroke();
@@ -268,7 +268,7 @@ export function initChurches(root) {
             t.fill();
             t.globalAlpha = 1;
             if (on) {
-                t.strokeStyle = `rgb(${gold})`;
+                t.strokeStyle = `rgb(${accent})`;
                 t.lineWidth = 1;
                 t.stroke();
             }
@@ -277,7 +277,7 @@ export function initChurches(root) {
             t.fillText(c.name, p.x, ly + 14);
         });
 
-        L = { w, h, gold, pins, m };
+        L = { w, h, accent, pins, m };
         dirty = false;
         return true;
     }
@@ -286,7 +286,7 @@ export function initChurches(root) {
     function frame(time) {
         if (dirty && !rebuild()) return;
         if (!L) return;
-        const { w, h, gold, pins, m } = L;
+        const { w, h, accent, pins, m } = L;
         const x = cv.getContext('2d');
         x.clearRect(0, 0, w, h);
         x.drawImage(base, 0, 0, w, h);
@@ -296,8 +296,8 @@ export function initChurches(root) {
             const r = on ? 26 : 19;
             const G = r * 2.1 * (reduce ? 1 : 1 + 0.12 * Math.sin(time / 450 + i));
             const g = x.createRadialGradient(p.x, p.y, r * 0.6, p.x, p.y, G);
-            g.addColorStop(0, `rgba(${gold},${on ? 0.55 : 0.3})`);
-            g.addColorStop(1, `rgba(${gold},0)`);
+            g.addColorStop(0, `rgba(${accent},${on ? 0.55 : 0.3})`);
+            g.addColorStop(1, `rgba(${accent},0)`);
             x.fillStyle = g;
             x.beginPath();
             x.arc(p.x, p.y, G, 0, 7);
@@ -308,8 +308,8 @@ export function initChurches(root) {
             const qx = m.x + (p.x - m.x) * k;
             const qy = m.y + (p.y - m.y) * k;
             const d = x.createRadialGradient(qx, qy, 0, qx, qy, 9);
-            d.addColorStop(0, `rgba(${gold},.95)`);
-            d.addColorStop(1, `rgba(${gold},0)`);
+            d.addColorStop(0, `rgba(${accent},.95)`);
+            d.addColorStop(1, `rgba(${accent},0)`);
             x.fillStyle = d;
             x.beginPath();
             x.arc(qx, qy, 9, 0, 7);
