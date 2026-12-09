@@ -14,6 +14,7 @@ use App\Models\Event;
 use App\Models\User;
 use App\Services\AdminHome;
 use App\Services\DutyRosterService;
+use App\Services\RosterEvents;
 use App\Services\WeekBoard;
 use App\Support\AdminLinks;
 use App\Support\Seat;
@@ -24,12 +25,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class RosterBoardController extends Controller
 {
     public function __construct(private WeekBoard $board, private DutyRosterService $roster) {}
 
-    public function index(Request $request, AdminHome $adminHome): View|RedirectResponse
+    public function index(Request $request, AdminHome $adminHome, RosterEvents $events): View|RedirectResponse
     {
         Gate::authorize('viewAny', Event::class);
 
@@ -49,6 +51,8 @@ class RosterBoardController extends Controller
             'week' => $week,
             'branches' => AdminLinks::switcherBranches($user),
             'picker' => $this->picker($request, $week),
+            // "Add event" sheet: the branch's services and duty roles, only for admins who may add events.
+            'addEvent' => Gate::allows('create', Event::class) ? $events->choices($user, $week->branch) : null,
             // The admin shell (sidebar, rail, bottom menu), Week board marked active. The branch was checked by WeekBoard::week.
             'branch' => $week->branch,
             'links' => AdminLinks::for($week->branch),
@@ -69,7 +73,7 @@ class RosterBoardController extends Controller
         $response = $this->run($request, function () use ($request, $event, $role, $member, &$undo) {
             // Silent on purpose: "Send to members" tells everyone at once when the week looks right.
             $duty = $this->roster->assign($event, $role, $member, $request->user(), notify: false);
-            $undo = ['undo_id' => $duty->id, 'undo_name' => $member->name];
+            $undo = ['undo_id' => $duty->id, 'undo_name' => $member->name, 'undo_role' => $role->name];
 
             return __('terms.board.assigned', ['name' => $member->name, 'spot' => $role->name]);
         });
@@ -87,7 +91,7 @@ class RosterBoardController extends Controller
 
         $response = $this->run($request, function () use ($request, $event, $role, &$undo) {
             $duty = $this->roster->assignGuest($event, $role, $request->string('guest_name')->toString(), $request->user());
-            $undo = ['undo_id' => $duty->id, 'undo_name' => $duty->guest_name];
+            $undo = ['undo_id' => $duty->id, 'undo_name' => $duty->guest_name, 'undo_role' => $role->name];
 
             return __('terms.board.guest_added', ['name' => $duty->guest_name, 'spot' => $role->name]);
         });
@@ -113,6 +117,37 @@ class RosterBoardController extends Controller
 
             return __('terms.board.undone');
         });
+    }
+
+    /** Tap a filled seat > Remove, or Change person (then=change: back on the board with the picker open on that seat). */
+    public function removeSeat(BoardActionRequest $request, DutyAssignment $assignment): RedirectResponse
+    {
+        Gate::authorize('delete', $assignment);
+
+        $assignment->loadMissing('user', 'dutyRole');
+        $name = $assignment->user?->name ?? (string) $assignment->guest_name;
+        $role = $assignment->dutyRole->name;
+        $told = $assignment->memberWasTold();
+        $pick = $request->input('then') === 'change' ? $assignment->event_id.'-'.$assignment->duty_role_id : null;
+
+        $done = false;
+
+        $response = $this->run($request, function () use ($request, $assignment, $name, $role, $told, &$done) {
+            $this->board->removeSeat($request->user(), $assignment);
+            $done = true;
+
+            return __($told ? 'roster.seat.removed_told' : 'roster.seat.removed', ['name' => $name, 'role' => $role]);
+        });
+
+        if ($pick === null || ! $done) {
+            return $response;
+        }
+
+        return $response->setTargetUrl(route('roster.board', array_filter([
+            'week' => $request->input('week'),
+            'branch' => $request->input('branch'),
+            'pick' => $pick,
+        ])).'#picker');
     }
 
     public function send(BoardActionRequest $request): RedirectResponse
@@ -145,6 +180,8 @@ class RosterBoardController extends Controller
             return $back->with('error', __('terms.board.spot_taken'));
         } catch (RosterRuleViolation $e) {
             return $back->with('error', $e->getMessage());
+        } catch (ValidationException $e) {
+            return $back->with('error', collect($e->errors())->flatten()->first());
         }
     }
 

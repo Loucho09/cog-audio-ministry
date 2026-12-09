@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\EventKind;
+use App\Models\Branch;
+use App\Models\DutyRole;
+use App\Models\Event;
+use App\Models\EventDutySlot;
+use App\Models\Service;
+use App\Models\User;
+use App\Support\NewEvent;
+use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Adds one event (regular, special or ministry) with its duty spots from the roster, and removes it again for Undo.
+ * Sends nothing: members hear about duties only when they are assigned or the board is sent.
+ */
+class RosterEvents
+{
+    /** Same length as the weekly generator gives a service. */
+    public const DEFAULT_MINUTES = 120;
+
+    public const MAX_PER_ROLE = 20;
+
+    public function __construct(private readonly Gate $gate) {}
+
+    /**
+     * @throws AuthorizationException when $admin may not add events to $branch
+     * @throws ValidationException keyed by kind, service_id, name, host_ministry, date, start_time, minutes, slots, notes
+     */
+    public function create(User $admin, Branch $branch, NewEvent $data): Event
+    {
+        $this->authorizeBranch($admin, $branch);
+
+        $errors = [];
+        $tz = config('app.timezone');
+        $service = null;
+        $day = CarbonImmutable::parse($data->date->format('Y-m-d'), $tz); // the calendar day as given, in app time
+        $name = trim((string) $data->name);
+        $startTime = $data->startTime;
+        $minutes = $data->minutes;
+        $slots = $data->slots;
+
+        if ($data->kind === EventKind::Regular) {
+            $service = $data->serviceId === null ? null
+                : Service::query()->where('branch_id', $branch->id)->whereKey($data->serviceId)->first();
+
+            if ($service === null) {
+                $errors['service_id'] = __($data->serviceId === null ? 'roster.events.service_needed' : 'roster.events.service');
+            } else {
+                if ($day->dayOfWeek !== (int) $service->day_of_week || ! $service->runsOn($day)) {
+                    $errors['date'] = __('roster.events.service_day');
+                }
+
+                $name = $name !== '' ? $name : $service->name;
+                $startTime ??= substr((string) $service->start_time, 0, 5);
+                $minutes ??= self::DEFAULT_MINUTES;
+                $slots ??= $this->serviceSlots($service, $branch);
+            }
+        } else {
+            if ($data->serviceId !== null) {
+                $errors['service_id'] = __('roster.events.service_not_allowed');
+            }
+
+            if ($data->kind === EventKind::Ministry && ! in_array($data->hostMinistry, config('ministry.host_ministries', []), true)) {
+                $errors['host_ministry'] = __('roster.events.host');
+            }
+        }
+
+        // A regular event without a valid service has no name to fall back on; the service error says enough.
+        $nameFromService = $data->kind === EventKind::Regular && isset($errors['service_id']);
+
+        if (($name === '' && ! $nameFromService) || mb_strlen($name) > 255) {
+            $errors['name'] = __('roster.events.name');
+        }
+
+        if ($data->notes !== null && mb_strlen($data->notes) > 2000) {
+            $errors['notes'] = __('roster.events.notes');
+        }
+
+        if ($minutes === null || $minutes < 30 || $minutes > 720) {
+            $errors['minutes'] = __('roster.events.minutes');
+        }
+
+        $startsAt = null;
+
+        if ($startTime === null || ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $startTime)) {
+            $errors['start_time'] = __('roster.events.start_time');
+        } else {
+            $startsAt = $day->setTimeFromTimeString($startTime);
+
+            if ($startsAt->lessThanOrEqualTo(now())) {
+                $errors['start_time'] = __('roster.events.future');
+            } elseif ($service !== null && Event::serviceStartTaken($service->id, $startsAt)) {
+                $errors['start_time'] = __('roster.events.duplicate');
+            }
+        }
+
+        if (! isset($errors['service_id']) && ($slotError = $this->slotError($slots ?? [], $branch)) !== null) {
+            $errors['slots'] = $slotError;
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        try {
+            return DB::transaction(function () use ($branch, $data, $service, $name, $startsAt, $minutes, $slots) {
+                $event = Event::create([
+                    'branch_id' => $branch->id,
+                    'service_id' => $service?->id,
+                    'name' => $name,
+                    'kind' => $data->kind,
+                    'host_ministry' => $data->kind === EventKind::Ministry ? $data->hostMinistry : null,
+                    'starts_at' => $startsAt,
+                    'ends_at' => $startsAt->addMinutes($minutes),
+                    'notes' => filled($data->notes) ? $data->notes : null,
+                ]);
+
+                foreach ($slots as $roleId => $quantity) {
+                    $event->dutySlots()->create(['duty_role_id' => (int) $roleId, 'quantity' => (int) $quantity]);
+                }
+
+                return $event;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Two admins saved the same service time at once: the unique index caught the second.
+            throw ValidationException::withMessages(['start_time' => __('roster.events.duplicate')]);
+        }
+    }
+
+    /**
+     * Undo for "Add event": only while nobody is on it and it has not started.
+     *
+     * @throws AuthorizationException when $admin may not manage this event's branch
+     * @throws ValidationException when the event has started or has any duty rows
+     */
+    public function delete(User $admin, Event $event): void
+    {
+        $this->gate->forUser($admin)->authorize('create', Event::class);
+        $this->gate->forUser($admin)->authorize('view', $event);
+
+        DB::transaction(function () use ($event) {
+            $current = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
+
+            if ($current->hasStarted()) {
+                throw ValidationException::withMessages(['event' => __('roster.events.started')]);
+            }
+
+            if ($current->assignments()->exists()) {
+                throw ValidationException::withMessages(['event' => __('roster.events.has_people')]);
+            }
+
+            EventDutySlot::query()->where('event_id', $current->id)->delete();
+            $current->delete();
+        });
+    }
+
+    /**
+     * What the "Add event" sheet offers for $branch: its active weekly services (with the spots each one asks for,
+     * active roles only) and its active duty roles, in list order.
+     *
+     * @return array{services: list<array{id: int, name: string, day: int, time: string, slots: array<int, int>}>, roles: list<array{id: int, name: string}>}
+     *
+     * @throws AuthorizationException when $admin may not add events to $branch
+     */
+    public function choices(User $admin, Branch $branch): array
+    {
+        $this->authorizeBranch($admin, $branch);
+
+        $roles = DutyRole::query()->where('branch_id', $branch->id)->active()->ordered()->get(['id', 'name']);
+        $activeIds = $roles->pluck('id')->all();
+
+        $services = $branch->activeServices()
+            ->with('dutySlots:id,service_id,duty_role_id,quantity')
+            ->get()
+            ->map(fn (Service $service) => [
+                'id' => $service->id,
+                'name' => $service->name,
+                'day' => (int) $service->day_of_week,
+                'time' => substr((string) $service->start_time, 0, 5),
+                'slots' => $service->dutySlots
+                    ->filter(fn ($slot) => in_array($slot->duty_role_id, $activeIds, true))
+                    ->mapWithKeys(fn ($slot) => [$slot->duty_role_id => (int) $slot->quantity])
+                    ->all(),
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'services' => $services,
+            'roles' => $roles->map(fn (DutyRole $role) => ['id' => $role->id, 'name' => $role->name])->values()->all(),
+        ];
+    }
+
+    /** Branch-admin: own branch only. Super-admin: any branch (Gate::before). Members: never. */
+    private function authorizeBranch(User $admin, Branch $branch): void
+    {
+        $this->gate->forUser($admin)->authorize('create', Event::class);
+        $this->gate->forUser($admin)->authorize('view', $branch);
+    }
+
+    /** @return array<int, int> the service's spots, keeping only roles still active in the branch */
+    private function serviceSlots(Service $service, Branch $branch): array
+    {
+        return $service->dutySlots()
+            ->whereHas('dutyRole', fn ($q) => $q->where('branch_id', $branch->id)->active())
+            ->pluck('quantity', 'duty_role_id')
+            ->map(fn ($qty) => (int) $qty)
+            ->all();
+    }
+
+    /** @param  array<int, int>  $slots */
+    private function slotError(array $slots, Branch $branch): ?string
+    {
+        if ($slots === []) {
+            return __('roster.events.slots');
+        }
+
+        foreach ($slots as $qty) {
+            if ((int) $qty < 1 || (int) $qty > self::MAX_PER_ROLE) {
+                return __('roster.events.slots');
+            }
+        }
+
+        $ids = array_map('intval', array_keys($slots));
+        $valid = DutyRole::query()->where('branch_id', $branch->id)->active()->whereKey($ids)->count();
+
+        return $valid === count($ids) ? null : __('roster.events.role');
+    }
+}

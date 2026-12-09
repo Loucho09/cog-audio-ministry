@@ -8,7 +8,7 @@
 
 <div>
     <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <p class="min-w-0 break-words font-medium text-text">{{ $event->name }}</p>
+        <p class="min-w-0 break-words font-medium text-text">{{ $event->name }} <x-event-kind-badge :event="$event" class="ml-1 align-middle" /></p>
         <x-duty-status-pill :status="$duty->status" />
     </div>
     <p class="mt-1 text-sm text-text/70">
