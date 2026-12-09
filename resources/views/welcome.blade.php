@@ -45,7 +45,7 @@
     <x-immersive.chapter id="praise" name="His praise" shape="10" labelledby="praise-title">
         <span class="imm-k imm-mono">{{ $n('praise') }} &middot; Why we do it</span>
         <div class="imm-cols imm-end"><div>
-        <h2 id="praise-title">God is good. <span class="imm-gold">Let it be heard.</span></h2>
+        <h2 id="praise-title">God is good. <span class="imm-accent">Let it be heard.</span></h2>
         @if (filled($praise['text'] ?? null))
             <p class="imm-verse">&ldquo;{{ $praise['text'] }}&rdquo;</p>
             @if (filled($praise['reference'] ?? null))

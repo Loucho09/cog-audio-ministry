@@ -1,5 +1,6 @@
 # Login immersive brand exception (`/login` only)
 Date: 2026-12-09. Owner approved. Status: built on `feature/login-immersive`, uncommitted, awaiting owner review.
+Palette superseded 2026-12-09 by [[clean-platinum-theme]] (the cream/gold palette below is no longer used; the rest of this note still applies).
 Related: [[homepage-immersive-3d]], [[homepage-immersive]], [[login-immersive]], [[login-and-dashboard-decisions]], [[homepage-console-brand]]
 
 ## Decision
@@ -25,6 +26,11 @@ This exception covers `/login` ONLY.
 - Phone wordmark smaller. Verse hidden at 600px and below.
 - "Forgot your password?" text kept.
 - Caps-lock warning is text only.
+
+## Update 2026-12-09 (owner choice)
+- Forgot password and reset password now use the same immersive light layout. See [[password-pages-immersive]].
+- The light palette moved to Platinum (`#E4E8ED` page, `#F3F5F8` panels). See [[clean-platinum-theme]]. This replaces the cream/gold light palette above on these pages and on `/` (owner approved 2026-12-09, PR #2).
+- Confirm, verify and change-password pages still keep the console rules.
 
 ## Relation to older notes
 - [[homepage-immersive-3d]] said login keeps the console rules. That is superseded for `/login` only by this note.

@@ -1,4 +1,5 @@
 # Homepage immersive 3D
+Palette superseded 2026-12-09 by [[clean-platinum-theme]] (cream/gold colours below are no longer used).
 Status: built, uncommitted, awaiting owner check (2026-12-08; on `main`)
 Phase: 7 (post-launch design change)
 Goal: Replace the console homepage with the owner-approved immersive 3D design (`docs/design/homepage-immersive/3d.html`), fed by the same real data, without changing any other page.

@@ -1,14 +1,14 @@
 /**
- * Login page background (layouts/guest, immersive variant): drifting gold dust and a soft cross of light on a 2D canvas.
+ * Login page background (layouts/guest, immersive variant): drifting blue dust and a soft cross of light on a 2D canvas.
  * A light stand-in for the homepage three.js stage (docs/design/login-immersive/login.html), loaded by app.js only when
  * the page has [data-imm-dust], after first paint. The form never waits for it.
  * Reduced motion: one still frame (redrawn on resize and theme change). Hidden tab: the loop stops.
- * Colour comes from the --im-gold token (resources/css/immersive.css), so it follows the theme.
+ * Colour comes from the --im-accent token (resources/css/immersive.css), so it follows the theme.
  */
 
 const reduceQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/** "#a16207" or "rgb(161, 98, 7)" -> "161,98,7". */
+/** "#0284c7" or "rgb(2, 132, 199)" -> "2,132,199". */
 function toRgb(value) {
     const v = value.trim();
     const hex = v.match(/^#([0-9a-f]{6})$/i);
@@ -17,7 +17,7 @@ function toRgb(value) {
         return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
     }
     const rgb = v.match(/(\d+)\D+(\d+)\D+(\d+)/);
-    return rgb ? [rgb[1], rgb[2], rgb[3]].join(',') : '161,98,7';
+    return rgb ? [rgb[1], rgb[2], rgb[3]].join(',') : '2,132,199';
 }
 
 export function initLoginDust(canvas) {
@@ -30,14 +30,14 @@ export function initLoginDust(canvas) {
     let h = 0;
     let dpr = 1;
     let pts = [];
-    let gold = '161,98,7';
+    let accent = '2,132,199';
     let dark = false;
     let raf = 0;
     let reduce = reduceQuery().matches;
 
     const readTheme = () => {
         dark = html.classList.contains('dark');
-        gold = toRgb(getComputedStyle(html).getPropertyValue('--im-gold') || '');
+        accent = toRgb(getComputedStyle(html).getPropertyValue('--im-accent') || '');
     };
 
     const size = () => {
@@ -57,9 +57,9 @@ export function initLoginDust(canvas) {
 
     const beam = (x0, y0, x1, y1, alpha) => {
         const g = ctx.createLinearGradient(x0, y0, x1, y1);
-        g.addColorStop(0, `rgba(${gold},0)`);
-        g.addColorStop(0.5, `rgba(${gold},${alpha})`);
-        g.addColorStop(1, `rgba(${gold},0)`);
+        g.addColorStop(0, `rgba(${accent},0)`);
+        g.addColorStop(0.5, `rgba(${accent},${alpha})`);
+        g.addColorStop(1, `rgba(${accent},0)`);
         ctx.strokeStyle = g;
         ctx.lineWidth = 2 * dpr;
         ctx.beginPath();
@@ -79,8 +79,8 @@ export function initLoginDust(canvas) {
         const pulse = reduce ? 1 : 0.85 + 0.15 * Math.sin(t / 1800);
 
         const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, L * 0.45);
-        glow.addColorStop(0, `rgba(${gold},${(dark ? 0.22 : 0.14) * pulse})`);
-        glow.addColorStop(1, `rgba(${gold},0)`);
+        glow.addColorStop(0, `rgba(${accent},${(dark ? 0.22 : 0.14) * pulse})`);
+        glow.addColorStop(1, `rgba(${accent},0)`);
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, w, h);
 
@@ -96,7 +96,7 @@ export function initLoginDust(canvas) {
                 if (p.y < -5) p.y = h + 5;
             }
             const twinkle = reduce ? 0.8 : 0.6 + 0.4 * Math.sin(t / 900 + p.p);
-            ctx.fillStyle = `rgba(${gold},${p.a * (dark ? 1 : 0.6) * twinkle})`;
+            ctx.fillStyle = `rgba(${accent},${p.a * (dark ? 1 : 0.6) * twinkle})`;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fill();
@@ -135,7 +135,7 @@ export function initLoginDust(canvas) {
         reduce = e.matches;
         start();
     });
-    // Theme switch (toggle, device setting): new gold, and a fresh still frame when motion is off.
+    // Theme switch (toggle, device setting): new accent colour, and a fresh still frame when motion is off.
     new MutationObserver(() => {
         const was = dark;
         readTheme();

@@ -4,10 +4,14 @@
     $emailErrors = collect($errors->get('email'));
     $linkExpired = $emailErrors->contains($expiredText);
     $otherEmailErrors = $emailErrors->reject(fn ($message) => $message === $expiredText)->values()->all();
+    $title = $isInvite ? __('Set your password') : __('auth.reset.heading');
 @endphp
 
-<x-guest-layout :title="$isInvite ? __('Set your password') : __('Choose a new password')">
-    <p class="mb-5 text-sm text-text/80">
+{{-- Immersive reset / set password (same look as the login): the panel content. Wordmark, verse, background and top bar
+     come from layouts/guest-immersive. Styles: the "Login page" block in resources/css/immersive.css. --}}
+<x-guest-layout :title="$title" :immersive="true">
+    <h1 id="page-title" class="imm-login-h1">{{ $title }}</h1>
+    <p class="imm-login-lead">
         @if ($isInvite)
             @if ($firstName)
                 {{ __('Hi :name, your application was approved. Choose a password to finish setting up your member account.', ['name' => $firstName]) }}
@@ -15,34 +19,34 @@
                 {{ __('Your application was approved. Choose a password to finish setting up your member account.') }}
             @endif
         @else
-            {{ __('Enter a new password for your account.') }}
+            {{ __('auth.reset.lead') }}
         @endif
         {{ __('auth.why_own_password') }}
     </p>
 
     @if ($linkExpired)
-        <div role="alert" class="mb-5 rounded-console border border-accent-text/40 bg-accent-text/10 px-4 py-3 text-sm text-text">
-            <p class="flex items-start gap-3">
-                <svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-                </svg>
-                <span>
+        <div role="alert" class="imm-login-alert imm-login-alert-error">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
+            <div>
+                <p>
                     @if ($isInvite)
                         {{ __('This link has expired or was already used. Ask your admin to send a new one, or use Forgot password.') }}
                     @else
                         {{ __('This link has expired or was already used.') }}
                     @endif
-                </span>
-            </p>
-            @if (Route::has('password.request'))
-                <a class="mt-2 ml-8 inline-flex min-h-11 items-center rounded-console text-sm font-medium text-primary-dark dark:text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark" href="{{ route('password.request') }}">
-                    {{ $isInvite ? __('Forgot password') : __('Request a new reset link') }}
-                </a>
-            @endif
+                </p>
+                @if (Route::has('password.request'))
+                    <a class="imm-login-link" href="{{ route('password.request') }}">
+                        {{ $isInvite ? __('Forgot password') : __('Request a new reset link') }}
+                    </a>
+                @endif
+            </div>
         </div>
     @endif
 
-    <form method="POST" action="{{ route('password.store') }}" class="space-y-5" data-submit-guard x-data="{ pw: '', confirm: '' }">
+    <form method="POST" action="{{ route('password.store') }}" class="imm-login-form" data-submit-guard x-data="{ pw: '', confirm: '' }">
         @csrf
 
         <!-- Password Reset Token -->
@@ -50,35 +54,60 @@
 
         <!-- Email Address: comes from the link, so it is read-only (still submitted) -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="mt-1 cursor-default bg-background text-text/80" type="email" name="email" :value="old('email', $request->email)" required readonly autocomplete="username" aria-describedby="email-note" />
-            <p id="email-note" class="mt-1 text-xs text-text/70">{{ __('This email comes from your link.') }}</p>
-            <x-input-error :messages="$otherEmailErrors" class="mt-2" />
+            <label for="email" class="imm-login-label">{{ __('Email') }}</label>
+            <input
+                id="email" class="imm-login-input" type="email" name="email" value="{{ old('email', $request->email) }}" required readonly autocomplete="username"
+                @if ($otherEmailErrors) aria-invalid="true" aria-describedby="email-note email-error" @else aria-describedby="email-note" @endif
+            >
+            <p id="email-note" class="imm-login-hint">{{ __('auth.reset.email_note') }}</p>
+            @if ($otherEmailErrors)
+                <ul id="email-error" class="imm-login-error">
+                    @foreach ($otherEmailErrors as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="$isInvite ? __('Password') : __('New password')" />
-            <x-password-input id="password" name="password" required autofocus x-model="pw" aria-describedby="password-hint" />
-            <p id="password-hint" class="mt-1 text-xs text-text/70">{{ __('auth.rules', ['min' => config('ministry.password_min')]).' '.__('auth.rules_example') }}</p>
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+        <!-- New password -->
+        <x-immersive.password-field
+            id="password"
+            name="password"
+            :label="$isInvite ? __('Password') : __('New password')"
+            :hint="__('auth.rules', ['min' => config('ministry.password_min')]).' '.__('auth.rules_example')"
+            :messages="$errors->get('password')"
+            required
+            autofocus
+            x-model="pw"
+        />
 
-        <!-- Confirm Password -->
-        <div>
-            <x-input-label for="password_confirmation" :value="__('Confirm password')" />
-            <x-password-input id="password_confirmation" name="password_confirmation" required x-model="confirm" aria-describedby="match-hint" />
-            <p id="match-hint" aria-live="polite" class="mt-1 min-h-5 text-xs">
-                <span x-show="confirm.length > 0 && pw === confirm" x-cloak class="text-text/80">{{ __('Passwords match') }}</span>
-                <span x-show="confirm.length > 0 && pw !== confirm" x-cloak class="text-accent-text">{{ __("Passwords don't match yet") }}</span>
+        <!-- Confirm password -->
+        <x-immersive.password-field
+            id="password_confirmation"
+            name="password_confirmation"
+            :label="__('Confirm password')"
+            describedby="match-hint"
+            :messages="$errors->get('password_confirmation')"
+            required
+            x-model="confirm"
+        >
+            <p id="match-hint" aria-live="polite" class="imm-login-hint">
+                <span x-show="confirm.length > 0 && pw === confirm" x-cloak>{{ __('Passwords match') }}</span>
+                <span x-show="confirm.length > 0 && pw !== confirm" x-cloak class="imm-login-hint-bad">{{ __("Passwords don't match yet") }}</span>
             </p>
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+        </x-immersive.password-field>
 
-        <div class="flex justify-end pt-2">
-            <x-primary-button class="w-full sm:w-auto" :loading-text="__('Saving…')">
-                {{ $isInvite ? __('Save password and continue') : __('Save new password') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="imm-login-submit group">
+            <x-loading-label :loading-text="__('auth.reset.saving')">
+                <span class="imm-login-submit-label">
+                    {{ $isInvite ? __('Save password and continue') : __('auth.reset.save') }}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
+            </x-loading-label>
+        </button>
     </form>
+
+    <p class="imm-login-foot">
+        <a href="{{ route('login') }}"><span aria-hidden="true">&larr;</span> {{ __('auth.login.back') }}</a>
+    </p>
 </x-guest-layout>

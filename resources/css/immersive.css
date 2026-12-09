@@ -6,17 +6,17 @@
 
 /* ---------- Themes ---------- */
 html.imm-html {
-    /* light: warm paper, ink navy, deep gold */
-    --im-bg: #f4f1ea;
+    /* light: platinum, ink navy, sky blue accent */
+    --im-bg: #e4e8ed;
     --im-ink: #0f172a;
     --im-body: #334155;
     --im-muted: #5b6474;
-    --im-gold: #a16207;
-    --im-gold-text: #8a5306; /* small text on cream: 4.5:1+ */
+    --im-accent: #0284c7;
+    --im-accent-text: #0369a1; /* small text on platinum: 4.5:1+ */
     --im-blue: #0369a1;
     --im-live: #b91c1c;
     --im-line: rgba(15, 23, 42, 0.14);
-    --im-panel: rgba(244, 241, 234, 0.78);
+    --im-panel: rgba(243, 245, 248, 0.78);
     --im-panel-b: rgba(15, 23, 42, 0.1);
     --im-chip: rgba(15, 23, 42, 0.05);
     --im-btn-bg: #0f172a;
@@ -30,21 +30,21 @@ html.imm-html {
 }
 
 html.imm-html.dark {
-    /* dark: night navy, warm white, gold light */
-    --im-bg: #04060c;
-    --im-ink: #f5f1e8;
+    /* dark: navy, cool white, sky blue light */
+    --im-bg: #0b1120;
+    --im-ink: #e2e8f0;
     --im-body: #c9ced8;
     --im-muted: #8b93a3;
-    --im-gold: #f4c978;
-    --im-gold-text: #f4c978;
-    --im-blue: #5cc8ff;
+    --im-accent: #38bdf8;
+    --im-accent-text: #38bdf8;
+    --im-blue: #7dd3fc;
     --im-live: #fecaca;
-    --im-line: rgba(245, 241, 232, 0.14);
-    --im-panel: rgba(6, 9, 18, 0.62);
-    --im-panel-b: rgba(245, 241, 232, 0.1);
-    --im-chip: rgba(245, 241, 232, 0.06);
-    --im-btn-bg: #f5f1e8;
-    --im-btn-ink: #0b0d12;
+    --im-line: rgba(226, 232, 240, 0.14);
+    --im-panel: rgba(11, 17, 32, 0.62);
+    --im-panel-b: rgba(226, 232, 240, 0.1);
+    --im-chip: rgba(226, 232, 240, 0.06);
+    --im-btn-bg: #e2e8f0;
+    --im-btn-ink: #0b1120;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -78,7 +78,7 @@ html.imm-html.dark {
 }
 
 .imm :focus-visible {
-    outline: 2px solid var(--im-gold);
+    outline: 2px solid var(--im-accent);
     outline-offset: 3px;
 }
 
@@ -177,7 +177,7 @@ html.imm-html.dark {
 }
 
 .imm-nav a:hover {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
 }
 
 @media (min-width: 1180px) {
@@ -214,7 +214,7 @@ html.imm-html.dark {
 }
 
 .imm-pill:hover {
-    border-color: var(--im-gold);
+    border-color: var(--im-accent);
 }
 
 .imm-pill.imm-ic {
@@ -296,7 +296,7 @@ html.imm-html.dark {
 
 .imm-rail a.imm-on i {
     width: 30px;
-    background: var(--im-gold);
+    background: var(--im-accent);
 }
 
 .imm-rail a:hover span,
@@ -380,7 +380,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-k {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
     display: block;
     margin-bottom: 16px;
 }
@@ -409,8 +409,8 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     color: var(--im-muted);
 }
 
-.imm-gold {
-    color: var(--im-gold);
+.imm-accent {
+    color: var(--im-accent);
 }
 
 .imm-blue {
@@ -495,7 +495,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     font-family: 'Allison', cursive;
     font-weight: 400;
     font-size: clamp(62px, 16vw, 170px);
-    color: var(--im-gold);
+    color: var(--im-accent);
     transform: rotate(-6deg) translateY(0.12em);
     margin-left: -0.04em;
     display: inline-block;
@@ -510,7 +510,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 .imm-verse-h {
     max-width: 44ch;
     margin-top: 14px;
-    border-left: 2px solid var(--im-gold);
+    border-left: 2px solid var(--im-accent);
     padding-left: 14px;
     font-style: italic;
     color: var(--im-ink);
@@ -585,7 +585,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-btn:hover {
-    border-color: var(--im-gold);
+    border-color: var(--im-accent);
 }
 
 @media (max-width: 767px) {
@@ -698,7 +698,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--im-gold);
+    background: var(--im-accent);
     flex: none;
 }
 
@@ -749,7 +749,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-vm .imm-mono {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
     font-size: 11px;
 }
 
@@ -980,7 +980,7 @@ html.dark .imm-next .imm-live {
 }
 
 .imm-note .imm-pin {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
 }
 
 .imm-note h3 {
@@ -1085,16 +1085,16 @@ html.dark .imm-next .imm-live {
 }
 
 .imm-cchips button:hover {
-    border-color: var(--im-gold);
+    border-color: var(--im-accent);
 }
 
 .imm-cchips button[aria-pressed='true'] {
-    border-color: var(--im-gold);
-    box-shadow: 0 0 0 1px var(--im-gold);
+    border-color: var(--im-accent);
+    box-shadow: 0 0 0 1px var(--im-accent);
 }
 
 .imm-cchips button:focus-visible {
-    outline: 2px solid var(--im-gold);
+    outline: 2px solid var(--im-accent);
     outline-offset: 2px;
 }
 
@@ -1140,7 +1140,7 @@ html.dark .imm-gmap iframe {
 }
 
 .imm-cbox.imm-cbox-main {
-    border-color: var(--im-gold);
+    border-color: var(--im-accent);
 }
 
 .imm-pvh {
@@ -1199,7 +1199,7 @@ html.dark .imm-gmap iframe {
 }
 
 .imm-cbox a.imm-dir:focus-visible {
-    outline: 2px solid var(--im-gold);
+    outline: 2px solid var(--im-accent);
     outline-offset: 2px;
 }
 
@@ -1278,8 +1278,8 @@ html.dark .imm-gmap iframe {
     left: 10px;
     bottom: 10px;
     max-width: calc(100% - 20px);
-    background: rgba(4, 6, 12, 0.72);
-    color: #f5f1e8;
+    background: rgba(11, 17, 32, 0.72);
+    color: #e2e8f0;
     padding: 6px 10px;
     border-radius: 6px;
     font-size: 11px;
@@ -1422,7 +1422,7 @@ html.dark .imm-gmap iframe {
     position: absolute;
     inset: -6px;
     border-radius: 999px;
-    border: 1px solid var(--im-gold);
+    border: 1px solid var(--im-accent);
     animation: imm-halo 2.4s infinite var(--im-ease);
     pointer-events: none;
 }
@@ -1454,7 +1454,7 @@ html.dark .imm-gmap iframe {
 }
 
 .imm-steps .imm-mono {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
     font-size: 11px;
 }
 
@@ -1507,7 +1507,7 @@ html.dark .imm-gmap iframe {
 }
 
 .imm-contact a:hover {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
 }
 
 .imm-map {
@@ -1553,7 +1553,7 @@ html.dark .imm-gmap iframe {
 }
 
 .imm-footer a:hover {
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
 }
 
 /* ---------- Phone: text low, the scene above it ---------- */
@@ -1606,11 +1606,11 @@ html.imm-no3d .imm-gl {
 
 /* ---------- Roomy cards (owner-approved 2026-12-08): sections fit their content, wide glass cards at 50% ---------- */
 html.imm-html {
-    --im-panel: rgba(250, 248, 243, 0.5);
+    --im-panel: rgba(243, 245, 248, 0.5);
 }
 
 html.imm-html.dark {
-    --im-panel: rgba(6, 9, 18, 0.5);
+    --im-panel: rgba(11, 17, 32, 0.5);
 }
 
 .imm-ch,
@@ -1765,12 +1765,12 @@ html.imm-html.dark {
 /* inner boxes hold the small text, so they are more solid than the 50% card */
 html.dark .imm-panel {
     --im-muted: #a3abb9;
-    --im-chip: rgba(6, 9, 18, 0.62);
+    --im-chip: rgba(11, 17, 32, 0.62);
 }
 
 html:not(.dark) .imm-panel {
     --im-muted: #4b5563;
-    --im-chip: rgba(250, 248, 243, 0.7);
+    --im-chip: rgba(243, 245, 248, 0.7);
 }
 
 @media (max-width: 1023px) {
@@ -1820,19 +1820,19 @@ html:not(.dark) .imm-panel {
 
 /* ---------- Join the team: running light + OPEN (owner-approved; stays animated even with reduced motion) ---------- */
 .imm-jbtn {
-    --jt: #8a662033;
-    --jc1: #8a6620;
-    --jc2: #c8901e;
-    --jtip: #ffd36b;
-    --jface: #fffdf7;
-    --jink: #1a1408;
-    --jarrow: #8a6620;
-    --jfill: #c8901e;
-    --jfill-ink: #1a1408;
+    --jt: #0369a133;
+    --jc1: #0369a1;
+    --jc2: #0284c7;
+    --jtip: #7dd3fc;
+    --jface: #ffffff;
+    --jink: #0f172a;
+    --jarrow: #0369a1;
+    --jfill: #0ea5e9; /* hover fill: ink text 6.4:1 (#0284c7 would be 4.4:1) */
+    --jfill-ink: #0f172a;
     --jopen: #b91c1c;
-    --jdiv: #8a662055;
-    --jgap: #f4f1ea;
-    --jring: #8a6620;
+    --jdiv: #0369a155;
+    --jgap: #e4e8ed;
+    --jring: #0369a1;
     --jhalo: 0;
     position: relative;
     isolation: isolate;
@@ -1853,19 +1853,19 @@ html:not(.dark) .imm-panel {
 }
 
 html.dark .imm-jbtn {
-    --jt: #d4a44026;
-    --jc1: #d4a440;
-    --jc2: #ffe6a8;
+    --jt: #38bdf826;
+    --jc1: #38bdf8;
+    --jc2: #bae6fd;
     --jtip: #ffffff;
-    --jface: #0b0e16;
-    --jink: #f5f1e8;
-    --jarrow: #e5be6a;
-    --jfill: #e5be6a;
-    --jfill-ink: #04060c;
+    --jface: #0f172a;
+    --jink: #e2e8f0;
+    --jarrow: #38bdf8;
+    --jfill: #38bdf8;
+    --jfill-ink: #0b1120;
     --jopen: #fca5a5;
-    --jdiv: #d4a44055;
-    --jgap: #04060c;
-    --jring: #e5be6a;
+    --jdiv: #38bdf855;
+    --jgap: #0b1120;
+    --jring: #38bdf8;
     --jhalo: 0.08;
 }
 
@@ -1905,7 +1905,7 @@ html.dark .imm-jbtn {
     inset: -6px;
     border-radius: 12px;
     z-index: -3;
-    background: #d4a440;
+    background: #38bdf8;
     opacity: var(--jhalo);
     transition: opacity 0.3s;
     pointer-events: none;
@@ -2124,15 +2124,15 @@ html.imm-html.tfade .imm-readout span {
 
 /* ---------- Login page (layouts/guest-immersive + auth/login; docs/design/login-immersive/login.html) ---------- */
 .imm-login {
-    --im-login-panel: rgba(244, 241, 234, 0.78);
+    --im-login-panel: rgba(243, 245, 248, 0.78);
     --im-login-field: rgba(255, 255, 255, 0.72);
     /* Field outline: 3:1 against the panel (WCAG non-text contrast). */
     --im-login-field-b: color-mix(in srgb, var(--im-ink) 45%, transparent);
 }
 
 html.dark .imm-login {
-    --im-login-panel: rgba(6, 9, 18, 0.62);
-    --im-login-field: rgba(6, 9, 18, 0.55);
+    --im-login-panel: rgba(11, 17, 32, 0.62);
+    --im-login-field: rgba(11, 17, 32, 0.55);
     --im-login-field-b: color-mix(in srgb, var(--im-ink) 42%, transparent);
 }
 
@@ -2167,7 +2167,7 @@ html.dark .imm-login {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--im-gold);
+    background: var(--im-accent);
     flex: none;
 }
 
@@ -2242,7 +2242,7 @@ html.dark .imm-login {
     font-size: 15px;
 }
 
-/* Alerts: session status (gold) and throttle (red, same as the homepage LIVE red) */
+/* Alerts: session status (blue) and throttle (red, same as the homepage LIVE red) */
 .imm-login-alert {
     display: flex;
     align-items: flex-start;
@@ -2250,8 +2250,8 @@ html.dark .imm-login {
     margin-top: 20px;
     padding: 12px 16px;
     border-radius: 12px;
-    border: 1px solid color-mix(in srgb, var(--im-gold) 55%, transparent);
-    background: color-mix(in srgb, var(--im-gold) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--im-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--im-accent) 10%, transparent);
     color: var(--im-ink);
     font-size: 14px;
     font-weight: 500;
@@ -2262,7 +2262,7 @@ html.dark .imm-login {
     height: 20px;
     flex: none;
     margin-top: 1px;
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
 }
 
 .imm-login-alert.imm-login-alert-error {
@@ -2319,9 +2319,9 @@ html.dark .imm-login {
 }
 
 .imm-login .imm-login-input:focus {
-    border-color: var(--im-gold);
+    border-color: var(--im-accent);
     box-shadow: none;
-    outline: 2px solid var(--im-gold);
+    outline: 2px solid var(--im-accent);
     outline-offset: 2px;
 }
 
@@ -2373,6 +2373,34 @@ html.dark .imm-login {
     color: var(--im-live);
 }
 
+/* Helper text under a field (password rules, "passwords match", read-only email note) */
+.imm-login-hint {
+    margin-top: 8px;
+    min-height: 1.25rem;
+    font-size: 13px;
+    color: var(--im-body);
+}
+
+.imm-login-hint-bad {
+    color: var(--im-live);
+}
+
+/* Read-only field (the email on the reset page comes from the link) */
+.imm-login .imm-login-input[readonly] {
+    color: var(--im-body);
+    cursor: default;
+}
+
+/* Heading inside an alert (forgot password: "Check your email"). Scoped under .imm so it beats `.imm h2`. */
+.imm .imm-login-alert-title {
+    letter-spacing: normal;
+    line-height: 1.3;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--im-ink);
+    margin-bottom: 2px;
+}
+
 .imm-login-row {
     display: flex;
     justify-content: space-between;
@@ -2398,12 +2426,12 @@ html.dark .imm-login {
     border-radius: 5px;
     border: 1px solid var(--im-login-field-b);
     background-color: var(--im-login-field);
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
     box-shadow: none;
 }
 
 html.dark .imm-login .imm-login-check input:checked {
-    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b0d12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b1120' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
 }
 
 .imm-login .imm-login-check input:checked {
@@ -2417,7 +2445,7 @@ html.dark .imm-login .imm-login-check input:checked {
 }
 
 .imm-login .imm-login-check input:focus-visible {
-    outline: 2px solid var(--im-gold);
+    outline: 2px solid var(--im-accent);
     outline-offset: 2px;
 }
 
@@ -2427,7 +2455,7 @@ html.dark .imm-login .imm-login-check input:checked {
     min-height: 44px;
     font-size: 14px;
     font-weight: 600;
-    color: var(--im-gold-text);
+    color: var(--im-accent-text);
     text-decoration: none;
     text-underline-offset: 4px;
 }

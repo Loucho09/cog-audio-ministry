@@ -29,6 +29,7 @@
         </script>
 
         <title>{{ $__env->yieldContent('status') }} {{ $__env->yieldContent('heading') }} | {{ $siteName }}</title>
+        <x-site.favicons />
         <meta name="description" content="{{ $siteName }}, {{ $subheader }}.">
 
         <!-- Fonts: self-hosted (see app.css). Only the faces these pages use are preloaded. -->
