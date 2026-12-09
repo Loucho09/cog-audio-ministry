@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use App\Notifications\QueuedResetPassword;
 use App\Notifications\WelcomeSetPassword;
@@ -276,6 +277,49 @@ test('a successful invite reset redirects to login with the success status', fun
         'password_confirmation' => 'new-Password-123',
     ])->assertRedirect(route('login'))
         ->assertSessionHas('status', 'Your password is set. Log in with your email and new password.');
+});
+
+test('setting a password from the welcome link marks the account active', function () {
+    $user = User::factory()->unverified()->create();
+    $token = Password::broker('invites')->createToken($user);
+
+    $this->post('/reset-password', [
+        'token' => InviteToken::wrap($token),
+        'email' => $user->email,
+        'password' => 'new-Password-123',
+        'password_confirmation' => 'new-Password-123',
+    ])->assertRedirect(route('login'));
+
+    expect($user->refresh()->email_verified_at)->not->toBeNull()
+        ->and(UserResource::statusOf($user))->toBe('Active');
+});
+
+test('a normal reset link also marks an unverified account active', function () {
+    $user = User::factory()->unverified()->create();
+    $token = Password::createToken($user);
+
+    $this->post('/reset-password', [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'new-Password-123',
+        'password_confirmation' => 'new-Password-123',
+    ])->assertRedirect(route('login'));
+
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
+});
+
+test('a reset keeps the original verified date', function () {
+    $verifiedAt = now()->subMonth()->startOfSecond();
+    $user = User::factory()->create(['email_verified_at' => $verifiedAt]);
+
+    $this->post('/reset-password', [
+        'token' => Password::createToken($user),
+        'email' => $user->email,
+        'password' => 'new-Password-123',
+        'password_confirmation' => 'new-Password-123',
+    ]);
+
+    expect($user->refresh()->email_verified_at->equalTo($verifiedAt))->toBeTrue();
 });
 
 test('the email field on the reset page is read-only', function () {
