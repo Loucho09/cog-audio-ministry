@@ -137,3 +137,13 @@ describe('admin visibility', function () {
         expect($this->member->refresh()->phone)->toBe('+639171234567');
     });
 });
+
+test('a phone sent as a list is rejected with a validation error, not a server error', function () {
+    $this->member->update(['phone' => '+639181112222']);
+
+    $this->actingAs($this->member)->patch(route('settings.phone.update'), ['phone' => ['09171234567']])
+        ->assertRedirect(route('settings.edit').'#contact')
+        ->assertSessionHasErrorsIn('phone', 'phone');
+
+    expect($this->member->refresh()->phone)->toBe('+639181112222');
+});

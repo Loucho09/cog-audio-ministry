@@ -99,7 +99,8 @@ class NewPasswordController extends Controller
                 : __('Your password has been reset. Log in with your new password.'));
         }
 
-        $message = $status == Password::INVALID_TOKEN
+        // Unknown email and bad token get the same answer, so this page never reveals who has an account.
+        $message = in_array($status, [Password::INVALID_TOKEN, Password::INVALID_USER], true)
             ? __('This link has expired or was replaced by a newer one. Please request a new link, or ask your admin.')
             : __($status);
 
