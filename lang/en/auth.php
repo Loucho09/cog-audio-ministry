@@ -24,6 +24,26 @@ return [
         'home' => 'Home',
         'time_left' => 'Time left:',
         'caps_lock' => 'Caps Lock is on.',
+        'back' => 'Back to log in',
+    ],
+
+    // Forgot password page (immersive design, resources/views/auth/forgot-password.blade.php).
+    'forgot' => [
+        'heading' => 'Forgot your password?',
+        'lead' => "Type the email on your account and we'll send you a link to choose a new one.",
+        'sent_heading' => 'Check your email',
+        'send' => 'Send reset link',
+        'send_again' => 'Send again',
+        'sending' => 'Sending…',
+    ],
+
+    // Reset / set password page (immersive design, resources/views/auth/reset-password.blade.php).
+    'reset' => [
+        'heading' => 'Choose a new password',
+        'lead' => 'Enter a new password for your account.',
+        'email_note' => 'This email comes from your link.',
+        'save' => 'Save new password',
+        'saving' => 'Saving…',
     ],
 
     // Friendly password errors (used by the change-password and set-password forms).
