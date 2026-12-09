@@ -182,9 +182,10 @@ function initThemeSwitch(root) {
             if (busy) return;
             const dark = !html.classList.contains('dark');
 
-            // Motion off, no View Transitions, or an embedded Electron browser (VS Code's built-in browser crashes its
-            // render process on repeated snapshot transitions over the WebGL canvas): a calm crossfade.
-            if (reduce() || !document.startViewTransition || /Electron\//.test(navigator.userAgent)) {
+            // Motion off, no View Transitions, an embedded Electron browser (VS Code's built-in browser), or Brave: these
+            // crash their render process (Brave: "Aw, Snap! STATUS_BREAKPOINT") on repeated snapshot transitions over the
+            // WebGL canvas, so they get a calm crossfade. Brave sets navigator.brave; its user agent looks like Chrome.
+            if (reduce() || !document.startViewTransition || /Electron\//.test(navigator.userAgent) || 'brave' in navigator) {
                 html.classList.add('tfade');
                 setTheme(dark);
                 setTimeout(() => html.classList.remove('tfade'), 450);
