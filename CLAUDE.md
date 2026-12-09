@@ -44,7 +44,7 @@ Goal: take this project from first commit to a live, maintained production site.
 - Before any task, read `brain/00-Index.md`, then only the notes relevant to the task.
 - `brain/Roadmap.md` = phases and status. `brain/Features/` = one spec per feature. `brain/Decisions/` = why we chose things. `brain/Tasks/Backlog.md` = parked ideas.
 - Use [[wikilinks]]. Never delete notes; mark them obsolete.
-- After finishing work, update the brain (delegate to `brain-keeper`).
+- After finishing work, update the brain (delegate to `brain-keeper`), then commit those brain notes on their own (`docs(brain): …`) once tests and Pint pass.
 
 ## Safety rules (AI-assisted coding)
 - **Plan first:** For any change touching more than one file, propose a plan first and wait for my approval.
@@ -147,7 +147,7 @@ When the user asks for something new, mid-project or after launch, follow these 
 3. **Write a mini spec** in `brain/Features/<feature-name>.md`: goal, who uses it, screens/routes, data changes, permissions, out of scope.
 4. **Slice it.** Break it into small tasks, each touching about 5 files or fewer and finishable in one sitting. List them in `brain/Tasks/`.
 5. **Get a go-ahead** on the plan before large changes.
-6. **Build one slice at a time** with the right subagent. Finish, test, and commit each slice before the next.
+6. **Build one slice at a time** with the right subagent. Finish and test each slice before the next; leave it uncommitted so the owner can check the diff, and commit only when the owner says "commit" or at feature end.
 7. **Review and record** with `reviewer` and `brain-keeper`.
 
 Rules that prevent overload:
@@ -185,4 +185,5 @@ Notes / decisions: [[link]]
 - Before building a feature, state the plan in 3-5 bullets and wait for confirmation.
 - Explain new Laravel concepts (e.g. Policies, Filament resources, queues) briefly the first time they appear.
 - At the end of each phase: say what was built, how to check it in the browser, and which TODO placeholders remain. Update the "Current phase" line at the top of this file.
+- During long work (full test suite, subagents, multi-slice runs), post a short progress update about every 30 minutes and when it finishes, without being asked.
 - When unsure about a ministry decision (admin names, content, approvals), ask the owner instead of guessing.
