@@ -293,3 +293,20 @@ it('does not mention a branch head on the expired reset page', function () {
         ->assertOk()
         ->assertDontSee('branch head');
 });
+
+test('reset password gives the same error for an unknown email and a bad token', function () {
+    $user = User::factory()->create();
+    $post = fn (string $email) => $this->from('/reset-password/bogus')->post('/reset-password', [
+        'token' => 'bogus-token',
+        'email' => $email,
+        'password' => 'new-Password-123',
+        'password_confirmation' => 'new-Password-123',
+    ]);
+
+    $post($user->email)->assertSessionHasErrors('email');
+    $known = session('errors')->get('email');
+
+    $post('nobody-here@example.org')->assertSessionHasErrors('email');
+
+    expect(session('errors')->get('email'))->toBe($known);
+});

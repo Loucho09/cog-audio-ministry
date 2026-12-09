@@ -27,5 +27,10 @@ This exception covers `/login` ONLY.
 - "Forgot your password?" text kept.
 - Caps-lock warning is text only.
 
+## Update 2026-12-09 (owner choice)
+- Forgot password and reset password now use the same immersive light layout. See [[password-pages-immersive]].
+- The light palette moved to Platinum (`#E4E8ED` page, `#F3F5F8` panels). See [[clean-platinum-theme]]. This replaces the cream/gold light palette above on these pages and on `/` (owner approved 2026-12-09, PR #2).
+- Confirm, verify and change-password pages still keep the console rules.
+
 ## Relation to older notes
 - [[homepage-immersive-3d]] said login keeps the console rules. That is superseded for `/login` only by this note.

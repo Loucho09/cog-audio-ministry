@@ -1,7 +1,7 @@
 @props([
     // Shown as the card heading (h1) and in the page <title>. Null falls back to the ministry name.
     'title' => null,
-    // Opt-in immersive variant (homepage look: platinum light or navy, blue dust, frosted panel). Used by login only;
+    // Opt-in immersive variant (homepage look: platinum light or navy, blue dust, frosted panel). Used by login, forgot password and reset password;
     // rendered by layouts/guest-immersive. The other auth pages keep the plain card below.
     'immersive' => false,
     // Short page description for the meta tag. Null falls back to the ministry name.
@@ -27,6 +27,8 @@
         <x-site.theme-script />
 
         <title>{{ $pageTitle }}</title>
+
+        <x-site.favicons />
         <meta name="description" content="{{ $description ?? $siteName.', '.config('ministry.subheader').'.' }}">
 
         <!-- Fonts -->
