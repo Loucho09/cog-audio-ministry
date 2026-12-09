@@ -40,7 +40,14 @@ class DemoUserSeeder extends Seeder
             ['name' => $name, 'password' => Hash::make('password')],
         );
 
-        $user->forceFill(['branch_id' => $branch?->id, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $user->forceFill(['branch_id' => $branch?->id, 'email_verified_at' => $user->email_verified_at ?? now()]);
+
+        // Demo logins skip the "secure your account" step: a confirmed recovery email (brain/Features/recovery-email.md).
+        if ($user->recovery_email === null) {
+            $user->forceFill(['recovery_email' => 'recovery-'.$email, 'recovery_email_verified_at' => now()]);
+        }
+
+        $user->save();
         $user->syncRoles([$role]);
     }
 }
