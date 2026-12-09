@@ -13,3 +13,10 @@ Related: [[dark-mode]], [[homepage-immersive-3d]], [[login-immersive-exception]]
 
 ## Trade-off
 - Brave users get a plain crossfade, not the View Transition. Other browsers are unchanged.
+
+## Shipping
+- Branch `hotfix/brave-theme-crash`, commit `1fb309c` "fix(home): plain crossfade theme switch in Brave to stop render crash".
+- Change: `initThemeSwitch` in `resources/js/immersive/index.js` adds `|| 'brave' in navigator` to the crossfade fallback condition.
+- Fast-forward merged into `main` by the owner and pushed. `origin/main` = `1fb309c`.
+- No PHP tests cover it (JS-only). Checked by the owner in Brave.
+- Note (resolved 2026-12-09, PR #2 merged as `bff309a`): `main` did not yet have test fix `2ef047d` (trusted-hosts / HSTS test isolation). That lives on `feature/clean-platinum-theme` ([[clean-platinum-theme]]).
