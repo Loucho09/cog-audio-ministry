@@ -17,6 +17,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[phase-order-roles-before-applications]]: why Phase 2 (roles) comes before Phase 3 (applications)
 - [[clean-platinum-theme]]: `/` and `/login` use the H Platinum light palette (#E4E8ED bg, blue accent), supersedes the cream/gold palette of [[homepage-immersive-3d]] and [[login-immersive-exception]]; pushed on `feature/clean-platinum-theme`, PR #2 open against main, NOT merged, owner review and merge blockers pending (2026-12-09, https://github.com/Loucho09/cog-audio-ministry/pull/2)
 - [[login-immersive-exception]]: `/login` follows the immersive look (cream/gold palette superseded by [[clean-platinum-theme]]), login only; other auth pages keep console rules (2026-12-09)
+- [[recovery-email-decisions]]: recovery email owner choices (2026-12-09): no 2FA now, `security_events` table, Settings security section, accepted risks
 - [[package-filament]]: admin panel framework, approved 2026-11-23
 - [[package-spatie-permission]]: roles and permissions, approved 2026-11-23
 - [[package-breeze]]: authentication scaffolding, approved 2026-11-23
@@ -118,6 +119,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[mobile-pass-judgment-calls]]: mobile pass calls (menu background token, py-24 rhythm kept, backdrop tap inert, gallery pin rule) (2026-12-05; owner to confirm on phone)
 - [[lazy-alpine-roots]]: homepage join form and gallery lightbox start with `x-ignore`, wake on near-viewport, touch, focus, click or `#join`/`?role`; no new package (2026-12-05, `feature/mobile-perf`)
 - [[security-audit-skill-and-ai-safety-rules]]: Cloudflare security-audit skill at project level, AI safety rules in `CLAUDE.md`, `.env.*` and DB dumps ignored, write-route throttles; branch `chore/ai-safety-rules`, not merged (2026-12-05)
+- [[event-kinds]]: events have a kind (regular, special, ministry); only regular events link to a weekly service; ministry host list in config (2026-12-09)
 - [[brave-theme-crash-fix]]: Brave crashed on rapid theme clicks (View Transition over WebGL); plain crossfade in Brave (2026-12-09, commit 1fb309c on main)
 
 ## Features
@@ -177,7 +179,10 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[app-redesign-v14]]: V14 "mix" restyle of member pages, `/roster` and the whole `/admin` panel (S1-S7 done 2026-12-08 on `feature/app-redesign-v14`, not merged; owner browser check pending; log [[app-redesign-v14-log]])
 - [[mobile-header-login]]: homepage header below 768px shows one Login (guest) or Dashboard (signed-in) pill instead of Join (Phase 7, done 2026-12-09, commit 1980451 on `feature/mobile-header-login`, not merged; open questions in [[Backlog]])
 - [[login-immersive]]: `/login` immersive redesign (Phase 7 post-launch UX, built on `feature/login-immersive` 2026-12-09, uncommitted, owner review pending; decision [[login-immersive-exception]])
+- [[simple-roster]]: simple roster (Phase 7 post-launch UX): event kinds, Add event sheet on `/roster`, step cards, seat sheet with Remove and Change person; done 2026-12-09 on `feature/simple-roster` (768bc7a, 14cf5ba), PR #5 open against `feature/member-phone`: https://github.com/Loucho09/cog-audio-ministry/pull/5, not merged (owner merges); tasks in [[simple-roster-tasks]]; decision [[event-kinds]]
 - [[password-pages-immersive]]: forgot and reset password pages in the immersive Platinum layout, shared password field, favicon on every layout (Phase 7 post-launch UX, commit 151b6dd on `feature/clean-platinum-theme`, PR #2 open, not merged; owner phone smoke test pending)
+- [[recovery-email]]: second verified recovery email, "Secure your account" setup, forgot password to both emails, admin clear action (Phase 7 post-launch, done 2026-12-09, shipped with the phone in PR #4 open: https://github.com/Loucho09/cog-audio-ministry/pull/4, not merged (owner merges); decisions [[recovery-email-decisions]])
+- [[member-phone]]: optional Philippine contact number on the account, visible to branch admin and super-admin, view-only in `/admin` (Phase 7 post-launch, done 2026-12-09 on `feature/member-phone`, browser-checked, PR #4 open: https://github.com/Loucho09/cog-audio-ministry/pull/4, not merged (owner merges); decision [[member-phone-contact-only]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

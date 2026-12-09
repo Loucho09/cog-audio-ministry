@@ -30,7 +30,8 @@
         <h3 id="duty-card-{{ $duty->id }}" class="mt-1 text-xl font-bold tracking-tight text-text">
             <time datetime="{{ $event->starts_at->toIso8601String() }}">{{ $start->format('D M j · g:i A') }}</time>
         </h3>
-        <p class="mt-1 text-sm text-text">{{ $event->name }} · {{ $duty->dutyRole->name }} · {{ __('terms.duty_card.arrive', ['time' => $arrive]) }}</p>
+        <x-event-kind-badge :event="$event" class="mt-1" />
+        <p class="mt-1 text-sm text-text">{{ $event->name }} ·{{ $duty->dutyRole->name }} · {{ __('terms.duty_card.arrive', ['time' => $arrive]) }}</p>
         <p class="mt-0.5 font-mono text-xs uppercase tracking-[0.12em] text-muted">{{ $event->branch->name }}</p>
 
         <div class="mt-4 grid gap-3 sm:grid-cols-2">

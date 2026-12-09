@@ -358,3 +358,21 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - b. Wording: mobile pill says "Login", desktop says "Log in". Unify?
 - c. Signed-in browser check of the mobile header is pending (needs `php artisan db:seed` locally). Only the test covers it so far.
 - d. Stray untracked `tests/Feature/Tmp/HstsProbeTest.php` debug file (repo `tests/Feature/Tmp/`). Owner to delete. DONE 2026-12-09: owner deleted it.
+
+## Recovery email follow-ups (added 2026-12-09; see [[recovery-email]], [[recovery-email-decisions]])
+- a. 2FA for admins. Filament MFA needs `pragmarx/google2fa`: a new package, ask the owner first and note the reason in `Decisions/`.
+- b. Tagalog copy for `lang/en/security.php` (English only today; Tagalog falls back to English).
+- c. Delete the unused `resources/views/auth/change-password.blade.php`. Needs owner OK (delete).
+- d. Let users remove their own recovery email (today only the admin "Clear" action and the Settings change flow exist; check the policy and the audit event first).
+- e. Show recent security events in `/settings` (table `security_events` already exists).
+- f. Verify route still uses `throttle:6,1` per IP. Consider a named limiter (like `recovery-email`) so the counter is not shared with other routes.
+- g. Local `.env` has `APP_ENV=production`, so migration `2026_12_09_100000_add_recovery_email_to_users_table` is still pending locally. Run it (with a backup) before the local browser check.
+
+## Simple roster follow-ups (added 2026-12-09; see [[simple-roster]])
+- a. Month roster view ("event roster", Kyle's request, like Romel's December Excel sheet): one table per Sunday, duty roles as rows, the day's services as columns (Main slot / Mid slot), names in cells, empty cells visible. Read-only first, then printable and shareable. Owner questions: is "Preacher" in scope (not an audio duty today)? Are Main and Mid two separate services in `services`? Real role names: Mix man, Wing man, Stage tech, GB Sanc, Overflow, Runner, Broadcast, Live segment.
+- b. Picker without a page reload (v2 of the board).
+- c. Kyle's "naubos yung FOH roles": in `/admin` a role can be picked once per event, so a second person goes in "How many people?". The new Add event sheet uses − / + steppers, which removes that confusion.
+- d. Owner to delete the stray `tests/Feature/Roster/TmpDebugTest.php` (agent delete was blocked). Needs owner OK (delete).
+- e. Pre-existing order-dependent error: `tests/Feature/RecoveryEmail/SecureAccountFlowTest.php:233` calls `security()`, which is defined only in `AccountSecurityTest.php` (seen since commit 7daf632). Move the helper to a shared place or inline it.
+- f. Confirm the real host ministry list with Kyle (placeholder in `config('ministry.host_ministries')`: Youth, Women's, Men's, Kids, Music, Other). Owner TODO.
+- g. Regular event from a service was not clicked in the browser check (Trece has no services). Check on Dasma before launch.

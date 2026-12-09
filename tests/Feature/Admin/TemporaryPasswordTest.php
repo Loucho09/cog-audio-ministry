@@ -11,6 +11,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -171,12 +172,15 @@ it('verifies the email of a user created with a temporary password so the full f
     $this->post('/login', ['email' => 'flow@example.test', 'password' => 'Temp-Pass-12345']);
     $this->assertAuthenticatedAs($user);
 
-    $this->get('/dashboard')->assertOk()->assertSee('temporary password');
-    $this->post(route('password.change.store'), [
+    // Hard block until secured (brain/Features/recovery-email.md): step 1 password, then the member skips step 2.
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response('')]);
+    $this->get('/dashboard')->assertRedirect(route('security.setup'));
+    $this->post(route('security.setup.password'), [
         'current_password' => 'Temp-Pass-12345',
         'password' => 'Brand-new-Pass-9',
         'password_confirmation' => 'Brand-new-Pass-9',
-    ])->assertRedirect(route('dashboard'));
+    ])->assertRedirect(route('security.setup'));
+    $this->post(route('security.setup.skip'))->assertRedirect(route('dashboard'));
     $this->get('/dashboard')->assertOk();
 });
 

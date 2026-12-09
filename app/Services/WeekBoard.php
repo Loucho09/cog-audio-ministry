@@ -13,6 +13,7 @@ use App\Models\Event;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Notifications\DutyAssigned;
+use App\Notifications\DutyRemoved;
 use App\Support\CopyWeekResult;
 use App\Support\Seat;
 use App\Support\WeekView;
@@ -20,6 +21,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -100,6 +103,7 @@ class WeekBoard
             needsSomeone: $seats->filter(fn (Seat $seat) => $seat->needsSomeone())->count(),
             unsent: $this->unsentDuties($admin, $branch, $monday)->count(),
             covers: $covers,
+            totalSeats: $seats->count(),
         );
     }
 
@@ -251,6 +255,44 @@ class WeekBoard
                 throw new RosterRuleViolation("This can't be undone any more.");
             }
         });
+    }
+
+    /**
+     * Takes a person (member or guest) off a seat before the event starts. Uses DutyRosterService::remove, so the row is
+     * locked and any open or claimed cover request on it goes with it (the duty_swaps FK cascades), and declined or
+     * swapped rows stay as a record. A member who was already told gets a queued DutyRemoved notice; everyone else is silent.
+     *
+     * @throws AuthorizationException when the policy says no (members, another branch)
+     * @throws ValidationException once the event has started
+     * @throws RosterRuleViolation for a declined or swapped duty
+     */
+    public function removeSeat(User $admin, DutyAssignment $assignment): void
+    {
+        Gate::forUser($admin)->authorize('delete', $assignment);
+
+        $told = false;
+        $userId = null;
+
+        $this->roster->remove($assignment, function (DutyAssignment $current) use (&$told, &$userId) {
+            if ($current->event->hasStarted()) {
+                throw ValidationException::withMessages(['seat' => __('roster.seat.started')]);
+            }
+
+            $told = $current->memberWasTold();
+            $userId = $current->user_id;
+        });
+
+        if (! $told || ($member = User::query()->find($userId)) === null) {
+            return;
+        }
+
+        $assignment->loadMissing('event', 'dutyRole');
+
+        try {
+            $member->notify(new DutyRemoved($assignment->dutyRole->name, $assignment->event->name, $assignment->event->starts_at, (int) $assignment->event_id));
+        } catch (Throwable $e) {
+            report($e); // The seat is already empty; a mail problem must not bring it back.
+        }
     }
 
     /**

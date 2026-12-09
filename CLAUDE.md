@@ -44,7 +44,7 @@ Goal: take this project from first commit to a live, maintained production site.
 - Before any task, read `brain/00-Index.md`, then only the notes relevant to the task.
 - `brain/Roadmap.md` = phases and status. `brain/Features/` = one spec per feature. `brain/Decisions/` = why we chose things. `brain/Tasks/Backlog.md` = parked ideas.
 - Use [[wikilinks]]. Never delete notes; mark them obsolete.
-- After finishing work, update the brain (delegate to `brain-keeper`).
+- After finishing work, update the brain (delegate to `brain-keeper`), then commit those brain notes on their own (`docs(brain): …`) once tests and Pint pass.
 
 ## Safety rules (AI-assisted coding)
 - **Plan first:** For any change touching more than one file, propose a plan first and wait for my approval.
@@ -53,6 +53,16 @@ Goal: take this project from first commit to a live, maintained production site.
 - **Stop the fix loop:** If a fix fails twice in a row, stop. Explain the cause, show the diff, and suggest rewinding to the last commit or starting a fresh session.
 - **Audit before deploy:** Before any deploy, remind me to run the security-audit skill (`.claude/skills/security-audit`, "security audit this codebase"; reports go to `~/security-audit-skill/COG_AUDIO/run-N`, never inside the repo) and to follow `PRE-LAUNCH.md`.
 - **Paid services:** Budget caps and alerts are listed in `SPENDING-LIMITS.md`. Any route that sends mail or calls a paid API needs throttle middleware.
+
+## Security rules (accounts)
+Recovery email feature (2026-12-09, see `brain/Features/recovery-email.md`). All account-security logic lives in `App\Services\AccountSecurity`; controllers, middleware and Filament only call it.
+- **Secure your account gate:** `EnsurePasswordChanged` blocks every route (web + Filament) while `AccountSecurity::nextStep()` is not null: a temporary password must be replaced (min 10, mixed case, numbers, uncompromised), admins must verify a recovery email before `/admin`, members may skip the recovery step once. Break-glass for admins only: `php artisan ministry:recovery-grace <email> --hours=N` (console only, 1-72 h, cached, logged as `recovery_email.grace_granted`). Only setup routes, the verify link, logout, sitemap and robots stay open.
+- **Recovery email:** never equal to any user's sign-in email, unique, verified by a signed 60-minute link before it is used. The old verified one stays active until the new one is verified. Adding, changing or clearing it always emails the sign-in address. Changing it in `/settings` needs the current password.
+- **Password reset:** goes to the sign-in email and the verified recovery email only, never to an unverified one. Same message whether the account exists or not; 3 requests per hour per email.
+- **Recovery columns** (`recovery_email`, `recovery_email_verified_at`, `pending_recovery_email`, `recovery_email_skipped_at`, `must_change_password`) are never mass assignable; set them only through `AccountSecurity` (`forceFill`).
+- **Admin support:** super-admin can clear any user's recovery email; branch-admin only for plain members of their own branch (`UserPolicy::clearRecoveryEmail`). Every security action is written to `security_events` with emails masked.
+- **Mail-sending security routes** (resend, change, skip, forgot password) are throttled with named limiters, and over-limit answers never reveal whether an account exists.
+- **Production mail must work before deploy:** admins cannot reach `/admin` without a verified recovery email. Keep the queue worker running.
 
 ## Roadmap: from start to production
 Work one phase at a time. Do not start a phase until the previous one is marked done in `brain/Roadmap.md`.
@@ -137,7 +147,7 @@ When the user asks for something new, mid-project or after launch, follow these 
 3. **Write a mini spec** in `brain/Features/<feature-name>.md`: goal, who uses it, screens/routes, data changes, permissions, out of scope.
 4. **Slice it.** Break it into small tasks, each touching about 5 files or fewer and finishable in one sitting. List them in `brain/Tasks/`.
 5. **Get a go-ahead** on the plan before large changes.
-6. **Build one slice at a time** with the right subagent. Finish, test, and commit each slice before the next.
+6. **Build one slice at a time** with the right subagent. Finish and test each slice before the next; leave it uncommitted so the owner can check the diff, and commit only when the owner says "commit" or at feature end.
 7. **Review and record** with `reviewer` and `brain-keeper`.
 
 Rules that prevent overload:
@@ -175,4 +185,5 @@ Notes / decisions: [[link]]
 - Before building a feature, state the plan in 3-5 bullets and wait for confirmation.
 - Explain new Laravel concepts (e.g. Policies, Filament resources, queues) briefly the first time they appear.
 - At the end of each phase: say what was built, how to check it in the browser, and which TODO placeholders remain. Update the "Current phase" line at the top of this file.
+- During long work (full test suite, subagents, multi-slice runs), post a short progress update about every 30 minutes and when it finishes, without being asked.
 - When unsure about a ministry decision (admin names, content, approvals), ask the owner instead of guessing.

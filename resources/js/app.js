@@ -10,6 +10,7 @@ import equipmentScanner from './equipment-scanner';
 import { lockScroll, unlockScroll } from './scroll-lock';
 import { initLazyRoots } from './alpine-lazy';
 import sheet from './sheet';
+import addEvent from './add-event';
 import { initCountUp, initPageEnter } from './app-motion';
 
 window.Alpine = Alpine;
@@ -17,6 +18,8 @@ Alpine.data('joinForm', joinForm);
 Alpine.data('equipmentScanner', equipmentScanner);
 // <x-sheet>: bottom sheet on phones, dialog on larger screens (V14 app pages).
 Alpine.data('sheet', sheet);
+// Week board "Add event" sheet (roster/board.blade.php).
+Alpine.data('addEvent', addEvent);
 // $scrollLock.lock() / .unlock(): shared page scroll lock for overlays (mobile menu; the join form imports it directly).
 Alpine.magic('scrollLock', () => ({ lock: lockScroll, unlock: unlockScroll }));
 

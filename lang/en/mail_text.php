@@ -19,6 +19,13 @@ return [
         'outro' => 'Please open your dashboard to accept or decline.',
     ],
 
+    // An admin took the member off a duty they were already told about (DutyRemoved).
+    'removed' => [
+        'subject' => 'Off duty: :role',
+        'line' => "You're off :role for :event on :when.",
+        'outro' => 'No need to come for this one.',
+    ],
+
     'reminder' => [
         'subject' => 'Reminder: :role :phrase',
         'intro' => "Reminder: you're serving :phrase. Thank you for serving.",

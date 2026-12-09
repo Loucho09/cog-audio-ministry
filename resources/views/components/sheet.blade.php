@@ -41,7 +41,7 @@
                 x-transition:enter="motion-safe:transition-opacity motion-safe:duration-base motion-safe:ease-out-soft"
                 x-transition:enter-start="opacity-0"
                 x-transition:enter-end="opacity-100"
-                x-on:click="hide()"
+                x-on:click="settling || hide()"
                 class="absolute inset-0 bg-scrim"
                 aria-hidden="true"
             ></div>
@@ -54,6 +54,7 @@
                 tabindex="-1"
                 x-show="open"
                 x-on:keydown.tab="trap($event)"
+                x-bind:class="settling && 'pointer-events-none'"
                 x-transition:enter="motion-safe:transition motion-safe:duration-base motion-safe:ease-out-soft"
                 x-transition:enter-start="motion-safe:translate-y-full sm:motion-safe:translate-y-4 sm:opacity-0"
                 x-transition:enter-end="translate-y-0 sm:opacity-100"
