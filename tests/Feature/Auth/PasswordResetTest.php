@@ -69,7 +69,8 @@ test('password can be reset with valid token', function () {
 
 test('forgot password answers the same for known and unknown emails', function () {
     Notification::fake();
-    $user = User::factory()->create();
+    // No recovery email, so exactly one reset email goes out (a verified recovery email would get a copy).
+    $user = User::factory()->withoutRecoveryEmail()->create();
 
     $known = $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email]);
     $unknown = $this->from('/forgot-password')->post('/forgot-password', ['email' => 'nobody@example.com']);

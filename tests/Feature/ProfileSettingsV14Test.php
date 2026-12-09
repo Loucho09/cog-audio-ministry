@@ -123,7 +123,9 @@ test('the change password page renders the strength hint and the sticky save', f
         'must_change_password' => true,
     ]);
 
-    $this->actingAs($user)->get('/change-password')->assertOk()
+    // Since the recovery-email feature the forced change lives on the "Secure your account" page.
+    $this->actingAs($user)->get('/change-password')->assertRedirect(route('security.setup'));
+    $this->get(route('security.setup'))->assertOk()
         ->assertSee('data-password-strength', false)
         ->assertSee('id="password-strength-text"', false)
         ->assertSee('aria-live="polite"', false)
