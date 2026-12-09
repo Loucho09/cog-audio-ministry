@@ -54,6 +54,16 @@ Goal: take this project from first commit to a live, maintained production site.
 - **Audit before deploy:** Before any deploy, remind me to run the security-audit skill (`.claude/skills/security-audit`, "security audit this codebase"; reports go to `~/security-audit-skill/COG_AUDIO/run-N`, never inside the repo) and to follow `PRE-LAUNCH.md`.
 - **Paid services:** Budget caps and alerts are listed in `SPENDING-LIMITS.md`. Any route that sends mail or calls a paid API needs throttle middleware.
 
+## Security rules (accounts)
+Recovery email feature (2026-12-09, see `brain/Features/recovery-email.md`). All account-security logic lives in `App\Services\AccountSecurity`; controllers, middleware and Filament only call it.
+- **Secure your account gate:** `EnsurePasswordChanged` blocks every route (web + Filament) while `AccountSecurity::nextStep()` is not null: a temporary password must be replaced (min 10, mixed case, numbers, uncompromised), admins must verify a recovery email before `/admin`, members may skip the recovery step once. Only setup routes, the verify link, logout, sitemap and robots stay open.
+- **Recovery email:** never equal to any user's sign-in email, unique, verified by a signed 60-minute link before it is used. The old verified one stays active until the new one is verified. Adding, changing or clearing it always emails the sign-in address. Changing it in `/settings` needs the current password.
+- **Password reset:** goes to the sign-in email and the verified recovery email only, never to an unverified one. Same message whether the account exists or not; 3 requests per hour per email.
+- **Recovery columns** (`recovery_email`, `recovery_email_verified_at`, `pending_recovery_email`, `recovery_email_skipped_at`, `must_change_password`) are never mass assignable; set them only through `AccountSecurity` (`forceFill`).
+- **Admin support:** super-admin can clear any user's recovery email; branch-admin only for plain members of their own branch (`UserPolicy::clearRecoveryEmail`). Every security action is written to `security_events` with emails masked.
+- **Mail-sending security routes** (resend, change, skip, forgot password) are throttled with named limiters, and over-limit answers never reveal whether an account exists.
+- **Production mail must work before deploy:** admins cannot reach `/admin` without a verified recovery email. Keep the queue worker running.
+
 ## Roadmap: from start to production
 Work one phase at a time. Do not start a phase until the previous one is marked done in `brain/Roadmap.md`.
 
