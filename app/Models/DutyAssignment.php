@@ -36,6 +36,12 @@ class DutyAssignment extends Model
         return $this->user_id === null && filled($this->guest_name);
     }
 
+    /** A real member who was already sent this duty and did not say no: removing them needs a "you're off" message. */
+    public function memberWasTold(): bool
+    {
+        return $this->user_id !== null && $this->notified_at !== null && $this->status !== DutyStatus::Declined;
+    }
+
     protected function displayName(): Attribute
     {
         return Attribute::get(fn () => $this->isGuest()

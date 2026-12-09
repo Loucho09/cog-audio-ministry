@@ -18,6 +18,8 @@ class BoardActionRequest extends FormRequest
         return [
             'week' => ['nullable', 'date_format:Y-m-d'],
             'branch' => ['nullable', 'integer'],
+            // Seat sheet "Change person": after removing, open the picker on the same seat.
+            'then' => ['nullable', 'in:change'],
         ];
     }
 }

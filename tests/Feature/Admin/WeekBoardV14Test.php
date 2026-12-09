@@ -42,8 +42,8 @@ it('renders each service as an app card with pill seats and status tags (orange 
     $board = str($html)->after('data-board-columns')->before('data-board-bar')->toString();
     expect($board)->toMatch('#data-board-event="'.$open->id.'" data-enter>\s*<div data-card="app"[^>]*rounded-card[^>]*shadow-card#')
         ->toMatch('#data-column-tag="cover" class="[^"]*bg-live-tint[^"]*text-live">\s*1 cover#')
-        ->toMatch('#data-column-tag="empty" class="[^"]*bg-warn-tint[^"]*text-warn">\s*1 empty#')
-        ->toMatch('~<a href="[^"]*pick='.$open->id.'-[^"]*#picker" aria-label="Camera: Empty"\s+class="[^"]*rounded-full~')
+        ->toMatch('#data-column-tag="empty" class="[^"]*bg-warn-tint[^"]*text-warn">\s*1 needs someone#')
+        ->toMatch('~<a href="[^"]*pick='.$open->id.'-[^"]*#picker"[^>]*aria-label="Add someone for Camera, [^"]*"\s+class="[^"]*rounded-full~')
         ->not->toContain('rounded-console')
         ->not->toMatch('/#[0-9a-fA-F]{6}\b/');
 });
@@ -69,7 +69,7 @@ it('opens the picker in an x-sheet that posts the same assign and guest forms', 
     $sheet = str($html)->after('x-data="sheet(&#039;picker&#039;)"')->before('data-board-bar')->toString();
     expect($sheet)->not->toBe('')
         ->toContain('data-sheet="picker"')->toContain('role="dialog"')->toContain('data-picker')
-        ->toContain('Assign Camera')
+        ->toContain('Who does Camera?')
         ->toContain('action="'.route('roster.assign').'" data-submit-guard')
         ->toContain('name="_token"')
         ->toContain('name="week" value="'.$this->monday->toDateString().'"')
