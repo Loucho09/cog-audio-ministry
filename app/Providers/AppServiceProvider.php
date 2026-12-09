@@ -58,9 +58,18 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
+        // Forgot password: 3 reset emails an hour per address (lowercased). Over the limit the form gives the
+        // same "if that email is registered" answer and sends nothing, so it never leaks a 429 per address.
+        RateLimiter::for('password-reset-email', fn (Request $request) => Limit::perHour(3)
+            ->by('password-reset-email:'.sha1(mb_strtolower(trim((string) $request->input('email')))))
+            ->response(fn () => back()->with('status', __('If that email is registered, we sent a link to reset the password.'))));
+
         // Public join form: a few submits per minute per IP. The daily cap on staff emails
         // lives in JoinApplicationController (only real new applications count toward it).
         RateLimiter::for('join-form', fn (Request $request) => Limit::perMinute(5)->by('join:'.$request->ip()));
+
+        // Recovery email routes (add, resend, skip), per signed-in user.
+        RateLimiter::for('recovery-email', fn (Request $request) => Limit::perMinute(6)->by('recovery-email:'.$request->user()?->id));
 
         // Live notification pop-up polling (every 20s = 3 a minute), per signed-in user.
         RateLimiter::for('live-notices', fn (Request $request) => Limit::perMinute(12)->by('live-notices:'.$request->user()?->id));
