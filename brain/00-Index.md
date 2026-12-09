@@ -178,6 +178,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[mobile-header-login]]: homepage header below 768px shows one Login (guest) or Dashboard (signed-in) pill instead of Join (Phase 7, done 2026-12-09, commit 1980451 on `feature/mobile-header-login`, not merged; open questions in [[Backlog]])
 - [[login-immersive]]: `/login` immersive redesign (Phase 7 post-launch UX, built on `feature/login-immersive` 2026-12-09, uncommitted, owner review pending; decision [[login-immersive-exception]])
 - [[recovery-email]]: second verified recovery email, "Secure your account" setup, forgot password to both emails, admin clear action (Phase 7 post-launch, done 2026-12-09, uncommitted, owner browser check and commit pending; decisions [[recovery-email-decisions]])
+- [[member-phone]]: optional Philippine contact number on the account, visible to branch admin and super-admin, view-only in `/admin` (Phase 7 post-launch, done 2026-12-09 on `feature/member-phone`, awaiting owner browser check and commit; decision [[member-phone-contact-only]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
