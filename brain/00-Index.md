@@ -119,6 +119,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[mobile-pass-judgment-calls]]: mobile pass calls (menu background token, py-24 rhythm kept, backdrop tap inert, gallery pin rule) (2026-12-05; owner to confirm on phone)
 - [[lazy-alpine-roots]]: homepage join form and gallery lightbox start with `x-ignore`, wake on near-viewport, touch, focus, click or `#join`/`?role`; no new package (2026-12-05, `feature/mobile-perf`)
 - [[security-audit-skill-and-ai-safety-rules]]: Cloudflare security-audit skill at project level, AI safety rules in `CLAUDE.md`, `.env.*` and DB dumps ignored, write-route throttles; branch `chore/ai-safety-rules`, not merged (2026-12-05)
+- [[event-kinds]]: events have a kind (regular, special, ministry); only regular events link to a weekly service; ministry host list in config (2026-12-09)
 
 ## Features
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
@@ -179,6 +180,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[login-immersive]]: `/login` immersive redesign (Phase 7 post-launch UX, built on `feature/login-immersive` 2026-12-09, uncommitted, owner review pending; decision [[login-immersive-exception]])
 - [[recovery-email]]: second verified recovery email, "Secure your account" setup, forgot password to both emails, admin clear action (Phase 7 post-launch, done 2026-12-09, uncommitted, owner browser check and commit pending; decisions [[recovery-email-decisions]])
 - [[member-phone]]: optional Philippine contact number on the account, visible to branch admin and super-admin, view-only in `/admin` (Phase 7 post-launch, done 2026-12-09 on `feature/member-phone`, awaiting owner browser check and commit; decision [[member-phone-contact-only]])
+- [[simple-roster]]: simple roster (Phase 7 post-launch UX): event kinds, Add event sheet on `/roster`, step cards, seat sheet with Remove and Change person; done 2026-12-09 on `feature/simple-roster`, uncommitted, awaiting owner check and commit; tasks in [[simple-roster-tasks]]; decision [[event-kinds]]
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
