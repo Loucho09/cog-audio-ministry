@@ -6,6 +6,10 @@ Supersedes: the cream/gold palette part of [[homepage-immersive-3d]] and [[login
 
 **Update (2026-12-09, 151b6dd):** the Platinum layout now also covers `/forgot-password` and `/reset-password`, and the full suite is green (2,375 passed, 2 skipped). Merge blockers left: real-phone 360px check and on-screen keyboard focus check. See [[password-pages-immersive]].
 
+**Update (2026-12-09, bff309a):** PR #2 merged into main and deployed to production. The open points below are only the owner's phone and keyboard checks.
+
+**Update (2026-12-09, d9b135e):** clean rerun of the full suite on `feature/clean-platinum-theme` gives 2373 passed, 2 skipped, 0 failed (619s); Pint passes. Merge blocker (1) (full suite green) is cleared. Branch local and origin both at d9b135e. PR #2 still open and not merged. Blockers left: 360px phone check and on-screen keyboard focus check. Brave theme hotfix is already on main ([[brave-theme-crash-fix]]).
+
 ## Decision
 The immersive pages `/` and `/login` switch from cream/gold to "Clean Minimalist Light" with the H Platinum background.
 The owner picked H from these preview options: Original, A Soft slate, B Mist, C Cloud grey, D Porcelain, E Pearl, F Ice, G Stone, H Platinum, I Silver.
