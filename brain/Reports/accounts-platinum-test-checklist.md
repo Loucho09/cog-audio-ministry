@@ -1,7 +1,7 @@
 # Accounts redesign: what to test before main
 Date: 2026-12-11. Branch: `feature/accounts-platinum`. Spec: [[accounts-platinum]]. Choices made overnight: [[accounts-platinum-look]].
 
-Not merged and not pushed. No migration, route, role or package changed.
+Not merged and not pushed. No migration, route or role changed. Packages: security updates only (`composer.lock`).
 
 ## Already checked
 - Full tests: 2,867 passed, 2 skipped, 0 failed. Pint and the build are clean.
@@ -35,6 +35,6 @@ Not merged and not pushed. No migration, route, role or package changed.
 - The new Tagalog lines (search for `TODO owner check` in `lang/tl`)
 
 ## Before production
-1. Security update: `composer audit` lists 10 advisories (8 medium in Laravel and Carbon, 2 low in Guzzle), published this month. Laravel 13.46.0, Carbon 3.15.2 and Guzzle 8.7.0 fix them. Command: `composer update laravel/framework guzzlehttp/guzzle --with-dependencies`, then run the tests and commit `composer.lock`.
+1. [x] Security update done 2026-12-11: Laravel 13.46.0, Carbon 3.15.2, Guzzle 8.7.0. `composer audit` is clean and the full tests pass.
 2. Run the security audit and follow `PRE-LAUNCH.md`.
 3. Merge and push (owner only). The server must run `npm ci && npm run build`: this work adds new CSS files.
