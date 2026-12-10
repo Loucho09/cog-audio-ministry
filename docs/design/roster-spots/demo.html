@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add spots to regular services · demo · COG Audio Ministry</title>
+<!-- Demo only: nothing is saved. Uses the app's real roster stylesheet, so the look matches the week board. -->
+<style>
+  @font-face { font-family: 'Schibsted Grotesk'; font-weight: 400; src: url(../../../public/fonts/ministry/schibsted-grotesk-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Schibsted Grotesk'; font-weight: 500; src: url(../../../public/fonts/ministry/schibsted-grotesk-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Schibsted Grotesk'; font-weight: 600; src: url(../../../public/fonts/ministry/schibsted-grotesk-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Schibsted Grotesk'; font-weight: 700; src: url(../../../public/fonts/ministry/schibsted-grotesk-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Schibsted Grotesk'; font-weight: 800; src: url(../../../public/fonts/ministry/schibsted-grotesk-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 500; src: url(../../../public/fonts/ministry/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+  *, *::before, *::after { box-sizing: border-box; }
+  h1, h2, p, ul, ol, fieldset, dialog { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button, input { font: inherit; }
+  svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  html { color-scheme: light; background: #e4e8ed; }
+  html.dark { color-scheme: dark; background: #0b1120; }
+  body { margin: 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.5; }
+  [hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="../../../resources/css/roster.css">
+<style>
+  .page { max-width: 1180px; margin: 0 auto; padding: 20px 20px 96px; }
+  .demobar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 28px; padding-bottom: 14px; border-bottom: 1px solid var(--rx-line); }
+  .demobar p { flex: 1 1 200px; font-size: 13px; color: var(--rx-muted); }
+
+  /* ---- new parts proposed for roster.css ---- */
+  .roster-ui .rx-empty.demo-top { align-items: start; }
+  .roster-ui .rx-empty-list li { min-height: 76px; }
+  .roster-ui .rx-empty-list .rx-nm { flex: 1; min-width: 0; }
+  .roster-ui .rx-empty-list .rx-nm b, .roster-ui .rx-empty-list .rx-nm small { overflow-wrap: break-word; }
+  .roster-ui .rx-empty-list .rx-nm small { display: block; }
+  .roster-ui .rx-spot-btn { flex: none; width: 116px; min-height: 44px; padding: 0 10px; font-size: 13px; }
+  .roster-ui .rx-spot-btn.is-need { border: 1.5px dashed var(--rx-accent); background: transparent; color: var(--rx-accent-text); }
+  .roster-ui .rx-spot-btn.is-need:hover { background: var(--rx-soft); }
+  .roster-ui .rx-need-line { color: var(--rx-body); font-size: 13px; padding: 0 8px 6px; max-width: none; }
+  .roster-ui .rx-need-line b { color: var(--rx-accent-text); }
+  .roster-ui li.is-saved { border-color: var(--rx-accent); box-shadow: 0 0 0 3px var(--rx-soft); }
+
+  .roster-ui .rx-also { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roster-ui .rx-also label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; border: 1px solid var(--rx-line); border-radius: 14px; background: var(--rx-chip); cursor: pointer; }
+  .roster-ui .rx-also label:has(:checked) { border-color: color-mix(in srgb, var(--rx-accent) 50%, transparent); background: var(--rx-soft); }
+  .roster-ui .rx-also input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--rx-accent); }
+  .roster-ui .rx-also b { display: block; font-size: 13.5px; line-height: 1.25; color: var(--rx-ink); }
+  .roster-ui .rx-also small { font-size: 12px; color: var(--rx-muted); }
+  .roster-ui .rx-also-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .roster-ui .rx-newrole { display: flex; gap: 8px; }
+  .roster-ui .rx-newrole .rx-btn { flex: none; min-height: 48px; }
+  .roster-ui .rx-mb .rx-link { color: var(--rx-accent-text); }
+
+  .roster-ui.rx-toast { width: max-content; }
+
+  dialog.wrap { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: transparent; }
+  dialog.wrap[open] { display: flex; align-items: center; justify-content: center; padding: 24px; }
+  dialog.wrap::backdrop { background: rgba(15, 23, 42, 0.5); }
+  @media (max-width: 639px) {
+    .page { padding: 14px 14px 110px; }
+    dialog.wrap[open] { align-items: flex-end; padding: 0; }
+    .roster-ui .rx-also { grid-template-columns: 1fr; }
+    .roster-ui .rx-empty-list li { min-height: 96px; }
+    .roster-ui .rx-spot-btn { width: 76px; }
+    .roster-ui .rx-spot-btn i { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="page roster-ui">
+  <div class="demobar">
+    <p><b>Demo.</b> Nothing is saved to the app.</p>
+    <button type="button" class="rx-btn rx-btn-sm" id="roles-toggle" aria-pressed="false">Show with no duty roles yet</button>
+    <button type="button" class="rx-btn rx-btn-sm" id="reset">Start over</button>
+    <button type="button" class="rx-btn rx-btn-sm" id="theme">Dark mode</button>
+  </div>
+
+  <section class="rx-card rx-empty demo-top" aria-labelledby="empty-title">
+    <div>
+      <span class="rx-empty-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12.5 21H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M16 3v4M8 3v4M4 11h16M16 19h6M19 16v6"/></svg></span>
+      <h2 id="empty-title">No services this week yet</h2>
+      <p>Start with your regular services, then add any special service or fellowship. You can change times and spots after.</p>
+      <div class="rx-empty-actions">
+        <button type="button" class="rx-btn rx-btn-primary rx-btn-lg" disabled>Create this month's services</button>
+        <button type="button" class="rx-btn rx-btn-lg" disabled>Add one event</button>
+      </div>
+    </div>
+    <div class="rx-empty-list">
+      <p class="rx-mono" id="list-title">Your regular services this week</p>
+      <p class="rx-need-line" id="need-line" aria-live="polite"></p>
+      <ol id="list" style="display: contents" aria-labelledby="list-title"></ol>
+    </div>
+  </section>
+</main>
+
+<dialog class="wrap" id="sheet" aria-labelledby="sheet-title">
+  <form class="roster-ui rx-modal is-l" id="form">
+    <span class="rx-grab" aria-hidden="true"></span>
+    <header class="rx-mh">
+      <div class="rx-mh-l">
+        <span class="rx-dtile is-sm" aria-hidden="true"><small id="t-day"></small><b id="t-num"></b><small>Dec</small></span>
+        <div style="min-width: 0">
+          <p class="rx-kick">Spots</p>
+          <h2 id="sheet-title" tabindex="-1" style="outline: none"></h2>
+          <p class="rx-mh-sub" id="sheet-sub"></p>
+        </div>
+      </div>
+      <button type="button" class="rx-x" id="close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div class="rx-mb">
+      <section class="rx-qs" aria-labelledby="q1">
+        <h3 class="rx-qn" id="q1" style="margin: 0"><span aria-hidden="true">1</span>Who do you need?</h3>
+        <p class="rx-hint" id="no-roles">No duty roles yet. Add your first one, like Sound or Lights.</p>
+        <ul class="rx-roles" id="roles"></ul>
+        <button type="button" class="rx-link" id="new-open" style="align-self: flex-start">+ Missing a role?</button>
+        <div id="new-box" class="rx-qs">
+          <div class="rx-newrole">
+            <input class="rx-input" id="new-name" maxlength="50" autocomplete="off" placeholder="Role name" aria-label="New duty role">
+            <button type="button" class="rx-btn" id="new-add">Add role</button>
+          </div>
+          <p class="rx-error" id="new-error" role="alert" hidden></p>
+        </div>
+      </section>
+      <section class="rx-qs" id="also-box" aria-labelledby="q2">
+        <div class="rx-also-head">
+          <h3 class="rx-qn" id="q2" style="margin: 0"><span aria-hidden="true">2</span>Same spots for others?</h3>
+          <button type="button" class="rx-btn rx-btn-sm" id="all">Select all</button>
+        </div>
+        <p class="rx-hint">These also have no spots yet. Leave them unticked to set them later.</p>
+        <div class="rx-also" id="also"></div>
+      </section>
+      <p class="rx-hint">Used every week from now on. Services already on the calendar stay the same.</p>
+    </div>
+    <footer class="rx-mf">
+      <div class="rx-sumcard" aria-live="polite"><span style="min-width: 0"><b id="sum"></b><small id="sum-sub"></small></span></div>
+      <button type="submit" class="rx-btn rx-btn-primary rx-btn-lg" id="save" style="flex: none">Save spots</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="roster-ui rx-toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ROLES = ['Sound', 'Lights', 'Camera', 'Slides'];
+  const START = [
+    ['Tue', 8, 'Revival Night', '7:00 PM'], ['Wed', 9, 'Audio Fellowship', '6:00 PM'], ['Wed', 9, 'Salvation Night', '7:00 PM'],
+    ['Thu', 10, 'Cristmas Cantata', '10:30 AM'], ['Sat', 12, 'Empowered Night', '5:30 PM'], ['Sun', 13, 'Sunday Service', '5:30 AM'],
+    ['Sun', 13, 'Sunday Service', '7:30 AM'], ['Sun', 13, 'Sunday Service', '11:30 AM'], ['Sun', 13, 'Sunday Service', '1:30 PM'],
+    ['Sun', 13, 'Sunday Service', '3:30 PM'],
+  ];
+  let roles, services, draft, current, before, saved = [], timer;
+  const total = (slots) => Object.values(slots).reduce((a, b) => a + b, 0);
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+  function reset() {
+    roles = $('roles-toggle').getAttribute('aria-pressed') === 'true' ? [] : [...ROLES];
+    services = START.map(([day, num, name, time], id) => ({ id, day, num, name, time, slots: {} }));
+    saved = []; hideToast(); drawList();
+  }
+
+  function drawList() {
+    const need = services.filter((s) => !total(s.slots)).length;
+    $('need-line').replaceChildren(...(need ? [el('b', { textContent: plural(need, 'service') }), need === 1 ? ' needs spots before you can add people.' : ' need spots before you can add people.'] : ['Every service has spots.']));
+    $('list').replaceChildren(...services.map((s) => {
+      const n = total(s.slots);
+      const who = Object.entries(s.slots).map(([r, q]) => `${r} ${q}`).join(', ');
+      const btn = el('button', { type: 'button', className: 'rx-btn rx-spot-btn' + (n ? '' : ' is-need'), onclick: () => openSheet(s.id) }, el('span', {}, n ? 'Edit' : '+ Add', el('i', { textContent: ' spots', style: 'font-style: normal' })));
+      btn.dataset.service = s.id;
+      btn.setAttribute('aria-label', `${n ? 'Edit spots' : 'Add spots'}: ${s.name}, ${s.day} ${s.time}`);
+      const name = el('span', { className: 'rx-nm' }, el('b', { textContent: s.name }), el('small', { textContent: `${s.time} · ${n ? plural(n, 'spot') : 'No spots'}` }));
+      if (n) name.append(el('small', { textContent: who }));
+      return el('li', { className: saved.includes(s.id) ? 'is-saved' : '' }, el('span', { className: 'rx-dt' }, el('small', { textContent: s.day }), el('b', { textContent: s.num })), name, btn);
+    }));
+  }
+
+  function openSheet(id) {
+    current = services[id]; draft = { ...current.slots };
+    $('t-day').textContent = current.day; $('t-num').textContent = current.num;
+    $('sheet-title').textContent = current.name;
+    $('sheet-sub').textContent = `${current.day}, ${current.time}, every week`;
+    const others = services.filter((s) => s.id !== id && !total(s.slots));
+    $('also-box').hidden = !others.length;
+    $('also').replaceChildren(...others.map((s) => el('label', {}, el('input', { type: 'checkbox', value: s.id, onchange: drawSummary }), el('span', {}, el('b', { textContent: s.name }), el('small', { textContent: `${s.day} ${s.time}` })))));
+    newRole(!roles.length); drawRoles(); $('sheet').showModal(); $('sheet').querySelector('.rx-mb').scrollTop = 0;
+    (roles.length ? $('sheet-title') : $('new-name')).focus();
+  }
+
+  function newRole(open) { $('new-box').hidden = !open; $('new-open').hidden = open; $('new-name').value = ''; $('new-error').hidden = true; }
+
+  function drawRoles(focus) {
+    $('no-roles').hidden = roles.length > 0; $('roles').hidden = !roles.length;
+    $('roles').replaceChildren(...roles.map((r) => {
+      const n = draft[r] || 0;
+      const step = (by, sign, label) => {
+        const b = el('button', { type: 'button', textContent: sign, disabled: by < 0 ? !n : n >= 20, onclick: () => { const v = n + by; if (v) draft[r] = v; else delete draft[r]; drawRoles([r, by]); } });
+        b.setAttribute('aria-label', `${label} ${r}`); b.dataset.key = r + by; return b;
+      };
+      return el('li', { className: 'rx-role' + (n ? ' is-on' : '') }, el('span', { className: 'rx-rn', textContent: r }), el('span', { className: 'rx-ctl' }, step(-1, '−', 'Fewer'), el('output', { textContent: n }), step(1, '+', 'More')));
+    }));
+    if (focus) { const find = (by) => [...$('roles').querySelectorAll('button')].find((b) => b.dataset.key === focus[0] + by && !b.disabled); (find(focus[1]) || find(-focus[1]))?.focus(); }
+    drawSummary();
+  }
+
+  const ticked = () => [...$('also').querySelectorAll(':checked')].map((i) => +i.value);
+
+  function drawSummary() {
+    const n = total(draft), count = 1 + ticked().length, boxes = $('also').querySelectorAll('input').length;
+    $('all').textContent = boxes && count - 1 === boxes ? 'Clear all' : 'Select all';
+    $('sum').textContent = n ? plural(n, 'spot') : 'No spots yet';
+    $('sum-sub').textContent = n ? (count > 1 ? `on ${count} services` : 'on this service') : (total(current.slots) ? 'Saving removes them' : 'Tap + on a role');
+    $('save').disabled = !n && !total(current.slots);
+  }
+
+  function addRole() {
+    const name = $('new-name').value.trim();
+    const error = !name ? 'Type a role name first.' : roles.some((r) => r.toLowerCase() === name.toLowerCase()) ? 'You already have that role.' : '';
+    $('new-error').textContent = error; $('new-error').hidden = !error;
+    if (error) return $('new-name').focus();
+    roles.push(name); draft[name] = 1; newRole(false); drawRoles([name, 1]);
+  }
+
+  function hideToast() { clearTimeout(timer); $('toast').hidden = true; }
+
+  $('form').onsubmit = (e) => {
+    e.preventDefault();
+    before = services.map((s) => ({ ...s.slots }));
+    const ids = [current.id, ...(total(draft) ? ticked() : [])];
+    ids.forEach((id) => { services[id].slots = { ...draft }; });
+    saved = ids; $('sheet').close(); drawList();
+    $('list').querySelector(`[data-service="${current.id}"]`).focus();
+    $('toast-text').textContent = total(draft) ? `Spots saved for ${ids.length === 1 ? current.name : plural(ids.length, 'service')}.` : `Spots removed from ${current.name}.`;
+    $('toast').hidden = false; clearTimeout(timer);
+    timer = setTimeout(() => { hideToast(); $('list').querySelectorAll('.is-saved').forEach((li) => li.classList.remove('is-saved')); saved = []; }, 8000);
+  };
+  $('undo').onclick = () => { services.forEach((s, i) => { s.slots = before[i]; }); saved = []; hideToast(); drawList(); };
+  $('close').onclick = () => $('sheet').close();
+  $('sheet').onclick = (e) => { if (e.target === $('sheet')) $('sheet').close(); };
+  $('all').onclick = () => { const on = $('all').textContent === 'Select all'; $('also').querySelectorAll('input').forEach((i) => { i.checked = on; }); drawSummary(); };
+  $('new-open').onclick = () => { newRole(true); $('new-name').focus(); };
+  $('new-add').onclick = addRole;
+  $('new-name').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addRole(); } };
+  $('theme').onclick = () => { $('theme').textContent = document.documentElement.classList.toggle('dark') ? 'Light mode' : 'Dark mode'; };
+  $('roles-toggle').onclick = () => { const on = $('roles-toggle').getAttribute('aria-pressed') !== 'true'; $('roles-toggle').setAttribute('aria-pressed', on); $('roles-toggle').textContent = on ? 'Show with sample duty roles' : 'Show with no duty roles yet'; reset(); };
+  $('reset').onclick = reset;
+  reset();
+</script>
+</body>
+</html>

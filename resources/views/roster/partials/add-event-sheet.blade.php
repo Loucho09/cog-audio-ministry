@@ -112,7 +112,8 @@
                     </div>
                     <p class="rx-hint">{{ __('roster.sheet.service_hint') }}</p>
                 @endif
-                @error('service_id') <p class="rx-error">{{ $message }}</p> @enderror
+                {{-- $reopen: the Spots sheet on the same page has a service_id too. --}}
+                @if ($reopen && $errors->has('service_id')) <p class="rx-error">{{ $errors->first('service_id') }}</p> @endif
             </fieldset>
 
             {{-- 2 · Name (special, ministry) + Hosted by (ministry) + Preacher (any kind; shown on the exported schedule) --}}
@@ -212,39 +213,12 @@
             {{-- 4 · Who serves? --}}
             <fieldset class="rx-qs">
                 <legend class="rx-qn w-full"><span aria-hidden="true">4</span>{{ $q('q_who') }}<em class="rx-hint" x-text="people + ' ' + (people === 1 ? t.person : t.people)"></em></legend>
-                <p x-show="roles.length === 0" class="rx-hint">{{ __('roster.sheet.no_roles') }}</p>
-                <ul class="rx-roles" x-show="roles.length > 0">
-                    <template x-for="role in roles" x-bind:key="role.id">
-                        <li class="rx-role" x-bind:class="count(role.id) > 0 && 'is-on'">
-                            <span class="rx-rn" x-text="role.name"></span>
-                            <span class="rx-ctl">
-                                <button type="button" x-on:click="bump(role.id, -1)" x-bind:disabled="count(role.id) === 0"
-                                    x-bind:aria-label="@js(__('roster.sheet.fewer', ['role' => '__ROLE__'])).replace('__ROLE__', role.name)">−</button>
-                                <output aria-live="polite" x-text="count(role.id)"></output>
-                                <button type="button" x-on:click="bump(role.id, 1)" x-bind:disabled="count(role.id) >= 20"
-                                    x-bind:aria-label="@js(__('roster.sheet.more', ['role' => '__ROLE__'])).replace('__ROLE__', role.name)">+</button>
-                            </span>
-                        </li>
-                    </template>
-                </ul>
-                @error('slots') <p class="rx-error">{{ $message }}</p> @enderror
-
-                <div>
-                    <button type="button" x-show="! newRoleOpen" x-on:click="showNewRole()" class="rx-link !text-[var(--rx-accent-text)]">{{ __('roster.sheet.missing_role') }}</button>
-                    <div x-show="newRoleOpen" x-cloak class="space-y-2">
-                        <div class="flex items-center gap-2">
-                            <label for="add-event-new-role" class="sr-only">{{ __('roster.sheet.new_role') }}</label>
-                            <input id="add-event-new-role" x-ref="newRole" type="text" maxlength="50" autocomplete="off" x-model="newRoleName"
-                                x-on:keydown.enter.prevent="addRole()" placeholder="{{ __('roster.sheet.new_role_placeholder') }}"
-                                x-bind:aria-invalid="roleError !== ''" aria-describedby="add-event-role-msg" class="rx-input">
-                            <button type="button" x-on:click="addRole()" x-bind:disabled="roleBusy" class="rx-btn shrink-0">
-                                <span x-text="roleBusy ? @js(__('roster.sheet.adding_role')) : @js(__('roster.sheet.add_role'))">{{ __('roster.sheet.add_role') }}</span>
-                            </button>
-                        </div>
-                        <p id="add-event-role-msg" aria-live="polite" x-bind:class="roleError ? 'rx-error' : 'rx-hint'"
-                            x-text="roleError || @js(__('roster.sheet.role_hint'))"></p>
-                    </div>
-                </div>
+                @include('roster.partials.role-steppers', [
+                    'prefix' => 'add-event',
+                    'noRoles' => __('roster.sheet.no_roles'),
+                    'missing' => __('roster.sheet.missing_role'),
+                    'error' => $reopen ? $errors->first('slots') : null,
+                ])
             </fieldset>
 
             {{-- Optional note --}}
