@@ -37,13 +37,21 @@
 
     // Empty week: the branch's regular services that "Create this month's services" would add for this week.
     $regular = collect($addEvent['services'] ?? [])
-        ->map(function (array $service) use ($week) {
-            $date = $week->monday->addDays(($service['day'] + 6) % 7);
+        ->map(function (array $service) use ($week, $tz) {
+            $date = $week->monday->addDays(($service['day'] + 6) % 7)->toDateString();
 
-            return $service + ['date' => $date, 'spots' => array_sum($service['slots'])];
+            return $service + ['at' => \Carbon\CarbonImmutable::parse($date.' '.$service['time'], $tz), 'spots' => array_sum($service['slots'])];
         })
-        ->sortBy(fn (array $service) => $service['date']->toDateString().' '.$service['time'])
+        ->sortBy('at')
         ->values();
+    $needSpots = $regular->where('spots', 0)->count();
+    $roleNames = array_column($addEvent['roles'] ?? [], 'name', 'id');
+
+    // Spots sheet (ServiceSpotsController): reopen it after a mistake. When its service is not listed anymore, the message goes on top.
+    $spotsFailed = old('service_spots') && $errors->any();
+    $spotsReopen = $spotsFailed && $week->cards->isEmpty() && $regular->contains('id', (int) old('service_id'));
+    $boardError = session('error') ?? ($spotsFailed && ! $spotsReopen ? $errors->first() : null);
+    $spotsSaved = (array) session('spots_saved', []);
 
     $boardConfig = [
         'branch' => $week->branch->id,
@@ -58,11 +66,11 @@
 
 <x-admin-layout :title="__('terms.board.week_board')" :nav="$nav">
     <div class="roster-ui" x-data="rosterBoard(@js($boardConfig))" x-bind:class="$store.rosterSel.count > 0 && 'rx-has-sel'" data-roster-ui>
-        @if (! session('undo_id') && ! session('event_undo_id') && session('status'))
+        @if (! session('undo_id') && ! session('event_undo_id') && $spotsSaved === [] && session('status'))
             <p role="status" class="rx-flash" data-board-status><x-tabler-icon name="circle-check" class="h-5 w-5" />{{ session('status') }}</p>
         @endif
-        @if (session('error'))
-            <p role="alert" class="rx-flash is-error"><x-tabler-icon name="alert-circle" class="h-5 w-5" />{{ session('error') }}</p>
+        @if ($boardError)
+            <p role="alert" class="rx-flash is-error"><x-tabler-icon name="alert-circle" class="h-5 w-5" />{{ $boardError }}</p>
         @endif
 
         <section aria-labelledby="board-heading">
@@ -219,7 +227,7 @@
             @endif
 
             @if ($week->cards->isEmpty())
-                <section data-board-empty data-enter aria-labelledby="board-empty-title" @class(['rx-card rx-empty', 'is-solo' => $regular->isEmpty()])>
+                <section data-board-empty data-enter aria-labelledby="board-empty-title" @class(['rx-card rx-empty', 'is-solo' => $regular->isEmpty(), 'is-top' => $regular->isNotEmpty()])>
                     <div>
                         <span class="rx-empty-icon" aria-hidden="true"><x-tabler-icon name="calendar-plus" class="h-[26px] w-[26px]" /></span>
                         <h2 id="board-empty-title">{{ __('roster.ui.empty_title') }}</h2>
@@ -239,12 +247,32 @@
                     @if ($regular->isNotEmpty())
                         <div class="rx-empty-list" data-empty-services>
                             <p class="rx-mono" id="board-empty-list">{{ __('roster.ui.empty_list') }}</p>
-                            <ol class="contents" aria-labelledby="board-empty-list">
+                            <p class="rx-need-line" data-spots-need>
+                                @if ($needSpots > 0)
+                                    <b>{{ trans_choice('roster.ui.services', $needSpots, ['count' => $needSpots]) }}</b> {{ trans_choice('roster.spots.need', $needSpots) }}
+                                @else
+                                    {{ __('roster.spots.need_none') }}
+                                @endif
+                            </p>
+                            {{-- Just saved services keep a ring as long as the toast is up. --}}
+                            <ol class="rx-empty-rows" aria-labelledby="board-empty-list" @if ($spotsSaved !== []) x-data="{ fresh: true }" x-init="setTimeout(() => fresh = false, 8000)" @endif>
                                 @foreach ($regular as $service)
-                                    @php $at = \Carbon\CarbonImmutable::parse($service['date']->toDateString().' '.$service['time'], $tz); @endphp
-                                    <li>
-                                        <span class="rx-dt"><small>{{ $at->format('D') }}</small><b>{{ $at->format('j') }}</b></span>
-                                        <span class="rx-nm"><b>{{ $service['name'] }}</b><small>{{ $at->format('g:i A') }} · {{ trans_choice('roster.ui.spots', $service['spots'], ['count' => $service['spots']]) }}</small></span>
+                                    @php
+                                        $has = $service['spots'] > 0;
+                                        $fresh = in_array($service['id'], $spotsSaved, true);
+                                        $when = $service['name'].', '.$service['at']->format('D g:i A');
+                                    @endphp
+                                    <li id="service-{{ $service['id'] }}" @if ($fresh) class="is-saved" x-bind:class="{ 'is-saved': fresh }" @endif>
+                                        <span class="rx-dt"><small>{{ $service['at']->format('D') }}</small><b>{{ $service['at']->format('j') }}</b></span>
+                                        <span class="rx-nm"><b>{{ $service['name'] }}</b><small>{{ $service['at']->format('g:i A') }} · {{ $has ? trans_choice('roster.ui.spots', $service['spots'], ['count' => $service['spots']]) : __('roster.spots.none') }}</small>
+                                            @if ($has)
+                                                <small>{{ collect($roleNames)->intersectByKeys($service['slots'])->map(fn (string $role, int $id) => $role.' '.$service['slots'][$id])->join(', ') }}</small>
+                                            @endif
+                                        </span>
+                                        <button type="button" @class(['rx-btn rx-spot-btn', 'is-need' => ! $has]) x-on:click="$dispatch('open-spots', {{ $service['id'] }})"
+                                            aria-haspopup="dialog" aria-controls="service-spots" aria-label="{{ __($has ? 'roster.spots.edit_aria' : 'roster.spots.add_aria', ['service' => $when]) }}">
+                                            <span class="rx-l-long">{{ __($has ? 'roster.spots.edit' : 'roster.spots.add') }}</span><span class="rx-l-short">{{ __($has ? 'roster.spots.edit_short' : 'roster.spots.add_short') }}</span>
+                                        </button>
                                     </li>
                                 @endforeach
                             </ol>
@@ -315,6 +343,18 @@
         </div>
     @endif
 
+    @if ($spotsSaved !== [])
+        {{-- Just saved spots from the sheet: the message plus Undo (the session remembers what to put back). --}}
+        <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" x-bind:class="$store.rosterSel.count > 0 && 'is-up'" role="status" aria-live="polite" data-spots-undo class="roster-ui rx-toast is-spots">
+            <span>{{ session('status') }}</span>
+            <form method="POST" action="{{ route('roster.service-spots.undo') }}" data-submit-guard>
+                @csrf
+                @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
+                <button type="submit">{{ __('terms.board.undo') }}</button>
+            </form>
+        </div>
+    @endif
+
     @if (session('undo_id'))
         <div x-data="{ open: true, paused: false, timer: null, start() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (! this.paused) this.open = false }, 8000) } }" x-init="start()" x-on:mouseenter="paused = true" x-on:mouseleave="paused = false; start()" x-on:focusin="paused = true" x-on:focusout="paused = false; start()" x-show="open" role="status" aria-live="polite" data-seat-undo class="roster-ui rx-toast">
             <span>{{ __('terms.board.undo_toast', ['name' => session('undo_name'), 'role' => session('undo_role')]) }}</span>
@@ -333,6 +373,11 @@
 
     @if ($addEvent)
         @include('roster.partials.add-event-sheet')
+    @endif
+
+    {{-- One shared sheet for the spots of every regular service (empty week). --}}
+    @if ($week->cards->isEmpty() && $regular->isNotEmpty())
+        @include('roster.partials.spots-sheet')
     @endif
 
     {{-- One shared sheet for every filled seat (Remove / Change person). --}}

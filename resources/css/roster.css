@@ -1044,6 +1044,151 @@
     font-size: 12px;
 }
 
+/* Regular services with "+ Add spots" / "Edit spots": every row the same height, every button the same size. */
+.roster-ui .rx-empty.is-top {
+    align-items: start;
+}
+
+.roster-ui .rx-empty-rows {
+    display: grid;
+    grid-auto-rows: minmax(76px, 1fr);
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.roster-ui .rx-empty-rows li {
+    min-width: 0;
+    scroll-margin: 96px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.roster-ui .rx-empty-rows li.is-saved {
+    border-color: var(--rx-accent);
+    box-shadow: 0 0 0 3px var(--rx-soft);
+}
+
+.roster-ui .rx-empty-rows .rx-dt {
+    flex: none;
+}
+
+.roster-ui .rx-empty-rows .rx-nm {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.roster-ui .rx-empty-rows .rx-nm small {
+    display: block;
+}
+
+.roster-ui .rx-empty-list > .rx-need-line {
+    max-width: none;
+    padding: 0 8px 6px;
+    color: var(--rx-body);
+    font-size: 13px;
+}
+
+.roster-ui .rx-need-line b {
+    color: var(--rx-accent-text);
+}
+
+.roster-ui .rx-spot-btn {
+    flex: none;
+    width: 116px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.roster-ui .rx-spot-btn.is-need {
+    border: 1.5px dashed var(--rx-accent);
+    background: transparent;
+    color: var(--rx-accent-text);
+}
+
+.roster-ui .rx-spot-btn.is-need:hover {
+    background: var(--rx-soft);
+}
+
+/* ---------- spots sheet ---------- */
+.roster-ui .rx-spots .rx-role .rx-ctl button {
+    width: 44px;
+    height: 44px;
+}
+
+.roster-ui .rx-also {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 6px;
+}
+
+.roster-ui .rx-also label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 14px;
+    border: 1px solid var(--rx-line);
+    border-radius: 14px;
+    background: var(--rx-chip);
+    cursor: pointer;
+}
+
+.roster-ui .rx-also label:has(:checked) {
+    border-color: color-mix(in srgb, var(--rx-accent) 50%, transparent);
+    background: var(--rx-soft);
+}
+
+.roster-ui .rx-also label > span {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.roster-ui .rx-also input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    -webkit-appearance: auto;
+    appearance: auto;
+    accent-color: var(--rx-accent);
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.dark .roster-ui .rx-also input {
+    color-scheme: dark;
+}
+
+.roster-ui .rx-also b {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.25;
+    color: var(--rx-ink);
+}
+
+.roster-ui .rx-also small {
+    font-size: 12px;
+    color: var(--rx-muted);
+}
+
+.roster-ui .rx-also-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.roster-ui .rx-also-head .rx-btn {
+    flex: none;
+    min-width: 104px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
 /* ---------- legend ---------- */
 .roster-ui .rx-legend {
     display: flex;
@@ -1114,6 +1259,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    width: max-content;
     max-width: min(32rem, calc(100vw - 24px));
     padding: 6px 6px 6px 20px;
     border-radius: 999px;
@@ -1141,6 +1287,10 @@
     color: inherit;
     font-weight: 700;
     cursor: pointer;
+}
+
+.roster-ui.rx-toast.is-spots button {
+    min-height: 44px;
 }
 
 .roster-ui.rx-selbar {
@@ -2436,6 +2586,18 @@
         width: 100%;
     }
 
+    .roster-ui .rx-empty-rows {
+        grid-auto-rows: minmax(96px, 1fr);
+    }
+
+    .roster-ui .rx-spot-btn {
+        width: 76px;
+    }
+
+    .roster-ui .rx-also {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .roster-ui .rx-legend {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2477,6 +2639,17 @@
 
     .roster-ui.rx-toast {
         bottom: 96px;
+    }
+
+    /* Service name plus Undo on one line, also at 360px. */
+    .roster-ui.rx-toast.is-spots {
+        gap: 8px;
+        padding-left: 16px;
+        font-size: 13px;
+    }
+
+    .roster-ui.rx-toast.is-spots button {
+        padding: 0 14px;
     }
 
     .roster-ui .rx-mh {
