@@ -80,6 +80,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[apply-sheet-teleport]]: Apply sheet rendered with `x-teleport="body"`; `content-visibility` containment traps fixed-position modals inside sections; never put a modal in a section (2026-11-30)
 - [[apply-flow-owner-choices-2026-11-30]]: owner choices for the Apply flow (email required, branch in step 2, roles JSON, modal on desktop) and brand exceptions (2026-11-30)
 - [[package-php-qrcode]]: chillerlan/php-qrcode for server-side SVG QR labels (2026-11-30)
+- [[qr-logo-stickers]]: COG Audio logo inside the gear sticker QR, black only, 29 mm (2026-12-11)
 - [[auth-dashboard-redirect]]: signed-in users go to their dashboard (one `HomeRedirect` place), admin "View site as visitor" preview; branch `auth-dashboard-redirect`, merged to main 2026-12-01 (2026-12-01)
 - [[simple-ux-principles]]: Simple UX rules for non-tech users, incl. brand-only status tones (2026-12-01)
 - [[tailwind-literal-class-names]]: write Tailwind class names in full, never by string concatenation; purged classes caused grey pills (2026-12-01)

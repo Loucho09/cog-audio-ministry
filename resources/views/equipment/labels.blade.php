@@ -14,10 +14,10 @@
         .bar button { min-height: 44px; padding: 0 20px; border: 1px solid #000; border-radius: 6px; background: #fff; color: #000; font-size: 14px; cursor: pointer; }
         .sheet { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 34mm; width: 189mm; margin: 12px auto; }
         .label { display: flex; align-items: center; gap: 2mm; padding: 2mm; border: 1px dashed #888; overflow: hidden; break-inside: avoid; }
-        .qr { flex: none; width: 26mm; height: 26mm; }
+        .qr { flex: none; width: 29mm; height: 29mm; }
         .qr svg { display: block; width: 100%; height: 100%; }
         .meta { min-width: 0; }
-        .name { margin: 0; font-size: 9pt; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+        .name { display: -webkit-box; margin: 0; overflow: hidden; font-size: 9pt; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
         .branch { margin: 1mm 0 0; font-size: 7pt; }
         .code, .hint { margin: 1mm 0 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 6.5pt; }
         @page { size: A4; margin: 10mm 10.5mm; }
