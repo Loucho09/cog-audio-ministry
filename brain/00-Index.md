@@ -109,7 +109,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[seat-chip-no-red]]: PC and tablet seat chips use the blue dashed Assign style; red only for covers (2026-12-03)
 - [[dev-live-preview]]: Vite refresh paths, VS Code tasks auto-start, `.vscode` files force-added (2026-12-03)
 - [[feature-lead-default]]: `feature-lead` is the default subagent for features and UI/UX (2026-12-03)
-- [[accounts-platinum-look]]: Platinum look for signed-in pages (member and admin), the picks and choices made without the owner; replaces the console look on account pages. Feature: [[accounts-platinum]] (built 2026-12-11 on `feature/accounts-platinum`, owner check and merge pending) (2026-12-11)
+- [[accounts-platinum-look]]: Platinum look for signed-in pages (member and admin), the picks and choices made without the owner; replaces the console look on account pages. Feature: [[accounts-platinum]] (merged to main 2026-12-11, PR 7; owner phone check pending) (2026-12-11)
 - [[admin-home-design-lock]]: admin home locked to `docs/design/admin-dashboard/reference` images; brand exceptions for that page; open owner questions (2026-12-04)
 - [[admin-menu-news-on-rail]]: tablet rail keeps "News" (76px rail), elsewhere "Announcements" (2026-12-04)
 - [[admin-restyle-v2-owner-decisions]]: 18 admin restyle choices kept as built; NEEDS OWNER CONFIRMATION (2026-12-04)
@@ -195,6 +195,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[session-2026-12-05-finish-run]]: status sync with git, Roadmap and Index update, mobile pass record (2026-12-05)
 - [[app-redesign-v14-log]]: V14 app redesign progress log, S1-S7, reviewer wrap-up and owner browser check list (2026-12-08)
 - [[security-audit-run-7-2026-12-10]]: security audit run-7 over the release delta `6a6e94a..efb809f`: 0 confirmed, 1 fixed CSV lead, run-5 leads resolved (2026-12-10)
+- [[security-audit-run-8-2026-12-11]]: security audit run-8 over the accounts redesign and package update: 0 confirmed, 1 possible CSV issue fixed (2026-12-11)
 - `docs/launch-checklist.md` (repo file, not a vault note): tick-list for launch steps, pointing to `LAUNCH-DAY.md`; full `.env` key list with no secrets (2026-12-05)
 
 ## Folders
