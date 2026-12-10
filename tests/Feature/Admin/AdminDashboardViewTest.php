@@ -103,17 +103,17 @@ test('a branchless branch admin gets the admin view with an empty state and no a
     $this->get('/admin')->assertRedirect(route('dashboard'))->assertSessionHas('status', 'That area is for admins.');
 });
 
-test('services this week show at most 5 on PC with a + N more line (design lock)', function () {
+test('services this week show at most 8 faders, then a + N more line', function () {
     $this->travelTo(now()->startOfWeek()->addHours(8));
     $branch = Branch::factory()->create();
-    foreach (range(1, 8) as $i) {
+    foreach (range(1, 11) as $i) {
         [$event] = rosterEvent(like: Event::factory()->create(['branch_id' => $branch->id]));
         $event->update(['name' => "Gap Event {$i}", 'starts_at' => now()->addDays(1)->addMinutes($i), 'ends_at' => now()->addDays(1)->addHours(2)]);
     }
 
     $this->actingAs(User::factory()->branchAdmin($branch)->create())
         ->get('/dashboard')->assertOk()
-        ->assertSee('Gap Event 5')->assertDontSee('Gap Event 6')
+        ->assertSee('Gap Event 8')->assertDontSee('Gap Event 9')
         ->assertSee('+ 3 more services');
 });
 

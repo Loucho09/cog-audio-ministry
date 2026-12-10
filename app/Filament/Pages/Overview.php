@@ -11,7 +11,7 @@ use Livewire\Attributes\Url;
 
 /**
  * The /admin home: the same overview as /dashboard (App\Services\AdminHome + the admin-home partials), built to the owner's
- * design lock (docs/design/admin-dashboard/reference, 2026-12-04): its own sidebar / rail / bottom menu, nothing else on the page
+ * design lock (docs/design/admin-dashboard/reference, 2026-12-04): the one admin menu (x-admin-nav), nothing else on the page
  * (the old dashboard widgets are left off; Filament's sidebar and top bar are hidden here by resources/css/filament/admin-home.css).
  * Branch scoping lives in AdminOverview: a branch-admin asking for another branch gets 403, an unknown branch 404.
  */

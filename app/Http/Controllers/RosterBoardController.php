@@ -53,7 +53,7 @@ class RosterBoardController extends Controller
             'picker' => $this->picker($request, $week),
             // "Add event" sheet: the branch's services and duty roles, only for admins who may add events.
             'addEvent' => Gate::allows('create', Event::class) ? $events->choices($user, $week->branch) : null,
-            // The admin shell (sidebar, rail, bottom menu), Week board marked active. The branch was checked by WeekBoard::week.
+            // The admin shell (x-admin-nav), Week board marked active. The branch was checked by WeekBoard::week.
             'branch' => $week->branch,
             'links' => AdminLinks::for($week->branch),
             // Same branch choice as /admin: a super-admin who did not pick a branch (?branch) sees the all-branches counts.

@@ -73,8 +73,8 @@ it('shows services with a short mono time, a pill and one Edit button', function
     $this->actingAs($this->admin);
 
     expect(ServiceResource::shortScheduleLabel($mine))->toBe('Tue 7:00 PM')
-        ->and(ServiceResource::statusColor('Active'))->toBe('primary')
-        ->and(ServiceResource::statusColor('Ended'))->toBe('gray');
+        ->and(ServiceResource::statusLook('Active')->color())->toBe('primary')
+        ->and(ServiceResource::statusLook('Ended')->color())->toBe('gray');
 
     Livewire::test(ListServices::class)
         ->assertCanSeeTableRecords([$mine])

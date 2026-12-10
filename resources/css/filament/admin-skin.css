@@ -1,38 +1,74 @@
 /*
- * Admin panel skin: makes Filament (/admin) match the V14 app pages (brain/Decisions/app-redesign-v14-mix.md): brand tokens,
- * light + navy dark, 16px cards with a soft shadow and the 1px hairline, full-pill buttons / tabs / tags, 12px inputs.
- * Spec: brain/Features/app-redesign-v14.md (earlier: brain/Features/admin-panel-restyle.md).
+ * Admin panel skin: makes Filament (/admin) match the homepage's Clean Platinum look (brain/Features/accounts-platinum.md,
+ * target docs/design/accounts-platinum/FINAL.md): Platinum page, line-only cards with very round corners, navy pill buttons,
+ * outline status words, pill fields. Light + navy dark.
  *
  * Plain CSS on purpose. Filament 5 ships Tailwind v4 CSS and the site is on Tailwind v3, so a Filament theme build would
  * need new packages. This file is loaded after Filament's CSS (STYLES_AFTER render hook), so an unlayered rule with the
  * same specificity wins. Order of preference: Filament CSS variables first, then `.fi-*` classes. If a Filament update
  * renames a class, that part quietly falls back to Filament's own look (check /admin after upgrading Filament).
  *
- * Colors, radii, shadows and motion are tokens only (resources/css/tokens.css, switch with the `dark` class): no hex in this
- * file. The skin's own aliases live once in section 1. No gradients, no glows, no glass. No `@layer` here (Tailwind v3's
- * PostCSS plugin would claim it). Sections 2 and 5 style Filament's sidebar, which is off (->navigation(false)); they stay in
- * case it is turned back on. The navigation itself is components/admin-nav.blade.php (section 16).
+ * Colors are written once, in ../admin-platinum.css and section 1; the rest of the file only uses the variables. No hex in this file. No gradients,
+ * no glows, no glass. No `@layer` here (Tailwind v3's PostCSS plugin would claim it). Sections 2 and 5 style Filament's
+ * sidebar, which is off (->navigation(false)); they stay in case it is turned back on. The navigation itself is
+ * components/admin-nav.blade.php (section 16).
+ *
+ * In their own files (imported below): lists and photo cards admin-lists.css, forms and view pages admin-forms.css, Reports
+ * admin-reports.css. The section numbers they left (10-15, 18) stay unused.
  */
 @import '../tokens.css';
+@import '../admin-platinum.css';
 @import '../theme-wipe.css';
 @import '../app-motion.css';
+@import '../admin-menu.css';
+@import '../admin-head.css';
+@import '../admin-overview.css';
+@import './admin-lists.css';
+@import './admin-forms.css';
+@import './admin-reports.css';
 
 /* ---- 1. Base: skin tokens, radius, fonts, page ------------------------------------------------------------------- */
-/* V14 skin tokens (S6a), one place. Every value comes from tokens.css; the rest of this file only uses these names or the
-   tokens themselves. Filament's own radius variables follow: small parts (inputs, inner tiles) 12px, cards and panels 16px. */
+/* Shapes. Filament's own radius variables follow: small parts 12px (--radius-inner), cards and dialogs the card corner. */
 
 :root {
-    --cog-radius: var(--radius-card); /* cards, panels, dialogs: 16px */
-    --cog-radius-inner: var(--radius-inner); /* inputs, inner tiles: 12px */
+    --cog-radius: 1.125rem; /* cards and dialogs on phones, so narrow content is not squeezed */
+    --cog-radius-inner: 1.25rem; /* multi-line fields, uploads, repeater rows: text is never cut at the corners */
+    --cog-radius-field: 1.5rem; /* one-line fields: a pill at 48px tall */
+    --cog-radius-float: 1.25rem; /* menus and toasts */
     --cog-radius-pill: 9999px; /* buttons, tabs, tags, nav */
-    --cog-shadow: var(--shadow-card); /* resting cards */
     --cog-shadow-lift: var(--shadow-lift); /* floating layers: menus, dialogs, toasts */
     --cog-shadow-none: 0 0 transparent;
     --cog-scrim: var(--scrim); /* behind dialogs: console navy in light, deeper slate-950 on navy dark (S6c) */
-    --radius-md: var(--cog-radius-inner);
-    --radius-lg: var(--cog-radius-inner);
+    --radius-md: var(--radius-inner);
+    --radius-lg: var(--radius-inner);
     --radius-xl: var(--cog-radius);
     --radius-2xl: var(--cog-radius);
+}
+
+@media (min-width: 640px) {
+    :root {
+        --cog-radius: 1.75rem;
+    }
+}
+
+/* Derived colors and Filament's own greys. The Platinum palette itself is ../admin-platinum.css. */
+.fi-body {
+    --cog-line: rgb(var(--color-text) / 0.3); /* card line */
+    --cog-edge: rgb(var(--color-text) / 0.35); /* outline buttons */
+    --cog-field-edge: rgb(var(--color-text) / 0.5); /* fields: 3:1 against the field, so the box is easy to find */
+    --cog-accent-text: rgb(var(--color-primary-dark)); /* small blue text */
+
+    /* Filament's own greys and red: the defaults are too light for text on the Platinum page. */
+    --gray-400: rgb(var(--color-muted));
+    --gray-500: rgb(var(--color-muted));
+    --color-gray-400: rgb(var(--color-muted)); /* the same greys under the names Filament's utility classes read */
+    --color-gray-500: rgb(var(--color-muted));
+    --danger-600: rgb(var(--color-live));
+}
+
+.dark .fi-body {
+    --cog-accent-text: rgb(var(--color-primary));
+    --gray-900: rgb(var(--color-surface)); /* Filament's dark panel color: sticky dialog bars, date picker */
 }
 
 .fi-body {
@@ -41,22 +77,19 @@
 }
 
 /* Headings in the brand ink (`text` token: navy-light in dark mode, never pure white). */
-.fi-header-heading,
 .fi-section-header-heading,
 .fi-modal-heading,
 .fi-simple-header-heading {
     color: rgb(var(--color-text));
 }
 
-.fi-header-subheading,
 .fi-section-header-description {
     color: rgb(var(--color-body));
 }
 
 /* ---- 2. Chrome: no top bar; PC sidebar like desktop-1440.png (admin restyle v2) ----------------------------------- */
-/* The panel has ->topbar(false). PC (xl, 1280px+): Filament's sidebar, 220px (sidebarWidth), white, 1px right line, brand text on top
-   (filament/brand-where.blade.php), "View homepage as visitor" + the user menu at the bottom. Below xl the sidebar is hidden and the
-   tablet rail / phone bottom bar take over (filament/mobile-nav.blade.php). */
+/* Off: the panel has ->topbar(false) and ->navigation(false), the menu is x-admin-nav (section 16). These rules only matter if
+   Filament's own sidebar is turned back on. */
 
 .fi-sidebar {
     background-color: rgb(var(--color-surface));
@@ -67,7 +100,7 @@
     border-inline-end-color: rgb(var(--color-control));
 }
 
-/* Never a drawer: below xl the rail / bottom bar are the menu, so Filament's sidebar, its overlay and its open button are hidden. */
+/* Never a drawer: x-admin-nav is the menu, so Filament's sidebar, its overlay and its open button are hidden. */
 .fi-layout-sidebar-toggle-btn-ctn {
     display: none !important;
 }
@@ -77,11 +110,6 @@
     .fi-sidebar-close-overlay {
         display: none !important;
     }
-}
-
-/* The rail and bottom bar wrapper must not become a box in .fi-layout's row (the rail itself is the row item). */
-[data-fi-nav] {
-    display: contents;
 }
 
 /* Brand block: "COG Audio Ministry" bold + mono "ADMIN · BRANCH". The logo image is left out here (it stays on the login page). */
@@ -183,40 +211,73 @@ button.cog-admin-visit {
     color: rgb(var(--color-text));
 }
 
-/* ---- 3. Flat cards: surface, 1px border, 6px radius, no shadow ------------------------------------------------- */
+/* ---- 3. Cards: line only. Floating layers: solid ----------------------------------------------------------------- */
 
+/* Cards on the page: 1px line, no fill, no shadow. */
 .fi-section:not(.fi-section-not-contained):not(.fi-aside),
 .fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
-.fi-ta-ctn,
 .fi-wi-stats-overview-stat,
 .fi-empty-state:not(.fi-empty-state-not-contained),
 .fi-callout,
 .fi-sc-tabs.fi-contained,
 .fi-sc-wizard.fi-contained,
 .fi-tabs:not(.fi-contained),
-.fi-fo-repeater .fi-fo-repeater-item,
-.fi-fo-builder .fi-fo-builder-item,
-.fi-in-repeatable.fi-contained > .fi-in-repeatable-item,
-.fi-pagination .fi-pagination-items,
+.fi-simple-main {
+    background-color: transparent;
+    border-radius: var(--cog-radius);
+    --tw-shadow: var(--cog-shadow-none);
+    --tw-ring-color: var(--cog-line);
+}
+
+/* Layers that sit over the page are never see-through: solid surface, lift shadow. */
 .fi-modal > .fi-modal-window-ctn > .fi-modal-window,
 .fi-dropdown-panel,
 .fi-global-search-results-ctn,
-.fi-simple-main,
 .fi-no-notification:not(.fi-inline) {
     background-color: rgb(var(--color-surface));
+    border-radius: var(--cog-radius-float);
+    --tw-shadow: var(--cog-shadow-lift);
+    --tw-ring-color: rgb(var(--color-border));
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window {
     border-radius: var(--cog-radius);
+}
+
+/* Tiles inside a card (repeater rows and the like). */
+.fi-fo-repeater .fi-fo-repeater-item,
+.fi-fo-builder .fi-fo-builder-item,
+.fi-in-repeatable.fi-contained > .fi-in-repeatable-item {
+    background-color: rgb(var(--color-background));
+    border-radius: var(--cog-radius-inner);
     --tw-shadow: var(--cog-shadow-none);
     --tw-ring-color: rgb(var(--color-border));
+}
+
+/* Compact padding. */
+.fi-main .fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-header {
+    padding: 0.75rem 1rem;
+}
+
+.fi-main .fi-section:not(.fi-section-not-contained):not(.fi-divided) > .fi-section-content-ctn > .fi-section-content {
+    padding: 1rem;
+}
+
+@media (min-width: 640px) {
+    .fi-main .fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-header {
+        padding: 0.875rem 1.25rem;
+    }
+
+    .fi-main .fi-section:not(.fi-section-not-contained):not(.fi-divided) > .fi-section-content-ctn > .fi-section-content {
+        padding: 1.25rem;
+    }
 }
 
 /* ---- 4. Console labels: JetBrains Mono, uppercase, tracked (the site's .t-label) --------------------------------- */
 
 .fi-sidebar-group-label,
-.fi-ta-header-cell,
-.fi-ta-header-cell-label,
 .fi-wi-stats-overview-stat-label,
 .fi-breadcrumbs ol li,
-.cog-page-kicker,
 .cog-mono,
 .cog-admin-where {
     font-family: var(--font-family-mono), ui-monospace, monospace;
@@ -225,20 +286,9 @@ button.cog-admin-visit {
     text-transform: uppercase;
 }
 
-.fi-sidebar-group-label,
-.fi-ta-header-cell {
+.fi-sidebar-group-label {
     color: rgb(var(--color-muted));
     font-weight: 500;
-}
-
-.fi-ta-table > thead > tr {
-    background-color: rgb(var(--color-background));
-}
-
-.fi-ta-header,
-.fi-ta-table > tbody,
-.fi-ta-table > thead {
-    border-color: rgb(var(--color-border));
 }
 
 /* Big numbers in the stat boxes are readouts: mono, like the /dashboard number boxes. */
@@ -368,62 +418,120 @@ button.cog-admin-visit {
 
 /* ---- 6. Buttons and inputs ------------------------------------------------------------------------------------- */
 
-/* Filled primary buttons use the brand `button` blue (white text passes AA) in both themes. */
-.fi-btn.fi-color.fi-color-primary:not(.fi-outlined) {
-    --bg: rgb(var(--color-button));
-    --dark-bg: rgb(var(--color-button));
-    --hover-bg: rgb(var(--color-button) / 0.9);
-    --dark-hover-bg: rgb(var(--color-button) / 0.9);
-    --text: white;
-    --dark-text: white;
-    --hover-text: white;
-    --dark-hover-text: white;
+/* Main button: ink fill, page-colored text. The tokens swap in dark mode (light fill, navy text). Danger keeps its red (section 17). */
+.fi-btn.fi-color:not(.fi-outlined):not(.fi-color-danger) {
+    --bg: rgb(var(--color-text));
+    --dark-bg: rgb(var(--color-text));
+    --hover-bg: rgb(var(--color-text) / 0.88);
+    --dark-hover-bg: rgb(var(--color-text) / 0.88);
+    --text: rgb(var(--color-background));
+    --dark-text: rgb(var(--color-background));
+    --hover-text: rgb(var(--color-background));
+    --dark-hover-text: rgb(var(--color-background));
 }
 
-/* Plain (gray) buttons and inputs: surface fill, the stronger control edge, no shadow. */
-.fi-btn:not(.fi-outlined):not(.fi-color),
-.fi-input-wrp {
-    background-color: rgb(var(--color-surface));
-    --tw-shadow: var(--cog-shadow-none);
-    --tw-ring-color: rgb(var(--color-control));
-}
-
-/* Outline buttons (design lock "Review", "Edit"): surface fill, 1px edge, no shadow. Primary outline = primary edge + primary text;
-   plain outline = control edge + ink text. Exactly one filled primary per header is a per-page choice (later slices). */
-.fi-btn.fi-outlined {
-    background-color: rgb(var(--color-surface));
-    --tw-shadow: var(--cog-shadow-none);
-}
-
-.fi-btn.fi-outlined:not(.fi-color) {
-    --tw-ring-color: rgb(var(--color-control));
+/* Every other button: outline, ink text. Labels are choice buttons: they keep Filament's fill, so the chosen one stands out. */
+.fi-btn.fi-outlined,
+.fi-btn:not(.fi-outlined):not(.fi-color):not(label) {
+    background-color: transparent;
     color: rgb(var(--color-text));
+    --tw-shadow: var(--cog-shadow-none);
+    --tw-ring-color: var(--cog-edge);
 }
 
-.fi-btn.fi-outlined.fi-color-primary {
-    --tw-ring-color: rgb(var(--color-primary));
-    color: rgb(var(--color-primary-dark));
+.fi-btn.fi-outlined > .fi-icon {
+    color: currentColor;
 }
 
-.dark .fi-btn.fi-outlined.fi-color-primary {
-    color: rgb(var(--color-primary));
+.fi-btn.fi-outlined:not(.fi-disabled):not([disabled]):hover,
+.fi-btn:not(.fi-outlined):not(.fi-color):not(label):not(.fi-disabled):not([disabled]):hover {
+    background-color: rgb(var(--color-text) / 0.06);
+}
+
+label.fi-btn {
+    --tw-ring-color: var(--cog-edge);
 }
 
 .fi-btn {
     font-weight: 600;
+    text-align: center;
 }
 
-/* Header buttons are the design's 44px buttons. */
-.fi-header-actions-ctn .fi-btn {
+/* Buttons in one row are the same height: dialog footer here, page header in ../admin-head.css, form footer in admin-forms.css. */
+.fi-modal-footer-actions .fi-btn {
     min-height: 2.75rem;
-    padding-inline: 1rem;
+    padding-inline: 1.25rem;
+    min-width: 8.5rem;
 }
 
-/* Focus rings: the brand primary, never a glow. */
+/* Phone: buttons next to each other share the row equally. A long label takes two lines, it never pushes its neighbor. */
+@media (max-width: 639.98px) {
+    .fi-modal-footer:not(.fi-align-center) .fi-modal-footer-actions {
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .fi-modal-footer:not(.fi-align-center) .fi-modal-footer-actions > :not(:only-child) {
+        flex: 1 1 calc(50% - 0.25rem);
+        min-width: 0;
+        padding-inline: 0.75rem;
+    }
+}
+
+/* Fields: solid surface with a clear edge. One-line fields are pills, 48px tall, with 20px of side padding (8px here + Filament's 12px).
+   Toolbar fields (search, per page, sort) keep their own height next to the toolbar buttons. */
+.fi-input-wrp {
+    background-color: rgb(var(--color-surface));
+    border-radius: var(--cog-radius-field);
+    --tw-shadow: var(--cog-shadow-none);
+    --tw-ring-color: var(--cog-field-edge);
+}
+
+.fi-input-wrp:has(textarea) {
+    border-radius: var(--cog-radius-field);
+}
+
+.fi-fo-field .fi-input-wrp {
+    min-height: 3rem;
+    padding-inline: 0.5rem;
+}
+
+.fi-fo-field .fi-input-wrp input.fi-input,
+.fi-fo-field .fi-input-wrp select.fi-select-input,
+.fi-fo-field .fi-input-wrp .fi-select-input-btn,
+.fi-fo-field .fi-input-wrp .fi-fo-date-time-picker-display-text-input {
+    min-height: 3rem;
+    padding-block: 0.75rem;
+    border-radius: var(--cog-radius-field);
+}
+
+.fi-fo-field .fi-input-wrp .fi-select-input-ctn-multiple .fi-select-input-value-ctn {
+    min-height: 3rem;
+}
+
+.fi-fo-field .fi-input-wrp textarea {
+    padding-block: 0.75rem;
+}
+
+/* Empty tick boxes, radios and switches: Filament's light grey disappears on the Platinum page. */
+:is(.fi-checkbox-input, .fi-radio-input):not(:checked):not(:indeterminate):not(:focus):not(.fi-invalid) {
+    --tw-ring-color: var(--cog-field-edge);
+}
+
+.fi-toggle.fi-toggle-off {
+    background-color: rgb(var(--color-text) / 0.5);
+}
+
+/* Focus: the accent, never a glow. Buttons get an outline, so it also shows on the filled ones. */
 .fi-input-wrp:focus-within,
-.fi-btn:focus-visible,
 .fi-sidebar-item-btn:focus-visible {
     --tw-ring-color: rgb(var(--color-primary));
+}
+
+.fi-btn:focus-visible,
+input:focus-visible + label.fi-btn {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
 }
 
 /* ---- 7. Touch: 44px tap targets on phones and tablets ---------------------------------------------------------- */
@@ -484,73 +592,15 @@ button.cog-admin-visit {
 }
 
 /* ---- 8. Page frame (admin restyle v2): every list / create / edit / custom page ------------------------------------ */
-/* Padding as the admin home: phone 20px (plus room for the bottom bar), tablet 26px, PC 32px. Header = small grey mono line + big
-   bold title, actions on the right. The mono line is "ADMIN · BRANCH" (filament/page-kicker.blade.php) on list and custom pages, and
-   the breadcrumbs on create / edit / view pages. */
-
-.fi-main {
-    padding: 1.125rem 1.25rem calc(6.25rem + env(safe-area-inset-bottom));
-}
-
-@media (min-width: 768px) {
-    .fi-main {
-        padding: 1.5rem 1.625rem 2.5rem;
-    }
-}
-
-@media (min-width: 1280px) {
-    .fi-main {
-        padding: 1.75rem 2rem 3rem;
-    }
-}
+/* The page padding is in section 16 (it clears the menu). The header (big number, small line, title, buttons) is ../admin-head.css. */
 
 .fi-page-header-main-ctn {
     padding-block: 0;
-    row-gap: 1.5rem;
+    row-gap: 1.25rem;
 }
 
 .fi-page-content {
-    row-gap: 1.5rem;
-}
-
-.fi-header {
-    gap: 1rem;
-}
-
-.fi-header-heading {
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-}
-
-/* Resources keep sentence-case labels ($hasTitleCaseModelLabel = false), so list titles came out as "services" / "gear".
-   Capitalise the first letter only, like the custom titles ("Gallery", "Team"). */
-.fi-header-heading::first-letter {
-    text-transform: uppercase;
-}
-
-@media (min-width: 768px) {
-    .fi-header-heading {
-        font-size: 1.625rem;
-    }
-}
-
-@media (min-width: 1280px) {
-    .fi-header-heading {
-        font-size: 1.875rem;
-    }
-}
-
-.cog-page-kicker {
-    display: block;
-    margin: 0 0 0.25rem;
-    color: rgb(var(--color-body));
-}
-
-.fi-header .fi-breadcrumbs {
-    display: block;
-    margin-bottom: 0.25rem;
+    row-gap: 1rem;
 }
 
 .fi-breadcrumbs ol li,
@@ -562,547 +612,83 @@ button.cog-admin-visit {
     color: rgb(var(--color-text));
 }
 
-/* One grey line only: list pages show the kicker (their breadcrumbs only say "List"), other pages their breadcrumbs. */
-.fi-resource-list-records-page .fi-header .fi-breadcrumbs,
-.fi-header-has-breadcrumbs .cog-page-kicker {
-    display: none;
-}
-
-.fi-resource-list-records-page .fi-header-has-breadcrumbs .cog-page-kicker {
-    display: block;
-}
-
-/* Create / edit forms without their own section cards sit in one flat card (forms in modals are left alone). */
+/* Create / edit forms without their own section cards sit in one line-only card (forms in modals are left alone). */
 .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
     padding: 1.25rem;
-    border: 1px solid rgb(var(--color-border));
+    border: 1px solid var(--cog-line);
     border-radius: var(--cog-radius);
-    background-color: rgb(var(--color-surface));
 }
 
-@media (min-width: 768px) {
-    .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
-        padding: 1.5rem;
-    }
-}
-
-/* ---- 9. Status badges: soft pills, like the admin home tags --------------------------------------------------------- */
-/* Blue = good / done (primary, success, info), orange = needs action (warning), grey = neutral (gray), dark red = problem (danger).
-   Colours come from the brand tokens (warn, live), so light and navy dark both pass contrast. Sans text, like the design tags. */
+/* ---- 9. Status words: outline pills, no fill ------------------------------------------------------------------------- */
+/* Blue = good / done (primary, success, info). Needs action (warning) = ink, bold, a thicker edge. Neutral (gray) = muted, lighter
+   weight, a soft edge. Red = problem (danger). The word is always there, and needs action / neutral also differ by weight and edge,
+   so the meaning never depends on color alone. */
 
 .fi-badge {
-    border-radius: var(--cog-radius);
-    padding: 0.25rem 0.5rem;
+    --cog-badge-edge: currentColor;
+    --cog-badge-line: 1px;
+    border-radius: var(--cog-radius-pill);
+    padding: 0.25rem 0.625rem;
     font-family: var(--font-family), ui-sans-serif, system-ui, sans-serif;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
-    --tw-ring-color: transparent;
-    background-color: rgb(var(--color-text) / 0.05);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 var(--cog-badge-line) var(--cog-badge-edge);
     color: rgb(var(--color-text));
 }
 
 .fi-badge.fi-color-primary,
 .fi-badge.fi-color-success,
 .fi-badge.fi-color-info {
-    background-color: rgb(var(--color-primary) / 0.1);
-    color: rgb(var(--color-primary-dark));
-}
-
-.dark .fi-badge.fi-color-primary,
-.dark .fi-badge.fi-color-success,
-.dark .fi-badge.fi-color-info {
-    background-color: rgb(var(--color-primary) / 0.12);
-    color: rgb(var(--color-primary));
+    color: var(--cog-accent-text);
 }
 
 .fi-badge.fi-color-warning {
-    background-color: rgb(var(--color-warn-tint));
+    --cog-badge-line: 2px;
+    font-weight: 700;
     color: rgb(var(--color-warn));
 }
 
 .fi-badge.fi-color-danger {
-    background-color: rgb(var(--color-live-tint));
     color: rgb(var(--color-live));
 }
 
+.fi-badge:not(.fi-color),
 .fi-badge.fi-color-gray {
-    background-color: rgb(var(--color-text) / 0.05);
-    color: rgb(var(--color-text));
+    --cog-badge-edge: rgb(var(--color-muted) / 0.6);
+    font-weight: 500;
+    color: rgb(var(--color-muted));
 }
 
 .fi-badge .fi-icon {
     color: currentColor;
 }
 
-/* ---- 10. Phone tables: each row is a stacked card (title, sub line, tag, button) ------------------------------------ */
-/* Every table is ->stackedOnMobile() (AdminPanelProvider::boot). Below 640px: no column labels, the first column is the bold title,
-   the others are the muted sub lines, a tag (badge) column moves to the top, the actions sit at the bottom. Rows keep the 1px dividers
-   inside the one flat table card, like the admin home To do list. */
-
-@media (max-width: 639.98px) {
-    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row) {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-        padding: 0.875rem 1rem;
-    }
-
-    /* Visually hidden (sr-only), so screen readers still read the column label. */
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border-width: 0;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {
-        padding: 0;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-content {
-        font-size: 0.8125rem;
-        color: rgb(var(--color-body));
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-content .fi-ta-text-item {
-        font-size: inherit;
-        line-height: 1.4;
-        color: inherit;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child > .fi-ta-cell-content,
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td:has(.fi-ta-record-checkbox) + td.fi-ta-cell > .fi-ta-cell-content {
-        font-size: 0.9375rem;
-        font-weight: 600;
-        color: rgb(var(--color-text));
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-badge):not(:has(.fi-ta-actions)) {
-        order: -1;
-        margin-bottom: 0.25rem;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) {
-        margin-top: 0.5rem;
-    }
-
-    /* Like the To do rows on phone-390.png: the row button sits on the right of the title and sub line (under the tag). */
-    /* Same specificity as the row padding rule above (plus :has), so the room on the right really applies (fixed in S3). */
-    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td > .fi-ta-actions) {
-        position: relative;
-        padding-right: 8.5rem;
-    }
-
-    /* Centred with top/bottom + flex, not a transform: a transform made the cell a stacking context, so the row's ⋮ menu opened
-       under the next row on phones (S6c). With a tag on top, the button centres on the rows below the tag. */
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(> .fi-ta-actions) {
-        position: absolute;
-        right: 1rem;
-        top: 0;
-        bottom: 0;
-        margin-top: 0;
-        display: flex;
-        align-items: center;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr:has(.fi-badge) > td.fi-ta-cell:has(> .fi-ta-actions) {
-        top: 1.75rem;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-ac-action,
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-actions) .fi-link {
-        min-height: 2.75rem;
-    }
-
-    /* Row checkbox: inside the row's top-right corner instead of sitting on the divider and spilling past the card (QA step 4). */
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-selection-cell {
-        top: 0.75rem;
-        right: 0.75rem;
-        width: auto;
-    }
-}
-
-/* Gear list: "Microphone · SN 12345" on one line at PC size; below it the serial sits on its own line (no split serials). */
-.cog-serial {
-    white-space: nowrap;
-}
-
-@media (max-width: 1023.98px) {
-    .cog-serial {
-        display: block;
-    }
-
-    .cog-serial-sep {
-        display: none;
-    }
-}
-
-/* ---- 11. Empty states: friendly heading + one action, like "Nothing needs you right now." --------------------------- */
-
-.fi-ta-empty-state {
-    padding: 2.5rem 1.5rem;
-    border-top-color: rgb(var(--color-border));
-}
-
-.fi-ta-empty-state-icon-bg,
-.fi-empty-state-icon-bg {
-    border-radius: var(--cog-radius);
-    background-color: rgb(var(--color-primary) / 0.1);
-}
-
-.fi-ta-empty-state-icon-bg .fi-icon,
-.fi-empty-state-icon-bg .fi-icon {
-    color: rgb(var(--color-primary-dark));
-}
-
-.dark .fi-ta-empty-state-icon-bg .fi-icon,
-.dark .fi-empty-state-icon-bg .fi-icon {
-    color: rgb(var(--color-primary));
-}
-
-.fi-ta-empty-state-heading,
-.fi-empty-state-heading {
-    font-size: 1rem;
-    font-weight: 700;
-    color: rgb(var(--color-text));
-}
-
-.fi-ta-empty-state-description,
-.fi-empty-state-description {
-    font-size: 0.875rem;
-    color: rgb(var(--color-body));
-}
-
-.fi-ta-empty-state .fi-ta-actions,
-.fi-empty-state .fi-ac {
-    margin-top: 1rem;
-}
-
-/* ---- 12. Filter tabs (Pending / Approved / Rejected / All): left aligned, never a visible scrollbar ------------------- */
-/* Filament centres the tabs and lets them scroll sideways with a browser scrollbar. Here they start at the left like the page
-   title; on phones and tablets they wrap onto a second line instead of scrolling. Applies to every tabbed list page. */
-
-.fi-tabs {
-    margin-inline: 0;
-    max-width: 100%;
-    scrollbar-width: none;
-}
-
-.fi-tabs::-webkit-scrollbar {
-    display: none;
-}
-
-/* The tab buttons sit in a `display: contents` list, so .fi-tabs itself is the flex row that wraps. */
-@media (max-width: 1279.98px) {
-    .fi-tabs {
-        overflow-x: visible;
-        flex-wrap: wrap;
-    }
-}
-
-/* ---- 13. Table toolbar: no "0" chip on Filters, no empty band above search on phones (admin restyle v2 S3) ------------ */
-/* AdminPanelProvider::boot marks the Filters button `cog-filters-off` when no filter is on; the chip only shows a real count. */
-
-.cog-filters-off .fi-btn-badge-ctn,
-.cog-filters-off .fi-icon-btn-badge-ctn {
-    display: none;
-}
-
-/* Filament keeps an empty header-actions box (no bulk / header actions) left of the search: it costs a whole row on phones. */
-.fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) {
-    display: none;
-}
-
-.fi-ta-header-toolbar:not(:has(> .fi-ta-actions *)) {
-    justify-content: flex-end;
-}
-
-/* Same box when it only holds the bulk-actions menu, which Alpine hides (inline display: none) until a row is ticked.
-   Without this, search + Filters wrap under an empty 36px band on phones (S5 gear). It comes back once a row is selected. */
-.fi-ta-header-toolbar > .fi-ta-actions:not(:has(> :not([style*="display: none"]))) {
-    display: none;
-}
-
-.fi-ta-header-toolbar:has(> .fi-ta-actions:not(:has(> :not([style*="display: none"])))) {
-    justify-content: flex-end;
-}
-
-/* Phone stacked rows: long titles wrap inside the row instead of running under the row button. */
-@media (max-width: 639.98px) {
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell .fi-ta-text-item {
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-}
-
-/* ---- 14. Thumbnails (admin restyle v2 S6): gallery photos and team faces --------------------------------------------- */
-/* Flat bordered tile like the design cards: 1px border, rounded-console, no shadow. Team faces stay round (->circular()). */
-.cog-thumb {
-    border: 1px solid rgb(var(--color-text) / 0.12);
-    box-shadow: none;
-}
-
-.fi-ta-image:not(.fi-circular) .cog-thumb {
-    border-radius: var(--cog-radius);
-}
-
-.dark .cog-thumb {
-    border-color: rgb(var(--color-text) / 0.2);
-}
-
-/* Phone stacked rows with a thumbnail: the picture sits on the left, title + sub line + tag on its right (not a picture on
-   its own line above the title). The cell after the picture is the bold title. */
-@media (max-width: 639.98px) {
-    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td.fi-ta-cell .fi-ta-image) {
-        position: relative;
-        padding-left: 4.75rem;
-        min-height: 4.5rem;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-image) {
-        position: absolute;
-        left: 1rem;
-        top: 0.875rem;
-    }
-
-    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(.fi-ta-image) + td.fi-ta-cell > .fi-ta-cell-content {
-        font-size: 0.9375rem;
-        font-weight: 600;
-        color: rgb(var(--color-text));
-    }
-}
-
-/* Phone stacked rows with one row button and no ⋮ menu: less room reserved on the right, so titles wrap later. */
-@media (max-width: 639.98px) {
-    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row):not(.fi-ta-summary-row):has(> td > .fi-ta-actions):not(:has(> td > .fi-ta-actions .fi-dropdown)) {
-        padding-right: 6.25rem;
-    }
-}
-
-/* ---- 15. Create / edit forms (admin restyle v2 S7) ------------------------------------------------------------------ */
-/* Every resource form: labels on top in the ink colour, muted helper text, flat section cards (section 3) with a bold heading
-   and no icon, 1px inputs with a primary focus ring, mono dates and times, and one big filled Save. Forms in modals keep the
-   compact Filament look except for the label / helper colours. */
-
-/* Section cards: bold heading, muted description, no header icon, 1px line under the header. */
-.fi-main .fi-section-header > .fi-icon {
-    display: none;
-}
-
-.fi-main .fi-section-header-heading {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.005em;
-}
-
-.fi-main .fi-section-header-description {
-    color: rgb(var(--color-muted));
-    font-size: 0.8125rem;
-}
-
-.fi-section-content-ctn {
-    border-color: rgb(var(--color-border));
-}
-
-/* Labels on top, never beside the field (also when a field asks for an inline label). */
-.fi-fo-field.fi-fo-field-has-inline-label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.fi-fo-field-label-content {
-    color: rgb(var(--color-text));
+/* "Needs action" outside a badge (the approval note in forms, warning toasts) gets the same bold ink and thick edge. */
+.fi-sc-text.fi-color-warning:not(.fi-badge) {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-radius: var(--cog-radius-inner);
+    box-shadow: inset 0 0 0 2px rgb(var(--color-warn));
     font-weight: 600;
+    color: rgb(var(--color-warn));
 }
 
-.fi-fo-field-label-required-mark {
-    color: rgb(var(--color-live));
+.fi-no-notification:not(.fi-inline):has(.fi-no-notification-icon.fi-color-warning) {
+    --tw-ring-color: rgb(var(--color-warn));
+    outline: 1px solid rgb(var(--color-warn));
 }
 
-/* Helper text under a field: small and muted. */
-.fi-fo-field [id$='-helper-text'] .fi-sc-text,
-.fi-fo-field [id$='-helper-text'] {
-    color: rgb(var(--color-muted));
-    font-size: 0.8125rem;
-    line-height: 1.4;
-}
-
-/* Inputs: 1px control edge, rounded-console (section 1), primary focus ring (section 6). Read-only fields sit on the page grey. */
-.fi-input-wrp.fi-disabled,
-.fi-input-wrp:has(.fi-input:disabled) {
-    background-color: rgb(var(--color-background));
-}
-
-.fi-input-wrp.fi-disabled .fi-input,
-.fi-input-wrp .fi-input:disabled {
-    color: rgb(var(--color-body));
-    -webkit-text-fill-color: rgb(var(--color-body));
-}
-
-.fi-input-wrp .fi-input::placeholder {
-    color: rgb(var(--color-muted));
-}
-
-/* Prefix icons inside inputs: muted, never louder than the text. */
-.fi-input-wrp-prefix .fi-icon,
-.fi-input-wrp-suffix .fi-icon {
-    color: rgb(var(--color-muted));
-}
-
-/* Dates and times are readouts: mono. */
-.fi-fo-date-time-picker .fi-input,
-.fi-fo-date-time-picker-display-text-input,
-input.fi-input[type='date'],
-input.fi-input[type='time'],
-input.fi-input[type='datetime-local'] {
-    font-family: var(--font-family-mono), ui-monospace, monospace;
-    font-size: 0.875rem;
-    letter-spacing: 0.01em;
-}
-
-/* Repeater rows (event spots, service duty roles): flat inner cards with a light header line. */
-.fi-fo-repeater .fi-fo-repeater-item {
-    --tw-ring-color: rgb(var(--color-border));
-}
-
-.fi-fo-repeater-item-header {
-    border-color: rgb(var(--color-border));
-}
-
-/* Save / Cancel under the form: 44px, Save is the one big filled button (PC: a little larger). */
-.fi-main .fi-sc-form .fi-sc-actions .fi-btn {
-    min-height: 2.75rem;
-    padding-inline: 1.125rem;
-}
-
-.fi-main .fi-sc-form .fi-sc-actions .fi-btn.fi-color-primary:not(.fi-outlined) {
-    padding-inline: 1.75rem;
-    font-size: 0.9375rem;
-}
-
-@media (min-width: 1280px) {
-    .fi-main .fi-sc-form .fi-sc-actions .fi-btn {
-        min-height: 3rem;
-    }
-
-    .fi-main .fi-sc-form .fi-sc-actions .fi-btn.fi-color-primary:not(.fi-outlined) {
-        min-width: 10rem;
-    }
-}
-
-/* Phone (below 640px, where the bottom tabs are): the buttons stay in view above the bottom bar, Save first and as wide as it
-   can be. A form in one card: the band is the card's footer (card width, round bottom corners). A form made of section cards:
-   the band spans the page (section 16 phone padding 1rem) on the page colour, like the member Settings save band (V14 S6d). */
-@media (max-width: 639px) {
-    .fi-main .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
-        position: sticky;
-        bottom: calc(4.75rem + env(safe-area-inset-bottom));
-        z-index: 10;
-        margin: 0 -1.25rem -1.25rem;
-        padding: 0.75rem 1.25rem;
-        border-top: 1px solid rgb(var(--color-border));
-        border-radius: 0 0 var(--cog-radius) var(--cog-radius);
-        background-color: rgb(var(--color-surface));
-    }
-
-    .fi-main .fi-sc-form:has(.fi-sc-section .fi-section:not(.fi-section-not-contained)) > .fi-grid:last-child:has(.fi-sc-actions) {
-        margin: 0 -1rem;
-        padding: 0.75rem 1rem;
-        border-radius: 0;
-        background-color: rgb(var(--color-background));
-    }
-
-    .fi-main .fi-sc-form .fi-sc-actions .fi-ac {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    /* Save fills the row; Cancel sits beside it (a third button, "Create & create another", wraps to its own row). */
-    .fi-main .fi-sc-form .fi-sc-actions .fi-ac > * {
-        flex: 0 1 auto;
-    }
-
-    .fi-main .fi-sc-form .fi-sc-actions .fi-ac > .fi-btn.fi-color-primary:not(.fi-outlined) {
-        flex: 1 1 8rem;
-    }
-
-    /* Three buttons (create pages): Save gets its own full row, the other two share the next one. */
-    .fi-main .fi-sc-form .fi-sc-actions .fi-ac:has(> :nth-child(3)) > * {
-        flex: 1 1 auto;
-    }
-
-    .fi-main .fi-sc-form .fi-sc-actions .fi-ac:has(> :nth-child(3)) > .fi-btn.fi-color-primary:not(.fi-outlined) {
-        flex-basis: 100%;
-    }
-
-    .fi-main .fi-sc-form .fi-sc-actions .fi-btn {
-        justify-content: center;
-    }
-}
-
-/* Delete in the edit header: outline red (DeleteAction is ->outlined() in AdminPanelProvider::boot), never filled. */
-.fi-btn.fi-outlined.fi-color-danger {
-    --tw-ring-color: rgb(var(--color-live) / 0.55);
-    color: rgb(var(--color-live));
-    background-color: rgb(var(--color-surface));
-}
-
-.fi-btn.fi-outlined.fi-color-danger:hover {
-    background-color: rgb(var(--color-live-tint) / 0.35);
-}
-
-.dark .fi-btn.fi-outlined.fi-color-danger:hover {
-    background-color: rgb(var(--color-live-tint) / 0.25);
-}
-
-/* Tables inside edit pages (gear loan history, event assignments) use the list look: flat card, mono headers (sections 3-4). */
-.fi-resource-relation-manager .fi-ta-header-heading,
-.fi-main .fi-ta-header-heading {
-    font-size: 1rem;
-    font-weight: 700;
-    color: rgb(var(--color-text));
-}
-
-.fi-main .fi-ta-header-description {
-    color: rgb(var(--color-muted));
-    font-size: 0.8125rem;
-}
-
-/* Empty-cell placeholders ("—"): muted token, passes AA in light and dark (see tokens.css). */
-.fi-main .fi-ta-placeholder,
-.fi-main .fi-in-placeholder {
-    color: rgb(var(--color-muted));
-}
-
-/* ---- Switch knobs (step 4 UI pass): flat, and the ink colour in dark mode (navy), never pure white -------------------- */
-/* Same look as the member Settings / Profile switches (bg-white, dark:bg-text). */
-.fi-toggle > div {
-    box-shadow: none;
-}
-
-.dark .fi-toggle > div {
-    background-color: rgb(var(--color-text));
+.fi-no-notification .fi-no-notification-icon.fi-color-warning {
+    color: rgb(var(--color-warn));
 }
 
 /* ---- 16. One admin navigation + V14 mix look (admin nav fix, 2026-12-07) --------------------------------------------- */
 /* The panel has ->topbar(false) and ->navigation(false): Filament draws no sidebar and no top bar. Every panel page gets the one admin
-   nav (components/admin-nav.blade.php, BODY_START hook): a sticky 64px top bar, a fixed 64px icon rail from 640px, fixed bottom tabs
-   below 640px. The layout clears them here. V14 mix (brain/Decisions/app-redesign-v14-mix.md): cards 16px with a soft shadow and the
-   1px hairline, buttons / filters / tabs / tags as full pills, inputs 12px. Tokens only (tokens.css). Sections 2 and 5 style
-   Filament's sidebar, which is no longer drawn; they are left in place in case the sidebar is turned back on. */
+   nav (components/admin-nav.blade.php, BODY_START hook; look: ../admin-menu.css): a sticky 64px top row, and below 1024px a fixed 64px
+   bottom bar. The page padding is even on both sides and clears the bottom bar. Buttons, filters, tabs and tags are full pills. */
 
 .fi-body > .fi-layout {
     min-height: calc(100dvh - 4rem);
@@ -1119,59 +705,26 @@ input.fi-input[type='datetime-local'] {
 }
 
 @media (min-width: 640px) {
-    .fi-body > .fi-layout {
-        padding-inline-start: 4rem;
-    }
-
     .fi-main {
-        padding: 1rem 1.5rem 3rem 1.25rem;
+        padding: 1rem 1.5rem calc(6.5rem + env(safe-area-inset-bottom));
     }
 }
 
 @media (min-width: 1024px) {
     .fi-main {
-        padding: 1.25rem 2rem 3rem 1.25rem;
+        padding: 1.25rem 1.75rem 3rem;
     }
 }
 
-/* Cards: 16px, soft shadow + 1px hairline (the ring). */
-.fi-section:not(.fi-section-not-contained):not(.fi-aside),
-.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
-.fi-ta-ctn,
-.fi-wi-stats-overview-stat,
-.fi-empty-state:not(.fi-empty-state-not-contained),
-.fi-callout,
-.fi-sc-tabs.fi-contained,
-.fi-sc-wizard.fi-contained,
-.fi-modal > .fi-modal-window-ctn > .fi-modal-window,
-.fi-dropdown-panel,
-.fi-simple-main,
-.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
-    border-radius: var(--cog-radius);
-    --tw-shadow: var(--cog-shadow);
-    --tw-ring-color: rgb(var(--color-border));
-}
-
-.fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) {
-    box-shadow: var(--cog-shadow);
-}
-
-/* Floating layers (S6a): menus, dialogs and Filament's toasts sit above the page, so they get the lift shadow (still the 1px
-   hairline, no glow). The dimmed backdrop behind a dialog is the same scrim as the app sheets (x-sheet, admin-nav More). */
-.fi-modal > .fi-modal-window-ctn > .fi-modal-window,
-.fi-dropdown-panel,
-.fi-no-notification:not(.fi-inline) {
-    --tw-shadow: var(--cog-shadow-lift);
-}
-
+/* The dimmed backdrop behind a dialog is the same scrim as the app sheets (x-sheet, admin-nav More). */
 .fi-modal-close-overlay {
     background-color: var(--cog-scrim);
 }
 
 /* Pills: buttons, icon buttons, tags, filter tabs, pagination, the table search. */
 .fi-btn,
+.fi-btn-badge-ctn,
 .fi-icon-btn,
-.fi-badge,
 .fi-tabs-item,
 .fi-pagination-item-btn,
 .fi-ta-search-field .fi-input-wrp,
@@ -1182,7 +735,6 @@ input.fi-input[type='datetime-local'] {
 .fi-tabs:not(.fi-contained) {
     border-radius: var(--cog-radius); /* wraps to two rows on phones, so a card corner, not a full pill */
     padding: 0.25rem;
-    --tw-shadow: var(--cog-shadow);
 }
 
 .fi-tabs-item.fi-active {
@@ -1197,55 +749,12 @@ input.fi-input[type='datetime-local'] {
 
 /* Count tags inside the filled active tab: solid page colour + ink text, so they pass contrast in both themes. */
 .fi-tabs-item.fi-active .fi-badge {
+    --cog-badge-edge: transparent;
     background-color: rgb(var(--color-background));
     color: rgb(var(--color-text));
 }
 
-/* Inputs and inner tiles: 12px. */
-.fi-input-wrp:not(.fi-ta-search-field .fi-input-wrp),
-.fi-fo-repeater .fi-fo-repeater-item,
-.fi-fo-builder .fi-fo-builder-item,
-.fi-in-repeatable.fi-contained > .fi-in-repeatable-item {
-    border-radius: var(--cog-radius-inner);
-}
-
-/* Soft row hover in tables. */
-.fi-ta-row:hover {
-    background-color: rgb(var(--color-text) / 0.025);
-}
-
-/* ---- 17. List pages (V14 S6c): rows, bulk bar, row menus, confirm dialogs, pagination ------------------------------- */
-/* Every resource list page. Filament views are not published: only its classes and CSS variables are restyled. Tables keep their
-   own sideways scroll inside the card on tablet (.fi-ta-content), and stack into cards below 640px (section 10). */
-
-/* Rows: hairline dividers, very soft stripes, hover a touch stronger, a ticked row a light primary wash. */
-.fi-ta-table > tbody > tr,
-.fi-ta-table > thead > tr {
-    border-color: rgb(var(--color-border));
-}
-
-.fi-ta-row.fi-striped {
-    background-color: rgb(var(--color-text) / 0.02);
-}
-
-.fi-ta-row.fi-clickable:hover,
-.fi-ta-row.fi-striped:hover {
-    background-color: rgb(var(--color-text) / 0.04);
-}
-
-.fi-ta-row.fi-selected,
-.fi-ta-row.fi-selected:hover {
-    background-color: rgb(var(--color-primary) / 0.07);
-}
-
-/* Bulk bar ("1 record selected · Select all · Deselect all"): a light primary strip under the toolbar. */
-.fi-ta-ctn .fi-ta-selection-indicator {
-    background-color: rgb(var(--color-primary) / 0.06);
-    border-color: rgb(var(--color-border));
-    color: rgb(var(--color-text));
-    font-size: 0.8125rem;
-}
-
+/* ---- 17. Red buttons, menus, dialogs ---- */
 /* Problem / destructive colour (Reject, Delete, Deselect all): the brand LIVE red tokens, never Filament's bright red.
    Light: white text on the deep red. Navy dark: the soft red text on the dark red tint. Both pass AA. */
 .fi-btn.fi-color.fi-color-danger:not(.fi-outlined) {
@@ -1274,7 +783,7 @@ input.fi-input[type='datetime-local'] {
     color: rgb(var(--color-live));
 }
 
-/* Row ⋮ menus and the Filters / Bulk actions menus: 16px card with the lift shadow (sections 16), roomy pill items. */
+/* Row ⋮ menus and the Filters / Bulk actions menus: solid, with the lift shadow (section 3), roomy pill items. */
 .fi-dropdown-panel .fi-dropdown-list {
     padding: 0.375rem;
     gap: 0.125rem;
@@ -1331,260 +840,6 @@ input.fi-input[type='datetime-local'] {
     color: rgb(var(--color-body));
 }
 
-/* Pagination: separate round page pills (not one boxed strip); the current page is filled ink, like the active filter tab. */
-.fi-pagination .fi-pagination-items {
-    gap: 0.25rem;
-    background-color: transparent;
-    box-shadow: none;
-}
-
-.fi-pagination .fi-pagination-item {
-    border-inline-width: 0;
-}
-
-.fi-pagination .fi-pagination-item-btn {
-    min-width: 2.25rem;
-    justify-content: center;
-}
-
-.fi-pagination .fi-pagination-item-btn:enabled:not(.fi-disabled):hover {
-    background-color: rgb(var(--color-text) / 0.05);
-}
-
-.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn {
-    background-color: rgb(var(--color-text));
-}
-
-.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-label {
-    color: rgb(var(--color-background));
-}
-
-.fi-pagination-overview {
-    color: rgb(var(--color-body));
-}
-
-/* "Per page" and the phone "Sort by" picker sit in the toolbar row with the pill search and Filters: pills too. */
-.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp,
-.fi-ta-ctn .fi-ta-header-toolbar .fi-input-wrp,
-.fi-ta-ctn .fi-ta-table-stacked-sorting .fi-input-wrp {
-    border-radius: var(--cog-radius-pill);
-}
-
-/* ---- 18. Create / edit / view pages (V14 S6d): fields, uploads, repeaters, read-only details, errors ------------------ */
-/* Every resource create / edit / view page, styled through Filament's classes only (no published views, no resource PHP).
-   Builds on section 15 (labels on top, Save / Cancel, sticky phone band). Tokens only. */
-
-/* Phone: 16px text in every field so iOS never zooms in on focus (mono dates too, which section 15 sets to 14px). */
-@media (max-width: 639px) {
-    .fi-main .fi-input-wrp .fi-input,
-    .fi-main .fi-input-wrp textarea,
-    .fi-main .fi-input-wrp select,
-    .fi-main .fi-select-input-btn,
-    .fi-main .fi-select-input-value-label,
-    .fi-main .fi-select-input-placeholder,
-    .fi-main .fi-fo-date-time-picker-display-text-input,
-    .fi-main input.fi-input[type='date'],
-    .fi-main input.fi-input[type='time'],
-    .fi-main input.fi-input[type='datetime-local'],
-    .fi-dropdown-panel input,
-    .fi-select-input-search-ctn input,
-    .fi-modal .fi-input-wrp .fi-input,
-    .fi-modal .fi-input-wrp textarea {
-        font-size: 1rem;
-    }
-}
-
-/* Section cards: roomier header, and the read-only "View" form (events) sits in one card like the edit form. */
-.fi-main .fi-section-header {
-    row-gap: 0.25rem;
-}
-
-.fi-resource-view-record-page .fi-page-content > .fi-grid > .fi-grid-col > .fi-sc-component > .fi-grid:has(.fi-fo-field):not(:has(.fi-section, .fi-ta-ctn)) {
-    padding: 1.25rem;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: var(--cog-radius);
-    background-color: rgb(var(--color-surface));
-    box-shadow: var(--cog-shadow);
-}
-
-@media (min-width: 768px) {
-    .fi-resource-view-record-page .fi-page-content > .fi-grid > .fi-grid-col > .fi-sc-component > .fi-grid:has(.fi-fo-field):not(:has(.fi-section, .fi-ta-ctn)) {
-        padding: 1.5rem;
-    }
-}
-
-/* Fieldsets: an inner 12px tile with a mono label, like the app's inner boxes. */
-.fi-main .fi-fieldset:not(.fi-fieldset-not-contained) {
-    border-color: rgb(var(--color-border));
-    border-radius: var(--cog-radius-inner);
-}
-
-.fi-main .fi-fieldset > legend {
-    color: rgb(var(--color-body));
-    font-family: var(--font-family-mono), ui-monospace, monospace;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-/* Validation: the field's message and edge in LIVE red ("problem" colour), never Filament's bright red. */
-.fi-fo-field .fi-fo-field-wrp-error-message,
-.fi-fo-file-upload-error-message {
-    color: rgb(var(--color-live));
-    font-size: 0.8125rem;
-    font-weight: 500;
-}
-
-.fi-input-wrp.fi-invalid,
-.fi-input-wrp.fi-invalid:focus-within {
-    --tw-ring-color: rgb(var(--color-live));
-}
-
-.fi-fo-field:has(.fi-fo-field-wrp-error-message) .fi-fo-field-label-content {
-    color: rgb(var(--color-live));
-}
-
-/* Switches: on = the brand `button` blue, like the member Settings switches. */
-.fi-toggle.fi-toggle-on.fi-color-primary {
-    background-color: rgb(var(--color-button));
-}
-
-.fi-toggle:focus-visible {
-    --tw-ring-color: rgb(var(--color-primary));
-}
-
-/* Radio and choice buttons: ink text, primary dot / filled choice. */
-.fi-fo-radio-label-text {
-    color: rgb(var(--color-text));
-    font-weight: 500;
-}
-
-.fi-fo-radio-label-description {
-    color: rgb(var(--color-muted));
-}
-
-.fi-main .fi-radio-input:checked,
-.fi-main .fi-checkbox-input:checked {
-    background-color: rgb(var(--color-button));
-}
-
-/* File upload (gallery photo, team face): a dashed 12px drop zone on the page colour; "Browse" is a primary link. */
-.fi-fo-file-upload .filepond--root {
-    border-radius: var(--cog-radius-inner);
-    background-color: rgb(var(--color-background));
-    --tw-ring-color: transparent;
-    outline: 1.5px dashed rgb(var(--color-control));
-    outline-offset: -1.5px;
-}
-
-.fi-fo-file-upload .filepond--root:hover {
-    outline-color: rgb(var(--color-primary));
-}
-
-.fi-fo-file-upload .filepond--panel-root {
-    border-radius: var(--cog-radius-inner);
-}
-
-.fi-fo-file-upload .filepond--drop-label {
-    min-height: 5.5rem;
-    color: rgb(var(--color-body));
-}
-
-.fi-fo-file-upload .filepond--drop-label label {
-    font-size: 0.9375rem;
-}
-
-.fi-fo-file-upload .filepond--label-action {
-    color: rgb(var(--color-primary-dark));
-    font-weight: 600;
-    text-decoration-color: rgb(var(--color-primary) / 0.5);
-}
-
-.dark .fi-fo-file-upload .filepond--label-action {
-    color: rgb(var(--color-primary));
-}
-
-.fi-fo-file-upload .filepond--item-panel {
-    border-radius: var(--cog-radius-inner);
-}
-
-.fi-fo-field:has(.fi-fo-file-upload-error-message) .filepond--root {
-    outline-color: rgb(var(--color-live));
-}
-
-/* Repeater rows (event spots, service duty roles): inner tiles on the page colour so the white fields stand out; the header
-   holds the move / delete icons; delete is LIVE red; "Add a spot" is a primary outline pill. */
-.fi-fo-repeater .fi-fo-repeater-item {
-    background-color: rgb(var(--color-background));
-    --tw-shadow: var(--cog-shadow-none);
-}
-
-.fi-fo-repeater-item-header {
-    padding-block: 0.375rem;
-}
-
-.fi-fo-repeater-item-header-label {
-    color: rgb(var(--color-text));
-    font-weight: 600;
-}
-
-.fi-fo-repeater-item-header .fi-icon-btn.fi-color-danger {
-    color: rgb(var(--color-live));
-}
-
-.fi-fo-repeater-item-header .fi-icon-btn.fi-color-danger:hover {
-    background-color: rgb(var(--color-live-tint) / 0.6);
-}
-
-.fi-fo-repeater-add .fi-btn {
-    --tw-ring-color: rgb(var(--color-primary));
-    color: rgb(var(--color-primary-dark));
-    min-height: 2.75rem;
-    padding-inline: 1.125rem;
-}
-
-.dark .fi-fo-repeater-add .fi-btn {
-    color: rgb(var(--color-primary));
-}
-
-/* Read-only details (join application view): labels are console labels (mono, small caps), values in the ink colour. */
-.fi-main .fi-in-entry-label {
-    color: rgb(var(--color-body));
-    font-family: var(--font-family-mono), ui-monospace, monospace;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.fi-main .fi-in-entry .fi-in-text-item {
-    color: rgb(var(--color-text));
-    font-size: 0.9375rem;
-}
-
-.fi-main .fi-in-entry .fi-in-text-item .fi-icon {
-    color: rgb(var(--color-muted));
-}
-
-.fi-main .fi-in-image img {
-    border-radius: var(--cog-radius-inner);
-}
-
-/* Relation managers under an edit / view page (gear loan history, who is on duty): a little air above the table card. */
-.fi-main .fi-page-content > .fi-resource-relation-manager,
-.fi-main .fi-page-content .fi-resource-relation-manager {
-    margin-top: 0.5rem;
-}
-
-/* Form footer on tablet and PC: the actions read as the card's footer (hairline above) in a one-card form. */
-@media (min-width: 640px) {
-    .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) > .fi-grid:last-child:has(.fi-sc-actions) {
-        padding-top: 1.25rem;
-        border-top: 1px solid rgb(var(--color-border));
-    }
-}
-
 /* ---- 19. Final QA (V14 S7): focus and tap fixes found in the sweep ------------------------------------------------- */
 
 /* Filter tabs (All / Pending / Admins ...): Filament shows no ring on keyboard focus, and the filled active tab hides the
@@ -1612,9 +867,5 @@ input.fi-input[type='datetime-local'] {
 @media print {
     [data-admin-nav] {
         display: none !important;
-    }
-
-    .fi-body > .fi-layout {
-        padding: 0 !important;
     }
 }

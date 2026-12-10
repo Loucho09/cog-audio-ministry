@@ -43,19 +43,20 @@ it('shows the pinned card with the member name, the pin and the phone menu', fun
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertViewIs('dashboard')
         ->assertSee('Nena Reyes')
-        ->assertSee('PINNED · FROM YOUR ADMIN', false)
+        ->assertSee('From your admin')
+        ->assertSee('PINNED · <span', false)
         ->assertSee('Rehearsal moved')
         ->assertSee('aria-label="Bottom navigation"', false)
         ->assertSee('aria-current="page"', false);
 });
 
 it('hides the pinned card when nothing is pinned and never shows another branch pin', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertDontSee('PINNED · FROM YOUR ADMIN', false);
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertDontSee('From your admin')->assertDontSee('PINNED');
 
     Announcement::factory()->pinned()->create(['branch_id' => Branch::factory()->create()->id, 'title' => 'Other branch secret']);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertDontSee('PINNED · FROM YOUR ADMIN', false)
+        ->assertDontSee('From your admin')->assertDontSee('PINNED')
         ->assertDontSee('Other branch secret');
 });
 
@@ -65,12 +66,12 @@ it('shows the all-set empty state when there is nothing to do', function () {
         ->assertDontSee('things to do today');
 });
 
-it('counts action items and shows the first with real buttons', function () {
+it('counts action items and shows each with real buttons', function () {
     // Freeze on a Monday: on Fri/Sat now()+3 days falls into next week and drops out of "this week".
     $this->travelTo(now(config('app.timezone'))->next('Monday')->setTime(9, 0));
 
     $first = weekDuty($this->member, DutyStatus::Assigned, 2, 'Sunday Service');
-    weekDuty($this->member, DutyStatus::Assigned, 3, 'Empowered Night');
+    $second = weekDuty($this->member, DutyStatus::Assigned, 3, 'Empowered Night');
     $nextDate = now()->addDays(3)->setTime(19, 0)->timezone(config('app.timezone'))->format('M j');
 
     $home = app(MemberHome::class)->for($this->member);
@@ -81,13 +82,15 @@ it('counts action items and shows the first with real buttons', function () {
         ->and($home->nextDate)->toBe($nextDate);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('You have 2 things to do today')
+        ->assertSee('2 duties need your answer.')
         ->assertSee("Yes, I'll serve")
         ->assertSee("I can't")
         ->assertSee('action="'.route('duties.accept', $first).'" data-submit-guard', false)
         ->assertSee('group-aria-busy:hidden', false)
         ->assertSee('data-loading-label', false)
-        ->assertSee('1 OF 2 · NEXT: Empowered Night · '.$nextDate);
+        ->assertSee('action="'.route('duties.accept', $second).'" data-submit-guard', false)
+        ->assertSee('1 to do')
+        ->assertSeeInOrder(['data-next-duty', 'Sunday Service', 'data-todo-now', $nextDate, 'Empowered Night'], false);
 });
 
 it('prints exactly one h1 on the member home', function () {
@@ -96,16 +99,18 @@ it('prints exactly one h1 on the member home', function () {
     expect(substr_count($html, '<h1'))->toBe(1);
 });
 
-it('gives the shell icon rail and the bottom tabs distinct labels and marks Home as the current page', function () {
+it('gives the pill bar and the bottom bar distinct labels and marks Home as the current page', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
 
-    preg_match('/<nav aria-label="Pages".*?<\/nav>/s', $html, $rail);
+    preg_match('/<nav aria-label="Main".*?<\/nav>/s', $html, $pills);
     preg_match('/<nav aria-label="Bottom navigation".*?<\/nav>/s', $html, $bottom);
 
-    expect(substr_count($html, 'aria-label="Pages"'))->toBe(1)
+    expect(substr_count($html, 'aria-label="Main"'))->toBe(1)
         ->and(substr_count($html, 'aria-label="Bottom navigation"'))->toBe(1)
-        ->and($rail[0] ?? '')->toContain('aria-current="page"')
-        ->and($bottom[0] ?? '')->toContain('aria-current="page"');
+        ->and($pills[0] ?? '')->toMatch('/data-nav-item="home"[^>]*aria-current="page"/')
+        ->and(substr_count($pills[0] ?? '', 'aria-current="page"'))->toBe(1)
+        ->and($bottom[0] ?? '')->toMatch('/data-nav-item="home"[^>]*aria-current="page"/')
+        ->and(substr_count($bottom[0] ?? '', 'aria-current="page"'))->toBe(1);
 });
 
 it('shows Looking for cover and Confirmed in This week, and ignores duties beyond 7 days', function () {

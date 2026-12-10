@@ -395,3 +395,18 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - e. Pre-existing order-dependent error: `tests/Feature/RecoveryEmail/SecureAccountFlowTest.php:233` calls `security()`, which is defined only in `AccountSecurityTest.php` (seen since commit 7daf632). Move the helper to a shared place or inline it.
 - f. Confirm the real host ministry list with Kyle (placeholder in `config('ministry.host_ministries')`: Youth, Women's, Men's, Kids, Music, Other). Owner TODO.
 - g. Regular event from a service was not clicked in the browser check (Trece has no services). Check on Dasma before launch.
+
+## Accounts redesign follow-ups (2026-12-11; see [[accounts-platinum]])
+- [x] Done 2026-12-11: security update for Laravel, Carbon and Guzzle. See [[accounts-platinum-test-checklist]].
+- Unused files to delete when the owner agrees (delete needs OK; never delete without it):
+  - `views/components`: app-shell, bottom-tabs, icon-rail, pill-nav.
+  - `views/layouts/navigation`.
+  - `views/partials/member-b`: menu, sidebar.
+  - `views/partials/dashboard-training`, dashboard-borrowed, member-todo.
+  - `views/partials/admin-home`: rail, bottom-menu, more, sidebar.
+  - `views/filament`: mobile-nav (also listed in `tailwind.admin-home.config.js`), brand-where, sidebar-footer.
+- Join applications asks the database once per pending row whether the email has an account. Look them up in one query.
+- `/dev/kit` toggle rows have no account CSS (local only, no effect on production).
+- Tagalog strings are missing for alerts, profile, gear and contact settings. These fall back to English. See [[tagalog-strings]].
+- The 404 and 403 error pages still have the old square blue look.
+- Not tested yet: a real phone, Safari, Firefox and a screen reader.

@@ -3,6 +3,8 @@
     'title' => null,
     // App\Services\AdminHome::nav(): the admin shell's current item, links and counts.
     'nav',
+    // Extra <body> class: 'cog-platinum' = the Platinum colors of the admin panel (resources/css/admin-platinum.css).
+    'bodyClass' => '',
 ])
 {{-- Layout for admin Blade pages (/dashboard for admins, /roster): the admin shell instead of the member navbar.
      Same <head> as layouts/app (theme script, fonts, Vite). Members never get this layout. --}}
@@ -26,13 +28,14 @@
         <x-site.favicons />
         <meta name="description" content="{{ $siteName }}, {{ config('ministry.subheader') }}.">
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- account.css (menu, page title, cards) goes first: app.css must be able to win, as when it was one file. --}}
+        @vite(['resources/css/account.css', 'resources/css/app.css', 'resources/js/app.js'])
         {{-- Page-only styles (e.g. the week board's roster.css). --}}
         @stack('head')
 
         <style>[x-cloak] { display: none !important; }</style>
     </head>
-    <body class="min-h-screen bg-background font-sans text-text antialiased">
+    <body class="{{ trim('min-h-screen bg-background font-sans text-text antialiased '.$bodyClass) }}">
         <x-site.page-progress />
 
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-console focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface focus:outline-none focus:ring-2 focus:ring-primary">{{ __('Skip to content') }}</a>

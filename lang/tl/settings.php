@@ -9,7 +9,6 @@ return [
     'link' => 'Settings',
 
     'language' => [
-        'label' => 'CH 01 — WIKA',
         'heading' => 'Wika',
         'hint' => 'Gagamitin sa app at sa mga email na ipapadala namin sa iyo.',
         'en' => 'English',
@@ -17,7 +16,6 @@ return [
     ],
 
     'appearance' => [
-        'label' => 'CH 02 — ITSURA',
         'heading' => 'Itsura',
         'hint' => 'Susundan ka nito sa bawat phone at computer na gamit mo.',
         'system' => 'Kapareho ng device ko',
@@ -26,7 +24,6 @@ return [
     ],
 
     'emails' => [
-        'label' => 'CH 03 — EMAIL',
         'heading' => 'Mga email',
         'hint' => 'Lagi mong makikita ang mga update sa app (ang bell). Lagi ring ipapadala ang mga email tungkol sa password at account mo.',
         'duty' => 'Bagong duty at mga sagot',
@@ -42,7 +39,6 @@ return [
     ],
 
     'account' => [
-        'label' => 'CH 04 — ACCOUNT',
         'heading' => 'Pangalan, email at password',
         'hint' => 'Palitan ang mga ito sa profile page mo.',
         'link' => 'Buksan ang profile',

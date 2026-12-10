@@ -16,8 +16,8 @@ use App\Support\ServiceLabel;
 use Illuminate\Support\Str;
 
 /*
- * The /admin home built to the owner's design lock (docs/design/admin-dashboard/reference, 2026-12-04).
- * Checks the copy per size, the one filled button, the colour roles and the page chrome, through the page and AdminTodo.
+ * The /admin home: the copy per size, the one filled button, the colour roles and the page chrome, through the page and AdminTodo.
+ * Look: accounts Platinum S4 (docs/design/accounts-platinum/FINAL.md), which replaced the 2026-12-04 design lock.
  */
 
 beforeEach(function () {
@@ -48,10 +48,10 @@ it('draws its own navigation on /admin and leaves the widgets out', function () 
 
     expect($html)->toContain('data-admin-shell')
         ->toContain('data-admin-pills')
-        ->toContain('data-admin-rail')
         ->toContain('data-admin-bottom')
         ->toContain('View homepage as visitor')
-        ->toContain('ADMIN · LOCK BRANCH')
+        ->toContain('Admin · Lock Branch')
+        ->not->toContain('data-admin-rail')
         ->not->toContain('data-preview-site-card');
 });
 
@@ -74,26 +74,31 @@ it('uses the size-specific wording for each To do row', function () {
         ->and($rows['cover']->text('phone', 'hint'))->toBe("{$day} Salvation Night");
 });
 
-it('fills only the Approve button and paints Cover and Empty spots orange', function () {
+it('fills only the Approve button, gives every row button the same class, and says the kind in words', function () {
     lockCover($this->dasma);
     JoinApplication::factory()->pending()->create(['branch_id' => $this->dasma->id]);
 
     $html = $this->actingAs($this->admin)->get('/admin')->assertOk()->getContent();
     $todo = Str::betweenFirst($html, 'data-todo-list', '</section>');
 
-    expect(substr_count($todo, 'bg-button text-white'))->toBe(1)
-        ->and(Str::betweenFirst($todo, 'data-inbox="cover"', '</li>'))->toContain('bg-button text-white')->toContain('bg-warn-tint text-warn')
-        ->and(Str::betweenFirst($todo, 'data-inbox="application"', '</li>'))->toContain('border-primary')->not->toContain('bg-button');
+    expect(substr_count($todo, 'ov-btn-main'))->toBe(1)
+        ->and(substr_count($todo, 'ov-btn ov-row-btn'))->toBe(substr_count($todo, 'data-inbox='))
+        ->and(Str::betweenFirst($todo, 'data-inbox="cover"', '</li>'))->toContain('ov-btn-main')->toContain('<span class="sr-only">Cover:</span>')
+        ->and(Str::betweenFirst($todo, 'data-inbox="application"', '</li>'))->not->toContain('ov-btn-main')->toContain('<span class="sr-only">Application:</span>')
+        ->and(substr_count($todo, 'class="ov-ring"'))->toBe(substr_count($todo, 'data-inbox='))
+        // Platinum has no orange.
+        ->and($todo)->not->toContain('warn');
 });
 
-it('paints the CH 02 number orange-red only when there are empty spots', function () {
+it('marks how many spots are empty on the Empty spots box, in the same ink as the other numbers', function () {
     $html = $this->actingAs($this->admin)->get('/admin')->getContent();
-    expect($html)->toMatch('#<span class="[^"]*" data-empty-spots="0">#')->not->toMatch('#text-warn" data-empty-spots="0"#');
+    expect($html)->toMatch('#data-box="spots".*?<span class="ov-box-number"\s+data-empty-spots="0"\s*><span class="sr-only">0</span>#s');
 
     $event = Event::factory()->create(['branch_id' => $this->dasma->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
     $event->dutySlots()->create(['duty_role_id' => DutyRole::factory()->create(['branch_id' => $this->dasma->id])->id, 'quantity' => 2]);
 
-    expect($this->actingAs($this->admin)->get('/admin')->getContent())->toMatch('#text-warn" data-empty-spots="2"#');
+    expect($this->actingAs($this->admin)->get('/admin')->getContent())
+        ->toMatch('#data-box="spots".*?<span class="ov-box-number"\s+data-empty-spots="2"\s*><span class="sr-only">2</span>#s');
 });
 
 it('says You are all set and Nothing needs you when the list is empty', function () {
@@ -113,11 +118,14 @@ it('names services long, medium and short, and day-named services by their time'
         ->and(ServiceLabel::for($sunday, ServiceLabel::SHORT))->toBe('Sun 11:30 AM');
 });
 
-it('prints activity times as MIN, HR and TODAY', function () {
-    expect(AgoLabel::activity(now()->subMinutes(10)))->toBe('10 MIN')
-        ->and(AgoLabel::activity(now()->subMinutes(10), true))->toBe('10 MIN AGO')
-        ->and(AgoLabel::activity(now()->subMinutes(70), true))->toBe('1 HR AGO')
-        ->and(AgoLabel::activity(now()->subHours(5)))->toBe('TODAY')
+it('prints activity times in plain words', function () {
+    expect(AgoLabel::activity(now()->subMinutes(10)))->toBe('10 min ago')
+        ->and(AgoLabel::activity(now()))->toBe('Just now')
+        ->and(AgoLabel::activity(now()->subMinutes(70)))->toBe('1 hour ago')
+        ->and(AgoLabel::activity(now()->subMinutes(130)))->toBe('2 hours ago')
+        ->and(AgoLabel::activity(now()->subHours(5)))->toBe('Today')
+        ->and(AgoLabel::activity(now()->subDay()))->toBe('Yesterday')
+        ->and(AgoLabel::activity(now()->subDays(3)))->toBe('3 days ago')
         ->and(AgoLabel::daysAgo(now()->subDays(2)))->toBe('2 days ago');
 });
 

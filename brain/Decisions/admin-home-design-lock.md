@@ -2,6 +2,7 @@
 Date: 2026-12-04
 Status: accepted. Open owner questions listed below.
 Superseded for layout only (2026-12-07) by [[app-redesign-v14-mix]]. The content rules here (To-do items, pinned card, 3 activity items) stay.
+Superseded on account pages by [[accounts-platinum-look]] (2026-12-11). The image lock and the console look no longer apply to signed-in pages.
 Related: [[admin-panel-restyle]], [[admin-dashboard-mix]], [[admins-land-on-admin]], [[admin-home-blade]]
 
 ## Decision

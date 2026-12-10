@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose your admin design · COG Audio Ministry</title>
+<link rel="stylesheet" href="choices.css?v=3">
+<style>
+html,body{height:100%}body{background:#f8fafc;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.hd{display:flex;align-items:center;gap:10px 14px;padding:10px 18px;background:#0f172a;color:#f1f5f9;flex-wrap:wrap}
+.hd b{font-size:16px;margin-right:auto}
+.ui{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(226,232,240,.35);background:none;font-weight:600;font-size:14px;color:inherit}.ui[aria-pressed=true],.ui.on{background:#38bdf8;color:#0b1120;border-color:#38bdf8}
+.hd select.ui option{color:#0f172a}.gp{display:flex}.gp .ui{border-radius:0;margin-left:-1px}.gp .ui:first-child{border-radius:8px 0 0 8px}.gp .ui:last-child{border-radius:0 8px 8px 0}
+#looks{overflow:auto;padding:26px clamp(16px,4vw,48px) 60px}
+#looks h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;line-height:1.1}#looks>p{color:var(--body);margin:8px 0 24px;max-width:60ch}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:24px}
+.lk{border:1px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;text-align:left;display:block;width:100%}.lk:hover{border-color:var(--accent)}
+.lk .fr{position:relative;aspect-ratio:16/11;overflow:hidden;border-bottom:1px solid var(--line);container-type:inline-size;display:block}.lk iframe{position:absolute;border:0;width:1240px;height:853px;transform-origin:0 0;pointer-events:none}
+.lk span.nm2{display:block;padding:14px 16px;font-weight:700;font-size:17px}.lk small{display:block;font-weight:400;color:var(--muted);font-size:14.5px}
+#ed{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
+#ps{overflow:auto;padding:6px 16px 30px;border-right:1px solid var(--line);scrollbar-width:thin}
+.g{border-bottom:1px solid var(--line)}.g>button{width:100%;min-height:54px;border:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-weight:700}.g>button small{margin-left:auto;font-weight:500;color:var(--at);font-size:14px;text-align:right}.g>button i{font:500 13px var(--mono);color:var(--muted);width:22px}
+.gh{font-size:14px;color:var(--muted);margin-bottom:8px}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:18px}.op.one{grid-template-columns:1fr}
+.o1{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative;padding:0;text-align:left}
+.o1:hover{border-color:var(--accent)}.o1[aria-checked=true]{outline:3px solid var(--accent);outline-offset:-1px}
+.o1>span{padding:8px 10px;font-size:13.5px;font-weight:600;line-height:1.25;border-top:1px solid var(--line);background:#fff}.o1>span b{font-family:var(--mono);font-weight:500;color:var(--at);margin-right:5px}
+.tn{--pd:12px;--gap:8px;--row:6px;flex:1;min-height:84px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;pointer-events:none;flex-wrap:wrap;min-width:0}
+.tn .wf{width:100%;height:auto;max-width:180px}.w-b{fill:#fff;stroke:rgba(15,23,42,.18);stroke-width:.6}.w-n{fill:#0f172a}.w-a{fill:#0284c7}.w-l{fill:#cfe3f0}.w-t{fill:#94a0b0}.w-m{fill:#7c8aa0}
+.wf rect{stroke-width:.6}
+.tn .card{width:100%}.tn .card h2{font-size:15px}.tn .card p{font-size:13px;color:var(--muted)}.tn .ch{margin-bottom:4px}[data-card="5"] .tn .card>.ch{padding:6px 12px;margin-bottom:8px}
+.cn{width:80%;height:52px;background:#fff;border:1px solid var(--line);border-radius:var(--cr)}.sp{background:#0f172a;color:#fff;font-weight:700;padding:11px 26px;border-radius:var(--br);font-size:14px}.tx{font-size:23px}
+.tn .nums.two{width:100%;grid-template-columns:1fr 1fr}.tn .num{padding:10px!important}.tn .num b{font-size:22px!important}.tn .num span:not(.ic){font-size:13px;margin-top:4px}.tn .num .ic{width:30px!important;height:30px!important}.tn .num{column-gap:8px!important}
+.tn .wk{width:100%}.tn .wk li{grid-template-columns:30px 1fr 30px;gap:8px;min-height:28px;font-size:13px}.tn .wk b{font-size:13px!important}.tn[data-week="2"] .wk .c{gap:3px}.tn[data-week="2"] .wk .c i{flex:0 1 13px}.tn[data-week="5"] .wk{grid-template-columns:1fr 1fr}.tn[data-week="5"] li{min-height:50px;padding:6px}
+.bgs{width:100%;height:100%;min-height:60px}.o1 .tn[data-bg]{min-height:84px}.o1 .tn[data-bg="4"]{background:linear-gradient(#0f172a 0 38px,#e4e8ed 38px)}.o1 .tn[data-bg="5"]{background-size:auto;background:repeating-linear-gradient(90deg,rgba(15,23,42,.13) 0 1px,transparent 1px 22px) #e4e8ed}
+#pv{display:grid;grid-template-rows:1fr auto;min-width:0;min-height:0;background:#cbd3dc}
+#bx{position:relative;overflow:hidden;min-height:0}#bx iframe{position:absolute;border:0;background:#fff;transform-origin:0 0;box-shadow:0 10px 40px rgba(15,23,42,.25)}
+.ft{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-top:1px solid var(--line);flex-wrap:wrap}.ft code{font:500 13px/1.5 var(--mono);flex:1 1 200px;overflow-wrap:anywhere;color:var(--body)}.ft .ui{border-color:var(--line)}.ft .ui.on{border-color:#0f172a;background:#0f172a;color:#fff}
+[hidden]{display:none!important}
+@media(max-width:760px){.hd{padding:8px 12px}.hd b{width:100%}.hd .pc{display:none}#ed{grid-template-columns:1fr;grid-template-rows:46% 54%}#pv{order:-1}#ps{border:0;border-top:1px solid var(--line)}.ft{padding:6px 12px}.ft code{display:none}.ft .ui{flex:1}}
+</style>
+</head>
+<body>
+<header class="hd"><b id="ti">Choose your admin design</b><span id="tb" style="display:flex;gap:10px;flex-wrap:wrap" hidden><button class="ui" id="bk">All 10 looks</button><select class="ui" id="pg" aria-label="Page to preview"></select><span class="gp" role="group" aria-label="Screen"><button class="ui" data-dev="pc">PC</button><button class="ui" data-dev="tab">Tablet</button><button class="ui" data-dev="ph">Phone</button></span><button class="ui" id="dk" aria-pressed="false">Dark</button></span></header>
+<section id="looks"><h1>Start with a look you like</h1><p>These are 10 complete designs with your homepage colors. Pick the closest one. Next, you can change each part by itself.</p><div class="lg" id="lg"></div></section>
+<section id="ed" hidden><div id="ps"></div><div id="pv"><div id="bx"><iframe id="fr" title="Live preview"></iframe></div><div class="ft"><code id="cd"></code><button class="ui" id="sf">Surprise me</button><button class="ui on" id="cp">Copy my choices</button></div></div></section>
+<script src="choices-data.js?v=3"></script>
+<script>
+const $=s=>document.querySelector(s);let S={...DEF},base='',page='overview',dev=innerWidth<761?'ph':'pc',dark=false,openG='card',menu=false,ready=false;
+$('#lg').innerHTML=LOOKS.map((l,i)=>`<button class="lk" data-look="${i}"><span class="fr"><iframe tabindex="-1" aria-hidden="true" src="preview.html?s=${encode(l.s)}"></iframe></span><span class="nm2">${i+1}. ${l.n}<small>${l.d}</small></span></button>`).join('');
+const fitL=()=>document.querySelectorAll('.lk .fr').forEach(f=>f.firstChild.style.transform=`scale(${f.clientWidth/1240})`);
+const opts=[['Admin pages',[...NAVM.filter(x=>x[0]!=='board'),...GROUPS.flatMap(g=>g[1]),['form','Add event form']]],['Member pages',[['mhome','Member home'],['mduties','Member duties']]]];
+$('#pg').innerHTML=opts.map(o=>`<optgroup label="${o[0]}">${o[1].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup>`).join('');
+function panel(){const y=$('#ps').scrollTop;$('#ps').innerHTML=G.map((g,i)=>`<div class="g"><button data-g="${g[0]}" aria-expanded="${openG===g[0]}"><i>${i+1}</i>${g[1]}<small>${g[4][S[g[0]]-1][0]}</small></button>${openG===g[0]?`${g[2]?`<p class="gh">${g[2]}</p>`:''}<div class="op ${['btn','tag'].includes(g[0])?'one':''}" role="radiogroup" aria-label="${g[1]}">${g[4].map((o,j)=>`<div class="o1" role="radio" tabindex="0" aria-checked="${S[g[0]]===j+1}" data-k="${g[0]}" data-v="${j+1}"><div class="tn" data-${g[0]}="${j+1}" ${g[0]==='btn'?`data-shape="${S.shape}"`:''} ${g[0]==='num'?`data-icon="${S.icon}"`:''}>${o[1]}</div><span><b>${i+1}.${j+1}</b>${o[0]}</span></div>`).join('')}</div>`:''}</div>`).join('');$('#ps').scrollTop=y}
+function send(){$('#fr').contentWindow.postMessage({s:S,page,dark,menu},'*')}
+function fit(){const b=$('#bx'),f=$('#fr'),w={pc:1280,tab:834,ph:375}[dev],cw=b.clientWidth,h=b.clientHeight;if(!cw)return;const pad=dev==='pc'?0:14,k=Math.min(1,(cw-pad*2)/w,dev==='ph'?(h-pad*2)/667:9);f.style.width=w+'px';f.style.height=(h-pad*2)/k+'px';f.style.transform=`scale(${k})`;f.style.left=(cw-w*k)/2+'px';f.style.top=pad+'px'}
+function code(){return `${base?base+' + ':''}${G.map((g,i)=>`${i+1}.${S[g[0]]}`).join(' ')}`}
+function sync(){panel();$('#cd').textContent=code();$('#pg').value=page;document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev===dev));$('#dk').setAttribute('aria-pressed',dark);fit();if(ready)send();try{localStorage.setItem('cog-choices',JSON.stringify({S,base}))}catch(e){}}
+function edit(on){$('#ed').hidden=!on;$('#tb').hidden=!on;$('#looks').hidden=on;$('#ti').textContent=on?'Your design':'Choose your admin design';if(on){if(!$('#fr').src)$('#fr').src='preview.html';sync()}else fitL()}
+function pick(k,v){S[k]=v;const g=G.find(g=>g[0]===k);menu=g[3]==='more';if(g[3]&&!menu)page=k==='num'&&page==='reports'?page:['list','tag','icon'].includes(k)&&PG[page]&&PG[page].r?page:g[3];if(k==='phone')dev='ph';if(k==='menu'||k==='arr')dev=dev==='ph'?'pc':dev;sync()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-look],[data-g],[data-k],[data-dev],button');if(!t)return;const d=t.dataset;
+ if(d.look){const l=LOOKS[d.look];S={...l.s};base=`Look ${+d.look+1} (${l.n})`;page='overview';edit(true)}
+ else if(d.g){openG=openG===d.g?'':d.g;menu=false;panel();if(openG){const x=document.querySelector(`[data-g="${openG}"]`);x.focus();$('#ps').scrollTop=x.parentElement.offsetTop-$('#ps').offsetTop}}
+ else if(d.k)pick(d.k,+d.v);
+ else if(d.dev){dev=d.dev;sync()}
+ else if(t.id==='bk')edit(false);
+ else if(t.id==='dk'){dark=!dark;sync()}
+ else if(t.id==='sf'){G.forEach(g=>S[g[0]]=1+Math.floor(Math.random()*g[4].length));base='Surprise';menu=false;sync()}
+ else if(t.id==='cp'){const s='My design choices: '+code(),ok=()=>{t.textContent='Copied. Paste it in the chat';setTimeout(()=>t.textContent='Copy my choices',2600)};const alt=()=>{const r=document.createRange();$('#cd').textContent=s;r.selectNodeContents($('#cd'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')?ok():t.textContent='Select and copy the text'};navigator.clipboard?navigator.clipboard.writeText(s).then(ok,alt):alt()}
+});
+document.addEventListener('keydown',e=>{const o=e.target.closest&&e.target.closest('.o1');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const k=o.dataset.k,v=o.dataset.v;o.click();document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus()}});
+$('#pg').addEventListener('change',e=>{page=e.target.value;menu=false;sync()});
+addEventListener('message',e=>{if(e.source!==$('#fr').contentWindow)return;if(e.data.ready){ready=true;send()}if(e.data.page){page=e.data.page;menu=false;$('#pg').value=page}});
+addEventListener('resize',()=>{fit();fitL()});fitL();
+const qs=new URLSearchParams(location.search).get('s');if(qs){S={...DEF,...decode(qs)};base=new URLSearchParams(location.search).get('n')||'';edit(true)}
+</script>
+</body>
+</html>

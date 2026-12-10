@@ -8,6 +8,9 @@ use App\Filament\Resources\TrainingRecords\Pages\CreateTrainingRecord;
 use App\Filament\Resources\TrainingRecords\Pages\EditTrainingRecord;
 use App\Filament\Resources\TrainingRecords\Pages\ListTrainingRecords;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Skill;
 use App\Models\TrainingRecord;
 use App\Models\User;
@@ -26,7 +29,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\FontWeight;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -200,22 +202,22 @@ class TrainingRecordResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['member', 'skill', 'trainer']))
             ->columns([
-                TextColumn::make('member.name')->label(__('terms.admin_form.member'))
-                    ->weight(FontWeight::SemiBold)
-                    ->wrap()
+                NameColumn::make('member.name')->label(__('terms.admin_form.member'))
+                    ->person()
+                    ->details(fn (TrainingRecord $record) => [
+                        ['md', $record->skill?->name],
+                        ['lg', $record->trained_on?->format('M j, Y')],
+                        ['xl', filled($trainer = $record->trainerLabel()) ? __('terms.things.trained_by').' '.$trainer : null],
+                    ])
                     ->searchable()->sortable(),
-                TextColumn::make('skill.name')->label(__('terms.admin_form.skill'))->sortable()->color('gray'),
-                // Pill: blue = can do alone (done), orange = can do with help (in progress), grey = still learning.
-                TextColumn::make('level')->label(__('terms.admin_form.level'))->badge()
-                    ->formatStateUsing(fn (TrainingLevel $state) => $state->label())
-                    ->color(fn (TrainingLevel $state) => match ($state) {
-                        TrainingLevel::Learning => 'gray',
-                        TrainingLevel::Assisted => 'warning',
-                        TrainingLevel::Solo => 'primary',
-                    }),
+                TextColumn::make('skill.name')->label(__('terms.admin_form.skill'))->sortable()->color('gray')->wrap()->visibleFrom('md'),
+                StatusLook::pill(TextColumn::make('level'), fn (TrainingLevel $state) => $state === TrainingLevel::Solo ? StatusLook::Good : StatusLook::Waiting)
+                    ->label(__('terms.admin_form.level'))
+                    ->formatStateUsing(fn (TrainingLevel $state) => $state->label()),
                 TextColumn::make('trained_on')->date('M j, Y')->sortable()
                     ->color('gray')
-                    ->extraAttributes(['class' => 'cog-mono']),
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->visibleFrom('lg'),
                 TextColumn::make('trainer')->label(__('terms.things.trained_by'))
                     ->state(fn (TrainingRecord $record) => $record->trainerLabel())
                     ->color('gray')
@@ -223,14 +225,13 @@ class TrainingRecordResource extends Resource
             ])
             ->defaultSort('trained_on', 'desc')
             ->emptyStateIcon(Heroicon::OutlinedAcademicCap)
-            ->emptyStateHeading(__('terms.training_list.empty_heading'))
-            ->emptyStateDescription(__('terms.training_list.empty_body'))
+            ->emptyStateHeading(EmptyText::heading(__('terms.training_list.empty_heading')))
+            ->emptyStateDescription(EmptyText::body(__('terms.training_list.empty_body')))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label(__('terms.training_list.new'))
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([
