@@ -397,7 +397,7 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - g. Regular event from a service was not clicked in the browser check (Trece has no services). Check on Dasma before launch.
 
 ## Accounts redesign follow-ups (2026-12-11; see [[accounts-platinum]])
-- Before production (owner): security update for Laravel, Carbon and Guzzle. Steps and command in [[accounts-platinum-test-checklist]].
+- [x] Done 2026-12-11: security update for Laravel, Carbon and Guzzle. See [[accounts-platinum-test-checklist]].
 - Unused files to delete when the owner agrees (delete needs OK; never delete without it):
   - `views/components`: app-shell, bottom-tabs, icon-rail, pill-nav.
   - `views/layouts/navigation`.
