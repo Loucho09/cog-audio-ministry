@@ -1,11 +1,13 @@
 /**
  * Alpine data for the "Add event" sheet on the week board (resources/views/roster/board.blade.php).
  * Keeps the four answers (kind, what, when, who) and fills hidden inputs; the form posts normally to roster.events.store.
- * "Add role" posts with fetch to roster.roles.store and adds the role with one person.
+ * The − / + steppers and "Add role" are shared with the Spots sheet (role-steppers.js).
  * All rules are checked again by App\Services\RosterEvents on the server.
  *
  * config: { services, roles, hosts, slotPresets, monday, today, defaultDate, rolesUrl, csrf, board: {week, branch}, old, t }
  */
+import roleSteppers from './role-steppers';
+
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -44,8 +46,8 @@ export default function addEvent(config) {
     const oldSlot = (old?.slot_label ?? '').trim();
 
     return {
+        ...roleSteppers(config),
         services: config.services,
-        roles: [...config.roles],
         hosts: config.hosts,
         t: config.t,
         kind: old?.kind ?? 'special',
@@ -61,10 +63,6 @@ export default function addEvent(config) {
         slotCustom: oldSlot !== '' && !presets.includes(oldSlot) ? oldSlot : '',
         notesOpen: Boolean(old?.notes),
         notes: old?.notes ?? '',
-        newRoleOpen: false,
-        newRoleName: '',
-        roleError: '',
-        roleBusy: false,
 
         setKind(kind) {
             this.kind = kind;
@@ -103,20 +101,6 @@ export default function addEvent(config) {
         /** The slot label sent to the server ('' = none). */
         get slotLabel() {
             return (this.slotChoice === 'other' ? this.slotCustom : this.slotChoice).trim().slice(0, 30);
-        },
-
-        count(roleId) {
-            return this.slots[roleId] ?? 0;
-        },
-
-        bump(roleId, delta) {
-            const next = Math.max(0, Math.min(20, this.count(roleId) + delta));
-            if (next === 0) {
-                const { [roleId]: _gone, ...rest } = this.slots;
-                this.slots = rest;
-            } else {
-                this.slots = { ...this.slots, [roleId]: next };
-            }
         },
 
         get filledSlots() {
@@ -163,47 +147,6 @@ export default function addEvent(config) {
         get title() {
             if (this.kind === 'regular') return this.services.find((s) => s.id === this.serviceId)?.name ?? this.t.new_event ?? '';
             return this.name.trim() || (this.t.new_event ?? '');
-        },
-
-        showNewRole() {
-            this.newRoleOpen = true;
-            this.roleError = '';
-            this.$nextTick(() => this.$refs.newRole?.focus());
-        },
-
-        async addRole() {
-            const name = this.newRoleName.trim();
-            if (!name || this.roleBusy) {
-                this.$refs.newRole?.focus();
-                return;
-            }
-            this.roleBusy = true;
-            this.roleError = '';
-            try {
-                const response = await fetch(config.rolesUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                        'X-CSRF-TOKEN': config.csrf,
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: JSON.stringify({ name, ...config.board }),
-                });
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    this.roleError = data?.errors?.name?.[0] ?? this.t.role_failed;
-                    return;
-                }
-                if (!this.roles.some((role) => role.id === data.id)) this.roles.push({ id: data.id, name: data.name });
-                this.slots = { ...this.slots, [data.id]: Math.max(1, this.count(data.id)) };
-                this.newRoleName = '';
-                this.newRoleOpen = false;
-            } catch {
-                this.roleError = this.t.role_failed;
-            } finally {
-                this.roleBusy = false;
-            }
         },
 
         openNotes() {

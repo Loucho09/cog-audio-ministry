@@ -11,6 +11,7 @@ import { lockScroll, unlockScroll } from './scroll-lock';
 import { initLazyRoots } from './alpine-lazy';
 import sheet from './sheet';
 import addEvent from './add-event';
+import serviceSpots from './service-spots';
 import { selectionStore, rosterBoard, rosterPicker, rosterExport } from './roster-board';
 import { initCountUp, initPageEnter } from './app-motion';
 
@@ -21,6 +22,8 @@ Alpine.data('equipmentScanner', equipmentScanner);
 Alpine.data('sheet', sheet);
 // Week board "Add event" sheet (roster/board.blade.php).
 Alpine.data('addEvent', addEvent);
+// Week board "Spots" sheet for the regular services (empty week).
+Alpine.data('serviceSpots', serviceSpots);
 // Week board: selection for download (kept per branch in localStorage), picker, preview + download sheet.
 Alpine.store('rosterSel', selectionStore());
 Alpine.data('rosterBoard', rosterBoard);
