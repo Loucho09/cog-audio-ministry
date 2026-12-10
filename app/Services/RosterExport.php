@@ -89,7 +89,8 @@ final class RosterExport
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows names like Muñoz correctly
 
             foreach ($this->csvRows($sheet) as $row) {
-                fputcsv($out, array_map(fn ($cell) => CsvCell::safe($cell), $row), escape: '\\');
+                // escape: '' = RFC-4180 quote doubling, so a "\"" in a name cannot end the cell early in Excel.
+                fputcsv($out, array_map(fn ($cell) => CsvCell::safe($cell), $row), escape: '');
             }
 
             fclose($out);
