@@ -2518,7 +2518,15 @@
     }
 
     .roster-ui .rx-people {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roster-ui .rx-pc .rx-pn {
+        flex: 1 1 auto;
+    }
+
+    .roster-ui .rx-pc .rx-pn small {
+        white-space: normal;
     }
 
     .roster-ui .rx-guest {

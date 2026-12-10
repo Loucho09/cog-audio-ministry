@@ -12,7 +12,7 @@
 @php
     $tz = config('app.timezone');
     $isSuper = auth()->user()->hasRole('super-admin');
-    $boardUrl = fn (array $extra = []) => route('roster.board', array_filter(['week' => $week->monday->toDateString(), 'branch' => $isSuper ? $week->branch->id : null] + $extra));
+    $boardUrl = fn (array $extra = []) => route('roster.board', array_filter($extra + ['week' => $week->monday->toDateString(), 'branch' => $isSuper ? $week->branch->id : null]));
     $short = fn ($at) => $at->timezone($tz)->format($at->timezone($tz)->minute ? 'D g:iA' : 'D gA');
     $weekHidden = ['week' => $week->monday->toDateString()] + ($isSuper ? ['branch' => $week->branch->id] : []);
     $sunday = $week->monday->addDays(6);

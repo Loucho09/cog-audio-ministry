@@ -32,7 +32,7 @@ class RosterEvents
 
     /**
      * @throws AuthorizationException when $admin may not add events to $branch
-     * @throws ValidationException keyed by kind, service_id, name, preacher, host_ministry, date, start_time, minutes, slots, notes
+     * @throws ValidationException keyed by kind, service_id, name, preacher, slot_label, host_ministry, date, start_time, minutes, slots, notes
      */
     public function create(User $admin, Branch $branch, NewEvent $data): Event
     {
@@ -86,6 +86,12 @@ class RosterEvents
             $errors['preacher'] = __('roster.events.preacher');
         }
 
+        $slotLabel = trim(strip_tags((string) $data->slotLabel));
+
+        if (mb_strlen($slotLabel) > 30) {
+            $errors['slot_label'] = __('roster.events.slot_label');
+        }
+
         if ($data->notes !== null && mb_strlen($data->notes) > 2000) {
             $errors['notes'] = __('roster.events.notes');
         }
@@ -117,12 +123,13 @@ class RosterEvents
         }
 
         try {
-            return DB::transaction(function () use ($branch, $data, $service, $name, $preacher, $startsAt, $minutes, $slots) {
+            return DB::transaction(function () use ($branch, $data, $service, $name, $preacher, $slotLabel, $startsAt, $minutes, $slots) {
                 $event = Event::create([
                     'branch_id' => $branch->id,
                     'service_id' => $service?->id,
                     'name' => $name,
                     'preacher' => $preacher !== '' ? $preacher : null,
+                    'slot_label' => $slotLabel !== '' ? $slotLabel : null,
                     'kind' => $data->kind,
                     'host_ministry' => $data->kind === EventKind::Ministry ? $data->hostMinistry : null,
                     'starts_at' => $startsAt,

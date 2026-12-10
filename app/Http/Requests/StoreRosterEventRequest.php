@@ -21,6 +21,7 @@ class StoreRosterEventRequest extends BoardActionRequest
             'service_id' => ['nullable', 'integer'],
             'name' => ['nullable', 'string', 'max:255'],
             'preacher' => ['nullable', 'string', 'max:60'],
+            'slot_label' => ['nullable', 'string', 'max:30'],
             'host_ministry' => ['nullable', 'string', 'max:60'],
             'date' => ['required', 'date_format:Y-m-d'],
             'start_time' => ['required', 'date_format:H:i'],
@@ -53,6 +54,7 @@ class StoreRosterEventRequest extends BoardActionRequest
             slots: $slots === [] ? null : $slots, // none sent: a regular event takes the service's spots
             notes: $this->filled('notes') ? $this->string('notes')->toString() : null,
             preacher: $this->filled('preacher') ? $this->string('preacher')->trim()->toString() : null,
+            slotLabel: $this->filled('slot_label') ? $this->string('slot_label')->trim()->toString() : null,
         );
     }
 }

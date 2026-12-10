@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -194,26 +193,46 @@ final class RosterExport
             ->values();
     }
 
-    /** Member: first name in upper case. Guest: the name as typed, in upper case. */
+    /** Titles skipped before the first name ("Bro. Jun Santos" → JUN). */
+    private const TITLES = ['bro', 'sis', 'ptr', 'pastor', 'rev', 'dr', 'prof', 'mr', 'mrs', 'ms', 'engr', 'atty'];
+
+    /** Member: first name in upper case (titles skipped). Guest: the name as typed, in upper case. */
     private function name(DutyAssignment $a): string
     {
         if ($a->user !== null) {
-            return mb_strtoupper(Str::before(trim((string) $a->user->name), ' '));
+            $words = preg_split('/\s+/u', trim((string) $a->user->name)) ?: [];
+            // Skip leading titles, but never the last word ("Rev" alone stays REV).
+            while (count($words) > 1 && in_array(mb_strtolower(rtrim($words[0], '.')), self::TITLES, true)) {
+                array_shift($words);
+            }
+            $first = $words[0] ?? '';
+
+            return mb_strtoupper($first);
         }
 
         return mb_strtoupper(trim((string) $a->guest_name));
     }
 
     /**
-     * MAIN SLOT / MID SLOT when a Sunday has exactly two weekly-service events; otherwise the start time ("8:30 AM").
+     * The event's own slot label in upper case ("PM", "YOUTH SLOT") when set. Otherwise: MAIN SLOT / MID SLOT when a Sunday has
+     * exactly two weekly-service events and neither has a label; else the start time ("8:30 AM").
      *
      * @param  Collection<int, Event>  $dayEvents
      */
     private function header(Collection $dayEvents, int $index, CarbonImmutable $day, CarbonImmutable $start): string
     {
+        $label = trim((string) $dayEvents[$index]->slot_label);
+
+        if ($label !== '') {
+            $same = $dayEvents->filter(fn (Event $e) => mb_strtoupper(trim((string) $e->slot_label)) === mb_strtoupper($label))->count();
+
+            // Two events with the same label on one day ("PM" twice): add the time so the columns stay apart.
+            return $same > 1 ? mb_strtoupper($label).' · '.$start->format('g:i A') : mb_strtoupper($label);
+        }
+
         $twoSundaySlots = $day->isSunday()
             && $dayEvents->count() === 2
-            && $dayEvents->every(fn (Event $e) => $e->service_id !== null);
+            && $dayEvents->every(fn (Event $e) => $e->service_id !== null && blank($e->slot_label));
 
         if ($twoSundaySlots) {
             return $index === 0 ? __('roster.export.main_slot') : __('roster.export.mid_slot');

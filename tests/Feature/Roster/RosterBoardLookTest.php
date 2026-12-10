@@ -176,3 +176,13 @@ it('keeps members off the board and the export', function () {
     $this->actingAs($member)->get(($this->url)())->assertForbidden();
     $this->actingAs($member)->getJson(route('roster.export.preview', ['ids' => [$event->id]]))->assertForbidden();
 });
+
+test('week arrows point to the previous and next week', function () {
+    $branch = Branch::factory()->create();
+    $admin = User::factory()->branchAdmin($branch)->create();
+
+    $this->actingAs($admin)->get(route('roster.board', ['week' => '2026-12-14']))
+        ->assertOk()
+        ->assertSee('week=2026-12-07', false)
+        ->assertSee('week=2026-12-21', false);
+});

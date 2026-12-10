@@ -249,9 +249,10 @@ export function drawSheet(sheet, look, t) {
     const gapX = 36;
     const gapY = 30;
     const rowH = 30;
-    const roleW = 160;
-    const slotW = 170;
-    const bw = (d) => roleW + d.columns.length * slotW;
+    const roleW = 150;
+    const maxBlockW = 760; // keeps the picture page-shaped (like the PDF) when a day has many services
+    const sw = (d) => Math.min(170, Math.max(84, Math.floor((maxBlockW - roleW) / Math.max(1, d.columns.length))));
+    const bw = (d) => roleW + d.columns.length * sw(d);
     const bh = (d) => (d.rows.length + 2 + (d.hasPreacher ? 1 : 0)) * rowH;
     const cols = days.length > 1 ? 2 : 1;
     const colW = Math.max(...days.map(bw));
@@ -276,7 +277,7 @@ export function drawSheet(sheet, look, t) {
         x.strokeRect(cx + 0.5, cy + 0.5, w, h);
         if (text) {
             x.fillStyle = c.text;
-            x.font = `${bold ? '700' : '400'} 14px Arial`;
+            x.font = `${bold ? '700' : '400'} ${w < 120 ? 12 : 14}px Arial`;
             x.textAlign = 'center';
             x.textBaseline = 'middle';
             x.fillText(text, cx + w / 2, cy + h / 2 + 1, w - 8);
@@ -299,16 +300,16 @@ export function drawSheet(sheet, look, t) {
         cell(bx, y, bw(d), rowH, c.date, d.label, true);
         y += rowH;
         cell(bx, y, roleW, rowH, c.head, '');
-        d.columns.forEach((col, j) => cell(bx + roleW + j * slotW, y, slotW, rowH, c.head, col.header, true));
+        d.columns.forEach((col, j) => cell(bx + roleW + j * sw(d), y, sw(d), rowH, c.head, col.header, true));
         y += rowH;
         if (d.hasPreacher) {
             cell(bx, y, roleW, rowH, c.preacher, t.preacher, true);
-            d.columns.forEach((col, j) => cell(bx + roleW + j * slotW, y, slotW, rowH, c.preacher, col.preacher || '', true));
+            d.columns.forEach((col, j) => cell(bx + roleW + j * sw(d), y, sw(d), rowH, c.preacher, col.preacher || '', true));
             y += rowH;
         }
         d.rows.forEach((r) => {
             cell(bx, y, roleW, rowH, c.role, r.role, true);
-            r.cells.forEach((text, j) => cell(bx + roleW + j * slotW, y, slotW, rowH, '#FFFFFF', text));
+            r.cells.forEach((text, j) => cell(bx + roleW + j * sw(d), y, sw(d), rowH, '#FFFFFF', text));
             y += rowH;
         });
     });

@@ -1,5 +1,5 @@
 {{-- One service on the week board (roster export S4): date tile, start time, name, fill ring, tags (cover / need someone / all filled,
-     kind, preacher), the seat rows (x-seat-chip) and the "Select for download" toggle (Alpine store rosterSel).
+     kind, preacher), the slot label after the name, the seat rows (x-seat-chip) and the "Select for download" toggle (Alpine store rosterSel).
      Needs from the board: $card (event + seats), $week, $picker, $boardUrl, $short, $tz. --}}
 @php
     $event = $card['event'];
@@ -21,7 +21,7 @@
         <span class="rx-dtile" aria-hidden="true"><small>{{ $at->format('D') }}</small><b>{{ $at->format('j') }}</b><small>{{ $at->format('M') }}</small></span>
         <div class="rx-ev-title">
             <h2 id="event-{{ $event->id }}"><span class="sr-only">{{ $at->format('l, F j') }}, </span>{{ $at->format('g:i A') }}</h2>
-            <p title="{{ $event->name }}">{{ $event->name }}</p>
+            <p title="{{ $event->name }}{{ filled($event->slot_label) ? ' · '.$event->slot_label : '' }}">{{ $event->name }}@if (filled($event->slot_label))<span data-slot-label> · <span class="sr-only">{{ __('roster.ui.slot') }}:</span>{{ $event->slot_label }}</span>@endif</p>
         </div>
         <span @class(['rx-fill', 'is-full' => $total > 0 && $empty === 0]) role="img" aria-label="{{ __('terms.board.filled_of', ['filled' => $filled, 'total' => $total]) }}" data-fill-ring>
             <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
