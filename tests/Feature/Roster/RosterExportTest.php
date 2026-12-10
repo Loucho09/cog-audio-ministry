@@ -281,3 +281,25 @@ test('the PDF page renders the shared table', function () {
     expect($html)->toContain('#FFF200')->toContain('SCHEDULE FOR THE MONTH OF DECEMBER 2026')
         ->toContain('COG Audio Ministry · Dasmariñas')->toContain('page-break-inside:avoid');
 });
+
+test('titles before a member name are skipped on the sheet', function () {
+    $runner = DutyRole::factory()->create(['branch_id' => $this->branch->id, 'name' => 'Runner', 'sort_order' => 3]);
+    rxSlot($this->cantata, $runner, 2);
+    rxDuty($this->cantata, $runner, User::factory()->member($this->branch)->create(['name' => 'Bro. Jun Santos']));
+    rxDuty($this->cantata, $runner, User::factory()->member($this->branch)->create(['name' => 'Sis Ana Reyes']));
+
+    $sheet = rxExport()->sheet($this->admin, [$this->cantata->id])->toArray();
+
+    expect(json_encode($sheet, JSON_UNESCAPED_SLASHES))->toContain('JUN / ANA')->not->toContain('BRO.');
+});
+
+test('a name that is only a title, or a first name that looks like a title, is kept', function () {
+    $runner = DutyRole::factory()->create(['branch_id' => $this->branch->id, 'name' => 'Runner', 'sort_order' => 3]);
+    rxSlot($this->cantata, $runner, 2);
+    rxDuty($this->cantata, $runner, User::factory()->member($this->branch)->create(['name' => 'Rev']));
+    rxDuty($this->cantata, $runner, User::factory()->member($this->branch)->create(['name' => 'Bro. Dr Mark Lim']));
+
+    $sheet = rxExport()->sheet($this->admin, [$this->cantata->id])->toArray();
+
+    expect(json_encode($sheet, JSON_UNESCAPED_SLASHES))->toContain('REV / MARK');
+});

@@ -1,4 +1,4 @@
-{{-- "Add event" sheet on the week board. Four numbered questions: kind, what (name + preacher), when (date, time, length), who serves.
+{{-- "Add event" sheet on the week board. Four numbered questions: kind, what (name + preacher + slot), when (date, time, length), who serves.
      Alpine data "addEvent" (resources/js/add-event.js) keeps the answers and fills hidden inputs; the form posts normally to
      roster.events.store, and RosterEvents checks every rule again. After a validation error the board reopens this sheet with
      the old answers (marker field add_event) and shows each message under its question.
@@ -14,6 +14,7 @@
         'services' => $addEvent['services'],
         'roles' => $addEvent['roles'],
         'hosts' => config('ministry.host_ministries', []),
+        'slotPresets' => __('roster.sheet.slot_presets'),
         'monday' => $week->monday->toDateString(),
         'today' => now($tz)->toDateString(),
         'defaultDate' => $defaultDate->toDateString(),
@@ -25,6 +26,7 @@
             'service_id' => old('service_id'),
             'name' => old('name'),
             'preacher' => old('preacher'),
+            'slot_label' => old('slot_label'),
             'host_ministry' => old('host_ministry'),
             'date' => old('date'),
             'start_time' => old('start_time'),
@@ -146,6 +148,32 @@
                         class="rx-input">
                 </div>
                 @error('preacher') <p id="add-event-preacher-error" class="rx-error">{{ $message }}</p> @enderror
+
+                {{-- Slot (optional): its column name on the downloaded schedule. None keeps the automatic MAIN/MID or start time. --}}
+                <input type="hidden" name="slot_label" x-bind:value="slotLabel" value="{{ old('slot_label') }}">
+                <fieldset class="rx-qs">
+                    <legend id="add-event-slot" class="rx-hint">{{ __('roster.sheet.slot') }}</legend>
+                    <div class="rx-chips" role="radiogroup" aria-labelledby="add-event-slot" aria-describedby="add-event-slot-hint" data-slot-pills>
+                        <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot('')"
+                            x-bind:aria-checked="(slotChoice === '').toString()" aria-checked="{{ blank(old('slot_label')) ? 'true' : 'false' }}">{{ __('roster.sheet.slot_none') }}</button>
+                        @foreach (__('roster.sheet.slot_presets') as $preset)
+                            <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot(@js($preset))"
+                                x-bind:aria-checked="(slotChoice === @js($preset)).toString()" aria-checked="false">{{ $preset }}</button>
+                        @endforeach
+                        <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot('other')"
+                            x-bind:aria-checked="(slotChoice === 'other').toString()" aria-checked="false">{{ __('roster.sheet.slot_other') }}</button>
+                    </div>
+                    <div class="rx-field" x-show="slotChoice === 'other'" x-cloak>
+                        <x-tabler-icon name="layout-columns" class="h-[18px] w-[18px]" />
+                        <label for="add-event-slot-custom" class="sr-only">{{ __('roster.sheet.slot_custom') }}</label>
+                        <input id="add-event-slot-custom" x-ref="slotCustom" type="text" maxlength="30" autocomplete="off" x-model="slotCustom"
+                            placeholder="{{ __('roster.sheet.slot_custom_placeholder') }}"
+                            @error('slot_label') aria-invalid="true" aria-describedby="add-event-slot-error" @enderror
+                            class="rx-input">
+                    </div>
+                    <p id="add-event-slot-hint" class="rx-hint">{{ __('roster.sheet.slot_hint') }}</p>
+                    @error('slot_label') <p id="add-event-slot-error" class="rx-error">{{ $message }}</p> @enderror
+                </fieldset>
             </div>
 
             {{-- 3 · When? --}}

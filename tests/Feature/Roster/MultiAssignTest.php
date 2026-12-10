@@ -97,7 +97,7 @@ test('a member swap is still blocked by an overlapping duty', function () {
 test('POST user_ids adds several people with one message', function () {
     $this->actingAs($this->admin)->post(route('roster.assign'), $this->form + ['user_ids' => [$this->ross->id, $this->fred->id]])
         ->assertRedirect()
-        ->assertSessionHas('status', 'Added Ross and Fred to Wing man. Press "Send to members" when the week looks right.')
+        ->assertSessionHas('status', 'Added Ross and Fred to Wing man. Press "Send" when the week looks right.')
         ->assertSessionMissing('undo_id');
 
     expect(DutyAssignment::query()->where('event_id', $this->event->id)->count())->toBe(2);

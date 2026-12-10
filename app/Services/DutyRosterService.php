@@ -561,7 +561,7 @@ class DutyRosterService
      */
     public function updateEvent(Event $event, array $attributes, array $quantitiesByRoleId): Event
     {
-        $attributes = Arr::only($attributes, ['name', 'preacher', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
+        $attributes = Arr::only($attributes, ['name', 'preacher', 'slot_label', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
 
         return DB::transaction(function () use ($event, $attributes, $quantitiesByRoleId) {
             $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
