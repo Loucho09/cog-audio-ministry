@@ -77,3 +77,9 @@ PDF via dompdf package; never block overlap for admins (note only), swaps keep r
 
 Tasks: [[roster-export-tasks]]
 Related: [[duty-roster]], [[simple-roster]], [[clean-platinum-theme]]
+
+## Slot label + test pass (2026-12-10, owner request)
+- Owner confirmed the MAIN SLOT / MID SLOT rule (Sunday, exactly two weekly-service events, no labels).
+- New optional `events.slot_label` (string 30, migration 2026_12_10_110000): Add event pills None / Main slot / Mid slot / AM / PM / Other… (free text), Filament field with suggestions, shown on the board card ("Name · PM"). On the sheet a label becomes the column header as typed in capitals; two equal labels on one day get the time added ("PM · 1:00 PM"); unlabelled columns on a mixed day show the start time.
+- Browser test on a scratch SQLite copy (launch.json `app-scratch`, port 8012) found and fixed: week arrows ‹ › stuck on the current week (`$boardUrl` array order), picker cards wider than a 375px phone, "Send to members" wording vs the "Send" button, Picture (PNG) far too wide on days with many services, titles printed as first names (now Bro./Sis./Ptr./Pastor/Rev/Dr/Prof/Mr/Mrs/Ms/Engr/Atty are skipped unless they are the only word).
+- Dev-only note: with `npm run dev` the self-hosted fonts 404 from the Vite host (pre-existing; built assets are fine).

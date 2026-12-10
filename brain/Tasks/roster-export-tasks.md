@@ -9,3 +9,4 @@ Spec: [[roster-export]]. Branch `feature/roster-export`. Built by `feature-lead`
 - [x] S5 Picker sheet redesign: multi-select, filters, also-serving lines, inline guest, tray.
 - [x] S6 Selection + preview/download sheet: selection bar (kept across weeks), preview fragment, Fit/100%, PNG canvas, add-event sheet restyle.
 - [x] S7 Reviewer, fixes, axe, full suite, pint, brain.
+- [x] S8 Free slot label per event (AM / PM / Main / Mid / custom) + browser test pass and fixes (2026-12-10).
