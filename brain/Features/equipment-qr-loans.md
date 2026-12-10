@@ -90,6 +90,7 @@ QA 2026-12-04/05 (wording only, no behaviour change; commits `a11b63c`, `62a3a0c
 ## Built notes
 - Short code on labels is `EQ-0001` (item id, for humans only; never part of the token).
 - Labels encode the absolute URL from `APP_URL`, so `APP_URL` must be right before printing.
+- The QR has the COG Audio logo in the middle, black only, 29 mm wide (2026-12-11, [[qr-logo-stickers]]).
 - Items with loan history cannot change branch.
 - No delete in v1 (retire instead; loan history is kept).
 - Admin "Return for them" on the scan page (owner answer 2026-11-30, commits `e66a301`, `eb03b05`): a same-branch branch-admin or the super-admin who scans an item borrowed by someone else sees a return form (condition + note). Shown via `EquipmentItemPolicy::update`; `EquipmentLoanService::return` still enforces it. Shared partial `equipment/_return-form.blade.php`. Refusals redirect back with a flash error, not a 403. Filament "Mark returned" remains as well.
