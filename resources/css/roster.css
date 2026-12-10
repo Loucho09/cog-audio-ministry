@@ -2580,17 +2580,19 @@
     }
 }
 
-/* Below 640px the admin bottom menu (64px) is on screen: keep the selection bar and toasts above it. */
-@media (max-width: 639px) {
+/* Below 1024px the admin bottom bar (64px, the + button rises above it) is on screen: keep the selection bar and toasts above it. */
+@media (max-width: 1023.98px) {
     .roster-ui.rx-selbar {
-        bottom: calc(76px + env(safe-area-inset-bottom));
+        bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
     .roster-ui.rx-toast,
     .roster-ui.rx-toast.is-up {
-        bottom: calc(150px + env(safe-area-inset-bottom));
+        bottom: calc(170px + env(safe-area-inset-bottom));
     }
+}
 
+@media (max-width: 639px) {
     .roster-ui.rx-has-sel {
         padding-bottom: 72px;
     }

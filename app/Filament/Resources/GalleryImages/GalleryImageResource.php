@@ -6,6 +6,9 @@ use App\Filament\Resources\GalleryImages\Pages\CreateGalleryImage;
 use App\Filament\Resources\GalleryImages\Pages\EditGalleryImage;
 use App\Filament\Resources\GalleryImages\Pages\ListGalleryImages;
 use App\Filament\Support\ApprovalNotice;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\PhotoColumn;
 use App\Filament\Support\PublishStatus;
 use App\Models\Branch;
 use App\Models\GalleryImage;
@@ -31,7 +34,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -208,34 +211,26 @@ class GalleryImageResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            // A real table (not Split/Stack) so every column lines up under its header,
-            // whatever actions a row has. Less important columns hide on small screens.
+            // Photo cards: 4 in a row on PC, 2 or 3 on tablet, 1 on phone (look: admin-lists.css, "Photo cards").
+            ->contentGrid(['sm' => 2, 'lg' => 3, 'xl' => 4])
             ->columns([
-                ImageColumn::make('path')
-                    ->label('Photo')
-                    ->state(fn (GalleryImage $record) => $record->url ? url($record->url) : null)
-                    ->square()
-                    ->imageSize(48)
-                    // Flat bordered tile (rounded-console, no shadow): admin-skin.css section 14.
-                    // The whole cell is a link, so the image alt is the link's accessible name.
-                    ->extraImgAttributes(fn (GalleryImage $record) => [
-                        'class' => 'cog-thumb object-cover',
-                        'alt' => $record->alt_text ?: ($record->title ?: 'Gallery photo'),
-                    ]),
-                TextColumn::make('title')
-                    ->label('Title')
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (GalleryImage $record) => filled($record->alt_text) ? Str::limit($record->alt_text, 60) : null)
-                    ->searchable(['title', 'alt_text'])
-                    ->sortable()
-                    ->placeholder('Untitled')
-                    ->wrap(),
-                TextColumn::make('branch.name')
-                    ->label('Branch')
-                    ->color('gray')
-                    ->placeholder('All churches')
-                    ->visibleFrom('md'),
-                PublishStatus::column(),
+                Stack::make([
+                    PhotoColumn::make('path')
+                        ->label('Photo')
+                        ->state(fn (GalleryImage $record) => $record->url ? url($record->url) : null)
+                        ->alt(fn (GalleryImage $record) => $record->alt_text ?: ($record->title ?: 'Gallery photo')),
+                    NameColumn::make('title')
+                        ->label('Title')
+                        ->details(fn (GalleryImage $record) => [filled($record->alt_text) ? Str::limit($record->alt_text, 60) : null])
+                        ->searchable(['title', 'alt_text'])
+                        ->sortable()
+                        ->placeholder('Untitled'),
+                    TextColumn::make('branch.name')
+                        ->label('Branch')
+                        ->color('gray')
+                        ->placeholder('All churches'),
+                    PublishStatus::column(),
+                ]),
             ])
             ->defaultSort('sort_order')
             // Reordering writes to every listed row, including global ones, so it is super-admin only.
@@ -243,14 +238,13 @@ class GalleryImageResource extends Resource
             ->searchPlaceholder('Search title or description')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedPhoto)
-            ->emptyStateHeading(__('terms.gallery_list.empty_heading'))
-            ->emptyStateDescription(__('terms.gallery_list.empty_body'))
+            ->emptyStateHeading(EmptyText::heading(__('terms.gallery_list.empty_heading')))
+            ->emptyStateDescription(EmptyText::body(__('terms.gallery_list.empty_body')))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label(__('terms.gallery_list.add'))
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filters([
                 SelectFilter::make('branch_id')

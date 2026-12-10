@@ -94,6 +94,11 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        // The soonest duty that is not declined; the other duties to answer are listed beside it.
+        $nextDuty = $needsReply->concat($upcomingDuties)
+            ->sortBy(fn (DutyAssignment $duty) => $duty->event->starts_at->getTimestamp())
+            ->first();
+
         // Free teammates for "Ask one person", for duties that can still ask for cover (answered or not).
         $coverPeople = $needsReply->concat($upcomingDuties->filter(fn (DutyAssignment $duty) => $duty->status === DutyStatus::Accepted && ! $duty->event->hasStarted()))
             ->mapWithKeys(fn (DutyAssignment $duty) => [$duty->id => $this->swaps->coverCandidates($duty, $user)]);
@@ -107,6 +112,9 @@ class DashboardController extends Controller
             'availability' => $availability,
             'duties' => $duties,
             'needsReply' => $needsReply,
+            'nextDuty' => $nextDuty,
+            'nextNeedsReply' => $nextDuty !== null && $needsReplyIds->contains($nextDuty->id),
+            'otherReplies' => $needsReply->reject(fn (DutyAssignment $duty) => $duty->id === $nextDuty?->id)->values(),
             'coverPeople' => $coverPeople,
             'upcomingDuties' => $upcomingDuties,
             'declinedDuties' => $declinedDuties,

@@ -17,22 +17,22 @@
     $current = $claimed ? 3 : 2;
 @endphp
 
-<div {{ $attributes->merge(['class' => 'rounded-console border border-border bg-surface p-4']) }} data-cover-tracker="{{ $swap->id }}">
-    <h3 class="text-base font-semibold text-text">{{ __('terms.duty_card.your_cover') }}</h3>
+<div {{ $attributes->merge(['class' => 'mh-tracker']) }} data-cover-tracker="{{ $swap->id }}">
+    <h3 class="mh-panel-title">{{ __('terms.duty_card.your_cover') }}</h3>
     <x-step-tracker class="mt-4" :steps="$steps" :current="$current" :label="__('terms.duty_card.your_cover')" />
-    <p class="mt-4 text-sm text-text">{{ __('terms.duty_card.still_on_duty') }}</p>
+    <p class="ov-note mt-4">{{ __('terms.duty_card.still_on_duty') }}</p>
 
     @if ((int) $swap->offered_by === (int) auth()->id())
-        <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+        <div class="mh-actions">
             @if ($swap->requested_user_id !== null && $swap->status === \App\Enums\SwapStatus::Open)
                 <form method="POST" action="{{ route('swaps.ask-everyone', $swap) }}" data-submit-guard>
                     @csrf
-                    <x-ux-button type="submit" class="w-full sm:w-auto">{{ __('terms.duty_card.ask_everyone_instead') }}</x-ux-button>
+                    <button type="submit" class="group ov-btn"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.duty_card.ask_everyone_instead') }}</x-loading-label></button>
                 </form>
             @endif
             <form method="POST" action="{{ route('swaps.cancel', $swap) }}" data-submit-guard>
                 @csrf
-                <x-ux-button type="submit" class="w-full sm:w-auto">{{ __('terms.duty_card.cancel_cover') }}</x-ux-button>
+                <button type="submit" class="group ov-btn"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.duty_card.cancel_cover') }}</x-loading-label></button>
             </form>
         </div>
     @endif

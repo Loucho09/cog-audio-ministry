@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Branches;
 use App\Filament\Resources\Branches\Pages\CreateBranch;
 use App\Filament\Resources\Branches\Pages\EditBranch;
 use App\Filament\Resources\Branches\Pages\ListBranches;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
@@ -288,6 +290,16 @@ class BranchResource extends Resource
             ]);
     }
 
+    private static function accountsLabel(int $count): string
+    {
+        return trans_choice('terms.branches_list.accounts', $count, ['count' => $count]);
+    }
+
+    private static function servicesLabel(int $count): string
+    {
+        return trans_choice('terms.branches_list.services', $count, ['count' => $count]);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -295,17 +307,25 @@ class BranchResource extends Resource
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
-                TextColumn::make('name')
+                NameColumn::make('name')
                     ->label('Name')
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (Branch $record) => $record->slug)
+                    ->ringIcon(Heroicon::OutlinedBuildingOffice2)
+                    ->details(fn (Branch $record) => [
+                        $record->slug,
+                        ['lg', $record->address ?: 'No address yet'],
+                        ['md', self::accountsLabel((int) $record->users_count)],
+                        ['lg', self::servicesLabel((int) $record->services_count)],
+                        ['xl', $record->contact_number, 'md'],
+                        ['xl', $record->email, 'md'],
+                    ])
                     ->searchable()
                     ->sortable(),
-                // Blue pill on the main branch only (no icon, like the design tags).
+                // Pill on the main branch only.
                 TextColumn::make('main_badge')
                     ->label('Main')
                     ->badge()
                     ->color('primary')
+                    ->icon(Heroicon::OutlinedStar)
                     ->state(fn (Branch $record) => $record->is_main ? __('terms.branches_list.main') : null)
                     // Empty cell when not the main branch: no row link to click.
                     ->disabledClick(fn (Branch $record) => ! $record->is_main),
@@ -314,7 +334,7 @@ class BranchResource extends Resource
                     ->color('gray')
                     ->placeholder('No address yet')
                     ->wrap()
-                    ->visibleFrom('md'),
+                    ->visibleFrom('lg'),
                 TextColumn::make('contact_number')
                     ->label('Contact')
                     ->color('gray')
@@ -334,14 +354,14 @@ class BranchResource extends Resource
                     ->label('Accounts')
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
-                    ->formatStateUsing(fn ($state) => trans_choice('terms.branches_list.accounts', (int) $state, ['count' => (int) $state]))
+                    ->formatStateUsing(fn ($state) => self::accountsLabel((int) $state))
                     ->sortable()
                     ->visibleFrom('md'),
                 TextColumn::make('services_count')
                     ->label('Services')
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
-                    ->formatStateUsing(fn ($state) => trans_choice('terms.branches_list.services', (int) $state, ['count' => (int) $state]))
+                    ->formatStateUsing(fn ($state) => self::servicesLabel((int) $state))
                     ->sortable()
                     ->visibleFrom('lg'),
             ])
@@ -349,14 +369,13 @@ class BranchResource extends Resource
             ->searchPlaceholder('Search branches')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedBuildingOffice2)
-            ->emptyStateHeading(__('terms.branches_list.empty_heading'))
-            ->emptyStateDescription(__('terms.branches_list.empty_body'))
+            ->emptyStateHeading(EmptyText::heading(__('terms.branches_list.empty_heading')))
+            ->emptyStateDescription(EmptyText::body(__('terms.branches_list.empty_body')))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label(__('terms.branches_list.add'))
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             // One outline button per row; Delete sits in the ⋮ menu with the same safety checks as the edit page.

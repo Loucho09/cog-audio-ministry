@@ -8,8 +8,11 @@ use App\Services\DutyReport;
 use App\Support\ReportFilter;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\IconPosition;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
@@ -37,6 +40,9 @@ class Reports extends Page
     public ?string $to = null;
 
     public ?int $branchId = null;
+
+    /** @var array<string, int>|null the figures of this render, kept so the header does not ask the database again */
+    protected ?array $totals = null;
 
     public static function canAccess(): bool
     {
@@ -85,6 +91,28 @@ class Reports extends Page
         return $date && $date->format('Y-m-d') === $value ? $date : null;
     }
 
+    /** The page's main button: both downloads in one menu. Each table also keeps its own button. */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ActionGroup::make([
+                Action::make('membersCsv')
+                    ->label(__('terms.reports.download_members'))
+                    ->icon(Heroicon::OutlinedUsers)
+                    ->action(fn () => $this->downloadMembers()),
+                Action::make('dutyTypesCsv')
+                    ->label(__('terms.reports.download_types'))
+                    ->icon(Heroicon::OutlinedListBullet)
+                    ->action(fn () => $this->downloadDutyRoles()),
+            ])
+                ->label(__('terms.reports.download_menu'))
+                ->icon(Heroicon::ChevronDown)
+                ->iconPosition(IconPosition::After)
+                ->color('primary')
+                ->button(),
+        ];
+    }
+
     public function downloadMembers(): ?StreamedResponse
     {
         return $this->download('members');
@@ -108,6 +136,12 @@ class Reports extends Page
         return app(DutyReport::class)->csv($this->viewer(), $filter, $table);
     }
 
+    /** Duties in the chosen period: the big number in the page header (App\Support\PageNumber). Null when the period cannot be used. */
+    public function dutyTotal(): ?int
+    {
+        return $this->totals['total'] ?? null;
+    }
+
     protected function getViewData(): array
     {
         $filter = $this->filter();
@@ -115,7 +149,7 @@ class Reports extends Page
 
         return [
             'filter' => $filter,
-            'totals' => $filter ? $report->totals($this->viewer(), $filter) : null,
+            'totals' => $this->totals = $filter ? $report->totals($this->viewer(), $filter) : null,
             'members' => $filter ? $report->byMember($this->viewer(), $filter) : collect(),
             'dutyRoles' => $filter ? $report->byDutyRole($this->viewer(), $filter) : collect(),
         ];

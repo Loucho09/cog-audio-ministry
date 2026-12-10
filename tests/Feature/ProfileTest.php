@@ -157,22 +157,22 @@ test('a member with duty history gets a friendly refusal instead of an error', f
 });
 
 // V14 mix (brain/Decisions/app-redesign-v14-mix.md) replaced the flat console cards on this page with the app card.
-test('profile cards are V14 app cards and show the role in plain words', function () {
+test('profile cards are Platinum line cards and show the role in plain words', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->get('/profile')->assertOk()
-        ->assertSee('data-card="app"', false)
-        ->assertSee('rounded-card', false)
+        ->assertSee('<section data-enter data-profile-header aria-labelledby="account-summary-heading" class="ov-card ov-half">', false)
+        ->assertDontSee('data-card="app"', false)
         ->assertSeeInOrder(['data-role-chip', 'Member'], false);
 });
 
 // V14 mix (brain/Decisions/app-redesign-v14-mix.md) replaced the console radius on this page with the app card.
-test('the notifications page uses the V14 app card', function () {
+test('the notifications page uses the Platinum line card', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->get('/notifications')->assertOk()
-        ->assertSee('data-card="app"', false)
-        ->assertSee('rounded-card', false);
+        ->assertSee('data-empty="all" aria-label="Notifications" class="ov-card"', false)
+        ->assertDontSee('data-card="app"', false);
 });
 
 test('member pages and the sign-in page use only the console radius', function (string $path, bool $signedIn) {

@@ -1,0 +1,32 @@
+/*
+ * Platinum colors for the admin pages (docs/design/accounts-platinum/FINAL.md, pick 16): every Filament panel page (.fi-body) and the
+ * admin /dashboard (<body class="cog-platinum">). Not in tokens.css, because tokens.css also feeds the homepage, login, the member pages
+ * and the week board. RGB triples like tokens.css (hex in the note). Tokens not listed already have the Platinum value: accent = primary
+ * (0284C7, dark 38BDF8), small accent text = primary-dark (0369A1), problem = live (B91C1C, dark FECACA).
+ */
+.fi-body,
+.cog-platinum {
+    --color-background: 228 232 237; /* E4E8ED page */
+    --color-section: 243 245 248; /* F3F5F8 panel */
+    --color-border: 198 203 210; /* C6CBD2 inner hairline: ink at 14% */
+    --color-control: 153 159 169; /* 999FA9 edges: ink at 35% */
+    --color-muted: 86 96 112; /* 566070 */
+    /* "Needs action" is dark ink, not orange (owner pick): Overview, Reports and nav partials read these. */
+    --color-warn: 15 23 42; /* 0F172A */
+    --color-warn-tint: 203 213 225; /* CBD5E1 */
+    --color-warn-bar: 15 23 42; /* 0F172A */
+}
+
+.dark .fi-body,
+.dark .cog-platinum {
+    --color-background: 11 17 32; /* 0B1120 page */
+    --color-section: 15 23 42; /* 0F172A */
+    --color-surface: 20 31 55; /* 141F37 panel */
+    --color-border: 46 55 76; /* 2E374C inner hairline: ink at 15% */
+    --color-control: 86 92 105; /* 565C69 edges: ink at 35% */
+    --color-body: 201 206 216; /* C9CED8 */
+    --color-muted: 154 163 178; /* 9AA3B2 */
+    --color-warn: 226 232 240; /* E2E8F0 */
+    --color-warn-tint: 51 65 85; /* 334155 */
+    --color-warn-bar: 226 232 240; /* E2E8F0 */
+}

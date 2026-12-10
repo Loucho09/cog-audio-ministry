@@ -10,6 +10,8 @@
 /* V14 hover lift + page entrance ([data-enter]): shared with the admin panel skin. */
 @import './app-motion.css';
 
+/* The look of the signed-in account pages is in account.css, so public pages do not download it. */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

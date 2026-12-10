@@ -9,6 +9,9 @@ use App\Filament\Resources\Equipment\Pages\CreateEquipment;
 use App\Filament\Resources\Equipment\Pages\EditEquipment;
 use App\Filament\Resources\Equipment\Pages\ListEquipment;
 use App\Filament\Resources\Equipment\RelationManagers\LoansRelationManager;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\EquipmentItem;
 use App\Services\EquipmentLoanService;
@@ -29,7 +32,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -187,6 +189,7 @@ class EquipmentItemResource extends Resource
         return Action::make('markReturned')
             ->label('Mark brought back')
             ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->extraAttributes(['class' => 'cog-row-btn-wide'])
             ->visible($isVisible)
             // Same rule EquipmentLoanService::return enforces: the borrower, or an admin of the item's branch.
             // Hidden (not a failing toast) when not allowed; the service still checks on submit.
@@ -233,20 +236,6 @@ class EquipmentItemResource extends Resource
     }
 
     /** "Microphone · SN 12345": category, plus the serial (mono, muted) when one is set. */
-    private static function nameLine(EquipmentItem $record): HtmlString|string|null
-    {
-        if (blank($record->serial_no)) {
-            return $record->category;
-        }
-
-        // Below PC size the serial drops to its own line (admin-skin.css, .cog-serial) so it never splits or runs under the row button.
-        $serial = '<span class="cog-mono">SN '.e($record->serial_no).'</span>';
-
-        return new HtmlString(blank($record->category)
-            ? $serial
-            : e($record->category).'<span class="cog-serial"><span class="cog-serial-sep"> · </span>'.$serial.'</span>');
-    }
-
     /** An open loan whose due date has passed. Uses the eager-loaded openLoan (no extra query). */
     private static function isOverdue(EquipmentItem $record): bool
     {
@@ -278,30 +267,33 @@ class EquipmentItemResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['branch', 'openLoan.borrower']))
             ->columns([
-                TextColumn::make('name')
-                    ->weight(FontWeight::SemiBold)
-                    ->wrap()
-                    ->description(fn (EquipmentItem $record) => self::nameLine($record))
+                NameColumn::make('name')
+                    ->ringIcon(Heroicon::OutlinedMicrophone)
+                    ->details(fn (EquipmentItem $record) => [
+                        $record->category,
+                        filled($record->serial_no) ? 'SN '.$record->serial_no : null,
+                        ['lg', self::isSuperAdmin() ? $record->branch?->name : null],
+                        ['lg', $record->location],
+                        ['lg', $record->openLoan?->borrower?->name],
+                        ['lg', self::loanLine($record)],
+                    ])
                     ->searchable(['name', 'category', 'serial_no'])
                     ->sortable(),
                 TextColumn::make('branch.name')
                     ->label('Branch')
                     ->sortable()
                     ->visible(fn () => self::isSuperAdmin())
-                    ->visibleFrom('md'),
-                // Pill: blue = ready, orange = out on loan, dark red = overdue or being fixed, grey = not in use.
-                TextColumn::make('status')
-                    ->badge()
+                    ->visibleFrom('lg'),
+                StatusLook::pill(TextColumn::make('status'), fn (EquipmentStatus $state, EquipmentItem $record) => self::isOverdue($record) ? StatusLook::Late : match ($state) {
+                    EquipmentStatus::Available => StatusLook::Good,
+                    EquipmentStatus::Borrowed => StatusLook::Waiting,
+                    EquipmentStatus::Maintenance => StatusLook::Problem,
+                    EquipmentStatus::Retired => StatusLook::Off,
+                })
                     ->formatStateUsing(fn (EquipmentStatus $state, EquipmentItem $record) => self::isOverdue($record)
                         ? __('terms.gear.overdue')
-                        : $state->label())
-                    ->color(fn (EquipmentStatus $state, EquipmentItem $record) => self::isOverdue($record) ? 'danger' : match ($state) {
-                        EquipmentStatus::Available => 'primary',
-                        EquipmentStatus::Borrowed => 'warning',
-                        EquipmentStatus::Maintenance => 'danger',
-                        EquipmentStatus::Retired => 'gray',
-                    }),
-                // Borrower + mono readout "Since Dec 1 · due Dec 5" under it (one column so tablet rows fit).
+                        : $state->label()),
+                // Borrower + mono readout "Since Dec 1 · due Dec 5" under it (one column so PC rows fit; smaller screens show it under the name).
                 TextColumn::make('borrowed_by')
                     ->label('Borrowed by')
                     ->state(fn (EquipmentItem $record) => $record->openLoan?->borrower?->name)
@@ -310,20 +302,20 @@ class EquipmentItemResource extends Resource
                     ->wrap()
                     ->description(fn (EquipmentItem $record) => ($line = self::loanLine($record))
                         ? new HtmlString('<span class="cog-mono">'.e($line).'</span>')
-                        : null),
+                        : null)
+                    ->visibleFrom('lg'),
                 TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('lg'),
             ])
             ->defaultSort('name')
             ->searchPlaceholder('Search gear')
             ->emptyStateIcon(Heroicon::OutlinedSpeakerWave)
-            ->emptyStateHeading(__('terms.gear.empty_heading'))
-            ->emptyStateDescription(__('terms.gear.empty_body'))
+            ->emptyStateHeading(EmptyText::heading(__('terms.gear.empty_heading')))
+            ->emptyStateDescription(EmptyText::body(__('terms.gear.empty_body')))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label(__('terms.gear.add'))
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([

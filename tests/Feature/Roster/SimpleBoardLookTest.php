@@ -143,7 +143,7 @@ it('shows the kind badge next to the event name on the member duty card and duty
 
     $html = $this->actingAs($member)->get('/dashboard')->assertOk()->getContent();
 
-    preg_match('#<article[^>]*data-duty-card.*?</article>#s', $html, $card);
+    preg_match('#data-duty-card=.*?</article>#s', $html, $card);
     expect($card[0] ?? '')->toContain('data-kind-badge="special"')->toContain('Christmas Cantata')
         ->and($html)->toContain('Ministry event · Youth')
         ->and($html)->not->toContain('data-kind-badge="regular"');

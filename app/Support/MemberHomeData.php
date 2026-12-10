@@ -20,6 +20,9 @@ final readonly class MemberHomeData
     /**
      * @param  Collection<int, array<string, mixed>>  $pinned
      * @param  array<string, mixed>|null  $current
+     * @param  string  $title  the page's h1 ("Can you serve this Sunday?")
+     * @param  int  $replyCount  duties that still need this member's answer (the big number)
+     * @param  Collection<int, TodoItem>  $overdueGear  borrowed items that were due back
      * @param  Collection<int, TodoItem>  $updates  swap results the member has not read yet
      * @param  Collection<int, array<string, mixed>>  $week
      * @param  Collection<int, EquipmentLoan>  $borrowed
@@ -34,6 +37,9 @@ final readonly class MemberHomeData
         public Collection $week,
         public Collection $borrowed,
         public Collection $announcements,
+        public string $title,
+        public int $replyCount,
+        public Collection $overdueGear,
         // Short date of the NEXT item, e.g. "Dec 19" (null when the next item is not a dated duty).
         public ?string $nextDate = null,
     ) {}

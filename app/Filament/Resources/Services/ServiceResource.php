@@ -5,6 +5,9 @@ namespace App\Filament\Resources\Services;
 use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Filament\Resources\Services\Pages\ListServices;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\DutyRole;
 use App\Models\Service;
@@ -198,22 +201,12 @@ class ServiceResource extends Resource
         };
     }
 
-    public static function statusColor(string $state): string
+    public static function statusLook(string $state): StatusLook
     {
         return match ($state) {
-            // Blue = running or about to start, grey = hidden or over (nothing for the admin to do).
-            'Active', 'Scheduled' => 'primary',
-            default => 'gray',
-        };
-    }
-
-    public static function statusIcon(string $state): Heroicon
-    {
-        return match ($state) {
-            'Active' => Heroicon::OutlinedCheckCircle,
-            'Scheduled' => Heroicon::OutlinedCalendarDays,
-            'Ended' => Heroicon::OutlinedArchiveBox,
-            default => Heroicon::OutlinedPauseCircle,
+            'Active' => StatusLook::Good,
+            'Scheduled' => StatusLook::Waiting,
+            default => StatusLook::Off,
         };
     }
 
@@ -350,13 +343,10 @@ class ServiceResource extends Resource
                     ->columnSpanFull()
                     ->icon(Heroicon::OutlinedBuildingLibrary)
                     ->state(fn (Service $record) => $record->branch?->name ?? 'No branch'),
-                TextEntry::make('summary_status')
+                StatusLook::pill(TextEntry::make('summary_status'), fn (string $state) => self::statusLook($state))
                     ->label('Status')
                     ->columnSpanFull()
-                    ->badge()
-                    ->state(fn (Service $record) => self::statusOf($record))
-                    ->color(fn (string $state) => self::statusColor($state))
-                    ->icon(fn (string $state) => self::statusIcon($state)),
+                    ->state(fn (Service $record) => self::statusOf($record)),
                 TextEntry::make('summary_dates')
                     ->label('Runs')
                     ->columnSpanFull()
@@ -374,10 +364,14 @@ class ServiceResource extends Resource
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
-                TextColumn::make('name')
+                NameColumn::make('name')
                     ->label('Name')
-                    ->weight(FontWeight::SemiBold)
-                    ->wrap()
+                    ->ringIcon(Heroicon::OutlinedRectangleStack)
+                    ->details(fn (Service $record) => [
+                        ['md', self::shortScheduleLabel($record)],
+                        ['lg', self::isSuperAdmin() ? $record->branch?->name : null],
+                        ['xl', self::dateRangeLabel($record)],
+                    ])
                     ->searchable()
                     ->sortable(),
                 // Readout: "Tue 7:00 PM" in mono, like the admin home times.
@@ -386,19 +380,18 @@ class ServiceResource extends Resource
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
                     ->state(fn (Service $record) => self::shortScheduleLabel($record))
-                    ->sortable(['day_of_week', 'start_time']),
+                    ->sortable(['day_of_week', 'start_time'])
+                    ->visibleFrom('md'),
                 // Branch admins only ever see their own branch, so the column is for the super-admin.
                 TextColumn::make('branch.name')
                     ->label('Branch')
                     ->color('gray')
                     ->sortable()
                     ->visible(fn () => self::isSuperAdmin())
-                    ->visibleFrom('md'),
-                TextColumn::make('status')
+                    ->visibleFrom('lg'),
+                StatusLook::pill(TextColumn::make('status'), fn (string $state) => self::statusLook($state))
                     ->label('Status')
-                    ->badge()
-                    ->state(fn (Service $record) => self::statusOf($record))
-                    ->color(fn (string $state) => self::statusColor($state)),
+                    ->state(fn (Service $record) => self::statusOf($record)),
                 TextColumn::make('date_range')
                     ->label('Runs')
                     ->color('gray')
@@ -410,14 +403,13 @@ class ServiceResource extends Resource
             ->searchPlaceholder('Search services')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedRectangleStack)
-            ->emptyStateHeading(__('terms.services_list.empty_heading'))
-            ->emptyStateDescription(__('terms.services_list.empty_body'))
+            ->emptyStateHeading(EmptyText::heading(__('terms.services_list.empty_heading')))
+            ->emptyStateDescription(EmptyText::body(__('terms.services_list.empty_body')))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label(__('terms.services_list.add'))
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filters([
                 SelectFilter::make('branch_id')

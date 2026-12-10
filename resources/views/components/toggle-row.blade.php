@@ -1,5 +1,5 @@
 {{--
-    V14 toggle row (app pages only, "card controls"): icon, title, description and an on/off switch.
+    Toggle row (account pages only): blue ring icon (.ov-ring, so it needs an .ov page), title, description and an on/off switch.
     The switch is a real checkbox with role="switch", so it posts with a normal form (name=value when on).
     The whole row is the tap target (44px+); the focus ring shows on the switch track.
 
@@ -39,7 +39,7 @@
     'cursor-not-allowed opacity-60' => $disabled,
 ]) }}>
     @if ($icon)
-        <span aria-hidden="true" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-text/5 text-text">
+        <span aria-hidden="true" class="ov-ring">
             <x-tabler-icon :name="$icon" class="h-5 w-5" />
         </span>
     @endif

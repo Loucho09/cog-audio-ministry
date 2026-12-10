@@ -9,7 +9,8 @@ use App\Models\EquipmentLoan;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
-// V14 member dashboard (S4a): greeting, pinned hero card on top, stat tiles, next duty card, same answer forms.
+// Member dashboard: greeting, next duty first, the admin's pinned message, number boxes, same answer forms
+// (V14 S4a, Platinum look since accounts S6).
 
 beforeEach(function () {
     $this->branch = Branch::factory()->create();
@@ -35,7 +36,7 @@ function v14Tile(string $html, string $key): string
     $start = strpos($html, 'data-stat="'.$key.'"');
     expect($start)->not->toBeFalse();
 
-    return substr($html, $start, 900);
+    return substr($html, $start, 1400);
 }
 
 it('greets the member by first name with the time of day and today\'s date', function () {
@@ -49,11 +50,14 @@ it('greets the member by first name with the time of day and today\'s date', fun
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertSee('Good evening, Nena');
 });
 
-it('puts the pinned admin card on top, before the stat tiles and the other cards', function () {
+it('puts the next duty first, then the pinned admin card, before the number boxes and the other cards', function () {
     Announcement::factory()->pinned()->create(['branch_id' => $this->branch->id, 'title' => 'Rehearsal moved']);
+    Announcement::factory()->create(['branch_id' => $this->branch->id, 'title' => 'Plain post']);
+    v14Duty($this->member, DutyStatus::Assigned, 2, 'First Night');
+    v14Duty($this->member, DutyStatus::Assigned, 3, 'Second Night');
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSeeInOrder(['Good morning, Nena', 'data-pinned=', 'Rehearsal moved', 'data-stat="duties"', 'data-todo-now', 'data-next-duty', 'id="week-heading"', 'id="announcements-heading"'], false);
+        ->assertSeeInOrder(['Good morning, Nena', 'data-next-duty', 'data-todo-now', 'data-pinned=', 'Rehearsal moved', 'id="week-heading"', 'id="announcements-heading"', 'data-stat="duties"', 'id="duties-heading"'], false);
 });
 
 it('shows the real numbers in the stat tiles and counts only this member\'s duties left this month', function () {
@@ -73,7 +77,7 @@ it('shows the real numbers in the stat tiles and counts only this member\'s duti
         ->assertDontSee('Other Branch Night')
         ->getContent();
 
-    expect(v14Tile($html, 'duties'))->toContain('data-count-up="2"')->toContain('text-primary')
+    expect(v14Tile($html, 'duties'))->toContain('data-count-up="2"')->toContain('ov-box-number')
         ->and(v14Tile($html, 'cover'))->toContain('data-count-up="1"')
         ->and(v14Tile($html, 'gear'))->toContain('data-count-up="1"');
 });
@@ -95,8 +99,8 @@ it('shows the next duty with its big date and time and keeps the answer forms on
         ->assertSee('Next duty')
         ->assertSee('Wed, Dec 9')
         ->assertSee('7:00 PM')
-        ->assertSee('Answer this duty')
-        ->assertSee('href="#reply-heading"', false)
+        ->assertSee('Needs your reply')
+        ->assertSee('id="reply-heading"', false)
         ->assertSee('action="'.route('duties.accept', $duty).'" data-submit-guard', false)
         ->assertSee('action="'.route('duties.decline', $duty).'"', false)
         ->getContent();
@@ -106,10 +110,10 @@ it('shows the next duty with its big date and time and keeps the answer forms on
         ->and($html)->toContain('name="_token"');
 });
 
-it('leaves the phone bottom padding to the app shell only and drops the page sidebar grid', function () {
+it('leaves the phone bottom padding to the layout only and drops the page sidebar grid', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
 
-    expect(substr_count($html, 'pb-[calc(6rem+env(safe-area-inset-bottom))]'))->toBe(1)
+    expect(substr_count($html, 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'))->toBe(1)
         ->and($html)->not->toContain('md:grid-cols-[6rem_minmax(0,1fr)]')
         ->and($html)->not->toContain('aria-label="Side navigation"');
 });

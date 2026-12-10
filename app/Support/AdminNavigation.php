@@ -3,6 +3,14 @@
 namespace App\Support;
 
 use App\Filament\Pages\Overview;
+use App\Filament\Resources\Announcements\AnnouncementResource;
+use App\Filament\Resources\Branches\BranchResource;
+use App\Filament\Resources\Equipment\EquipmentItemResource;
+use App\Filament\Resources\Events\EventResource;
+use App\Filament\Resources\GalleryImages\GalleryImageResource;
+use App\Filament\Resources\TeamMembers\TeamMemberResource;
+use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Branch;
 use App\Models\User;
 use App\Services\AdminHome;
@@ -11,6 +19,7 @@ use Filament\Facades\Filament;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Navigation\NavigationManager;
+use Filament\Resources\Resource;
 use Filament\Support\Enums\IconSize;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
@@ -22,10 +31,30 @@ use Illuminate\Support\Str;
  * Items, labels, order, icons and who may see them come from the Filament panel's own navigation (each resource's /
  * page's navigationLabel, navigationSort, navigationIcon, navigationGroup, shouldRegisterNavigation() and canAccess()),
  * so no permission logic lives here. Badges: each resource's getNavigationBadge(); Overview = the admin To do count
- * (AdminHome). Items without a group are the "main" items (pill nav, rail); grouped items go under "More".
+ * (AdminHome). Items without a group are the "main" items (the PC pill bar); the rest sit in groups. More lists every page
+ * except the two tabs.
+ *
+ * "add" is the list behind the phone / tablet + button: what this user may create (each resource's own canCreate() and create
+ * page), then Scan gear, which everyone with this menu may open.
  */
 final class AdminNavigation
 {
+    /**
+     * What the + button can offer, in order: lang key under terms.admin_home.add_items => Filament resource.
+     *
+     * @var array<string, class-string<\Filament\Resources\Resource>>
+     */
+    private const ADD = [
+        'event' => EventResource::class,
+        'announcement' => AnnouncementResource::class,
+        'member' => UserResource::class,
+        'gear' => EquipmentItemResource::class,
+        'training' => TrainingRecordResource::class,
+        'gallery-photo' => GalleryImageResource::class,
+        'team-member' => TeamMemberResource::class,
+        'branch' => BranchResource::class,
+    ];
+
     public function __construct(private AdminHome $home) {}
 
     /**
@@ -33,7 +62,7 @@ final class AdminNavigation
      *                           (own branch for a branch-admin, all branches for the super-admin)
      * @param  ?string  $current  item key to mark active when the route is not a Filament page (overview | week-board | equipment-item ...)
      * @param  ?int  $todoCount  the Overview badge when the page already counted it
-     * @return array{main: list<array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool}>, groups: array<string, list<array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool}>>, where: string}
+     * @return array{main: list<array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool}>, groups: array<string, list<array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool}>>, add: list<array{key: string, label: string, url: string, icon: string}>, where: string}
      */
     public function for(User $user, ?Branch $branch = null, ?string $current = null, ?int $todoCount = null): array
     {
@@ -67,6 +96,7 @@ final class AdminNavigation
         return [
             'main' => $main,
             'groups' => $groups,
+            'add' => $this->addItems(),
             'where' => $branch?->name ?? ($isSuper ? __('terms.inbox.all_branches') : ''),
         ];
     }
@@ -85,6 +115,28 @@ final class AdminNavigation
         app()->forgetInstance(NavigationManager::class);
 
         return Filament::getPanel('admin')->getNavigation();
+    }
+
+    /** @return list<array{key: string, label: string, url: string, icon: string}> */
+    private function addItems(): array
+    {
+        $items = collect(self::ADD)
+            ->filter(fn (string $resource): bool => $resource::hasPage('create') && $resource::canAccess() && $resource::canCreate())
+            ->map(fn (string $resource, string $key): array => [
+                'key' => $key,
+                'label' => __('terms.admin_home.add_items.'.$key),
+                'url' => $resource::getUrl('create', panel: 'admin'),
+                'icon' => $this->icon($resource::getNavigationIcon()),
+            ])
+            ->values()
+            ->all();
+
+        return [...$items, [
+            'key' => 'scan',
+            'label' => __('terms.things.scan_gear'),
+            'url' => route('equipment.scanner'),
+            'icon' => $this->icon(Heroicon::OutlinedQrCode),
+        ]];
     }
 
     /** @return array{key: string, label: string, url: string, icon: string, badge: ?string, active: bool} */

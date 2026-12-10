@@ -48,7 +48,7 @@ it('shows the phone board: header, step cards, one card per service in one list,
         ->assertDontSee('data-assign="'.$full->id.'-'.$fullRole->id.'"', false)
         ->assertSee('data-board-steps', false)
         ->assertDontSee('data-board-bar', false)
-        ->assertSee('data-admin-bottom', false)
+        ->assertSee('data-admin-bottom', false)->assertDontSee('data-admin-rail', false)
         ->getContent();
 
     // One list on every size (roster export S4): no sideways scroller or service chips any more; cards in week order.

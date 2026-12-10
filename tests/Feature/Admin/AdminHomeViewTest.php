@@ -13,6 +13,7 @@ use App\Models\Event;
 use App\Models\JoinApplication;
 use App\Models\User;
 use App\Notifications\AnnouncementPosted;
+use App\Support\AdminLinks;
 use App\Support\HomeRedirect;
 use Illuminate\Support\Str;
 
@@ -56,8 +57,9 @@ it('shows a branch admin their own counts, services, activity and pin, and never
         ->assertViewHas('counts', fn ($c) => $c->applications === 2)
         ->assertSee('Alpha Sunday')
         ->assertSee('Alpha pinned notice')
-        ->assertSee('PINNED FOR ALL MEMBERS AND ADMINS OF ALPHA BRANCH')
-        ->assertSee('CH 01 — APPLICATIONS')
+        ->assertSee('For all members and admins of Alpha Branch')
+        ->assertSee('Applications')
+        ->assertDontSee('CH 0')
         ->assertSee('things need you today')
         ->assertDontSee('Bravo')
         ->assertDontSee('data-branch-switcher', false);
@@ -90,7 +92,7 @@ it('lets the super-admin switch between all branches and one branch', function (
     $this->actingAs($super)->get('/dashboard?branch=999999')->assertNotFound();
 });
 
-it('shows one pinned card: the branch pin first, otherwise the all-branches pin (design lock)', function () {
+it('shows one pinned card: the branch pin first, otherwise the all-branches pin ', function () {
     pinFor($this->alpha, 'Alpha pinned notice');
     pinFor($this->bravo, 'Bravo pinned notice');
     pinFor(null, 'Everyone notice');
@@ -103,7 +105,7 @@ it('shows one pinned card: the branch pin first, otherwise the all-branches pin 
         ->assertSee('Alpha pinned notice')->assertDontSee('Everyone notice')->assertDontSee('Bravo pinned notice');
 
     $this->actingAs($super)->get('/dashboard?branch='.$charlie->id)
-        ->assertSee('Everyone notice')->assertSee('PINNED FOR ALL BRANCHES');
+        ->assertSee('Everyone notice')->assertSee('For all branches');
 });
 
 it('always shows Seen by X of Y, never Not sent (pin-publishes-announcement decision)', function () {
@@ -119,8 +121,13 @@ it('always shows Seen by X of Y, never Not sent (pin-publishes-announcement deci
     $this->actingAs($this->adminA)->get('/dashboard')->assertSee('Seen by 1 of 2');
 });
 
-it('hides the pinned card when nothing is pinned', function () {
-    $this->actingAs($this->adminA)->get('/dashboard')->assertDontSee('data-pinned', false);
+it('keeps the pinned card, with a way to pin one, when nothing is pinned', function () {
+    $this->actingAs($this->adminA)->get('/dashboard')
+        ->assertDontSee('data-pinned', false)
+        ->assertDontSee('data-pin-actions', false)
+        ->assertSee('Pinned for members')
+        ->assertSee('Nothing is pinned right now.')
+        ->assertSeeInOrder(['href="'.e(AdminLinks::for($this->alpha)['announcements']).'"', 'data-pin-one', 'Pin an announcement'], false);
 });
 
 it('shows the gear box with overdue and a Remind row', function () {
@@ -199,12 +206,13 @@ it('shows only the first 8 to-do rows with a Show all toggle', function () {
         ->assertSee('Show all 10');
 });
 
-it('prints one bottom navigation with an aria label and the raised Scan gear button', function () {
+it('prints one bottom navigation with an aria label, the raised Add button, and Scan gear one tap behind it', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertOk()
         ->assertSee('data-admin-bottom', false)
         ->assertSee('aria-label="Bottom navigation"', false)
-        ->assertSee('href="'.route('equipment.scanner').'" data-nav-item="scan" aria-label="Scan gear"', false)
+        ->assertSeeInOrder(['data-admin-bottom', 'data-nav-item="add"', 'aria-controls="admin-add"'], false)
+        ->assertSeeInOrder(['id="admin-add"', 'role="dialog"', 'href="'.route('equipment.scanner').'" data-add-item="scan"'], false)
         ->assertSee('/admin/announcements/create', false);
 });
 
@@ -212,7 +220,7 @@ it('puts Join applications, Gear, Training, Reports and the homepage link in the
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
 
     foreach (['admin-more'] as $id) {
-        $sheet = Str::between($html, 'id="'.$id.'" x-show', '</ul>');
+        $sheet = Str::between($html, 'id="'.$id.'" x-show', 'id="admin-add"');
 
         expect($sheet)->toContain('role="dialog"')
             ->toContain('aria-labelledby="'.$id.'-title"')
@@ -226,21 +234,22 @@ it('puts Join applications, Gear, Training, Reports and the homepage link in the
             ->toContain('Reports');
     }
 
-    expect(substr_count($html, 'aria-controls="admin-more"'))->toBe(3);
+    // One trigger in the PC pill bar, one in the bottom bar.
+    expect(substr_count($html, 'aria-controls="admin-more"'))->toBe(2);
 });
 
-it('prints the tablet side rail with the same names as everywhere else, and More', function () {
+it('has no icon rail: tablets use the bottom bar, with the same names as everywhere else, and More', function () {
     $this->actingAs($this->adminA)->get('/dashboard')
         ->assertOk()
-        ->assertSee('data-admin-rail', false)
-        ->assertSee('aria-label="Side navigation"', false)
+        ->assertDontSee('data-admin-rail', false)
+        ->assertSee('data-admin-bottom', false)
         ->assertSee('aria-current="page"', false)
         ->assertSee('Announcements')
         ->assertDontSee('>News<', false)
         ->assertSee('More');
 });
 
-it('prints each service row as in the design lock: day + name, one bar per seat, mono count', function () {
+it('prints each service row: day + name, one fader, the count', function () {
     $this->travelTo(now()->startOfWeek()->addHours(8));
     [$event] = rosterEvent(like: Event::factory()->create(['branch_id' => $this->alpha->id]));
     $event->update(['name' => 'Empowered Night', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
@@ -249,8 +258,8 @@ it('prints each service row as in the design lock: day + name, one bar per seat,
 
     expect($html)->toContain('data-service-row')
         ->and(Str::between($html, 'data-services', '</section>'))->toContain(now()->addDay()->format('D').' Empowered Night')
-        ->toContain(now()->addDay()->format('D').' Empowered')
-        ->toContain('Open week board');
+        ->toContain(now()->addDay()->format('D').' Empowered</span>')
+        ->toContain('>Week board</a>');
 });
 
 it('never paints overdue gear red', function () {
@@ -263,18 +272,18 @@ it('never paints overdue gear red', function () {
 
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
 
-    expect($html)->toMatch('#<span class="([^"]*)" data-gear-overdue="1">1 overdue</span>#');
-    preg_match('#<span class="([^"]*)" data-gear-overdue="1">#', $html, $m);
+    expect($html)->toMatch('#<span class="([^"]*)"\s+data-gear-overdue="1"\s*>1 overdue</span>#');
+    preg_match('#<span class="([^"]*)"\s+data-gear-overdue="1"#', $html, $m);
     expect($m[1])->not->toContain('live')->not->toContain('accent')->not->toContain('warn');
 });
 
-it('traps focus inside the More sheet while it is open', function () {
+it('traps focus inside the More and Add pop-ups while they are open', function () {
     $html = $this->actingAs($this->adminA)->get('/dashboard')->assertOk()->getContent();
 
-    foreach (['admin-more'] as $id) {
+    foreach (['admin-more', 'admin-add'] as $id) {
         expect($html)->toMatch('#id="'.$id.'"[^>]*data-focus-trap x-on:keydown\.tab="trap\(\$event\)"#');
     }
-    expect($html)->toContain('x-ref="panel"')->toContain('trap(e)');
+    expect($html)->toContain('x-ref="more"')->toContain('x-ref="add"')->toContain('trap(e)');
 });
 
 it('shows the empty states when there is nothing to show', function () {
@@ -291,7 +300,7 @@ it('shows the empty states when there is nothing to show', function () {
         ->and(Str::between($html, 'data-services', '</section>'))->toContain('href="'.route('roster.board', ['branch' => $this->alpha->id]).'"');
 });
 
-it('gives activity links a 44px tap height on phone and tablet', function () {
+it('gives activity links a 44px tap height', function () {
     $branch = Branch::factory()->create();
     $admin = User::factory()->branchAdmin($branch)->create();
     JoinApplication::factory()->create(['branch_id' => $branch->id]);
@@ -300,5 +309,6 @@ it('gives activity links a 44px tap height on phone and tablet', function () {
 
     expect($html)->toContain('data-activity');
     preg_match('/data-activity.*?<\/section>/s', $html, $m);
-    expect($m[0] ?? '')->toMatch('/<a [^>]*class="[^"]*min-h-11/');
+    expect($m[0] ?? '')->toMatch('/<a [^>]*class="[^"]*ov-log-link/')
+        ->and((string) str(file_get_contents(resource_path('css/admin-overview.css')))->after('.ov .ov-log-link {')->before('}'))->toContain('min-height: 2.75rem');
 });
