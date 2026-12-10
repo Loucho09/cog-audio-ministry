@@ -83,3 +83,9 @@ Related: [[duty-roster]], [[simple-roster]], [[clean-platinum-theme]]
 - New optional `events.slot_label` (string 30, migration 2026_12_10_110000): Add event pills None / Main slot / Mid slot / AM / PM / Other… (free text), Filament field with suggestions, shown on the board card ("Name · PM"). On the sheet a label becomes the column header as typed in capitals; two equal labels on one day get the time added ("PM · 1:00 PM"); unlabelled columns on a mixed day show the start time.
 - Browser test on a scratch SQLite copy (launch.json `app-scratch`, port 8012) found and fixed: week arrows ‹ › stuck on the current week (`$boardUrl` array order), picker cards wider than a 375px phone, "Send to members" wording vs the "Send" button, Picture (PNG) far too wide on days with many services, titles printed as first names (now Bro./Sis./Ptr./Pastor/Rev/Dr/Prof/Mr/Mrs/Ms/Engr/Atty are skipped unless they are the only word).
 - Dev-only note: with `npm run dev` the self-hosted fonts 404 from the Vite host (pre-existing; built assets are fine).
+
+## Security audit run-7 and CSV fix (2026-12-10)
+- Audit run-7 over `6a6e94a..efb809f`: 0 confirmed, 1 needs_validation, 0 rejected. See [[security-audit-run-7-2026-12-10]].
+- Lead `csv-export/fputcsv-backslash-escape-splits-guarded-cell` fixed in e508fa9 (pushed to `feature/roster-export`). A display name such as `A\",=1+1,X` ended the cell early in Excel and LibreOffice, so `=1+1` became an unguarded cell.
+- Roster export CSV and duty report CSV now use `fputcsv(..., escape: '')`. Tests: `tests/Feature/Security/CsvUnicodeFormulaTest.php` (2 regression tests, failed before, pass after). Decision: [[csv-writers-rfc-4180-escape]].
+- Parked hardening and one flaky test: [[Backlog]] "Parked from security audit run-7".

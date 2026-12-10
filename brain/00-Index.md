@@ -122,9 +122,11 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[event-kinds]]: events have a kind (regular, special, ministry); only regular events link to a weekly service; ministry host list in config (2026-12-09)
 - [[brave-theme-crash-fix]]: Brave crashed on rapid theme clicks (View Transition over WebGL); plain crossfade in Brave (2026-12-09, commit 1fb309c on main)
 - [[roster-export-decisions]]: roster export + Week board refresh decisions (2026-12-10)
+- [[csv-writers-rfc-4180-escape]]: every `fputcsv` uses `escape: ''` (RFC-4180 quote doubling); formula guard unchanged (2026-12-10)
 
 ## Features
-- [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, owner check pending; tasks in [[roster-export-tasks]])- [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
+- [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
+- [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
 - [[join-modal-fix-and-audit]]: Apply sheet fix below 1024px (content-visibility containment), PH phone validation, full-site audit; done, pushed 2026-11-30 with owner approval (Lighthouse mobile perf below 90, see the Phase 7 item in [[Backlog]]); decisions b-i still open in [[Backlog]]
 - [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done 2026-11-29, merged to local main via `homepage-hero-redesign` (not pushed); tasks in [[homepage-full-improvement-tasks]])
 - [[hero-controllable-console]]: playable 16-channel mixing desk hero with Web Audio "Amazing Grace", scenes, EQ, challenge (Phase 1 follow-up, done pending push 2026-11-29; replaces [[hero-css-console]] and [[hero-console-story]])
@@ -191,6 +193,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[prod-rehearsal-2026-12-05]]: local production rehearsal of LAUNCH-DAY.md steps (2026-12-05)
 - [[session-2026-12-05-finish-run]]: status sync with git, Roadmap and Index update, mobile pass record (2026-12-05)
 - [[app-redesign-v14-log]]: V14 app redesign progress log, S1-S7, reviewer wrap-up and owner browser check list (2026-12-08)
+- [[security-audit-run-7-2026-12-10]]: security audit run-7 over the release delta `6a6e94a..efb809f`: 0 confirmed, 1 fixed CSV lead, run-5 leads resolved (2026-12-10)
 - `docs/launch-checklist.md` (repo file, not a vault note): tick-list for launch steps, pointing to `LAUNCH-DAY.md`; full `.env` key list with no secrets (2026-12-05)
 
 ## Folders
