@@ -2,7 +2,8 @@
 
 namespace App\Notifications;
 
-use App\Support\MailText;
+use App\Enums\MailChannel;
+use App\Notifications\Messages\ConsoleMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,9 +28,9 @@ class RecoveryEmailRemoved extends Notification implements ShouldBeEncrypted, Sh
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Account)
             ->subject(__('security.mail.removed.subject'))
-            ->greeting(__('security.mail.hello', ['name' => MailText::escape($this->name)]))
+            ->greeting(__('security.mail.hello', ['name' => $this->name]))
             ->line(__('security.mail.removed.intro'))
             ->line(__('security.mail.removed.not_you'));
     }

@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
+use App\Notifications\Messages\ConsoleMail;
 use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -29,9 +31,9 @@ class RecoveryEmailChanged extends Notification implements ShouldBeEncrypted, Sh
     {
         $key = $this->added ? 'added' : 'changed';
 
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Account)
             ->subject(__("security.mail.{$key}.subject"))
-            ->greeting(__('security.mail.hello', ['name' => MailText::escape($this->name)]))
+            ->greeting(__('security.mail.hello', ['name' => $this->name]))
             ->line(__("security.mail.{$key}.intro", ['email' => MailText::escape($this->maskedNewEmail)]))
             ->line(__("security.mail.{$key}.not_you"));
     }

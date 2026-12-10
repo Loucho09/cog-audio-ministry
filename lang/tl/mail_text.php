@@ -5,13 +5,24 @@
 
 return [
     'hello' => 'Hello :name,',
-    'duty' => 'Duty: :value',
-    'event' => 'Event: :value',
-    'when' => 'Kailan: :value',
-    'where' => 'Saan: :value',
-    'status' => 'Status: :value',
+    'duty' => 'Duty',
+    'event' => 'Event',
+    'when' => 'Kailan',
+    'where' => 'Saan',
+    'status' => 'Status',
     'open_dashboard' => 'Buksan ang dashboard ko',
     'date_tbc' => 'petsang kukumpirmahin pa',
+
+    'button_fallback' => 'Hindi gumagana ang button? Buksan ang link na ito:', // TODO owner check
+
+    // The label in the dark band of every email: "CH 01 — Duty" (App\Enums\MailChannel).
+    'channel' => [
+        'duty' => 'Duty',
+        'announcement' => 'Anunsyo',
+        'account' => 'Account',
+        'applications' => 'Applications',
+        'gear' => 'Gamit',
+    ],
 
     'assigned' => [
         'subject' => 'Bagong duty: :role',
@@ -21,7 +32,8 @@ return [
 
     'reminder' => [
         'subject' => 'Paalala: :role :phrase',
-        'intro' => 'Paalala: magse-serve ka :phrase. Salamat sa pagse-serve.',
+        'title' => 'Magse-serve ka :phrase',
+        'intro' => 'Salamat sa pagse-serve.',
         'tomorrow' => 'bukas',
         'today' => 'ngayon',
         'message' => 'Paalala: magse-serve ka :phrase bilang :role sa :event, :when, :place.', // TODO owner check

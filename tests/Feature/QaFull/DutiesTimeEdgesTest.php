@@ -30,7 +30,7 @@ test('reminder says today, not tomorrow, when a late accepted duty is later the 
         $mail = $n->toMail($duty->user);
 
         return $n->day === 'today' && str_contains($text, 'today') && ! str_contains($text, 'tomorrow')
-            && str_contains($mail->subject, 'today') && str_contains($mail->introLines[0], 'today');
+            && str_contains($mail->subject, 'today') && str_contains($mail->title, 'today');
     });
 });
 
@@ -45,7 +45,7 @@ test('reminder says tomorrow for next calendar day duty', function () {
         $mail = $n->toMail($duty->user);
 
         return $n->day === 'tomorrow' && str_contains($n->toArray($duty->user)['message'], 'tomorrow')
-            && str_contains($mail->subject, 'tomorrow') && str_contains($mail->introLines[0], 'tomorrow');
+            && str_contains($mail->subject, 'tomorrow') && str_contains($mail->title, 'tomorrow');
     });
 });
 

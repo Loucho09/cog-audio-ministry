@@ -107,6 +107,6 @@ test('duty emails are written in the recipient language, the bell stays english'
 
     expect($mail->subject)->toStartWith('Bagong duty:')
         ->and($mail->actionText)->toBe('Buksan ang dashboard ko')
-        ->and($reminder->introLines[0])->toContain('bukas')
+        ->and($reminder->title)->toContain('bukas')
         ->and($notification->toArray($member)['message'])->toStartWith('You were given');
 });

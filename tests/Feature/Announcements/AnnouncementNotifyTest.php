@@ -121,7 +121,7 @@ it('escapes Markdown in mail so admin text never becomes a link', function () {
     $html = (string) (new AnnouncementPosted($a))->toMail($this->treceMember)->render();
 
     expect($html)->not->toContain('href="http://evil.test')
-        ->and($html)->not->toContain('<img')
+        ->and($html)->not->toContain('src="http://evil.test')
         ->and($html)->toContain('[Click]')
         ->and($html)->toContain('Visit [here]');
 });
