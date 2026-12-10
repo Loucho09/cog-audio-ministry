@@ -4,6 +4,10 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Service spots follow-ups (added 2026-12-11; see [[service-spots]])
+- a. Weeks that already have events do not show the service list. Events already on the calendar with 0 spots must be fixed one by one in Admin > Events.
+- b. A role added in the Spots sheet appears in the Add event sheet only after a page reload.
+
 ## Parked from security audit run-8 (2026-12-11; see [[security-audit-run-8-2026-12-11]])
 - Owner choice: an all-branches pinned post shows branch admins a "Seen by X of Y" total for every branch (numbers only, no names). Limit it to their own branch?
 
