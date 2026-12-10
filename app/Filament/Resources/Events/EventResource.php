@@ -192,6 +192,10 @@ class EventResource extends Resource
                 ->searchable()
                 ->rules([fn (Get $get) => self::serviceRule($get('branch_id'))]),
             TextInput::make('name')->required()->maxLength(255),
+            TextInput::make('preacher')
+                ->label(__('terms.admin_form.event_preacher'))
+                ->maxLength(60)
+                ->dehydrateStateUsing(fn (?string $state) => filled($state) ? trim(strip_tags($state)) : null),
             ToggleButtons::make('kind')
                 ->label(__('terms.admin_form.event_kind'))
                 ->options(EventKind::options())
@@ -269,6 +273,10 @@ class EventResource extends Resource
                     ->state(fn (Event $record) => $record->kindLabel())
                     ->color('gray')
                     ->visibleFrom('md'),
+                TextColumn::make('preacher')
+                    ->label(__('terms.admin_form.event_preacher'))
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
                 TextColumn::make('starts_at')
                     ->label('Starts')
@@ -365,6 +373,6 @@ class EventResource extends Resource
     /** Attributes the update service accepts, from validated form data. */
     public static function attributesFrom(array $data): array
     {
-        return Arr::only($data, ['name', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
+        return Arr::only($data, ['name', 'preacher', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
     }
 }

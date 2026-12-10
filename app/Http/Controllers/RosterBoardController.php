@@ -66,7 +66,29 @@ class RosterBoardController extends Controller
         $event = Event::query()->findOrFail($request->integer('event_id'));
         Gate::authorize('view', $event);
         $role = DutyRole::query()->findOrFail($request->integer('duty_role_id'));
-        $member = User::query()->findOrFail($request->integer('user_id'));
+        $ids = $request->userIds();
+
+        // Only people of the event's branch are looked up: an unknown id and another branch's member get the same
+        // answer, so the board never confirms that someone exists elsewhere.
+        $members = User::query()->whereIn('id', $ids)->where('branch_id', $event->branch_id)->get()
+            ->sortBy(fn (User $u) => array_search($u->id, $ids, true))->values();
+
+        if ($members->count() !== count($ids)) {
+            return $this->run($request, fn () => throw new RosterRuleViolation('This person cannot be given duties.'));
+        }
+
+        if (count($ids) > 1) {
+            return $this->run($request, function () use ($request, $event, $role, $members) {
+                $this->roster->assignMany($event, $role, $members, $request->user(), notify: false);
+
+                return __('terms.board.assigned_many', [
+                    'names' => $members->pluck('name')->join(', ', ' '.__('terms.board.and').' '),
+                    'spot' => $role->name,
+                ]);
+            });
+        }
+
+        $member = $members->first();
 
         $undo = [];
 

@@ -136,6 +136,19 @@ export default function addEvent(config) {
             return `${DAYS[day.getDay()]} ${MONTHS[day.getMonth()]} ${day.getDate()} · ${range} · ${this.people} ${word}`;
         },
 
+        /** Date tile in the footer summary: { day: 'FRI', num: 18, month: 'DEC' } (empty strings while the date is blank). */
+        get tile() {
+            const day = parseDay(this.date);
+            if (!day) return { day: '', num: '', month: '' };
+            return { day: DAYS[day.getDay()].toUpperCase(), num: day.getDate(), month: MONTHS[day.getMonth()].toUpperCase() };
+        },
+
+        /** Footer title: the typed name, the picked service, or config.t.new_event. */
+        get title() {
+            if (this.kind === 'regular') return this.services.find((s) => s.id === this.serviceId)?.name ?? this.t.new_event ?? '';
+            return this.name.trim() || (this.t.new_event ?? '');
+        },
+
         showNewRole() {
             this.newRoleOpen = true;
             this.roleError = '';

@@ -32,7 +32,7 @@ test('can lower a slot when only declined rows remain', function () {
     expect(fn () => svc()->assertSlotChangesAllowed($event, [$role->id => 1]))->not->toThrow(RosterRuleViolation::class);
 });
 
-test('cannot move an event onto a member\'s other duty time', function () {
+test('admin may move an event onto a member\'s other duty time (overlap never blocks)', function () {
     [$e1, $r1] = rosterEvent('09:00', '11:00');
     [$e2, $r2] = rosterEvent('12:00', '14:00', like: $e1);
     $member = rosterMember($e1);
@@ -40,7 +40,7 @@ test('cannot move an event onto a member\'s other duty time', function () {
     svc()->assign($e2, $r2, $member);
 
     expect(fn () => svc()->assertTimeChangeAllowed($e2, $e2->starts_at->copy()->setTime(10, 0), $e2->ends_at->copy()->setTime(12, 30)))
-        ->toThrow(RosterRuleViolation::class, 'already serving');
+        ->not->toThrow(RosterRuleViolation::class);
 });
 
 test('time change allowed when no clash and end must be after start', function () {
@@ -79,7 +79,7 @@ test('updateEvent refuses lowering a filled slot and changes nothing', function 
         ->and($event->dutySlots()->first()->quantity)->toBe(2);
 });
 
-test('updateEvent refuses a clashing time and changes nothing', function () {
+test('updateEvent saves an overlapping time (admins are never blocked by overlap)', function () {
     [$e1, $r1] = rosterEvent('09:00', '11:00');
     [$e2, $r2] = rosterEvent('12:00', '14:00', like: $e1);
     $member = rosterMember($e1);
@@ -87,11 +87,10 @@ test('updateEvent refuses a clashing time and changes nothing', function () {
     svc()->assign($e2, $r2, $member);
     $start = $e2->starts_at;
 
-    expect(fn () => svc()->updateEvent($e2, ['starts_at' => $start->copy()->setTime(10, 0), 'name' => 'Moved'], [$r2->id => 1]))
-        ->toThrow(RosterRuleViolation::class, 'already serving');
+    svc()->updateEvent($e2, ['starts_at' => $start->copy()->setTime(10, 0), 'name' => 'Moved'], [$r2->id => 1]);
 
-    expect($e2->fresh()->starts_at->equalTo($start))->toBeTrue()
-        ->and($e2->fresh()->name)->not->toBe('Moved');
+    expect($e2->fresh()->starts_at->equalTo($start->copy()->setTime(10, 0)))->toBeTrue()
+        ->and($e2->fresh()->name)->toBe('Moved');
 });
 
 test('updateEvent refuses an event that has started', function () {
