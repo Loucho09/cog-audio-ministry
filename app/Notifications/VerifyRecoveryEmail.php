@@ -2,8 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSecurity;
-use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,9 +29,9 @@ class VerifyRecoveryEmail extends Notification implements ShouldBeEncrypted, Sho
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Account)
             ->subject(__('security.mail.verify.subject'))
-            ->greeting(__('security.mail.hello', ['name' => MailText::escape($this->name)]))
+            ->greeting(__('security.mail.hello', ['name' => $this->name]))
             ->line(__('security.mail.verify.intro'))
             ->action(__('security.mail.verify.action'), $this->url)
             ->line(__('security.mail.verify.expires', ['minutes' => AccountSecurity::LINK_MINUTES]))

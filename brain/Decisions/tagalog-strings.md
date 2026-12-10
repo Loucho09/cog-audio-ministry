@@ -43,3 +43,6 @@ Also in `lang/tl/` with the same marker and not listed above: `settings.php` lin
 
 ### Added 2026-12-11 (accounts redesign) - NEEDS OWNER CHECK
 - New Tagalog lines are marked `TODO owner check` in `lang/tl/terms.php` and `lang/tl/settings.php`. Search that marker to find them. The owner must check the wording before launch. See [[accounts-platinum]] and [[accounts-platinum-look]].
+
+### Added 2026-12-11 (Console emails) - NEEDS OWNER CHECK
+- `lang/tl/mail_text.php`: "Hindi gumagana ang button? Buksan ang link na ito:" (under every email button) and the band labels "Anunsyo" and "Gamit". "Regards," (item 3 above) is no longer shown in emails. See [[email-console-design]].

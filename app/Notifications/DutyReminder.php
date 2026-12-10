@@ -3,9 +3,10 @@
 namespace App\Notifications;
 
 use App\Enums\DutyStatus;
+use App\Enums\MailChannel;
 use App\Models\DutyAssignment;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSettings;
-use App\Support\MailText;
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -67,15 +68,15 @@ class DutyReminder extends Notification implements ShouldQueue
             ? trans_choice('mail_text.reminder.soon', $hours, ['count' => $hours])
             : __('mail_text.reminder.'.$this->day);
 
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Duty)
             ->subject(__('mail_text.reminder.subject', ['role' => $d['role'], 'phrase' => $phrase]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line(__('mail_text.reminder.intro', ['phrase' => $phrase]))
-            // Admin-typed names and addresses are escaped so they cannot form Markdown links.
-            ->line(__('mail_text.duty', ['value' => MailText::escape($d['role'])]))
-            ->line(__('mail_text.event', ['value' => MailText::escape($d['event'])]))
-            ->line(__('mail_text.when', ['value' => $d['when']]))
-            ->line(__('mail_text.where', ['value' => MailText::escape($d['place'])]))
+            ->title(__('mail_text.reminder.title', ['phrase' => $phrase]))
+            ->line(__('mail_text.reminder.intro'))
+            ->fact(__('mail_text.duty'), $d['role'])
+            ->fact(__('mail_text.event'), $d['event'])
+            ->fact(__('mail_text.when'), $d['when'])
+            ->fact(__('mail_text.where'), $d['place'])
             ->action(__('mail_text.open_dashboard'), route('dashboard'));
     }
 
