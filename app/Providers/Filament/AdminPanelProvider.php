@@ -34,13 +34,13 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
-    /** Every admin table turns into stacked cards on phones (title, sub line, tag, button; styled in admin-skin.css section 10). */
+    /** Every admin table turns into stacked cards on phones (title, sub line, tag, button; styled in admin-lists.css). */
     public function boot(): void
     {
         Table::configureUsing(fn (Table $table) => $table->stackedOnMobile());
 
         // Filament always shows a count chip on the "Filters" button, even "0". Mark the button when no filter is on so the
-        // skin can hide the chip (admin-skin.css section 13).
+        // skin can hide the chip (admin-lists.css).
         Action::configureUsing(fn (Action $action) => $action->extraAttributes(
             fn (): array => $action->getName() === 'openFilters' && $action->getTable()?->getActiveFiltersCount() === 0
                 ? ['class' => 'cog-filters-off']
@@ -65,20 +65,20 @@ class AdminPanelProvider extends PanelProvider
             // Admin nav fix (2026-12-07, V14 mix): Filament's own top bar and sidebar are off. Every panel page renders the one admin
             // navigation (x-admin-nav, BODY_START hook below), the same component as /roster and /dashboard. Its items still come from
             // this panel's navigation (App\Support\AdminNavigation reads Filament::getNavigation()), so groups and permissions stay here.
-            // V14 S6a: that shared nav IS the pill top bar + 64px icon rail, so ->sidebarCollapsibleOnDesktop() is not used (it would
+            // That shared nav is the pill top bar + bottom bar, so ->sidebarCollapsibleOnDesktop() is not used (it would
             // bring back Filament's own sidebar as a second menu). V14 radius / shadow / scrim tokens: admin-skin.css section 1.
             ->topbar(false)
             ->navigation(false)
             // Brand skin (brain/Features/admin-panel-restyle.md): Tailwind Sky = the brand blues (600 primary, 700 button,
             // 500 signal, 400 dark primary), Slate = the brand inks. Self-hosted fonts come from tokens.css via the skin.
-            // Status colours (admin restyle v2, same as the admin home tags): blue = good / done, orange = needs action, grey = neutral,
-            // dark red = problem. Never green or amber. The soft pill look is in admin-skin.css (section 9), using the brand tokens.
+            // Status colours (accounts Platinum): blue = good / done, dark ink = needs action, grey = neutral, dark red = problem.
+            // Never green, amber or orange: "warning" is Slate, and admin-skin.css section 9 makes it bold ink with a thick edge.
             ->colors([
                 'primary' => Color::Sky,
                 'gray' => Color::Slate,
                 'success' => Color::Sky,
                 'info' => Color::Sky,
-                'warning' => Color::Orange,
+                'warning' => Color::Slate,
                 'danger' => Color::Red,
             ])
             ->font('Schibsted Grotesk', provider: LocalFontProvider::class)
@@ -86,7 +86,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.head'))
             // The scoped Tailwind build: the /admin home partials and the admin navigation (components/admin-nav) on every page.
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/filament/admin-home.css'))
-            // The one admin navigation (top bar, icon rail, phone tabs, More sheet) on every panel page except the login page.
+            // The one admin navigation (top row, bottom bar, More and Add pop-ups) on every panel page except the login page.
             ->renderHook(PanelsRenderHook::BODY_START, fn () => auth()->check() ? Blade::render('<x-admin-nav />') : '')
             ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.page-kicker'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.live-notices'))

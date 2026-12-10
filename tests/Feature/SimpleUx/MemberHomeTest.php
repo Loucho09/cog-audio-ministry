@@ -14,12 +14,11 @@ it('shows the all-set message when there is nothing to do', function () {
 
     $this->actingAs($member)->get('/dashboard')
         ->assertOk()
-        ->assertSee('What do I need to do?')
         ->assertSee("You're all set for today. Thank you!")
         ->assertDontSee('data-todo=', false);
 });
 
-it('shows a duty card with one Accept button that works', function () {
+it('shows a duty card with one Yes button that works', function () {
     $member = User::factory()->member(Branch::factory()->create())->create();
     [$event, $role] = rosterEvent();
     $event->update(['branch_id' => $member->branch_id]);
@@ -29,7 +28,7 @@ it('shows a duty card with one Accept button that works', function () {
 
     $response = $this->actingAs($member)->get('/dashboard')->assertOk();
 
-    $response->assertSee('data-todo="duty-reply"', false)
+    $response->assertSee('data-duty-card="'.$duty->id.'"', false)
         ->assertDontSee("You're all set for today")
         ->assertSee('action="'.route('duties.accept', $duty).'"', false);
 
@@ -45,15 +44,17 @@ it('does not show another member duty on this home', function () {
     $event->update(['branch_id' => $branch->id]);
     DutyAssignment::factory()->create(['event_id' => $event->id, 'duty_role_id' => $role->id, 'user_id' => $other->id]);
 
-    $this->actingAs($member)->get('/dashboard')->assertSee("You're all set for today")->assertDontSee('data-todo="duty-reply"', false);
+    $this->actingAs($member)->get('/dashboard')->assertSee("You're all set for today")->assertDontSee('data-duty-card', false);
 });
 
-it('uses the console radius on the member dashboard', function () {
+it('uses the Platinum cards on the member dashboard', function () {
     $member = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($member)->get('/dashboard')->assertOk()
         ->assertDontSee('rounded-2xl border border-text/15', false)
-        ->assertSee('rounded-console', false);
+        ->assertDontSee('rounded-console border', false)
+        ->assertSee('class="ov-card ', false)
+        ->assertSee('<body class="cog-platinum', false);
 });
 
 it('shows the gear and schedule shortcuts to a member', function () {

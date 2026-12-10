@@ -1,0 +1,692 @@
+/*
+ * The member home (accounts Platinum S6): what it needs on top of the shared admin Overview look (admin-overview.css, admin-head.css).
+ * Target docs/design/accounts-platinum/FINAL.md. Markup: partials/member-b/*, components/duty-*, cover-*. Loaded by dashboard.blade.php and
+ * by the other account pages (x-account-page), which share its messages, fields, choices and button rows. Public pages do not carry it.
+ * Tokens only: no hex, no gradients, no glow. Every rule starts with .mh (the page wrapper, .ov.mh).
+ */
+.mh {
+    --ov-btn-size: 6.75rem;
+    --head-accent-text: var(--ov-accent-text); /* the arrow circle on "Yes, I'll serve" (admin-head.css) */
+    --head-on-accent: rgb(var(--color-surface));
+}
+
+.dark .mh {
+    --head-on-accent: rgb(var(--color-background));
+}
+
+/* A link to a card (#availability, #security) or to its title (#duties-heading) shows the whole card under the top bar, which
+   admin-menu.css already keeps free (scroll-padding-top). */
+.mh > * {
+    scroll-margin-top: 0.5rem;
+}
+
+.mh .ov-card-head > .ov-title {
+    scroll-margin-top: 1.5rem;
+}
+
+.mh .mh-caps {
+    text-transform: uppercase;
+}
+
+.mh .mh-nowrap {
+    flex: none;
+    white-space: nowrap;
+}
+
+.mh .mh-mono {
+    margin: 0 0 0.25rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: rgb(var(--color-muted));
+}
+
+/* ---- Widths: three cards in a row (the first is a full row on tablet) ---- */
+@media (min-width: 1024px) {
+    .mh > .mh-third-first {
+        grid-column: span 2;
+    }
+}
+
+/* Rows with several lines: no height limit. */
+.mh .mh-rows > li {
+    max-height: none;
+}
+
+/* Messages and gear start at the top of their card; only duty rows share its height. */
+.mh .ov-rows-plain > li {
+    flex: 0 1 auto;
+}
+
+/* Phones: the status word goes under the text, so names keep their full width. */
+@media (max-width: 639.98px) {
+    .mh .ov-row:has(> .ov-status) {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0.375rem;
+        padding-block: 0.625rem;
+    }
+
+    .mh .ov-row > .ov-status {
+        grid-column: 2;
+    }
+}
+
+/* ---- Messages after a save ---- */
+.mh .mh-flash {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin: 0 0 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ov-accent);
+    border-radius: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-flash svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--ov-accent-text);
+}
+
+.mh .mh-flash-error {
+    border-color: rgb(var(--color-live));
+}
+
+.mh .mh-flash-error svg {
+    color: rgb(var(--color-live));
+}
+
+/* ---- Status words: outline, always with an icon ---- */
+.mh .ov-status-need {
+    color: rgb(var(--color-text));
+}
+
+.mh .ov-status-yes {
+    color: var(--ov-accent-text);
+}
+
+/* ---- A duty: big date (Next duty card) or one row ---- */
+.mh .mh-fill,
+.mh .mh-fill > .mh-duty {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.mh .mh-duty > * {
+    margin-block: 0;
+}
+
+.mh .mh-when {
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.mh .mh-when-date {
+    display: block;
+    font-size: clamp(2.125rem, 5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-when-time {
+    display: block;
+    margin-top: 0.375rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    color: var(--ov-accent-text);
+}
+
+.mh .mh-when-what {
+    margin-block: 0.5rem 0.125rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-duty-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem 0.8125rem;
+    align-items: center;
+    padding-block: 0.75rem;
+}
+
+.mh :is(.mh-panel, .mh-ask) {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .mh .mh-duty-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .mh .mh-duty-row > .mh-answer {
+        width: 17rem;
+        margin-top: 0;
+    }
+}
+
+/* ---- My upcoming duties: ring | service and date | role | time | status | one button. Phones and tablets write the role and the time
+   under the service instead (.mh-narrow), PC shows them in their own columns (.mh-wide). ---- */
+.mh .mh-duty-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.625rem 0.8125rem;
+    padding-block: 0.75rem;
+}
+
+.mh .mh-duty-item .ov-ring {
+    width: 2.625rem;
+    height: 2.625rem;
+}
+
+.mh .mh-duty-item > .ov-status {
+    grid-column: 2;
+}
+
+.mh :is(.mh-wide, .mh-duty-cols) {
+    display: none;
+}
+
+.mh :is(.mh-duty-item > .mh-wide, .mh-duty-cols) {
+    margin: 0;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-body));
+}
+
+.mh .mh-duty-cols {
+    padding-bottom: 0.375rem;
+    color: rgb(var(--color-muted));
+}
+
+@media (min-width: 768px) {
+    .mh .mh-duty-item {
+        grid-template-columns: auto minmax(0, 1fr) 10.5rem 12.5rem;
+    }
+
+    .mh .mh-duty-item > .ov-status {
+        grid-column: 3;
+    }
+
+    .mh .mh-ask {
+        grid-column: 4;
+    }
+}
+
+@media (min-width: 1024px) {
+    .mh :is(.mh-duty-item, .mh-duty-cols) {
+        display: grid;
+        grid-template-columns: 2.625rem minmax(0, 1.5fr) minmax(0, 1fr) 5.5rem 10.5rem 12.5rem;
+        column-gap: 0.8125rem;
+    }
+
+    .mh .mh-duty-item {
+        padding-block: 0.4375rem;
+    }
+
+    .mh .mh-wide {
+        display: block;
+    }
+
+    .mh .mh-narrow {
+        display: none;
+    }
+
+    .mh .mh-duty-item > .ov-status {
+        grid-column: 5;
+    }
+
+    .mh .mh-ask {
+        grid-column: 6;
+        min-height: 2.5rem;
+    }
+
+    /* The names of the columns start over the text, not over the ring. */
+    .mh .mh-duty-cols > :first-child {
+        grid-column: 1 / 3;
+    }
+}
+
+/* ---- Buttons under a text: one row, all the same size ---- */
+.mh .mh-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.875rem;
+}
+
+.mh .mh-actions .ov-btn {
+    width: 100%;
+    height: 100%;
+    min-height: 2.75rem;
+}
+
+/* In the Next duty card the buttons sit at the bottom, so they line up with the card beside it. */
+.mh .mh-fill > .mh-actions,
+.mh .mh-fill > .mh-duty > .mh-actions {
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.mh .mh-fill .mh-answer .ov-btn {
+    min-height: 3rem;
+}
+
+@media (min-width: 640px) {
+    .mh .mh-actions {
+        max-width: 29rem;
+    }
+
+    .mh .mh-actions:has(> :only-child),
+    .mh form.mh-actions:has(> .ov-btn:only-of-type) {
+        max-width: 14.25rem;
+    }
+
+    .mh .mh-actions-small {
+        max-width: 18rem;
+    }
+
+    .mh .mh-actions-small:has(> :only-child) {
+        max-width: 8.75rem;
+    }
+}
+
+@media (max-width: 639.98px) {
+    .mh .mh-actions-small:has(> :only-child) {
+        max-width: 50%;
+    }
+}
+
+/* ---- "I can't": reasons, then ask for cover or decline ---- */
+.mh .mh-panel {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--ov-hair);
+}
+
+.mh .mh-duty-row > .mh-panel {
+    margin-top: 0.125rem;
+}
+
+.mh .mh-panel .mh-actions {
+    margin-top: 0;
+}
+
+.mh .mh-panel-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-panel-title:focus {
+    outline: none; /* focus only moves the reading position here; it is not a control */
+}
+
+.mh .mh-back {
+    justify-self: start;
+    margin-block: -0.25rem -0.5rem;
+}
+
+.mh .mh-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mh .mh-chip {
+    gap: 0.375rem;
+    min-width: 4.5rem;
+    padding-inline: 1rem;
+}
+
+.mh .mh-chip svg {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2.3;
+}
+
+.mh .mh-chip[aria-pressed='true'] {
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+}
+
+.mh .mh-chip[aria-pressed='true'] svg {
+    display: block;
+}
+
+/* ---- Forms: white pill fields with the label on top ---- */
+.mh .mh-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid rgb(var(--color-text) / 0.5);
+    border-radius: 9999px;
+    background-color: rgb(var(--color-surface));
+    font-size: 1rem;
+    color: rgb(var(--color-text));
+    appearance: none;
+}
+
+.mh select.mh-field {
+    padding-inline-end: 2.5rem;
+}
+
+.mh textarea.mh-field {
+    padding-block: 0.75rem;
+    border-radius: 1.5rem;
+}
+
+.mh .mh-field::placeholder {
+    color: rgb(var(--color-muted));
+    opacity: 1;
+}
+
+.mh .mh-field:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.mh .mh-error {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(var(--color-live));
+}
+
+.mh .mh-field[aria-invalid='true'] {
+    border-color: rgb(var(--color-live));
+}
+
+.mh .mh-field:focus {
+    outline: 2px solid var(--ov-accent-text);
+    outline-offset: 1px;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.mh .mh-form {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+}
+
+.mh .mh-form .mh-actions {
+    margin-top: 0;
+}
+
+@media (min-width: 640px) {
+    .mh .mh-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mh .mh-form-wide {
+        grid-column: 1 / -1;
+    }
+}
+
+.mh .mh-split {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+    .mh .mh-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+    }
+
+    .mh .mh-split > .ov-rows {
+        align-self: start;
+    }
+}
+
+.mh .mh-cover-form {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 29rem;
+}
+
+.mh .mh-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.375rem 1.125rem;
+    border: 1px solid rgb(var(--color-text) / 0.35);
+    border-radius: 9999px;
+    font-size: 0.9375rem;
+    color: rgb(var(--color-text));
+    cursor: pointer;
+}
+
+.mh .mh-choice input {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-color: rgb(var(--color-text) / 0.5);
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-primary));
+}
+
+/* Filled blue with a white dot: the picked one never shows by its border alone. */
+.mh .mh-choice input:checked {
+    border-color: transparent;
+    background-color: rgb(var(--color-button));
+}
+
+.mh .mh-choice input:focus {
+    box-shadow: none; /* the ring is on the whole pill */
+}
+
+.mh .mh-choice:has(:checked) {
+    border-color: var(--ov-accent);
+    box-shadow: inset 0 0 0 1px var(--ov-accent);
+    font-weight: 600;
+}
+
+.mh .mh-choice:has(:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.mh .mh-choice:focus-within:has(:focus-visible) {
+    outline: 2px solid var(--ov-accent-text);
+    outline-offset: 2px;
+}
+
+/* ---- Can you cover? ---- */
+.mh .mh-cover {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+}
+
+.mh .mh-cover .ov-row-text {
+    flex: 1 1 13rem;
+    min-width: 0;
+}
+
+.mh .mh-cover form {
+    flex: 1 1 8.5rem;
+    max-width: 100%;
+}
+
+.mh .mh-cover .ov-btn {
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .mh .mh-cover form {
+        flex: 0 0 10.5rem;
+    }
+}
+
+.mh .mh-claimed {
+    grid-column: 2 / -1;
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+/* ---- Announcements, updates ---- */
+.mh .mh-post {
+    padding-block: 0.75rem;
+}
+
+.mh .ov-rows-plain > .mh-post:first-child {
+    padding-top: 0.125rem;
+}
+
+.mh .mh-post:last-child {
+    padding-bottom: 0.25rem;
+}
+
+.mh .mh-post .mh-actions {
+    margin-top: 0.625rem;
+}
+
+/* ---- Small date and time in a row ---- */
+.mh .mh-date {
+    display: grid;
+    justify-items: center;
+    width: 2.75rem;
+    margin: 0;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    line-height: 1.15;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-date span {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: rgb(var(--color-muted));
+}
+
+.mh .mh-date b {
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+.mh .mh-time {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--ov-accent-text);
+}
+
+/* ---- Number boxes: three in a row at every size; on phones the number stands over its label ---- */
+.mh .mh-boxes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+
+@media (max-width: 767.98px) {
+    .mh .mh-boxes .ov-ring {
+        display: none;
+    }
+
+    .mh .mh-boxes .ov-box {
+        align-items: flex-start;
+    }
+}
+
+/* ---- Show all, Declined ---- */
+.mh .mh-more {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.mh .mh-more > summary {
+    display: flex;
+    width: fit-content;
+    margin-block: 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+.mh .mh-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mh .mh-more[open] [data-closed],
+.mh .mh-more:not([open]) [data-open] {
+    display: none;
+}
+
+.mh .ov-rows + .mh-more {
+    margin-top: 0.25rem;
+}
+
+/* ---- Your branch, More ---- */
+.mh .mh-details {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0.625rem 0 0;
+}
+
+.mh .mh-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-details .ov-link {
+    margin-block: -0.625rem;
+}
+
+.mh .mh-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.5rem;
+}
+
+.mh .mh-links .ov-btn {
+    width: 100%;
+    height: 100%;
+    min-height: 2.75rem;
+}
+
+@media (min-width: 640px) {
+    .mh .mh-links {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .mh .mh-links {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}

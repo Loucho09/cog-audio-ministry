@@ -1,11 +1,12 @@
-{{-- Default: bell dropdown row. look="app": V14 notifications page row (rounder, signal unread dot). --}}
+{{-- One alert: ring icon, the words, unread or not. The whole row is one button: it marks the alert read and opens its page.
+     Default: a row of the bell (.an-note, resources/css/admin-menu.css). look="page": a row of the alerts page (.ov-row). --}}
 @props(['notification', 'look' => null])
 
 @php
     $unread = is_null($notification->read_at);
-    $data = $notification->data;
+    $page = $look === 'page';
     $sent = \App\Support\NoticeTime::sent($notification);
-    // Same words as the live pop-up (App\Support\NoticeText). Duty notifications carry the duty start; it is shown in bold so the member sees when to serve.
+    // Same words as the live pop-up (App\Support\NoticeText). Duty notifications carry the duty start, so the member sees when to serve.
     $title = \App\Support\NoticeText::title($notification);
     $role = \App\Support\NoticeText::role($notification);
     $dutyTime = \App\Support\NoticeText::dutyTime($notification);
@@ -13,34 +14,24 @@
 
 <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
     @csrf
-    <button
-        type="submit"
-        @class([
-            'flex min-h-11 w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-200 hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2',
-            'rounded-console focus-visible:ring-primary-dark' => $look !== 'app',
-            'min-h-14 rounded-card focus-visible:ring-signal sm:px-4' => $look === 'app',
-            'bg-signal/5' => $look === 'app' && $unread,
-        ])
-    >
-        <x-notification-icon :type="$data['type'] ?? null" />
-        <span class="min-w-0 flex-1">
+    <button type="submit" @class(['ov-row ac-note' => $page, 'an-note an-focus' => ! $page])>
+        <x-notification-icon :type="$notification->data['type'] ?? null" :class="$page ? 'ov-ring' : 'an-ring'" />
+        <span class="note-text" @if ($unread) data-unread @endif>
             @if ($unread)<span class="sr-only">{{ __('Unread') }}: </span>@endif
-            <span class="block break-words text-sm text-text {{ $unread ? 'font-semibold' : 'font-normal text-text/80' }}">{{ $title }}</span>
-            @if ($role)
-                <span class="mt-0.5 block text-xs text-text/70">{{ $role }}</span>
-            @endif
-            @if ($dutyTime)
-                <span class="mt-1 block text-sm font-bold text-text">{{ $dutyTime }}</span>
-            @endif
+            <span class="note-title">{{ $title }}</span>
+            @if ($role)<span>{{ $role }}</span>@endif
+            @if ($dutyTime)<span class="note-duty">{{ $dutyTime }}</span>@endif
             @if ($sent)
-                <span class="mt-0.5 block font-mono text-xs text-text/70">
+                <span>
                     <time datetime="{{ $sent->toIso8601String() }}">{{ __('terms.notice.sent', ['time' => $sent->format('M j, g:i A')]) }}</time>
                     <span aria-hidden="true">&middot;</span> {{ $notification->created_at->diffForHumans() }}
                 </span>
             @endif
         </span>
-        @if ($unread)
-            <span @class(['mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full', 'bg-accent' => $look !== 'app', 'bg-signal' => $look === 'app']) aria-hidden="true"></span>
+        @if ($unread && $page)
+            <span class="ov-status ov-status-yes" aria-hidden="true">{{ svg('heroicon-o-bell') }}{{ __('Unread') }}</span>
+        @elseif ($unread)
+            <span class="an-note-dot" aria-hidden="true"></span>
         @endif
     </button>
 </form>

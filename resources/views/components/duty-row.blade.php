@@ -1,49 +1,42 @@
-{{-- One duty with its status pill and the actions allowed for its status. --}}
-@props(['duty', 'coverPeople' => null])
+{{-- One row of "My upcoming duties": ring, service and date, role, time, outline status and at most one button.
+     Waiting for an answer: "Answer" goes to the card with Yes / I can't ($answerUrl). Accepted: "Ask someone to cover" opens the cover form
+     under the row (Alpine, UI state only). A live cover request shows its steps. $coverPeople = free teammates, null = cannot ask for cover.
+     .mh-narrow = phone and tablet, .mh-wide = PC columns (resources/css/member-home.css). --}}
+@props(['duty', 'coverPeople' => null, 'answerUrl' => null])
 
 @php
     $event = $duty->event;
-    $open = ! $event->hasStarted();
+    $start = $event->starts_at->copy()->timezone(config('app.timezone'));
+    $canAsk = $duty->status === \App\Enums\DutyStatus::Accepted && ! $event->hasStarted() && $coverPeople !== null;
+    $swap = $duty->status === \App\Enums\DutyStatus::SwapRequested ? $duty->swaps->sortByDesc('id')->first() : null;
+    $what = $event->name.', '.$start->format('D, M j');
 @endphp
 
-<div>
-    <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <p class="min-w-0 break-words font-medium text-text">{{ $event->name }} <x-event-kind-badge :event="$event" class="ml-1 align-middle" /></p>
-        <x-duty-status-pill :status="$duty->status" />
+<div x-data="{ open: false, who: 'everyone', reason: '' }" data-duty-row="{{ $duty->id }}" class="mh-duty-item">
+    @include('partials.admin-home.ring', ['name' => 'heroicon-o-calendar'])
+    <div class="ov-row-text">
+        <p class="ov-row-title">{{ $event->name }}</p>
+        <p class="ov-row-hint"><time datetime="{{ $event->starts_at->toIso8601String() }}">{{ $start->format('D, M j') }}<span class="mh-narrow"> · {{ $start->format('g:i A') }}</span></time></p>
+        <p class="ov-row-hint mh-narrow">{{ $duty->dutyRole->name }} · {{ $event->branch->name }}</p>
+        <x-event-kind-badge :event="$event" class="mt-1" />
     </div>
-    <p class="mt-1 text-sm text-text/70">
-        <time datetime="{{ $event->starts_at->toIso8601String() }}">{{ $event->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A') }}</time>
-    </p>
-    <p class="mt-0.5 text-sm text-text/70">{{ $event->branch->name }} &middot; {{ $duty->dutyRole->name }}</p>
+    <p class="mh-wide">{{ $duty->dutyRole->name }}<span class="ov-note mh-wide">{{ $event->branch->name }}</span></p>
+    <p class="mh-wide">{{ $start->format('g:i A') }}</p>
+    <x-duty-status-pill :status="$duty->status" :needs-reply="$answerUrl !== null" />
 
-    @if ($duty->status === \App\Enums\DutyStatus::Assigned && $open)
-        <div class="mt-3 flex flex-wrap gap-3">
-            <form method="POST" action="{{ route('duties.accept', $duty) }}" data-submit-guard>
-                @csrf
-                <x-primary-button class="!rounded-full" aria-label="{{ __('Accept :event duty', ['event' => $event->name]) }}">{{ __('Accept') }}</x-primary-button>
-            </form>
-            <form method="POST" action="{{ route('duties.decline', $duty) }}" data-submit-guard onsubmit="return confirm(@js(__("Decline this duty? You won't be able to take it back.")))">
-                @csrf
-                <x-secondary-button type="submit" class="!rounded-full !border-text/20 !text-text/80" aria-label="{{ __('Decline :event duty', ['event' => $event->name]) }}">{{ __('Decline') }}</x-secondary-button>
-            </form>
+    @if ($answerUrl)
+        <a href="{{ $answerUrl }}" aria-label="{{ __('terms.home.answer') }}: {{ $what }}" class="ov-btn ov-btn-main mh-ask">{{ __('terms.home.answer') }}</a>
+    @elseif ($canAsk)
+        <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open.toString()" aria-expanded="false" aria-controls="cover-{{ $duty->id }}" aria-label="{{ __('terms.duty_card.ask_cover') }}: {{ $what }}" class="ov-btn mh-ask">{{ __('terms.duty_card.ask_cover') }}</button>
+        <div id="cover-{{ $duty->id }}" x-show="open" x-cloak class="mh-panel">
+            <p class="mh-panel-title">{{ __('terms.duty_card.cover_title', ['when' => $start->format('D g:i A'), 'role' => $duty->dutyRole->name]) }}</p>
+            <x-cover-form :duty="$duty" :people="$coverPeople" />
         </div>
     @endif
 
-    @if ($duty->status === \App\Enums\DutyStatus::Accepted && $open)
-        @if ($coverPeople !== null)
-            <details x-data="{ who: 'everyone', reason: '' }" class="mt-3">
-                <summary class="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-control px-4 text-sm font-semibold text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">{{ __('terms.duty_card.ask_cover') }}</summary>
-                <h4 class="mt-3 text-base font-semibold text-text">{{ __('terms.duty_card.cover_title', ['when' => $event->starts_at->timezone(config('app.timezone'))->format('D g:i A'), 'role' => $duty->dutyRole->name]) }}</h4>
-                <x-cover-form :duty="$duty" :people="$coverPeople" class="mt-3 space-y-3" />
-            </details>
-        @endif
-    @endif
-
-    @if ($duty->status === \App\Enums\DutyStatus::SwapRequested && ($swap = $duty->swaps->sortByDesc('id')->first()))
-        <x-cover-tracker :swap="$swap" class="mt-3" />
-    @endif
-
-    @if ($duty->status === \App\Enums\DutyStatus::SwapRequested && $duty->swaps->isEmpty())
-        <p class="mt-2 text-sm text-text/70">{{ __("No one could cover in time. You're still on this duty.") }}</p>
+    @if ($swap)
+        <x-cover-tracker :swap="$swap" class="mh-panel" />
+    @elseif ($duty->status === \App\Enums\DutyStatus::SwapRequested)
+        <p class="ov-note mh-panel">{{ __("No one could cover in time. You're still on this duty.") }}</p>
     @endif
 </div>

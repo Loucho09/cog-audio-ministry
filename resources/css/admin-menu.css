@@ -1,0 +1,680 @@
+/*
+ * The account menu (.an-nav): the admin menu (components/admin-nav.blade.php) and the member menu (components/member-nav.blade.php).
+ * Accounts Platinum S2 and S6: target docs/design/accounts-platinum/FINAL.md, picks 1.1, 2.2 and 18.3. Imported by account.css (member
+ * pages, /roster, /dashboard) and by filament/admin-skin.css (the panel, gear stickers), so the menu is the same on every page whatever
+ * base styles the page has. Tokens only: no hex, no gradients, no glow.
+ *
+ * The Platinum colors are set on the menu itself, because tokens.css also feeds the homepage, login and the week board. Keep them equal
+ * to section 1 of filament/admin-skin.css (AdminPanelSkinTest checks this). RGB triples like tokens.css.
+ *
+ * Sizes: below 1024px a slim top bar + the bottom bar; from 1024px one row with the pill bar. 1024-1239 drops the brand text,
+ * 1024-1079 also moves the last main items (data-narrow) into More. The member menu is short: it keeps its brand text.
+ */
+.an-nav {
+    --color-background: 228 232 237;
+    --color-section: 243 245 248;
+    --color-border: 198 203 210;
+    --color-control: 153 159 169;
+    --color-muted: 86 96 112;
+
+    --an-accent: rgb(var(--color-primary-dark)); /* icons, the current tab, focus ring */
+    --an-blue: rgb(var(--color-button)); /* the + button and the counts */
+    --an-on-blue: rgb(255 255 255);
+
+    display: contents; /* no box of its own, so the top row can stick for the whole page */
+    line-height: 1.5;
+    color: rgb(var(--color-body));
+}
+
+/* Two names on purpose: .cog-admin-home (filament/admin-home.css) sets a font that the gear stickers page does not have. */
+.an-nav.cog-admin-home {
+    font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark .an-nav {
+    --color-background: 11 17 32;
+    --color-section: 15 23 42;
+    --color-surface: 20 31 55;
+    --color-border: 46 55 76;
+    --color-control: 86 92 105;
+    --color-body: 201 206 216;
+    --color-muted: 154 163 178;
+    --color-primary-dark: 56 189 248; /* focus rings and small links inside the menu: readable on navy */
+
+    --an-blue: rgb(var(--color-primary));
+    --an-on-blue: rgb(var(--color-background));
+}
+
+/* The page's own color, read on the body before the menu sets its Platinum: the top row and the ring around + blend into every page,
+   also the week board, which keeps its lighter background. */
+body:has(.an-nav) {
+    --an-page: rgb(var(--color-background));
+}
+
+/* Anchors and keyboard focus never stop under the fixed bars. */
+html:has(.an-nav) {
+    scroll-padding-top: 5rem;
+}
+
+/* While More or Add is open the page behind stays put. The gutter keeps the scrollbar's room, so nothing jumps sideways. */
+html.an-lock {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
+@media (max-width: 1023.98px) {
+    html:has(.an-nav) {
+        scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+}
+
+/* Same button and link base everywhere (the gear stickers page has no CSS reset). No specificity: every rule below wins. */
+:where(.an-nav) :where(a, button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+:where(.an-nav) :where(svg, img) {
+    display: block;
+}
+
+.an-nav .an-focus:focus-visible {
+    outline: 2px solid var(--an-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* ---------- top row ---------- */
+.an-nav .an-top {
+    position: sticky;
+    top: 0;
+    z-index: 31; /* over the bottom bar, so the bell and account menus are never cut off; under Filament's dialogs (40) */
+    width: 100%;
+    background-color: var(--an-page);
+}
+
+.an-nav .an-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 4rem;
+    padding-inline: 1rem;
+}
+
+.an-nav .an-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    border-radius: 9999px;
+    color: rgb(var(--color-text));
+}
+
+.an-nav .an-brand .an-logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border-radius: 9999px;
+}
+
+.an-nav .an-name {
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.an-nav .an-name b {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+/* The branch line never makes the brand wider: a long branch name ends in "..." (the account menu shows it in full). */
+.an-nav .an-name small {
+    display: block;
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.78125rem;
+    color: rgb(var(--color-muted));
+}
+
+.an-nav .an-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.an-nav .an-me {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ---------- bell: a card under the button (phones: as wide as the page) with the newest alerts ---------- */
+.an-nav .an-notes {
+    position: absolute;
+    inset: calc(100% + 0.25rem) 0.75rem auto;
+    z-index: 50;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-text));
+    box-shadow: 0 0 0 1px rgb(var(--color-border)), var(--shadow-lift);
+}
+
+@media (min-width: 640px) {
+    .an-nav .an-notes {
+        inset: calc(100% + 0.5rem) 0 auto auto;
+        width: 24rem;
+    }
+}
+
+.an-nav .an-notes-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.625rem 1rem 0.25rem;
+}
+
+.an-nav .an-notes-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.an-nav .an-notes-more,
+.an-nav .an-notes-empty {
+    margin: 0;
+    padding: 0.25rem 1rem 0.5rem;
+    font-size: 0.9375rem;
+}
+
+.an-nav .an-notes-empty {
+    padding-block: 1rem 1.25rem;
+    color: rgb(var(--color-body));
+}
+
+.an-nav .an-notes-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.an-nav .an-text-link {
+    font-size: 0.90625rem;
+    font-weight: 600;
+    color: var(--an-accent);
+    text-underline-offset: 0.25rem;
+}
+
+.an-nav .an-text-link:hover {
+    text-decoration: underline;
+}
+
+.an-nav :is(.an-notes-head, .an-notes-foot) .an-text-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+}
+
+.an-nav .an-notes-foot {
+    padding: 0.125rem 1rem;
+    border-top: 1px solid rgb(var(--color-text) / 0.15);
+    text-align: center;
+}
+
+.an-nav .an-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgb(var(--color-text) / 0.15);
+    text-align: start;
+}
+
+.an-nav .an-note:hover {
+    background-color: rgb(var(--color-text) / 0.05);
+}
+
+.an-nav .an-note.an-focus:focus-visible {
+    outline-offset: -3px;
+    border-radius: 1rem;
+}
+
+.an-nav .an-ring {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1.5px solid rgb(var(--color-primary));
+    border-radius: 9999px;
+    color: var(--an-accent);
+}
+
+.an-nav .an-ring svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Unread: bold words and a dot (screen readers hear "Unread"). */
+.an-nav .an-note-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: 0.375rem;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-primary));
+}
+
+/* The words of one alert, the same in the bell and on the alerts page. */
+.note-text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: rgb(var(--color-muted));
+}
+
+.note-title {
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-body));
+}
+
+.note-text[data-unread] .note-title {
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.note-duty {
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+/* Account menu: a card under the initials at every size. */
+.an-nav .an-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    width: min(18rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    border-radius: 1.25rem;
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-text));
+    box-shadow: 0 0 0 1px rgb(var(--color-border)), var(--shadow-lift);
+}
+
+/* ---------- counts ---------- */
+.an-nav .an-badge {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.3125rem;
+    border-radius: 9999px;
+    background-color: var(--an-blue);
+    color: var(--an-on-blue);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* ---------- PC pill bar ---------- */
+.an-nav .an-pills {
+    display: none;
+}
+
+.an-nav .an-pills ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-surface));
+    box-shadow: var(--shadow-card);
+}
+
+.an-nav .an-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.8125rem;
+    border-radius: 9999px;
+    color: rgb(var(--color-body));
+    font-size: 0.90625rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.an-nav .an-link:hover {
+    background-color: rgb(var(--color-text) / 0.06);
+    color: rgb(var(--color-text));
+}
+
+.an-nav .an-link:is([aria-current='page'], .is-active) {
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+    font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+    .an-nav .an-row {
+        display: grid;
+        grid-template-columns: minmax(auto, 1fr) auto minmax(auto, 1fr);
+        gap: 1.25rem;
+        padding-inline: 1.75rem;
+    }
+
+    .an-nav .an-brand {
+        justify-self: start;
+        min-width: auto; /* its column is never narrower than the name, so the pill bar cannot cover it */
+    }
+
+    .an-nav .an-pills {
+        display: block;
+    }
+
+    .an-nav .an-tools {
+        grid-column: 3;
+        justify-self: end;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1239.98px) {
+    .an-nav[data-admin-nav] .an-name {
+        display: none;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1079.98px) {
+    .an-nav .an-pills [data-narrow] {
+        display: none;
+    }
+
+    /* The current page is one of the moved items: More carries the mark. */
+    .an-nav .an-link.is-active-narrow {
+        background-color: rgb(var(--color-text));
+        color: rgb(var(--color-background));
+        font-weight: 700;
+    }
+}
+
+/* ---------- phone and tablet bottom bar ---------- */
+.an-nav .an-dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgb(var(--color-border));
+    background-color: rgb(var(--color-surface));
+}
+
+.an-nav .an-dock ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    height: 4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.an-nav .an-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
+    width: 100%;
+    height: 100%;
+    color: rgb(var(--color-body));
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.an-nav .an-tab svg {
+    width: 1.4375rem;
+    height: 1.4375rem;
+}
+
+.an-nav .an-tab:is([aria-current='page'], .is-active) {
+    color: var(--an-accent);
+    font-weight: 700;
+}
+
+.an-nav .an-tab .an-badge {
+    position: absolute;
+    top: 0.375rem;
+    left: calc(50% + 0.4375rem);
+    height: 1.125rem;
+    min-width: 1.125rem;
+}
+
+.an-nav .an-tab.an-focus:focus-visible {
+    outline-offset: -3px;
+    border-radius: 0.75rem;
+}
+
+.an-nav .an-plus {
+    display: grid;
+    place-items: center;
+    width: 3.625rem;
+    height: 3.625rem;
+    margin: -1.375rem auto 0;
+    border-radius: 9999px;
+    background-color: var(--an-blue);
+    color: var(--an-on-blue);
+    box-shadow: 0 0 0 5px var(--an-page);
+}
+
+.an-nav .an-plus svg {
+    width: 1.625rem;
+    height: 1.625rem;
+}
+
+.an-nav .an-plus.an-focus:focus-visible {
+    outline-offset: 5px;
+    box-shadow: 0 0 0 5px var(--an-page);
+}
+
+@media (min-width: 1024px) {
+    .an-nav .an-dock {
+        display: none;
+    }
+}
+
+/* ---------- More and Add pop-ups ---------- */
+.an-nav .an-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
+}
+
+.an-nav .an-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(38.75rem, 100%);
+    max-height: 88vh;
+    max-height: 88dvh;
+    border-radius: 1.375rem;
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-text));
+    box-shadow: var(--shadow-lift);
+}
+
+.an-nav .an-panel-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0.5rem;
+}
+
+.an-nav .an-panel-head h2 {
+    margin: 0;
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgb(var(--color-text));
+}
+
+.an-nav .an-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: 9999px;
+    color: rgb(var(--color-text));
+}
+
+.an-nav .an-close:hover {
+    background-color: rgb(var(--color-text) / 0.06);
+}
+
+/* Every box is the same size, across the groups too: the group lists are display: contents, kept for screen readers only. */
+.an-nav .an-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.375rem 1rem 1.125rem;
+}
+
+.an-nav .an-grid ul {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.an-nav .an-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 6.125rem;
+    padding: 0.375rem 1px; /* long names ("Announcements") stay on one line in the narrowest box */
+    border-radius: 1rem;
+    background-color: rgb(var(--color-text) / 0.05);
+    color: rgb(var(--color-text));
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+    .an-nav .an-panel-head {
+        padding: 1.125rem 1.125rem 0.5rem;
+    }
+
+    .an-nav .an-grid {
+        padding: 0.375rem 1.125rem 1.25rem;
+    }
+
+    .an-nav .an-box {
+        font-size: 0.84375rem;
+    }
+}
+
+.an-nav .an-box > svg {
+    width: 1.625rem;
+    height: 1.625rem;
+    flex: none;
+    color: var(--an-accent);
+}
+
+.an-nav .an-box:hover {
+    background-color: rgb(var(--color-text) / 0.1);
+}
+
+.an-nav .an-box .an-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+/* The page you are on: filled box, bold name and a check in the corner. */
+.an-nav .an-box[aria-current='page'] {
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+    font-weight: 600;
+}
+
+.an-nav .an-box[aria-current='page'] > svg {
+    color: inherit;
+}
+
+.an-nav .an-box > .an-check {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .an-nav :is(.an-link, .an-tab, .an-box, .an-close, .an-brand, .an-plus) {
+        transition: background-color var(--motion-fast), color var(--motion-fast), opacity var(--motion-fast), transform var(--motion-fast);
+    }
+
+    .an-nav .an-plus:active {
+        transform: scale(0.95);
+    }
+}
+
+@media (hover: hover) {
+    .an-nav .an-brand:hover {
+        opacity: 0.8;
+    }
+}

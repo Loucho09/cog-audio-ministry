@@ -10,15 +10,15 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->css = file_get_contents(resource_path('css/filament/admin-skin.css'));
+    $this->lists = file_get_contents(resource_path('css/filament/admin-lists.css'));
     $this->alpha = Branch::factory()->create(['name' => 'Alpha']);
     $this->bravo = Branch::factory()->create(['name' => 'Bravo']);
 });
 
 it('styles list pages through the skin with tokens only: rows, bulk strip, danger, pagination, scrim', function () {
     $tokens = file_get_contents(resource_path('css/tokens.css'));
-    $s6c = str($this->css)->after('---- 17. List pages (V14 S6c)')->before('/* Print')->toString();
-
-    expect($s6c)->toContain('.fi-ta-row.fi-striped')
+    $s6c = $this->lists.$this->css;
+    expect($s6c)->not->toContain('.fi-ta-row.fi-striped')
         ->toContain('.fi-ta-row.fi-selected')
         ->toContain('.fi-ta-selection-indicator')
         ->toContain('.fi-btn.fi-color.fi-color-danger:not(.fi-outlined)')
@@ -26,21 +26,21 @@ it('styles list pages through the skin with tokens only: rows, bulk strip, dange
         ->toContain('--dark-bg: rgb(var(--color-live-tint))')
         ->toContain('.fi-dropdown-list-item.fi-color-danger')
         ->toContain('.fi-modal-icon-bg.fi-color-danger')
-        ->toContain('.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn')
-        ->toContain('.fi-ta-table-stacked-sorting .fi-input-wrp')
+        ->toContain('.fi-pagination-item.fi-active')
+        ->toContain('.fi-ta-table-stacked-sorting')
         ->not->toContain('gradient(')
-        ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $this->css))->toBe(0)
+        ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $s6c))->toBe(0)
         ->and($this->css)->toContain('--cog-scrim: var(--scrim);')
         ->and(substr_count($tokens, '--scrim:'))->toBe(2);
 });
 
-it('centres the phone row button without a transform, so its menu opens above the next row', function () {
-    $phoneActions = str($this->css)
-        ->after('.fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(> .fi-ta-actions) {')
+it('places the phone row button in the row grid without a transform, so its menu opens above the next row', function () {
+    $phoneActions = str($this->lists)
+        ->after('.fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-cell:has(> .fi-ta-actions) {')
         ->before('}')->toString();
 
-    expect($phoneActions)->toContain('position: absolute')
-        ->toContain('align-items: center')
+    expect($phoneActions)->toContain('grid-column: 2')
+        ->toContain('grid-row: 2')
         ->not->toContain('transform');
 });
 

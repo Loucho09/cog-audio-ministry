@@ -5,7 +5,7 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-// V14 notifications page (S4b): All / Unread tabs, Today / Earlier groups, mark-all-read pill, empty states.
+// Alerts page (accounts Platinum S7): All / Unread pills, Today / Earlier cards, mark all as read, empty states.
 
 beforeEach(function () {
     $this->travelTo(Carbon::parse('2026-12-07 15:00', config('app.timezone')));
@@ -39,7 +39,8 @@ it('shows tabs, groups rows by Today and Earlier, and posts mark-all-read to the
         ->assertSeeInOrder(['Today', 'Fresh today note', 'Earlier', 'Old read note'])
         ->assertSee('action="'.route('notifications.read-all').'"', false)
         ->assertSee('Mark all as read')
-        ->assertSee('bg-signal', false)
+        ->assertSee('class="ov-row ac-note"', false)
+        ->assertSee('data-head-number="1"', false)
         ->getContent();
 
     expect(substr_count($html, 'data-group="today"'))->toBe(1)

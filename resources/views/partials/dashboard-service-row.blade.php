@@ -1,12 +1,9 @@
-<li class="flex flex-col py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
-    <span class="text-text">
-        {{ $item['service']->name }}
-        <span class="text-text/70">&middot; {{ $item['branch']->name }}</span>
-        @if ($item['is_own'])
-            <span class="ms-1 rounded-console bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">{{ __('Your branch') }}</span>
-        @endif
-    </span>
-    <time datetime="{{ $item['starts_at']->toIso8601String() }}" class="text-text/70">
-        {{ $item['starts_at']->format('D, M j') }} &middot; {{ $item['starts_at']->format('g:i A') }}
-    </time>
+{{-- One service on the member home. $item = service, branch, is_own, starts_at. --}}
+<li class="ov-row">
+    <p class="mh-date"><span>{{ $item['starts_at']->format('D') }}</span> <b>{{ $item['starts_at']->format('d') }}</b></p>
+    <div class="ov-row-text">
+        <p class="ov-row-title">{{ $item['service']->name }}</p>
+        <p class="ov-row-hint">{{ $item['branch']->name }}{{ $item['is_own'] ? ' · '.__('Your branch') : '' }}</p>
+    </div>
+    <time datetime="{{ $item['starts_at']->toIso8601String() }}" class="mh-time"><span class="sr-only">{{ $item['starts_at']->format('D, M j') }}, </span>{{ $item['starts_at']->format('g:i A') }}</time>
 </li>

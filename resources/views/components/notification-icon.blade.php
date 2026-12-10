@@ -1,17 +1,14 @@
+{{-- The icon of an alert by its type. The ring around it comes from the class: .an-ring (bell) or .ov-ring (pages). --}}
 @props(['type' => null])
 
 @php
     $isSwap = str_starts_with((string) $type, 'swap_');
     $isJoin = $type === 'join_application';
     $isReminder = str_starts_with((string) $type, 'duty_reminder') || $type === 'gear-reminder';
-    $tone = match ($type) {
-        'swap_rejected', 'duty_reminder_soon', 'duty_declined' =>'bg-accent/10 text-accent-text',
-        default => 'bg-primary/10 text-primary-dark dark:text-primary',
-    };
 @endphp
 
-<span {{ $attributes->class(['flex h-9 w-9 shrink-0 items-center justify-center rounded-full', $tone]) }} aria-hidden="true">
-    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+<span {{ $attributes }} aria-hidden="true">
+    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         @if ($isJoin)
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
         @elseif ($type === 'announcement')

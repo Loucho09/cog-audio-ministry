@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Events\RelationManagers;
 
 use App\Enums\DutyStatus;
 use App\Exceptions\RosterRuleViolation;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\Event;
@@ -18,7 +20,6 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -112,21 +113,23 @@ class AssignmentsRelationManager extends RelationManager
             ->description(fn () => $this->slotSummary())
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'dutyRole']))
             ->columns([
-                TextColumn::make('displayName')->label('Member')->weight(FontWeight::SemiBold),
-                TextColumn::make('dutyRole.name')->label('Role')->color('gray'),
-                TextColumn::make('status')
-                    ->badge()
+                NameColumn::make('displayName')->label('Member')->person()
+                    ->details(fn (DutyAssignment $record) => [
+                        ['md', $record->dutyRole?->name],
+                        ['lg', $record->responded_at ? __('terms.lists.replied', ['date' => $record->responded_at->timezone(config('app.timezone'))->format('M j, g:i A')]) : null],
+                    ]),
+                TextColumn::make('dutyRole.name')->label('Role')->color('gray')->wrap()->visibleFrom('md'),
+                StatusLook::pill(TextColumn::make('status'), fn (DutyStatus $state) => match ($state) {
+                    DutyStatus::Accepted => StatusLook::Good,
+                    DutyStatus::Assigned, DutyStatus::SwapRequested => StatusLook::Waiting,
+                    DutyStatus::Declined => StatusLook::Problem,
+                    DutyStatus::Swapped => StatusLook::Off,
+                })
                     ->formatStateUsing(fn (DutyStatus $state, DutyAssignment $record) => $record->isGuest() && $state === DutyStatus::Accepted
                         ? 'Confirmed'
-                        : $state->label())
-                    ->color(fn (DutyStatus $state) => match ($state) {
-                        DutyStatus::Accepted => 'success',
-                        DutyStatus::Assigned, DutyStatus::SwapRequested => 'warning',
-                        DutyStatus::Declined => 'danger',
-                        DutyStatus::Swapped => 'gray',
-                    }),
+                        : $state->label()),
                 TextColumn::make('responded_at')->label('Responded')->dateTime('M j, Y · g:i A')->placeholder('-')
-                    ->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('md'),
+                    ->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('lg'),
             ])
             ->emptyStateHeading('No one is on this event yet')
             ->emptyStateDescription('Use Assign to add a member or a guest to a spot.')

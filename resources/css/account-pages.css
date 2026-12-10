@@ -1,0 +1,498 @@
+/*
+ * The account pages that are not the home (accounts Platinum S7): alerts, profile, settings, scan gear, one gear item. Only what they need on
+ * top of the shared look: cards, rows and buttons (admin-overview.css, admin-head.css) and messages, fields, choices and button rows
+ * (member-home.css). Loaded by components/account-page.blade.php. Tokens only: no hex, no gradients, no glow. Every rule starts with .ac
+ * (the page wrapper, .ov.mh.ac).
+ */
+
+/* Two cards in a row from tablet on; three in a row on PC, where the third takes a full row on tablet. */
+@media (min-width: 768px) {
+    .ac > .ov-half {
+        grid-column: span 3;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ac > .ac-third-last {
+        grid-column: span 2;
+    }
+}
+
+.ac .ac-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: inherit;
+}
+
+/* Short lists start at the top of their card. */
+.ac .ov-rows > li {
+    flex: 0 1 auto;
+}
+
+/* Titles of cards in one row stand on the same line, with or without a status word beside them. */
+.ac .ov-card > .ov-title,
+.ac .ov-card > fieldset > .ov-title,
+.ac .ov-card > .ac-form > div:first-of-type > .ov-title {
+    line-height: 1.75rem;
+}
+
+.ac .ac-hint {
+    margin-top: 0.25rem;
+}
+
+/* Buttons at the bottom of a card, so they line up with the card beside it. */
+.ac .ac-bottom {
+    margin-top: auto;
+    padding-top: 0.875rem;
+}
+
+.ac .ac-flash-in {
+    margin-block: 0.875rem 0;
+}
+
+/* Delete, Damaged: red words and line, always with the word that says what happens. */
+.ac .ac-btn-danger {
+    box-shadow: inset 0 0 0 1px rgb(var(--color-live) / 0.6);
+    color: rgb(var(--color-live));
+}
+
+.ac .ac-btn-danger:hover {
+    background-color: rgb(var(--color-live) / 0.08);
+}
+
+/* ---- Label and value lines ---- */
+.ac .ac-facts {
+    display: grid;
+    margin: 0.5rem 0 0;
+}
+
+.ac .ac-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.125rem 1rem;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-facts dt {
+    font-size: 0.875rem;
+    color: rgb(var(--color-muted));
+}
+
+.ac .ac-facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.625rem;
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-value {
+    margin: 0.75rem 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+/* ---- Forms: fields under each other, the button at the bottom ---- */
+.ac .ac-form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding-top: 0.25rem;
+}
+
+.ac .ov-card > .ac-form:first-child {
+    padding-top: 0;
+}
+
+.ac .ac-form > .mh-actions {
+    margin-top: auto;
+    padding-top: 0.25rem;
+}
+
+/* Room for the show / hide eye. */
+.ac .mh-field.pr-12 {
+    padding-inline-end: 3.5rem;
+}
+
+.ac .mh-field + button {
+    border-radius: 9999px;
+}
+
+.ac .ac-unverified {
+    font-size: 0.9375rem;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-unverified .ov-link {
+    margin-block: 0;
+}
+
+.ac .ac-dialog {
+    padding: 1.25rem;
+}
+
+.ac .ac-dialog .ov-btn {
+    padding-inline: 0.25rem; /* both answers on one line at 360 */
+}
+
+@media (min-width: 640px) {
+    .ac .ac-dialog {
+        padding: 1.75rem;
+    }
+}
+
+/* ---- Alerts ---- */
+.ac .ac-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+    .ac .ac-tabs {
+        grid-template-columns: repeat(2, 9.5rem);
+    }
+}
+
+.ac .ac-note {
+    width: 100%;
+    padding-block: 0.75rem;
+    border-radius: 1rem;
+    text-align: start;
+}
+
+.ac .ac-note:hover .note-title {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.ac .ac-note:focus-visible {
+    outline: 2px solid var(--ov-accent-text);
+    outline-offset: 2px;
+}
+
+.ac .ac-pager {
+    display: grid;
+    justify-items: center;
+    gap: 0.625rem;
+    padding-top: 0.5rem;
+}
+
+.ac .ac-pager-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.ac .ac-pager-pages {
+    display: none;
+}
+
+.ac .ac-pager [aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.55;
+}
+
+@media (min-width: 640px) {
+    .ac .ac-pager {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        justify-items: start;
+    }
+
+    .ac .ac-pager-links {
+        grid-template-columns: 7rem auto 7rem;
+        width: auto;
+    }
+
+    .ac .ac-pager-pages {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .ac .ac-pager-pages .ov-btn {
+        min-width: 2.75rem;
+    }
+}
+
+/* ---- Profile ---- */
+.ac .ac-who {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.875rem;
+    padding-bottom: 0.375rem;
+}
+
+.ac .ac-initials {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-text));
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: rgb(var(--color-background));
+}
+
+/* ---- Settings ---- */
+.ac fieldset {
+    min-width: 0;
+}
+
+.ac .ac-choices {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.ac .ac-switches {
+    display: grid;
+    margin-top: 0.5rem;
+}
+
+.ac .ac-switches > label {
+    border-top: 1px solid var(--ov-hair);
+    border-radius: 0;
+}
+
+.ac .ac-switches > label:first-child {
+    border-top: 0;
+}
+
+.ac [data-toggle-row]:has(:focus-visible) {
+    outline: none; /* the ring shows on the switch itself */
+}
+
+.ac .ac-locked {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--ov-line);
+    border-radius: 1.25rem;
+}
+
+.ac .ac-pending {
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--ov-hair);
+    font-size: 0.9375rem;
+    color: rgb(var(--color-body));
+}
+
+.ac .ac-facts + .ac-form {
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-pending + .ac-form {
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-save .ov-btn {
+    width: 100%;
+    min-height: 2.75rem;
+}
+
+/* The bottom padding keeps the button clear of the raised Scan button of the bottom bar. */
+@media (max-width: 767.98px) {
+    .ac .ac-save {
+        position: sticky;
+        z-index: 10;
+        bottom: calc(4rem + env(safe-area-inset-bottom));
+        margin-inline: -1rem;
+        padding: 0.75rem 1rem 2.25rem;
+        border-top: 1px solid var(--ov-hair);
+        background-color: rgb(var(--color-background));
+    }
+}
+
+@media (min-width: 768px) {
+    .ac .ac-save .ov-btn {
+        width: auto;
+        min-width: 14.25rem;
+        padding-inline: 1.25rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    .ac .ac-save .ov-btn {
+        padding-inline-end: 3.125rem;
+    }
+}
+
+/* ---- Scan gear ---- */
+.ac .ac-cam {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 1.25rem;
+    background-color: rgb(var(--color-console));
+}
+
+@media (min-width: 1024px) {
+    .ac .ac-cam {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+.dark .ac .ac-cam {
+    border: 1px solid var(--ov-hair);
+}
+
+.ac .ac-cam video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ac .ac-cam-off {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background-color: rgb(var(--color-console));
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: rgb(255 255 255 / 0.75);
+}
+
+.ac .ac-cam-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 67%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.ac .ac-cam-frame span {
+    position: absolute;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid rgb(255 255 255 / 0.8);
+    border-width: 3px 0 0 3px;
+    border-start-start-radius: 1rem;
+}
+
+.ac .ac-cam-frame span:nth-child(1) {
+    top: 0;
+    left: 0;
+}
+
+.ac .ac-cam-frame span:nth-child(2) {
+    top: 0;
+    right: 0;
+    transform: rotate(90deg);
+}
+
+.ac .ac-cam-frame span:nth-child(3) {
+    right: 0;
+    bottom: 0;
+    transform: rotate(180deg);
+}
+
+.ac .ac-cam-frame span:nth-child(4) {
+    bottom: 0;
+    left: 0;
+    transform: rotate(270deg);
+}
+
+.ac .ac-cam-frame.is-live span {
+    border-color: rgb(var(--color-signal));
+}
+
+.ac .ac-cam-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin: 0.75rem 0 0;
+    min-height: 3rem; /* two lines, so the buttons do not jump when the words change */
+    font-size: 0.9375rem;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-cam-status svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.0625rem;
+    color: var(--ov-accent-text);
+}
+
+.ac .ac-cam-status [data-bad] {
+    display: none;
+    color: rgb(var(--color-live));
+}
+
+.ac .ac-cam-status.is-bad {
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(var(--color-live));
+    border-radius: 1.25rem;
+}
+
+.ac .ac-cam-status.is-bad [data-bad] {
+    display: block;
+}
+
+.ac .ac-cam-status.is-bad [data-ok] {
+    display: none;
+}
+
+.ac .ac-under {
+    align-self: flex-start;
+    margin-block: 0.375rem 0;
+}
+
+.ac .ac-code {
+    flex: 0 0 auto;
+    padding-top: 0.5rem;
+}
+
+.ac .ac-help {
+    margin-top: 1rem;
+}
+
+.ac .ac-help ol {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1.25rem;
+    list-style: decimal;
+    font-size: 0.9375rem;
+    color: rgb(var(--color-body));
+}
+
+/* ---- One gear item ---- */
+.ac .ac-conditions {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0.5rem;
+    margin-top: auto;
+    max-width: 29rem;
+}
+
+.ac .ac-conditions .ov-btn {
+    gap: 0.5rem;
+    min-height: 3rem;
+    font-size: 1rem;
+}
+
+.ac .ac-conditions svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}

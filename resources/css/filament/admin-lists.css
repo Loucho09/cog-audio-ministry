@@ -1,0 +1,873 @@
+/*
+ * Admin list pages (accounts Platinum S5): target docs/design/accounts-platinum/FINAL.md, picks 6.3, 7.4, 11.1, 13.3, 14.4, 17.3.
+ * Tool bar above the card, line-only card with compact rows, ring + name + second line, one row button, photo cards (gallery, team),
+ * empty lists, page numbers. Also the tables inside edit pages (gear loans, who is on duty).
+ *
+ * Only Filament's own classes and the few cog-* classes from App\Filament\Support (NameColumn, PhotoColumn, Ring) are styled; no Filament
+ * view is published. Imported by admin-skin.css, whose variables are used here. Tokens only: no hex, no gradients.
+ */
+
+/* ---- 1. Frame: no box around the tool bar and the page numbers; the line card is around the rows only ---- */
+.fi-ta-ctn:is(.fi-ta-ctn, .fi-ta-ctn-with-header) {
+    --cog-row-btn: 6.25rem; /* every row button in a list is this wide */
+
+    overflow: visible;
+    border-radius: 0;
+    background-color: transparent;
+    --tw-shadow: var(--cog-shadow-none);
+    --tw-ring-color: transparent;
+}
+
+/* A list with a longer label on some rows ("Mark brought back") gives all its row buttons that width. */
+.fi-ta-ctn:has(.cog-row-btn-wide) {
+    --cog-row-btn: 9.75rem;
+}
+
+.fi-ta-ctn .fi-ta-main .fi-ta-content-ctn,
+.fi-ta-ctn .fi-ta-main > .fi-ta-empty-state {
+    border: 1px solid var(--cog-line);
+    border-radius: var(--cog-radius);
+}
+
+.fi-ta-ctn .fi-ta-main .fi-ta-content-ctn:has(> .fi-ta-table) {
+    padding-inline: 0.875rem;
+}
+
+@media (min-width: 640px) {
+    .fi-ta-ctn .fi-ta-main .fi-ta-content-ctn:has(> .fi-ta-table) {
+        padding-inline: 1rem;
+    }
+}
+
+/* ---- 2. Tool bar: wide search, then Filters, columns, reorder and bulk actions. All the same height. ---- */
+.fi-ta-ctn .fi-ta-header-toolbar {
+    --cog-bar: 3rem;
+
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar > * {
+    display: contents; /* Filament's two groups become one row: bulk actions, search, Filters, columns, reorder */
+}
+
+.fi-ta-header-toolbar .fi-ta-search-field {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.fi-ta-header-toolbar > * > :not(.fi-ta-search-field) {
+    order: 1;
+}
+
+.fi-ta-header-toolbar > .fi-ta-actions > .fi-dropdown {
+    order: -1; /* bulk actions: they appear when a row is ticked */
+}
+
+.fi-ta-header-toolbar .fi-ta-search-field .fi-input-wrp {
+    min-height: var(--cog-bar);
+    padding-inline: 0.5rem;
+    border-radius: var(--cog-radius-pill);
+}
+
+.fi-ta-header-toolbar .fi-ta-search-field .fi-input {
+    min-height: calc(var(--cog-bar) - 2px);
+    font-size: 0.9375rem;
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar :is(.fi-btn, .fi-icon-btn):not(.fi-dropdown-panel *) {
+    min-height: var(--cog-bar);
+    margin: 0;
+    background-color: rgb(var(--color-surface));
+    box-shadow: inset 0 0 0 1px var(--cog-field-edge);
+    color: rgb(var(--color-text));
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar .fi-btn:not(.fi-dropdown-panel *) {
+    min-width: 7.5rem;
+    padding-inline: 1.125rem;
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar .fi-icon-btn:not(.fi-dropdown-panel *) {
+    width: var(--cog-bar);
+    height: var(--cog-bar);
+}
+
+.fi-ta-header-toolbar :is(.fi-btn, .fi-icon-btn):not(.fi-dropdown-panel *) .fi-icon {
+    color: rgb(var(--color-body));
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar :is(.fi-btn, .fi-icon-btn):not(.fi-dropdown-panel *, :disabled):hover {
+    background-color: rgb(var(--color-section));
+}
+
+/* Number of filters that are on: a filled blue dot on the corner of Filters. AdminPanelProvider::boot marks the button
+   `cog-filters-off` when no filter is on, because Filament shows the chip even for 0. */
+.fi-ta-header-toolbar :is(.fi-btn-badge-ctn, .fi-icon-btn-badge-ctn) .fi-badge {
+    --cog-badge-edge: transparent;
+    background-color: rgb(var(--color-button));
+    color: white;
+}
+
+.cog-filters-off .fi-btn-badge-ctn,
+.cog-filters-off .fi-icon-btn-badge-ctn {
+    display: none;
+}
+
+/* Phone: the search has its own row; the buttons share the next one. */
+@media (max-width: 639.98px) {
+    .fi-ta-header-toolbar .fi-ta-search-field {
+        order: -2;
+        flex-basis: 100%;
+    }
+
+    .fi-ta-header-toolbar > * > .fi-dropdown:not(.fi-ta-col-manager-dropdown) {
+        flex: 1 1 0;
+    }
+
+    .fi-ta-ctn .fi-ta-header-toolbar .fi-dropdown .fi-btn:not(.fi-dropdown-panel *) {
+        width: 100%;
+    }
+}
+
+/* Title of a table inside an edit page (loan history, assignments): above its card, with its button at the end. */
+.fi-ta-ctn .fi-ta-header {
+    padding: 0 0 0.75rem;
+    border: 0;
+}
+
+.fi-main .fi-ta-header-heading {
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgb(var(--color-text));
+}
+
+.fi-main .fi-ta-header-description {
+    font-size: 0.875rem;
+    color: rgb(var(--color-muted));
+}
+
+.fi-ta-header .fi-ta-actions .fi-btn {
+    min-width: 8rem;
+    min-height: 2.75rem;
+}
+
+/* ---- 3. Strips above the rows: filters that are on, ticked rows, reordering ---- */
+.fi-ta-ctn :is(.fi-ta-filter-indicators, .fi-ta-selection-indicator, .fi-ta-reorder-indicator) {
+    margin-bottom: 0.5rem;
+    padding: 0.375rem 1rem;
+    border: 0;
+    background-color: transparent;
+    color: rgb(var(--color-text));
+    font-size: 0.875rem;
+}
+
+.fi-ta-ctn .fi-ta-filter-indicators {
+    align-items: center;
+    padding-inline: 0.25rem;
+}
+
+.fi-ta-ctn .fi-ta-filter-indicators > :nth-child(1) {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.fi-ta-ctn .fi-ta-filter-indicators .fi-ta-filter-indicators-label {
+    color: rgb(var(--color-muted));
+    font-weight: 400;
+}
+
+.fi-ta-ctn .fi-ta-filter-indicators > .fi-icon-btn {
+    margin: 0;
+}
+
+.fi-ta-ctn :is(.fi-ta-selection-indicator, .fi-ta-reorder-indicator) {
+    align-items: center;
+    min-height: 2.75rem;
+    border: 1px solid rgb(var(--color-primary));
+    border-radius: var(--cog-radius-field);
+    background-color: rgb(var(--color-primary) / 0.06);
+}
+
+.fi-ta-ctn .fi-ta-selection-indicator {
+    flex-flow: row wrap;
+}
+
+/* ---- 4. Rows on tablet and PC: a table with columns ---- */
+.fi-ta-header-cell,
+.fi-ta-header-cell-label,
+.fi-ta-header-cell-sort-btn {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: rgb(var(--color-muted));
+}
+
+.fi-ta-table > thead > tr {
+    background-color: transparent;
+}
+
+.fi-ta-table > thead > tr > :is(.fi-ta-header-cell, .fi-ta-selection-cell, .fi-ta-actions-header-cell) {
+    padding: 0.625rem;
+}
+
+.fi-ta-table,
+.fi-ta-table > :is(thead, tbody),
+.fi-ta-table > :is(thead, tbody) > tr {
+    border-color: rgb(var(--color-text) / 0.15);
+}
+
+@media (min-width: 640px) {
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody {
+        white-space: normal; /* long text wraps, so the row button is never pushed out of the card */
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell) :is(.fi-ta-text, .cog-name) {
+        padding: 0.4375rem 0.625rem;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:first-child:not(.fi-ta-selection-cell) .cog-name {
+        padding-inline-start: 0;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell) .cog-name > .fi-ta-text {
+        padding: 0;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:is(.fi-ta-selection-cell, :has(> .fi-ta-actions), :has(.fi-ta-reorder-handle)) {
+        padding: 0.4375rem 0.625rem;
+    }
+
+    /* First and last column sit on the card's own padding. */
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > :is(thead, tbody) > tr > [class]:first-child:first-child {
+        padding-inline-start: 0;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > :is(thead, tbody) > tr > [class]:last-child:last-child {
+        padding-inline-end: 0;
+    }
+
+    .fi-ta-cell:has(> .fi-ta-cell-content > .fi-ta-col > .cog-name) {
+        min-width: 11rem;
+    }
+
+    /* Dates, times and status words stay on one line. */
+    .fi-ta-table .fi-ta-cell :is(.fi-badge, .cog-mono:not(.fi-wrapped)) {
+        white-space: nowrap;
+    }
+}
+
+.fi-ta-table .fi-ta-cell .fi-ta-text-item,
+.fi-ta-record .fi-ta-text-item {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+}
+
+.fi-ta-table .fi-ta-cell .cog-mono .fi-ta-text-item,
+.fi-ta-table .fi-ta-cell .cog-mono.fi-ta-text-item {
+    font-size: 0.8125rem;
+}
+
+.fi-ta-table .fi-ta-cell .fi-ta-text-item:not(.fi-color, .cog-name *, :has(.fi-badge)) {
+    color: rgb(var(--color-body));
+}
+
+.fi-main :is(.fi-ta-placeholder, .fi-in-placeholder) {
+    color: rgb(var(--color-muted));
+}
+
+.fi-ta-table .fi-ta-text-description,
+.fi-ta-record .fi-ta-text-description {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: rgb(var(--color-muted));
+}
+
+.fi-ta-ctn .fi-ta-row:hover,
+.fi-ta-ctn .fi-ta-row.fi-clickable:hover {
+    background-color: rgb(var(--color-text) / 0.03);
+}
+
+.fi-ta-ctn .fi-ta-row.fi-selected,
+.fi-ta-ctn .fi-ta-row.fi-selected:hover {
+    background-color: rgb(var(--color-primary) / 0.05); /* more than this and blue words in the row drop below 4.5:1 */
+}
+
+/* A row tells where a click goes: the name is underlined, like the links on the Overview. */
+.fi-ta-row.fi-clickable:hover .cog-name .fi-ta-text-item,
+.fi-ta-record.fi-clickable:hover .cog-name .fi-ta-text-item {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+/* ---- 5. Ring, name, second line (App\Filament\Support\NameColumn) ---- */
+.cog-ring {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.625rem;
+    height: 2.625rem;
+    border: 1.5px solid rgb(var(--color-primary));
+    border-radius: var(--cog-radius-pill);
+    color: var(--cog-accent-text);
+}
+
+.cog-ring .fi-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: currentColor;
+}
+
+.cog-ring-text {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.cog-name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.cog-name > .fi-ta-text {
+    min-width: 0;
+}
+
+.cog-name > .fi-ta-text.fi-ta-text-has-descriptions:not(.fi-ta-text-has-badges) {
+    row-gap: 0.0625rem;
+}
+
+.cog-name .fi-ta-text-item {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.cog-name .fi-ta-text-description {
+    overflow-wrap: anywhere;
+}
+
+.cog-detail:not(:first-child)::before {
+    content: '\00a0\00b7  '; /* the dot stays at the end of a line, never at the start of the next */
+}
+
+@media (min-width: 640px) {
+    .cog-below-sm {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .cog-below-md {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .cog-from-md {
+        display: none;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .cog-from-lg {
+        display: none;
+    }
+}
+
+@media (min-width: 1024px) {
+    .cog-below-lg {
+        display: none;
+    }
+}
+
+@media (min-width: 1280px) {
+    .cog-below-xl {
+        display: none;
+    }
+}
+
+/* ---- 6. Row buttons: one per row, all the same size; the rest is in the menu beside it ---- */
+:is(.fi-ta-row, .fi-ta-record) .fi-ta-actions {
+    --cog-row-menu: 2.5rem;
+
+    gap: 0.25rem;
+}
+
+:is(.fi-ta-row, .fi-ta-record) .fi-ta-actions > .fi-btn {
+    width: var(--cog-row-btn);
+    min-height: 2.5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+:is(.fi-ta-row, .fi-ta-record) .fi-ta-actions > .fi-dropdown,
+:is(.fi-ta-row, .fi-ta-record) .fi-ta-actions > .fi-dropdown > .fi-dropdown-trigger > .fi-icon-btn {
+    width: var(--cog-row-menu);
+    height: var(--cog-row-menu);
+    margin: 0;
+}
+
+:is(.fi-ta-row, .fi-ta-record) .fi-ta-actions .fi-dropdown-trigger > .fi-icon-btn {
+    color: rgb(var(--color-text));
+}
+
+:is(.fi-ta-row, .fi-ta-record) .fi-ta-actions .fi-dropdown-trigger > .fi-icon-btn:hover {
+    background-color: rgb(var(--color-text) / 0.06);
+}
+
+/* A row without a menu keeps its place empty, so the buttons of all rows stay in one line. */
+.fi-ta-records:has(.fi-ta-actions > .fi-dropdown) .fi-ta-actions:not(:has(> .fi-dropdown)) {
+    padding-inline-end: calc(var(--cog-row-menu) + 0.25rem);
+}
+
+@media (max-width: 1023.98px) {
+    :is(.fi-ta-row, .fi-ta-record) .fi-ta-actions {
+        --cog-row-menu: 2.75rem;
+    }
+
+    :is(.fi-ta-row, .fi-ta-record) .fi-ta-actions > .fi-btn {
+        min-height: 2.75rem;
+    }
+}
+
+/* ---- 7. Rows on phones: ring, name, second line; under them the status word and the row button ---- */
+/* Every table is ->stackedOnMobile() (AdminPanelProvider::boot). Columns that have no room here are in the second line. */
+@media (max-width: 639.98px) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row:not(.fi-collapsed) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.75rem 0;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-cell {
+        min-width: 0;
+        padding: 0;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-cell:has(.cog-name) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    /* Status word under the name. Two of them (Main, Account exists) wrap in the same cell row. */
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-cell:not(:has(.cog-name), :has(> .fi-ta-actions), .fi-ta-selection-cell) {
+        grid-column: 1;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-cell:has(> .fi-ta-actions) {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-cell > .fi-ta-actions {
+        flex-wrap: nowrap;
+        gap: 0.25rem;
+    }
+
+    /* Tick box: top right corner; the name leaves room for it. */
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row > td.fi-ta-selection-cell {
+        position: absolute;
+        top: 0.75rem;
+        inset-inline-end: 0;
+        width: auto;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row:has(> td.fi-ta-selection-cell) .cog-name {
+        padding-inline-end: 2.25rem;
+    }
+
+    /* Read out, not seen: what a value is ("Status"). */
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* "Sort by" and "select all" above the rows. */
+    .fi-ta-ctn .fi-ta-table-stacked-header-row .fi-ta-table-stacked-header-cell {
+        padding: 0.625rem 0;
+        background-color: transparent;
+    }
+}
+
+.fi-ta-ctn :is(.fi-ta-table-stacked-sorting, .fi-ta-sorting-settings) .fi-input-wrp {
+    border-radius: var(--cog-radius-pill);
+}
+
+/* ---- 8. Photo cards: gallery and team (App\Filament\Support\PhotoColumn, Filament's own content grid) ---- */
+.fi-ta-ctn .fi-ta-content-ctn:has(.fi-ta-content-grid) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+}
+
+.fi-ta-content-ctn .fi-ta-content-header {
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background-color: transparent;
+}
+
+.fi-ta-content-ctn .fi-ta-content-header .fi-ta-sorting-settings {
+    padding: 0 0 0.5rem;
+}
+
+.fi-ta-content-ctn .fi-ta-content-header .fi-ta-page-checkbox {
+    margin: 0 0 0.5rem;
+}
+
+.fi-ta-content-ctn .fi-ta-content.fi-ta-content-grid {
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+}
+
+@media (min-width: 1024px) {
+    .fi-ta-content-ctn .fi-ta-content.fi-ta-content-grid {
+        gap: 0.625rem;
+    }
+}
+
+.fi-ta-content-ctn .fi-ta-content.fi-ta-content-grid .fi-ta-record {
+    overflow: clip; /* the photo follows the round corners; the row menu is drawn outside by Filament (fixed), so it is not cut */
+    padding: 0;
+    border: 1px solid var(--cog-line);
+    border-radius: var(--cog-radius);
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.fi-ta-content-ctn .fi-ta-content.fi-ta-content-grid .fi-ta-record.fi-selected {
+    border-color: rgb(var(--color-primary));
+    background-color: rgb(var(--color-primary) / 0.05);
+}
+
+.fi-ta-content-grid .fi-ta-record .fi-ta-record-content-ctn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 100%;
+    padding: 0;
+}
+
+.fi-ta-content-grid .fi-ta-record .fi-ta-record-content-ctn > :first-child {
+    display: flex;
+}
+
+.fi-ta-content.fi-ta-content-grid .fi-ta-record .fi-ta-record-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0;
+    text-align: start;
+}
+
+.fi-ta-record-content .cog-photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    background-color: rgb(var(--color-section));
+}
+
+.fi-ta-record-content .cog-photo .cog-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: rgb(var(--color-section));
+}
+
+.cog-photo .cog-ring {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.375rem;
+}
+
+.cog-photo .cog-ring .fi-icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+.fi-ta-record-content .cog-name {
+    padding: 0.75rem 1rem 0;
+}
+
+.fi-ta-record-content .fi-ta-text:not(.cog-name > *) {
+    padding: 0.0625rem 1rem 0;
+    font-size: 0.875rem;
+}
+
+.fi-ta-record-content .fi-ta-text-has-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.fi-ta-record .fi-ta-record-content-ctn > .fi-ta-actions {
+    padding: 0.75rem 1rem 0.875rem;
+}
+
+.fi-ta-content-grid .fi-ta-record .fi-ta-actions > .fi-btn {
+    flex: 1;
+    width: auto;
+}
+
+/* Tick box and reorder handle: on the photo, on a solid round plate. */
+.fi-ta-content-ctn .fi-ta-content.fi-ta-content-grid .fi-ta-record > .fi-ta-record-checkbox {
+    position: absolute;
+    z-index: 1;
+    top: 0.875rem;
+    inset-inline-start: 0.875rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+}
+
+.fi-ta-content-ctn .fi-ta-content.fi-ta-content-grid .fi-ta-record > .fi-ta-reorder-handle {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    inset-inline-start: 0.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-text));
+}
+
+/* ---- 9. Empty lists ---- */
+.fi-ta-ctn .fi-ta-empty-state {
+    padding: 2.25rem 1.25rem;
+}
+
+.fi-ta-empty-state .fi-ta-empty-state-icon-bg,
+.fi-empty-state .fi-empty-state-icon-bg {
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    margin-bottom: 0.875rem;
+    padding: 0;
+    border: 1.5px solid rgb(var(--color-primary));
+    border-radius: var(--cog-radius-pill);
+    background-color: transparent;
+}
+
+.fi-ta-empty-state .fi-ta-empty-state-icon-bg .fi-icon,
+.fi-empty-state .fi-empty-state-icon-bg .fi-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--cog-accent-text);
+}
+
+.fi-ta-empty-state .fi-ta-empty-state-heading,
+.fi-empty-state .fi-empty-state-heading {
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgb(var(--color-text));
+}
+
+.fi-ta-empty-state .fi-ta-empty-state-description,
+.fi-empty-state .fi-empty-state-description {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    color: rgb(var(--color-body));
+    text-wrap: balance;
+}
+
+.fi-ta-empty-state .fi-ta-actions,
+.fi-empty-state .fi-ac {
+    margin-top: 1rem;
+}
+
+.fi-ta-empty-state .fi-ta-actions .fi-btn {
+    min-width: 11rem;
+    min-height: 2.75rem;
+}
+
+/* ---- 10. Tabs (All, Pending ...): one pill bar; on phones and tablets they wrap instead of scrolling ---- */
+.fi-tabs {
+    margin-inline: 0;
+    max-width: 100%;
+    scrollbar-width: none;
+}
+
+.fi-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+@media (max-width: 1279.98px) {
+    .fi-tabs {
+        overflow-x: visible;
+        flex-wrap: wrap;
+    }
+}
+
+/* ---- 11. Under the rows: how many, per page, page numbers ---- */
+.fi-ta-ctn .fi-pagination {
+    margin-top: 0.5rem;
+    padding: 0 0.25rem;
+    border: 0;
+}
+
+.fi-pagination-overview {
+    color: rgb(var(--color-body));
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp {
+    border-radius: var(--cog-radius-pill);
+}
+
+.fi-pagination .fi-pagination-items {
+    gap: 0.25rem;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.fi-pagination .fi-pagination-item {
+    border-inline-width: 0;
+}
+
+.fi-pagination .fi-pagination-item-btn {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    justify-content: center;
+}
+
+.fi-pagination .fi-pagination-item-btn:enabled:not(.fi-disabled):hover {
+    background-color: rgb(var(--color-text) / 0.05);
+}
+
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background-color: rgb(var(--color-text));
+}
+
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-label {
+    color: rgb(var(--color-background));
+}
+
+@media (max-width: 1023.98px) {
+    .fi-pagination :is(.fi-btn, .fi-pagination-item-btn, .fi-input-wrp) {
+        min-height: 2.75rem;
+    }
+
+    .fi-pagination .fi-pagination-item-btn {
+        min-width: 2.75rem;
+    }
+}
+
+/* ---- 12. Small controls on touch screens: the part you can tap is 44px tall, the look stays small ---- */
+@media (max-width: 1023.98px) {
+    .fi-ta-header-cell-sort-btn,
+    .fi-main .fi-toggle,
+    .fi-ta-filter-indicators .fi-badge-delete-btn {
+        position: relative;
+    }
+
+    .fi-ta-header-cell-sort-btn::before,
+    .fi-main .fi-toggle::before,
+    .fi-ta-filter-indicators .fi-badge-delete-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 2.75rem);
+        height: 2.75rem;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* ---- 13. Selected rows, empty tables, floating panels ---- */
+
+/* Selected: tint and tick say it. No bar on the edge (it crossed the tick box and the ring); the tint runs a little past the row. */
+.fi-ta-ctn .fi-ta-row.fi-selected > :is(td, .fi-ta-cell) {
+    box-shadow: none;
+}
+
+.fi-ta-ctn .fi-ta-table .fi-ta-row.fi-selected::before {
+    content: none;
+}
+
+.fi-ta-ctn .fi-ta-row.fi-selected {
+    box-shadow: -0.5rem 0 0 rgb(var(--color-primary) / 0.05), 0.5rem 0 0 rgb(var(--color-primary) / 0.05);
+}
+
+/* Two status words in one cell (Posted, Pinned) go under each other when they do not fit. */
+.fi-ta-row .fi-ta-text-has-badges {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+/* Nothing to show: no headings, "Sort by" or tick box above the empty card. */
+.fi-ta-main:has(> .fi-ta-empty-state) > .fi-ta-content-ctn {
+    display: none;
+}
+
+/* Tabs, tool bar and list: one 8px rhythm. */
+.fi-resource-list-records-page .fi-page-content > .fi-sc {
+    gap: 0.5rem;
+}
+
+/* Menu items are read in full: a long one takes two lines. */
+.fi-dropdown-list-item .fi-dropdown-list-item-label {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+}
+
+/* Filter and column panels: the button fills the panel; Reset is not a dangerous action, so it is blue. */
+.fi-ta-ctn .fi-dropdown-panel :is(.fi-ta-filters-actions-ctn, .fi-ta-col-manager-actions-ctn) .fi-btn {
+    width: 100%;
+    min-height: 2.75rem;
+}
+
+.fi-ta-ctn :is(.fi-ta-filters, .fi-ta-col-manager, .fi-ta-selection-indicator) .fi-link.fi-color-danger {
+    color: var(--cog-accent-text);
+}
+
+@media (max-width: 479.98px) {
+    /* The panel is as wide as the screen allows, with the page margin on both sides. */
+    .fi-ta-filters-dropdown > .fi-dropdown-panel {
+        margin-inline-start: 1rem;
+    }
+
+    /* "Mark brought back" in two lines leaves room for the status beside it. */
+    .fi-ta-ctn:has(.cog-row-btn-wide) {
+        --cog-row-btn: 6.75rem;
+    }
+
+    .fi-ta-ctn .fi-ta-row .fi-ta-actions > .cog-row-btn-wide {
+        padding-inline: 0.5rem;
+        line-height: 1.15;
+        white-space: normal;
+    }
+
+    .fi-ta-ctn:has(.cog-row-btn-wide) .fi-ta-row .fi-badge {
+        padding-inline: 0.375rem;
+    }
+
+    .fi-ta-row .cog-row-btn-wide > .fi-icon {
+        display: none;
+    }
+}

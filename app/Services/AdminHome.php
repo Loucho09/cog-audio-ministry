@@ -54,7 +54,7 @@ class AdminHome
 
             return [
                 'id' => $pin->id,
-                'where' => $pin->branch?->name ? mb_strtoupper($pin->branch->name) : __('terms.home.all_branches_caps'),
+                'where' => $pin->branch?->name ?? __('terms.inbox.all_branches'),
                 'global' => $pin->branch_id === null,
                 'title' => $pin->title,
                 'excerpt' => Str::limit((string) $pin->body, 140),
@@ -93,7 +93,7 @@ class AdminHome
     }
 
     /**
-     * The admin shell (PC sidebar, tablet rail, phone bottom menu) for any admin page: the /admin home, /dashboard, the week board.
+     * The admin shell (x-admin-nav: top row, bottom bar) for any admin page: the /admin home, /dashboard, the week board.
      * $current = the menu item to mark active (overview | board). $branch must already be authorized for $admin
      * (AdminOverview::branchFor, or the week board's own branch check).
      *
