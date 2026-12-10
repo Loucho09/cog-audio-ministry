@@ -1,0 +1,10 @@
+/*
+ * The shared look of every signed-in account page: Platinum colors, the menu, the page title, cards, rows and buttons. Loaded by
+ * layouts/app and x-admin-layout BEFORE app.css, so the Tailwind base and utilities in app.css win exactly as when this was one file.
+ * Public pages (homepage, login, join, error pages) never load it. The Filament panel and the gear stickers import the same four files
+ * through filament/admin-skin.css. Page-only parts: member-home.css, account-pages.css, roster.css.
+ */
+@import './admin-platinum.css';
+@import './admin-menu.css';
+@import './admin-head.css';
+@import './admin-overview.css';

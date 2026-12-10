@@ -1,0 +1,377 @@
+/*
+ * Admin create / edit / view pages (accounts Platinum S5): target docs/design/accounts-platinum/FINAL.md, picks 6.3, 7.4, 8.6, 15.1.
+ * Line-only section cards, white pill fields, labels on top, equal buttons at the end with Save first. Styled through Filament's classes
+ * only. Imported by admin-skin.css (its variables are used here; the field boxes themselves are in its section 6). Tokens only.
+ */
+
+/* ---- 1. Section cards, labels, footer buttons ---- */
+
+/* Section cards: heading like the cards on the Overview, no header icon, no line under it. */
+.fi-main .fi-section-header > .fi-icon {
+    display: none;
+}
+
+.fi-main .fi-section-header-heading {
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.fi-main .fi-section-header-description {
+    color: rgb(var(--color-muted));
+    font-size: 0.875rem;
+}
+
+.fi-main .fi-section:not(.fi-section-not-contained, .fi-aside) > .fi-section-header {
+    padding-bottom: 0;
+}
+
+.fi-main .fi-section .fi-section-content-ctn {
+    border-top: 0;
+}
+
+/* PC: the cards beside each other (form and summary) end at the same height. */
+@media (min-width: 1024px) {
+    .fi-main .fi-sc-form :is(.fi-grid-col, .fi-sc-component, .fi-sc-component > div:not([class]), .fi-sc-section):has(> * .fi-section:not(.fi-section-not-contained)),
+    .fi-main .fi-sc-form .fi-sc-section:has(> .fi-section) {
+        display: grid;
+    }
+}
+
+/* Labels on top, never beside the field (also when a field asks for an inline label). */
+.fi-fo-field.fi-fo-field-has-inline-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.fi-fo-field-label-content {
+    color: rgb(var(--color-text));
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.fi-fo-field-label-required-mark {
+    color: rgb(var(--color-live));
+}
+
+/* Helper text under a field: small and muted. */
+.fi-fo-field [id$='-helper-text'] .fi-sc-text,
+.fi-fo-field [id$='-helper-text'] {
+    color: rgb(var(--color-muted));
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+/* Read-only fields sit on the page color. */
+.fi-input-wrp.fi-disabled,
+.fi-input-wrp:has(.fi-input:disabled) {
+    background-color: rgb(var(--color-background));
+}
+
+.fi-input-wrp.fi-disabled .fi-input,
+.fi-input-wrp .fi-input:disabled {
+    color: rgb(var(--color-body));
+    -webkit-text-fill-color: rgb(var(--color-body));
+}
+
+.fi-input-wrp .fi-input::placeholder {
+    color: rgb(var(--color-muted));
+}
+
+/* Prefix icons inside inputs: muted, never louder than the text. */
+.fi-input-wrp-prefix .fi-icon,
+.fi-input-wrp-suffix .fi-icon {
+    color: rgb(var(--color-muted));
+}
+
+/* Dates and times are readouts: mono. */
+.fi-fo-date-time-picker .fi-input,
+.fi-fo-date-time-picker-display-text-input,
+input.fi-input[type='date'],
+input.fi-input[type='time'],
+input.fi-input[type='datetime-local'] {
+    font-family: var(--font-family-mono), ui-monospace, monospace;
+    font-size: 0.875rem;
+    letter-spacing: 0.01em;
+}
+
+.fi-fo-repeater-item-header {
+    border-color: rgb(var(--color-border));
+}
+
+/* Save / Cancel under the form: one row, all the same width and height, Save first and filled (its arrow on PC: ../admin-head.css). */
+.fi-main .fi-sc-form .fi-sc-actions .fi-ac {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(9rem, 1fr);
+    align-items: stretch;
+    gap: 0.625rem;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.fi-main .fi-sc-form .fi-sc-actions .fi-btn {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.375rem 1.125rem;
+    line-height: 1.25;
+}
+
+/* Phone (below 640px): the buttons stay in view above the bottom bar, Save first (tablet: normal flow, the page padding clears the
+   bar). The band is solid, in
+   the page color, because the form scrolls under it. A form in one card: the band is the card's footer (card width, round bottom
+   corners). A form made of section cards: the band spans the page (section 16 phone padding 1rem). */
+@media (max-width: 639px) {
+    .fi-main .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
+        position: sticky;
+        bottom: calc(4rem + env(safe-area-inset-bottom)); /* 1px under the bottom bar's edge: no form text in between */
+        z-index: 10;
+        margin: 0 -1.25rem -1.25rem;
+        padding: 0.75rem 1.25rem 1.75rem; /* the + button rises 26px above the bar */
+        border-top: 1px solid rgb(var(--color-border));
+        border-radius: 0 0 var(--cog-radius) var(--cog-radius);
+        background-color: rgb(var(--color-background));
+    }
+
+    .fi-main .fi-sc-form:has(.fi-sc-section .fi-section:not(.fi-section-not-contained)) > .fi-grid:last-child:has(.fi-sc-actions) {
+        margin: 0 -1rem;
+        padding: 0.75rem 1rem 1.75rem;
+        border-radius: 0;
+        background-color: rgb(var(--color-background));
+    }
+
+    /* The buttons fill the row and share it equally; a long label takes two lines. */
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac {
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    /* Three buttons (create pages): Save gets its own full row, the other two share the next one. */
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac:has(> :nth-child(3)) {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-ac:has(> :nth-child(3)) > .fi-btn.fi-color-primary:not(.fi-outlined) {
+        grid-column: 1 / -1;
+    }
+
+    .fi-main .fi-sc-form .fi-sc-actions .fi-btn {
+        padding-inline: 0.75rem;
+    }
+}
+
+/* Delete in the edit header: outline red (DeleteAction is ->outlined() in AdminPanelProvider::boot), never filled. */
+.fi-btn.fi-outlined.fi-color-danger {
+    --tw-ring-color: rgb(var(--color-live) / 0.7);
+    color: rgb(var(--color-live));
+}
+
+.fi-btn.fi-outlined.fi-color-danger:not(.fi-disabled):not([disabled]):hover {
+    background-color: rgb(var(--color-live-tint) / 0.35);
+}
+
+.dark .fi-btn.fi-outlined.fi-color-danger:not(.fi-disabled):not([disabled]):hover {
+    background-color: rgb(var(--color-live-tint) / 0.25);
+}
+
+/* ---- Switch knobs (step 4 UI pass): flat, and the ink colour in dark mode (navy), never pure white -------------------- */
+/* Same look as the member Settings / Profile switches (bg-white, dark:bg-text). */
+.fi-toggle > div {
+    box-shadow: none;
+}
+
+.dark .fi-toggle > div {
+    background-color: rgb(var(--color-text));
+}
+
+/* ---- 2. Fields, uploads, repeaters, read-only details, errors ---- */
+
+/* Phone: 16px text in every field so iOS never zooms in on focus (mono dates too, which section 15 sets to 14px). */
+@media (max-width: 639px) {
+    .fi-main .fi-input-wrp .fi-input,
+    .fi-main .fi-input-wrp textarea,
+    .fi-main .fi-input-wrp select,
+    .fi-main .fi-select-input-btn,
+    .fi-main .fi-select-input-value-label,
+    .fi-main .fi-select-input-placeholder,
+    .fi-main .fi-fo-date-time-picker-display-text-input,
+    .fi-main input.fi-input[type='date'],
+    .fi-main input.fi-input[type='time'],
+    .fi-main input.fi-input[type='datetime-local'],
+    .fi-dropdown-panel input,
+    .fi-select-input-search-ctn input,
+    .fi-modal .fi-input-wrp .fi-input,
+    .fi-modal .fi-input-wrp textarea {
+        font-size: 1rem;
+    }
+}
+
+/* Section cards: roomier header, and the read-only "View" form (events) sits in one card like the edit form. */
+.fi-main .fi-section-header {
+    row-gap: 0.25rem;
+}
+
+.fi-resource-view-record-page .fi-page-content > .fi-grid > .fi-grid-col > .fi-sc-component > .fi-grid:has(.fi-fo-field):not(:has(.fi-section, .fi-ta-ctn)) {
+    padding: 1.25rem;
+    border: 1px solid var(--cog-line);
+    border-radius: var(--cog-radius);
+}
+
+/* Fieldsets: an inner tile with a small heading. */
+.fi-main .fi-fieldset:not(.fi-fieldset-not-contained) {
+    border-color: rgb(var(--color-border));
+    border-radius: var(--cog-radius-inner);
+}
+
+.fi-main .fi-fieldset > legend {
+    color: rgb(var(--color-text));
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+/* Validation: the field's message and edge in LIVE red ("problem" colour), never Filament's bright red. */
+.fi-fo-field .fi-fo-field-wrp-error-message,
+.fi-fo-file-upload-error-message {
+    color: rgb(var(--color-live));
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.fi-input-wrp.fi-invalid,
+.fi-input-wrp.fi-invalid:focus-within {
+    --tw-ring-color: rgb(var(--color-live));
+}
+
+.fi-fo-field:has(.fi-fo-field-wrp-error-message) .fi-fo-field-label-content {
+    color: rgb(var(--color-live));
+}
+
+/* Switches: on = the brand `button` blue, like the member Settings switches. */
+.fi-toggle.fi-toggle-on.fi-color-primary {
+    background-color: rgb(var(--color-button));
+}
+
+.fi-toggle:focus-visible {
+    --tw-ring-color: rgb(var(--color-primary));
+}
+
+/* Radio and choice buttons: ink text, primary dot / filled choice. */
+.fi-fo-radio-label-text {
+    color: rgb(var(--color-text));
+    font-weight: 500;
+}
+
+.fi-fo-radio-label-description {
+    color: rgb(var(--color-muted));
+}
+
+.fi-main .fi-radio-input:checked,
+.fi-main .fi-checkbox-input:checked {
+    background-color: rgb(var(--color-button));
+}
+
+/* File upload (gallery photo, team face): a dashed drop zone on the page colour; "Browse" is a primary link. */
+.fi-fo-file-upload .filepond--root {
+    border-radius: var(--cog-radius-inner);
+    background-color: rgb(var(--color-background));
+    --tw-ring-color: transparent;
+    outline: 1.5px dashed rgb(var(--color-control));
+    outline-offset: -1.5px;
+}
+
+.fi-fo-file-upload .filepond--root:hover {
+    outline-color: rgb(var(--color-primary));
+}
+
+.fi-fo-file-upload .filepond--panel-root {
+    border-radius: var(--cog-radius-inner);
+}
+
+.fi-fo-file-upload .filepond--drop-label {
+    min-height: 5.5rem;
+    color: rgb(var(--color-body));
+}
+
+.fi-fo-file-upload .filepond--drop-label label {
+    font-size: 0.9375rem;
+}
+
+.fi-fo-file-upload .filepond--label-action {
+    color: rgb(var(--color-primary-dark));
+    font-weight: 600;
+    text-decoration-color: rgb(var(--color-primary) / 0.5);
+}
+
+.dark .fi-fo-file-upload .filepond--label-action {
+    color: rgb(var(--color-primary));
+}
+
+.fi-fo-file-upload .filepond--item-panel {
+    border-radius: var(--cog-radius-inner);
+}
+
+.fi-fo-field:has(.fi-fo-file-upload-error-message) .filepond--root {
+    outline-color: rgb(var(--color-live));
+}
+
+/* Repeater rows (event spots, service duty roles): tiles on the page colour (section 3), so the white fields stand out; the header
+   holds the move / delete icons; delete is LIVE red. */
+.fi-fo-repeater-item-header {
+    padding-block: 0.375rem;
+}
+
+.fi-fo-repeater-item-header-label {
+    color: rgb(var(--color-text));
+    font-weight: 600;
+}
+
+.fi-fo-repeater-item-header .fi-icon-btn.fi-color-danger {
+    color: rgb(var(--color-live));
+}
+
+.fi-fo-repeater-item-header .fi-icon-btn.fi-color-danger:hover {
+    background-color: rgb(var(--color-live-tint) / 0.6);
+}
+
+.fi-fo-repeater-add .fi-btn {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+}
+
+/* Read-only details (summary cards, join application view): small muted label, value in the ink color. */
+.fi-main .fi-in-entry-label {
+    color: rgb(var(--color-muted));
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.fi-main .fi-in-entry .fi-in-text-item {
+    color: rgb(var(--color-text));
+    font-size: 0.9375rem;
+}
+
+.fi-main .fi-in-entry .fi-in-text-item .fi-icon {
+    color: rgb(var(--color-muted));
+}
+
+.fi-main .fi-in-image img {
+    border-radius: var(--cog-radius-inner);
+}
+
+/* Relation managers under an edit / view page (gear loan history, who is on duty): a little air above the table card. */
+.fi-main .fi-page-content > .fi-resource-relation-manager,
+.fi-main .fi-page-content .fi-resource-relation-manager {
+    margin-top: 0.5rem;
+}
+
+/* Form footer on tablet and PC: the actions read as the card's footer (hairline above) in a one-card form. */
+@media (min-width: 640px) {
+    .fi-main .fi-sc-form:not(.fi-modal *):not(:has(.fi-sc-section .fi-section:not(.fi-section-not-contained))) > .fi-grid:last-child:has(.fi-sc-actions) {
+        padding-top: 1.25rem;
+        border-top: 1px solid rgb(var(--color-border));
+    }
+}

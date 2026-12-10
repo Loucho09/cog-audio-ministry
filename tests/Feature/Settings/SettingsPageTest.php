@@ -31,7 +31,7 @@ test('each role opens settings and saves every section', function (string $role)
     $this->actingAs($user)->get('/settings')
         ->assertOk()
         ->assertSee('Settings')
-        ->assertSee('CH 01 — LANGUAGE')
+        ->assertSee('Used for the app and the emails we send you.')
         ->assertSee('Same as my device')
         ->assertSee('Cover requests')
         ->assertSee(route('profile.edit'));

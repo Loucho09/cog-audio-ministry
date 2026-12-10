@@ -8,7 +8,6 @@ return [
     'link' => 'Settings',
 
     'language' => [
-        'label' => 'CH 01 — LANGUAGE',
         'heading' => 'Language',
         'hint' => 'Used for the app and the emails we send you.',
         'en' => 'English',
@@ -16,7 +15,6 @@ return [
     ],
 
     'appearance' => [
-        'label' => 'CH 02 — APPEARANCE',
         'heading' => 'Appearance',
         'hint' => 'Follows you on every phone and computer you sign in on.',
         'system' => 'Same as my device',
@@ -25,7 +23,6 @@ return [
     ],
 
     'emails' => [
-        'label' => 'CH 03 — EMAILS',
         'heading' => 'Emails',
         'hint' => 'You always see updates in the app (the bell). Emails about your password and account are always sent.',
         'duty' => 'New duties and replies',
@@ -41,14 +38,12 @@ return [
     ],
 
     'account' => [
-        'label' => 'CH 04 — ACCOUNT',
         'heading' => 'Name, email and password',
         'hint' => 'Change these on your profile page.',
         'link' => 'Open profile',
     ],
 
     'contact' => [
-        'label' => 'CH 05 — CONTACT',
         'heading' => 'Contact number',
         'intro' => 'Optional. Your branch admin and the ministry head can see it so they can reach you about duties. We never send texts and it is not used to sign in.',
         'current' => 'Saved number',

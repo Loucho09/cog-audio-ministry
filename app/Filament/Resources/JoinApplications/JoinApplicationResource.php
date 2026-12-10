@@ -8,6 +8,9 @@ use App\Exceptions\JoinApplicationReviewException;
 use App\Filament\Resources\JoinApplications\Pages\ListJoinApplications;
 use App\Filament\Resources\JoinApplications\Pages\ViewJoinApplication;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Models\User;
@@ -31,6 +34,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use WeakMap;
 
 class JoinApplicationResource extends Resource
 {
@@ -104,21 +108,12 @@ class JoinApplicationResource extends Resource
         return 'warning';
     }
 
-    public static function statusColor(?string $state): string
+    public static function statusLook(?string $state): StatusLook
     {
         return match ($state) {
-            JoinApplication::STATUS_APPROVED => 'success',
-            JoinApplication::STATUS_REJECTED => 'danger',
-            default => 'warning',
-        };
-    }
-
-    public static function statusIcon(?string $state): Heroicon
-    {
-        return match ($state) {
-            JoinApplication::STATUS_APPROVED => Heroicon::OutlinedCheckCircle,
-            JoinApplication::STATUS_REJECTED => Heroicon::OutlinedXCircle,
-            default => Heroicon::OutlinedClock,
+            JoinApplication::STATUS_APPROVED => StatusLook::Good,
+            JoinApplication::STATUS_REJECTED => StatusLook::Problem,
+            default => StatusLook::NeedsYou,
         };
     }
 
@@ -258,11 +253,8 @@ class JoinApplicationResource extends Resource
                         ->description('What was decided, and by whom.')
                         ->columns(2)
                         ->schema([
-                            TextEntry::make('status')
-                                ->badge()
-                                ->formatStateUsing(fn (string $state) => Str::headline($state))
-                                ->color(fn (string $state) => self::statusColor($state))
-                                ->icon(fn (string $state) => self::statusIcon($state)),
+                            StatusLook::pill(TextEntry::make('status'), fn (string $state) => self::statusLook($state))
+                                ->formatStateUsing(fn (string $state) => Str::headline($state)),
                             TextEntry::make('waiting')
                                 ->hiddenLabel()
                                 ->color('gray')
@@ -310,13 +302,10 @@ class JoinApplicationResource extends Resource
                     ->icon(Heroicon::OutlinedEnvelope)
                     ->copyable()
                     ->state(fn (JoinApplication $record) => $record->email),
-                TextEntry::make('summary_status')
+                StatusLook::pill(TextEntry::make('summary_status'), fn (string $state) => self::statusLook($state))
                     ->label('Status')
-                    ->badge()
                     ->state(fn (JoinApplication $record) => $record->status)
-                    ->formatStateUsing(fn (string $state) => Str::headline($state))
-                    ->color(fn (string $state) => self::statusColor($state))
-                    ->icon(fn (string $state) => self::statusIcon($state)),
+                    ->formatStateUsing(fn (string $state) => Str::headline($state)),
                 TextEntry::make('summary_branch')
                     ->label('Branch')
                     ->icon(Heroicon::OutlinedBuildingLibrary)
@@ -330,10 +319,19 @@ class JoinApplicationResource extends Resource
             ]);
     }
 
+    /** @var WeakMap<JoinApplication, bool>|null answers of emailHasAccount(), so a row asks the database once, not per column */
+    private static ?WeakMap $accounts = null;
+
     /** True when a user already uses the applicant's email (admins should reject, not approve). */
     public static function emailHasAccount(JoinApplication $record): bool
     {
-        return $record->isPending() && User::query()->where('email', $record->email)->exists();
+        if (! $record->isPending()) {
+            return false;
+        }
+
+        self::$accounts ??= new WeakMap;
+
+        return self::$accounts[$record] ??= User::query()->where('email', $record->email)->exists();
     }
 
     public static function table(Table $table): Table
@@ -342,36 +340,37 @@ class JoinApplicationResource extends Resource
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
-                TextColumn::make('full_name')
+                NameColumn::make('full_name')
                     ->label('Name')
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (JoinApplication $record) => $record->email)
+                    ->person()
+                    ->details(fn (JoinApplication $record) => [
+                        $record->email,
+                        ['lg', self::emailHasAccount($record) ? 'Account exists' : null],
+                        ['lg', self::isSuperAdmin() ? $record->branch?->name : null],
+                        ['xl', $record->rolesLabel()],
+                        ['lg', $record->created_at?->diffForHumans()],
+                    ])
                     ->searchable(['full_name', 'email'])
                     ->sortable(),
-                TextColumn::make('account_exists')
+                StatusLook::pill(TextColumn::make('account_exists'), fn () => StatusLook::Late)
                     ->label('Account')
-                    ->badge()
-                    ->color('danger')
                     ->state(fn (JoinApplication $record) => self::emailHasAccount($record) ? 'Account exists' : null)
                     ->tooltip('This email already belongs to a user. Reject instead of approving.')
                     // Empty cell when no account exists: no row link to click.
                     ->disabledClick(fn (JoinApplication $record) => ! self::emailHasAccount($record))
-                    ->visibleFrom('sm'),
+                    ->visibleFrom('lg'),
                 TextColumn::make('branch.name')
                     ->label('Branch')
                     // Branch admins only see their own branch, so the column says nothing new for them.
                     ->visible(fn () => self::isSuperAdmin())
-                    ->visibleFrom('md'),
+                    ->visibleFrom('lg'),
                 TextColumn::make('role')
                     ->label('Roles')
                     ->formatStateUsing(fn (?string $state, JoinApplication $record) => $record->rolesLabel())
-                    ->visibleFrom('lg'),
-                TextColumn::make('status')
+                    ->visibleFrom('xl'),
+                StatusLook::pill(TextColumn::make('status'), fn (string $state) => self::statusLook($state))
                     ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state) => Str::headline($state))
-                    ->color(fn (string $state) => self::statusColor($state))
-                    ->icon(fn (string $state) => self::statusIcon($state)),
+                    ->formatStateUsing(fn (string $state) => Str::headline($state)),
                 TextColumn::make('created_at')
                     ->label('Submitted')
                     ->since()
@@ -379,28 +378,27 @@ class JoinApplicationResource extends Resource
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
                     ->sortable()
-                    ->visibleFrom('md'),
+                    ->visibleFrom('lg'),
             ])
             ->defaultSort('created_at', 'desc')
-            ->striped()
             ->searchPlaceholder('Search by name or email')
             ->emptyStateIcon(fn ($livewire) => match ($livewire->activeTab ?? null) {
                 'pending' => Heroicon::OutlinedCheckCircle,
                 'approved' => Heroicon::OutlinedUserPlus,
                 default => Heroicon::OutlinedInboxArrowDown,
             })
-            ->emptyStateHeading(fn ($livewire) => match ($livewire->activeTab ?? null) {
+            ->emptyStateHeading(EmptyText::heading(fn ($livewire) => match ($livewire->activeTab ?? null) {
                 'pending' => 'No applications waiting',
                 'approved' => 'No approved applications yet',
                 'rejected' => 'No rejected applications',
                 default => 'No applications yet',
-            })
-            ->emptyStateDescription(fn ($livewire) => match ($livewire->activeTab ?? null) {
+            }))
+            ->emptyStateDescription(EmptyText::body(fn ($livewire) => match ($livewire->activeTab ?? null) {
                 'pending' => "You're all caught up. New applications from the join form show up here.",
                 'approved' => 'Applicants you approve will show up here.',
                 'rejected' => 'Applications you reject will show up here.',
                 default => 'When someone fills in the join form, their application shows up here.',
-            })
+            }))
             ->emptyStateActions([
                 Action::make('openJoinForm')
                     ->label('Open the join form')

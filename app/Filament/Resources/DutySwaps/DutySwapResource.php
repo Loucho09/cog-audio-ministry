@@ -5,6 +5,9 @@ namespace App\Filament\Resources\DutySwaps;
 use App\Enums\SwapStatus;
 use App\Exceptions\RosterRuleViolation;
 use App\Filament\Resources\DutySwaps\Pages\ListDutySwaps;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\DutySwap;
 use App\Services\DutySwapService;
@@ -13,7 +16,6 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -85,42 +87,54 @@ class DutySwapResource extends Resource
         Notification::make()->success()->title($success)->send();
     }
 
+    private static function whenLabel(DutySwap $record): string
+    {
+        return $record->assignment->event->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A');
+    }
+
+    private static function peopleLabel(DutySwap $record): string
+    {
+        return $record->offeredBy->name.' → '.($record->claimedBy?->name ?? 'No one yet');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['assignment.event', 'assignment.dutyRole', 'offeredBy', 'claimedBy', 'branch']))
             ->columns([
-                TextColumn::make('event')
+                NameColumn::make('event')
                     ->label('Event')
+                    ->ringIcon(Heroicon::OutlinedArrowsRightLeft)
                     ->state(fn (DutySwap $record) => $record->assignment->event->name)
-                    ->description(fn (DutySwap $record) => $record->assignment->dutyRole->name)
-                    ->weight(FontWeight::Medium)
-                    ->wrap(),
+                    ->details(fn (DutySwap $record) => [
+                        $record->assignment->dutyRole->name,
+                        ['lg', self::whenLabel($record)],
+                        ['md', self::peopleLabel($record)],
+                        ['lg', self::isSuperAdmin() ? $record->branch?->name : null],
+                        ['xl', $record->claimed_at ? __('terms.lists.offered', ['date' => $record->claimed_at->timezone(config('app.timezone'))->format('M j')]) : null, 'md'],
+                    ]),
                 TextColumn::make('when')
                     ->label('When')
-                    ->state(function (DutySwap $record) {
-                        $event = $record->assignment->event;
-
-                        return $event->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A');
-                    })
+                    ->state(fn (DutySwap $record) => self::whenLabel($record))
                     ->color('gray')
-                    ->extraAttributes(['class' => 'cog-mono']),
-                // Who asks → who covers, one line (reads well as a stacked phone row too).
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->visibleFrom('lg'),
+                // Who asks → who covers, in one column.
                 TextColumn::make('people')
                     ->label('Cover')
-                    ->state(fn (DutySwap $record) => $record->offeredBy->name.' → '.($record->claimedBy?->name ?? 'No one yet'))
-                    ->wrap(),
-                // Orange = waiting for your OK, blue = approved, grey = still open, rejected or cancelled.
-                TextColumn::make('status')
-                    ->badge()
-                    ->formatStateUsing(fn (SwapStatus $state) => $state->label())
-                    ->color(fn (SwapStatus $state) => match ($state) {
-                        SwapStatus::Claimed => 'warning',
-                        SwapStatus::Approved => 'primary',
-                        SwapStatus::Open, SwapStatus::Rejected, SwapStatus::Cancelled => 'gray',
-                    }),
+                    ->state(fn (DutySwap $record) => self::peopleLabel($record))
+                    ->wrap()
+                    ->visibleFrom('md'),
+                StatusLook::pill(TextColumn::make('status'), fn (SwapStatus $state) => match ($state) {
+                    SwapStatus::Claimed => StatusLook::NeedsYou,
+                    SwapStatus::Approved => StatusLook::Good,
+                    SwapStatus::Open => StatusLook::Waiting,
+                    SwapStatus::Rejected => StatusLook::Problem,
+                    SwapStatus::Cancelled => StatusLook::Off,
+                })
+                    ->formatStateUsing(fn (SwapStatus $state) => $state->label()),
                 TextColumn::make('claimed_at')->label('Offered to cover')->dateTime('M j, Y g:i A')->placeholder('-')->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('xl'),
-                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
+                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('lg'),
             ])
             ->defaultSort(fn (Builder $query) => $query
                 ->orderByRaw('duty_swaps.status = ? desc', [SwapStatus::Claimed->value])
@@ -135,8 +149,8 @@ class DutySwapResource extends Resource
                     ->visible(fn () => self::isSuperAdmin()),
             ])
             ->emptyStateIcon(Heroicon::OutlinedArrowsRightLeft)
-            ->emptyStateHeading('No covers or swaps waiting')
-            ->emptyStateDescription('When a member asks for a cover and someone offers to take it, it shows here for your OK.')
+            ->emptyStateHeading(EmptyText::heading('No covers or swaps waiting'))
+            ->emptyStateDescription(EmptyText::body('When a member asks for a cover and someone offers to take it, it shows here for your OK.'))
             ->emptyStateActions([
                 Action::make('openBoard')
                     ->label('Open week board')

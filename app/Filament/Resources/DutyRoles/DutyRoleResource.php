@@ -5,6 +5,9 @@ namespace App\Filament\Resources\DutyRoles;
 use App\Filament\Resources\DutyRoles\Pages\CreateDutyRole;
 use App\Filament\Resources\DutyRoles\Pages\EditDutyRole;
 use App\Filament\Resources\DutyRoles\Pages\ListDutyRoles;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\DutyRole;
 use BackedEnum;
@@ -20,7 +23,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -110,37 +112,46 @@ class DutyRoleResource extends Resource
         ]);
     }
 
+    private static function usedOnLabel(int $count): string
+    {
+        return $count.' '.($count === 1 ? 'event' : 'events');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->withCount('eventSlots as used_on_count'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('branch')->withCount('eventSlots as used_on_count'))
             ->columns([
-                TextColumn::make('name')->searchable()->sortable()->wrap()->weight(FontWeight::Medium),
-                TextColumn::make('branch.name')->label('Branch')->sortable()->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
-                TextColumn::make('sort_order')->label('Order')->sortable()->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('md'),
+                NameColumn::make('name')->searchable()->sortable()
+                    ->ringIcon(Heroicon::OutlinedUserGroup)
+                    ->details(fn (DutyRole $record) => [
+                        ['lg', self::isSuperAdmin() ? $record->branch?->name : null],
+                        ['md', self::usedOnLabel((int) $record->used_on_count)],
+                        ['lg', __('terms.lists.order', ['number' => $record->sort_order])],
+                    ]),
+                TextColumn::make('branch.name')->label('Branch')->sortable()->visible(fn () => self::isSuperAdmin())->visibleFrom('lg'),
+                TextColumn::make('sort_order')->label('Order')->sortable()->color('gray')->extraAttributes(['class' => 'cog-mono'])->visibleFrom('lg'),
                 TextColumn::make('used_on_count')
                     ->label('Used on')
-                    ->formatStateUsing(fn (int $state) => $state.' '.($state === 1 ? 'event' : 'events'))
+                    ->formatStateUsing(fn (int $state) => self::usedOnLabel($state))
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
-                    ->sortable(),
-                // Pill instead of a tick icon: blue = in use for new events, grey = turned off.
-                TextColumn::make('is_active')
+                    ->sortable()
+                    ->visibleFrom('md'),
+                // Active = offered on new events, Off = kept for old events only.
+                StatusLook::pill(TextColumn::make('is_active'), fn (bool $state) => $state ? StatusLook::Good : StatusLook::Off)
                     ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (bool $state) => $state ? 'Active' : 'Off')
-                    ->color(fn (bool $state) => $state ? 'primary' : 'gray'),
+                    ->formatStateUsing(fn (bool $state) => $state ? 'Active' : 'Off'),
             ])
             ->defaultSort('sort_order')
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
-            ->emptyStateHeading('No duty roles yet')
-            ->emptyStateDescription('Duty roles are the jobs on a service, like sound desk or camera. Add one so you can fill spots on events.')
+            ->emptyStateHeading(EmptyText::heading('No duty roles yet'))
+            ->emptyStateDescription(EmptyText::body('Duty roles are the jobs on a service, like sound desk or camera. Add one so you can fill spots on events.'))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label('Add a duty role')
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([

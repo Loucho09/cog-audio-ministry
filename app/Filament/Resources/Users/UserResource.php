@@ -7,6 +7,10 @@ use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\Ring;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
@@ -22,7 +26,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -33,7 +36,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -44,6 +46,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
@@ -353,12 +356,10 @@ class UserResource extends Resource
             ->columnSpan(['default' => 3, 'lg' => 1])
             ->columns(2)
             ->schema([
-                ImageEntry::make('avatar')
+                TextEntry::make('avatar')
                     ->columnSpanFull()
                     ->hiddenLabel()
-                    ->circular()
-                    ->imageSize(64)
-                    ->state(fn (User $record) => filament()->getUserAvatarUrl($record)),
+                    ->state(fn (User $record) => new HtmlString(Ring::person($record->name))),
                 TextEntry::make('summary_name')
                     ->columnSpanFull()
                     ->hiddenLabel()
@@ -383,9 +384,7 @@ class UserResource extends Resource
                     ->copyableState(fn (User $record) => $record->phone),
                 TextEntry::make('summary_role')
                     ->label('Role')
-                    ->badge()
-                    ->state(fn (User $record) => $record->getRoleNames()->first() ?? 'no role')
-                    ->color(fn (string $state) => self::ROLE_COLORS[$state] ?? 'gray'),
+                    ->state(fn (User $record) => self::roleLabel($record->getRoleNames()->first() ?? 'no role')),
                 TextEntry::make('summary_branch')
                     ->label('Branch')
                     ->icon(Heroicon::OutlinedBuildingLibrary)
@@ -395,16 +394,8 @@ class UserResource extends Resource
                     ->columnSpanFull()
                     ->badge()
                     ->state(fn (User $record) => self::statusOf($record))
-                    ->color(fn (string $state) => match ($state) {
-                        'Active' => 'success',
-                        'Must change password' => 'warning',
-                        default => 'gray',
-                    })
-                    ->icon(fn (string $state) => match ($state) {
-                        'Active' => Heroicon::OutlinedCheckCircle,
-                        'Must change password' => Heroicon::OutlinedExclamationTriangle,
-                        default => Heroicon::OutlinedClock,
-                    }),
+                    ->color(fn (string $state) => self::statusLook($state)->color())
+                    ->icon(fn (string $state) => self::statusLook($state)->icon()),
                 TextEntry::make('summary_joined')
                     ->label('Member since')
                     ->state(fn (User $record) => $record->created_at)
@@ -417,12 +408,6 @@ class UserResource extends Resource
             ]);
     }
 
-    public const ROLE_COLORS = [
-        'super-admin' => 'danger',
-        'branch-admin' => 'info',
-        'member' => 'gray',
-    ];
-
     public static function statusOf(User $record): string
     {
         return match (true) {
@@ -430,6 +415,25 @@ class UserResource extends Resource
             $record->email_verified_at === null => 'Not activated yet',
             default => 'Active',
         };
+    }
+
+    public static function statusLook(string $status): StatusLook
+    {
+        return match ($status) {
+            'Active' => StatusLook::Good,
+            'Must change password' => StatusLook::NeedsYou,
+            default => StatusLook::Waiting,
+        };
+    }
+
+    public static function roleLabel(string $role): string
+    {
+        return Str::headline($role);
+    }
+
+    private static function recoveryLabel(User $record): string
+    {
+        return $record->hasVerifiedRecoveryEmail() ? __('security.admin.verified') : __('security.admin.missing');
     }
 
     /** Shown instead of "New member" to admins who can't add members directly: new members come from approved applications. */
@@ -447,57 +451,40 @@ class UserResource extends Resource
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
-                ImageColumn::make('avatar')
-                    ->label('')
-                    ->circular()
-                    ->imageSize(36)
-                    ->state(fn (User $record) => filament()->getUserAvatarUrl($record))
-                    // Decorative image: no row link on it.
-                    ->disabledClick()
-                    // Phones: drop the avatar so name and role fit without sideways scrolling.
-                    ->visibleFrom('sm'),
-                TextColumn::make('name')
+                // The ring has the initials, so there is no photo column and no empty space for one on phones.
+                NameColumn::make('name')
                     ->label('Name')
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (User $record) => $record->email)
+                    ->person()
+                    ->details(fn (User $record) => [
+                        $record->email,
+                        ['lg', $record->roles->map(fn ($role) => self::roleLabel($role->name))->implode(', ') ?: 'No role'],
+                        ['lg', self::isSuperAdmin() ? ($record->branch?->name ?? 'No branch') : null],
+                        ['lg', __('security.admin.column').': '.self::recoveryLabel($record), 'md'],
+                        ['xl', PhilippinePhone::format($record->phone), 'md'],
+                        ['xl', __('terms.lists.joined', ['when' => $record->created_at?->diffForHumans()]), 'lg'],
+                    ])
                     ->searchable(['name', 'email'])
                     ->sortable(),
                 TextColumn::make('roles.name')
                     ->label('Role')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state) => Str::headline($state))
-                    ->color(fn (string $state) => self::ROLE_COLORS[$state] ?? 'gray')
-                    ->placeholder('No role'),
+                    // Plain words: a role is not a status, so it gets no pill.
+                    ->formatStateUsing(fn (string $state) => self::roleLabel($state))
+                    ->placeholder('No role')
+                    ->visibleFrom('lg'),
                 TextColumn::make('branch.name')
                     ->label('Branch')
-                    ->icon(Heroicon::OutlinedBuildingLibrary)
-                    ->iconColor('gray')
                     ->placeholder('No branch')
                     ->sortable()
                     // Branch staff only ever see their own branch, so the column says nothing new.
                     ->visible(fn () => self::isSuperAdmin())
-                    ->visibleFrom('md'),
-                TextColumn::make('status')
+                    ->visibleFrom('lg'),
+                StatusLook::pill(TextColumn::make('status'), fn (string $state) => self::statusLook($state))
                     ->label('Status')
-                    ->badge()
-                    ->state(fn (User $record) => self::statusOf($record))
-                    ->color(fn (string $state) => match ($state) {
-                        'Active' => 'success',
-                        'Must change password' => 'warning',
-                        default => 'gray',
-                    })
-                    ->icon(fn (string $state) => match ($state) {
-                        'Active' => Heroicon::OutlinedCheckCircle,
-                        'Must change password' => Heroicon::OutlinedExclamationTriangle,
-                        default => Heroicon::OutlinedClock,
-                    })
-                    ->visibleFrom('sm'),
-                TextColumn::make('recovery_email_status')
+                    ->state(fn (User $record) => self::statusOf($record)),
+                StatusLook::pill(TextColumn::make('recovery_email_status'), fn ($state, User $record) => $record->hasVerifiedRecoveryEmail() ? StatusLook::Good : StatusLook::NeedsYou)
                     ->label(__('security.admin.column'))
-                    ->badge()
-                    ->state(fn (User $record) => $record->hasVerifiedRecoveryEmail() ? __('security.admin.verified') : __('security.admin.missing'))
-                    ->color(fn (User $record) => $record->hasVerifiedRecoveryEmail() ? 'success' : 'warning')
-                    ->visibleFrom('md'),
+                    ->state(fn (User $record) => self::recoveryLabel($record))
+                    ->visibleFrom('lg'),
                 TextColumn::make('phone')
                     ->label(__('settings.contact.heading'))
                     ->formatStateUsing(fn (?string $state) => PhilippinePhone::format($state))
@@ -506,7 +493,7 @@ class UserResource extends Resource
                     ->copyableState(fn (User $record) => $record->phone)
                     ->extraAttributes(['class' => 'cog-mono'])
                     ->toggleable()
-                    ->visibleFrom('md'),
+                    ->visibleFrom('xl'),
                 TextColumn::make('created_at')
                     ->label('Joined')
                     ->since()
@@ -514,22 +501,20 @@ class UserResource extends Resource
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
                     ->sortable()
-                    ->visibleFrom('lg'),
+                    ->visibleFrom('xl'),
             ])
             ->defaultSort('name')
-            ->striped()
             ->searchPlaceholder('Search name or email')
             ->paginated([10, 25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->emptyStateIcon(Heroicon::OutlinedUsers)
-            ->emptyStateHeading('No members yet')
-            ->emptyStateDescription('Approve a join application or add a member, and they show up here.')
+            ->emptyStateHeading(EmptyText::heading('No members yet'))
+            ->emptyStateDescription(EmptyText::body('Approve a join application or add a member, and they show up here.'))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label('Add a member')
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
                 self::reviewApplicationsAction()->outlined(),
             ])
             ->filters([

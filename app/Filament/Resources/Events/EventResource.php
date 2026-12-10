@@ -8,6 +8,9 @@ use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\Pages\ListEvents;
 use App\Filament\Resources\Events\Pages\ViewEvent;
 use App\Filament\Resources\Events\RelationManagers\AssignmentsRelationManager;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\DutyRole;
 use App\Models\Event;
@@ -30,7 +33,6 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -264,21 +266,33 @@ class EventResource extends Resource
         ]);
     }
 
+    private static function startsLabel(Event $record): string
+    {
+        return $record->starts_at->timezone(config('app.timezone'))->format('D, M j · g:i A');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query
+                ->with('branch')
                 ->withCount(['assignments as filled_count' => fn ($q) => $q->active()])
                 ->withSum('dutySlots as needed_sum', 'quantity'))
             ->columns([
-                TextColumn::make('name')->searchable()->sortable()->wrap()->weight(FontWeight::Medium),
-                // Kind pill: hidden for regular services; special and ministry events stay grey (blue is kept for "all filled").
+                NameColumn::make('name')->searchable()->sortable()
+                    ->ringIcon(Heroicon::OutlinedCalendarDays)
+                    ->details(fn (Event $record) => [
+                        ['md', self::startsLabel($record)],
+                        ['lg', $record->kindLabel()],
+                        ['lg', self::isSuperAdmin() ? $record->branch?->name : null],
+                    ]),
+                // Kind: empty for regular services. Plain words, because it is not a status.
                 TextColumn::make('kind')
                     ->label(__('terms.admin_form.event_kind'))
-                    ->badge()
                     ->state(fn (Event $record) => $record->kindLabel())
                     ->color('gray')
-                    ->visibleFrom('md'),
+                    ->wrap()
+                    ->visibleFrom('lg'),
                 TextColumn::make('preacher')
                     ->label(__('terms.admin_form.event_preacher'))
                     ->placeholder('—')
@@ -287,34 +301,32 @@ class EventResource extends Resource
                     ->label(__('terms.admin_form.event_slot'))
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
+                TextColumn::make('branch.name')->label('Branch')->visible(fn () => self::isSuperAdmin())->visibleFrom('lg'),
                 TextColumn::make('starts_at')
                     ->label('Starts')
                     ->dateTime('D, M j · g:i A')
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
-                    ->sortable(),
-                // Spots as a pill: blue = every spot filled, orange = spots still empty, grey = no spots set yet.
-                TextColumn::make('filled')
+                    ->sortable()
+                    ->visibleFrom('md'),
+                // Every spot filled, spots still empty, or no spots set yet.
+                StatusLook::pill(TextColumn::make('filled'), fn ($state, Event $record) => match (true) {
+                    (int) $record->needed_sum === 0 => StatusLook::Waiting,
+                    (int) $record->filled_count >= (int) $record->needed_sum => StatusLook::Good,
+                    default => StatusLook::NeedsYou,
+                })
                     ->label('Spots filled')
-                    ->badge()
                     ->state(fn (Event $record) => ((int) $record->filled_count).' / '.((int) $record->needed_sum))
-                    ->color(fn (Event $record) => match (true) {
-                        (int) $record->needed_sum === 0 => 'gray',
-                        (int) $record->filled_count >= (int) $record->needed_sum => 'primary',
-                        default => 'warning',
-                    })
-                    ->extraAttributes(['class' => 'cog-mono']),
+                    ->formatStateUsing(fn (string $state) => __('terms.lists.spots_filled', ['spots' => $state])),
             ])
             ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
-            ->emptyStateHeading('No events yet')
-            ->emptyStateDescription(__('Add one event, or use ":action" to fill a month from your service times.', ['action' => __('terms.board.create_month')]))
+            ->emptyStateHeading(EmptyText::heading('No events yet'))
+            ->emptyStateDescription(EmptyText::body(__('Add one event, or use ":action" to fill a month from your service times.', ['action' => __('terms.board.create_month')])))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label('Add event')
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             // Newest first for past events; upcoming stays ascending.

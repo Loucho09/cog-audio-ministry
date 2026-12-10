@@ -8,7 +8,7 @@ use Database\Seeders\RoleSeeder;
 // page with the --scrim token (visible on the navy dark page), and the admin skin fixes keyboard focus on filter tabs
 // and the select "clear" x. Look only: no routes, logic or permissions changed.
 
-it('renders live pop-ups and the phone menu backdrop in the V14 look for a signed-in member', function () {
+it('renders live pop-ups in the V14 look for a signed-in member, without a dimmed backdrop in the console color', function () {
     $this->seed(RoleSeeder::class);
     $member = User::factory()->member(Branch::factory()->create())->create();
 
@@ -16,11 +16,11 @@ it('renders live pop-ups and the phone menu backdrop in the V14 look for a signe
     $toasts = str($html)->after('data-live-notices')->before('</section>')->toString();
 
     expect($toasts)->toContain('rounded-card')->toContain('shadow-lift')->not->toContain('rounded-console')
-        ->and($html)->toContain('bg-scrim')->not->toContain('bg-console/40');
+        ->and($html)->not->toContain('bg-console/40');
 });
 
 it('uses the scrim token in every app sheet and admin nav backdrop', function () {
-    foreach (['sheet', 'admin-nav', 'app-shell'] as $component) {
+    foreach (['sheet', 'admin-nav'] as $component) {
         $view = file_get_contents(resource_path("views/components/{$component}.blade.php"));
 
         expect($view)->toContain('bg-scrim')->not->toContain('bg-console/40');

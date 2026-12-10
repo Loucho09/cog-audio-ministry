@@ -42,7 +42,7 @@ it('lists pinned first then newest and caps at five', function () {
     Announcement::factory()->count(6)->create(['branch_id' => $branch->id, 'publish_at' => now()->subMinutes(5)]);
 
     $html = $this->actingAs(User::factory()->member($branch)->create())->get('/dashboard')->getContent();
-    expect(preg_match_all('/<h3 class="min-w-0 break-words/', $html))->toBe(5);
+    expect(substr_count($html, 'data-announcement="'))->toBe(5);
 });
 
 it('escapes the body and keeps line breaks', function () {

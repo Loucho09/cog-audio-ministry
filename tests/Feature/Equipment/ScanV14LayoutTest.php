@@ -5,7 +5,7 @@ use App\Models\EquipmentItem;
 use App\Models\User;
 use App\Services\EquipmentLoanService;
 
-// V14 S4d: scanner viewfinder + item "Manage" card with only the allowed action tiles.
+// Scan gear (accounts Platinum S7): the camera card and the item card, with only the allowed action buttons.
 
 beforeEach(function () {
     $this->branch = Branch::factory()->create();
@@ -18,7 +18,8 @@ it('renders the scanner viewfinder, the torch and flip pills and the type-code l
     $this->actingAs($this->member)->get(route('equipment.scanner'))
         ->assertOk()
         ->assertSee('data-viewfinder', false)
-        ->assertSee('rounded-card', false)
+        ->assertSee('class="ac-cam"', false)
+        ->assertSee("'denied', 'nocamera', 'insecure', 'error'", false)
         ->assertSee('torchAvailable', false)
         ->assertSee('canFlip', false)
         ->assertSee('href="#code"', false)

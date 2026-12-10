@@ -40,6 +40,7 @@ class MemberHome
 
         // Announcement items belong to "Other announcements"; only things the member must answer count here.
         $actions = $items->filter(fn (TodoItem $i) => $i->kind !== 'announcement' && $i->tone === 'needs-you')->values();
+        $replies = $actions->where('kind', 'duty-reply')->values();
         $readUrls = $items->where('kind', 'announcement')->mapWithKeys(fn (TodoItem $i) => [$i->subjectId => $i->actionUrl]);
 
         return new MemberHomeData(
@@ -47,6 +48,9 @@ class MemberHome
             actionCount: $actions->count(),
             current: $actions->isEmpty() ? null : $this->action($actions->first()),
             nextTitle: $actions->get(1)?->title,
+            title: $this->title($replies, $actions->count()),
+            replyCount: $replies->count(),
+            overdueGear: $actions->where('kind', 'gear')->values(),
             nextDate: $actions->get(1)?->startsAt?->copy()->timezone(config('app.timezone'))->format('M j'),
             updates: $items->where('kind', 'swap-result')->values(),
             week: $this->week($member),
@@ -55,6 +59,20 @@ class MemberHome
                 ->where('is_pinned', false)->ordered()->limit(self::OTHER_LIMIT)->get()
                 ->map(fn (Announcement $a) => array_merge($this->card($a), ['readUrl' => $readUrls->get($a->id)])),
         );
+    }
+
+    /**
+     * The page title: the first duty that still needs an answer as a question, else how much there is to do, else "all set".
+     *
+     * @param  Collection<int, TodoItem>  $replies  soonest first
+     */
+    private function title(Collection $replies, int $actionCount): string
+    {
+        return match (true) {
+            $replies->isNotEmpty() => DutyDay::question($replies->first()->startsAt),
+            $actionCount > 0 => trans_choice('terms.home.count', $actionCount),
+            default => __('terms.todo.all_set'),
+        };
     }
 
     /** @return array<string, mixed> */

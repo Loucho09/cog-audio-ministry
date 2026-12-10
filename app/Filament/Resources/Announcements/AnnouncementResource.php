@@ -5,6 +5,9 @@ namespace App\Filament\Resources\Announcements;
 use App\Filament\Resources\Announcements\Pages\CreateAnnouncement;
 use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\StatusLook;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\User;
@@ -26,7 +29,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -349,32 +351,46 @@ class AnnouncementResource extends Resource
         };
     }
 
+    private static function statusLook(string $status): StatusLook
+    {
+        return match ($status) {
+            Announcement::STATUS_LIVE, 'pinned' => StatusLook::Good,
+            Announcement::STATUS_SCHEDULED => StatusLook::Waiting,
+            Announcement::STATUS_EXPIRED => StatusLook::Off,
+            default => StatusLook::NeedsYou,
+        };
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['branch', 'recipient:id,name'])->ordered())
             ->columns([
-                TextColumn::make('title')->searchable()->limit(60)->wrap()->weight(FontWeight::Medium),
-                TextColumn::make('branch.name')->label('Branch')->default('All branches')->visible(fn () => self::isSuperAdmin())->visibleFrom('md'),
-                TextColumn::make('recipient.name')->label(__('terms.admin_form.recipient_column'))->placeholder(__('terms.admin_form.recipient_everyone'))->color('gray')->visibleFrom('md'),
-                // One tag cell: the status pill, plus a "Pinned" pill when it is pinned (blue good, orange draft, grey ended).
+                NameColumn::make('title')->searchable()->limit(60)
+                    ->ringIcon(Heroicon::OutlinedMegaphone)
+                    ->details(fn (Announcement $record) => [
+                        ['lg', self::isSuperAdmin() ? ($record->branch?->name ?? 'All branches') : null],
+                        ['xl', $record->recipient?->name ?? __('terms.admin_form.recipient_everyone')],
+                        ['lg', $record->publish_at?->timezone(config('app.timezone'))->format('M j, Y g:i A') ?? 'Not posted yet'],
+                        ['xl', $record->expires_at ? __('terms.lists.ends', ['date' => $record->expires_at->timezone(config('app.timezone'))->format('M j, Y')]) : null],
+                    ]),
+                TextColumn::make('branch.name')->label('Branch')->default('All branches')->visible(fn () => self::isSuperAdmin())->visibleFrom('lg'),
+                TextColumn::make('recipient.name')->label(__('terms.admin_form.recipient_column'))->placeholder(__('terms.admin_form.recipient_everyone'))->color('gray')->visibleFrom('xl'),
+                // One tag cell: the status pill, plus a "Pinned" pill when it is pinned.
                 TextColumn::make('status')
                     ->badge()
                     ->state(fn (Announcement $record) => array_values(array_filter([$record->status(), $record->is_pinned ? 'pinned' : null])))
                     ->formatStateUsing(fn (string $state) => $state === 'pinned' ? 'Pinned' : __('terms.announcement.'.$state))
-                    ->color(fn (string $state) => match ($state) {
-                        Announcement::STATUS_LIVE, 'pinned' => 'primary',
-                        Announcement::STATUS_SCHEDULED => 'info',
-                        Announcement::STATUS_EXPIRED => 'gray',
-                        default => 'warning',
-                    }),
+                    ->color(fn (string $state) => self::statusLook($state)->color())
+                    ->icon(fn (string $state) => $state === 'pinned' ? Heroicon::OutlinedBookmark : self::statusLook($state)->icon()),
                 TextColumn::make('publish_at')
                     ->label('Publishes')
                     ->dateTime('M j, Y g:i A')
                     ->placeholder('Not posted yet')
                     ->color('gray')
                     ->extraAttributes(['class' => 'cog-mono'])
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('lg'),
                 TextColumn::make('expires_at')
                     ->label('Ends')
                     ->dateTime('M j, Y g:i A')
@@ -384,14 +400,13 @@ class AnnouncementResource extends Resource
                     ->visibleFrom('xl'),
             ])
             ->emptyStateIcon(Heroicon::OutlinedMegaphone)
-            ->emptyStateHeading('No announcements yet')
-            ->emptyStateDescription('Post news for your members here. Pin the important one so it stays on top.')
+            ->emptyStateHeading(EmptyText::heading('No announcements yet'))
+            ->emptyStateDescription(EmptyText::body('Post news for your members here. Pin the important one so it stays on top.'))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label('New announcement')
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([

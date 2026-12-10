@@ -147,7 +147,6 @@ return [
         'private_label' => 'PARA SA IYO · MULA SA ADMIN MO', // TODO owner check
         'private_aria' => 'Mensahe para sa iyo', // TODO owner check
         'private_dismissed' => 'Sige. Wala na ang mensahe sa home page mo.', // TODO owner check
-        'all_branches_caps' => 'LAHAT NG BRANCH',
         'read_more' => 'Basahin pa',
         'read_less' => 'Paikliin',
         'count' => 'May :count kang gagawin ngayon|May :count kang gagawin ngayon',
@@ -175,6 +174,21 @@ return [
         'days_off' => 'Mga araw na hindi ako makakapag-serve',
         'my_training' => 'Ang training ko',
         'my_profile' => 'Ang profile ko',
+        'next_duty' => 'Susunod na duty', // TODO owner check
+        'next_duty_empty' => 'Wala ka pang duty. Bibigyan ka ng admin ng branch mo.', // TODO owner check
+        'next_duty_all' => 'Tingnan lahat ng duty ko', // TODO owner check
+        'ask_today' => 'Kaya mo bang mag-serve ngayong araw?', // TODO owner check
+        'ask_tomorrow' => 'Kaya mo bang mag-serve bukas?', // TODO owner check
+        'ask_weekday' => 'Kaya mo bang mag-serve ngayong :day?', // TODO owner check
+        'ask_date' => 'Kaya mo bang mag-serve sa :date?', // TODO owner check
+        'reply_count' => ':count duty ang kailangan ng sagot mo.|:count duty ang kailangan ng sagot mo.', // TODO owner check
+        'sub' => ':greeting, :name. :rest', // TODO owner check
+        'from_admin' => 'Mula sa admin mo', // TODO owner check
+        'todo_count' => ':count na gagawin', // TODO owner check
+        'duties_count' => ':count na paparating|:count na paparating', // TODO owner check
+        'col_role' => 'Role',
+        'col_time' => 'Oras', // TODO owner check
+        'answer' => 'Sagutin', // TODO owner check
     ],
 
     'unavailable' => [
@@ -202,6 +216,10 @@ return [
     ],
 
     'gear' => [
+        'about' => 'Mga detalye', // TODO owner check
+        'borrow_heading' => 'Hiramin ang gamit na ito', // TODO owner check
+        'borrow_hint' => 'Nakapangalan ito sa iyo hanggang ibalik mo.', // TODO owner check
+        'code_label' => 'Code sa ilalim ng sticker', // TODO owner check
         'stickers_pick' => 'Piliin ang gamit na gusto mong lagyan ng sticker, saka piliin ang Print gear stickers.', // TODO owner check
         'former_member' => 'isang dating miyembro',
         'branch' => 'Branch',
@@ -250,6 +268,31 @@ return [
         'bell_more_link' => 'Tingnan', // TODO owner check
         'more' => 'May iba pang bagong notification.', // TODO owner check
         'see_all' => 'Tingnan lahat', // TODO owner check
+    ],
+
+    // Account pages: nothing was saved, and page links under a long list.
+    'account' => [
+        'check_boxes' => 'Hindi pa na-save. Pakitingnan ang mga kahon na may pulang marka.', // TODO owner check
+    ],
+
+    'pager' => [
+        'label' => 'Mga pahina', // TODO owner check
+        'shown' => ':first hanggang :last ng :total', // TODO owner check
+        'back' => 'Bumalik', // TODO owner check
+        'next' => 'Susunod', // TODO owner check
+        'page' => 'Pahina :page', // TODO owner check
+    ],
+
+    'notices_page' => [
+        'no_unread_here' => 'Walang hindi pa nababasa sa pahinang ito.', // TODO owner check
+        'unread_elsewhere' => 'May iba pang hindi nababasa sa ibang pahina.', // TODO owner check
+        'unread_count' => ':count notification na hindi pa nababasa|:count notification na hindi pa nababasa', // TODO owner check
+    ],
+
+    'profile_page' => [
+        'saved_details' => 'Na-save. Updated na ang mga detalye mo.', // TODO owner check
+        'saved_password' => 'Na-save. Gamitin ang bagong password sa susunod mong pag-sign in.', // TODO owner check
+        'saved_emails' => 'Na-save. Updated na ang pinili mo para sa email.', // TODO owner check
     ],
 
     // Admin reports page lists. Tagalog has no plural form here; "duty" stays English like the rest of the app.

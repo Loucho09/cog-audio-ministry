@@ -28,8 +28,8 @@ function s6dEvent(Branch $branch): Event
 }
 
 it('styles forms through the skin with tokens only: phone 16px, errors, upload, repeater, details, view card', function () {
-    $s6d = str($this->css)->after('---- 18. Create / edit / view pages (V14 S6d)')->before('/* Print')->toString();
-    $phone = str($s6d)->after('@media (max-width: 639px) {')->before('/* Section cards')->toString();
+    $s6d = file_get_contents(resource_path('css/filament/admin-forms.css'));
+    $phone = str($s6d)->after('/* Phone: 16px text')->before('/* Fieldsets')->toString();
 
     expect($phone)->toContain('.fi-main .fi-input-wrp .fi-input')
         ->toContain('.fi-main input.fi-input[type=\'datetime-local\']')
@@ -44,18 +44,19 @@ it('styles forms through the skin with tokens only: phone 16px, errors, upload, 
         ->toContain('.fi-resource-view-record-page .fi-page-content')
         ->toContain('.fi-toggle.fi-toggle-on.fi-color-primary')
         ->not->toContain('gradient(')
-        ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $this->css))->toBe(0);
+        ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $s6d.$this->css))->toBe(0);
 });
 
 it('keeps the Save band sticky on phones only, as the card footer or a page-wide band', function () {
-    $sticky = str($this->css)->after('Phone (below 640px, where the bottom tabs are)')->before('/* Delete in the edit header')->toString();
+    $forms = file_get_contents(resource_path('css/filament/admin-forms.css'));
+    $sticky = str($forms)->after('Phone (below 640px): the buttons stay in view')->before('/* Delete in the edit header')->toString();
 
     expect($sticky)->toContain('@media (max-width: 639px)')
         ->toContain('position: sticky')
         ->toContain('border-radius: 0 0 var(--cog-radius) var(--cog-radius)')
         ->toContain('.fi-sc-form:has(.fi-sc-section .fi-section:not(.fi-section-not-contained)) > .fi-grid:last-child:has(.fi-sc-actions)')
         ->toContain('background-color: rgb(var(--color-background))')
-        ->and($this->css)->not->toContain('@media (max-width: 767px) {'."\n".'    .fi-main .fi-sc-form > .fi-grid:last-child');
+        ->and($forms)->not->toContain('@media (max-width: 767px) {'."\n".'    .fi-main .fi-sc-form > .fi-grid:last-child');
 });
 
 it('renders an own-branch event edit page with the form and its actions for a branch admin', function () {

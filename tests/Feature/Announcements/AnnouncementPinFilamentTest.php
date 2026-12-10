@@ -116,11 +116,12 @@ it('falls back to the all-branches pin when the branch has none', function () {
         ->assertDontSee('Other pin here');
 });
 
-it('hides the Pinned card when nothing is pinned', function () {
+it('shows no pin, only a way to add one, when nothing is pinned', function () {
     $this->actingAs(User::factory()->branchAdmin($this->trece)->create());
     Announcement::factory()->create(['branch_id' => $this->trece->id]);
 
-    $this->get(route('dashboard'))->assertOk()->assertDontSee('id="pinned-heading"', false);
+    $this->get(route('dashboard'))->assertOk()
+        ->assertDontSee('data-pinned=', false)->assertDontSee('data-pin-actions', false)->assertSee('data-pin-one', false);
 });
 
 it('still renders the member dashboard', function () {

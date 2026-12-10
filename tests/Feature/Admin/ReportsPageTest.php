@@ -85,12 +85,12 @@ it('does not crash on garbage dates', function () {
         ->assertNotified();
 });
 
-it('shows the totals as CH boxes with mono numbers (restyle v2)', function () {
+it('shows the totals in plain number boxes, without channel labels', function () {
     $this->actingAs(User::factory()->branchAdmin($this->a)->create());
 
     Livewire::test(Reports::class)
-        ->assertSee('CH 01 — DUTIES')
-        ->assertSee('CH 05 — COVERED')
+        ->assertDontSee('CH 0')
+        ->assertSeeInOrder(['Duties', 'In this period', 'Serving', "Can't make it", 'No reply', 'Covered', 'Someone took over'])
         ->assertSee('data-report-boxes', false)
         ->assertSee('Download CSV');
 });

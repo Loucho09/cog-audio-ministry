@@ -6,7 +6,11 @@ use App\Filament\Resources\TeamMembers\Pages\CreateTeamMember;
 use App\Filament\Resources\TeamMembers\Pages\EditTeamMember;
 use App\Filament\Resources\TeamMembers\Pages\ListTeamMembers;
 use App\Filament\Support\ApprovalNotice;
+use App\Filament\Support\EmptyText;
+use App\Filament\Support\NameColumn;
+use App\Filament\Support\PhotoColumn;
 use App\Filament\Support\PublishStatus;
+use App\Filament\Support\Ring;
 use App\Models\Branch;
 use App\Models\TeamMember;
 use App\Support\PublishGuard;
@@ -31,13 +35,14 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 class TeamMemberResource extends Resource
@@ -187,7 +192,13 @@ class TeamMemberResource extends Resource
                     ->hiddenLabel()
                     ->circular()
                     ->imageSize(72)
-                    ->state(fn (TeamMember $record) => $record->photo_url ? url($record->photo_url) : null),
+                    ->state(fn (TeamMember $record) => $record->photo_url ? url($record->photo_url) : null)
+                    ->visible(fn (?TeamMember $record) => filled($record?->photo_url)),
+                TextEntry::make('summary_ring')
+                    ->columnSpanFull()
+                    ->hiddenLabel()
+                    ->state(fn (TeamMember $record) => new HtmlString(Ring::person($record->name)))
+                    ->visible(fn (?TeamMember $record) => blank($record?->photo_url)),
                 TextEntry::make('summary_name')
                     ->columnSpanFull()
                     ->hiddenLabel()
@@ -215,38 +226,36 @@ class TeamMemberResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            // A real table (not Split/Stack) so every column lines up under its header,
-            // whatever actions a row has. Less important columns hide on small screens.
+            // Photo cards: 4 in a row on PC, 2 or 3 on tablet, 1 on phone (look: admin-lists.css, "Photo cards").
+            ->contentGrid(['sm' => 2, 'lg' => 3, 'xl' => 4])
             ->columns([
-                ImageColumn::make('photo_path')
-                    ->label('Photo')
-                    ->state(fn (TeamMember $record) => $record->photo_url ? url($record->photo_url) : null)
-                    ->circular()
-                    ->imageSize(44)
-                    ->extraImgAttributes(['class' => 'cog-thumb object-cover']),
-                TextColumn::make('name')
-                    ->label('Name')
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (TeamMember $record) => $record->role_title ?: __('terms.team_list.no_role'))
-                    ->wrap()
-                    ->searchable(['name', 'role_title'])
-                    ->sortable(),
-                TextColumn::make('branch.name')
-                    ->label('Branch')
-                    ->color('gray')
-                    ->placeholder('All churches')
-                    ->visibleFrom('md'),
-                // Pills instead of tick icons: Featured = blue (shown on the homepage), Full-time = grey (neutral fact).
-                TextColumn::make('highlights')
-                    ->label('Shown as')
-                    ->badge()
-                    ->state(fn (TeamMember $record) => array_values(array_filter([
-                        $record->is_featured ? __('terms.team_list.featured') : null,
-                        $record->is_full_time ? __('terms.team_list.full_time') : null,
-                    ])))
-                    ->color(fn (string $state) => $state === __('terms.team_list.featured') ? 'primary' : 'gray')
-                    ->visibleFrom('md'),
-                PublishStatus::column(),
+                Stack::make([
+                    // The name is the next line of the same link, so the photo itself says nothing to screen readers.
+                    PhotoColumn::make('photo_path')
+                        ->label('Photo')
+                        ->state(fn (TeamMember $record) => $record->photo_url ? url($record->photo_url) : null)
+                        ->person(fn (TeamMember $record) => $record->name),
+                    NameColumn::make('name')
+                        ->label('Name')
+                        ->details(fn (TeamMember $record) => [$record->role_title ?: __('terms.team_list.no_role')])
+                        ->searchable(['name', 'role_title'])
+                        ->sortable(),
+                    TextColumn::make('branch.name')
+                        ->label('Branch')
+                        ->color('gray')
+                        ->placeholder('All churches'),
+                    // Featured = shown on the homepage, Full-time = a neutral fact.
+                    TextColumn::make('highlights')
+                        ->label('Shown as')
+                        ->badge()
+                        ->state(fn (TeamMember $record) => array_values(array_filter([
+                            $record->is_featured ? __('terms.team_list.featured') : null,
+                            $record->is_full_time ? __('terms.team_list.full_time') : null,
+                        ])))
+                        ->color(fn (string $state) => $state === __('terms.team_list.featured') ? 'primary' : 'gray')
+                        ->icon(fn (string $state) => $state === __('terms.team_list.featured') ? Heroicon::OutlinedStar : Heroicon::OutlinedBriefcase),
+                    PublishStatus::column(),
+                ]),
             ])
             ->defaultSort('sort_order')
             // Reordering writes to every listed row, including global ones, so it is super-admin only.
@@ -254,14 +263,13 @@ class TeamMemberResource extends Resource
             ->searchPlaceholder('Search name or role')
             ->paginated([10, 25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
-            ->emptyStateHeading(__('terms.team_list.empty_heading'))
-            ->emptyStateDescription(__('terms.team_list.empty_body'))
+            ->emptyStateHeading(EmptyText::heading(__('terms.team_list.empty_heading')))
+            ->emptyStateDescription(EmptyText::body(__('terms.team_list.empty_body')))
             ->emptyStateActions([
                 CreateAction::make()
                     ->label(__('terms.team_list.add'))
                     ->icon(null)
-                    ->button()
-                    ->outlined(),
+                    ->button(),
             ])
             ->filters([
                 SelectFilter::make('branch_id')

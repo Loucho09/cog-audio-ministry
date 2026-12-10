@@ -35,8 +35,7 @@
     @vite(['resources/css/filament/admin-skin.css', 'resources/css/filament/admin-home.css', 'resources/js/app.js'])
     <style>
         [x-cloak] { display: none !important; }
-        @media screen and (min-width: 640px) { .cog-labels-screen { padding-left: 4rem; } }
-        @media screen and (max-width: 639.98px) { .cog-labels-screen { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); } }
+        @media screen and (max-width: 1023.98px) { .cog-labels-screen { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); } }
         /* V14 screen shell (screen only, never in print): theme page, toolbar card, and the sheet shown as paper in a soft card.
            The paper stays white in dark mode too, so the preview matches the printed stickers. */
         @media screen {

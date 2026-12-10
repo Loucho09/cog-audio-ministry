@@ -19,7 +19,7 @@ use Filament\Facades\Filament;
 use Livewire\Livewire;
 
 /*
- * One admin shell on every admin Blade page (/dashboard for admins, /roster): PC sidebar, tablet rail, phone bottom menu,
+ * One admin shell on every admin Blade page (/dashboard for admins, /roster): PC pill bar, phone and tablet bottom bar, no icon rail,
  * no member navbar; the same menu names as the Filament sidebar. Plus the empty week board (no badge, a create button).
  */
 
@@ -32,7 +32,8 @@ it('puts the week board inside the admin shell with Week board active and no mem
     $html = $this->actingAs($this->admin)->get(route('roster.board'))->assertOk()->getContent();
 
     expect($html)->toContain('data-admin-shell')
-        ->toContain('data-admin-pills')->toContain('data-admin-rail')->toContain('data-admin-bottom')
+        ->toContain('data-admin-pills')->toContain('data-admin-bottom')
+        ->not->toContain('data-admin-rail')
         ->not->toContain('data-member-navbar');
 
     preg_match('#<nav[^>]*data-admin-pills.*?</nav>#s', $html, $sidebar);
@@ -116,7 +117,7 @@ it('shows the super-admin the same Overview badge on /admin, /dashboard and /ros
     $badge = function (string $url) use ($super): ?string {
         $html = $this->actingAs($super)->get($url)->assertOk()->getContent();
         preg_match('#<nav[^>]*data-admin-pills.*?</nav>#s', $html, $sidebar);
-        preg_match('#bg-button[^"]*text-white">(\d+)</span>#', $sidebar[0], $m);
+        preg_match('#data-nav-item="overview".*?data-nav-badge[^>]*>(\d+)</span>#s', $sidebar[0], $m);
 
         return $m[1] ?? null;
     };

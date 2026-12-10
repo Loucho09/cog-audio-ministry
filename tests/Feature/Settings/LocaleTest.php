@@ -21,7 +21,7 @@ test('english is the default for a signed-in account', function () {
     $this->actingAs($member)->get('/settings')
         ->assertOk()
         ->assertSee('<html lang="en">', false)
-        ->assertSee('CH 01 — LANGUAGE');
+        ->assertSee('Used for the app and the emails we send you.');
 });
 
 test('picking tagalog switches the member area to tagalog', function (string $role) {
@@ -36,7 +36,7 @@ test('picking tagalog switches the member area to tagalog', function (string $ro
     $this->get('/settings')
         ->assertOk()
         ->assertSee('<html lang="tl">', false)
-        ->assertSee('CH 01 — WIKA')
+        ->assertSee(__('settings.language.hint', [], 'tl'))
         ->assertSee('Na-save ang settings.');
 })->with(['member', 'branch-admin', 'super-admin']);
 
