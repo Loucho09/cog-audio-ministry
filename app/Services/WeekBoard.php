@@ -134,10 +134,14 @@ class WeekBoard
     }
 
     /**
-     * Everyone in the branch who could be picked for this seat, free people first.
-     * state: free | away (marked the day) | busy (already serving then) | declined (said no to this duty).
+     * Everyone in the branch who could be picked for this seat. Serving another service the same day no longer
+     * blocks (owner decision 2026-12-10); it is shown as information instead.
+     * state: free (can be picked) | away (marked the day) | declined (said no to this duty).
+     * also: their other active duties that day, e.g. "8:30 AM · Mix man" or "this service · Wing man".
+     * weekLoad: how many active duties they have that Monday–Sunday week.
+     * People already in this exact spot are left out. Sorted: pickable first, then least busy, then name.
      *
-     * @return Collection<int, array{user: User, state: string}>
+     * @return Collection<int, array{user: User, state: string, also: list<string>, weekLoad: int}>
      *
      * @throws RosterRuleViolation when the event is not in the admin's reach
      */
@@ -145,7 +149,10 @@ class WeekBoard
     {
         $this->assertCanManage($admin, $event);
 
-        $rank = ['free' => 0, 'away' => 1, 'busy' => 2, 'declined' => 3];
+        $tz = config('app.timezone');
+        $start = $event->starts_at->copy()->timezone($tz);
+        $dayStart = CarbonImmutable::parse($start->toDateString(), $tz);
+        $monday = self::mondayOf($start->toDateString());
 
         $people = User::query()
             ->where('branch_id', $event->branch_id)
@@ -154,15 +161,43 @@ class WeekBoard
             ->orderBy('name')
             ->get();
 
-        $blockers = $this->roster->blockersFor($people->pluck('id'), $event, $role);
+        $ids = $people->pluck('id');
+        $blockers = $this->roster->blockersFor($ids, $event, $role);
+
+        // One query: every active duty of these people this week, with the event and role for the "also" lines.
+        $weekDuties = DutyAssignment::query()->active()
+            ->whereIn('user_id', $ids)
+            ->where('branch_id', $event->branch_id)
+            ->whereHas('event', fn ($q) => $q->where('starts_at', '>=', $monday)->where('starts_at', '<', $monday->addWeek()))
+            ->with(['event:id,starts_at', 'dutyRole:id,name'])
+            ->get()
+            ->groupBy('user_id');
 
         return $people
-            ->map(fn (User $user) => ['user' => $user, 'state' => match ($blockers->get($user->id)) {
-                null => 'free',
-                'serving' => 'busy',
-                default => $blockers->get($user->id), // away | declined
-            }])
-            ->sortBy(fn (array $row) => [$rank[$row['state']] ?? 9, mb_strtolower($row['user']->name)])
+            ->map(function (User $user) use ($blockers, $weekDuties, $event, $role, $tz, $dayStart) {
+                $duties = $weekDuties->get($user->id, collect());
+
+                if ($duties->contains(fn (DutyAssignment $d) => (int) $d->event_id === (int) $event->id && (int) $d->duty_role_id === (int) $role->id)) {
+                    return null; // already in this spot
+                }
+
+                $also = $duties
+                    ->filter(fn (DutyAssignment $d) => $d->event->starts_at->copy()->timezone($tz)->isSameDay($dayStart))
+                    ->sortBy(fn (DutyAssignment $d) => $d->event->starts_at->getTimestamp())
+                    ->map(fn (DutyAssignment $d) => ((int) $d->event_id === (int) $event->id
+                        ? __('terms.board.this_service')
+                        : $d->event->starts_at->copy()->timezone($tz)->format('g:i A')).' · '.$d->dutyRole->name)
+                    ->values()->all();
+
+                return [
+                    'user' => $user,
+                    'state' => in_array($blockers->get($user->id), ['away', 'declined'], true) ? $blockers->get($user->id) : 'free',
+                    'also' => $also,
+                    'weekLoad' => $duties->count(),
+                ];
+            })
+            ->filter()
+            ->sortBy(fn (array $row) => [$row['state'] === 'free' ? 0 : 1, $row['weekLoad'], mb_strtolower($row['user']->name)])
             ->values();
     }
 

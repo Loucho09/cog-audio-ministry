@@ -29,19 +29,19 @@ beforeEach(function () {
     $this->url = fn (array $extra = []) => route('roster.board', ['week' => $this->monday->toDateString()] + $extra);
 });
 
-it('shows the phone board: header, step cards, one chip and one card per service, + Add links and the bottom menu', function () {
+it('shows the phone board: header, step cards, one card per service in one list, + Add links and the bottom menu', function () {
     [$full, $fullRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
     [$open, $openRole] = wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night');
     DutyAssignment::factory()->create(['event_id' => $full->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $fullRole->id, 'user_id' => User::factory()->member($this->branch)->create(['name' => 'Carlo'])->id, 'status' => DutyStatus::Accepted]);
 
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()
-        ->assertSee('Admin · Alpha · Week board')
+        ->assertSee('Roster · Alpha')
         ->assertSee($this->monday->format('M j').' – '.$this->monday->addDays(6)->format('M j'))
         ->assertSeeText('1 of 2 filled · 1 needs someone')
-        ->assertSee('data-board-phone', false)
-        ->assertSee('Tue · 7 PM')->assertSee('Sat · 5:30 PM')
-        ->assertSee('data-phone-card="'.$full->id.'" data-filled="1" data-seats="1"', false)
-        ->assertSee('data-phone-card="'.$open->id.'" data-filled="0" data-seats="1"', false)
+        ->assertSee('data-board-columns', false)
+        ->assertSee('7:00 PM')->assertSee('5:30 PM')
+        ->assertSee('data-board-event="'.$full->id.'" data-board-column data-filled="1" data-seats="1"', false)
+        ->assertSee('data-board-event="'.$open->id.'" data-board-column data-filled="0" data-seats="1"', false)
         ->assertSee('1 of 1 filled')->assertSee('0 of 1 filled')
         ->assertSee('Carlo')->assertSee('+ Add')->assertDontSee('+ Assign')
         ->assertSee('data-assign="'.$open->id.'-'.$openRole->id.'"', false)
@@ -51,9 +51,9 @@ it('shows the phone board: header, step cards, one chip and one card per service
         ->assertSee('data-admin-bottom', false)
         ->getContent();
 
-    // The service that needs someone is picked first.
-    expect($html)->toMatch('/data-service-chip="'.$open->id.'"[^>]*aria-pressed="true"/')
-        ->and($html)->toMatch('/data-service-chip="'.$full->id.'"[^>]*aria-pressed="false"/')
+    // One list on every size (roster export S4): no sideways scroller or service chips any more; cards in week order.
+    expect($html)->not->toContain('data-service-chip')->not->toContain('data-week-scroller')
+        ->and(strpos($html, 'data-board-event="'.$full->id.'"'))->toBeLessThan(strpos($html, 'data-board-event="'.$open->id.'"'))
         // Step cards (every size, replace the old sticky bar): guarded POST forms to Copy and Send.
         ->and($html)->toMatch('#data-board-steps.*?action="'.preg_quote(route('roster.copy'), '#').'" data-submit-guard data-board-action="copy"#s')
         ->and($html)->toMatch('#data-board-steps.*?action="'.preg_quote(route('roster.send'), '#').'" data-submit-guard data-board-action="send"#s')
@@ -70,13 +70,14 @@ it('opens the picker as a sheet with a search box, free people and the ones who 
 
     $html = $this->actingAs($this->admin)->get(($this->url)(['pick' => $event->id.'-'.$role->id]))->assertOk()
         ->assertSee('data-picker', false)
-        ->assertSee('Who does Camera?')->assertSee('Search member')->assertSee('Free that day')->assertSee('Cannot be picked')
-        ->assertSee('data-name="carlo"', false)->assertSee('Carlo, free', false)
-        ->assertSee('Paul, busy', false)
-        ->assertSee('+ Guest name')
+        ->assertSee('Who does Camera?')->assertSee('Search member')->assertSee('Free that day')->assertSee('Serving that day')
+        ->assertSee('data-name="carlo"', false)->assertSee('Carlo, Free this week', false)
+        ->assertSee('Paul, Also serving 7:00 PM · Lights', false)
+        ->assertSee('Not a member?')->assertSee('name="guest_name"', false)
         ->getContent();
 
-    expect($html)->toMatch('/data-service-chip="'.$event->id.'"[^>]*aria-pressed="true"/');
+    // The seat the picker is open on is marked on the board.
+    expect($html)->toMatch('#data-assign="'.$event->id.'-'.$role->id.'" data-seat-look="needs"[^>]*aria-current="true"#');
 });
 
 it('assigns, copies and sends through the board forms', function () {
@@ -104,7 +105,7 @@ it('gives a branch admin a 403 for another branch board or actions, but lets the
     $this->get(($this->url)(['branch' => $this->branch->id]))->assertOk();
 
     $this->actingAs(User::factory()->superAdmin()->create())->get(($this->url)(['branch' => $other->id]))
-        ->assertOk()->assertSee('Admin · Beta · Week board')->assertSee('Beta Night');
+        ->assertOk()->assertSee('Roster · Beta')->assertSee('Beta Night');
 });
 
 it('keeps members and visitors off the board', function () {
@@ -113,7 +114,7 @@ it('keeps members and visitors off the board', function () {
     $this->get(($this->url)())->assertRedirect(route('login'));
 });
 
-it('keeps red for covers only: the readout shows covers in red, empty spots count orange in step 2, cover chips use red', function () {
+it('keeps red for covers only: the readout and the card tag show covers in red, empty spots are blue (no orange)', function () {
     [$cover, $coverRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
     [$open] = wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night');
     $duty = DutyAssignment::factory()->create(['event_id' => $cover->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $coverRole->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::SwapRequested]);
@@ -124,19 +125,17 @@ it('keeps red for covers only: the readout shows covers in red, empty spots coun
 
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->assertSeeText('1 cover')->getContent();
 
-    preg_match('#<strong data-step-need class="([^"]*)"#', $html, $empty);
-    preg_match('#<span data-readout-cover class="([^"]*)"#', $html, $coverLabel);
-    expect($html)->not->toContain('data-readout-empty')
-        ->and($empty[1])->not->toContain('live')->not->toContain('accent')->toContain('text-warn')
+    preg_match('#<a href="\#covers" data-readout-cover class="([^"]*)"#', $html, $coverLabel);
+    expect($html)->not->toContain('data-readout-empty')->toContain('<strong data-step-need>1 needs someone</strong>')
         ->and($coverLabel[1])->toContain('text-live');
 
-    expect($html)->toMatch('#data-service-chip="'.$cover->id.'" data-chip-look="cover"[^>]*border-live-dot#')
-        ->and($html)->toMatch('#data-service-chip="'.$open->id.'" data-chip-look="empty"[^>]*border-primary/60#');
-    preg_match('#data-service-chip="'.$open->id.'"[^>]*>#', $html, $chip);
-    expect($chip[0])->not->toContain('accent')->not->toContain('live');
+    $board = str($html)->after('data-board-columns')->toString();
+    expect($board)->toMatch('#data-board-event="'.$cover->id.'".*?data-column-tag="cover" class="rx-tag is-cover text-live"#s')
+        ->and($board)->toMatch('#data-board-event="'.$open->id.'".*?data-column-tag="empty" class="rx-tag is-need"#s')
+        ->and($html)->not->toContain('text-warn')->not->toContain('bg-warn-tint');
 });
 
-it('keeps PC/tablet seat chips for empty and declined spots dashed orange "+ Add", and the covers box flat with an orange tag', function () {
+it('draws empty and declined spots as blue dashed "+ Add" rows, and the covers box as a flat card', function () {
     [$cover, $coverRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
     [$declined, $declinedRole] = wbpEvent($this->branch, $this->monday, 2, '19:00', 'Salvation Night', 'Lights');
     wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night', 'Camera');
@@ -152,22 +151,23 @@ it('keeps PC/tablet seat chips for empty and declined spots dashed orange "+ Add
     preg_match('#<a href="[^"]*"[^>]*aria-label="Add someone for Lights, [^"]*Dina can&\#039;t make it\."[^>]*class="([^"]*)"#u', $html, $declinedChip);
     preg_match('#<a href="[^"]*"[^>]*aria-label="Add someone for Camera, [^"]*"[^>]*class="([^"]*)"#', $html, $emptyChip);
     expect($declinedChip)->not->toBeEmpty()->and($emptyChip)->not->toBeEmpty();
-    expect($declinedChip[1])->not->toContain('accent')->not->toContain('live')->toContain('border-dashed border-warn')
-        ->and($emptyChip[1])->not->toContain('accent')->not->toContain('live')->toContain('border-dashed border-warn');
+    expect($declinedChip[1])->toBe('rx-seat is-empty')
+        ->and($emptyChip[1])->toBe('rx-seat is-empty');
 
-    expect($html)->toMatch('#<section id="covers"[^>]*border-border#')->not->toMatch('#<section id="covers"[^>]*border-accent#');
+    expect($html)->toMatch('#<section id="covers"[^>]*class="rx-card rx-covers"#')->not->toMatch('#<section id="covers"[^>]*accent#');
 });
 
-it('shows a fill bar per service with a mono count: blue said yes, muted waiting (a cover seat is waiting)', function () {
+it('shows a fill ring per service with a mono count (a cover seat counts as filled, waiting)', function () {
     [$full, $fullRole] = wbpEvent($this->branch, $this->monday, 1, '19:00', 'Revival Night', 'Sound');
     [$open] = wbpEvent($this->branch, $this->monday, 5, '17:30', 'Empowered Night');
     $assignment = DutyAssignment::factory()->create(['event_id' => $full->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $fullRole->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::SwapRequested]);
     DutySwap::create(['branch_id' => $this->branch->id, 'duty_assignment_id' => $assignment->id, 'offered_by' => $assignment->user_id, 'claimed_by' => User::factory()->member($this->branch)->create()->id, 'status' => SwapStatus::Claimed, 'claimed_at' => now()]);
 
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()
-        ->assertSee('data-fill-bar', false)
-        ->assertSee('1/1')->assertSee('0/1')
-        ->assertSee('bg-muted/50', false)
+        ->assertSee('data-fill-ring', false)
+        ->assertSee('1<small>/1</small>', false)->assertSee('0<small>/1</small>', false)
+        ->assertSee('aria-label="1 of 1 filled"', false)->assertSee('aria-label="0 of 1 filled"', false)
+        ->assertSee('Looking for cover')
         ->assertDontSee('bg-warn-bar', false)
         ->assertSee('Waiting for admin OK')
         ->getContent();

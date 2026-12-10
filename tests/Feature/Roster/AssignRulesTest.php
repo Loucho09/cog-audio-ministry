@@ -27,13 +27,14 @@ test('cannot assign the same member twice to one event', function () {
     expect(fn () => svc()->assign($event, $role, $member))->toThrow(RosterRuleViolation::class, 'already serving');
 });
 
-test('cannot assign a member to overlapping events', function () {
+test('an admin may assign a member to overlapping events (owner decision 2026-12-10)', function () {
     [$e1, $r1] = rosterEvent('09:00', '11:00');
     [$e2, $r2] = rosterEvent('10:00', '12:00', like: $e1);
     $member = rosterMember($e1);
     svc()->assign($e1, $r1, $member);
 
-    expect(fn () => svc()->assign($e2, $r2, $member))->toThrow(RosterRuleViolation::class, 'already serving');
+    expect(svc()->assign($e2, $r2, $member))->toBeInstanceOf(DutyAssignment::class)
+        ->and(svc()->isServingDuring($member, $e2))->toBeTrue(); // swaps still read this and block
 });
 
 test('back-to-back events are allowed', function () {

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\DutyStatus;
 use App\Models\DutyAssignment;
 use App\Models\User;
+use App\Support\CsvCell;
 use App\Support\ReportFilter;
 use App\Support\ReportRow;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -86,35 +87,22 @@ class DutyReport
         return response()->streamDownload(function () use ($rows, $header, $isMembers) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows names like Muñoz correctly
-            fputcsv($out, $header, escape: '\\');
+            // escape: '' = RFC-4180 quote doubling, so a "\"" in a name cannot end the cell early in Excel.
+            fputcsv($out, $header, escape: '');
             foreach ($rows as $r) {
                 $cells = $isMembers
                     ? [$r->label, $r->total, $r->accepted, $r->declined, $r->noReply, $r->covered, $r->replyRate()]
                     : [$r->label, $r->total, $r->people, $r->accepted, $r->declined];
-                fputcsv($out, array_map([$this, 'safeCell'], $cells), escape: '\\');
+                fputcsv($out, array_map([$this, 'safeCell'], $cells), escape: '');
             }
             fclose($out);
         }, "report-{$table}-{$filter->from->toDateString()}-{$filter->to->toDateString()}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    /** Stops spreadsheet apps from running a cell as a formula. */
+    /** Stops spreadsheet apps from running a cell as a formula (shared guard in CsvCell). */
     private function safeCell(mixed $value): mixed
     {
-        if (is_string($value) && in_array(self::withoutLeadingSpace($value)[0] ?? '', ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
-
-        if (is_string($value) && in_array($value[0] ?? '', ["\t", "\r"], true)) {
-            return "'".$value;
-        }
-
-        return $value;
-    }
-
-    /** Drops leading ASCII and Unicode spaces (NBSP, em space, zero-width space, BOM...) that spreadsheet apps skip. */
-    private static function withoutLeadingSpace(string $value): string
-    {
-        return preg_replace('/^[\s\p{Z}\x{200B}-\x{200D}\x{2060}\x{FEFF}]+/u', '', $value) ?? ltrim($value, " \t\r\n");
+        return CsvCell::safe($value);
     }
 
     /** @return EloquentCollection<int, DutyAssignment> */

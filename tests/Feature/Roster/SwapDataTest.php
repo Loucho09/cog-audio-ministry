@@ -65,9 +65,9 @@ test('member overlap ignores swapped rows and counts swap requested rows', funct
     dutyWith(DutyStatus::Swapped, $e1, $r1, $swappedAway);
     dutyWith(DutyStatus::SwapRequested, $e1, $r1, $stillOn);
 
-    expect(svc()->assign($e2, $r2, $swappedAway))->toBeInstanceOf(DutyAssignment::class)
-        ->and(fn () => svc()->assign($e2, $r2, $stillOn))
-        ->toThrow(RosterRuleViolation::class, 'already serving');
+    // Admin assign no longer blocks overlap (2026-12-10); the overlap check that swaps use still counts these rows.
+    expect(svc()->isServingDuring($swappedAway, $e2))->toBeFalse()
+        ->and(svc()->isServingDuring($stillOn, $e2))->toBeTrue();
 });
 
 test('slot reduction ignores swapped rows and counts swap requested rows', function () {
@@ -81,7 +81,7 @@ test('slot reduction ignores swapped rows and counts swap requested rows', funct
         ->toThrow(RosterRuleViolation::class, 'already filled');
 });
 
-test('time change rule ignores swapped rows and counts swap requested rows', function () {
+test('time change rule never blocks overlapping duties, swapped or swap requested', function () {
     [$e1, $r1] = rosterEvent('09:00', '11:00');
     [$e2, $r2] = rosterEvent('12:00', '14:00', like: $e1);
     $member = rosterMember($e1);
@@ -93,7 +93,7 @@ test('time change rule ignores swapped rows and counts swap requested rows', fun
     DutyAssignment::query()->where('event_id', $e1->id)->update(['status' => DutyStatus::SwapRequested]);
 
     expect(fn () => svc()->assertTimeChangeAllowed($e2, $e2->starts_at->copy()->setTime(10, 0), $e2->ends_at->copy()->setTime(12, 30)))
-        ->toThrow(RosterRuleViolation::class, 'already serving');
+        ->not->toThrow(RosterRuleViolation::class);
 });
 
 test('dashboard renders a swap requested duty', function () {

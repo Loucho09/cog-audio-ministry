@@ -22,5 +22,7 @@ final readonly class NewEvent
         public ?int $minutes = null,
         public ?array $slots = null,
         public ?string $notes = null,
+        public ?string $preacher = null,
+        public ?string $slotLabel = null,
     ) {}
 }

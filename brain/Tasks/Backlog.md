@@ -4,6 +4,25 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Parked from security audit run-7 (2026-12-10; see [[security-audit-run-7-2026-12-10]])
+- Flaky test: `tests/Feature/RecoveryEmail/SecureAccountFlowTest.php:233` calls `security()`, a helper defined only in `tests/Feature/RecoveryEmail/AccountSecurityTest.php:18`. It fails when that file is not loaded first (and when run alone). Move the helper to `tests/Pest.php` or define it locally.
+- Hardening (not findings): publish `config/dompdf.php` with a narrow chroot (fonts dir) and `enable_javascript` false. Defaults are chroot = base_path (includes `.env`) and JS on.
+- Roster route binding through `visibleTo()`, so foreign ids get 404 not 403 (DELETE seats/events, assign and guest `exists` rules).
+- Clear `cog-roster-selection:*` localStorage on logout.
+- Clear the `recovery-grace:{id}` cache key on recovery verify or role change.
+- `NewPasswordController` sets `email_verified_at` even for reset links sent to the recovery inbox (harmless while MustVerifyEmail is off).
+- Key the password-reset limiter on the resolved user id.
+- Daily per-account cap on recovery verification mail.
+- The Filament event form and the roster path disagree on the kind/service rule.
+
+## Needs owner: roster export (2026-12-10; see [[roster-export]])
+- Run `composer require barryvdh/laravel-dompdf` (PDF download; code is ready).
+- Run `php artisan migrate` (adds `events.preacher`).
+- Confirm the Main/Mid slot rule (Sunday with exactly two service-linked events).
+- Delete unused `resources/views/roster/partials/add-event-tile.blade.php`.
+- Later: show preacher on member duty cards.
+- Ministry look role column colour `#F8FAFC` was chosen by the agent; confirm.
+
 - Remove unused --color-hw-* tokens from app.css (left after console hero rebuild, 2026-11-29)
 - Hero console MUTE/SOLO keys under 32px tap target; consider one larger toggle per strip on phones (2026-11-29; see [[hero-controllable-console]])
 - Decide what to do with the stray nested `COG_AUDIO/` Obsidian vault folder in the project root (Welcome.md, create a link.md); owner to confirm

@@ -179,7 +179,7 @@ it('shows the board to an admin and keeps members and visitors out', function ()
     wbEvent($this->branch, $this->monday);
     $url = route('roster.board', ['week' => $this->monday->toDateString()]);
 
-    $this->actingAs($this->admin)->get($url)->assertOk()->assertSee('Week of '.$this->monday->format('M j'))->assertSee('1 needs someone')->assertSee('Camera');
+    $this->actingAs($this->admin)->get($url)->assertOk()->assertSeeText('Week of '.$this->monday->format('M j'))->assertSee('1 needs someone')->assertSee('Camera');
     $this->actingAs(User::factory()->member($this->branch)->create())->get($url)->assertForbidden();
 });
 
@@ -194,7 +194,7 @@ it('opens the picker for an empty spot and strikes people who are away', functio
 
     $this->actingAs($this->admin)
         ->get(route('roster.board', ['week' => $this->monday->toDateString(), 'pick' => $event->id.'-'.$role->id]))
-        ->assertOk()->assertSee('Who does Camera?')->assertSee('Free that day')->assertSee('Carlo, free', false)->assertSee('Paul, away', false)->assertSee('+ Guest name');
+        ->assertOk()->assertSee('Who does Camera?')->assertSee('Free that day')->assertSee('Carlo, Free this week', false)->assertSee('Paul, Away that day', false)->assertSee('Not a member?');
 });
 
 it('assigns from the picker quietly, then tells members on Send', function () {
@@ -338,12 +338,12 @@ it('will not undo for another branch, after the member was told, or after 10 min
     expect(DutyAssignment::count())->toBe(1);
 });
 
-it('puts one tab per service on the board for phones', function () {
+it('lets the admin tick each service for download and select the whole week', function () {
     [, $role] = wbEvent($this->branch, $this->monday, 1);
     wbEvent($this->branch, $this->monday, 2, '19:00', 1, $role);
 
     $this->actingAs($this->admin)->get(route('roster.board', ['week' => $this->monday->toDateString()]))
-        ->assertOk()->assertSee('aria-pressed', false);
+        ->assertOk()->assertSee('data-select-week', false)->assertSee('Select week')->assertSee('Select for download');
 });
 
 it('refuses undo when the row changed after it was loaded', function () {
