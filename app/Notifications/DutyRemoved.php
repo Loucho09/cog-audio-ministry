@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSettings;
 use App\Support\MailText;
 use Carbon\CarbonInterface;
@@ -38,7 +40,7 @@ class DutyRemoved extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Duty)
             ->subject(__('mail_text.removed.subject', ['role' => $this->role]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             // Admin-typed names are escaped so they cannot form Markdown links.

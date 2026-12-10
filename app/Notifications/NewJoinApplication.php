@@ -2,10 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\JoinApplication;
 use App\Models\User;
-use App\Support\MailText;
+use App\Notifications\Messages\ConsoleMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\AnonymousNotifiable;
@@ -67,22 +68,21 @@ class NewJoinApplication extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $application = $this->application;
-        $ministry = config('ministry.name', config('app.name'));
         $submitted = $application->created_at?->timezone(config('app.timezone'))->format('M j, Y g:i A');
 
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Applications)
             ->subject('New join application for '.$this->branchName)
-            ->markdown('mail.new-join-application', [
-                'ministry' => $ministry,
-                'name' => MailText::escape($application->full_name),
-                'branch' => MailText::escape($this->branchName),
-                'submitted' => $submitted,
-                'role' => MailText::escape((string) $application->rolesLabel()),
-                'experience' => MailText::escape((string) $application->experienceLabel()),
-                'services' => array_map(MailText::escape(...), $application->availabilityLabels()),
-                'note' => $application->message ? MailText::escape(str_replace(["\r", "\n"], ' ', $application->message)) : null,
-                // Panel passed explicitly: a queue worker has no current panel.
-                'url' => JoinApplicationResource::getUrl('view', ['record' => $application], panel: 'admin'),
-            ]);
+            ->title('A new friend wants to serve')
+            ->line('Someone has applied to join the '.config('ministry.name').'. Here is a quick summary.')
+            ->fact('Name', $application->full_name)
+            ->fact('Branch', $this->branchName)
+            ->fact('Submitted', $submitted)
+            ->fact('Wants to serve in', $application->rolesLabel())
+            ->fact('Experience', $application->experienceLabel())
+            ->fact('Available for', implode(', ', $application->availabilityLabels()))
+            ->fact('Message', $application->message)
+            // Panel passed explicitly: a queue worker has no current panel.
+            ->action('Review in the admin panel', JoinApplicationResource::getUrl('view', ['record' => $application], panel: 'admin'))
+            ->line('Please review the application when you can. Thank you for your care for our new applicants.');
     }
 }

@@ -5,13 +5,24 @@
 
 return [
     'hello' => 'Hello :name,',
-    'duty' => 'Duty: :value',
-    'event' => 'Event: :value',
-    'when' => 'When: :value',
-    'where' => 'Where: :value',
-    'status' => 'Status: :value',
+    'duty' => 'Duty',
+    'event' => 'Event',
+    'when' => 'When',
+    'where' => 'Where',
+    'status' => 'Status',
     'open_dashboard' => 'Open my dashboard',
     'date_tbc' => 'a date to be confirmed',
+
+    'button_fallback' => 'Button not working? Open this link:',
+
+    // The label in the dark band of every email: "CH 01 — Duty" (App\Enums\MailChannel).
+    'channel' => [
+        'duty' => 'Duty',
+        'announcement' => 'Announcement',
+        'account' => 'Account',
+        'applications' => 'Applications',
+        'gear' => 'Gear',
+    ],
 
     'assigned' => [
         'subject' => 'New duty: :role',
@@ -28,7 +39,8 @@ return [
 
     'reminder' => [
         'subject' => 'Reminder: :role :phrase',
-        'intro' => "Reminder: you're serving :phrase. Thank you for serving.",
+        'title' => 'You\'re serving :phrase',
+        'intro' => 'Thank you for serving.',
         'tomorrow' => 'tomorrow',
         'today' => 'today',
         'message' => "Reminder: you're serving :phrase as :role at :event, :when, :place.",

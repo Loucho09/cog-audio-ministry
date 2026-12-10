@@ -74,6 +74,7 @@
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Kung hindi gumagana ang \":actionText\" button, kopyahin at i-paste ang URL sa ibaba\nsa web browser mo:",
     "All rights reserved.": "All rights reserved.",
     "Reset Password Notification": "Pag-reset ng password",
+    "Reset your password": "Pag-reset ng password",
     "You are receiving this email because we received a password reset request for your account.": "Natanggap mo ang email na ito dahil may humiling na i-reset ang password ng account mo.",
     "Reset Password": "I-reset ang password",
     "This password reset link will expire in :count minutes.": "Mag-e-expire ang link na ito sa loob ng :count minuto.",

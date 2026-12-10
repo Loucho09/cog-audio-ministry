@@ -2,9 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
 use App\Enums\SwapStatus;
 use App\Filament\Resources\DutySwaps\DutySwapResource;
 use App\Models\DutySwap;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSettings;
 use App\Support\MailText;
 use Illuminate\Bus\Queueable;
@@ -64,14 +66,14 @@ class DutySwapUpdated extends Notification implements ShouldQueue
         $d = $this->details($notifiable, app()->getLocale());
         $md = $this->details($notifiable, app()->getLocale(), forMail: true);
 
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Duty)
             ->subject($d['subject'])
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line($md['message'])
-            ->line(__('mail_text.duty', ['value' => $md['role']]))
-            ->line(__('mail_text.event', ['value' => $md['event']]))
-            ->line(__('mail_text.when', ['value' => $d['when']]))
-            ->line(__('mail_text.status', ['value' => $d['status']]))
+            ->fact(__('mail_text.duty'), $d['role'])
+            ->fact(__('mail_text.event'), $d['event'])
+            ->fact(__('mail_text.when'), $d['when'])
+            ->fact(__('mail_text.status'), $d['status'])
             ->action($d['action'], $d['url']);
     }
 

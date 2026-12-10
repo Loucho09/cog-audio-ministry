@@ -2,8 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
 use App\Models\Announcement;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSettings;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -47,24 +50,19 @@ class AnnouncementPosted extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)
+        $mail = ConsoleMail::on(MailChannel::Announcement)
             ->subject(__($this->announcement->isPrivate() ? 'mail_text.announcement.private_subject' : 'mail_text.announcement.subject', ['title' => $this->announcement->title]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line(self::plain($this->announcement->title));
+            ->title($this->announcement->title);
 
+        // Each line shows as typed: escaped, so "- Loucho" is not a list and admin text never becomes a link.
         foreach (preg_split('/\R/', (string) $this->announcement->body) ?: [] as $line) {
             if (trim($line) !== '') {
-                $mail->line(self::plain($line));
+                $mail->line(MailText::escape(trim($line)));
             }
         }
 
         return $mail->action(__('mail_text.open_dashboard'), route('dashboard'));
-    }
-
-    /** Mail lines are Markdown: backslash-escape specials so admin text can never become a link, image or heading. */
-    public static function plain(string $text): string
-    {
-        return preg_replace('/([\\`*_{}\[\]()<>#!|~&])/', '\\\\$1', $text) ?? $text;
     }
 
     /** @return array<string, mixed> */
