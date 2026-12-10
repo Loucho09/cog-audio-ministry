@@ -4,6 +4,17 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Parked from security audit run-7 (2026-12-10; see [[security-audit-run-7-2026-12-10]])
+- Flaky test: `tests/Feature/RecoveryEmail/SecureAccountFlowTest.php:233` calls `security()`, a helper defined only in `tests/Feature/RecoveryEmail/AccountSecurityTest.php:18`. It fails when that file is not loaded first (and when run alone). Move the helper to `tests/Pest.php` or define it locally.
+- Hardening (not findings): publish `config/dompdf.php` with a narrow chroot (fonts dir) and `enable_javascript` false. Defaults are chroot = base_path (includes `.env`) and JS on.
+- Roster route binding through `visibleTo()`, so foreign ids get 404 not 403 (DELETE seats/events, assign and guest `exists` rules).
+- Clear `cog-roster-selection:*` localStorage on logout.
+- Clear the `recovery-grace:{id}` cache key on recovery verify or role change.
+- `NewPasswordController` sets `email_verified_at` even for reset links sent to the recovery inbox (harmless while MustVerifyEmail is off).
+- Key the password-reset limiter on the resolved user id.
+- Daily per-account cap on recovery verification mail.
+- The Filament event form and the roster path disagree on the kind/service rule.
+
 ## Needs owner: roster export (2026-12-10; see [[roster-export]])
 - Run `composer require barryvdh/laravel-dompdf` (PDF download; code is ready).
 - Run `php artisan migrate` (adds `events.preacher`).
