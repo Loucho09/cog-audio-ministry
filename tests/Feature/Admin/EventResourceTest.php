@@ -251,7 +251,7 @@ it('refuses removing a filled slot through the edit form and changes nothing', f
         ->and($this->eventA->dutySlots()->count())->toBe(1);
 });
 
-it('refuses a time change that clashes with a member other duty and changes nothing', function () {
+it('saves a time change that overlaps a member other duty (admins are never blocked by overlap)', function () {
     $member = User::factory()->member($this->branchA)->create();
     $this->eventA->dutySlots()->create(['duty_role_id' => $this->roleA->id, 'quantity' => 1]);
     DutyAssignment::factory()->create([
@@ -281,10 +281,10 @@ it('refuses a time change that clashes with a member other duty and changes noth
             'ends_at' => $other->ends_at->format('Y-m-d H:i:s'),
         ])
         ->call('save')
-        ->assertNotified('A member on this event is already serving at the new time.');
+        ->assertHasNoFormErrors();
 
-    expect($this->eventA->fresh()->name)->not->toBe('Moved')
-        ->and($this->eventA->fresh()->starts_at->equalTo($originalStart))->toBeTrue();
+    expect($this->eventA->fresh()->name)->toBe('Moved')
+        ->and($this->eventA->fresh()->starts_at->equalTo($originalStart))->toBeFalse();
 });
 
 it('keeps a slot with a deactivated role editable on an event', function () {

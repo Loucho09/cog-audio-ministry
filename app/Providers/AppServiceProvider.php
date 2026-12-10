@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Contracts\ScheduleRenderer;
 use App\Http\Middleware\SetUserLocale;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Models\User;
+use App\Services\DompdfScheduleRenderer;
+use App\Services\UnavailableScheduleRenderer;
 use App\Support\Input;
 use App\Support\LiveNotices;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,7 +30,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Schedule PDF (roster export): dompdf when the package is installed, otherwise a plain "not set up yet" message.
+        $this->app->bind(ScheduleRenderer::class, fn () => class_exists('Barryvdh\DomPDF\Facade\Pdf')
+            ? new DompdfScheduleRenderer
+            : new UnavailableScheduleRenderer);
     }
 
     /**

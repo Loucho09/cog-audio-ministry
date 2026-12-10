@@ -77,13 +77,12 @@ test('same guest name on the same event is blocked case-insensitively', function
         ->toThrow(RosterRuleViolation::class, 'already serving');
 });
 
-test('same guest name on an overlapping event of the same branch is blocked', function () {
+test('same guest name on an overlapping event of the same branch is allowed for admins', function () {
     [$e1, $r1] = rosterEvent('09:00', '11:00');
     [$e2, $r2] = rosterEvent('10:00', '12:00', like: $e1);
     svc()->assignGuest($e1, $r1, 'Maria Santos');
 
-    expect(fn () => svc()->assignGuest($e2, $r2, 'maria santos'))
-        ->toThrow(RosterRuleViolation::class, 'already serving');
+    expect(svc()->assignGuest($e2, $r2, 'maria santos')->guest_name)->toBe('maria santos');
 });
 
 test('same guest name in a different branch is allowed', function () {
@@ -153,14 +152,14 @@ test('updating an event with a guest on it does not crash', function () {
     expect($updated->name)->toBe('Renamed');
 });
 
-test('moving an event onto the same guest name at another event is blocked', function () {
+test('moving an event onto the same guest name at another event is allowed (overlap never blocks)', function () {
     [$e1, $r1] = rosterEvent('09:00', '11:00');
     [$e2, $r2] = rosterEvent('12:00', '14:00', like: $e1);
     svc()->assignGuest($e1, $r1, 'Maria Santos');
     svc()->assignGuest($e2, $r2, 'maria santos');
 
     expect(fn () => svc()->assertTimeChangeAllowed($e2, $e2->starts_at->copy()->setTime(10, 0), $e2->ends_at->copy()->setTime(12, 30)))
-        ->toThrow(RosterRuleViolation::class, 'already serving');
+        ->not->toThrow(RosterRuleViolation::class);
 });
 
 test('moving an event onto the same guest name in a different branch is allowed', function () {

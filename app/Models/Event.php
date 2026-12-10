@@ -19,7 +19,7 @@ class Event extends Model
 {
     use BelongsToBranch, HasFactory;
 
-    protected $fillable = ['branch_id', 'service_id', 'name', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes'];
+    protected $fillable = ['branch_id', 'service_id', 'name', 'preacher', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes'];
 
     protected $attributes = ['kind' => 'regular'];
 

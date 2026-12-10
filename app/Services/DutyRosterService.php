@@ -29,7 +29,12 @@ use Throwable;
 
 class DutyRosterService
 {
-    /** Pass $notify = false for seeders/bulk code that must not message members. */
+    /**
+     * An admin gives one member one spot. Serving another service at the same time does NOT block (owner decision
+     * 2026-12-10, see roster-export-decisions); away, "said no to this duty", a full spot and the same spot twice do.
+     * Member swaps keep the overlap rule (DutySwapService uses isServingDuring / blockerFor).
+     * Pass $notify = false for seeders/bulk code that must not message members.
+     */
     public function assign(Event $event, DutyRole $role, User $member, ?User $by = null, bool $notify = true): DutyAssignment
     {
         $assignment = DB::transaction(function () use ($event, $role, $member, $by) {
@@ -43,80 +48,160 @@ class DutyRosterService
                 ->lockForUpdate()
                 ->first();
 
-            if ($event->hasStarted()) {
-                throw new RosterRuleViolation('This event has already started, so duties can no longer be assigned.');
-            }
+            return $this->createMemberDuty($event, $role, $slot, $member, $by);
+        });
 
-            if ((int) $member->branch_id !== (int) $event->branch_id) {
-                throw new RosterRuleViolation('This member belongs to a different branch.');
-            }
+        if ($notify) {
+            $this->tellAssigned($member, $assignment);
+        }
 
-            if ($member->isAdminRole()) {
-                throw new RosterRuleViolation('Admins manage the roster and are not given duties.');
-            }
+        return $assignment;
+    }
 
-            if (! $member->hasRole('member')) {
-                throw new RosterRuleViolation('This person cannot be given duties.');
-            }
+    /**
+     * An admin gives several members the same spot at once: all of them or none (one transaction, same locks as
+     * assign()). The first rule that fails names the person; too many people for the open spots fails up front.
+     *
+     * @param  iterable<User>  $members
+     * @return Collection<int, DutyAssignment>
+     *
+     * @throws RosterRuleViolation
+     */
+    public function assignMany(Event $event, DutyRole $role, iterable $members, ?User $by = null, bool $notify = false): Collection
+    {
+        $members = collect($members)->unique(fn (User $u) => $u->id)->values();
 
+        if ($members->isEmpty()) {
+            throw new RosterRuleViolation('Pick at least one person.');
+        }
+
+        $assignments = DB::transaction(function () use ($event, $role, $members, $by) {
+            $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
+            // Users in id order so two admins never lock the same people in a different order.
+            $locked = User::query()->whereIn('id', $members->pluck('id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+            $slot = EventDutySlot::query()
+                ->where('event_id', $event->id)
+                ->where('duty_role_id', $role->id)
+                ->lockForUpdate()
+                ->first();
+
+            // Branch rules first, so the open-spots count is never told about a spot the admin may not fill.
             if ((int) $role->branch_id !== (int) $event->branch_id) {
                 throw new RosterRuleViolation('That duty belongs to a different branch.');
             }
 
-            if (! $slot) {
-                throw new RosterRuleViolation('This event has no slot for that duty.');
+            foreach ($members as $member) {
+                $fresh = $locked->get($member->id);
+
+                if ($fresh === null || (int) $fresh->branch_id !== (int) $event->branch_id) {
+                    throw new RosterRuleViolation('This person cannot be given duties.');
+                }
             }
 
-            $declined = DutyAssignment::query()
-                ->where('event_id', $event->id)
-                ->where('duty_role_id', $role->id)
-                ->where('user_id', $member->id)
-                ->where('status', DutyStatus::Declined)
-                ->exists();
+            if ($slot !== null && ! $event->hasStarted()) {
+                $open = max(0, $slot->quantity - DutyAssignment::query()->active()
+                    ->where('event_id', $event->id)->where('duty_role_id', $role->id)->count());
 
-            if ($declined) {
-                throw new RosterRuleViolation('This member declined this duty, so it cannot be assigned again.');
+                if ($members->count() > $open) {
+                    throw new RosterRuleViolation(trans_choice('terms.board.spots_open', $open, ['count' => $open]));
+                }
             }
 
-            if ($this->isServingDuring($member, $event)) {
-                throw new RosterRuleViolation('This member is already serving at that time.');
-            }
-
-            if (MemberUnavailability::blocks($member, $event)) {
-                throw new RosterRuleViolation("{$member->name} marked this time as unavailable.");
-            }
-
-            $filled = DutyAssignment::query()
-                ->active()
-                ->where('event_id', $event->id)
-                ->where('duty_role_id', $role->id)
-                ->count();
-
-            if ($filled >= $slot->quantity) {
-                throw new SpotAlreadyFilled;
-            }
-
-            return DutyAssignment::create([
-                'branch_id' => $event->branch_id,
-                'event_id' => $event->id,
-                'duty_role_id' => $role->id,
-                'user_id' => $member->id,
-                'assigned_by' => $by?->id,
-                'status' => DutyStatus::Assigned,
-            ]);
+            return $members->map(fn (User $member) => $this->createMemberDuty($event, $role, $slot, $locked->get($member->id), $by));
         });
 
         if ($notify) {
-            // Single trigger point: only a fresh admin assignment of a real member. Guests and swaps never come through here.
-            try {
-                $member->notify(new DutyAssigned($assignment));
-                $assignment->forceFill(['notified_at' => now()])->saveQuietly(); // the board's "Send to members" must not tell them again
-            } catch (Throwable $e) {
-                report($e); // The assignment is already committed; a notification problem must not undo it.
+            foreach ($assignments as $assignment) {
+                $this->tellAssigned($assignment->user, $assignment);
             }
         }
 
-        return $assignment;
+        return $assignments;
+    }
+
+    /** The locked rule checks and insert shared by assign() and assignMany(). Run inside their transaction. */
+    private function createMemberDuty(Event $event, DutyRole $role, ?EventDutySlot $slot, User $member, ?User $by): DutyAssignment
+    {
+
+        if ($event->hasStarted()) {
+            throw new RosterRuleViolation('This event has already started, so duties can no longer be assigned.');
+        }
+
+        if ((int) $member->branch_id !== (int) $event->branch_id) {
+            throw new RosterRuleViolation('This member belongs to a different branch.');
+        }
+
+        if ($member->isAdminRole()) {
+            throw new RosterRuleViolation('Admins manage the roster and are not given duties.');
+        }
+
+        if (! $member->hasRole('member')) {
+            throw new RosterRuleViolation('This person cannot be given duties.');
+        }
+
+        if ((int) $role->branch_id !== (int) $event->branch_id) {
+            throw new RosterRuleViolation('That duty belongs to a different branch.');
+        }
+
+        if (! $slot) {
+            throw new RosterRuleViolation('This event has no slot for that duty.');
+        }
+
+        $declined = DutyAssignment::query()
+            ->where('event_id', $event->id)
+            ->where('duty_role_id', $role->id)
+            ->where('user_id', $member->id)
+            ->where('status', DutyStatus::Declined)
+            ->exists();
+
+        if ($declined) {
+            throw new RosterRuleViolation("{$member->name} declined this duty, so it cannot be assigned again.");
+        }
+
+        $sameSpot = DutyAssignment::query()->active()
+            ->where('event_id', $event->id)
+            ->where('duty_role_id', $role->id)
+            ->where('user_id', $member->id)
+            ->exists();
+
+        if ($sameSpot) {
+            throw new RosterRuleViolation("{$member->name} is already serving in this spot.");
+        }
+
+        if (MemberUnavailability::blocks($member, $event)) {
+            throw new RosterRuleViolation("{$member->name} marked this time as unavailable.");
+        }
+
+        $filled = DutyAssignment::query()
+            ->active()
+            ->where('event_id', $event->id)
+            ->where('duty_role_id', $role->id)
+            ->count();
+
+        if ($filled >= $slot->quantity) {
+            throw new SpotAlreadyFilled;
+        }
+
+        return DutyAssignment::create([
+            'branch_id' => $event->branch_id,
+            'event_id' => $event->id,
+            'duty_role_id' => $role->id,
+            'user_id' => $member->id,
+            'assigned_by' => $by?->id,
+            'status' => DutyStatus::Assigned,
+        ]);
+    }
+
+    /** Single trigger point: only a fresh admin assignment of a real member. Guests and swaps never come through here. */
+    private function tellAssigned(User $member, DutyAssignment $assignment): void
+    {
+        try {
+            $member->notify(new DutyAssigned($assignment));
+            $assignment->forceFill(['notified_at' => now()])->saveQuietly(); // the board's "Send to members" must not tell them again
+        } catch (Throwable $e) {
+            report($e); // The assignment is already committed; a notification problem must not undo it.
+        }
     }
 
     /**
@@ -218,9 +303,10 @@ class DutyRosterService
 
         $away = MemberUnavailability::query()->whereIn('user_id', $userIds)->blocking($event)->pluck('user_id');
 
-        // Same order of importance as blockerFor(): declined, then serving, then away.
+        // Order of importance: declined, then away, then serving (serving no longer blocks an admin pick, so a
+        // member who is both away and serving must show as away). Swaps only use the keys (blockedIds).
         $reasons = collect();
-        foreach ([['away', $away], ['serving', $serving], ['declined', $declined]] as [$reason, $ids]) {
+        foreach ([['serving', $serving], ['away', $away], ['declined', $declined]] as [$reason, $ids]) {
             foreach ($ids as $id) {
                 $reasons[$id] = $reason;
             }
@@ -293,8 +379,8 @@ class DutyRosterService
         }
 
         return DB::transaction(function () use ($event, $role, $name, $by) {
-            // Branch lock is taken first (before event/slot locks) so two admins adding the same guest
-            // name to overlapping events of one branch are serialized. An event never changes branch.
+            // Branch lock is taken first (before event/slot locks) so two admins adding guests to one branch
+            // are serialized. An event never changes branch.
             Branch::query()->whereKey($event->branch_id)->lockForUpdate()->first();
 
             $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
@@ -317,20 +403,19 @@ class DutyRosterService
                 throw new RosterRuleViolation('This event has no slot for that duty.');
             }
 
-            // Name match is case-insensitive, and on MySQL also accent-insensitive via collation
-            // (José = Jose). That is intended: treat them as the same person.
-            $overlaps = DutyAssignment::query()
+            // Same rule as members: another service at the same time does not block an admin (owner decision
+            // 2026-12-10), but the same guest twice in one spot does. Name match is case-insensitive, and on MySQL
+            // also accent-insensitive via collation (José = Jose). That is intended: treat them as the same person.
+            $sameSpot = DutyAssignment::query()
                 ->active()
                 ->whereNull('user_id')
-                ->where('branch_id', $event->branch_id)
+                ->where('event_id', $event->id)
+                ->where('duty_role_id', $role->id)
                 ->whereRaw('LOWER(guest_name) = ?', [mb_strtolower($name)])
-                ->whereHas('event', fn ($q) => $q
-                    ->where('starts_at', '<', $event->ends_at)
-                    ->where('ends_at', '>', $event->starts_at))
                 ->exists();
 
-            if ($overlaps) {
-                throw new RosterRuleViolation('A guest with this name is already serving at that time.');
+            if ($sameSpot) {
+                throw new RosterRuleViolation('A guest with this name is already serving in this spot.');
             }
 
             $filled = DutyAssignment::query()
@@ -476,7 +561,7 @@ class DutyRosterService
      */
     public function updateEvent(Event $event, array $attributes, array $quantitiesByRoleId): Event
     {
-        $attributes = Arr::only($attributes, ['name', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
+        $attributes = Arr::only($attributes, ['name', 'preacher', 'kind', 'host_ministry', 'starts_at', 'ends_at', 'notes', 'service_id']);
 
         return DB::transaction(function () use ($event, $attributes, $quantitiesByRoleId) {
             $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
@@ -546,55 +631,15 @@ class DutyRosterService
         }
     }
 
-    /** Does not lock on its own; call it through updateEvent() so the check and save are atomic. */
+    /**
+     * The only time rule left: the end must be after the start. Owner decision 2026-12-10: admins are never blocked
+     * by overlapping duty times; member swaps keep their own overlap rule in DutySwapService.
+     * $event is kept so callers do not change if an event-specific time rule comes back.
+     */
     public function assertTimeChangeAllowed(Event $event, CarbonInterface $startsAt, CarbonInterface $endsAt): void
     {
         if (! $endsAt->greaterThan($startsAt)) {
             throw new RosterRuleViolation('The end time must be after the start time.');
-        }
-
-        $userIds = DutyAssignment::query()
-            ->active()
-            ->where('event_id', $event->id)
-            ->whereNotNull('user_id')
-            ->pluck('user_id');
-
-        $guestNames = DutyAssignment::query()
-            ->active()
-            ->where('event_id', $event->id)
-            ->whereNull('user_id')
-            ->whereNotNull('guest_name')
-            ->pluck('guest_name')
-            ->map(fn ($n) => mb_strtolower($n))
-            ->unique()
-            ->values();
-
-        $guestClash = $guestNames->isNotEmpty() && DutyAssignment::query()
-            ->active()
-            ->whereNull('user_id')
-            ->where('branch_id', $event->branch_id)
-            ->where('event_id', '!=', $event->id)
-            ->whereIn(DB::raw('LOWER(guest_name)'), $guestNames->all())
-            ->whereHas('event', fn ($q) => $q
-                ->where('starts_at', '<', $endsAt)
-                ->where('ends_at', '>', $startsAt))
-            ->exists();
-
-        if ($guestClash) {
-            throw new RosterRuleViolation('A guest on this event is already serving at the new time.');
-        }
-
-        $clash = DutyAssignment::query()
-            ->active()
-            ->whereIn('user_id', $userIds)
-            ->where('event_id', '!=', $event->id)
-            ->whereHas('event', fn ($q) => $q
-                ->where('starts_at', '<', $endsAt)
-                ->where('ends_at', '>', $startsAt))
-            ->exists();
-
-        if ($clash) {
-            throw new RosterRuleViolation('A member on this event is already serving at the new time.');
         }
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\RosterEventController;
+use App\Http\Controllers\RosterExportController;
 use App\Http\Controllers\SecuritySettingsController;
 use App\Http\Controllers\SecuritySetupController;
 use App\Http\Controllers\SeoController;
@@ -87,6 +88,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/roster/events', [RosterEventController::class, 'store'])->middleware('throttle:30,1')->name('roster.events.store');
     Route::delete('/roster/events/{event}', [RosterEventController::class, 'destroy'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.destroy');
     Route::post('/roster/roles', [RosterEventController::class, 'storeRole'])->middleware('throttle:30,1')->name('roster.roles.store');
+    Route::get('/roster/export/preview', [RosterExportController::class, 'preview'])->middleware('throttle:30,1')->name('roster.export.preview');
+    Route::get('/roster/export/download', [RosterExportController::class, 'download'])->middleware('throttle:30,1')->name('roster.export.download');
     Route::post('/swaps/{swap}/approve', [CoverApprovalController::class, 'approve'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.approve');
     Route::post('/announcements/{announcement}/unpin', [AnnouncementPinController::class, 'destroy'])->whereNumber('announcement')->middleware('throttle:30,1')->name('announcements.unpin');
     Route::post('/swaps/{swap}/reject', [CoverApprovalController::class, 'reject'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.reject');

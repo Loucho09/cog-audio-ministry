@@ -1,37 +1,46 @@
-{{-- Simple roster slice E: the one shared "seat" sheet. A filled seat (x-seat-chip, openable) dispatches seat-open with itself;
+{{-- The one shared "seat" sheet. A filled seat (x-seat-chip, openable) dispatches seat-open with itself;
      the sheet reads its data attributes (name, guest, spot, line, told), opens, and returns focus to it on close.
      Remove and Change person are DELETE forms to roster.seats.destroy (Change person adds then=change: the board comes back
      with the picker open on the same seat). Rules (who may, started events, the "you're off" message) live in WeekBoard::removeSeat.
-     Needs $weekHidden from the board. --}}
+     Roster export S4: bare x-sheet with the roster look. Needs $weekHidden from the board. --}}
 @php
     $seatUrl = route('roster.seats.destroy', 0);
-    $title = new \Illuminate\Support\HtmlString(
-        '<span x-data="{ n: \'\', g: \'\' }" x-on:seat-open.window="n = $event.detail.dataset.name; g = $event.detail.dataset.guest">'
-        .'<span x-text="n"></span> <span x-show="g" x-text="\'(\' + g + \')\'" class="font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted"></span></span>'
-    );
 @endphp
 
-<x-sheet id="seat" :title="$title" x-on:seat-open.window="show($event.detail)">
-    <div data-seat-sheet x-data="{ id: '', spot: '', line: '', told: false, url: @js($seatUrl) }"
-        x-on:seat-open.window="id = $event.detail.dataset.seatOpen; spot = $event.detail.dataset.spot; line = $event.detail.dataset.line; told = $event.detail.dataset.told === '1'">
-        <p id="seat-spot" tabindex="-1" autofocus x-text="spot" class="t-label text-muted focus:outline-none"></p>
-        <p class="mt-2 text-sm text-text" x-text="line"></p>
-        <p x-show="told" x-cloak class="mt-2 text-sm text-muted">{{ __('roster.seat.off_note') }}</p>
+<x-sheet id="seat" bare size="m" :title="__('roster.seat.remove')" x-on:seat-open.window="show($event.detail)">
+    <div data-seat-sheet x-data="{ id: '', name: '', guest: '', spot: '', line: '', told: false, url: @js($seatUrl) }"
+        x-on:seat-open.window="const d = $event.detail.dataset; id = d.seatOpen; name = d.name; guest = d.guest; spot = d.spot; line = d.line; told = d.told === '1'"
+        class="flex min-h-0 flex-1 flex-col">
+        <span class="rx-grab" aria-hidden="true"></span>
+        <header class="rx-mh">
+            <div class="rx-mh-l">
+                <span class="rx-av h-[46px] w-[46px]" aria-hidden="true" x-text="name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()"></span>
+                <div class="min-w-0">
+                    <h2 id="seat-title"><span x-text="name"></span> <span x-show="guest" x-text="'(' + guest + ')'" class="rx-mono"></span></h2>
+                    <p id="seat-spot" tabindex="-1" autofocus x-text="spot" class="rx-mh-sub is-accent focus:outline-none"></p>
+                </div>
+            </div>
+            <button type="button" class="rx-x" x-on:click="hide()" aria-label="{{ __('terms.sheet.close') }}"><x-tabler-icon name="x" class="h-[18px] w-[18px]" /></button>
+        </header>
+        <div class="rx-mb" data-sheet-body>
+            <p x-text="line"></p>
+            <p x-show="told" x-cloak class="rx-hint">{{ __('roster.seat.off_note') }}</p>
 
-        <div class="mt-5 grid grid-cols-2 gap-3">
-            <form method="POST" x-bind:action="url.replace(/\/0$/, '/' + id)" data-submit-guard data-seat-remove>
-                @csrf
-                @method('DELETE')
-                @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
-                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-control bg-transparent px-4 py-2 text-sm font-semibold text-text transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background">{{ __('roster.seat.remove') }}</button>
-            </form>
-            <form method="POST" x-bind:action="url.replace(/\/0$/, '/' + id)" data-submit-guard data-seat-change>
-                @csrf
-                @method('DELETE')
-                @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
-                <input type="hidden" name="then" value="change">
-                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary-dark bg-primary-dark px-4 py-2 text-sm font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background">{{ __('roster.seat.change') }}</button>
-            </form>
+            <div class="grid grid-cols-2 gap-3">
+                <form method="POST" x-bind:action="url.replace(/\/0$/, '/' + id)" data-submit-guard data-seat-remove>
+                    @csrf
+                    @method('DELETE')
+                    @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
+                    <button type="submit" class="rx-btn rx-btn-full">{{ __('roster.seat.remove') }}</button>
+                </form>
+                <form method="POST" x-bind:action="url.replace(/\/0$/, '/' + id)" data-submit-guard data-seat-change>
+                    @csrf
+                    @method('DELETE')
+                    @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
+                    <input type="hidden" name="then" value="change">
+                    <button type="submit" class="rx-btn rx-btn-primary rx-btn-full">{{ __('roster.seat.change') }}</button>
+                </form>
+            </div>
         </div>
     </div>
 </x-sheet>
