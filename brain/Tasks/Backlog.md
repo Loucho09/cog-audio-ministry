@@ -4,6 +4,9 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Parked from security audit run-8 (2026-12-11; see [[security-audit-run-8-2026-12-11]])
+- Owner choice: an all-branches pinned post shows branch admins a "Seen by X of Y" total for every branch (numbers only, no names). Limit it to their own branch?
+
 ## Parked from security audit run-7 (2026-12-10; see [[security-audit-run-7-2026-12-10]])
 - Flaky test: `tests/Feature/RecoveryEmail/SecureAccountFlowTest.php:233` calls `security()`, a helper defined only in `tests/Feature/RecoveryEmail/AccountSecurityTest.php:18`. It fails when that file is not loaded first (and when run alone). Move the helper to `tests/Pest.php` or define it locally.
 - Hardening (not findings): publish `config/dompdf.php` with a narrow chroot (fonts dir) and `enable_javascript` false. Defaults are chroot = base_path (includes `.env`) and JS on.

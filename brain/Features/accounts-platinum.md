@@ -1,5 +1,5 @@
 # Accounts redesign (Clean Platinum)
-Status: built, waiting for the owner's check and merge (all 7 slices built 2026-12-11 on `feature/accounts-platinum`, each reviewed, no blocking findings). Push and merge are pending (the owner merges). Owner checks in the browser and on a phone are pending.
+Status: done, merged to main by the owner on 2026-12-11 (PR 7) (all 7 slices built 2026-12-11 on `feature/accounts-platinum`, each reviewed, no blocking findings). The owner check on a phone is still open.
 Phase: 7 (post-launch UX)
 Goal: Admin and member pages use the homepage's Platinum colors and the owner's picked parts, so the app looks like one product with the homepage.
 Users: member | branch-admin | super-admin
