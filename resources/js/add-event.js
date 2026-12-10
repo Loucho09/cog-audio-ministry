@@ -4,7 +4,7 @@
  * "Add role" posts with fetch to roster.roles.store and adds the role with one person.
  * All rules are checked again by App\Services\RosterEvents on the server.
  *
- * config: { services, roles, hosts, monday, today, defaultDate, rolesUrl, csrf, board: {week, branch}, old, t }
+ * config: { services, roles, hosts, slotPresets, monday, today, defaultDate, rolesUrl, csrf, board: {week, branch}, old, t }
  */
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -40,6 +40,8 @@ function clock(total) {
 export default function addEvent(config) {
     const old = config.old;
     const firstRole = config.roles[0];
+    const presets = config.slotPresets ?? [];
+    const oldSlot = (old?.slot_label ?? '').trim();
 
     return {
         services: config.services,
@@ -54,6 +56,9 @@ export default function addEvent(config) {
         time: old?.start_time ?? '18:00',
         minutes: old?.minutes ? Number(old.minutes) : 120,
         slots: old ? Object.fromEntries(Object.entries(old.slots ?? {}).map(([id, qty]) => [id, Number(qty)])) : (firstRole ? { [firstRole.id]: 1 } : {}),
+        // Slot: '' = none, a preset ("PM"), or 'other' with slotCustom typed in.
+        slotChoice: oldSlot === '' ? '' : (presets.includes(oldSlot) ? oldSlot : 'other'),
+        slotCustom: oldSlot !== '' && !presets.includes(oldSlot) ? oldSlot : '',
         notesOpen: Boolean(old?.notes),
         notes: old?.notes ?? '',
         newRoleOpen: false,
@@ -90,6 +95,16 @@ export default function addEvent(config) {
             return this.date;
         },
 
+        pickSlot(choice) {
+            this.slotChoice = choice;
+            if (choice === 'other') this.$nextTick(() => this.$refs.slotCustom?.focus());
+        },
+
+        /** The slot label sent to the server ('' = none). */
+        get slotLabel() {
+            return (this.slotChoice === 'other' ? this.slotCustom : this.slotChoice).trim().slice(0, 30);
+        },
+
         count(roleId) {
             return this.slots[roleId] ?? 0;
         },
@@ -124,7 +139,7 @@ export default function addEvent(config) {
             return this.missing === '' && parseDay(this.date) !== null && toMinutes(this.time) !== null;
         },
 
-        /** "Fri Dec 18 · 6–8 PM · 2 people" */
+        /** "Fri Dec 18 · 6–8 PM · 2 people", plus " · PM" when a slot is set. */
         get summary() {
             const day = parseDay(this.date);
             const start = toMinutes(this.time);
@@ -133,7 +148,21 @@ export default function addEvent(config) {
             const to = clock(start + this.minutes);
             const range = from.ap === to.ap ? `${from.text}–${to.text} ${to.ap}` : `${from.text} ${from.ap}–${to.text} ${to.ap}`;
             const word = this.people === 1 ? this.t.person : this.t.people;
-            return `${DAYS[day.getDay()]} ${MONTHS[day.getMonth()]} ${day.getDate()} · ${range} · ${this.people} ${word}`;
+            const slot = this.slotLabel ? ` · ${this.slotLabel}` : '';
+            return `${DAYS[day.getDay()]} ${MONTHS[day.getMonth()]} ${day.getDate()} · ${range} · ${this.people} ${word}${slot}`;
+        },
+
+        /** Date tile in the footer summary: { day: 'FRI', num: 18, month: 'DEC' } (empty strings while the date is blank). */
+        get tile() {
+            const day = parseDay(this.date);
+            if (!day) return { day: '', num: '', month: '' };
+            return { day: DAYS[day.getDay()].toUpperCase(), num: day.getDate(), month: MONTHS[day.getMonth()].toUpperCase() };
+        },
+
+        /** Footer title: the typed name, the picked service, or config.t.new_event. */
+        get title() {
+            if (this.kind === 'regular') return this.services.find((s) => s.id === this.serviceId)?.name ?? this.t.new_event ?? '';
+            return this.name.trim() || (this.t.new_event ?? '');
         },
 
         showNewRole() {

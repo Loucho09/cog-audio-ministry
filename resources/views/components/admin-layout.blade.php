@@ -27,6 +27,8 @@
         <meta name="description" content="{{ $siteName }}, {{ config('ministry.subheader') }}.">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- Page-only styles (e.g. the week board's roster.css). --}}
+        @stack('head')
 
         <style>[x-cloak] { display: none !important; }</style>
     </head>

@@ -11,6 +11,7 @@ import { lockScroll, unlockScroll } from './scroll-lock';
 import { initLazyRoots } from './alpine-lazy';
 import sheet from './sheet';
 import addEvent from './add-event';
+import { selectionStore, rosterBoard, rosterPicker, rosterExport } from './roster-board';
 import { initCountUp, initPageEnter } from './app-motion';
 
 window.Alpine = Alpine;
@@ -20,6 +21,11 @@ Alpine.data('equipmentScanner', equipmentScanner);
 Alpine.data('sheet', sheet);
 // Week board "Add event" sheet (roster/board.blade.php).
 Alpine.data('addEvent', addEvent);
+// Week board: selection for download (kept per branch in localStorage), picker, preview + download sheet.
+Alpine.store('rosterSel', selectionStore());
+Alpine.data('rosterBoard', rosterBoard);
+Alpine.data('rosterPicker', rosterPicker);
+Alpine.data('rosterExport', rosterExport);
 // $scrollLock.lock() / .unlock(): shared page scroll lock for overlays (mobile menu; the join form imports it directly).
 Alpine.magic('scrollLock', () => ({ lock: lockScroll, unlock: unlockScroll }));
 

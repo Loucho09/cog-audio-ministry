@@ -58,7 +58,8 @@ it('counts the three steps: events, filled of total and need someone, not told y
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->getContent();
 
     expect(sblStep($html, 1))->toContain('2 this week')->toContain('data-step-state="done"')->toContain('data-add-event-open')
-        ->and(sblStep($html, 2))->toContain('2 of 4 filled')->toMatch('#data-step-need class="[^"]*text-warn">2 need someone#')
+        ->and(sblStep($html, 2))->toContain('2 of 4 filled')->toContain('<strong data-step-need>2 need someone</strong>')->not->toContain('text-warn')
+        ->toContain('aria-label="50% of spots filled"')
         ->toContain('data-step-state="now"')->toContain('aria-current="step"')
         ->toContain('data-board-action="copy"')->toContain('Use last week')
         ->and(sblStep($html, 3))->toContain('1 not told yet')->toContain('Send (1)')->not->toMatch('#<button[^>]*\sdisabled[=\s>]#');
@@ -73,7 +74,7 @@ it('hides Use last week when every spot is filled and disables Send at 0', funct
     expect(sblStep($html, 2))->toContain('1 of 1 filled')->toContain('data-step-state="done"')
         ->not->toContain('data-board-action="copy"')->not->toContain('need someone')
         ->and(sblStep($html, 3))->toContain('Everyone is told')->toContain('data-step-state="done"')
-        ->toMatch('#<button[^>]*\sdisabled[=\s>][^>]*>\s*<svg[^>]*>.*?</svg>\s*Send\s*</button>#s')
+        ->toMatch('#<button[^>]*\sdisabled[^>]*>\s*<svg[^>]*>.*?</svg>\s*Send\s*</button>#s')
         ->and($html)->toContain('data-column-tag="full"')->toContain('All filled');
 });
 
@@ -95,16 +96,18 @@ it('shows the three seat looks: said yes, waiting (told or not sent) and "+ Add 
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->getContent();
     $board = str($html)->after('data-board-columns')->toString();
 
-    expect($board)->toMatch('#data-seat-look="yes"[^>]*bg-button[^>]*>.*?Ana · '.$role->name.'.*?Said yes#s')
-        ->toMatch('#data-seat-look="waiting"[^>]*>.*?Ben · [^<]*</span>\s*<span[^>]*>Waiting</span>#s')
-        ->toMatch('#data-seat-look="waiting"[^>]*>.*?Cris · [^<]*</span>\s*<span[^>]*>Not sent</span>#s')
-        ->toMatch('#data-seat-look="needs" aria-label="Add someone for [^"]*Dina can&\#039;t make it\."\s+class="[^"]*border-dashed border-warn#')
+    // Roster export S4 look: initials + name, role underneath, state word (no orange: needs someone is the blue dashed rx-seat is-empty).
+    expect($board)->toMatch('#data-seat-look="yes"[^>]*class="rx-seat is-yes"[^>]*>.*?<b>Ana</b><small>'.$role->name.'</small>.*?Said yes#s')
+        ->toMatch('#data-seat-look="waiting"[^>]*class="rx-seat is-wait"[^>]*>.*?<b>Ben</b>.*?<span>Waiting</span>#s')
+        ->toMatch('#data-seat-look="waiting"[^>]*class="rx-seat is-new"[^>]*>.*?<b>Cris</b>.*?<span>Not sent</span>#s')
+        ->toMatch('#data-seat-look="needs" aria-label="Add someone for [^"]*Dina can&\#039;t make it\."\s+class="rx-seat is-empty"#')
         ->toContain('+ Add')->toContain('(Dina can&#039;t)')
+        ->not->toContain('border-warn')->not->toContain('bg-warn-tint')
         ->not->toContain('+ Assign')
         ->not->toContain('rounded-console');
 
     // The legend shows the three looks with their names.
-    expect($html)->toMatch('#data-board-legend.*?Said yes.*?Waiting for reply.*?Needs someone#s');
+    expect($html)->toMatch('#data-board-legend.*?Said yes.*?Waiting for reply.*?Not sent yet.*?Needs someone#s');
 });
 
 it('gives a started event no "+ Add" link', function () {
@@ -124,8 +127,8 @@ it('shows a kind badge for special and ministry events, none for a regular servi
 
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->getContent();
 
-    expect($html)->toMatch('#data-kind-badge="special"[^>]*border-primary[^>]*>Special service</span>#')
-        ->toMatch('#data-kind-badge="ministry"[^>]*bg-primary/10[^>]*>Ministry event · Youth</span>#')
+    expect($html)->toMatch('#data-kind-badge="special" class="rx-tag is-special">Special service</span>#')
+        ->toMatch('#data-kind-badge="ministry" class="rx-tag is-special">Ministry event · Youth</span>#')
         ->not->toContain('data-kind-badge="regular"');
 });
 

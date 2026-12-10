@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster + download demo · COG Audio Ministry</title>
+<style>
+  :root {
+    --bg:#F8FAFC; --surface:#FFFFFF; --text:#0F172A; --muted:#64748B; --line:#E2E8F0;
+    --primary:#0284C7; --primary-ink:#0369A1; --fill:#0369A1; --primary-soft:#E0F2FE;
+    --warn:#C2410C; --warn-soft:#FFF7ED; --warn-line:#FDBA74;
+    --r:14px;
+    --s-title:#FFF200; --s-head:#FFD966; --s-sub:#FFE699; --s-role:#D9EAD3; --s-preach:#FFF200; --s-line:#1F2937; --s-ink:#111827;
+  }
+  .dark {
+    --bg:#0B1120; --surface:#111a2e; --text:#E2E8F0; --muted:#94A3B8; --line:#24324f;
+    --primary:#38BDF8; --primary-ink:#7DD3FC; --fill:#38BDF8; --primary-soft:#0C2A44;
+    --warn:#FDBA74; --warn-soft:#3b1508; --warn-line:#9A3412;
+  }
+  .ministry { --s-title:#0F172A; --s-head:#E0F2FE; --s-sub:#F1F5F9; --s-role:#F8FAFC; --s-preach:#E0F2FE; --s-line:#CBD5E1; --s-ink:#0F172A; }
+  .ministry .sheet-title { color:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Schibsted Grotesk", system-ui, sans-serif; }
+  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  button, select, input { font:inherit; color:inherit; }
+  button, select { cursor:pointer; }
+  :focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  .wrap { max-width:1280px; margin:0 auto; padding:16px 16px 96px; }
+  .demo-bar { background:var(--text); color:var(--bg); font-size:13px; padding:8px 16px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .demo-bar button { background:none; border:1px solid currentColor; border-radius:999px; padding:3px 12px; }
+  .btn { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:9px 18px; font-weight:700; }
+  .btn-sm { padding:5px 12px; font-size:13px; }
+  .btn-primary { background:var(--fill); border-color:var(--fill); color:#fff; }
+  .dark .btn-primary { color:#0B1120; }
+  .btn[disabled] { opacity:.45; cursor:not-allowed; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); }
+  input[type=text], input[type=date], input[type=time], select.inp { width:100%; border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:10px 16px; }
+
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:8px 0 18px; }
+  .tabs button { background:none; border:0; padding:10px 14px; color:var(--muted); font-weight:700; border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--text); border-color:var(--primary); }
+  .head h1 { margin:4px 0 14px; font-size:32px; letter-spacing:-.01em; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px; }
+
+  /* steps */
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+  .step { padding:14px 16px; display:flex; gap:12px; align-items:center; }
+  .step .n { width:34px; height:34px; flex:none; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-weight:700; }
+  .step.done .n { background:var(--fill); border-color:var(--fill); color:#fff; }
+  .dark .step.done .n { color:#0B1120; }
+  .step.now { border-color:var(--primary); }
+  .step .t { font-weight:700; }
+  .step .s { font-size:14px; color:var(--muted); }
+  .step .s b { color:var(--warn); }
+  .step .act { margin-left:auto; }
+  @media (max-width:860px){ .steps{ grid-template-columns:1fr; } }
+
+  /* board */
+  .board { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .ev { padding:20px; display:flex; flex-direction:column; gap:10px; }
+  .ev-top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .ev h3 { margin:0; font-size:20px; }
+  .ev .nm { color:var(--muted); }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+  .tag.special { border-color:var(--primary); color:var(--primary-ink); }
+  .tag.need { background:var(--warn-soft); color:var(--warn); border-color:transparent; font-family:"JetBrains Mono",monospace; letter-spacing:.08em; font-size:11px; }
+  .tag.full { color:var(--primary-ink); font-family:"JetBrains Mono",monospace; font-size:11px; }
+  .preach { font-size:13px; color:var(--muted); }
+  .bar { display:flex; gap:4px; align-items:center; }
+  .bar i { flex:1; height:7px; border-radius:4px; background:var(--line); }
+  .bar i.on { background:var(--primary); }
+  .bar span { font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--warn); margin-left:8px; }
+  .seat { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; padding:12px 18px; border-radius:999px; border:1px solid var(--line); background:transparent; font-weight:700; }
+  .seat.empty { border:1px dashed var(--warn); background:var(--warn-soft); }
+  .seat.empty em { font-style:normal; color:var(--warn); }
+  .seat.filled { border-color:var(--muted); }
+  .seat.filled.yes { background:var(--fill); border-color:var(--fill); color:#fff; }
+  .dark .seat.filled.yes { color:#0B1120; }
+  .seat small { display:block; font-family:"JetBrains Mono",monospace; font-weight:400; letter-spacing:.1em; font-size:11px; opacity:.8; }
+  .add-ev { border:1px dashed var(--line); background:transparent; border-radius:var(--r); min-height:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--muted); font-size:14px; }
+  .add-ev b { color:var(--primary-ink); font-size:16px; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; margin:18px 0 0; font-size:13px; color:var(--muted); }
+
+  /* sheets */
+  .scrim { position:fixed; inset:0; background:rgba(2,6,23,.6); display:none; z-index:20; }
+  .scrim.open { display:block; }
+  .modal { position:fixed; z-index:21; background:var(--surface); border:1px solid var(--line); display:none; flex-direction:column; max-height:92vh;
+           left:50%; top:50%; transform:translate(-50%,-50%); width:min(600px,94vw); border-radius:var(--r); }
+  .modal.open { display:flex; }
+  .modal header { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; border-bottom:1px solid var(--line); }
+  .modal header h2 { margin:0; font-size:19px; }
+  .modal header button { background:none; border:0; font-size:22px; line-height:1; padding:4px 8px; }
+  .modal .body { padding:18px 22px; overflow:auto; display:flex; flex-direction:column; gap:14px; }
+  .modal footer { padding:14px 22px; border-top:1px solid var(--line); display:flex; gap:10px; align-items:center; justify-content:space-between; }
+  .modal footer .sum { font-size:13px; color:var(--muted); }
+  @media (max-width:640px){ .modal { top:auto; bottom:0; transform:translateX(-50%); width:100vw; border-radius:var(--r) var(--r) 0 0; } }
+  .q { font-weight:700; margin-bottom:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line); background:transparent; border-radius:999px; padding:7px 14px; font-weight:600; font-size:14px; }
+  .chip.on { border-color:var(--primary); background:var(--primary-soft); color:var(--primary-ink); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stepper { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-top:1px solid var(--line); }
+  .stepper:first-child { border-top:0; }
+  .stepper .ctl { display:flex; align-items:center; gap:10px; }
+  .stepper .ctl button { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:transparent; font-weight:700; }
+  .stepper .ctl span { min-width:18px; text-align:center; font-weight:700; }
+  .hint { font-size:13px; color:var(--muted); }
+
+  /* picker */
+  .people { display:flex; flex-direction:column; gap:6px; max-height:330px; overflow:auto; }
+  .person { display:flex; align-items:center; gap:12px; padding:9px 14px; border:1px solid var(--line); border-radius:999px; cursor:pointer; }
+  .person:has(input:checked) { border-color:var(--primary); background:var(--primary-soft); }
+  .person input { width:18px; height:18px; accent-color:var(--fill); }
+  .person .who { font-weight:700; }
+  .person .also { font-size:12px; color:var(--primary-ink); }
+  .person.off { opacity:.55; cursor:not-allowed; }
+  .person.off .who { text-decoration:line-through; }
+  .person .st { margin-left:auto; font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.1em; color:var(--muted); }
+  .picked { display:flex; flex-wrap:wrap; gap:6px; min-height:0; }
+  .picked span { background:var(--fill); color:#fff; border-radius:999px; padding:3px 10px; font-size:13px; font-weight:700; }
+  .dark .picked span { color:#0B1120; }
+
+  /* select for download */
+  .ev.sel { border-color:var(--primary); box-shadow:0 0 0 1px var(--primary); }
+  .pickme { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; align-self:flex-start; padding:4px 12px 4px 8px; border:1px solid var(--line); border-radius:999px; }
+  .pickme input { width:17px; height:17px; accent-color:var(--fill); margin:0; }
+  .ev.sel .pickme { color:var(--primary-ink); border-color:var(--primary); background:var(--primary-soft); }
+  .selbar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:15; display:flex; gap:10px; align-items:center; background:var(--surface); border:1px solid var(--primary); border-radius:999px; padding:8px 8px 8px 20px; box-shadow:0 10px 30px rgba(2,6,23,.35); max-width:94vw; }
+  .selbar[hidden] { display:none; }
+  .selbar #selText { font-weight:700; font-size:14px; }
+  .selbar small { display:block; font-weight:400; color:var(--muted); font-size:12px; }
+  .modal.wide { width:min(1100px,96vw); }
+  .dlfoot { flex-wrap:wrap; justify-content:flex-end !important; }
+  .dlfoot .sum { margin-right:auto; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:3px; order:-2; }
+  .seg label { cursor:pointer; }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg span { display:block; padding:6px 14px; border-radius:999px; font-weight:700; font-size:14px; color:var(--muted); }
+  .seg input:checked + span { background:var(--fill); color:#fff; }
+  .dark .seg input:checked + span { color:#0B1120; }
+  .seg input:focus-visible + span { outline:2px solid var(--primary); outline-offset:2px; }
+  .dlfoot .look { width:auto; order:-1; padding:7px 14px; }
+  .modal.wide .body { background:var(--bg); }
+  .dlopts { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px){ .dlopts { grid-template-columns:1fr; } }
+
+  /* sheet */
+  .fmt { display:grid; gap:6px; }
+  .fmt label { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:10px; padding:9px 12px; cursor:pointer; }
+  .fmt label:has(input:checked) { border-color:var(--primary); background:var(--primary-soft); }
+  .fmt label:has(input:checked) small { color:var(--text); }
+  .fmt input { margin-top:3px; accent-color:var(--fill); }
+  .fmt b { display:block; font-size:14px; }
+  .fmt small { color:var(--muted); font-size:12px; }
+  .go { width:100%; padding:12px; }
+  .warn { font-size:12px; color:var(--warn); margin-bottom:6px; }
+  .paper { background:#fff; padding:18px; border-radius:10px; border:1px solid var(--line); overflow-x:auto; }
+  .sheet { min-width:760px; color:var(--s-ink); font-family:Arial, Helvetica, sans-serif; }
+  .sheet-title { background:var(--s-title); border:1px solid var(--s-line); text-align:center; font-weight:800; font-size:18px; padding:8px; margin-bottom:22px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:22px 28px; align-items:start; }
+  table.day { width:100%; border-collapse:collapse; font-size:14px; break-inside:avoid; }
+  table.day th, table.day td { border:1px solid var(--s-line); padding:5px 8px; text-align:center; }
+  table.day .dhead { background:var(--s-head); font-weight:800; }
+  table.day .sub th { background:var(--s-sub); font-weight:800; }
+  table.day td.r { background:var(--s-role); font-weight:800; width:34%; }
+  table.day tr.pr td:not(.r) { background:var(--s-preach); font-weight:800; }
+  table.day td.gap { background:#FFF7ED; }
+  .emptymsg { text-align:center; color:#64748B; padding:60px 10px; }
+  .sheet-foot { margin-top:14px; font-size:11px; color:#64748B; display:flex; justify-content:space-between; }
+  .notes { margin-top:16px; padding:14px 18px; font-size:14px; }
+  .notes h2 { font-size:15px; margin:0 0 6px; }
+  .notes li { margin:3px 0; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 16px; border-radius:999px; font-size:14px; display:none; z-index:40; align-items:center; gap:12px; }
+  .toast button { background:none; border:1px solid currentColor; border-radius:999px; padding:2px 10px; color:inherit; }
+  @media (max-width:760px){ .grid { grid-template-columns:1fr; } .sheet { min-width:0; } }
+  @media print {
+    @page { size:A4 landscape; margin:10mm; }
+    body { background:#fff; }
+    body > *:not(#dlModal) { display:none !important; }
+    #dlModal { position:static; transform:none; width:auto; max-height:none; border:0; display:block !important; }
+    #dlModal header, #dlModal footer, #gapWarn { display:none !important; }
+    #dlModal .body { padding:0; overflow:visible; }
+    .wrap { padding:0; max-width:none; }
+    .layout { display:block; }
+    .paper { border:0; padding:0; }
+    .sheet { min-width:0; } .grid { grid-template-columns:1fr 1fr; }
+    table.day td.gap { background:#fff; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body class="dark-host">
+<div class="demo-bar">
+  <span><b>DEMO</b> · Add an event, pick several people at once, tick "Select" on cards to download. Not wired to the app yet. Times are demo only.</span>
+  <span><button onclick="document.documentElement.classList.toggle('dark')">Light / dark</button></span>
+</div>
+
+<div class="wrap">
+  <!-- WEEK BOARD -->
+  <section id="weekView">
+    <div class="head">
+      <div class="mono">Roster · COG Dasmariñas</div>
+      <h1 id="weekTitle"></h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="moveWeek(-1)">Last week</button>
+      <button class="btn" onclick="goWeek('2026-12-21')">This week</button>
+      <button class="btn" onclick="moveWeek(1)">Next week</button>
+      <span class="mono" style="margin-left:6px">Branch</span>
+      <select class="btn" aria-label="Branch"><option>COG Dasmariñas</option></select>
+      <button class="btn" id="selWeek" style="margin-left:auto" onclick="selectWeek()"></button>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="board" id="board"></div>
+    <div class="legend">
+      <span>Blue = said yes</span><span>Outline = waiting for answer</span><span>Orange dashed = needs someone</span><span>Tap a name to remove it</span>
+    </div>
+  </section>
+
+  <div class="card notes">
+    <h2>What changes (for your approval)</h2>
+    <ul>
+      <li><b>Add event</b> works like today (kind, name, date, time, how long, who serves) plus an optional <b>Preacher</b> field, so it shows on the month sheet.</li>
+      <li><b>Pick several people at once:</b> tap "+ Add" on a role, tick everyone you want (up to the open spots), then "Add N people".</li>
+      <li><b>Same day is allowed:</b> someone already serving at 8:30 AM can still be picked for 1:30 PM. They are not marked busy. You just see "Also serving 8:30 AM · Mix man".</li>
+      <li>Only people who marked themselves <b>away</b> that day cannot be picked.</li>
+      <li><b>Download:</b> tick "Select" on any event card. Your ticks stay when you go to another week, so you can pick a whole month. A bar shows at the bottom: "4 selected · Download". Pick PDF, Picture or Excel there, see the preview, download.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Add event modal -->
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addH">
+  <header><h2 id="addH">Add event</h2><button aria-label="Close" onclick="closeAll()">×</button></header>
+  <div class="body">
+    <div><div class="q">What kind?</div><div class="chips" id="kind"></div></div>
+    <div><div class="q" id="nameQ">Name</div><input type="text" id="evName" placeholder="e.g. Christmas Cantata"></div>
+    <div class="two">
+      <div><div class="q">Date</div><input type="date" id="evDate" value="2026-12-24"></div>
+      <div><div class="q">Start</div><input type="time" id="evTime" value="18:00"></div>
+    </div>
+    <div><div class="q">How long?</div><div class="chips" id="len"></div></div>
+    <div><div class="q">Preacher <span class="hint">(optional, shows on the download)</span></div><input type="text" id="evPreacher" placeholder="e.g. Rey M"></div>
+    <div><div class="q">Who serves?</div><div id="roleSteps"></div></div>
+  </div>
+  <footer><span class="sum" id="addSum"></span><button class="btn btn-primary" onclick="saveEvent()">Save event</button></footer>
+</div>
+
+<!-- Picker modal -->
+<div class="modal" id="pickModal" role="dialog" aria-modal="true" aria-labelledby="pickH">
+  <header><h2 id="pickH"></h2><button aria-label="Close" onclick="closeAll()">×</button></header>
+  <div class="body">
+    <div class="mono" id="pickCtx"></div>
+    <div class="hint" id="pickHint"></div>
+    <div><div class="q">Search member</div><input type="text" id="pickSearch" placeholder="Type a name" oninput="renderPeople()"></div>
+    <div class="picked" id="picked"></div>
+    <div class="people" id="people"></div>
+    <div><button class="btn btn-sm" onclick="addGuest()">+ Guest name</button></div>
+  </div>
+  <footer><span class="sum" id="pickSum"></span><button class="btn btn-primary" id="pickGo" onclick="savePick()"></button></footer>
+</div>
+
+<!-- Selection bar -->
+<div class="selbar" id="selbar" hidden>
+  <span id="selText"></span>
+  <button class="btn btn-sm" onclick="clearSel()">Clear</button>
+  <button class="btn btn-primary" onclick="openDownload()">Preview</button>
+</div>
+
+<!-- Preview + download modal -->
+<div class="modal wide" id="dlModal" role="dialog" aria-modal="true" aria-labelledby="dlH">
+  <header><div><h2 id="dlH">Preview</h2><div class="hint" id="dlSub"></div></div><button aria-label="Close" onclick="closeAll()">×</button></header>
+  <div class="body">
+    <div class="warn" id="gapWarn"></div>
+    <div class="paper" id="paper"><div class="sheet" id="sheet"></div></div>
+  </div>
+  <footer class="dlfoot">
+    <div class="seg" role="radiogroup" aria-label="File type">
+      <label><input type="radio" name="fmt" value="pdf" checked onchange="updateGo()"><span>PDF</span></label>
+      <label><input type="radio" name="fmt" value="png" onchange="updateGo()"><span>Picture</span></label>
+      <label><input type="radio" name="fmt" value="csv" onchange="updateGo()"><span>Excel</span></label>
+    </div>
+    <select class="inp look" id="look" onchange="setLook()" aria-label="Colors">
+      <option value="classic">Yellow sheet</option>
+      <option value="ministry">Ministry blue</option>
+    </select>
+    <span class="sum" id="dlSum"></span>
+    <button class="btn" onclick="closeAll()">Back to board</button>
+    <button class="btn btn-primary" id="go" onclick="download()">Download</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU" hidden>Undo</button></div>
+
+<script>
+const ROLE_ORDER = ['MIX MAN','WING MAN','STAGE TECH','GB SANC','OVERFLOW','RUNNER','BROADCAST','LIVE SEGMENT'];
+const MEMBERS = ['Abbey','Bryan','Claire','Dhen','Ezekiel','Fred','Gabriel','Gyrus','Jasmil','Jay','JR','Karen','Keith','Kyle Kendall Salazar','Reene','Rosh','Ross','Tom','Tristan'];
+const AWAY = { '2026-12-24':['Keith'] };
+const SUN_ROLES = Object.fromEntries(ROLE_ORDER.map(r=>[r,1]));
+let nextId = 1;
+// seat = {n:name, yes:bool, told:bool}
+const mk = (date,time,len,name,kind,preacher,roles,names) => {
+  const seats = {}; let i=0;
+  for (const [r,c] of Object.entries(roles)){ seats[r]=[]; for(let k=0;k<c;k++){ const n=(names||[])[i++]||''; if(n) n.split(' / ').forEach(x=>seats[r].push({n:x,yes:true,told:true})); } }
+  return { id:nextId++, date, time, len, name, kind, preacher, roles:{...roles}, seats };
+};
+const S = names => names; // order follows ROLE_ORDER
+const EVENTS = [
+  mk('2026-12-06','08:00',2,'Sunday service · Main slot','regular','Elmer F',SUN_ROLES,S(['Gabriel','Ross','Fred','Ezekiel','','Rosh','Abbey','Kyle Kendall Salazar'])),
+  mk('2026-12-06','13:00',2,'Sunday service · Mid slot','regular','Gary Y',SUN_ROLES,S(['JR','Tom','Dhen','Tristan','Reene','','Jasmil',''])),
+  mk('2026-12-13','08:00',2,'Sunday service · Main slot','regular','AJLV',SUN_ROLES,S(['Gyrus','Ezekiel','Fred','Ross','Gabriel','Jay','Kyle Kendall Salazar','Abbey'])),
+  mk('2026-12-13','13:00',2,'Sunday service · Mid slot','regular','Joshmond',SUN_ROLES,S(['Claire','JR','Dhen','Karen','Reene','','Rosh',''])),
+  mk('2026-12-20','08:00',2,'Sunday service · Main slot','regular','Joan D',SUN_ROLES,S(['Ezekiel','Ross','Fred','Gabriel','Gyrus','','Kyle Kendall Salazar','Abbey'])),
+  mk('2026-12-20','13:00',2,'Sunday service · Mid slot','regular','Denise V',{...SUN_ROLES,'WING MAN':2},S(['Claire','JR','Tom','Dhen','Tristan','Reene','Jay','Jasmil',''])),
+  mk('2026-12-24','08:30',6,'Christmas Cantata','special','',{'MIX MAN':2,'WING MAN':2},[]),
+  mk('2026-12-24','13:30',4,'Christmas Cantata','special','',{'MIX MAN':1,'WING MAN':1,'STAGE TECH':1,'BROADCAST':1},[]),
+  mk('2026-12-27','08:00',2,'Sunday service · Main slot','regular','Rey M',SUN_ROLES,S(['Gabriel','Ezekiel','Fred','Ross','Keith','','Jasmil','Kyle Kendall Salazar'])),
+  mk('2026-12-27','13:00',2,'Sunday service · Mid slot','regular','Jerome P',{...SUN_ROLES,'WING MAN':2},S(['JR','Claire','Tom','Karen','Tristan','Dhen','Reene','Bryan',''])),
+];
+// Kyle waiting at 8:30 cantata, like the screenshot
+EVENTS[6].seats['MIX MAN'].push({n:'Kyle Kendall Salazar',yes:false,told:true});
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D = iso => new Date(iso+'T00:00:00');
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const FULLM = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const t12 = t => { let [h,m]=t.split(':').map(Number); const ap=h>=12?'PM':'AM'; h=h%12||12; return `${h}:${String(m).padStart(2,'0')}${ap}`; };
+const dayLabel = s => { const d=D(s); return `${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`; };
+const filled = e => Object.values(e.seats).reduce((a,s)=>a+s.length,0);
+const total = e => Object.values(e.roles).reduce((a,c)=>a+c,0);
+const sorted = () => [...EVENTS].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const roleSort = (a,b) => { const i=ROLE_ORDER.indexOf(a), j=ROLE_ORDER.indexOf(b); return (i<0?99:i)-(j<0?99:j) || a.localeCompare(b); };
+
+function toast(t, undo){
+  $('toastT').textContent=t; const u=$('toastU'); u.hidden=!undo; u.onclick=()=>{ undo(); $('toast').style.display='none'; };
+  $('toast').style.display='flex'; clearTimeout(toast._t); toast._t=setTimeout(()=>$('toast').style.display='none',4000);
+}
+/* ---------- week board ---------- */
+let weekStart = '2026-12-21';
+function mondayOf(s){ const d=D(s); const k=(d.getDay()+6)%7; d.setDate(d.getDate()-k); return iso(d); }
+function goWeek(s){ weekStart=mondayOf(s); renderWeek(); }
+function moveWeek(n){ const d=D(weekStart); d.setDate(d.getDate()+7*n); weekStart=iso(d); renderWeek(); }
+function weekEvents(){ const end=D(weekStart); end.setDate(end.getDate()+7); return sorted().filter(e=>D(e.date)>=D(weekStart) && D(e.date)<end); }
+
+function renderWeek(){
+  const d=D(weekStart); $('weekTitle').textContent=`Week of ${MON[d.getMonth()]} ${d.getDate()}`;
+  const evs = weekEvents();
+  const f = evs.reduce((a,e)=>a+filled(e),0), t = evs.reduce((a,e)=>a+total(e),0), need=t-f;
+  const untold = evs.reduce((a,e)=>a+Object.values(e.seats).flat().filter(s=>!s.told).length,0);
+  $('steps').innerHTML = `
+    <div class="card step ${evs.length?'done':'now'}"><span class="n">${evs.length?'✓':'1'}</span><div><div class="t">1 · Events</div><div class="s">${evs.length} this week</div></div><button class="btn act" onclick="openAdd()">+ Add</button></div>
+    <div class="card step ${need?'now':'done'}"><span class="n">${need?'2':'✓'}</span><div><div class="t">2 · Fill spots</div><div class="s">${f} of ${t} filled${need?` · <b>${need} need someone</b>`:''}</div></div><button class="btn act" onclick="toast('Demo: copies last week\\'s people into empty spots')">Use last week</button></div>
+    <div class="card step ${untold?'now':'done'}"><span class="n">${untold?'3':'✓'}</span><div><div class="t">3 · Tell the team</div><div class="s">${untold?untold+' not told yet':'Everyone is told'}</div></div><button class="btn act" ${untold?'':'disabled'} onclick="sendAll()">Send${untold?` (${untold})`:''}</button></div>`;
+  $('board').innerHTML = evs.map(card).join('') +
+    `<button class="add-ev" onclick="openAdd()"><b>+ Add event</b>A special service or another ministry's fellowship</button>`;
+  renderSel();
+}
+function card(e){
+  const f=filled(e), t=total(e), need=t-f;
+  let seats='';
+  for (const r of Object.keys(e.roles).sort(roleSort)){
+    e.seats[r].forEach((s,i)=>{ seats += `<button class="seat filled ${s.yes?'yes':''}" onclick="removeSeat(${e.id},'${r}',${i})" title="Tap to remove">
+      <span>${esc(s.n)} · ${r}<small>${s.yes?'SAID YES':(s.told?'WAITING':'NOT SENT')}</small></span><span aria-hidden="true">×</span></button>`; });
+    const open = e.roles[r]-e.seats[r].length;
+    for(let k=0;k<open;k++) seats += `<button class="seat empty" onclick="openPick(${e.id},'${r}')"><span>${r}</span><em>+ Add</em></button>`;
+  }
+  return `<article class="card ev ${picked.has(e.id)?'sel':''}">
+    <label class="pickme"><input type="checkbox" ${picked.has(e.id)?'checked':''} onchange="tog(${e.id},this.checked)"> Select</label>
+    <div class="ev-top"><div><h3>${dayLabel(e.date).split(' ')[0]} ${t12(e.time)}</h3><div class="nm">${esc(e.name)}</div></div>
+      ${need?`<span class="tag need">${need} NEED SOMEONE</span>`:`<span class="tag full">FULL</span>`}</div>
+    ${e.kind==='special'?'<div><span class="tag special">Special service</span></div>':''}
+    ${e.preacher?`<div class="preach">Preacher: ${esc(e.preacher)}</div>`:''}
+    <div class="bar">${Array.from({length:t},(_,i)=>`<i class="${i<f?'on':''}"></i>`).join('')}<span>${f}/${t}</span></div>
+    ${seats}</article>`;
+}
+function removeSeat(id,r,i){
+  const e=EVENTS.find(x=>x.id===id); const [s]=e.seats[r].splice(i,1); renderWeek();
+  toast(`Removed ${s.n} from ${r}`, ()=>{ e.seats[r].splice(i,0,s); renderWeek(); });
+}
+function sendAll(){ weekEvents().forEach(e=>Object.values(e.seats).flat().forEach(s=>s.told=true)); renderWeek(); toast('Sent. Everyone gets an email and an in-app note.'); }
+
+/* ---------- add event ---------- */
+const KINDS = [['regular','Regular service'],['special','Special service'],['ministry','Ministry event']];
+const LENS = [1,1.5,2,3,4,6];
+let form;
+function openAdd(){
+  form = { kind:'special', len:2, roles:Object.fromEntries(ROLE_ORDER.map(r=>[r,0])) };
+  form.roles['MIX MAN']=1; form.roles['WING MAN']=1;
+  $('evName').value=''; $('evPreacher').value=''; $('evDate').value = weekEvents()[0]?.date || weekStart;
+  renderAdd(); openModal('addModal'); setTimeout(()=>$('evName').focus(),50);
+}
+function renderAdd(){
+  $('kind').innerHTML = KINDS.map(([k,l])=>`<button class="chip ${form.kind===k?'on':''}" onclick="form.kind='${k}';renderAdd()">${l}</button>`).join('');
+  $('nameQ').textContent = form.kind==='ministry' ? 'Name (and which ministry hosts it)' : 'Name';
+  $('len').innerHTML = LENS.map(l=>`<button class="chip ${form.len===l?'on':''}" onclick="form.len=${l};renderAdd()">${l} hr${l>1?'s':''}</button>`).join('');
+  $('roleSteps').innerHTML = ROLE_ORDER.map(r=>`<div class="stepper"><span>${r}</span><span class="ctl">
+    <button aria-label="One less ${r}" onclick="step('${r}',-1)">−</button><span>${form.roles[r]}</span><button aria-label="One more ${r}" onclick="step('${r}',1)">+</button></span></div>`).join('');
+  const n = Object.values(form.roles).reduce((a,b)=>a+b,0);
+  $('addSum').textContent = `${dayLabel($('evDate').value||weekStart)} · ${t12($('evTime').value||'18:00')} · ${n} ${n===1?'person':'people'}`;
+}
+['evDate','evTime'].forEach(id=>document.addEventListener('input',e=>{ if(e.target.id===id) renderAdd(); }));
+function step(r,d){ form.roles[r]=Math.max(0,Math.min(20,form.roles[r]+d)); renderAdd(); }
+function saveEvent(){
+  const name=$('evName').value.trim(); if(!name){ $('evName').focus(); toast('Give the event a name.'); return; }
+  const roles = Object.fromEntries(Object.entries(form.roles).filter(([,c])=>c>0));
+  if(!Object.keys(roles).length){ toast('Add at least one person under "Who serves?"'); return; }
+  const e = mk($('evDate').value, $('evTime').value||'18:00', form.len, name, form.kind, $('evPreacher').value.trim(), roles, []);
+  EVENTS.push(e); closeAll(); goWeek(e.date);
+  toast(`Added ${name}, ${dayLabel(e.date)}`, ()=>{ EVENTS.splice(EVENTS.indexOf(e),1); renderWeek(); });
+}
+
+/* ---------- picker: multi-select, same day allowed ---------- */
+let pick;
+function openPick(id,r){
+  const e=EVENTS.find(x=>x.id===id); const open = e.roles[r]-e.seats[r].length;
+  pick = { e, r, open, sel:[] };
+  $('pickH').textContent = `Who does ${r}?`;
+  $('pickCtx').textContent = `${dayLabel(e.date).split(' ')[0]} ${t12(e.time)} · ${r} · ${e.name}`;
+  $('pickHint').textContent = open>1 ? `${open} spots open. Tick up to ${open} people. People serving another service today can still be picked.`
+                                     : `1 spot open. People serving another service today can still be picked.`;
+  $('pickSearch').value=''; renderPeople(); openModal('pickModal'); setTimeout(()=>$('pickSearch').focus(),50);
+}
+function otherDuties(n){ // same day, other events
+  const e=pick.e; const out=[];
+  for(const o of EVENTS){ if(o.date!==e.date) continue;
+    for(const [r,ss] of Object.entries(o.seats)) if(ss.some(s=>s.n===n)) out.push(o===e?`this service · ${r}`:`${t12(o.time)} · ${r.toLowerCase()}`); }
+  return out;
+}
+function renderPeople(){
+  const q=$('pickSearch').value.trim().toLowerCase();
+  const away = AWAY[pick.e.date]||[];
+  const inThisRole = pick.e.seats[pick.r].map(s=>s.n);
+  const list = MEMBERS.filter(n=>!inThisRole.includes(n) && n.toLowerCase().includes(q));
+  list.sort((a,b)=>away.includes(a)-away.includes(b));
+  $('people').innerHTML = list.map(n=>{
+    const off = away.includes(n), also = otherDuties(n), on = pick.sel.includes(n);
+    const full = !on && pick.sel.length>=pick.open;
+    return `<label class="person ${off?'off':''}"><input type="checkbox" ${on?'checked':''} ${off||full?'disabled':''} onchange="togglePerson('${esc(n)}',this.checked)">
+      <span><span class="who">${esc(n)}</span>${also.length&&!off?`<br><span class="also">Also serving ${also.join(', ')}</span>`:''}</span>
+      ${off?'<span class="st">AWAY</span>':''}</label>`;
+  }).join('') || '<div class="hint">No one matches. Use "+ Guest name".</div>';
+  $('picked').innerHTML = pick.sel.map(n=>`<span>${esc(n)}</span>`).join('');
+  const k=pick.sel.length;
+  $('pickSum').textContent = `${k} of ${pick.open} picked`;
+  $('pickGo').textContent = k ? `Add ${k} ${k===1?'person':'people'}` : 'Pick someone';
+  $('pickGo').disabled = !k;
+}
+function togglePerson(n,on){ on?pick.sel.push(n):pick.sel.splice(pick.sel.indexOf(n),1); renderPeople(); }
+function addGuest(){
+  if(pick.sel.length>=pick.open){ toast('All open spots are picked.'); return; }
+  const n = prompt('Guest name'); if(n && n.trim()){ pick.sel.push(n.trim()); renderPeople(); }
+}
+function savePick(){
+  const { e, r, sel } = pick;
+  const added = sel.map(n=>({n,yes:false,told:false}));
+  e.seats[r].push(...added); closeAll(); renderWeek();
+  toast(`Added ${sel.join(', ')} to ${r}. Press Send to tell them.`, ()=>{ added.forEach(a=>e.seats[r].splice(e.seats[r].indexOf(a),1)); renderWeek(); });
+}
+
+/* ---------- modals ---------- */
+let lastFocus;
+function openModal(id){ lastFocus=document.activeElement; $('scrim').classList.add('open'); $(id).classList.add('open'); }
+function closeAll(){ $('scrim').classList.remove('open'); document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); lastFocus?.focus?.(); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
+
+/* ---------- select + download ---------- */
+const picked = new Set();
+const selEvents = () => sorted().filter(e=>picked.has(e.id));
+const isSun = e => D(e.date).getDay()===0;
+const colOf = e => /Main slot/.test(e.name) ? 'MAIN SLOT' : /Mid slot/.test(e.name) ? 'MID SLOT' : t12(e.time).replace(/(AM|PM)/,' $1');
+const cellOf = (e,r) => (e.seats[r]||[]).map(s=>s.n.split(' ')[0].toUpperCase()).join(' / ');
+const gapsOf = e => total(e)-filled(e);
+function days(){
+  const out=[]; for(const e of selEvents()){
+    let d=out.find(x=>x.date===e.date); if(!d){ d={date:e.date, evs:[]}; out.push(d); } d.evs.push(e); }
+  return out;
+}
+const longDate = s => { const d=D(s); return `${FULLM[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const rolesOf = d => [...new Set(d.evs.flatMap(e=>Object.keys(e.roles)))].sort(roleSort);
+const hasPreacher = d => d.evs.some(e=>e.preacher);
+function title(){
+  const ms=[...new Set(selEvents().map(e=>e.date.slice(0,7)))];
+  const nm = m => { const [y,mo]=m.split('-'); return `${FULLM[mo-1].toUpperCase()} ${y}`; };
+  return ms.length===1 ? `SCHEDULE FOR THE MONTH OF ${nm(ms[0])}` : `SCHEDULE FOR ${nm(ms[0])} – ${nm(ms[ms.length-1])}`;
+}
+const fileName = ext => { const ms=[...new Set(selEvents().map(e=>e.date.slice(0,7)))]; return `cog-audio-schedule-${ms[0]}${ms.length>1?'-to-'+ms[ms.length-1]:''}.${ext}`; };
+
+function tog(id,on){ on?picked.add(id):picked.delete(id); renderWeek(); }
+function selectWeek(){ const ws=weekEvents(); const all=ws.length && ws.every(e=>picked.has(e.id)); ws.forEach(e=>all?picked.delete(e.id):picked.add(e.id)); renderWeek(); }
+function clearSel(){ const was=[...picked]; picked.clear(); renderWeek(); toast('Cleared selection', ()=>{ was.forEach(i=>picked.add(i)); renderWeek(); }); }
+function renderSel(){
+  const ws=weekEvents(); const all=ws.length && ws.every(e=>picked.has(e.id));
+  $('selWeek').textContent = all ? 'Unselect this week' : 'Select this week';
+  $('selWeek').disabled = !ws.length;
+  const ev=selEvents(), n=ev.length;
+  $('selbar').hidden = !n;
+  if(n){
+    const a=dayLabel(ev[0].date), b=dayLabel(ev[n-1].date);
+    const away = ev.filter(e=>!weekEvents().includes(e)).length;
+    $('selText').innerHTML = `${n} selected<small>${a===b?a:a+' – '+b}${away?` · ${away} from other weeks`:''}</small>`;
+  }
+}
+function openDownload(){ renderSheet(); updateGo(); openModal('dlModal'); }
+function renderSheet(){
+  const ds=days();
+  let h=`<div class="sheet-title">${title()}</div><div class="grid">`;
+  for(const d of ds){
+    const roles=rolesOf(d);
+    h+=`<table class="day"><thead><tr><th class="dhead" colspan="${d.evs.length+1}">${longDate(d.date)}${isSun(d.evs[0])?'':' · '+esc(d.evs[0].name.toUpperCase())}</th></tr>
+      <tr class="sub"><th></th>${d.evs.map(e=>`<th>${colOf(e)}</th>`).join('')}</tr></thead><tbody>
+      ${hasPreacher(d)?`<tr class="pr"><td class="r">PREACHER</td>${d.evs.map(e=>`<td>${esc((e.preacher||'').toUpperCase())}</td>`).join('')}</tr>`:''}
+      ${roles.map(r=>`<tr><td class="r">${r}</td>${d.evs.map(e=>{ const need=(e.roles[r]||0)>(e.seats[r]||[]).length; return `<td class="${need?'gap':''}">${esc(cellOf(e,r))}</td>`; }).join('')}</tr>`).join('')}
+      </tbody></table>`;
+  }
+  $('sheet').innerHTML = h+`</div><div class="sheet-foot"><span>COG Audio Ministry · Dasmariñas</span><span>Updated Dec 10, 2026</span></div>`;
+}
+const fmt = () => document.querySelector('input[name=fmt]:checked').value;
+function updateGo(){
+  const ev=selEvents(), n=ev.length, label={pdf:'PDF',png:'Picture',csv:'Excel'}[fmt()];
+  $('go').textContent = `Download ${label}`;
+  $('dlSum').textContent = fileName(fmt());
+  const ev0=ev[0], evN=ev[n-1];
+  $('dlSub').textContent = n ? `${n} service${n>1?'s':''} · ${dayLabel(ev0.date)}${n>1&&ev0.date!==evN.date?' – '+dayLabel(evN.date):''} · this is exactly what you will download` : '';
+  const g = ev.reduce((a,e)=>a+gapsOf(e),0);
+  $('gapWarn').textContent = g?`${g} empty spot${g>1?'s':''} in what you picked. You can still download.`:'';
+}
+function setLook(){ $('paper').classList.toggle('ministry',$('look').value==='ministry'); }
+function save(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function download(){ ({pdf:downloadPdf,png:downloadPng,csv:downloadCsv})[fmt()](); }
+function downloadCsv(){
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`; const rows=[[title()],[]];
+  for(const d of days()){ rows.push([longDate(d.date)]); rows.push(['',...d.evs.map(colOf)]);
+    if(hasPreacher(d)) rows.push(['PREACHER',...d.evs.map(e=>(e.preacher||'').toUpperCase())]);
+    for(const r of rolesOf(d)) rows.push([r,...d.evs.map(e=>cellOf(e,r))]); rows.push([]); }
+  save(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),fileName('csv'));
+  toast('Downloaded '+fileName('csv'));
+}
+function downloadPdf(){ toast('Real app: downloads a .pdf file. Demo: print opens, choose "Save as PDF".'); setTimeout(()=>window.print(),400); }
+function downloadPng(){
+  const cs=getComputedStyle($('paper')), C=k=>cs.getPropertyValue(k).trim(), blue=$('paper').classList.contains('ministry');
+  const ds=days(), Sc=2, pad=30, gapX=36, gapY=30, rowH=30, roleW=160, slotW=170;
+  const bw=d=>roleW+d.evs.length*slotW, bh=d=>(rolesOf(d).length+2+(hasPreacher(d)?1:0))*rowH;
+  const cols=ds.length>1?2:1, colW=Math.max(...ds.map(bw));
+  const rowHts=[]; for(let i=0;i<ds.length;i+=cols) rowHts.push(Math.max(...ds.slice(i,i+cols).map(bh)));
+  const W=pad*2+colW*cols+gapX*(cols-1), H=pad*2+70+rowHts.reduce((a,b)=>a+b,0)+gapY*(rowHts.length-1)+30;
+  const cv=document.createElement('canvas'); cv.width=W*Sc; cv.height=H*Sc; const x=cv.getContext('2d'); x.scale(Sc,Sc);
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  const cell=(cx,cy,w,h,fill,text,bold)=>{ x.fillStyle=fill; x.fillRect(cx,cy,w,h); x.strokeStyle=C('--s-line'); x.lineWidth=1; x.strokeRect(cx+.5,cy+.5,w,h);
+    if(text){ x.fillStyle=C('--s-ink'); x.font=`${bold?'700':'400'} 14px Arial`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,cx+w/2,cy+h/2+1,w-8); } };
+  cell(pad,pad,W-pad*2,44,C('--s-title'),'');
+  x.fillStyle=blue?'#fff':C('--s-ink'); x.font=`800 ${cols>1?20:16}px Arial`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(title(),W/2,pad+23);
+  let top=pad+70;
+  ds.forEach((d,i)=>{ const row=Math.floor(i/cols); if(i%cols===0 && i) top+=rowHts[row-1]+gapY;
+    const bx=pad+(i%cols)*(colW+gapX); let y=top;
+    cell(bx,y,bw(d),rowH,C('--s-head'),longDate(d.date)+(isSun(d.evs[0])?'':' · '+d.evs[0].name.toUpperCase()),true); y+=rowH;
+    cell(bx,y,roleW,rowH,C('--s-sub'),''); d.evs.forEach((e,j)=>cell(bx+roleW+j*slotW,y,slotW,rowH,C('--s-sub'),colOf(e),true)); y+=rowH;
+    if(hasPreacher(d)){ cell(bx,y,roleW,rowH,C('--s-role'),'PREACHER',true); d.evs.forEach((e,j)=>cell(bx+roleW+j*slotW,y,slotW,rowH,C('--s-preach'),(e.preacher||'').toUpperCase(),true)); y+=rowH; }
+    for(const r of rolesOf(d)){ cell(bx,y,roleW,rowH,C('--s-role'),r,true); d.evs.forEach((e,j)=>cell(bx+roleW+j*slotW,y,slotW,rowH,'#fff',cellOf(e,r))); y+=rowH; }
+  });
+  x.fillStyle='#64748B'; x.font='400 11px Arial'; x.textAlign='left'; x.fillText('COG Audio Ministry · Dasmariñas',pad,H-pad+8);
+  x.textAlign='right'; x.fillText('Updated Dec 10, 2026',W-pad,H-pad+8);
+  cv.toBlob(b=>{ save(b,fileName('png')); toast('Downloaded '+fileName('png')); });
+}
+
+/* start: follow device theme, like the app */
+if(matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+renderWeek();
+</script>
+</body>
+</html>

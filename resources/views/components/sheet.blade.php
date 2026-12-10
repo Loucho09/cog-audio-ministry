@@ -6,6 +6,8 @@
     the slot when it posts; fields in the sheet do not belong to a form outside it.
 
     Props: id (required, unique on the page), title (required, the dialog's name).
+    bare (optional, roster board): no built-in header or body; the slot draws them and must hold an element with id "<id>-title".
+    The panel then gets the roster look (.roster-ui .rx-modal, resources/css/roster.css); size = m | l | xl.
     Slots: trigger (optional; a button with x-on:click="show($el)"), default (body), footer (optional, sticky bottom action).
     Open from anywhere else: $dispatch('open-sheet', 'the-id').
 
@@ -17,6 +19,8 @@
 @props([
     'id',
     'title',
+    'bare' => false,
+    'size' => 'l',
 ])
 
 <div
@@ -58,8 +62,15 @@
                 x-transition:enter="motion-safe:transition motion-safe:duration-base motion-safe:ease-out-soft"
                 x-transition:enter-start="motion-safe:translate-y-full sm:motion-safe:translate-y-4 sm:opacity-0"
                 x-transition:enter-end="translate-y-0 sm:opacity-100"
+                @if ($bare)
+                class="roster-ui rx-modal is-{{ $size }}"
+                @else
                 class="relative flex max-h-[85dvh] w-full flex-col rounded-t-card border border-border bg-surface pb-[env(safe-area-inset-bottom)] text-text shadow-lift focus:outline-none sm:max-h-[calc(100dvh-3rem)] sm:max-w-lg sm:rounded-card sm:pb-0"
+                @endif
             >
+                @if ($bare)
+                    {{ $slot }}
+                @else
                 {{-- Grab handle: phone only, decorative --}}
                 <span aria-hidden="true" class="mx-auto mt-2 block h-1 w-10 rounded-full bg-text/15 sm:hidden"></span>
 
@@ -84,6 +95,7 @@
                         {{ $footer }}
                     </div>
                 @endisset
+                @endif
             </div>
         </div>
     </template>
