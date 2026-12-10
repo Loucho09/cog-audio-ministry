@@ -1,6 +1,6 @@
 # Accounts redesign: tasks
 Spec: [[accounts-platinum]]. One slice at a time. Each stays uncommitted until the owner checks it.
-Status (2026-12-11): all 7 slices built and reviewed on `feature/accounts-platinum`. Owner check and merge still open.
+Status (2026-12-11): all 7 slices built and reviewed on `feature/accounts-platinum`. Merged to main (PR 7). Owner check still open.
 
 ## v1: admin pages
 - [x] S1 Colors, buttons, status words, form boxes (`admin-skin.css`, `AdminPanelProvider` colors, skin test)
@@ -24,6 +24,6 @@ Status (2026-12-11): all 7 slices built and reviewed on `feature/accounts-platin
 
 ## Owner check and merge
 - [ ] Owner check in the browser (360, 768, 834, 1280px; light and dark) and on a phone
-- [ ] Push and merge (owner)
+- [x] Push and merge (owner, PR 7, 2026-12-11)
 
 After S5 and S7: `reviewer`, full tests, Pint, brain notes. Done 2026-12-11: full suite 2,869 run, 2,867 passed, 2 skipped, 0 failed. Decisions: [[accounts-platinum-look]].
