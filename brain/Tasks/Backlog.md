@@ -4,6 +4,14 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Needs owner: roster export (2026-12-10; see [[roster-export]])
+- Run `composer require barryvdh/laravel-dompdf` (PDF download; code is ready).
+- Run `php artisan migrate` (adds `events.preacher`).
+- Confirm the Main/Mid slot rule (Sunday with exactly two service-linked events).
+- Delete unused `resources/views/roster/partials/add-event-tile.blade.php`.
+- Later: show preacher on member duty cards.
+- Ministry look role column colour `#F8FAFC` was chosen by the agent; confirm.
+
 - Remove unused --color-hw-* tokens from app.css (left after console hero rebuild, 2026-11-29)
 - Hero console MUTE/SOLO keys under 32px tap target; consider one larger toggle per strip on phones (2026-11-29; see [[hero-controllable-console]])
 - Decide what to do with the stray nested `COG_AUDIO/` Obsidian vault folder in the project root (Welcome.md, create a link.md); owner to confirm

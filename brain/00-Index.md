@@ -121,9 +121,10 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[security-audit-skill-and-ai-safety-rules]]: Cloudflare security-audit skill at project level, AI safety rules in `CLAUDE.md`, `.env.*` and DB dumps ignored, write-route throttles; branch `chore/ai-safety-rules`, not merged (2026-12-05)
 - [[event-kinds]]: events have a kind (regular, special, ministry); only regular events link to a weekly service; ministry host list in config (2026-12-09)
 - [[brave-theme-crash-fix]]: Brave crashed on rapid theme clicks (View Transition over WebGL); plain crossfade in Brave (2026-12-09, commit 1fb309c on main)
+- [[roster-export-decisions]]: roster export + Week board refresh decisions (2026-12-10)
 
 ## Features
-- [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
+- [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, owner check pending; tasks in [[roster-export-tasks]])- [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
 - [[join-modal-fix-and-audit]]: Apply sheet fix below 1024px (content-visibility containment), PH phone validation, full-site audit; done, pushed 2026-11-30 with owner approval (Lighthouse mobile perf below 90, see the Phase 7 item in [[Backlog]]); decisions b-i still open in [[Backlog]]
 - [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done 2026-11-29, merged to local main via `homepage-hero-redesign` (not pushed); tasks in [[homepage-full-improvement-tasks]])
 - [[hero-controllable-console]]: playable 16-channel mixing desk hero with Web Audio "Amazing Grace", scenes, EQ, challenge (Phase 1 follow-up, done pending push 2026-11-29; replaces [[hero-css-console]] and [[hero-console-story]])
