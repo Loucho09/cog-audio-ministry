@@ -40,3 +40,6 @@ Also in `lang/tl/` with the same marker and not listed above: `settings.php` lin
 
 ### Added 2026-12-04 (live notifications) - NEEDS OWNER CONFIRMATION
 14. `lang/tl/terms.php` group `live` (lines 242 to 252, pop-up and bell; see [[live-notifications-decisions]]): "Mga bagong notification" (region), "Bago" (New), "Buksan" (Open), "Isara" (Close), "Notifications, :count hindi pa nababasa" (bell label), "May mga bagong notification." and "Tingnan" (bell more), "May iba pang bagong notification." (more), "Tingnan lahat" (See all). All marked "TODO owner check" in the file.
+
+### Added 2026-12-11 (accounts redesign) - NEEDS OWNER CHECK
+- New Tagalog lines are marked `TODO owner check` in `lang/tl/terms.php` and `lang/tl/settings.php`. Search that marker to find them. The owner must check the wording before launch. See [[accounts-platinum]] and [[accounts-platinum-look]].

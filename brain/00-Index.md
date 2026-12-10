@@ -109,6 +109,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[seat-chip-no-red]]: PC and tablet seat chips use the blue dashed Assign style; red only for covers (2026-12-03)
 - [[dev-live-preview]]: Vite refresh paths, VS Code tasks auto-start, `.vscode` files force-added (2026-12-03)
 - [[feature-lead-default]]: `feature-lead` is the default subagent for features and UI/UX (2026-12-03)
+- [[accounts-platinum-look]]: Platinum look for signed-in pages (member and admin), the picks and choices made without the owner; replaces the console look on account pages. Feature: [[accounts-platinum]] (built 2026-12-11 on `feature/accounts-platinum`, owner check and merge pending) (2026-12-11)
 - [[admin-home-design-lock]]: admin home locked to `docs/design/admin-dashboard/reference` images; brand exceptions for that page; open owner questions (2026-12-04)
 - [[admin-menu-news-on-rail]]: tablet rail keeps "News" (76px rail), elsewhere "Announcements" (2026-12-04)
 - [[admin-restyle-v2-owner-decisions]]: 18 admin restyle choices kept as built; NEEDS OWNER CONFIRMATION (2026-12-04)
