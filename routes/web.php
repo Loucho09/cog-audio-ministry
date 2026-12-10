@@ -22,6 +22,7 @@ use App\Http\Controllers\SecuritySettingsController;
 use App\Http\Controllers\SecuritySetupController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
+use App\Http\Controllers\ServiceSpotsController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\EnsurePasswordChanged;
@@ -88,6 +89,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/roster/events', [RosterEventController::class, 'store'])->middleware('throttle:30,1')->name('roster.events.store');
     Route::delete('/roster/events/{event}', [RosterEventController::class, 'destroy'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.destroy');
     Route::post('/roster/roles', [RosterEventController::class, 'storeRole'])->middleware('throttle:30,1')->name('roster.roles.store');
+    Route::post('/roster/service-spots', [ServiceSpotsController::class, 'store'])->middleware('throttle:30,1')->name('roster.service-spots.store');
+    Route::post('/roster/service-spots/undo', [ServiceSpotsController::class, 'undo'])->middleware('throttle:30,1')->name('roster.service-spots.undo');
     Route::get('/roster/export/preview', [RosterExportController::class, 'preview'])->middleware('throttle:30,1')->name('roster.export.preview');
     Route::get('/roster/export/download', [RosterExportController::class, 'download'])->middleware('throttle:30,1')->name('roster.export.download');
     Route::post('/swaps/{swap}/approve', [CoverApprovalController::class, 'approve'])->whereNumber('swap')->middleware('throttle:30,1')->name('swaps.approve');

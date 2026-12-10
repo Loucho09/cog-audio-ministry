@@ -128,6 +128,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 
 ## Features
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
+- [[service-spots]]: set default spots per service on the week board, with "same spots for others" and Undo (Phase 7 post-launch, built 2026-12-11 on `feature/service-spots`, committed, owner merges; tasks in [[service-spots-tasks]])
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)
 - [[join-modal-fix-and-audit]]: Apply sheet fix below 1024px (content-visibility containment), PH phone validation, full-site audit; done, pushed 2026-11-30 with owner approval (Lighthouse mobile perf below 90, see the Phase 7 item in [[Backlog]]); decisions b-i still open in [[Backlog]]
 - [[homepage-full-improvement]]: live/next service, 3-step join form, schedule with .ics, header scroll-spy, hero and console fixes, palette tokens (Phase 1 follow-up, done 2026-11-29, merged to local main via `homepage-hero-redesign` (not pushed); tasks in [[homepage-full-improvement-tasks]])
