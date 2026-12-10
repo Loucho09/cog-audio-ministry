@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
+use App\Notifications\Messages\ConsoleMail;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -22,6 +24,25 @@ class QueuedResetPassword extends ResetPassword implements ShouldBeEncrypted, Sh
         parent::__construct($token);
 
         $this->afterCommit();
+    }
+
+    /** Laravel's own wording (translated in lang/tl.json), in the ministry's email look. */
+    protected function buildMailMessage($url)
+    {
+        $laravel = parent::buildMailMessage($url);
+        $mail = ConsoleMail::on(MailChannel::Account)->subject($laravel->subject);
+
+        foreach ($laravel->introLines as $line) {
+            $mail->line($line);
+        }
+
+        $mail->action($laravel->actionText, $laravel->actionUrl);
+
+        foreach ($laravel->outroLines as $line) {
+            $mail->line($line);
+        }
+
+        return $mail;
     }
 
     protected function resetUrl($notifiable)

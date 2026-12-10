@@ -2,7 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
 use App\Models\EquipmentLoan;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSettings;
 use App\Support\MailText;
 use Illuminate\Bus\Queueable;
@@ -39,7 +41,7 @@ class GearReturnReminder extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Gear)
             ->subject(__('mail_text.gear.subject', ['item' => $this->itemName()]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line($this->message(app()->getLocale(), forMail: true))

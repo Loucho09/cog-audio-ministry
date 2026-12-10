@@ -2,7 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
 use App\Models\DutyAssignment;
+use App\Notifications\Messages\ConsoleMail;
 use App\Services\AccountSettings;
 use App\Support\MailText;
 use Illuminate\Bus\Queueable;
@@ -38,13 +40,13 @@ class DutyAccepted extends Notification implements ShouldQueue
         $d = $this->details(app()->getLocale());
         $md = $this->details(app()->getLocale(), forMail: true);
 
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Duty)
             ->subject(__('mail_text.accepted.subject', ['who' => $d['who'], 'role' => $d['role']]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
             ->line($md['message'])
-            ->line(__('mail_text.duty', ['value' => $md['role']]))
-            ->line(__('mail_text.event', ['value' => $md['event']]))
-            ->line(__('mail_text.when', ['value' => $d['when']]))
+            ->fact(__('mail_text.duty'), $d['role'])
+            ->fact(__('mail_text.event'), $d['event'])
+            ->fact(__('mail_text.when'), $d['when'])
             ->action(__('mail_text.accepted.action'), $d['url']);
     }
 

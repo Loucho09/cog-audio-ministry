@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
+use App\Notifications\Messages\ConsoleMail;
 use App\Support\InviteToken;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -32,9 +34,10 @@ class WelcomeSetPassword extends Notification implements ShouldBeEncrypted, Shou
             'email' => $notifiable->getEmailForPasswordReset(),
         ], false));
 
-        return (new MailMessage)
+        return ConsoleMail::on(MailChannel::Account)
             ->subject('Welcome to COG Audio Ministry')
-            ->greeting('Welcome to COG Audio Ministry!')
+            ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
+            ->title('Welcome to COG Audio Ministry!')
             ->line('We are happy to have you with us. Please set your password to start using your account.')
             ->action('Set your password', $url)
             ->line('This link lasts 3 days. If it expires, ask your admin to send you a new one.')

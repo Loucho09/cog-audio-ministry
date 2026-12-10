@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email designs: 7 choices · COG Audio Ministry</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;background:#CFD6DE;color:#0F172A;padding:24px clamp(12px,3vw,40px) 64px}
+h1{font-size:24px;line-height:1.2;letter-spacing:-.01em}
+.intro{margin-top:4px;color:#334155;max-width:68ch}
+.bar{position:sticky;top:0;z-index:5;background:#CFD6DE;padding:14px 0;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;border:1px solid #64748B;border-radius:6px;overflow:hidden;background:#fff}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:0;background:#fff;color:#0F172A;cursor:pointer}
+.seg button+button{border-left:1px solid #CBD5E1}
+button[aria-pressed=true]{background:#0F172A;color:#fff}
+button:focus-visible{outline:3px solid #0284C7;outline-offset:-3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:28px 24px}
+.phone .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.card{display:flex;flex-direction:column;min-width:0}
+.head{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-bottom:10px}
+.head h2{font-size:18px}
+.head p{grid-column:1/-1;font-size:14px;color:#334155;min-height:42px}
+.head button{border:1px solid #64748B;border-radius:6px}
+.win{flex:1;border:1px solid #94A3B8;background:#fff;overflow:hidden;position:relative}
+.phone .win{width:100%;max-width:362px;margin-inline:auto}
+iframe{border:0;display:block;transform-origin:0 0}
+dialog{width:min(96vw,760px);height:94vh;margin:auto;border:0;padding:0;background:#fff}
+dialog::backdrop{background:rgba(15,23,42,.7)}
+dialog .top{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 16px;border-bottom:1px solid #CBD5E1;height:57px}
+dialog iframe{width:100%;height:calc(100% - 57px)}
+.phone dialog{width:min(100vw,376px)}
+</style>
+</head>
+<body>
+<h1>Email designs: 7 choices</h1>
+<p class="intro">Same words, seven looks. Switch the sample to see how each one handles a different email. Fonts are the plain ones Gmail will really show.</p>
+<div class="bar" id="bar"></div>
+<div class="grid" id="grid"></div>
+<dialog id="dlg"><div class="top"><strong id="dt"></strong><button id="dx">Close</button></div><iframe id="df" title="Full size email"></iframe></dialog>
+
+<script>
+const IMG='../../../public/images/', URL_='https://cogaudioministry.laravel.cloud/dashboard', NAME='John Michael Lou Chiong';
+const SANS="'Segoe UI',Helvetica,Arial,sans-serif", MONO="Consolas,Menlo,'Courier New',monospace";
+
+const samples={
+ ann:{label:'Announcement',kind:'Announcement',ch:'02',title:'PRODUCTION TESTING IS ON LIVE FOR 1MONTH',
+  lines:['please test everything and report the error if meron, para ma fix agad','- Loucho'],facts:[],cta:'Open my dashboard',after:[],stub:['Fri','11','Dec']},
+ duty:{label:'Duty reminder',kind:'Duty reminder',ch:'01',title:"You're serving tomorrow",
+  lines:['Thank you for serving.'],facts:[['Duty','Mixing console'],['Event','Revival Night'],['When','Tue, Dec 15, 7:00 PM'],['Where','COG Dasma']],
+  cta:'Open my dashboard',after:[],stub:['Tue','15','Dec']},
+ welcome:{label:'Welcome',kind:'New account',ch:'03',title:'Welcome to COG Audio Ministry!',
+  lines:['We are happy to have you with us. Please set your password to start using your account.'],facts:[],cta:'Set your password',
+  after:['This link lasts 3 days. If it expires, ask your admin to send you a new one.'],stub:['Link lasts','3','days']}
+};
+
+const pal=d=>d?{bg:'#0B1120',panel:'#131C2E',field:'#0B1120',ink:'#E2E8F0',body:'#C9D2DF',muted:'#94A3B8',line:'#2A3650',acc:'#38BDF8',btn:'#E2E8F0',btnInk:'#0B1120'}
+ :{bg:'#E4E8ED',panel:'#F3F5F8',field:'#FFFFFF',ink:'#0F172A',body:'#334155',muted:'#5B6474',line:'#CFD6DE',acc:'#0369A1',btn:'#0F172A',btnInk:'#FFFFFF'};
+
+const T=(inner,style='',attr='')=>`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${attr} style="${style}">${inner}</table>`;
+const P=(lines,c,size=16)=>lines.map(l=>`<p style="margin:0 0 14px;font-size:${size}px;line-height:1.6;color:${c}">${l}</p>`).join('');
+const B=(s,bg,ink,r,extra='')=>`<a href="#" style="display:inline-block;background:${bg};color:${ink};text-decoration:none;font-weight:600;font-size:16px;line-height:20px;padding:15px 28px;border-radius:${r}px;text-align:center;${extra}">${s.cta}</a>`;
+const fallback=(s,c)=>`Button not working? Open this link:<br><a href="#" style="color:${c};word-break:break-all">${URL_}</a>`;
+const tile=(n,r=6)=>`<img src="${IMG}logo.png" width="${n}" height="${n}" alt="COG Audio" style="display:block;border-radius:${r}px">`;
+const wide=w=>`<div style="width:${w}px;height:${Math.round(w*.44)}px;overflow:hidden"><img src="${IMG}logo-full-alpha.webp" width="${Math.round(w*1.61)}" alt="COG Audio" style="display:block;margin:-${Math.round(w*.585)}px 0 0 -${Math.round(w*.305)}px"></div>`;
+const rows=(s,c,font=SANS)=>!s.facts.length?'':T(s.facts.map(([k,v])=>`<tr><td width="84" style="padding:11px 0;border-top:1px solid ${c.line};font:14px ${font};color:${c.muted}">${k}</td><td style="padding:11px 0;border-top:1px solid ${c.line};font:600 16px ${font};color:${c.ink}">${v}</td></tr>`).join(''),`margin:8px 0 24px;border-bottom:1px solid ${c.line}`);
+const hi=c=>`<p style="margin:0 0 10px;font-size:16px;color:${c}">Hello ${NAME},</p>`;
+
+const designs=[
+{name:'Platinum',note:'Matches your homepage and login: soft grey, one clean panel, pill button.',
+ html(s,c){return [c.bg,T(`<tr><td style="padding:0 4px 18px">${T(`<tr><td width="52">${tile(40,10)}</td><td style="font-size:16px;font-weight:600;color:${c.ink}">COG Audio Ministry</td><td align="right" style="font-size:14px;color:${c.muted}">Dasmariñas</td></tr>`)}</td></tr>
+ <tr><td class="pad" style="background:${c.panel};border-radius:16px;padding:40px">${hi(c.body)}<h1 class="t" style="margin:0 0 18px;font-size:30px;line-height:1.2;letter-spacing:-.01em;color:${c.ink}">${s.title}</h1>${P(s.lines,c.body)}${rows(s,c)}<div style="padding-top:10px">${B(s,c.btn,c.btnInk,99)}</div>${s.after.length?'<div style="height:22px"></div>'+P(s.after,c.muted,14):''}</td></tr>
+ <tr><td style="padding:22px 4px 0;font-size:13px;line-height:1.6;color:${c.muted}">${fallback(s,c.acc)}</td></tr>`)]}},
+
+{name:'Cover photo',note:'Your Facebook cover on top, so members know it is you right away.',
+ html(s,c,d){const f=d?c.panel:'#FFFFFF';return [d?c.bg:'#EEF1F5',T(`<tr><td><img src="${IMG}cover.jpg" width="600" alt="COG Audio" style="display:block;width:100%;height:auto"></td></tr>
+ <tr><td class="pad" style="background:${f};padding:36px 40px 40px">${hi(c.body)}<h1 class="t" style="margin:0 0 16px;font-size:28px;line-height:1.22;color:${c.ink}">${s.title}</h1>${P(s.lines,c.body)}${rows(s,c)}<div style="padding-top:10px">${B(s,d?c.acc:'#0369A1',d?'#0B1120':'#FFFFFF',6,'display:block;')}</div>${s.after.length?'<div style="height:22px"></div>'+P(s.after,c.muted,14):''}</td></tr>
+ <tr><td align="center" style="padding:22px 16px 0;font-size:13px;line-height:1.6;color:${c.muted}">COG Audio Ministry, Dasmariñas<br>${fallback(s,c.acc)}</td></tr>`)]}},
+
+{name:'Console',note:'Like a mixing desk: dark band, channel label, meter ticks, readout rows.',
+ html(s,c,d){const f=d?c.panel:'#FFFFFF',ticks=T('<tr>'+Array.from({length:31},(_,i)=>`<td valign="bottom" style="height:12px;font-size:0;line-height:0"><div style="width:1px;height:${i%5?5:12}px;background:${i<20?'#38BDF8':'#475569'}"></div></td>`).join('')+'</tr>');
+ return [d?c.bg:'#F8FAFC',T(`<tr><td class="pad" style="background:${d?'#050A16':'#0F172A'};padding:26px 36px 18px;border-radius:6px 6px 0 0">${T(`<tr><td>${wide(88)}</td><td align="right" style="font:13px ${MONO};color:#CBD5E1">CH ${s.ch} — ${s.kind}</td></tr>`,'margin-bottom:22px')}${ticks}</td></tr>
+ <tr><td class="pad" style="background:${f};border:1px solid ${c.line};border-top:0;border-radius:0 0 6px 6px;padding:34px 36px 36px">${hi(c.body)}<h1 class="t" style="margin:0 0 16px;font-size:26px;line-height:1.25;color:${c.ink}">${s.title}</h1>${P(s.lines,c.body)}${rows(s,c,MONO)}<div style="padding-top:10px">${B(s,c.btn,c.btnInk,6)}</div>${s.after.length?'<div style="height:22px"></div>'+P(s.after,c.muted,14):''}</td></tr>
+ <tr><td class="pad" style="padding:20px 36px 0;font-size:13px;line-height:1.6;color:${c.muted}">COG Audio Ministry, Dasmariñas<br>${fallback(s,c.acc)}</td></tr>`)]}},
+
+{name:'Duty ticket',note:'Looks like an event pass. The date is the biggest thing on it.',
+ html(s,c,d){const f=d?c.panel:'#FFFFFF',sb=d?'#075985':'#0369A1';return [d?c.bg:'#DDE6EF',T(`<tr><td style="padding:0 0 16px">${T(`<tr><td width="46">${tile(34)}</td><td style="font-size:15px;font-weight:600;color:${c.ink}">COG Audio Ministry</td></tr>`)}</td></tr>
+ <tr><td>${T(`<tr><td class="stub" width="150" align="center" valign="middle" style="background:${sb};color:#FFFFFF;border-radius:12px 0 0 12px;padding:28px 8px"><div style="font-size:16px">${s.stub[0]}</div><div class="num" style="font-size:72px;font-weight:700;line-height:1.05;letter-spacing:-.03em">${s.stub[1]}</div><div style="font-size:16px">${s.stub[2]}</div></td>
+ <td class="tk" valign="middle" style="background:${f};border-left:3px dashed ${d?c.bg:'#DDE6EF'};border-radius:0 12px 12px 0;padding:28px"><p style="margin:0 0 6px;font-size:14px;color:${c.acc};font-weight:600">${s.kind}</p><h1 class="t4" style="margin:0;font-size:25px;line-height:1.22;color:${c.ink}">${s.title}</h1>${s.facts.length?`<p style="margin:12px 0 0;font-size:16px;line-height:1.55;color:${c.body}"><strong style="color:${c.ink}">${s.facts[0][1]}</strong><br>${s.facts[1][1]}, ${s.facts[2][1].split(', ').pop()}<br>${s.facts[3][1]}</p>`:''}</td></tr>`)}</td></tr>
+ <tr><td style="padding:28px 4px 0">${hi(c.body)}${P(s.lines,c.body)}<div style="padding-top:6px">${B(s,c.btn,c.btnInk,6)}</div>${s.after.length?'<div style="height:22px"></div>'+P(s.after,c.muted,14):''}</td></tr>
+ <tr><td style="padding:26px 4px 0;font-size:13px;line-height:1.6;color:${c.muted}">${fallback(s,c.acc)}</td></tr>`)]}},
+
+{name:'Letter',note:'Plain and personal, like a note from a friend. Lightest to load.',
+ html(s,c,d){return [d?c.bg:'#FFFFFF',T(`<tr><td style="padding:8px 0 0">${P(['Hello '+NAME+','],c.ink,17)}<p style="margin:0 0 14px;font-size:17px;line-height:1.6;font-weight:700;color:${c.ink}">${s.title}</p>${P(s.lines,c.ink,17)}${s.facts.length?`<p style="margin:0 0 18px;font-size:17px;line-height:1.75;color:${c.ink}">${s.facts.map(f=>`${f[0]}: <strong>${f[1]}</strong>`).join('<br>')}</p>`:''}<p style="margin:6px 0 22px"><a href="#" style="display:inline-block;padding:10px 0;font-size:17px;font-weight:600;color:${c.acc};text-underline-offset:4px">${s.cta}</a></p>${P(s.after,c.muted,15)}</td></tr>
+ <tr><td style="padding:22px 0 0;border-top:1px solid ${c.line}">${T(`<tr><td width="62">${tile(48)}</td><td style="font-size:15px;line-height:1.45;color:${c.ink}"><strong>COG Audio Ministry</strong><br><span style="color:${c.muted}">Dasmariñas</span></td></tr>`)}</td></tr>`),520]}},
+
+{name:'Night',note:'Your black logo look: dark navy all over, big centred logo.',
+ html(s){const c=pal(true);return [c.bg,T(`<tr><td align="center" style="padding:20px 0 34px">${wide(160)}</td></tr>
+ <tr><td align="center" style="padding:0 12px">${hi(c.body)}<h1 class="t" style="margin:0 0 18px;font-size:32px;line-height:1.2;letter-spacing:-.01em;color:#E2E8F0">${s.title}</h1>${P(s.lines,c.body)}</td></tr>
+ ${s.facts.length?`<tr><td class="pad0" style="padding:4px 60px 0">${rows(s,c)}</td></tr>`:''}
+ <tr><td align="center" style="padding:12px 12px 36px">${B(s,'#E2E8F0','#0B1120',6)}${s.after.length?'<div style="height:24px"></div>'+P(s.after,c.muted,14):''}</td></tr>
+ <tr><td align="center" style="border-top:1px solid ${c.line};padding:22px 12px 0;font-size:13px;line-height:1.6;color:${c.muted}">COG Audio Ministry, Dasmariñas<br>${fallback(s,c.acc)}</td></tr>`)]}},
+
+{name:'Poster',note:'The headline shouts in a solid blue block. Hard to miss on a phone.',
+ html(s,c,d){const f=d?c.panel:'#FFFFFF',bl=d?'#075985':'#0369A1';return [d?c.bg:'#FFFFFF',T(`<tr><td class="pad" style="background:${bl};padding:30px 40px 40px">${T(`<tr><td>${wide(88)}</td><td align="right" style="font-size:15px;color:#FFFFFF">${s.kind}</td></tr>`,'margin-bottom:44px')}<h1 class="big" style="margin:0 0 30px;font-size:50px;line-height:1.04;letter-spacing:-.03em;font-weight:800;color:#FFFFFF">${s.title}</h1>${B(s,'#FFFFFF','#0F172A',6)}</td></tr>
+ <tr><td class="pad" style="background:${f};padding:34px 40px 24px">${hi(c.body)}${P(s.lines,c.body,17)}${rows(s,c)}${P(s.after,c.muted,14)}</td></tr>
+ <tr><td class="pad" style="padding:18px 40px 0;font-size:13px;line-height:1.6;color:${c.muted}">COG Audio Ministry, Dasmariñas<br>${fallback(s,c.acc)}</td></tr>`)]}}
+];
+
+const doc=(i,st)=>{const [bg,body,w=600]=designs[i].html(samples[st.sample],pal(st.dark),st.dark);
+ return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"><style>body{margin:0;background:${bg};font-family:${SANS}}table{border-collapse:separate}td{font-family:${SANS}}
+ @media(max-width:480px){.wrap{padding:20px 12px 28px!important}.pad{padding-left:22px!important;padding-right:22px!important}.pad0{padding-left:12px!important;padding-right:12px!important}.t{font-size:25px!important}.t4{font-size:19px!important}.big{font-size:37px!important}.stub{width:92px!important}.num{font-size:50px!important}.tk{padding:20px 16px!important}}</style></head>
+ <body>${T(`<tr><td class="wrap" align="center" style="padding:36px 20px 40px"><div style="max-width:${w}px;text-align:left">${body}</div></td></tr>`)}</body></html>`};
+
+const st={sample:'ann',device:'pc',dark:false};
+const groups=[['sample',Object.entries(samples).map(([k,v])=>[k,v.label])],['device',[['pc','PC'],['phone','Phone']]],['dark',[[false,'Light'],[true,'Dark']]]];
+const $=q=>document.querySelector(q), grid=$('#grid');
+groups.forEach(([key,opts])=>{const g=document.createElement('div');g.className='seg';g.role='group';opts.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{st[key]=v;render()};b._on=()=>b.setAttribute('aria-pressed',st[key]===v);g.append(b)});$('#bar').append(g)});
+designs.forEach((d,i)=>{const a=document.createElement('article');a.className='card';a.innerHTML=`<div class="head"><h2>${i+1}. ${d.name}</h2><button aria-label="Full size: ${d.name}">Full size</button><p>${d.note}</p></div><div class="win"><iframe title="${d.name} email" scrolling="no"></iframe></div>`;
+ a.querySelector('button').onclick=()=>{$('#dt').textContent=`${i+1}. ${d.name}`;$('#df').srcdoc=doc(i,st);$('#dlg').showModal()};a.querySelector('iframe').onload=fit;grid.append(a)});
+$('#dx').onclick=()=>$('#dlg').close();
+function fit(){document.querySelectorAll('.win').forEach(w=>{const f=w.firstElementChild,b=f.contentDocument&&f.contentDocument.body;if(!b)return;
+ const W=st.device==='pc'?Math.max(680,w.clientWidth):Math.max(360,w.clientWidth),k=Math.min(1,w.clientWidth/W);f.style.width=W+'px';f.style.transform=`scale(${k})`;f.style.height='0px';const h=f.contentDocument.documentElement.scrollHeight;f.style.height=h+'px';w.style.minHeight=h*k+'px';f.style.marginBottom=(h*k-h)+'px';w.style.background=getComputedStyle(b).backgroundColor})}
+function render(){document.body.classList.toggle('phone',st.device==='phone');document.querySelectorAll('.seg button').forEach(b=>b._on());document.querySelectorAll('.win iframe').forEach((f,i)=>f.srcdoc=doc(i,st))}
+addEventListener('resize',fit);render();
+</script>
+</body>
+</html>
