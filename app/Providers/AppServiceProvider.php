@@ -107,6 +107,14 @@ class AppServiceProvider extends ServiceProvider
         // Live notification pop-up polling (every 20s = 3 a minute), per signed-in user.
         RateLimiter::for('live-notices', fn (Request $request) => Limit::perMinute(12)->by('live-notices:'.$request->user()?->id));
 
+        // Android app (routes/app.php). Many members share one church IP and ask at the same time, so the tight limit is per key and the
+        // one per IP only stops floods. Connecting has no key yet; its codes are too long to guess.
+        RateLimiter::for('app-pair', fn (Request $request) => Limit::perMinute(60)->by('app-pair:'.$request->ip()));
+        RateLimiter::for('app-phone', fn (Request $request) => [
+            Limit::perMinute(20)->by('app-phone-key:'.hash('sha256', $request->bearerToken() ?? 'none:'.$request->ip())),
+            Limit::perMinute(600)->by('app-phone-ip:'.$request->ip()),
+        ]);
+
         // Bell data for the member navbar only (never runs for guests or public pages).
         View::composer('components.notification-bell', function ($view) {
             $user = auth()->user();

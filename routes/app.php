@@ -1,0 +1,19 @@
+<?php
+
+use App\Http\Controllers\AlarmPhoneController;
+use App\Http\Controllers\AssetLinksController;
+use App\Http\Middleware\NeverStore;
+use Illuminate\Support\Facades\Route;
+
+/*
+| For the COG Audio Android app (brain/Features/android-app.md). Loaded in bootstrap/app.php outside the `web` group: no session, cookies or
+| CSRF, only the security headers. Errors under /app are always JSON. The app sends its key as "Authorization: Bearer".
+*/
+
+Route::middleware(NeverStore::class)->prefix('app')->name('app.')->group(function () {
+    Route::post('/pair', [AlarmPhoneController::class, 'pair'])->middleware('throttle:app-pair')->name('pair');
+    Route::get('/duties', [AlarmPhoneController::class, 'duties'])->middleware('throttle:app-phone')->name('duties');
+    Route::delete('/phone', [AlarmPhoneController::class, 'destroy'])->middleware('throttle:app-phone')->name('phone.destroy');
+});
+
+Route::get('/.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');

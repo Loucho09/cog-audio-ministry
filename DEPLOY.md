@@ -150,6 +150,7 @@ No secrets here. Fill the real values only on the server.
 | `PHOTO_DISK` | `public` on a normal server, `photos` on Laravel Cloud | Where team and gallery photos are kept. See "Photos on Laravel Cloud" below. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | the two push keys | Turns on phone messages. See "Phone messages" below. The private key is a secret. |
 | `VAPID_SUBJECT` | empty, or `mailto:` and the ministry email | Contact for the push services. Empty uses `APP_URL`, which must then be `https`. |
+| `ANDROID_CERT_SHA256` | empty until the app's signing key exists | Fingerprint of the Android app's signing key. See "Android app" below. Not a secret. |
 | `SEED_DEMO` | leave unset | Only `true` for demo data. Never live. |
 | `MINISTRY_*` | see below | Contact details and flags. |
 
@@ -203,6 +204,18 @@ Members can turn on messages on their phone (dashboard or Settings > This phone)
 - Needs HTTPS. Phones are tied to the exact web address, so share only one address. Moving to a new domain means everyone turns it on again.
 - The server must be able to call the push services of Google, Mozilla, Apple and Microsoft (outgoing HTTPS).
 - If messages stop, look in the log for "Phone message not accepted". Status 401 or 403 usually means the keys are wrong or were changed.
+
+### Android app
+
+The app gets a member's next duties from this site, so it can ring before them.
+
+1. Run `php artisan migrate --force` (new table `alarm_phones`). Nothing else is needed for the server part.
+2. When the signing key exists, set `ANDROID_CERT_SHA256` to its SHA-256 fingerprint: 32 pairs with colons, like `AA:BB:...`. Print it with `keytool -list -v -keystore <file>`. Use commas for more than one. Then deploy (or run `php artisan optimize` again).
+3. Open `https://<your-domain>/.well-known/assetlinks.json`. It must show the fingerprint. "Not found" means the value is empty or not written correctly.
+
+- The fingerprint is public. The signing key and its password are secrets: never in the repo or on the server.
+- Without the fingerprint the app still works, but it shows an address bar.
+- The app calls `/app/pair`, `/app/duties` and `/app/phone`. A cache or bot check in front of the site must leave these and `/.well-known/` alone.
 
 Changes made in code for production:
 
