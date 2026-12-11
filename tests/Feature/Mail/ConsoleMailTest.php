@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Notifications\AnnouncementPosted;
 use App\Notifications\Messages\ConsoleMail;
 use App\Notifications\QueuedResetPassword;
+use App\Notifications\VerifyRecoveryEmail;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\File;
 
@@ -63,6 +64,22 @@ it('writes the reset email, its label and the link help in Tagalog', function ()
     expect($html)->toContain('CH 03 — Account')->toContain('Pag-reset ng password')->toContain('I-reset ang password')
         ->toContain('Hindi gumagana ang button?')
         ->and(MailChannel::Announcement->label())->toBe('CH 02 — Anunsyo');
+});
+
+it('names the site to type in when the button is blocked', function () {
+    config(['app.url' => 'https://cogaudioministry.online']);
+    $url = 'https://cogaudioministry.online/roster?week=2026-12-14&branch=1';
+    $html = (string) ConsoleMail::on(MailChannel::Duty)->subject('s')->action('Open', $url)->render();
+
+    expect(preg_replace('/\s+/', ' ', strip_tags($html)))->toContain('or type cogaudioministry.online in your browser and log in.')
+        ->and(substr_count(html_entity_decode($html), 'href="'.$url.'"'))->toBe(2);
+});
+
+it('shows the full link in emails with a one-time link', function () {
+    $url = 'https://cogaudioministry.online/verify/abc?signature=123';
+    $html = (string) (new VerifyRecoveryEmail($url, 'Ana'))->toMail(new User)->render();
+
+    expect(strip_tags($html))->toContain('copy this link into your browser:')->toContain($url)->not->toContain('and log in');
 });
 
 it('uses the console look for every notification email', function () {

@@ -13,7 +13,8 @@ return [
     'open_dashboard' => 'Buksan ang dashboard ko',
     'date_tbc' => 'petsang kukumpirmahin pa',
 
-    'button_fallback' => 'Hindi gumagana ang button? Buksan ang link na ito:', // TODO owner check
+    'button_fallback' => 'Hindi gumagana ang button? Ilipat ang email na ito mula Spam papunta sa inbox mo, o i-type ang :site sa browser mo at mag-log in.', // TODO owner check
+    'button_fallback_secret' => 'Hindi gumagana ang button? Ilipat ang email na ito mula Spam papunta sa inbox mo, o kopyahin ang link na ito sa browser mo:', // TODO owner check
 
     // The label in the dark band of every email: "CH 01 — Duty" (App\Enums\MailChannel).
     'channel' => [
