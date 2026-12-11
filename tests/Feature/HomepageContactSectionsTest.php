@@ -4,15 +4,13 @@ use App\Models\TeamMember;
 
 beforeEach(fn () => $this->withoutVite());
 
-it('hides the team section when the flag is off', function () {
-    TeamMember::factory()->create(['name' => 'Test Person', 'is_featured' => true]);
-    config()->set('ministry.show_team', false);
+it('hides the team section when the only featured person is not published', function () {
+    TeamMember::factory()->create(['name' => 'Test Person', 'is_featured' => true, 'is_published' => false]);
 
     $this->get('/')->assertOk()->assertDontSee('id="team"', false)->assertDontSee('Test Person');
 });
 
-it('shows featured team members, full-time first, when the flag is on', function () {
-    config()->set('ministry.show_team', true);
+it('shows featured team members, full-time first', function () {
     TeamMember::factory()->create(['name' => 'Part Timer', 'is_featured' => true, 'is_full_time' => false, 'sort_order' => 1]);
     TeamMember::factory()->create(['name' => 'Full Timer', 'is_featured' => true, 'is_full_time' => true, 'sort_order' => 2]);
     TeamMember::factory()->create(['name' => 'Hidden One', 'is_featured' => false]);
@@ -23,12 +21,11 @@ it('shows featured team members, full-time first, when the flag is on', function
         ->assertDontSee('Hidden One');
 });
 
-it('shows four labelled placeholder cards when the flag is on but nobody is featured', function () {
-    config()->set('ministry.show_team', true);
-
-    $html = $this->get('/')->assertOk()->assertSee('id="team"', false)->getContent();
-
-    expect(substr_count($html, 'TODO: team member'))->toBe(4);
+it('shows no team section and no placeholder cards when nobody is featured', function () {
+    $this->get('/')->assertOk()
+        ->assertDontSee('id="team"', false)
+        ->assertDontSee('TODO: team member')
+        ->assertDontSee('Role to be added');
 });
 
 it('links the join button to the application form in the same tab', function () {

@@ -1328,10 +1328,6 @@ html.dark .imm-gmap iframe {
     min-width: 0;
 }
 
-.imm-team li.imm-placeholder {
-    border-style: dashed;
-}
-
 .imm-team .imm-ph {
     aspect-ratio: 1;
     border-radius: 8px;

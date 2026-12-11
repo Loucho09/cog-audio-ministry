@@ -27,6 +27,8 @@ If something breaks, see "Rollback" in `DEPLOY.md`.
 
 Back up two things: the database and the uploaded photos (`storage/app/public`).
 
+If `PHOTO_DISK` is a bucket (Laravel Cloud), the photos are in the bucket, not in `storage/app/public`: download a copy of the bucket instead of using the `tar` commands below.
+
 ### Database
 
 ```bash

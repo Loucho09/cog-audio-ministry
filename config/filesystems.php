@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Photo Disk
+    |--------------------------------------------------------------------------
+    |
+    | The disk for team photos, gallery photos and gallery thumbnails (read
+    | through App\Support\PhotoDisk). On Laravel Cloud this is the disk name
+    | of a public bucket. Do not set "visibility" on a bucket disk: R2 refuses it.
+    |
+    */
+
+    'photos' => env('PHOTO_DISK') ?: 'public',
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

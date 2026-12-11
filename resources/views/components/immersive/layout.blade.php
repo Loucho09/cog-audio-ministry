@@ -18,7 +18,7 @@
         ['label' => 'Services', 'id' => 'services'],
         ['label' => 'Churches', 'id' => 'churches'],
         ['label' => 'Gallery', 'id' => 'gallery'],
-        config('ministry.show_team') ? ['label' => 'Team', 'id' => 'team'] : null,
+        app(\App\Support\HomepageTeam::class)->isVisible() ? ['label' => 'Team', 'id' => 'team'] : null,
         ['label' => 'Contact', 'id' => 'contact'],
     ])->filter()->values();
 @endphp

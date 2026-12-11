@@ -14,7 +14,7 @@
         ['label' => 'What we do', 'id' => 'what-we-do'],
         ['label' => 'Services', 'id' => 'services'],
         ['label' => 'Gallery', 'id' => 'gallery'],
-        config('ministry.show_team') ? ['label' => 'Team', 'id' => 'team'] : null,
+        app(\App\Support\HomepageTeam::class)->isVisible() ? ['label' => 'Team', 'id' => 'team'] : null,
         ['label' => 'Join', 'id' => 'join', 'led' => true],
         ['label' => 'Contact', 'id' => 'contact'],
     ])->filter(fn ($link) => (bool) $link)
