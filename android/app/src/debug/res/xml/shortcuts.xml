@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_stat_alarm"
+        android:shortcutId="test-alarm"
+        android:shortcutShortLabel="@string/test_alarm">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="online.cogaudioministry.app.proof.TestAlarmActivity"
+            android:targetPackage="online.cogaudioministry.app" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same values as the site's theme tokens (resources/css/app.css). -->
+    <color name="launcher_background">#080808</color>
+    <color name="site_background">#E4E8ED</color>
+    <color name="site_background_dark">#0B1120</color>
+</resources>
