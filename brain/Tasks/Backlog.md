@@ -421,7 +421,7 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 ## Planned next (owner, 2026-12-11)
 - (a) ~~Regular volunteers~~ **Built 2026-12-11** on `feature/regular-volunteers`, owner check pending. Same duty every week (no turns). See [[regular-volunteers]], [[regular-volunteers-decisions]].
 - (b) **Step 1 built 2026-12-11** on `feature/phone-push`: bell messages also go to the phone (web push for Android and iPhone home screen). Real phone test on the live site pending. See [[phone-push]], [[phone-push-decisions]].
-- (b) **Next (step 2):** Android app with a loud alarm 2 hours before a duty, only with the member's permission. Needs its own spec and the Google developer account (see [[phone-push-decisions]]).
+- (b) **Next (step 2):** Android app with a loud alarm 2 hours before a duty, only with the member's permission. Spec: [[android-app]], approved, proof done. Needs the Google developer account.
 - Phone messages follow-ups (added 2026-12-11; see [[phone-push]]):
   - Wording for computers and iPads. The card says "this phone" everywhere; an iPad sees "this iPhone".
   - A switch per kind of message (today one switch per phone).

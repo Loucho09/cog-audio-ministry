@@ -129,6 +129,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[package-flysystem-s3]]: league/flysystem-aws-s3-v3 added so photos can live in a Laravel Cloud bucket (2026-12-11)
 - [[regular-volunteers-decisions]]: same duty every week (no turns), regular duties set on the member's page, members still reply per date, month creation stays manual (2026-12-11)
 - [[phone-push-decisions]]: phone messages: web first then Android app with 2-hour alarm, webpush package approved, one switch per phone, Google developer account facts (2026-12-11)
+- [[android-app]]: Android app, website plus a loud duty alarm; approved, proof done, server part next (2026-12-11)
 
 ## Features
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
