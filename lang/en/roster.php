@@ -142,6 +142,7 @@ return [
         'open' => ':name, :role. Remove or change',
         'guest' => 'guest',
         'said_yes' => 'Said yes.',
+        'auto' => 'Regular, accepted automatically.',
         'waiting' => 'Waiting for their reply.',
         'cover' => 'Asked someone to cover. Waiting for a reply.',
         'not_told' => 'Not told yet. They get a message when you press Send.',
@@ -155,7 +156,7 @@ return [
     // Regular volunteers (RegularVolunteers): the member page section, the tick boxes and the results.
     'regulars' => [
         'heading' => 'Regular duties',
-        'hint' => 'Serves here every week. New services fill themselves.',
+        'hint' => 'Serves here every week. New services fill themselves, already accepted. They can still say “I can’t”.',
         'removal_hint' => 'Moving this person to another branch or making them an admin removes their regular duties.',
         'service' => 'Service',
         'role' => 'Duty',
@@ -180,6 +181,7 @@ return [
         // Results
         'created' => ':count event created|:count events created',
         'filled' => '{0} No spots filled.|{1} :count spot filled by regulars.|[2,*] :count spots filled by regulars.',
+        'accepted' => ':count duty that was waiting for a reply is now accepted.|:count duties that were waiting for a reply are now accepted.',
         'told' => ':count person was told.|:count people were told.',
         'not_told' => 'Nobody was told yet. Use “Send to members” on the week board.',
         'more_skipped' => 'And :count more skipped.',

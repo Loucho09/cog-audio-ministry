@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\DutyStatus;
 use App\Enums\EventKind;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
@@ -204,7 +203,7 @@ class RosterEvents
             $duties = $current->assignments()->lockForUpdate()->get();
 
             if ($duties->contains(fn (DutyAssignment $duty) => ! in_array($duty->id, $filled, true)
-                || $duty->notified_at !== null || $duty->status !== DutyStatus::Assigned)) {
+                || $duty->notified_at !== null || ! $duty->isUnanswered())) {
                 throw ValidationException::withMessages(['event' => __('roster.events.has_people')]);
             }
 

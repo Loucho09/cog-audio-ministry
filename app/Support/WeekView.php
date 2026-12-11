@@ -16,7 +16,7 @@ final readonly class WeekView
     /**
      * @param  Collection<int, array{event: Event, seats: Collection<int, Seat>}>  $cards  one per event, by start time
      * @param  int  $needsSomeone  empty seats plus seats a member said no to
-     * @param  int  $unsent  members with a "Please reply" duty this week who were not told yet
+     * @param  int  $unsent  duties this week whose member did not answer and was not told yet
      * @param  Collection<int, DutySwap>  $covers  cover requests waiting for the admin's OK
      * @param  int  $totalSeats  every seat of every event this week (filled = totalSeats - needsSomeone)
      */

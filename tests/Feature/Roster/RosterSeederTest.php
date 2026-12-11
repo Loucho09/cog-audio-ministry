@@ -50,6 +50,7 @@ it('seeds regular volunteers with their weekly duties, without messages', functi
         $served = DutyAssignment::where('user_id', $regular->user_id)->where('duty_role_id', $regular->duty_role_id)
             ->whereHas('event', fn ($q) => $q->where('service_id', $regular->service_id));
         expect((clone $served)->count())->toBeGreaterThan(1)
+            ->and((clone $served)->autoAccepted()->whereHas('event', fn ($q) => $q->where('starts_at', '>', now()))->count())->toBeGreaterThan(0)
             ->and((clone $served)->whereNotNull('notified_at')->whereHas('event', fn ($q) => $q->where('starts_at', '>', now()))->count())->toBe(0)
             ->and($regular->user->branch_id)->toBe($regular->service->branch_id);
     }

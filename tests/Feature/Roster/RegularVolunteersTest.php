@@ -93,7 +93,8 @@ test('a branch-admin sets a regular duty and the open spots on the calendar are 
     foreach ($events as $event) {
         $duty = $event->assignments()->sole();
         expect($duty->user_id)->toBe($this->member->id)
-            ->and($duty->status)->toBe(DutyStatus::Assigned)
+            ->and($duty->status)->toBe(DutyStatus::Accepted)
+            ->and($duty->responded_at)->toBeNull()
             ->and($duty->assigned_by)->toBe($this->admin->id)
             ->and($duty->notified_at)->toBeNull();
     }

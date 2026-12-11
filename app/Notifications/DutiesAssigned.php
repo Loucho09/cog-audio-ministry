@@ -14,7 +14,9 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 
 /**
- * One message for several new duties (RegularVolunteers): "You have 4 duties", with each date, time and duty.
+ * One message for several duties of a regular volunteer (RegularVolunteers): "You're serving on these dates", with each date,
+ * time and duty. If one of them still waits for an answer (a message queued before regulars were accepted automatically), it
+ * says "You have 4 duties" and asks to accept or decline.
  * Always in-app; email only if they have not turned duty emails off. It carries ids, not models: the list is read when the
  * message is sent, so one removed duty is left off instead of dropping the whole message.
  */
@@ -48,9 +50,9 @@ class DutiesAssigned extends Notification implements ShouldQueue
         $duties = $this->duties($notifiable);
 
         $mail = ConsoleMail::on(MailChannel::Duty)
-            ->subject($this->title($duties))
+            ->subject($this->words($duties, 'subject'))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line(__('mail_text.assigned_many.intro'));
+            ->line($this->words($duties, 'intro'));
 
         foreach ($duties as $duty) {
             $start = $this->start($duty);
@@ -63,7 +65,7 @@ class DutiesAssigned extends Notification implements ShouldQueue
         return $mail
             ->fact(__('mail_text.where'), filled($branch?->address) ? $branch->address : $branch?->name)
             ->action(__('mail_text.open_dashboard'), route('dashboard'))
-            ->line(__('mail_text.assigned_many.outro'));
+            ->line($this->words($duties, 'outro'));
     }
 
     /** @return array<string, mixed> */
@@ -80,14 +82,21 @@ class DutiesAssigned extends Notification implements ShouldQueue
                 'event_title' => $duty->event->name,
                 'starts_at' => $this->start($duty)->toIso8601String(),
             ])->all(),
-            'message' => $this->title($duties),
+            'message' => $this->words($duties, 'message'),
         ];
     }
 
-    /** @param  Collection<int, DutyAssignment>  $duties */
-    private function title(Collection $duties): string
+    /**
+     * @param  Collection<int, DutyAssignment>  $duties
+     * @param  string  $line  subject | message | intro | outro
+     */
+    private function words(Collection $duties, string $line): string
     {
-        return trans_choice('mail_text.assigned_many.subject', $duties->count(), ['count' => $duties->count()]);
+        if ($duties->every(fn (DutyAssignment $duty) => $duty->arrivedAccepted())) {
+            return trans_choice("mail_text.serving_many.$line", $duties->count());
+        }
+
+        return trans_choice('mail_text.assigned_many.'.($line === 'message' ? 'subject' : $line), $duties->count(), ['count' => $duties->count()]);
     }
 
     private function start(DutyAssignment $duty): CarbonInterface

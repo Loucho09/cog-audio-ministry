@@ -108,8 +108,8 @@ class WeekBoard
     }
 
     /**
-     * Duties that are "Please reply" this week (events not started) whose member was never sent the assigned message.
-     * "Sent" is read from the existing database notifications, so no new column is needed.
+     * This week's duties (events not started) whose member did not answer and was never sent the assigned message:
+     * "Please reply" ones and regulars who were accepted automatically.
      *
      * @return Collection<int, DutyAssignment>
      */
@@ -117,7 +117,7 @@ class WeekBoard
     {
         $duties = DutyAssignment::query()->visibleTo($admin)
             ->where('duty_assignments.branch_id', $branch->id)
-            ->where('status', DutyStatus::Assigned->value)
+            ->unanswered()
             ->whereNull('notified_at')
             ->whereNotNull('user_id')
             ->whereHas('event', fn ($q) => $q->where('starts_at', '>', now())
@@ -268,7 +268,7 @@ class WeekBoard
     }
 
     /**
-     * Takes back a seat the admin just filled. Only while it is fresh: still "Please reply" (or a guest), made by this
+     * Takes back a seat the admin just filled. Only while it is fresh: not answered yet (or a guest), made by this
      * admin less than 10 minutes ago, and the member was not told yet.
      *
      * @throws RosterRuleViolation when it can no longer be undone
@@ -284,7 +284,7 @@ class WeekBoard
                 && $current->notified_at === null
                 && $current->created_at !== null
                 && $current->created_at->gt(now()->subMinutes(10))
-                && ($current->status === DutyStatus::Assigned || ($current->user_id === null && $current->status === DutyStatus::Accepted));
+                && ($current->isUnanswered() || ($current->user_id === null && $current->status === DutyStatus::Accepted));
 
             if (! $fresh) {
                 throw new RosterRuleViolation("This can't be undone any more.");
@@ -331,7 +331,7 @@ class WeekBoard
     }
 
     /**
-     * Tells members about the "Please reply" duties of this week that they were not told about yet,
+     * Tells members about this week's duties that they did not answer and were not told about yet,
      * through the existing DutyAssigned notification. One message per duty. Returns how many were sent.
      *
      * @throws RosterRuleViolation for a non-admin
@@ -354,7 +354,7 @@ class WeekBoard
             foreach ($this->unsentDuties($admin, $branch, $monday) as $duty) {
                 // Claim the duty first: only the call that flips notified_at from NULL may notify.
                 $claimed = DutyAssignment::query()->whereKey($duty->id)->whereNull('notified_at')
-                    ->where('status', DutyStatus::Assigned->value)->update(['notified_at' => now()]);
+                    ->unanswered()->update(['notified_at' => now()]);
 
                 if ($claimed !== 1) {
                     continue;
