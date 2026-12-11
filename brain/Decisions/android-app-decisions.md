@@ -21,3 +21,12 @@ Related: [[android-app]], [[phone-push]], [[phone-push-decisions]]
 ## Known and accepted: password re-hash
 - Laravel re-hashes a password at sign-in when its hashing settings change. Here that counts as a new password, so it disconnects alarm phones.
 - Same as phone messages. Accepted. The member connects the phone again.
+
+## Alarm rules (slice 3, 2026-12-12)
+- Missed alarm (phone off, or clock wrong): rings as soon as possible while the duty has not started. A duty the phone learned of too late does not ring at once.
+- Duty times are readable before the first unlock, so a phone restarted at night still rings. The key is not readable before unlock.
+- Duty moved later: quiet now. Moved closer: rings now.
+- Snooze with less than 10 minutes before the start: rings at the start instead.
+- Services are shown in Philippine time. The next alarm is shown in the phone's time.
+- Turning off while offline forgets the key on the phone. The row on the site stays until that browser signs out or connects again.
+- Libraries (approved with the plan): WorkManager 2.11.2 (background refresh); JUnit 4.13.2 (tests only).

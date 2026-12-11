@@ -81,3 +81,38 @@ See [[android-app]]. Every line in `lang/tl/alarm.php` is marked `TODO owner che
 - From the app (`from_app`): title "Buksan ito mula sa app" and text. The text is also the error for a bad challenge.
 - `home`: "Pumunta sa home".
 - `refused`: "Hindi ito gumana. Kumonekta ulit mula sa app." (same message for a wrong, used or old code).
+
+### Added 2026-12-12 (Android app screens) - TODO owner check
+See [[android-app]]. Every line of `android/app/src/main/res/values-fil/strings.xml`; the English is in `values/strings.xml` there.
+- alarm_title: Duty alarm
+- alarm_about: Tumutunog bago ang bawat duty na tinanggap mo.
+- early_title: Gaano kaaga tutunog
+- early_two_hours: 2 oras
+- early_one_hour: 1 oras
+- early_half_hour: 30 minuto
+- next_title: Susunod na alarm
+- next_none: Walang naka-set na alarm. Kapag tumanggap ka ng duty, makikita rito ang alarm nito.
+- next_unknown: Hindi pa nakuha ang mga duty mo. Susubukan ulit ng app kapag may internet.
+- other_zone: Ibang time zone ang naka-set sa phone na ito. Ang oras ng alarm ay ang oras sa phone na ito.
+- test: Subukan ang alarm
+- test_set: Tutunog pagkalipas ng %1$d segundo. I-lock ang phone para makita ang itsura nito.
+- background: Hindi tumutunog? Payagang tumakbo ang app sa background
+- step_waiting: Hindi pa nakakonekta. Tapusin sa site, o i-on ulit ang alarm.
+- step_connecting: Kumokonekta…
+- step_failed: Hindi ito gumana. Tingnan ang internet mo at i-on ulit ang alarm.
+- step_disconnected: Hindi na nakakonekta ang phone na ito, kaya hindi ito tutunog. I-on ulit ang alarm.
+- missing_notifications: Naka-off ang notifications. Kung wala ito, hindi mo makikita ang alarm o ang button na Ihinto.
+- missing_alarms: Naka-off ang mga alarm para sa app na ito, kaya hindi ito makakatunog.
+- missing_full_screen: Naka-off ang full screen, kaya hindi mapupuno ng alarm ang naka-lock na screen. Tutunog pa rin ito.
+- missing_fix: Buksan ang settings
+- ringing_duty: Duty: %1$s.
+- ringing_arrive: Dumating nang %1$s.
+- ringing_stop: Ihinto
+- ringing_snooze: Ulitin pagkalipas ng 10 minuto
+- ringing_test: Test alarm
+- ringing_test_detail: Ganito tutunog ang duty alarm mo.
+- asking: Tinitingnan ang duty mo
+
+Notes for the owner check:
+- `%1$s` and `%1$d` are filled in by the app. Keep them when editing.
+- Not yet covered: the install steps and Settings part (slice 4).

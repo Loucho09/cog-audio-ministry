@@ -1,5 +1,5 @@
 # Phone app step 2: Android app with a loud duty alarm
-Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11; slice 2 (server) built and reviewed 2026-12-12
+Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11; slice 2 (server) built and reviewed 2026-12-12; slice 3 (alarm inside the app) built, reviewed and tried on an Android 16 emulator 2026-12-12
 Phase: 7 (post-launch feature)
 Goal: Android members install one COG Audio app. It opens the site, and it rings like an alarm clock before their duty, also when the phone is on silent or offline.
 Users: member (admins can use the app, but they have no duties to ring for)
@@ -147,6 +147,48 @@ Built and reviewed on `feature/android-app`. Decisions: [[android-app-decisions]
 **Limits:** connect 10 per minute per person; pair 60 per minute per IP; duties 20 per minute per key and 600 per minute per IP.
 
 **Connecting on the site:** two taps. "Connect this phone", then "Open COG Audio".
+
+## As built: alarm (slice 3, 2026-12-12)
+Built, reviewed and tried on an Android 16 emulator. Decisions: [[android-app-decisions]]. Tagalog words: [[tagalog-strings]].
+
+**Modules (app, `online.cogaudioministry.app`)**
+- `DutyAlarm`: the only class that screens, receivers and the background job call.
+- `AlarmTimes`: all time rules. Plain Kotlin, unit tested.
+- `Site`: talks to the site.
+- `PhoneAlarm`: sets alarms. One alarm at a time; the next is set when one goes off.
+- `PhoneStore`: keeps the key and the duties on the phone.
+- `RingingService`: rings.
+- 26 unit tests. Release build and lint: 0 errors.
+
+**Behaviour**
+- Before ringing it asks the site for up to 5 seconds. No answer = rings.
+- Refreshes at app open, after restart, after app update, after a clock change, and about every 4 hours.
+- Only the site's own 401 message "This phone is not connected." clears the phone. Do not change that text in `App\Exceptions\UnknownAlarmPhone`; the app relies on it.
+- Debug builds have "Ring in 15 seconds" (hold the app icon).
+
+**Proven on the emulator (not a real phone)**
+- Connect; locked and silent; declined or swapped duty stays quiet online and rings offline.
+- Slow or busy site rings; snooze; stop; 5 minute limit.
+- Restart before first unlock; phone off at ring time rings when it is back on; clock jump.
+- Stray 401 rings and stays connected; opening the app while ringing shows Stop.
+- Disconnect; turn off; Tagalog; dark mode; large letters.
+
+**Not proven**
+- Real phones, especially battery saving on Xiaomi, Oppo, vivo and Realme.
+- Android below 16.
+- Live https site.
+- TalkBack by ear.
+- The 4-hour refresh itself.
+- Deep sleep overnight.
+
+**For slice 4**
+- Link on the site: `intent://alarm#Intent;scheme=cogaudio;package=online.cogaudioministry.app;end`.
+- The used "One more step" page stays open behind the alarm screen.
+- A name ending in "Jr." shows two dots on the connect page.
+- Ringing text is long when the branch has a full address.
+- Two duties at one start repeat the service name.
+- Idea: warn when alarm volume is zero.
+- On Android 12 with alarms switched off, the app only tells the member on its alarm screen.
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.
