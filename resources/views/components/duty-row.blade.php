@@ -1,18 +1,22 @@
 {{-- One row of "My upcoming duties": ring, service and date, role, time, outline status and at most one button.
      Waiting for an answer: "Answer" goes to the card with Yes / I can't ($answerUrl). Accepted: "Ask someone to cover" opens the cover form
-     under the row (Alpine, UI state only). A live cover request shows its steps. $coverPeople = free teammates, null = cannot ask for cover.
+     under the row (Alpine, UI state only). Accepted automatically: "I can't" opens the same panel as the card (x-duty-cant). A live cover request shows its steps. $coverPeople = free teammates, null = cannot ask for cover.
      .mh-narrow = phone and tablet, .mh-wide = PC columns (resources/css/member-home.css). --}}
 @props(['duty', 'coverPeople' => null, 'answerUrl' => null])
 
 @php
     $event = $duty->event;
     $start = $event->starts_at->copy()->timezone(config('app.timezone'));
+    $canDecline = $duty->isAutoAccepted() && ! $event->hasStarted() && $coverPeople !== null;
     $canAsk = $duty->status === \App\Enums\DutyStatus::Accepted && ! $event->hasStarted() && $coverPeople !== null;
     $swap = $duty->status === \App\Enums\DutyStatus::SwapRequested ? $duty->swaps->sortByDesc('id')->first() : null;
     $what = $event->name.', '.$start->format('D, M j');
 @endphp
 
-<div x-data="{ open: false, who: 'everyone', reason: '' }" data-duty-row="{{ $duty->id }}" class="mh-duty-item">
+<div x-data="{
+    open: false, step: 'ask', who: 'everyone', reason: '',
+    go(step, focus) { this.step = step; this.$nextTick(() => this.$refs[focus].focus()) },
+}" data-duty-row="{{ $duty->id }}" class="mh-duty-item">
     @include('partials.admin-home.ring', ['name' => 'heroicon-o-calendar'])
     <div class="ov-row-text">
         <p class="ov-row-title">{{ $event->name }}</p>
@@ -26,6 +30,9 @@
 
     @if ($answerUrl)
         <a href="{{ $answerUrl }}" aria-label="{{ __('terms.home.answer') }}: {{ $what }}" class="ov-btn ov-btn-main mh-ask">{{ __('terms.home.answer') }}</a>
+    @elseif ($canDecline)
+        <button type="button" x-ref="cant" x-on:click="step === 'ask' ? go('cant', 'sorry') : step = 'ask'" x-bind:aria-expanded="(step !== 'ask').toString()" aria-expanded="false" aria-label="{{ __('terms.duty_card.cant') }}: {{ $what }}" class="ov-btn mh-ask">{{ __('terms.duty_card.cant') }}</button>
+        <x-duty-cant :duty="$duty" :cover-people="$coverPeople" id-prefix="cover-person-row" />
     @elseif ($canAsk)
         <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open.toString()" aria-expanded="false" aria-controls="cover-{{ $duty->id }}" aria-label="{{ __('terms.duty_card.ask_cover') }}: {{ $what }}" class="ov-btn mh-ask">{{ __('terms.duty_card.ask_cover') }}</button>
         <div id="cover-{{ $duty->id }}" x-show="open" x-cloak class="mh-panel">

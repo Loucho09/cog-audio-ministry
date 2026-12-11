@@ -28,7 +28,8 @@ use Throwable;
 /**
  * Members who serve the same duty at the same weekly service, every week. Setting one fills the open spots already on the
  * calendar; new services are filled when they are created. A spot is filled once: a date an admin cleared stays clear.
- * Every duty goes through DutyRosterService::assign(), so its locks and rules stay in one place.
+ * The duties arrive accepted: the member is asked nothing and can still say "I can't" (DutyAssignment::isAutoAccepted).
+ * Every duty goes through DutyRosterService, so its locks and rules stay in one place.
  * Leaving the branch or the member role removes them (User::booted, AssignRole).
  */
 final class RegularVolunteers
@@ -36,7 +37,8 @@ final class RegularVolunteers
     public function __construct(private readonly Gate $gate, private readonly DutyRosterService $roster) {}
 
     /**
-     * Replace a member's regular duties. New ones also take open spots already on the calendar.
+     * Replace a member's regular duties. New ones also take open spots already on the calendar, and accept the duties there
+     * that still wait for this member's answer.
      * A duty they already had is kept as it is, even when its service or spots are gone, so it never blocks a save.
      *
      * @param  list<array{service_id: int, duty_role_id: int}>  $duties
@@ -176,18 +178,26 @@ final class RegularVolunteers
     {
         $byService = EloquentCollection::make($regulars)->load(['user.roles', 'dutyRole'])->groupBy('service_id');
         $made = [];
+        $accepted = [];
         $skipped = [];
 
         foreach ($events as $event) {
             foreach ($byService->get($event->service_id, []) as $regular) {
                 $mine = $event->assignments->where('user_id', $regular->user_id)->where('duty_role_id', $regular->duty_role_id);
 
-                if ($mine->contains(fn (DutyAssignment $duty) => ! in_array($duty->status, [DutyStatus::Declined, DutyStatus::Swapped], true))) {
-                    continue; // already on this spot
+                $serves = $this->isPlainMember($regular->user) && (int) $regular->user->branch_id === (int) $event->branch_id;
+                $current = $mine->first(fn (DutyAssignment $duty) => ! in_array($duty->status, [DutyStatus::Declined, DutyStatus::Swapped], true));
+
+                if ($current !== null) { // already on this spot
+                    if ($serves && $current->status === DutyStatus::Assigned) {
+                        $this->accept($current, $regular, $accepted);
+                    }
+
+                    continue;
                 }
 
                 $reason = match (true) {
-                    ! $this->isPlainMember($regular->user) || (int) $regular->user->branch_id !== (int) $event->branch_id => 'not_member',
+                    ! $serves => 'not_member',
                     ! $regular->dutyRole->is_active || ! $event->dutySlots->contains('duty_role_id', $regular->duty_role_id) => 'no_spot',
                     $mine->contains('status', DutyStatus::Declined) => 'declined',
                     default => $this->assign($admin, $event, $regular, $made),
@@ -205,7 +215,7 @@ final class RegularVolunteers
             }
         }
 
-        return new FillResult(array_column($made, 'id'), $tell ? $this->tell($made) : 0, $skipped);
+        return new FillResult(array_column($made, 'id'), $tell ? $this->tell($made, $accepted) : 0, $skipped, count($accepted));
     }
 
     /**
@@ -215,7 +225,7 @@ final class RegularVolunteers
     private function assign(User $admin, Event $event, RegularDuty $regular, array &$made): ?string
     {
         try {
-            $made[] = $this->roster->assign($event, $regular->dutyRole, $regular->user, $admin, notify: false)->setRelation('user', $regular->user);
+            $made[] = $this->roster->assign($event, $regular->dutyRole, $regular->user, $admin, notify: false, accepted: true)->setRelation('user', $regular->user);
 
             return null;
         } catch (SpotAlreadyFilled) {
@@ -229,33 +239,49 @@ final class RegularVolunteers
         }
     }
 
+    /** @param  list<DutyAssignment>  $accepted  the duty is added here when it was still waiting for an answer */
+    private function accept(DutyAssignment $duty, RegularDuty $regular, array &$accepted): void
+    {
+        try {
+            if (($fresh = $this->roster->acceptForRegular($duty)) !== null) {
+                $accepted[] = $fresh->setRelation('user', $regular->user);
+            }
+        } catch (Throwable $e) {
+            report($e); // It keeps waiting for an answer, like before.
+        }
+    }
+
     /**
-     * One message per person with all their new dates.
+     * One message per person with all their dates.
      *
      * @param  list<DutyAssignment>  $made
+     * @param  list<DutyAssignment>  $accepted  duties they already had. One told earlier with "please reply" is told again in
+     *                                          this message, because now there is nothing to reply to.
      * @return int people told
      */
-    private function tell(array $made): int
+    private function tell(array $made, array $accepted): int
     {
         $told = 0;
 
-        foreach (collect($made)->groupBy('user_id') as $duties) {
+        foreach (collect([...$made, ...$accepted])->groupBy('user_id') as $duties) {
             $claimed = [];
 
             try {
-                $claimed = $this->claim($duties->pluck('id')->all());
+                [$toldBefore, $new] = $duties->partition(fn (DutyAssignment $duty) => $duty->notified_at !== null);
+                $claimed = $this->claim($new->pluck('id')->all());
+                $ids = [...$toldBefore->pluck('id')->all(), ...$claimed];
 
-                if ($claimed === []) {
+                if ($ids === []) {
                     continue; // "Send to members" told them first
                 }
 
-                $duties->first()->user->notify(count($claimed) === 1
-                    ? new DutyAssigned($duties->firstWhere('id', $claimed[0]))
-                    : new DutiesAssigned($claimed));
+                $duties->first()->user->notify(count($ids) === 1
+                    ? new DutyAssigned($duties->firstWhere('id', $ids[0]))
+                    : new DutiesAssigned($ids));
                 $told++;
             } catch (Throwable $e) {
                 report($e); // The duties are saved; one bad address must not stop the others.
-                // Not told after all, so "Send to members" can still reach them.
+                // The new ones are not told after all, so "Send to members" can still reach them.
                 DutyAssignment::query()->whereKey($claimed)->update(['notified_at' => null]);
             }
         }
@@ -274,7 +300,7 @@ final class RegularVolunteers
     {
         return DB::transaction(function () use ($ids) {
             $mine = DutyAssignment::query()->whereKey($ids)->whereNull('notified_at')
-                ->where('status', DutyStatus::Assigned->value)
+                ->autoAccepted()
                 ->orderBy('id')->lockForUpdate()->pluck('id')->all();
             DutyAssignment::query()->whereKey($mine)->update(['notified_at' => now()]);
 

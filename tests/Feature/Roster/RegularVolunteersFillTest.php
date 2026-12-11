@@ -74,7 +74,7 @@ test('the month button fills the regulars and tells each one once with all the d
 
     foreach ([$this->member, $second] as $person) {
         Notification::assertSentToTimes($person, DutiesAssigned::class, 1);
-        Notification::assertSentTo($person, DutiesAssigned::class, fn (DutiesAssigned $n) => $n->toArray($person)['message'] === 'You have 4 duties'
+        Notification::assertSentTo($person, DutiesAssigned::class, fn (DutiesAssigned $n) => $n->toArray($person)['message'] === "You're serving on these dates. Can't make one? Open your dashboard."
             && array_column($n->toArray($person)['duties'], 'role') === ['Sound', 'Sound', 'Sound', 'Sound']);
     }
 
@@ -190,8 +190,8 @@ test('undo is refused once a regular was told or answered, or someone was added 
     'told' => function (Event $event) {
         app(WeekBoard::class)->sendToMembers($this->admin, $this->branch, WeekBoard::mondayOf('2026-12-06'));
     },
-    'said yes' => function (Event $event) {
-        svc()->respond($event->assignments()->sole(), $this->member, DutyStatus::Accepted);
+    'asked someone to cover' => function (Event $event) {
+        swapSvc()->askForCover($event->assignments()->sole(), $this->member);
     },
     'said no' => function (Event $event) {
         svc()->respond($event->assignments()->sole(), $this->member, DutyStatus::Declined);

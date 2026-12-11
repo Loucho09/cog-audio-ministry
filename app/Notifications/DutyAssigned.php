@@ -12,7 +12,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Tells a member an admin gave them a duty. Always in-app; email only if they have not turned it off. */
+/**
+ * Tells a member an admin gave them a duty. Always in-app; email only if they have not turned it off.
+ * A duty that was accepted automatically (a regular volunteer) says "you're serving" instead of asking for an answer.
+ */
 class DutyAssigned extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -44,17 +47,18 @@ class DutyAssigned extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $d = $this->details($notifiable);
+        $text = $this->arrivedAccepted() ? 'serving' : 'assigned';
 
         return ConsoleMail::on(MailChannel::Duty)
-            ->subject(__('mail_text.assigned.subject', ['role' => $d['role']]))
+            ->subject(__("mail_text.$text.subject", ['role' => $d['role']]))
             ->greeting(__('mail_text.hello', ['name' => $notifiable->name]))
-            ->line(__('mail_text.assigned.intro'))
+            ->line(__("mail_text.$text.intro"))
             ->fact(__('mail_text.duty'), $d['role'])
             ->fact(__('mail_text.event'), $d['event'])
             ->fact(__('mail_text.when'), $d['when'])
             ->fact(__('mail_text.where'), $d['place'])
             ->action(__('mail_text.open_dashboard'), route('dashboard'))
-            ->line(__('mail_text.assigned.outro'));
+            ->line(__("mail_text.$text.outro"));
     }
 
     /** @return array<string, mixed> */
@@ -70,8 +74,16 @@ class DutyAssigned extends Notification implements ShouldQueue
             'event_title' => $d['event'],
             'starts_at' => $d['starts_at'],
             'place' => $d['place'],
-            'message' => "You were given {$d['role']} for {$d['event']} on {$d['when']}.",
+            'message' => $this->arrivedAccepted()
+                ? __('mail_text.serving.message', ['role' => $d['role'], 'event' => $d['event'], 'when' => $d['when']])
+                : "You were given {$d['role']} for {$d['event']} on {$d['when']}.",
         ];
+    }
+
+    /** Read again when the message is written: it may have changed while the message waited in the queue. */
+    private function arrivedAccepted(): bool
+    {
+        return (bool) $this->assignment->fresh()?->arrivedAccepted();
     }
 
     /** @return array<string, string> */

@@ -350,12 +350,12 @@ it('refuses undo when the row changed after it was loaded', function () {
     [$event, $role] = wbEvent($this->branch, $this->monday);
     $duty = DutyAssignment::factory()->create(['event_id' => $event->id, 'branch_id' => $this->branch->id, 'duty_role_id' => $role->id, 'user_id' => User::factory()->member($this->branch)->create()->id, 'status' => DutyStatus::Assigned, 'assigned_by' => $this->admin->id]);
     $stale = DutyAssignment::query()->find($duty->id);
-    DutyAssignment::query()->whereKey($duty->id)->update(['status' => DutyStatus::Accepted->value]);
+    DutyAssignment::query()->whereKey($duty->id)->update(['status' => DutyStatus::Accepted->value, 'responded_at' => now()]);
 
     expect(fn () => wbBoard()->undoAssign($this->admin, $stale))->toThrow(RosterRuleViolation::class);
     expect(DutyAssignment::count())->toBe(1);
 
-    DutyAssignment::query()->whereKey($duty->id)->update(['status' => DutyStatus::Assigned->value, 'notified_at' => now()]);
+    DutyAssignment::query()->whereKey($duty->id)->update(['status' => DutyStatus::Assigned->value, 'responded_at' => null, 'notified_at' => now()]);
     expect(fn () => wbBoard()->undoAssign($this->admin, $stale))->toThrow(RosterRuleViolation::class);
     expect(DutyAssignment::count())->toBe(1);
 });

@@ -46,7 +46,7 @@ test('a branch-admin and a super-admin see the section on a plain member', funct
     foreach ([$this->admin, $this->super] as $actor) {
         memberPage($actor, $this->member)
             ->assertOk()
-            ->assertSee('Serves here every week. New services fill themselves.')
+            ->assertSee('Serves here every week. New services fill themselves, already accepted.')
             ->assertFormFieldVisible('regular_duties')
             ->assertFormSet(['regular_duties' => [], 'tell_regular' => true]);
     }
