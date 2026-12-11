@@ -419,7 +419,15 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Not tested yet: a real phone, Safari, Firefox and a screen reader.
 
 ## Planned next (owner, 2026-12-11)
-- (a) Regular volunteers: mark a member as regular for a service and duty. New services fill themselves and notify. Away people are skipped. Open question: the same duty every week, or taking turns? Needs its own spec.
-- (b) Phone app and push: an Android APK, plus home screen web push for iPhone. A loud alarm only for the 2-hour reminder, and only with the member's permission. Needs its own spec.
+- (a) ~~Regular volunteers~~ **Built 2026-12-11** on `feature/regular-volunteers`, owner check pending. Same duty every week (no turns). See [[regular-volunteers]], [[regular-volunteers-decisions]].
+- (b) **Next:** Phone app and push: an Android APK, plus home screen web push for iPhone. A loud alarm only for the 2-hour reminder, and only with the member's permission. Needs its own spec.
 - Follow-up: PHPUnit memory limit. The full suite needs more than 256 MB locally; 1G works.
 - Follow-up: `resources/views/components/home/team.blade.php` is unused and still holds the old TODO cards. Delete only with owner OK (see [[team-and-photo-fix]]).
+
+## Regular volunteers follow-ups (added 2026-12-11; see [[regular-volunteers]])
+- Admin > Events > "New event" does not fill regulars. Only the month button and Add event do. Owner to decide.
+- Add event does not say which regulars were skipped.
+- Two admins on the same member page: the last save wins.
+- Lowering a service's spots below its regulars gives no warning.
+- Create the month's services automatically (today one button a month).
+- Rotation or turns between regulars (owner chose no turns for now).
