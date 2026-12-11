@@ -6,7 +6,7 @@ Related: [[phone-push]], [[live-notifications]], [[regular-volunteers]], [[tagal
 ## Owner decision
 - Build web first, then an Android app with a loud alarm 2 hours before a duty.
 - Step 1 (web, Android and iPhone): [[phone-push]].
-- Step 2 (Android app): its own spec later.
+- Step 2 (Android app): [[android-app]]. Owner picked "website + alarm in one app" on 2026-12-11 (most members use Android).
 
 ## Package approved
 - `laravel-notification-channels/webpush` 13.* (MIT).
