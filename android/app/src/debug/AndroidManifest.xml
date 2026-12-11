@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in debug builds: two throwaway screens for slice 1. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- Opened by holding the app icon. -->
+        <activity
+            android:name=".proof.TestAlarmActivity"
+            android:exported="false"
+            android:label="@string/test_alarm"
+            android:taskAffinity="" />
+
+        <!-- Opened by a link on the site: intent://connect?code=…#Intent;scheme=cogaudio;package=online.cogaudioministry.app;end -->
+        <activity
+            android:name=".proof.LinkActivity"
+            android:exported="true"
+            android:label="@string/link_proof"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="connect"
+                    android:scheme="cogaudio" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

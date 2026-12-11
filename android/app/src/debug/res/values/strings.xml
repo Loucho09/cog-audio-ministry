@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="test_alarm">Test alarm</string>
+    <string name="link_proof">Link proof</string>
+</resources>
