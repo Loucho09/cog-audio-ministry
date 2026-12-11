@@ -8,125 +8,224 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import online.cogaudioministry.app.R
+import online.cogaudioministry.app.Words
+import online.cogaudioministry.app.duty.AlarmTimes
+import online.cogaudioministry.app.duty.Duty
+import online.cogaudioministry.app.duty.DutyAlarm
+import java.time.Instant
+import kotlin.concurrent.thread
 
-/** Rings until someone taps Stop, or for [RING_FOR_MILLIS]. */
+/** What rings right now. */
+sealed interface Ringing {
+    data class Duties(val duties: List<Duty>) : Ringing {
+        val canSnooze: Boolean get() = duties.any { AlarmTimes.snoozeUntil(it, Instant.now()) != null }
+    }
+
+    data object Test : Ringing
+}
+
+/**
+ * From the moment the alarm goes off: asks the site if the duty is still on, then rings until Stop, Snooze, or [RING_FOR_MILLIS].
+ * An alarm that comes while another one rings joins it.
+ */
 class RingingService : Service() {
+    private val alarm by lazy { DutyAlarm.of(this) }
+    private val sound by lazy { RingingSound(this) }
     private val clock = Handler(Looper.getMainLooper())
-    private var player: MediaPlayer? = null
-    private var awake: PowerManager.WakeLock? = null
+    private val silence = Runnable { stopRinging() }
+    private var questions = 0
+    private var lastStart = 0
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == STOP) {
-            stopSelf()
-            return START_NOT_STICKY
+        lastStart = startId
+        when (intent?.action) {
+            RING -> {
+                inForeground()
+                ask(Instant.ofEpochMilli(intent.getLongExtra(FROM, 0)), Instant.ofEpochMilli(intent.getLongExtra(UNTIL, 0)))
+            }
+            TEST -> {
+                inForeground()
+                if (now == null) ring(Ringing.Test) else settle()
+            }
+            SNOOZE -> {
+                (now as? Ringing.Duties)?.let { alarm.snooze(it.duties) }
+                stopRinging()
+            }
+            else -> stopRinging()
         }
-
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            notification(AlarmText.from(intent)),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED,
-        )
-        stayAwake()
-        playSound()
-        clock.removeCallbacksAndMessages(null)
-        clock.postDelayed(::stopSelf, RING_FOR_MILLIS)
 
         return START_NOT_STICKY
     }
 
+    /** The first of these two wins: the answer of the site, or [ASK_FOR_MILLIS] without one. Then it rings, also when something broke. */
+    private fun ask(from: Instant, until: Instant) {
+        val due = alarm.due(from, until)
+        if (due.isEmpty()) return settle()
+
+        Awake.hold(this, ASK_FOR_MILLIS + 10_000)
+        questions++
+        var decided = false
+        fun decide(left: List<Duty>) {
+            if (decided) return
+            decided = true
+            questions--
+            if (left.isEmpty()) settle() else ring(Ringing.Duties(left))
+        }
+        clock.postDelayed({ decide(due) }, ASK_FOR_MILLIS)
+        thread(name = "still-on") {
+            val left = try {
+                alarm.stillOn(due, ASK_FOR_MILLIS.toInt())
+            } catch (problem: Exception) {
+                Log.w(TAG, "Could not ask the site: ${problem.javaClass.simpleName}")
+                due
+            }
+            clock.post { decide(left) }
+        }
+    }
+
+    private fun ring(more: Ringing) {
+        val ringing = (now as? Ringing.Duties)?.duties.orEmpty()
+        show(if (more is Ringing.Duties) Ringing.Duties((more.duties + ringing).distinctBy { it.id }.sortedBy { it.start }) else more)
+        Awake.hold(this, RING_FOR_MILLIS + 10_000)
+        inForeground()
+        sound.start()
+        clock.removeCallbacks(silence)
+        clock.postDelayed(silence, RING_FOR_MILLIS)
+    }
+
+    private fun stopRinging() {
+        clock.removeCallbacks(silence)
+        sound.stop()
+        show(null)
+        settle()
+    }
+
+    /** Goes away when nothing rings and no question is open. A start that is still on its way keeps the service. */
+    private fun settle() {
+        if (now == null && questions == 0) stopSelf(lastStart) else inForeground()
+    }
+
     override fun onDestroy() {
         clock.removeCallbacksAndMessages(null)
-        player?.release()
-        player = null
-        awake?.takeIf { it.isHeld }?.release()
-        RingingActivity.closeOpenScreen()
+        sound.stop()
+        show(null)
+        Awake.release()
         super.onDestroy()
     }
 
-    private fun stayAwake() {
-        if (awake != null) return
-        awake = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cogaudio:ringing")
-            .apply { acquire(RING_FOR_MILLIS + 10_000) }
-    }
-
-    /** Alarm volume, so silent mode does not matter. Tries the next sound when the phone cannot play one. */
-    private fun playSound() {
-        if (player != null) return
-        val sounds = listOf(RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE, RingtoneManager.TYPE_NOTIFICATION)
-        for (uri in sounds.mapNotNull { RingtoneManager.getActualDefaultRingtoneUri(this, it) }) {
-            val candidate = MediaPlayer()
-            try {
-                candidate.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                candidate.setDataSource(this, uri)
-                candidate.isLooping = true
-                candidate.prepare()
-                candidate.start()
-                player = candidate
-                return
-            } catch (problem: Exception) {
-                candidate.release()
-                Log.w(TAG, "Cannot play $uri", problem)
-            }
-        }
-        Log.e(TAG, "This phone has no sound to play")
-    }
-
-    private fun notification(text: AlarmText): Notification {
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            // Silent: the service plays the sound, on the alarm volume.
-            NotificationChannel(CHANNEL, getString(R.string.alarm_channel), NotificationManager.IMPORTANCE_HIGH)
-                .apply { setSound(null, null) },
+    private fun inForeground() {
+        val ringing = now
+        ServiceCompat.startForeground(
+            this,
+            if (ringing == null) ASKING_ID else RINGING_ID,
+            if (ringing == null) askingNotification() else ringingNotification(ringing),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED,
         )
+    }
+
+    /** Android wants one while we ask. Makes no sound, and Android only shows it after 10 seconds, so nobody sees it. */
+    private fun askingNotification(): Notification {
+        val words = Words(this)
+        channel(ASKING_CHANNEL, words.text(R.string.asking), NotificationManager.IMPORTANCE_LOW)
+
+        return NotificationCompat.Builder(this, ASKING_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setContentTitle(words.text(R.string.asking))
+            .setSilent(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+            .build()
+    }
+
+    private fun ringingNotification(ringing: Ringing): Notification {
+        val words = Words(this)
+        // Silent: the service plays the sound, on the alarm volume.
+        channel(RINGING_CHANNEL, words.text(R.string.alarm_title), NotificationManager.IMPORTANCE_HIGH)
         val screen = PendingIntent.getActivity(
             this,
             0,
-            text.putIn(Intent(this, RingingActivity::class.java)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            Intent(this, RingingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
         )
-        val stop = PendingIntent.getService(this, 1, stopIntent(this), PendingIntent.FLAG_IMMUTABLE)
-
-        return NotificationCompat.Builder(this, CHANNEL)
+        val lines = words.lines(ringing)
+        val builder = NotificationCompat.Builder(this, RINGING_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setContentTitle(text.title)
-            .setContentText(text.detail)
+            .setContentTitle(lines.first().title)
+            .setContentText(lines.first().detail)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
+            // One that joins a ringing one changes the words, and does not slide over the Stop button.
+            .setOnlyAlertOnce(true)
             .setContentIntent(screen)
             .setFullScreenIntent(screen, true)
-            .addAction(0, getString(R.string.alarm_stop), stop)
-            .build()
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    (listOf(lines.first().detail) + lines.drop(1).map { "${it.title}. ${it.detail}" }).joinToString("\n"),
+                ),
+            )
+            .addAction(0, words.text(R.string.ringing_stop), tap(stop(this), 1))
+        if (ringing is Ringing.Duties && ringing.canSnooze) {
+            builder.addAction(0, words.text(R.string.ringing_snooze), tap(snooze(this), 2))
+        }
+
+        return builder.build()
     }
 
-    companion object {
-        private const val TAG = "CogAudioAlarm"
-        private const val CHANNEL = "duty-alarm"
-        private const val NOTIFICATION_ID = 1
-        private const val STOP = "stop"
-        private const val RING_FOR_MILLIS = 5 * 60_000L
+    private fun channel(id: String, name: String, importance: Int) = getSystemService(NotificationManager::class.java)
+        .createNotificationChannel(NotificationChannel(id, name, importance).apply { setSound(null, null) })
 
-        fun stopIntent(context: Context): Intent = Intent(context, RingingService::class.java).setAction(STOP)
+    private fun tap(intent: Intent, number: Int) = PendingIntent.getService(this, number, intent, PendingIntent.FLAG_IMMUTABLE)
+
+    companion object {
+        const val RINGING_CHANNEL = "duty-alarm"
+        private const val ASKING_CHANNEL = "duty-alarm-asking"
+        private const val TAG = "CogAudioAlarm"
+        private const val RINGING_ID = 1
+        private const val ASKING_ID = 2
+        private const val RING_FOR_MILLIS = 5 * 60_000L
+        private const val ASK_FOR_MILLIS = 5_000L
+        private const val RING = "ring"
+        private const val TEST = "test"
+        private const val STOP = "stop"
+        private const val SNOOZE = "snooze"
+        private const val FROM = "from"
+        private const val UNTIL = "until"
+
+        /** Null when nothing rings. Only changed and read on the main thread. */
+        var now: Ringing? = null
+            private set
+
+        /** The open ringing screen. Called on the main thread when [now] changed. */
+        var onChange: (() -> Unit)? = null
+
+        private fun show(ringing: Ringing?) {
+            if (now == ringing) return
+            now = ringing
+            onChange?.invoke()
+        }
+
+        /** Rings for what is due between [from] and [until]. */
+        fun ring(context: Context, from: Instant, until: Instant): Intent = intent(context, RING)
+            .putExtra(FROM, from.toEpochMilli())
+            .putExtra(UNTIL, until.toEpochMilli())
+
+        fun test(context: Context): Intent = intent(context, TEST)
+
+        fun stop(context: Context): Intent = intent(context, STOP)
+
+        fun snooze(context: Context): Intent = intent(context, SNOOZE)
+
+        private fun intent(context: Context, action: String) = Intent(context, RingingService::class.java).setAction(action)
     }
 }

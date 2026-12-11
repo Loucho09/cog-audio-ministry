@@ -10,6 +10,7 @@ fun ApplicationBuildType.site(origin: String) {
     manifestPlaceholders["siteStartUrl"] = "$origin/login"
     manifestPlaceholders["siteScheme"] = URI(origin).scheme
     manifestPlaceholders["siteHost"] = URI(origin).host
+    resValue("string", "site_origin", origin)
     resValue(
         "string",
         "asset_statements",
@@ -26,8 +27,20 @@ android {
         applicationId = "online.cogaudioministry.app" // Can never change.
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1-proof"
+        versionCode = 2
+        versionName = "0.2"
+    }
+
+    // The libraries bring texts in many languages. This app has two; "fil" is Android's name for Tagalog.
+    androidResources {
+        localeFilters += listOf("en", "fil")
+    }
+
+    // Both languages in every download: the site decides which one, not the phone.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     buildFeatures {
@@ -53,4 +66,9 @@ android {
 dependencies {
     // Opens the site in the phone's browser without an address bar. Brings androidx.browser and androidx.core.
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.8.0")
+
+    // Gets new duties every few hours, when there is internet.
+    implementation("androidx.work:work-runtime:2.11.2")
+
+    testImplementation("junit:junit:4.13.2")
 }
