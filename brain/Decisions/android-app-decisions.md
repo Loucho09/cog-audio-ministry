@@ -37,3 +37,8 @@ Related: [[android-app]], [[phone-push]], [[phone-push-decisions]]
 - No Google Play for now. When "Open the alarm" fails, Chrome returns to Settings and the card says the app is not on this phone.
 - Admins see the card only when they are connected to the app. Admins never see the install steps.
 - The app is given out as a file from the site's settings, not Google Play (as planned). The site tells members when a newer version exists (`latest_version`, from `ANDROID_VERSION`).
+
+## Release (slice 5, 2026-12-12)
+- Signing key: the owner's. Made once and kept outside the repo: never in git, on the server or Laravel Cloud, never in email or chat. Keep two backups in different places. If it is lost, every member uninstalls, installs the new app and connects the alarm again, and `ANDROID_CERT_SHA256` changes.
+- Download place, recommended: the Laravel Cloud photo bucket (public, https, survives deploys, no deploy per release). Paid by usage (about 4 MB per download). Other options are in `android/RELEASE.md`: the site's `public` folder (file kept in git forever) or a GitHub release (needs a public repo).
+- Kept on purpose: a member who loses the member role still gets alarms for duties already accepted, the same as email reminders.

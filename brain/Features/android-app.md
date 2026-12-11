@@ -1,5 +1,5 @@
 # Phone app step 2: Android app with a loud duty alarm
-Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11; slice 2 (server) built and reviewed 2026-12-12; slice 3 (alarm inside the app) built, reviewed and tried on an Android 16 emulator 2026-12-12; slice 4 (screens) built and reviewed 2026-12-12
+Status: all five slices built 2026-12-12; code ready for a real-phone test; owner steps pending (see [[#As built: final review and release (slice 5, 2026-12-12)]]). Approved 2026-12-11; branch `feature/android-app`.
 Phase: 7 (post-launch feature)
 Goal: Android members install one COG Audio app. It opens the site, and it rings like an alarm clock before their duty, also when the phone is on silent or offline.
 Users: member (admins can use the app, but they have no duties to ring for)
@@ -219,6 +219,41 @@ Built and reviewed on `feature/android-app`. Decisions: [[android-app-decisions]
 **Not proven**
 - Real https download and install; live site; real phones; Android below 16; TalkBack by ear.
 - Open: whether the app's own browser tab shares the connected cookie. If it does not, a connected member who taps "Get the new version" sees the normal "Download the app" button, which still works.
+
+## As built: final review and release (slice 5, 2026-12-12)
+Built on `feature/android-app`. Decisions: [[android-app-decisions]]. Owner guide: `android/RELEASE.md`. Site settings: `DEPLOY.md` "Android app".
+
+**Final review (whole feature)**
+- Nothing that must be fixed. Verdict: ready for a real-phone test.
+
+**Fixed after the review**
+- A link from another app with a junk code no longer spoils a waiting connection. The app keeps its secret until the site accepts a code; one try at a time.
+- Proven on the emulator from a fresh install: junk link, then the real connect, then a real ring, locked, stopped with Stop.
+
+**Release signing**
+- `android/app/build.gradle.kts` reads the key from outside the repo: `keystore.properties` (path in `COG_KEYSTORE_PROPERTIES`) or `COG_KEYSTORE_*` environment variables.
+- Without the key the release build is unsigned and says so. A half-made setup stops the release build.
+- `printVersion` task gives the versionCode for the site.
+- Checked with a throwaway key: the signed APK verifies. The release APK is not debuggable, has no cleartext traffic, no debug-only screen and no localhost.
+
+**Owner guide and site**
+- `android/RELEASE.md`: key and backups, fingerprint, Google verification, each release, where to put the file (Laravel Cloud photo bucket recommended), first real-phone checklist per brand, updating and rollback.
+- `DEPLOY.md` "Android app": now also warns to set `TRUSTED_PROXIES` before members connect.
+
+**Owner steps, in order**
+1. Push and merge the branches.
+2. Migrate (`php artisan migrate --force`).
+3. Set `TRUSTED_PROXIES`.
+4. Make the signing key and two backups.
+5. Set `ANDROID_CERT_SHA256` and check `/.well-known/assetlinks.json`.
+6. Count the Android phones and choose the Google account (50 or fewer: free limited distribution).
+7. Build the signed APK and put it online over https.
+8. Test on real phones with the checklist in `android/RELEASE.md`.
+9. Set `ANDROID_DOWNLOAD_URL`, then `ANDROID_VERSION` last.
+10. Check the Tagalog texts (see [[tagalog-strings]]).
+
+**Still not proven**
+- Real phones and the brands' battery saving; Android below 16; the live https site; TalkBack by ear; overnight deep sleep; the 4-hour refresh itself; a real https download.
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.

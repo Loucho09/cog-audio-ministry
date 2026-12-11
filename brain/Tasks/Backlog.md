@@ -376,6 +376,7 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 ## Test suite notes (added 2026-12-09)
 - a. Trusted-hosts / HSTS failures seen once more on `feature/clean-platinum-theme`: 3 `TrustedHostsTest` "rejects" tests got 200 and `SecurityHeadersTest` HSTS missing. Did not reproduce in an ordered partial rerun or in a clean full rerun (2373 passed, 2 skipped, 0 failed, 619s; Pint passes). Likely cause: another agent running tests or editing files at the same time. No code change. If they come back, suspect leaked static state: `Symfony Request::setTrustedHosts()` is static, and tests that switch to production via `detectEnvironment` make `TrustHostsExceptHealthCheck` apply. Check the test setup resets it.
 - b. `GalleryUploadTest` once failed with "FilesystemIterator: Failed to open directory" on Windows. Flaky file lock, not a real bug. Re-run before investigating.
+- c. Flaky test (seen 2026-12-12): `tests/Feature/DutyResponseAlerts/PrivateMessageEditTest.php:45` ("keeps the saved recipient...") fails when Faker makes a name with an apostrophe (`O'Connell`): `assertSee` looks for the escaped form. Same cause and fix as the old `TrainingResourceTest` one: give the members fixed plain names in the test. Passes alone.
 - d. Stray debug file `tests/Feature/Auth/TmpDebugTest.php` was deleted by the owner (2026-12-09). Keep debug tests out of commits.
 - ~~c. Main does not yet contain the test fix `2ef047d`.~~ Done 2026-12-09: PR #2 merged (`bff309a`), so main has it.
 
@@ -421,7 +422,7 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 ## Planned next (owner, 2026-12-11)
 - (a) ~~Regular volunteers~~ **Built 2026-12-11** on `feature/regular-volunteers`, owner check pending. Same duty every week (no turns). See [[regular-volunteers]], [[regular-volunteers-decisions]].
 - (b) **Step 1 built 2026-12-11** on `feature/phone-push`: bell messages also go to the phone (web push for Android and iPhone home screen). Real phone test on the live site pending. See [[phone-push]], [[phone-push-decisions]].
-- (b) **Step 2 (Android app):** a loud alarm 2 hours before a duty, only with the member's permission. Spec: [[android-app]], approved. Proof (slice 1), server (slice 2) alarm inside the app (slice 3, tried on an Android 16 emulator 2026-12-12) and screens (slice 4, built and reviewed 2026-12-12) done. Next: slice 5 (final review, release and install guide). Real phones still to check. Needs the Google developer account.
+- (b) **Step 2 (Android app):** a loud alarm 2 hours before a duty, only with the member's permission. Spec: [[android-app]], approved. **Built 2026-12-12** (all five slices, final review done, ready for a real-phone test). Waiting for the owner's steps and the real-phone test; guide in `android/RELEASE.md`. See [[android-app]], [[android-app-decisions]]. Needs the Google developer account.
 - Phone messages follow-ups (added 2026-12-11; see [[phone-push]]):
   - Wording for computers and iPads. The card says "this phone" everywhere; an iPad sees "this iPhone".
   - A switch per kind of message (today one switch per phone).
