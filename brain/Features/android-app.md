@@ -1,5 +1,5 @@
 # Phone app step 2: Android app with a loud duty alarm
-Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11
+Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11; slice 2 (server) built and reviewed 2026-12-12
 Phase: 7 (post-launch feature)
 Goal: Android members install one COG Audio app. It opens the site, and it rings like an alarm clock before their duty, also when the phone is on silent or offline.
 Users: member (admins can use the app, but they have no duties to ring for)
@@ -45,16 +45,16 @@ Duty: Sound, COG Dasmariñas. Arrive by 5:00 AM.
 - Email, bell and phone messages do not change.
 
 ## Server module: `App\Services\DutyAlarm` (the only place that knows about alarm phones)
-- `startPairing(User $user, string $challenge): string`: a code that works once, for 2 minutes, only for the app that asked.
+- `startPairing(User $user, string $challenge, string $browser): string`: a code that works once, for 2 minutes, only for the app that asked. A bad challenge: validation error.
 - `pair(string $code, string $verifier): string`: gives the phone its own key. Wrong, used or old code: validation error, always the same words.
-- `duties(string $key): array`: the accepted duties of the next 30 days (id, start, arrival time, service, duty, place) in the member's language. Unknown key: not allowed.
-- `turnOff(string $key): void` and `turnOffAll(User $user): void`.
+- `duties(string $key): array`: the accepted duties of the next 30 days (id, start, arrival time, service, duty, place) in the member's language. Unknown key: throws `UnknownAlarmPhone`.
+- `turnOff(string $key): void` (unknown key: throws `UnknownAlarmPhone`) and `turnOffAll(User $user): void`.
 - At most 5 alarm phones per person; the oldest one goes.
 
 ## Routes
 - `GET /alarm/connect` (signed in): "Connect this phone?" with one button. `POST /alarm/connect` makes the code and opens the app with it.
 - `POST /app/pair`, `GET /app/duties`, `DELETE /app/phone`: used by the app with its key, no session, throttled.
-- `public/.well-known/assetlinks.json`: proves that the app and the site belong together.
+- `GET /.well-known/assetlinks.json` (made from `ANDROID_CERT_SHA256`): proves that the app and the site belong together.
 
 ## Data changes
 - New table `alarm_phones`: user, key (SHA-256 only), last seen, dates. No existing table changes.
@@ -114,6 +114,39 @@ Still open:
 - Make the Google account, create and back up the signing key, register the app.
 - Tell the number of Android phones (50 or fewer decides the account).
 - Check the Tagalog words.
+
+## As built: server (slice 2, 2026-12-12)
+Built and reviewed on `feature/android-app`. Decisions: [[android-app-decisions]]. Not checked: real MySQL, a real phone, Tagalog pages by eye.
+
+**Module:** `App\Services\DutyAlarm`, the only class that knows alarm phones.
+- `isChallenge(mixed $challenge): bool`
+- `startPairing(User $user, string $challenge, string $browser): string`: the one-time code. A code of this browser not used yet is replaced; its connected phone stays.
+- `pair(string $code, string $verifier): string`: the key (64 characters), shown once.
+- `duties(string $key): array`
+- `turnOff(string $key): void`, `turnOffAll(User $user): void`
+- `turnOffBrowser(string $browser): void`, `keepBrowserOnlyFor(User $user, string $browser): void`
+
+**Storage:** table `alarm_phones` holds waiting phones (a code not used yet) and connected phones. Only SHA-256 hashes are stored: of the codes, the keys and the browser id. The challenge is kept as it is (it is already a hash).
+
+**Browser cookie:** `cog_alarm` (`App\Support\AlarmBrowser`), a random id of the browser. It ties a code or phone to the browser that started it.
+
+**Routes**
+- `routes/app.php`: no session, cookies or CSRF, errors always JSON, key sent as `Authorization: Bearer`. `POST /app/pair`, `GET /app/duties`, `DELETE /app/phone`.
+- Site pages, signed in: `GET /alarm/connect` and `POST /alarm/connect`.
+- `GET /.well-known/assetlinks.json`: built from `ANDROID_CERT_SHA256`. 404 while it is empty.
+
+**Contract for the app (slice 3):**
+- Challenge: base64url SHA-256 of the verifier, without "=", 43 characters.
+- Link: `intent://connect?code=…#Intent;scheme=cogaudio;package=online.cogaudioministry.app;end`
+- The code lasts 2 minutes and works once.
+- `POST /app/pair` with code and verifier gives `{"key"}`. Wrong, used or old code, or wrong verifier: 422.
+- `GET /app/duties` gives `{"language", "duties": [{id, starts_at, arrive_at, service, duty, place}]}`. A swapped duty gets a new id.
+- Unknown key: 401 `{"message":"This phone is not connected."}`.
+- Too many requests: 429 with `Retry-After`.
+
+**Limits:** connect 10 per minute per person; pair 60 per minute per IP; duties 20 per minute per key and 600 per minute per IP.
+
+**Connecting on the site:** two taps. "Connect this phone", then "Open COG Audio".
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.
