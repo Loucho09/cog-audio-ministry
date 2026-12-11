@@ -54,6 +54,16 @@ Also in `lang/tl/` with the same marker and not listed above: `settings.php` lin
   - `outro`: "Pakibuksan ang dashboard mo para tanggapin o tanggihan ang bawat isa."
 - `lang/tl/terms.php` `notice.first_duty`: "Una: :duty" (bell line, first duty)
 - `lang/tl/terms.php` `notice.more_duties`: "at :count pa" (bell line, count of the rest)
+- `lang/tl/mail_text.php` `serving` (regular accepted, one date), TODO owner check:
+  - `subject`: "Magse-serve ka: :role"
+  - `message`: "Magse-serve ka bilang :role sa :event, :when. Hindi ka puwede? Buksan ang dashboard mo."
+  - `intro`: "Magse-serve ka sa petsang ito. Tanggap na ito. Salamat sa pagse-serve."
+  - `outro`: "Hindi ka puwede? Buksan ang dashboard mo at i-tap ang “Hindi ako puwede”."
+- `lang/tl/mail_text.php` `serving_many` (regular accepted, several dates), TODO owner check:
+  - `subject`: "{1} Magse-serve ka sa petsang ito|[2,*] Magse-serve ka sa mga petsang ito"
+  - `message`: "{1} Magse-serve ka sa petsang ito. Hindi ka puwede? Buksan ang dashboard mo.|[2,*] Magse-serve ka sa mga petsang ito. May petsang hindi ka puwede? Buksan ang dashboard mo."
+  - `intro`: "Tanggap na ang mga duty na ito. Salamat sa pagse-serve."
+  - `outro`: "May petsang hindi ka puwede? Buksan ang dashboard mo at i-tap ang “Hindi ako puwede” sa petsang iyon."
 
 ### Added 2026-12-11 (phone messages) - TODO owner check
 See [[phone-push]] and [[phone-push-decisions]]. Every line in `lang/tl/phone_push.php` is marked `TODO owner check`. Grouped:

@@ -28,10 +28,10 @@ Serves here every week. New services fill themselves.
 
 **Week board > Add event (regular service)**: the regulars are filled in. Nobody is told until "Send to members", like today.
 
-**Member**: one message for a batch, "You have 4 duties", with each date, time and duty. It links to the dashboard, where they answer each one as they do now.
+**Member**: one message for a batch, "You have 4 duties", with each date, time and duty. It links to the dashboard. Regulars need not answer each date; they only use "I can't" for a date that does not work (see Change below).
 
 ## Rules
-- A regular gets a normal duty with the status "Please reply". Reminders, "I can't" and cover requests work as today.
+- A regular gets a normal duty. Since 2026-12-11 it arrives Accepted, not "Please reply" (see Change below). Reminders, "I can't" and cover requests work as today.
 - Filled once, when the service is put on the calendar. If an admin takes a regular off a date, nothing puts them back.
 - When a regular duty is added, that member also gets the open spots of that service already on the calendar. Full spots are left alone.
 - Skipped, never forced: marked away, spot full, duty no longer on that service, no longer a plain member of the branch.
@@ -119,3 +119,24 @@ Branch: `feature/regular-volunteers`, on top of `fix/team-and-photos` (not merge
 - Phone push and loud alarms (own spec, with the phone app).
 
 Related: [[duty-roster]], [[service-spots]], [[duty-availability]], [[duty-notifications]], [[simple-roster]], [[team-and-photo-fix]]
+
+## Change: regulars are accepted automatically (owner approved 2026-12-11)
+Status: built and reviewed 2026-12-11 on `feature/regulars-auto-accept` (on top of `feature/phone-push`)
+Why: a regular who has to tap Yes for every date gets no reminders and shows as "no reply" in the report until they do.
+
+- A duty given by the regular fill arrives as Accepted. Upcoming duties on the same service and duty that still wait for their answer are accepted too.
+- Marker, no new column: accepted automatically = status Accepted, a member (not a guest) and `responded_at` empty. Every real answer sets `responded_at`.
+- The member gets one message with the dates ("You're serving on these dates"), not a request to accept. Admins get no "accepted" message for these.
+- "I can't" shows on these duties until the service starts: ask someone to cover, or just decline. Declining tells the admins like today and the fill never gives that date back.
+- A duty the member accepted by tapping Yes still cannot be declined, only covered. Duties assigned by hand still ask.
+- "Send to members", the one message per person and Undo on "Add event" also count these duties as not told / not answered.
+
+### As built (2026-12-11)
+- `DutyAssignment`: `isAutoAccepted()`, `isUnanswered()`, `arrivedAccepted()`; scopes `autoAccepted` and `unanswered`.
+- `DutyRosterService::assign(accepted: true)` and `acceptForRegular`.
+- Shared Blade component `duty-cant` for the "I can't" panel.
+- Week board says "Accepted" and "Regular, accepted automatically."
+- Report box hint: "Said yes, or a regular".
+- A date already told with "please reply" is told again in the one message.
+- A reminder also reaches a regular who was not told with "Send" yet.
+- Regulars set before this version keep their waiting duties until an admin removes and adds the regular duty again. Nothing is live yet, so probably nobody.
