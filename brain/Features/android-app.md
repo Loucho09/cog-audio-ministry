@@ -1,5 +1,5 @@
 # Phone app step 2: Android app with a loud duty alarm
-Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11; slice 2 (server) built and reviewed 2026-12-12; slice 3 (alarm inside the app) built, reviewed and tried on an Android 16 emulator 2026-12-12
+Status: in progress on `feature/android-app`; approved 2026-12-11; slice 1 (proof) done 2026-12-11; slice 2 (server) built and reviewed 2026-12-12; slice 3 (alarm inside the app) built, reviewed and tried on an Android 16 emulator 2026-12-12; slice 4 (screens) built and reviewed 2026-12-12
 Phase: 7 (post-launch feature)
 Goal: Android members install one COG Audio app. It opens the site, and it rings like an alarm clock before their duty, also when the phone is on silent or offline.
 Users: member (admins can use the app, but they have no duties to ring for)
@@ -189,6 +189,36 @@ Built, reviewed and tried on an Android 16 emulator. Decisions: [[android-app-de
 - Two duties at one start repeat the service name.
 - Idea: warn when alarm volume is zero.
 - On Android 12 with alarms switched off, the app only tells the member on its alarm screen.
+
+## As built: screens (slice 4, 2026-12-12)
+Built and reviewed on `feature/android-app`. Decisions: [[android-app-decisions]]. Tagalog words: [[tagalog-strings]].
+
+**Site: Settings card** (`x-duty-alarm`, `App\View\Components\DutyAlarm`), right under "This phone".
+- A browser with a connected app always sees it: "On for this phone", "Open the alarm", and "Download the newest app" when a download address is set.
+- Install steps (4 steps, "Download the app", "I already have the app") show only on Android phones (`resources/js/android-app.js`; also Chrome "Desktop site" mode), only for members who are not admins, and only when `ANDROID_DOWNLOAD_URL` is a valid https address.
+- Nothing shows on the live site until the download address is set.
+- "Open the alarm" without the app: Chrome comes back to `/settings?app=missing#duty-alarm`, and the card says the app is not on this phone (no Google Play).
+
+**Site: "One more step" page**
+- After the app opened and the member comes back, the page goes on to home by itself. If the app did not open, it stays.
+- Pressing Back twice shows the old connect page; tapping Connect there is harmless.
+
+**New env** (set both only after the signed file is online, see DEPLOY.md "Android app")
+- `ANDROID_DOWNLOAD_URL`: https only.
+- `ANDROID_VERSION`: the app's versionCode.
+- `/app/duties` also gives `latest_version` (0 unless both are valid). The app shows "There is a newer version" and a button to the site's Settings.
+
+**App**
+- Ringing screen: time big, service, duties, "Arrive by", then the place in at most 2 lines. Duties at the same start and service are shown once. Stop is always on screen.
+- Alarm screen matches the site's Settings look (1px line cards, pills).
+- Warning when the alarm sound is off (volume or Do Not Disturb), with a button to sound settings.
+- App version 0.3 (versionCode 3).
+
+**Tests:** site DutyAlarm tests 105; JS tests 5 (Node, also run from Pest); app unit tests 31.
+
+**Not proven**
+- Real https download and install; live site; real phones; Android below 16; TalkBack by ear.
+- Open: whether the app's own browser tab shares the connected cookie. If it does not, a connected member who taps "Get the new version" sees the normal "Download the app" button, which still works.
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.

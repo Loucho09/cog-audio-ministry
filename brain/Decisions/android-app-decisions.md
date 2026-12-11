@@ -30,3 +30,10 @@ Related: [[android-app]], [[phone-push]], [[phone-push-decisions]]
 - Services are shown in Philippine time. The next alarm is shown in the phone's time.
 - Turning off while offline forgets the key on the phone. The row on the site stays until that browser signs out or connects again.
 - Libraries (approved with the plan): WorkManager 2.11.2 (background refresh); JUnit 4.13.2 (tests only).
+
+## Screens (slice 4, 2026-12-12)
+- Install steps stay hidden until the owner sets `ANDROID_DOWNLOAD_URL`. Nothing shows on the live site before the signed file is online.
+- The download link must be https. A bad or empty value hides the link.
+- No Google Play for now. When "Open the alarm" fails, Chrome returns to Settings and the card says the app is not on this phone.
+- Admins see the card only when they are connected to the app. Admins never see the install steps.
+- The app is given out as a file from the site's settings, not Google Play (as planned). The site tells members when a newer version exists (`latest_version`, from `ANDROID_VERSION`).
