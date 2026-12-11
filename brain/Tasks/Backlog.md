@@ -417,3 +417,9 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Tagalog strings are missing for alerts, profile, gear and contact settings. These fall back to English. See [[tagalog-strings]].
 - The 404 and 403 error pages still have the old square blue look.
 - Not tested yet: a real phone, Safari, Firefox and a screen reader.
+
+## Planned next (owner, 2026-12-11)
+- (a) Regular volunteers: mark a member as regular for a service and duty. New services fill themselves and notify. Away people are skipped. Open question: the same duty every week, or taking turns? Needs its own spec.
+- (b) Phone app and push: an Android APK, plus home screen web push for iPhone. A loud alarm only for the 2-hour reminder, and only with the member's permission. Needs its own spec.
+- Follow-up: PHPUnit memory limit. The full suite needs more than 256 MB locally; 1G works.
+- Follow-up: `resources/views/components/home/team.blade.php` is unused and still holds the old TODO cards. Delete only with owner OK (see [[team-and-photo-fix]]).
