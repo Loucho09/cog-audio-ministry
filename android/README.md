@@ -21,7 +21,8 @@ Needs Android Studio's JDK 21 and SDK platform 36. In PowerShell, from this fold
 
 - Use `lintRelease`, not `lintDebug`: the debug build points to `localhost`, which lint does not accept as a web address.
 - Debug opens `http://localhost:8000`. With a phone or emulator: `adb reverse tcp:8000 tcp:8000`.
-- The release build is unsigned. The owner makes and keeps the signing key, never in this repo.
+- The release build is signed only when a key is set up outside this repo; otherwise it is unsigned and says so. Key, signed build, giving it out, real-phone tests: [RELEASE.md](RELEASE.md).
+- `.\gradlew.bat -q printVersion` prints the versionCode (for `ANDROID_VERSION` on the site).
 
 ## Try it
 - Hold the app icon and tap "Duty alarm", or open `cogaudio://alarm`. Turn it on and follow the site.

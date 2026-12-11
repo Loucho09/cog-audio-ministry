@@ -94,24 +94,33 @@ class DutyAlarm private constructor(private val context: Context) {
         return site.connectPage(base64Url(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())))
     }
 
-    /** The site opened the app with [code]. Anyone can do that, so without a waiting secret nothing happens. The secret works once. */
+    /**
+     * The site opened the app with [code]. Anyone can do that, so without a waiting secret nothing happens. One try at a time, and the secret
+     * goes only when the site accepted it: a junk link from another app cannot spoil the member's real one (its code is useless without the secret).
+     */
     @Synchronized
     fun finishConnecting(code: String?) {
-        if (code == null || !CODE.matches(code)) return
+        if (code == null || !CODE.matches(code) || step == AlarmState.Step.CONNECTING) return
         val verifier = store.verifier ?: return
-        store.verifier = null
         step = AlarmState.Step.CONNECTING
         changed()
 
         thread(name = "connect") {
-            val key = site.pair(code, verifier)
-            if (connected(key)) refresh()
+            val key = try {
+                site.pair(code, verifier)
+            } catch (_: Exception) {
+                null
+            }
+            if (connected(key, verifier)) refresh()
         }
     }
 
     @Synchronized
-    private fun connected(key: String?): Boolean {
+    private fun connected(key: String?, verifier: String): Boolean {
+        // Turned off, or started again with a new secret, while the site was thinking.
+        if (store.verifier != verifier) return false
         if (key != null) {
+            store.verifier = null
             store.disconnect()
             store.key = key
             store.on = true

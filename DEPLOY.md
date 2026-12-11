@@ -209,10 +209,10 @@ Members can turn on messages on their phone (dashboard or Settings > This phone)
 
 ### Android app
 
-The app gets a member's next duties from this site, so it can ring before them.
+The app gets a member's next duties from this site, so it can ring before them. Making the signing key, building the signed file, where to put it and testing on real phones: `android/RELEASE.md`.
 
 1. Run `php artisan migrate --force` (new table `alarm_phones`). Nothing else is needed for the server part.
-2. When the signing key exists, set `ANDROID_CERT_SHA256` to its SHA-256 fingerprint: 32 pairs with colons, like `AA:BB:...`. Print it with `keytool -list -v -keystore <file>`. Use commas for more than one. Then deploy (or run `php artisan optimize` again).
+2. When the signing key exists, set `ANDROID_CERT_SHA256` to its SHA-256 fingerprint: 32 pairs with colons, like `AA:BB:...`. Print it with `keytool -list -v -keystore <file>` (the `SHA256:` line; not the `apksigner` form, which has no colons). Use commas for more than one. Then deploy (or run `php artisan optimize` again).
 3. Open `https://<your-domain>/.well-known/assetlinks.json`. It must show the fingerprint. "Not found" means the value is empty or not written correctly.
 
 **Giving out the app, or a new version**
@@ -220,7 +220,7 @@ The app gets a member's next duties from this site, so it can ring before them.
 1. In `android/app/build.gradle.kts` raise `versionCode` by 1 and set `versionName`. Build the release file and sign it with the same key as always. With another key, phones refuse the update.
 2. Upload the signed APK to a place that opens without signing in, over `https`. Give every version its own file name, so nobody gets an old copy from a cache.
 3. Open the address on a phone. It must download the file.
-4. Only then set `ANDROID_DOWNLOAD_URL` to that address and `ANDROID_VERSION` to the `versionCode` of the file, both together. Then deploy (or run `php artisan optimize` again).
+4. Only then set `ANDROID_DOWNLOAD_URL` to that address and `ANDROID_VERSION` to the `versionCode` of the file (`.\gradlew.bat -q printVersion`), the version last; one deploy for both is fine. Then deploy (or run `php artisan optimize` again).
 5. Check: Settings on an Android phone, signed in as a member, shows "Duty alarm" with the download button. Connected phones with an older app say "There is a newer version" after they ask the site for duties, within a few hours or when the alarm screen opens.
 
 - Never set a higher `ANDROID_VERSION` before the file is there: the app would send members to the old file.
@@ -231,6 +231,7 @@ Good to know:
 - The fingerprint is public. The signing key and its password are secrets: never in the repo or on the server.
 - Without the fingerprint the app still works, but it shows an address bar.
 - The app calls `/app/pair`, `/app/duties` and `/app/phone`. A cache or bot check in front of the site must leave these and `/.well-known/` alone.
+- Set `TRUSTED_PROXIES` before members connect (see the table above). The app's limits are partly per visitor address. Without it, every phone seems to come from Laravel Cloud's proxy and all members share one limit, so a busy Sunday morning could get "too many requests". Check in the logs that requests show real visitor addresses.
 
 Changes made in code for production:
 
