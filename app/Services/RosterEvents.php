@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\DutyStatus;
 use App\Enums\EventKind;
 use App\Models\Branch;
+use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\EventDutySlot;
@@ -14,12 +16,15 @@ use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Adds one event (regular, special or ministry) with its duty spots from the roster, and removes it again for Undo.
- * Sends nothing: members hear about duties only when they are assigned or the board is sent.
+ * A regular service is filled with its regular volunteers. Sends nothing: members hear about duties only when they are
+ * assigned or the board is sent.
  */
 class RosterEvents
 {
@@ -28,7 +33,7 @@ class RosterEvents
 
     public const MAX_PER_ROLE = 20;
 
-    public function __construct(private readonly Gate $gate) {}
+    public function __construct(private readonly Gate $gate, private readonly RegularVolunteers $regulars) {}
 
     /**
      * @throws AuthorizationException when $admin may not add events to $branch
@@ -123,7 +128,7 @@ class RosterEvents
         }
 
         try {
-            return DB::transaction(function () use ($branch, $data, $service, $name, $preacher, $slotLabel, $startsAt, $minutes, $slots) {
+            $event = DB::transaction(function () use ($branch, $data, $service, $name, $preacher, $slotLabel, $startsAt, $minutes, $slots) {
                 $event = Event::create([
                     'branch_id' => $branch->id,
                     'service_id' => $service?->id,
@@ -147,13 +152,40 @@ class RosterEvents
             // Two admins saved the same service time at once: the unique index caught the second.
             throw ValidationException::withMessages(['start_time' => __('roster.events.duplicate')]);
         }
+
+        if ($event->kind === EventKind::Regular) {
+            $this->fillRegulars($admin, $event);
+        }
+
+        return $event;
+    }
+
+    /** The event is already saved, so a problem here is reported and the spots stay open. */
+    private function fillRegulars(User $admin, Event $event): void
+    {
+        try {
+            $filled = $this->regulars->fill($admin, collect([$event]), tell: false)->assignmentIds;
+
+            if ($filled !== []) {
+                Cache::put(self::filledKey($event), $filled, now()->addDay());
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** Which duties the regular fill made on this event, so Undo can tell them from people added by hand. */
+    private static function filledKey(Event $event): string
+    {
+        return 'roster-events.regular-fill:'.$event->id;
     }
 
     /**
-     * Undo for "Add event": only while nobody is on it and it has not started.
+     * Undo for "Add event": only before it starts, and while the only people on it are the regulars create() filled in,
+     * who were not told and have not answered. Anyone added by hand stops it (also when the cached fill is gone).
      *
      * @throws AuthorizationException when $admin may not manage this event's branch
-     * @throws ValidationException when the event has started or has any duty rows
+     * @throws ValidationException when the event has started or has anyone else on it
      */
     public function delete(User $admin, Event $event): void
     {
@@ -167,10 +199,16 @@ class RosterEvents
                 throw ValidationException::withMessages(['event' => __('roster.events.started')]);
             }
 
-            if ($current->assignments()->exists()) {
+            $filled = Cache::get(self::filledKey($current), []);
+            // Locked, so a send or an answer at the same moment either wins or finds the duty gone.
+            $duties = $current->assignments()->lockForUpdate()->get();
+
+            if ($duties->contains(fn (DutyAssignment $duty) => ! in_array($duty->id, $filled, true)
+                || $duty->notified_at !== null || $duty->status !== DutyStatus::Assigned)) {
                 throw ValidationException::withMessages(['event' => __('roster.events.has_people')]);
             }
 
+            DutyAssignment::query()->whereKey($duties->modelKeys())->delete();
             EventDutySlot::query()->where('event_id', $current->id)->delete();
             $current->delete();
         });

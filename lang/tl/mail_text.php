@@ -30,6 +30,12 @@ return [
         'outro' => 'Pakibuksan ang dashboard mo para tanggapin o tanggihan ito.',
     ],
 
+    'assigned_many' => [
+        'subject' => 'May :count duty ka|May :count duty ka', // TODO owner check
+        'intro' => 'Ito ang mga bago mong duty. Salamat sa pagse-serve.', // TODO owner check
+        'outro' => 'Pakibuksan ang dashboard mo para tanggapin o tanggihan ang bawat isa.', // TODO owner check
+    ],
+
     'reminder' => [
         'subject' => 'Paalala: :role :phrase',
         'title' => 'Magse-serve ka :phrase',

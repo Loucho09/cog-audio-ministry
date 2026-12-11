@@ -45,6 +45,11 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             if ($user->wasChanged('email')) {
                 self::forgetResetTokens((string) $user->getOriginal('email'));
             }
+
+            // Regular duties belong to the branch they were set in (RegularVolunteers). Duties already given stay.
+            if ($user->wasChanged('branch_id')) {
+                $user->regularDuties()->delete();
+            }
         });
 
         static::deleted(fn (User $user) => self::forgetResetTokens($user->email));
@@ -63,6 +68,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     public function dutyAssignments(): HasMany
     {
         return $this->hasMany(DutyAssignment::class);
+    }
+
+    /** The duties they serve every week (App\Services\RegularVolunteers). */
+    public function regularDuties(): HasMany
+    {
+        return $this->hasMany(RegularDuty::class);
     }
 
     public function trainingRecords(): HasMany

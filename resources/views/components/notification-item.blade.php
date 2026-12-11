@@ -10,6 +10,9 @@
     $title = \App\Support\NoticeText::title($notification);
     $role = \App\Support\NoticeText::role($notification);
     $dutyTime = \App\Support\NoticeText::dutyTime($notification);
+    // Several duties in one alert: all of them on the alerts page, the first three in the bell.
+    $duties = \App\Support\NoticeText::duties($notification);
+    $shown = $page ? $duties : array_slice($duties, 0, 3);
 @endphp
 
 <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
@@ -21,6 +24,8 @@
             <span class="note-title">{{ $title }}</span>
             @if ($role)<span>{{ $role }}</span>@endif
             @if ($dutyTime)<span class="note-duty">{{ $dutyTime }}</span>@endif
+            @foreach ($shown as $duty)<span class="note-duty">{{ $duty }}</span>@endforeach
+            @if (count($duties) > count($shown))<span>{{ __('terms.notice.more_duties', ['count' => count($duties) - count($shown)]) }}</span>@endif
             @if ($sent)
                 <span>
                     <time datetime="{{ $sent->toIso8601String() }}">{{ __('terms.notice.sent', ['time' => $sent->format('M j, g:i A')]) }}</time>
