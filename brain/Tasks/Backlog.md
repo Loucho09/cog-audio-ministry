@@ -436,3 +436,4 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Lowering a service's spots below its regulars gives no warning.
 - Create the month's services automatically (today one button a month).
 - Rotation or turns between regulars (owner chose no turns for now).
+- Test-order problem (seen once, 2026-12-11): `tests/Feature/Mail/ConsoleMailTest.php:32` failed when `QaFull/CrossBranchTest` ("forging ?branch= on the overview") ran before it. Passes alone and in the normal order.
