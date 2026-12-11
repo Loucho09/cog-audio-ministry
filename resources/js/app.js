@@ -14,6 +14,7 @@ import addEvent from './add-event';
 import serviceSpots from './service-spots';
 import { selectionStore, rosterBoard, rosterPicker, rosterExport } from './roster-board';
 import { initCountUp, initPageEnter } from './app-motion';
+import { initPhonePush } from './phone-push';
 
 window.Alpine = Alpine;
 Alpine.data('joinForm', joinForm);
@@ -38,7 +39,7 @@ initLazyRoots(Alpine);
 
 // Each init is isolated so one failure never breaks the others (e.g. leaves buttons or content stuck).
 // Order matters: the submit guard's double-submit block must run before the progress bar's submit listener.
-[initReveal, initSubmitGuard, initPageProgress, initNextService, initCountUp, initPageEnter].forEach((init) => {
+[initReveal, initSubmitGuard, initPageProgress, initNextService, initCountUp, initPageEnter, initPhonePush].forEach((init) => {
     try {
         init();
     } catch (error) {

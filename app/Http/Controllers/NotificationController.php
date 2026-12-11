@@ -27,6 +27,12 @@ class NotificationController extends Controller
         return response()->json($notices->since($request->user(), $request->validated('after')));
     }
 
+    /** The same from a phone message, which can only open a link (App\Services\PhonePush). Signed out: login first, then here. */
+    public function open(Request $request, string $id): RedirectResponse
+    {
+        return $this->read($request, $id);
+    }
+
     public function read(Request $request, string $id): RedirectResponse
     {
         $notification = $request->user()->notifications()->findOrFail($id);
