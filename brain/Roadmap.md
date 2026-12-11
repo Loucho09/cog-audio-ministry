@@ -234,6 +234,7 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 - Post-launch fix (2026-12-11): Team section and photo storage fixed on `fix/team-and-photos`, built, reviewed and committed. The section shows when someone is featured and published ([[team-section-shows-itself]]); photos go to a bucket via `PHOTO_DISK` ([[package-flysystem-s3]]). Owner merge and Laravel Cloud bucket pending. See [[team-and-photo-fix]].
 - Post-launch (2026-12-11): regular volunteers built on `feature/regular-volunteers` (on top of `fix/team-and-photos`; merge that first), reviewed, owner check pending. See [[regular-volunteers]].
 - Post-launch planned (2026-12-11): phone app with push. Not started; see [[Backlog]] section "Planned next (owner, 2026-12-11)".
+- Post-launch (2026-12-11): phone messages step 1 built and reviewed on `feature/phone-push` (on top of `feature/regular-volunteers`): bell messages also go to the phone (web push, Android and iPhone). Real phone test on the live site pending; production steps in `DEPLOY.md` "Phone messages". See [[phone-push]], decisions [[phone-push-decisions]]. Next: step 2, Android app with a 2-hour duty alarm, own spec later.
 
 ### Full QA run (2026-12-04/05): done on `qa/full-check`, not merged
 - Full QA run finished on branch `qa/full-check` (not merged to main; owner merges after checks). Log: [[qa-full-progress]]. Choices needing owner sign-off: [[qa-full-decisions]] (checklist at the top of the run section).
