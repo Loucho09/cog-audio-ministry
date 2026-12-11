@@ -105,8 +105,8 @@ See [[android-app]]. Every line of `android/app/src/main/res/values-fil/strings.
 - missing_alarms: Naka-off ang mga alarm para sa app na ito, kaya hindi ito makakatunog.
 - missing_full_screen: Naka-off ang full screen, kaya hindi mapupuno ng alarm ang naka-lock na screen. Tutunog pa rin ito.
 - missing_fix: Buksan ang settings
-- ringing_duty: Duty: %1$s.
-- ringing_arrive: Dumating nang %1$s.
+- ringing_duty: Duty: %1$s
+- ringing_arrive: Dumating nang %1$s
 - ringing_stop: Ihinto
 - ringing_snooze: Ulitin pagkalipas ng 10 minuto
 - ringing_test: Test alarm
@@ -115,4 +115,11 @@ See [[android-app]]. Every line of `android/app/src/main/res/values-fil/strings.
 
 Notes for the owner check:
 - `%1$s` and `%1$d` are filled in by the app. Keep them when editing.
-- Not yet covered: the install steps and Settings part (slice 4).
+- Install steps and Settings part: see the slice 4 section below.
+
+### Added 2026-12-12 (Android app, slice 4) - TODO owner check
+See [[android-app]]. Site strings: `lang/tl/alarm.php` group `settings` (English: `lang/en/alarm.php`). App strings: `values-fil/strings.xml` (English: `values/strings.xml`).
+- Settings card (`settings`): heading "Duty alarm", about "Tumutunog bago ang bawat duty na tinanggap mo, kahit naka-silent ang phone na ito.", this_phone "Ang phone na ito", on "Naka-on sa phone na ito", in_app "Sa app, puwede mong piliin kung gaano kaaga ito tutunog, subukan ito, o i-off ito.", open "Buksan ang alarm", newest "I-download ang pinakabagong app", newest_hint "Sasabihin ng app kapag may mas bagong version. I-download ito at buksan ang file. Mananatiling naka-on ang alarm mo.", needs_app "Kailangan nito ang COG Audio app sa phone na ito.", download "I-download ang app", have_it "Nasa akin na ang app", missing "Wala pa ang app sa phone na ito. Sundin muna ang mga hakbang dito.", missing_connected "Wala na ang app sa phone na ito, kaya hindi makakatunog ang alarm dito.".
+- Install steps (`settings.steps`): download "I-tap ang "I-download ang app", tapos buksan ang file.", allow "Kung magtanong ang phone mo, payagan ang browser mo na mag-install ng apps.", sign_in "Buksan ang COG Audio at mag-sign in.", turn_on "Bumalik dito, i-tap ang "Nasa akin na ang app" at i-on ang alarm. Puwede ring pindutin nang matagal ang icon ng app at i-tap ang "Duty alarm"."
+- New app strings: missing_volume "Naka-off ang tunog ng alarm sa phone na ito, kaya hindi mo maririnig ang duty alarm. Lakasan ang volume ng alarm, o i-off ang Do Not Disturb.", missing_volume_fix "Buksan ang sound settings", new_version "May mas bagong version ang app na ito.", new_version_get "Kunin ang bagong version".
+- Notes: keep `%1$s` and `%1$d` when editing. The install steps and the newer-version lines are new in this slice; the other app strings are listed in the 2026-12-12 section above.
