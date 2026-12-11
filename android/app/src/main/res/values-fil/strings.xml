@@ -23,10 +23,15 @@
     <string name="missing_notifications">Naka-off ang notifications. Kung wala ito, hindi mo makikita ang alarm o ang button na Ihinto.</string>
     <string name="missing_alarms">Naka-off ang mga alarm para sa app na ito, kaya hindi ito makakatunog.</string>
     <string name="missing_full_screen">Naka-off ang full screen, kaya hindi mapupuno ng alarm ang naka-lock na screen. Tutunog pa rin ito.</string>
+    <string name="missing_volume">Naka-off ang tunog ng alarm sa phone na ito, kaya hindi mo maririnig ang duty alarm. Lakasan ang volume ng alarm, o i-off ang Do Not Disturb.</string>
+    <string name="missing_volume_fix">Buksan ang sound settings</string>
     <string name="missing_fix">Buksan ang settings</string>
 
-    <string name="ringing_duty">Duty: %1$s.</string>
-    <string name="ringing_arrive">Dumating nang %1$s.</string>
+    <string name="new_version">May mas bagong version ang app na ito.</string>
+    <string name="new_version_get">Kunin ang bagong version</string>
+
+    <string name="ringing_duty">Duty: %1$s</string>
+    <string name="ringing_arrive">Dumating nang %1$s</string>
     <string name="ringing_stop">Ihinto</string>
     <string name="ringing_snooze">Ulitin pagkalipas ng 10 minuto</string>
     <string name="ringing_test">Test alarm</string>

@@ -112,6 +112,9 @@ return [
         'package' => 'online.cogaudioministry.app',
         'scheme' => 'cogaudio',
         'cert_sha256' => env('ANDROID_CERT_SHA256'),
+        // Where members download the app (https only), and the versionCode of that file. Empty = no install steps and no "newer version".
+        'download_url' => env('ANDROID_DOWNLOAD_URL'),
+        'version' => env('ANDROID_VERSION', 0),
     ],
 
     // Proxies to trust (X-Forwarded-*): '*' or comma-separated IPs. Empty = trust none. Applied in AppServiceProvider.

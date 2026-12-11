@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
+import androidx.core.content.pm.PackageInfoCompat
 import online.cogaudioministry.app.R
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -21,9 +22,14 @@ data class AlarmState(
     val next: Ring?,
     /** False while the phone never got an answer from the site. */
     val hasDuties: Boolean,
+    /** The site has a newer version of this app. */
+    val newVersion: Boolean,
 ) {
     enum class Step { NONE, WAITING_FOR_SITE, CONNECTING, FAILED, DISCONNECTED }
 }
+
+/** Only a higher number than this app's own. The site says 0 when it does not know. */
+fun isNewer(latest: Long, own: Long): Boolean = latest > own
 
 /**
  * The duty alarm of this phone. Screens, receivers and the background job only call this class.
@@ -35,6 +41,7 @@ class DutyAlarm private constructor(private val context: Context) {
     private val store = PhoneStore(context)
     private val site = Site(context.getString(R.string.site_origin))
     private val phone = PhoneAlarm(context)
+    private val ownVersion = PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
     private val main = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
 
@@ -60,7 +67,11 @@ class DutyAlarm private constructor(private val context: Context) {
         early = store.early,
         next = times().next(Instant.now()),
         hasDuties = store.list != null,
+        newVersion = isNewer(store.list?.latestVersion ?: 0, ownVersion),
     )
+
+    /** The page of the site where a newer version is. */
+    val downloadPage: String get() = site.downloadPage
 
     /** [changed] is called on the main thread after every change. */
     fun listen(changed: () -> Unit) {

@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <Switch
             android:id="@+id/alarm_switch"
@@ -38,7 +38,7 @@
             android:visibility="gone" />
 
         <LinearLayout
-            android:id="@+id/missing"
+            android:id="@+id/notices"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
@@ -54,6 +54,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/early_title"
                     android:textColor="@color/text"
@@ -63,7 +64,10 @@
                     android:id="@+id/early"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="-6dp"
                     android:layout_marginTop="4dp"
+                    android:layout_marginBottom="-8dp"
+                    android:baselineAligned="false"
                     android:orientation="horizontal">
 
                     <RadioButton

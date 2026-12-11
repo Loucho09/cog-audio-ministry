@@ -24,6 +24,8 @@ test('the app pairs, reads its duties and disconnects, without cookies, session 
     $paired = $this->post('/app/pair', ['code' => $code, 'verifier' => verifierOf()])->assertOk()->assertJsonStructure(['key']);
     $key = $paired->json('key');
     $duties = $this->get('/app/duties', bearer($key))->assertOk()->assertJsonPath('language', 'en')->assertJsonPath('duties.0.id', $duty->id);
+    expect(array_keys($duties->json()))->toBe(['language', 'duties', 'latest_version'])
+        ->and(array_keys($duties->json('duties.0')))->toBe(['id', 'starts_at', 'arrive_at', 'service', 'duty', 'place']);
     $gone = $this->delete('/app/phone', [], bearer($key))->assertOk()->assertExactJson(['connected' => false]);
 
     foreach ([$paired, $duties, $gone] as $response) {
@@ -148,6 +150,22 @@ test('assetlinks.json is there only with a good fingerprint', function (?string 
     'one' => [PRINT_ONE, [PRINT_ONE]],
     'two, small letters and a space' => [strtolower(PRINT_ONE).', '.PRINT_TWO, [PRINT_ONE, PRINT_TWO]],
     'one good, one bad' => ['nope,'.PRINT_TWO, [PRINT_TWO]],
+]);
+
+test('the app hears the newest version only when there is a good file to download', function (?string $url, mixed $version, int $told) {
+    config(['ministry.android.download_url' => $url, 'ministry.android.version' => $version]);
+
+    $answer = $this->get('/app/duties', bearer(connectPhone(alarmMember())))->assertOk();
+    expect($answer->json('latest_version'))->toBe($told);
+})->with([
+    'nothing set' => [null, 0, 0],
+    'both set' => ['https://files.example.org/app-4.apk', '4', 4],
+    'no file yet' => ['', '4', 0],
+    'not https' => ['http://files.example.org/app-4.apk', '4', 0],
+    'no version' => ['https://files.example.org/app-4.apk', '', 0],
+    'version name by mistake' => ['https://files.example.org/app-4.apk', '0.4', 0],
+    'below zero' => ['https://files.example.org/app-4.apk', '-1', 0],
+    'too high for Android' => ['https://files.example.org/app-4.apk', '99999999999', 0],
 ]);
 
 test('a key belongs to one person only', function () {

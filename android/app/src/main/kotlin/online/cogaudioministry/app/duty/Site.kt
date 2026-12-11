@@ -9,8 +9,9 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** A member's duties as the site gives them. [json] is the same answer as text, to keep on the phone. */
-class DutyList private constructor(val tagalog: Boolean, val duties: List<Duty>, val json: String) {
+/** A member's duties as the site gives them. [latestVersion]: newest versionCode of this app, 0 when unknown. [json]: the
+ * same answer as text, to keep on the phone. */
+class DutyList private constructor(val tagalog: Boolean, val duties: List<Duty>, val latestVersion: Long, val json: String) {
     companion object {
         /** Null when this is not the answer of the site. A few bad duties are left out; only bad ones means the answer is broken. */
         fun from(json: String): DutyList? = try {
@@ -27,7 +28,7 @@ class DutyList private constructor(val tagalog: Boolean, val duties: List<Duty>,
                 )
             }
 
-            if (rows.length() > 0 && duties.isEmpty()) null else DutyList(answer.text("language") == "tl", duties, json)
+            if (rows.length() > 0 && duties.isEmpty()) null else DutyList(answer.text("language") == "tl", duties, answer.optLong("latest_version", 0), json)
         } catch (_: JSONException) {
             null
         }
@@ -51,6 +52,9 @@ sealed interface DutiesAnswer {
 class Site(private val origin: String) {
     /** Where the signed-in member says yes to this phone. */
     fun connectPage(challenge: String): String = "$origin/alarm/connect?challenge=$challenge"
+
+    /** Where the member downloads a newer version of this app. */
+    val downloadPage: String get() = "$origin/settings#duty-alarm"
 
     /** Trades the code for this phone's key. Null when the site refused or did not answer. */
     fun pair(code: String, verifier: String): String? {

@@ -3,8 +3,9 @@ package online.cogaudioministry.app
 import android.content.Context
 import android.content.res.Configuration
 import androidx.annotation.StringRes
+import online.cogaudioministry.app.alarm.Call
 import online.cogaudioministry.app.alarm.Ringing
-import online.cogaudioministry.app.duty.Duty
+import online.cogaudioministry.app.alarm.byService
 import online.cogaudioministry.app.duty.DutyAlarm
 import online.cogaudioministry.app.duty.Ring
 import java.time.ZoneId
@@ -13,9 +14,20 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAccessor
 import java.util.Locale
 
-/** One duty in words: "5:30 AM Sunday Service", and under it the duty with its place, and when to arrive. */
-data class Line(val title: String, val details: List<String>) {
-    val detail: String get() = details.joinToString(" ")
+/** What rings, in words, most important first. Empty when there is nothing to say. [shortPlace]: the same place, cut when it is long. */
+data class Line(
+    val time: String = "",
+    val service: String,
+    val duty: String = "",
+    val arrive: String = "",
+    val place: String = "",
+    val shortPlace: String = "",
+) {
+    /** "5:30 AM Sunday Service" */
+    val title: String get() = listOf(time, service).filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** "Duty: Sound · Arrive by 5:00 AM" */
+    val detail: String get() = listOf(duty, arrive).filter { it.isNotEmpty() }.joinToString(" · ")
 }
 
 /** The app's texts in the member's language: the one of the site, or the phone's until the site told us. */
@@ -35,17 +47,18 @@ class Words(base: Context) {
     fun time(ring: Ring): String = format("EEE, MMM d, h:mm\u00A0a", ZonedDateTime.ofInstant(ring.at, ZoneId.systemDefault()))
 
     fun lines(ringing: Ringing): List<Line> = when (ringing) {
-        is Ringing.Duties -> ringing.duties.map(::line)
-        Ringing.Test -> listOf(Line(text(R.string.ringing_test), listOf(text(R.string.ringing_test_detail))))
+        is Ringing.Duties -> ringing.duties.byService().map(::line)
+        Ringing.Test -> listOf(Line(service = text(R.string.ringing_test), duty = text(R.string.ringing_test_detail)))
     }
 
     /** Start and arrival in the site's time (Philippine time), as the member knows them. */
-    private fun line(duty: Duty) = Line(
-        title = "${time(duty.startsAt)} ${duty.service}".trim(),
-        details = listOfNotNull(
-            listOf(duty.duty, duty.place).filter { it.isNotEmpty() }.joinToString(", ").ifEmpty { null }?.let { text(R.string.ringing_duty, it) },
-            duty.arriveAt?.let { text(R.string.ringing_arrive, time(it)) },
-        ),
+    private fun line(call: Call) = Line(
+        time = time(call.startsAt),
+        service = call.service,
+        duty = if (call.duties.isEmpty()) "" else text(R.string.ringing_duty, call.duties.joinToString(", ")),
+        arrive = call.arriveAt?.let { text(R.string.ringing_arrive, time(it)) }.orEmpty(),
+        place = call.place,
+        shortPlace = call.shortPlace,
     )
 
     private fun time(at: TemporalAccessor) = format("h:mm\u00A0a", at)
