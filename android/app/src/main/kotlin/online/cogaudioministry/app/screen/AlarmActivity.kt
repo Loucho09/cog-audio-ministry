@@ -1,0 +1,198 @@
+package online.cogaudioministry.app.screen
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.RadioGroup
+import android.widget.Switch
+import android.widget.TextView
+import online.cogaudioministry.app.R
+import online.cogaudioministry.app.Words
+import online.cogaudioministry.app.alarm.RingingActivity
+import online.cogaudioministry.app.alarm.RingingService
+import online.cogaudioministry.app.duty.AlarmState
+import online.cogaudioministry.app.duty.DutyAlarm
+import online.cogaudioministry.app.duty.Early
+import online.cogaudioministry.app.duty.PhoneAlarm
+import online.cogaudioministry.app.duty.RefreshWorker
+import online.cogaudioministry.app.duty.Ring
+import java.time.Instant
+import java.time.ZoneId
+
+/** Turn the duty alarm on or off, pick how early, see the next one, and fix what keeps it from ringing. */
+class AlarmActivity : Activity() {
+    private lateinit var alarm: DutyAlarm
+    private lateinit var words: Words
+    private var tagalog: Boolean? = null
+    private val show = { show() }
+
+    override fun attachBaseContext(base: Context) {
+        words = Words(base)
+        tagalog = DutyAlarm.of(base).tagalog
+        super.attachBaseContext(words.context)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        alarm = DutyAlarm.of(this)
+        setContentView(R.layout.alarm)
+        title = getString(R.string.alarm_title)
+
+        findViewById<Switch>(R.id.alarm_switch).setOnClickListener { if ((it as Switch).isChecked) turnOn() else alarm.turnOff() }
+        findViewById<RadioGroup>(R.id.early).apply {
+            // Side by side does not fit with large letters.
+            if (resources.configuration.fontScale > 1.15f) stack()
+            setOnCheckedChangeListener { _, id -> EARLY[id]?.takeIf { it != alarm.state().early }?.let(alarm::ringEarly) }
+        }
+        findViewById<View>(R.id.test).setOnClickListener {
+            PhoneAlarm(this).setTest(Instant.now().plusSeconds(TEST_SECONDS))
+            say(getString(R.string.test_set, TEST_SECONDS))
+        }
+        findViewById<View>(R.id.background).setOnClickListener { openFirst(*batterySettings()) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        alarm.listen(show)
+        RefreshWorker.now(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // With notifications off, this is the only way to the Stop button.
+        if (RingingService.now != null) startActivity(Intent(this, RingingActivity::class.java))
+        show()
+    }
+
+    override fun onStop() {
+        alarm.stopListening(show)
+        super.onStop()
+    }
+
+    private fun turnOn() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFICATIONS)
+        } else {
+            connect()
+        }
+    }
+
+    /** Also goes on after "no": the alarm still sounds, and the screen says what is missing. */
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode == ASK_NOTIFICATIONS) connect()
+    }
+
+    private fun connect() = startActivity(SiteActivity.open(this, alarm.startConnecting()))
+
+    private fun show() {
+        // The site changed the language.
+        if (alarm.tagalog != tagalog) return recreate()
+
+        val state = alarm.state()
+        findViewById<Switch>(R.id.alarm_switch).apply {
+            isChecked = state.on
+            isEnabled = state.step != AlarmState.Step.CONNECTING
+        }
+        findViewById<View>(R.id.when_on).visibility = if (state.on) View.VISIBLE else View.GONE
+        findViewById<RadioGroup>(R.id.early).check(EARLY.entries.first { it.value == state.early }.key)
+        findViewById<TextView>(R.id.next_time).text =
+            state.next?.let(words::time) ?: getString(if (state.hasDuties) R.string.next_none else R.string.next_unknown)
+        findViewById<TextView>(R.id.next_duties).showOrHide(
+            state.next?.duties?.joinToString("\n") { duty -> listOf(duty.service, duty.duty).filter { it.isNotEmpty() }.joinToString(", ") },
+        )
+        findViewById<View>(R.id.other_zone).visibility = if (state.next?.let(::isElsewhere) == true) View.VISIBLE else View.GONE
+        say(
+            when (state.step) {
+                AlarmState.Step.NONE -> null
+                AlarmState.Step.WAITING_FOR_SITE -> getString(R.string.step_waiting)
+                AlarmState.Step.CONNECTING -> getString(R.string.step_connecting)
+                AlarmState.Step.FAILED -> getString(R.string.step_failed)
+                AlarmState.Step.DISCONNECTED -> getString(R.string.step_disconnected)
+            },
+        )
+        showMissing(state.on)
+    }
+
+    /** Is this phone's clock in another time zone than the services? */
+    private fun isElsewhere(ring: Ring): Boolean =
+        ring.duties.any { ZoneId.systemDefault().rules.getOffset(it.start) != it.startsAt.offset }
+
+    private fun say(text: String?) = findViewById<TextView>(R.id.status).showOrHide(text)
+
+    private fun TextView.showOrHide(text: String?) {
+        if (this.text.toString() != text.orEmpty()) this.text = text.orEmpty()
+        visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** One card for everything the phone does not allow, each with the way to fix it. */
+    private fun showMissing(on: Boolean) {
+        val list = findViewById<ViewGroup>(R.id.missing)
+        list.removeAllViews()
+        if (!on) return
+        for ((text, settings) in missing()) {
+            val row = layoutInflater.inflate(R.layout.missing_row, list, false)
+            row.findViewById<TextView>(R.id.missing_text).setText(text)
+            row.findViewById<Button>(R.id.missing_fix).setOnClickListener { openFirst(settings, appSettings()) }
+            list.addView(row)
+        }
+    }
+
+    private fun missing(): List<Pair<Int, Intent>> = buildList {
+        val notices = getSystemService(NotificationManager::class.java)
+        val channelOff = notices.getNotificationChannel(RingingService.RINGING_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+        if (!notices.areNotificationsEnabled() || channelOff) {
+            add(R.string.missing_notifications to Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) {
+            add(R.string.missing_alarms to Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, thisApp()))
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !notices.canUseFullScreenIntent()) {
+            add(R.string.missing_full_screen to Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, thisApp()))
+        }
+    }
+
+    /** First the battery page of this app, which not every phone opens, then the app's own page: that one has "Battery" on it. */
+    private fun batterySettings() = arrayOf(Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", thisApp()), appSettings())
+
+    private fun appSettings() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, thisApp())
+
+    private fun thisApp() = Uri.fromParts("package", packageName, null)
+
+    private fun openFirst(vararg pages: Intent) {
+        for (page in pages) {
+            try {
+                return startActivity(page)
+            } catch (_: ActivityNotFoundException) {
+            } catch (_: SecurityException) {
+            }
+        }
+    }
+
+    private fun RadioGroup.stack() {
+        orientation = LinearLayout.VERTICAL
+        for (index in 0 until childCount) {
+            getChildAt(index).layoutParams = RadioGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    private companion object {
+        const val ASK_NOTIFICATIONS = 1
+        const val TEST_SECONDS = 10L
+        val EARLY = mapOf(R.id.early_two_hours to Early.TWO_HOURS, R.id.early_one_hour to Early.ONE_HOUR, R.id.early_half_hour to Early.HALF_HOUR)
+    }
+}

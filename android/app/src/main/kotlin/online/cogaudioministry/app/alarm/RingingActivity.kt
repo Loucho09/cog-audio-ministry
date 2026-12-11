@@ -1,21 +1,23 @@
 package online.cogaudioministry.app.alarm
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
-import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
 import online.cogaudioministry.app.R
-import java.lang.ref.WeakReference
+import online.cogaudioministry.app.Words
 
-/** Plain screen for the proof. The real one comes with slice 4. */
+/** Shows what rings, also on a locked phone. Closes when the ringing ends. */
 class RingingActivity : Activity() {
-    private lateinit var title: TextView
-    private lateinit var detail: TextView
+    private val show = { show() }
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Words(base).context)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,49 +27,36 @@ class RingingActivity : Activity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        volumeControlStream = AudioManager.STREAM_ALARM
 
-        title = TextView(this).apply { textSize = 30f }
-        detail = TextView(this).apply { textSize = 18f }
-        val stop = Button(this).apply {
-            text = getString(R.string.alarm_stop)
-            textSize = 22f
-            setOnClickListener {
-                startService(RingingService.stopIntent(this@RingingActivity))
-                finishAndRemoveTask()
-            }
-        }
-        setContentView(
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                fitsSystemWindows = true
-                setPadding(64, 64, 64, 64)
-                addView(title)
-                addView(detail)
-                addView(stop)
-            },
-        )
-        show(intent)
-        open = WeakReference(this)
+        setContentView(R.layout.ringing)
+        findViewById<View>(R.id.stop).setOnClickListener { startService(RingingService.stop(this)) }
+        findViewById<View>(R.id.snooze).setOnClickListener { startService(RingingService.snooze(this)) }
+        RingingService.onChange = show
+        show()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        show(intent)
+        show()
     }
 
-    private fun show(intent: Intent) = AlarmText.from(intent).let {
-        title.text = it.title
-        detail.text = it.detail
+    override fun onDestroy() {
+        if (RingingService.onChange === show) RingingService.onChange = null
+        super.onDestroy()
     }
 
-    companion object {
-        private var open: WeakReference<RingingActivity>? = null
-
-        /** The ringing ended by itself or from the notification. */
-        fun closeOpenScreen() {
-            open?.get()?.finishAndRemoveTask()
-            open = null
+    private fun show() {
+        val ringing = RingingService.now ?: return finishAndRemoveTask()
+        val list = findViewById<ViewGroup>(R.id.ringing_list)
+        list.removeAllViews()
+        for (line in Words(this).lines(ringing)) {
+            val row = layoutInflater.inflate(R.layout.ringing_row, list, false)
+            row.findViewById<TextView>(R.id.row_title).text = line.title
+            row.findViewById<TextView>(R.id.row_detail).text = line.details.joinToString("\n")
+            list.addView(row)
         }
+        findViewById<View>(R.id.snooze).visibility =
+            if (ringing is Ringing.Duties && ringing.canSnooze) View.VISIBLE else View.GONE
     }
 }
