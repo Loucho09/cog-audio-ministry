@@ -26,7 +26,11 @@
 @endforeach
 @isset($actionText)
 <x-slot:subcopy>
-{{ __('mail_text.button_fallback') }}<br><span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
+@if ($secretLink)
+{{ __('mail_text.button_fallback_secret') }}<br><span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
+@else
+{{ __('mail_text.button_fallback', ['site' => '['.$site.']('.$actionUrl.')']) }}
+@endif
 </x-slot:subcopy>
 @endisset
 </x-mail::message>
