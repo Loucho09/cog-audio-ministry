@@ -7,7 +7,7 @@
         'about', 'hearing', 'what', 'services',
         $announcements->isNotEmpty() ? 'notices' : null,
         'churches', 'gallery',
-        config('ministry.show_team') ? 'team' : null,
+        $teamMembers->isNotEmpty() ? 'team' : null,
         'praise', 'join', 'contact',
     ]));
     $n = fn (string $key) => str_pad((string) (array_search($key, $numbered, true) + 1), 2, '0', STR_PAD_LEFT);

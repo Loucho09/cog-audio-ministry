@@ -1,5 +1,4 @@
-{{-- CH 06. Behind the show_team flag (config/ministry.php). Members arrive full-time first from the controller.
-     With the flag on and nobody featured yet, four clearly labelled placeholders show instead (one per grid column). --}}
+{{-- CH 06. Unused since the immersive homepage (see welcome.blade.php). Members arrive full-time first from the controller. --}}
 @props(['members' => collect()])
 
 @php
@@ -12,7 +11,7 @@
     $members = collect($members);
 @endphp
 
-@if (config('ministry.show_team'))
+@if (app(\App\Support\HomepageTeam::class)->isVisible())
     <x-section id="team" tone="surface">
         <div data-fx="fader-heading">
             <x-section-heading

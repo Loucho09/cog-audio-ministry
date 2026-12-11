@@ -32,7 +32,7 @@ Related: `LAUNCH-DAY.md` (ordered launch steps), `PRODUCTION-CHECKLIST.md`, `DEP
 
 - [ ] CSRF on all forms: every `<form method="post">` in `resources/views` has `@csrf` (Filament forms are covered automatically).
   Quick check: `grep -rln "<form" resources/views | xargs grep -L "@csrf"` prints nothing that is a real POST form.
-- [ ] Upload validation: gallery and team photo uploads accept only JPEG/PNG/WebP, max 4 MB, stored on the `public` disk (`GalleryImageResource`, `TeamMemberResource`). PHP `upload_max_filesize` is at least 4M.
+- [ ] Upload validation: gallery and team photo uploads accept only JPEG/PNG/WebP, max 4 MB, stored on the photo disk (`PHOTO_DISK`) (`GalleryImageResource`, `TeamMemberResource`). PHP `upload_max_filesize` is at least 4M.
 - [ ] Rate limits in place for login, password reset, join form, and email-sending routes (table in `SPENDING-LIMITS.md`).
 - [ ] A non-admin cannot reach `/admin`; a branch admin cannot see another branch's records (`php artisan test` covers this; also try it on a phone).
 - [ ] `php artisan test` passes.

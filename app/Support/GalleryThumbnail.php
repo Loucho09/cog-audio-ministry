@@ -2,19 +2,23 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
+use League\Flysystem\FileAttributes;
 use Throwable;
 
 /**
  * Small WebP copies of gallery photos for the homepage grid.
  *
  * Uploads can be 2000px+ wide, but a grid tile is ~400px. Each photo wider than the smallest tier gets
- * one WebP per tier (capped at the photo's own width), stored on the public disk under thumbs/gallery/
+ * one WebP per tier (capped at the photo's own width), stored on the photo disk under thumbs/gallery/
  * as "<sha1 of source path>-<width>.webp", outside the gallery upload directory. The width in the name
  * is the srcset descriptor, so no extra column is needed. The original stays the lightbox source.
+ * The photo disk may be a bucket: photos are read and written through the disk, never by server path, and the
+ * list of thumbnails is cached so a homepage visit does not call the bucket.
  *
  * Uses PHP's built-in GD extension (no extra package). Safety:
- * - Only bundled "images/..." files under public/images or files on the public disk are read (no "..").
+ * - Only bundled "images/..." files under public/images or files on the photo disk are read (no "..").
+ * - At most MAX_BYTES of a file are read.
  * - Pixel count is checked before decoding: GD needs ~5 bytes per pixel, and running out of memory is a
  *   fatal error that no catch can stop, so oversized photos simply get no thumbnail.
  * - JPEG EXIF orientation is applied (phone photos are often stored sideways); the exif extension is
@@ -28,7 +32,13 @@ class GalleryThumbnail
     /** ~24 MP (a 6000x4000 camera photo) keeps GD well inside a 256 MB memory limit. */
     public const MAX_PIXELS = 24_000_000;
 
+    /** Twice the upload limit (4 MB). A bigger file gets no thumbnail. */
+    public const MAX_BYTES = 8 * 1024 * 1024;
+
     private const DIRECTORY = 'thumbs/gallery';
+
+    /** Seconds. generate() and delete() refresh the list at once; this only bounds changes made outside the app. */
+    private const INDEX_TTL = 600;
 
     public static function pathFor(string $source, int $width): string
     {
@@ -36,26 +46,61 @@ class GalleryThumbnail
     }
 
     /**
-     * All thumbnails, grouped by source hash, from ONE directory listing (not one exists() call per photo).
+     * All thumbnails, grouped by source hash, from one cached directory listing (not one exists() call per photo).
+     * Empty when the disk does not answer (the homepage then uses the full photos); that is not cached.
      *
      * @return array<string, array<int, string>> hash => [width => url], widths ascending
      */
     public static function index(): array
     {
-        $disk = Storage::disk('public');
-        $index = [];
+        try {
+            $disk = PhotoDisk::get();
+            $index = [];
 
-        foreach ($disk->files(self::DIRECTORY) as $file) {
-            if (preg_match('/([0-9a-f]{40})-(\d+)\.webp$/', $file, $m) && $disk->size($file) > 0) {
-                $index[$m[1]][(int) $m[2]] = $disk->url($file);
+            foreach (Cache::remember(self::indexKey(), self::INDEX_TTL, self::listFiles(...)) as $file) {
+                if (preg_match('/([0-9a-f]{40})-(\d+)\.webp$/', $file, $m)) {
+                    $index[$m[1]][(int) $m[2]] = $disk->url($file);
+                }
+            }
+
+            return array_map(function (array $variants) {
+                ksort($variants);
+
+                return $variants;
+            }, $index);
+        } catch (Throwable $e) {
+            report($e);
+
+            return [];
+        }
+    }
+
+    /** @return list<string> paths of the thumbnails that are not empty; sizes come with the listing, not one call per file */
+    private static function listFiles(): array
+    {
+        $files = [];
+
+        foreach (PhotoDisk::get()->getDriver()->listContents(self::DIRECTORY, false) as $file) {
+            if ($file instanceof FileAttributes && $file->fileSize() !== 0) {
+                $files[] = $file->path();
             }
         }
 
-        foreach ($index as &$variants) {
-            ksort($variants);
-        }
+        return $files;
+    }
 
-        return $index;
+    private static function indexKey(): string
+    {
+        return 'gallery-thumbnails.'.PhotoDisk::name();
+    }
+
+    private static function forgetIndex(): void
+    {
+        try {
+            Cache::forget(self::indexKey());
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     /**
@@ -73,19 +118,19 @@ class GalleryThumbnail
      */
     public static function generate(?string $source): bool
     {
-        $file = self::resolve($source);
+        $bytes = function_exists('imagewebp') ? self::read($source) : null;
 
-        if ($file === null || ! function_exists('imagewebp')) {
+        if ($bytes === null) {
             return false;
         }
 
-        $info = @getimagesize($file);
+        $info = @getimagesizefromstring($bytes);
 
         if ($info === false || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > self::MAX_PIXELS) {
             return false;
         }
 
-        $orientation = $info[2] === IMAGETYPE_JPEG ? self::jpegOrientation($file) : 1;
+        $orientation = $info[2] === IMAGETYPE_JPEG ? self::orientationIn($bytes) : 1;
         $quarterTurn = in_array($orientation, [5, 6, 7, 8], true);
         // Width as the photo is shown (after rotation).
         $shownWidth = $quarterTurn ? $info[1] : $info[0];
@@ -100,7 +145,8 @@ class GalleryThumbnail
         $image = null;
 
         try {
-            $image = @imagecreatefromstring((string) file_get_contents($file));
+            $image = @imagecreatefromstring($bytes);
+            unset($bytes); // Not needed while scaling.
 
             if ($image === false) {
                 return false;
@@ -121,6 +167,8 @@ class GalleryThumbnail
             if ($image instanceof \GdImage) {
                 imagedestroy($image);
             }
+
+            self::forgetIndex();
         }
     }
 
@@ -131,26 +179,44 @@ class GalleryThumbnail
         }
 
         try {
-            $disk = Storage::disk('public');
+            $disk = PhotoDisk::get();
             $prefix = self::DIRECTORY.'/'.sha1($source).'-';
             $disk->delete(array_values(array_filter($disk->files(self::DIRECTORY), fn (string $file) => str_starts_with($file, $prefix))));
         } catch (Throwable $e) {
             report($e);
+        } finally {
+            self::forgetIndex();
         }
     }
 
-    /** Absolute file path for a safe source path, or null. */
-    private static function resolve(?string $source): ?string
+    /** The photo's bytes for a safe source path, or null (unsafe, missing, unreadable, or over MAX_BYTES). */
+    private static function read(?string $source): ?string
     {
         if (blank($source) || str_contains($source, '..') || str_contains($source, '\\') || str_starts_with($source, '/')) {
             return null;
         }
 
-        $file = str_starts_with($source, 'images/')
-            ? public_path($source)
-            : Storage::disk('public')->path($source);
+        $stream = null;
 
-        return is_file($file) ? $file : null;
+        try {
+            if (str_starts_with($source, 'images/')) {
+                $stream = is_file(public_path($source)) ? fopen(public_path($source), 'rb') : null;
+            } else {
+                $stream = PhotoDisk::get()->readStream($source);
+            }
+
+            $bytes = is_resource($stream) ? stream_get_contents($stream, self::MAX_BYTES + 1) : false;
+
+            return $bytes === false || strlen($bytes) > self::MAX_BYTES ? null : $bytes;
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
     }
 
     /** Scale (and turn upright), then encode one tier. An empty or failed encode writes nothing. */
@@ -177,7 +243,7 @@ class GalleryThumbnail
             imagedestroy($upright);
         }
 
-        return $ok && $bytes !== '' && Storage::disk('public')->put(self::pathFor($source, $width), $bytes);
+        return $ok && $bytes !== '' && PhotoDisk::get()->put(self::pathFor($source, $width), $bytes);
     }
 
     private static function applyOrientation(\GdImage $image, int $orientation): \GdImage
@@ -211,8 +277,11 @@ class GalleryThumbnail
     /** EXIF orientation (1-8) from a JPEG's APP1 segment, read without the exif extension. 1 when absent. */
     public static function jpegOrientation(string $file): int
     {
-        $data = (string) @file_get_contents($file, false, null, 0, 131072);
+        return self::orientationIn((string) @file_get_contents($file, false, null, 0, 131072));
+    }
 
+    private static function orientationIn(string $data): int
+    {
         if (! str_starts_with($data, "\xFF\xD8")) {
             return 1;
         }

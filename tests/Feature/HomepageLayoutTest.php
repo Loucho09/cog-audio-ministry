@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Branch;
+use App\Models\TeamMember;
 use App\Models\User;
 
 /**
@@ -72,16 +73,14 @@ it('shows the user menu instead of Member Login for signed-in users on public pa
         ->assertDontSee('Member Login');
 });
 
-it('hides the Meet the Team link when show_team is off', function () {
-    config(['ministry.show_team' => false]);
-
+it('hides the Meet the Team link when nobody is featured and published', function () {
     $this->get('/')
         ->assertOk()
         ->assertDontSee('href="'.route('home').'#team"', false);
 });
 
-it('shows the Meet the Team link when show_team is on', function () {
-    config(['ministry.show_team' => true]);
+it('shows the Meet the Team link when someone is featured and published', function () {
+    TeamMember::factory()->create(['is_featured' => true]);
 
     $this->get('/')
         ->assertOk()

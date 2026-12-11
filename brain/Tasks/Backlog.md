@@ -416,5 +416,5 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - `/dev/kit` toggle rows have no account CSS (local only, no effect on production).
 - Tagalog strings are missing for alerts, profile, gear and contact settings. These fall back to English. See [[tagalog-strings]].
 - The 404 and 403 error pages still have the old square blue look.
-- Not tested yet: a real phone, Safari, Firefox and a screen reader.
-- Two tests depend on the local setup, not on the code: `EquipmentLabelsTest` (QR scan, 3 cases) fails when `APP_URL` is http, and `RosterBoardLookTest` (1 case) fails without `public/hot`. Make them set what they need. Found 2026-12-11, see [[email-links-fix]].
+- Not tested yet: a real phone, Safari, Firefox and a screen reader.\
+  

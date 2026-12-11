@@ -99,9 +99,6 @@ return [
     // Join form: the branch label to show for a branch slug (others use the branch name).
     'join_branch_labels' => ['dasma' => 'Dasma · Marilag'],
 
-    // "Meet the Team" section and nav link. Default OFF.
-    'show_team' => filter_var(env('MINISTRY_SHOW_TEAM', false), FILTER_VALIDATE_BOOLEAN),
-
     // Vision and mission in the owner's own words (About section). Override in .env if they change.
     'vision' => env('MINISTRY_VISION') ?: 'We envision an atmosphere of excellent worship by enhancing ears to become sensitive with hearts fully committed and passionate in producing heavenly sound.',
     'mission' => env('MINISTRY_MISSION') ?: 'To enhance the worship experience of the congregation by providing quality and excellent sound.',
