@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Notifications\QueuedResetPassword;
 use App\Services\AccountSecurity;
 use App\Services\AccountSettings;
+use App\Services\PhonePush;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -40,6 +41,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         static::updated(function (User $user) {
             if ($user->wasChanged('password')) {
                 self::forgetResetTokens($user->email);
+                // Any password change (settings, reset, temporary one from an admin) turns phone messages off everywhere.
+                app(PhonePush::class)->turnOffAll($user);
             }
 
             if ($user->wasChanged('email')) {
@@ -52,7 +55,10 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             }
         });
 
-        static::deleted(fn (User $user) => self::forgetResetTokens($user->email));
+        static::deleted(function (User $user) {
+            self::forgetResetTokens($user->email);
+            app(PhonePush::class)->turnOffAll($user); // no foreign key on that table
+        });
     }
 
     private static function forgetResetTokens(string $email): void

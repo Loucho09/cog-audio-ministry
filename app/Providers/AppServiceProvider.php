@@ -12,16 +12,21 @@ use App\Services\DompdfScheduleRenderer;
 use App\Services\UnavailableScheduleRenderer;
 use App\Support\Input;
 use App\Support\LiveNotices;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
+use Minishlink\WebPush\WebPush;
+use NotificationChannels\WebPush\WebPushChannel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,10 +42,32 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Phone messages (App\Services\PhonePush): the webpush package builds its HTTP client without `webpush.client_options`, so one slow push
+     * service could hold a queue worker. Made here with a short timeout and no redirects; Http::fake() still works.
+     */
+    private function bindPushClient(): void
+    {
+        $this->app->when(WebPushChannel::class)->needs(WebPush::class)->give(fn () => (new WebPush(
+            ['VAPID' => [
+                'subject' => config('webpush.vapid.subject') ?: config('app.url'),
+                'publicKey' => config('webpush.vapid.public_key'),
+                'privateKey' => config('webpush.vapid.private_key'),
+            ]],
+            [],
+            new Client(['handler' => Http::withOptions([])->buildHandlerStack()] + config('webpush.client_options')),
+            new HttpFactory,
+            new HttpFactory,
+        ))->setReuseVAPIDHeaders(true)->setAutomaticPadding(config('webpush.automatic_padding')));
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
+        // After the package's own binding, so this one counts.
+        $this->bindPushClient();
+
         // Livewire (Filament) requests keep the account language (Settings > Language).
         Livewire::addPersistentMiddleware([SetUserLocale::class]);
 

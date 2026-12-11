@@ -103,6 +103,7 @@
         </div>
     </form>
 
+    <x-phone-push variant="settings" />
     @include('settings.partials.contact')
     @include('settings.partials.security')
 </x-account-page>

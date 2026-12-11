@@ -8,7 +8,7 @@ Launch day itself: follow `LAUNCH-DAY.md` (the short, ordered owner list). This 
 
 ## 1. Server requirements
 
-- PHP 8.2 or newer (CLI and web).
+- PHP 8.4.1 or newer (CLI and web).
 - PHP extensions: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `intl`, `json`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`.
   - `gd` is needed for gallery thumbnails.
   - `intl` is needed by Filament (the admin panel).
@@ -148,6 +148,8 @@ No secrets here. Fill the real values only on the server.
 | `MAIL_FROM_NAME` | `"${APP_NAME}"` | |
 | `TRUSTED_PROXIES` | the real proxy IPs or ranges, comma separated | Set when the host or Cloudflare sits in front. Lets the throttles see the real visitor IP. Use the host's proxy IPs, or for Cloudflare the ranges listed at https://www.cloudflare.com/ips/ (IPv4 and IPv6, CIDR is fine). Use `*` only as a last resort, and only if the server cannot be reached directly (firewall allows only the proxy); otherwise anyone can fake their IP and get past the login and join-form limits. |
 | `PHOTO_DISK` | `public` on a normal server, `photos` on Laravel Cloud | Where team and gallery photos are kept. See "Photos on Laravel Cloud" below. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | the two push keys | Turns on phone messages. See "Phone messages" below. The private key is a secret. |
+| `VAPID_SUBJECT` | empty, or `mailto:` and the ministry email | Contact for the push services. Empty uses `APP_URL`, which must then be `https`. |
 | `SEED_DEMO` | leave unset | Only `true` for demo data. Never live. |
 | `MINISTRY_*` | see below | Contact details and flags. |
 
@@ -182,6 +184,26 @@ Laravel Cloud starts every deploy with an empty disk, so photos kept on the serv
 
 Never set `visibility` on the bucket's disk. The bucket is public as a whole and refuses per-file visibility. The bucket is paid by usage (see `SPENDING-LIMITS.md`). `php artisan storage:link` is not needed for it.
 
+### Phone messages
+
+Members can turn on messages on their phone (dashboard or Settings > This phone). Without the keys the feature is off and nothing shows.
+
+1. Create the keys once, on the server or in the Laravel Cloud "Commands" tab:
+
+   ```bash
+   php artisan webpush:vapid --show
+   ```
+
+   `--show` only prints them. Without it the command writes to a `.env` file, which Laravel Cloud does not keep.
+2. Put both values in the environment variables, then deploy (or run `php artisan optimize` again).
+3. Keep a safe copy with the other secrets. **Never change the keys**: every phone would stop getting messages until its owner taps "Turn on" again.
+4. The queue worker and the scheduler must be running (sections 6 and 7).
+5. Test: sign in on an Android phone with Chrome, open Settings > This phone, tap "Turn on", then "Send a test message". On an iPhone (iOS 16.4 or newer) first add the site to the home screen and open it from there.
+
+- Needs HTTPS. Phones are tied to the exact web address, so share only one address. Moving to a new domain means everyone turns it on again.
+- The server must be able to call the push services of Google, Mozilla, Apple and Microsoft (outgoing HTTPS).
+- If messages stop, look in the log for "Phone message not accepted". Status 401 or 403 usually means the keys are wrong or were changed.
+
 Changes made in code for production:
 
 - In production the app generates `https` URLs only. The web server must still redirect `http` to `https` (section 9).
@@ -207,7 +229,7 @@ Then log in at `https://<your-domain>/admin`. Create the other branch admins fro
 
 ## 6. Queue worker
 
-Emails (join applications, set-password, announcements) and notifications are queued. If no worker runs, they never send.
+Emails (join applications, set-password, announcements), notifications and phone messages are queued. If no worker runs, they never send.
 
 ### Option A: Supervisor (VPS)
 

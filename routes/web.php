@@ -14,6 +14,7 @@ use App\Http\Controllers\EquipmentScannerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PhonePushController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\RosterEventController;
@@ -113,6 +114,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/live', [NotificationController::class, 'live'])->middleware('throttle:live-notices')->name('notifications.live');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1,notices')->name('notifications.read-all');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->middleware('throttle:30,1,notices')->name('notifications.read');
+    Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->middleware('throttle:30,1,notices')->name('notifications.open');
+    Route::post('/phone-push', [PhonePushController::class, 'store'])->middleware('throttle:10,1,phone-push')->name('phone-push.store');
+    Route::delete('/phone-push', [PhonePushController::class, 'destroy'])->middleware('throttle:10,1,phone-push')->name('phone-push.destroy');
+    Route::post('/phone-push/test', [PhonePushController::class, 'test'])->middleware('throttle:5,1,phone-push-test')->name('phone-push.test');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');

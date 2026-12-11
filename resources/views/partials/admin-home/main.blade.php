@@ -8,6 +8,7 @@
     @include('partials.admin-home.boxes')
     @include('partials.admin-home.todo')
     @include('partials.admin-home.services')
+    <x-phone-push />
     @include('partials.admin-home.activity')
     @include('partials.admin-home.pinned')
     @include('partials.admin-home.replies')
