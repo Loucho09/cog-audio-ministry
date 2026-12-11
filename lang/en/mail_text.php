@@ -13,7 +13,10 @@ return [
     'open_dashboard' => 'Open my dashboard',
     'date_tbc' => 'a date to be confirmed',
 
-    'button_fallback' => 'Button not working? Open this link:',
+    // Under every button. Mail apps turn links off in the Spam folder, so it also names the site to type in.
+    'button_fallback' => 'Button not working? Move this email from Spam to your inbox, or type :site in your browser and log in.',
+    // Emails with a secret one-time link (set or reset password, confirm email): only the full link works.
+    'button_fallback_secret' => 'Button not working? Move this email from Spam to your inbox, or copy this link into your browser:',
 
     // The label in the dark band of every email: "CH 01 — Duty" (App\Enums\MailChannel).
     'channel' => [
