@@ -7,7 +7,7 @@
         ['label' => 'What we do', 'href' => route('home').'#what-we-do'],
         ['label' => 'Services', 'href' => route('home').'#services'],
         ['label' => 'Gallery', 'href' => route('home').'#gallery'],
-        config('ministry.show_team') ? ['label' => 'Team', 'href' => route('home').'#team'] : null,
+        app(\App\Support\HomepageTeam::class)->isVisible() ? ['label' => 'Team', 'href' => route('home').'#team'] : null,
         ['label' => 'Join', 'href' => request()->routeIs('home') ? '#join' : route('join.create')],
         ['label' => 'Contact', 'href' => route('home').'#contact'],
     ])->filter()->values();

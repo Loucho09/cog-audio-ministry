@@ -2,13 +2,14 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class ImageUrl
 {
     /**
      * Paths starting with "images/" are bundled files under public/ (asset()).
-     * Any other path is a file on the "public" storage disk (e.g. Filament uploads).
+     * Any other path is an upload on the photo disk (App\Support\PhotoDisk).
+     * A wrong PHOTO_DISK is reported and gives no photo, so it never takes the homepage down.
      */
     public static function for(?string $path): ?string
     {
@@ -20,6 +21,12 @@ class ImageUrl
             return asset($path);
         }
 
-        return Storage::disk('public')->url($path);
+        try {
+            return PhotoDisk::get()->url($path);
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 }

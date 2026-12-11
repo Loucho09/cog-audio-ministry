@@ -89,7 +89,7 @@ memory_limit = 256M
    - Never set `SEED_DEMO=true` on a live site. Demo accounts have a known password.
    - Do not copy `.env.example` as-is: it says `APP_ENV=local`, which would load the demo accounts.
 
-9. Link public storage (uploaded photos):
+9. Link public storage (uploaded photos, when `PHOTO_DISK` is `public`):
 
    ```bash
    php artisan storage:link
@@ -147,6 +147,7 @@ No secrets here. Fill the real values only on the server.
 | `MAIL_FROM_ADDRESS` | the ministry sender address | |
 | `MAIL_FROM_NAME` | `"${APP_NAME}"` | |
 | `TRUSTED_PROXIES` | the real proxy IPs or ranges, comma separated | Set when the host or Cloudflare sits in front. Lets the throttles see the real visitor IP. Use the host's proxy IPs, or for Cloudflare the ranges listed at https://www.cloudflare.com/ips/ (IPv4 and IPv6, CIDR is fine). Use `*` only as a last resort, and only if the server cannot be reached directly (firewall allows only the proxy); otherwise anyone can fake their IP and get past the login and join-form limits. |
+| `PHOTO_DISK` | `public` on a normal server, `photos` on Laravel Cloud | Where team and gallery photos are kept. See "Photos on Laravel Cloud" below. |
 | `SEED_DEMO` | leave unset | Only `true` for demo data. Never live. |
 | `MINISTRY_*` | see below | Contact details and flags. |
 
@@ -161,13 +162,25 @@ Ministry settings (all optional, empty hides the matching link or section):
 | `MINISTRY_ADDRESS` | Church address. The map shows only when filled. TODO: owner to provide. |
 | `MINISTRY_VISION`, `MINISTRY_MISSION` | About section text. TODO: owner to provide. |
 | `MINISTRY_YEARS_SERVING` | Number. Empty hides the stat. TODO: owner to provide. |
-| `MINISTRY_SHOW_TEAM` | `true` to show "Meet the Team". Default `false`. |
+
+"Meet the Team" has no setting: it shows by itself when at least one person in `/admin` → Team is featured and published. To hide it, unfeature everyone.
 
 Branch-admin limit per branch is in `config/ministry.php` (`branch_admin_limit`), not `.env`.
 
 Session driver: `SESSION_DRIVER=database` adds a row for every visitor and the table grows. Use `file` (single server) or `redis`.
 
 Cache store: `database`, `file` and `redis` all support atomic locks. If you use `database`, the `cache_locks` table comes from the migrations.
+
+### Photos on Laravel Cloud
+
+Laravel Cloud starts every deploy with an empty disk, so photos kept on the server are lost. Keep them in a bucket:
+
+1. Add a Laravel Object Storage bucket to the environment. File visibility: **public**. Disk name: `photos`. Do not make it the default disk.
+2. Set `PHOTO_DISK=photos`, then deploy. Attach the bucket first: if the name does not match a disk, uploaded photos do not show and new uploads fail (see the log).
+3. Run `php artisan gallery:thumbnails`.
+4. Photos lost before this must be uploaded again in `/admin`. Redeploy once and check they are still there.
+
+Never set `visibility` on the bucket's disk. The bucket is public as a whole and refuses per-file visibility. The bucket is paid by usage (see `SPENDING-LIMITS.md`). `php artisan storage:link` is not needed for it.
 
 Changes made in code for production:
 

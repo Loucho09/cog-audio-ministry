@@ -7,12 +7,13 @@ use App\Filament\Resources\TeamMembers\Pages\EditTeamMember;
 use App\Filament\Resources\TeamMembers\Pages\ListTeamMembers;
 use App\Filament\Support\ApprovalNotice;
 use App\Filament\Support\EmptyText;
+use App\Filament\Support\HomepageStatus;
 use App\Filament\Support\NameColumn;
 use App\Filament\Support\PhotoColumn;
-use App\Filament\Support\PublishStatus;
 use App\Filament\Support\Ring;
 use App\Models\Branch;
 use App\Models\TeamMember;
+use App\Support\PhotoDisk;
 use App\Support\PublishGuard;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -124,7 +125,7 @@ class TeamMemberResource extends Resource
                             FileUpload::make('photo_path')
                                 ->label('Photo')
                                 ->columnSpanFull()
-                                ->disk('public')
+                                ->disk(PhotoDisk::name())
                                 ->directory('team')
                                 ->image()
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -144,7 +145,7 @@ class TeamMemberResource extends Resource
                                 ->helperText('Full-time members are listed first.'),
                             Toggle::make('is_featured')
                                 ->label('Featured on homepage')
-                                ->helperText('Shown in Meet the Team when that section is switched on.'),
+                                ->helperText(__('terms.team_list.featured_hint')),
                             TextInput::make('sort_order')
                                 ->label('Order in the team list')
                                 ->helperText('Lower numbers show first.')
@@ -169,7 +170,7 @@ class TeamMemberResource extends Resource
                                 ->visible(fn () => self::isSuperAdmin()),
                             Toggle::make('is_published')
                                 ->label('Published')
-                                ->helperText('Visible on the public homepage. Only a super-admin can publish.')
+                                ->helperText(__('terms.team_list.published_hint'))
                                 ->default(true)
                                 ->visible(fn () => self::isSuperAdmin()),
                         ]),
@@ -215,7 +216,7 @@ class TeamMemberResource extends Resource
                     ->columnSpanFull()
                     ->icon(Heroicon::OutlinedBuildingLibrary)
                     ->state(fn (TeamMember $record) => $record->branch?->name ?? 'All churches'),
-                PublishStatus::entry(),
+                HomepageStatus::entry(),
                 TextEntry::make('summary_updated')
                     ->label('Last updated')
                     ->state(fn (TeamMember $record) => $record->updated_at)
@@ -254,7 +255,7 @@ class TeamMemberResource extends Resource
                         ])))
                         ->color(fn (string $state) => $state === __('terms.team_list.featured') ? 'primary' : 'gray')
                         ->icon(fn (string $state) => $state === __('terms.team_list.featured') ? Heroicon::OutlinedStar : Heroicon::OutlinedBriefcase),
-                    PublishStatus::column(),
+                    HomepageStatus::column(),
                 ]),
             ])
             ->defaultSort('sort_order')

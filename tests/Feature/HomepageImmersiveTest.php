@@ -76,7 +76,7 @@ it('gives every chapter a 3D shape and a rail name, in the story order', functio
         $shapes[$chapter->getAttribute('id')] = (int) $chapter->getAttribute('data-shape');
     }
 
-    // Notices (no public notices) and Team (flag off) are not rendered here.
+    // Notices (no public notices) and Team (nobody featured) are not rendered here.
     expect($shapes)->toBe([
         'top' => 0, 'cog' => 1, 'about' => 2, 'hearing' => 3, 'what-we-do' => 4, 'services' => 5,
         'churches' => 7, 'gallery' => 8, 'praise' => 10, 'join' => 11, 'contact' => 12,
@@ -112,13 +112,12 @@ it('links Log in to the real login route and the header to the homepage anchors'
         ->assertSee('href="'.route('home').'#contact"', false);
 });
 
-it('hides the team chapter when the flag is off and shows it when on', function () {
-    TeamMember::factory()->create(['name' => 'Test Person', 'is_featured' => true]);
+it('hides the team chapter until the featured person is published', function () {
+    $member = TeamMember::factory()->create(['name' => 'Test Person', 'is_featured' => true, 'is_published' => false]);
 
-    config(['ministry.show_team' => false]);
     $this->get('/')->assertOk()->assertDontSee('id="team"', false)->assertDontSee('Test Person');
 
-    config(['ministry.show_team' => true]);
+    $member->update(['is_published' => true]);
     $this->get('/')->assertOk()->assertSee('id="team"', false)->assertSee('Test Person');
 });
 

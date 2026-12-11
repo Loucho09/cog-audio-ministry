@@ -116,7 +116,7 @@ it('keeps the homepage query count small', function () {
     DB::enableQueryLog();
     $this->get('/')->assertOk();
 
-    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(6); // + weekly services list, + public announcements
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(7); // + weekly services list, + public announcements, + featured team
 });
 
 it('does not render a dated list or a show-more control', function () {

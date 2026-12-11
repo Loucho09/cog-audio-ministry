@@ -7,15 +7,15 @@ use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\GalleryImage;
 use App\Models\Service;
-use App\Models\TeamMember;
 use App\Support\GalleryThumbnail;
+use App\Support\HomepageTeam;
 use App\Support\ServiceSchedule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(HomepageTeam $team): View
     {
         $now = now()->toImmutable()->setTimezone(config('app.timezone'));
         // One branches query feeds the churches list, the churches count, and the main branch.
@@ -26,7 +26,7 @@ class HomeController extends Controller
         $schedule = ServiceSchedule::build($occurrences, $now, $branch);
 
         // Gallery is intentionally not branch-filtered in Phase 1 (see brain Backlog).
-        $thumbnails = GalleryThumbnail::index(); // one directory listing for all photos
+        $thumbnails = GalleryThumbnail::index(); // one cached list for all photos
         $galleryImages = GalleryImage::query()
             ->published()
             ->whereNotNull('path')
@@ -44,8 +44,6 @@ class HomeController extends Controller
             ])
             ->values();
 
-        $teamMembers = config('ministry.show_team') ? TeamMember::query()->published()->featured()->get() : collect();
-
         // Weekly services of the main branch (one count query; occurrences above are capped at 4).
         $servicesPerWeek = $branch ? Service::query()->active()->where('branch_id', $branch->id)->count() : 0;
 
@@ -61,7 +59,7 @@ class HomeController extends Controller
             'nextService' => ServiceSchedule::nextOccurrence($schedule['weekly'], $now),
             'nextServiceSlots' => ServiceSchedule::slots($schedule['weekly']),
             'galleryImages' => $galleryImages,
-            'teamMembers' => $teamMembers,
+            'teamMembers' => $team->members(),
         ]);
     }
 }

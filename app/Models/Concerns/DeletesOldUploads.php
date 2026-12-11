@@ -2,7 +2,7 @@
 
 namespace App\Models\Concerns;
 
-use Illuminate\Support\Facades\Storage;
+use App\Support\PhotoDisk;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -87,7 +87,7 @@ trait DeletesOldUploads
 
         try {
             if (! self::usedByAnotherRow($model, $path)) {
-                Storage::disk('public')->delete($path);
+                PhotoDisk::get()->delete($path);
             }
         } catch (Throwable $e) {
             report($e);
