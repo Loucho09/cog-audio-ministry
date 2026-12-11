@@ -34,6 +34,10 @@ return [
 
     'subheader' => env('MINISTRY_SUBHEADER', 'Dasmariñas'),
 
+    // The site's address before the move to its own domain. Links to it are forwarded to APP_URL
+    // (App\Http\Middleware\ForwardOldAddress). Host name only; empty turns the forwarding off.
+    'old_host' => env('MINISTRY_OLD_HOST', 'cogaudioministry.laravel.cloud'),
+
     'tagline' => env('MINISTRY_TAGLINE', 'Serving together with heart and harmony.'),
 
     // Theme verse, as used on the ministry's Facebook page. Shown in the hero; hidden if the text is empty.
