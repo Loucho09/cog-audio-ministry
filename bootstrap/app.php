@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\ForwardOldAddress;
 use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
@@ -33,6 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Laravel Cloud's health check hits /up on the internal address, so /up skips the host check.
         $middleware->replace(TrustHosts::class, TrustHostsExceptHealthCheck::class);
+
+        // Links in emails from before the domain move: forwarded before the host check would refuse them.
+        $middleware->prepend(ForwardOldAddress::class);
 
         $middleware->web(append: [
             SecurityHeaders::class,

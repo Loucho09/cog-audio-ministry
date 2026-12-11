@@ -51,6 +51,9 @@ final class ConsoleMail extends MailMessage
             'greeting' => self::oneLine((string) $this->greeting),
             'title' => self::oneLine((string) ($this->title ?? $this->subject)),
             'facts' => $this->facts,
+            // Account emails carry a one-time link that cannot be typed; the rest are reached by logging in.
+            'secretLink' => $this->channel === MailChannel::Account,
+            'site' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),
         ]);
     }
 
