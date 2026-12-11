@@ -1,5 +1,5 @@
-{{-- Team: a circle of people (scene shape 9). Behind the show_team flag (config/ministry.php), default OFF.
-     Featured members arrive full-time first from the controller; with nobody featured, four labelled placeholders show. --}}
+{{-- Team: a circle of people (scene shape 9). Shows only when someone is featured and published
+     (App\Support\HomepageTeam); members arrive full-time first. --}}
 @props(['n' => '08', 'members' => collect()])
 
 @php
@@ -8,12 +8,12 @@
         ->map(fn ($part) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($part, 0, 1)))->implode('');
 @endphp
 
-@if (config('ministry.show_team'))
+@if ($members->isNotEmpty())
     <x-immersive.chapter id="team" name="Team" shape="9" align="right" labelledby="team-title">
         <span class="imm-k imm-mono">{{ $n }} &middot; The team</span>
         <h2 id="team-title">Meet the team.</h2>
         <ul class="imm-team">
-            @forelse ($members as $member)
+            @foreach ($members as $member)
                 <li>
                     <div class="imm-ph imm-mono">
                         @if ($member->photo_url)
@@ -27,16 +27,7 @@
                         <p>{{ $member->role_title }}</p>
                     @endif
                 </li>
-            @empty
-                @foreach (range(1, 4) as $placeholder)
-                    {{-- TODO: team member placeholder. Add featured team members in Filament; placeholders disappear automatically. --}}
-                    <li class="imm-placeholder">
-                        <div class="imm-ph imm-mono">Photo pending</div>
-                        <h3>TODO: team member</h3>
-                        <p>Role to be added</p>
-                    </li>
-                @endforeach
-            @endforelse
+            @endforeach
         </ul>
     </x-immersive.chapter>
 @endif

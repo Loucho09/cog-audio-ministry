@@ -36,7 +36,7 @@ Goal: take this project from first commit to a live, maintained production site.
 - Copy: English, warm, simple, respectful, Tagalog-friendly tone.
 - Contacts and flags live in `config/ministry.php`, never hardcoded in views. Service schedule is seeded into the `services` table and managed in Filament.
 - Gallery images and team members are stored in the database and managed in Filament. Placeholder images until real photos are added.
-- "Meet the Team" is behind a config flag, default OFF. When on, it shows team members marked `is_featured` (full-time first).
+- "Meet the Team" (section and links) shows automatically when at least one team member is featured and published (full-time first); otherwise it is hidden. There is no flag (`App\Support\HomepageTeam`).
 - Homepage sections are Blade components. Contact section shows a map only when the address is filled in.
 - Full details in `brain/Project-Brief.md`. Use TODO placeholders for pending content (vision/mission, team list, Messenger link, address, photos). Never invent names, phone numbers, or church facts.
 
@@ -67,7 +67,7 @@ Recovery email feature (2026-12-09, see `brain/Features/recovery-email.md`). All
 ## Roadmap: from start to production
 Work one phase at a time. Do not start a phase until the previous one is marked done in `brain/Roadmap.md`.
 
-1. **Setup and homepage:** scaffold Laravel + packages, layout and theme tokens, homepage sections (hero, about, what we do, meet the team behind flag, upcoming services, gallery, join us, contact, footer), services, gallery and team models + seeders (FAQ was later removed; see `brain/Decisions/faq-removed.md`), mobile check at 360px.
+1. **Setup and homepage:** scaffold Laravel + packages, layout and theme tokens, homepage sections (hero, about, what we do, meet the team when someone is featured, upcoming services, gallery, join us, contact, footer), services, gallery and team models + seeders (FAQ was later removed; see `brain/Decisions/faq-removed.md`), mobile check at 360px.
 2. **Member accounts and roles:** Breeze login, approval-only accounts, Spatie roles (incl. `branch-admin`), branches, seeders, rate-limited login and password reset, tests for role escalation, cross-branch access, mass assignment, and "branch admins cannot assign roles".
 3. **Join applications:** public form with honeypot and rate limiting, pending/approved/rejected status, queued email to branch-admins + super-admin, Filament approve/reject with branch and status filters, approval creates account + set-password email, tests.
 4. **Duty roster:** events, duty assignments and swaps with rules in service classes (rule tests written first), Filament roster, member dashboard with accept/decline/swap, tests.
@@ -98,7 +98,7 @@ Standard loop for every feature: **build → review → fix → record in brain*
 - Write at least one feature test per feature (happy path + authorization failure).
 - Small, focused commits with clear messages. One feature per branch (`feature/<name>`). Run `php artisan test` and `./vendor/bin/pint` before every commit; fix failures first.
 - Semantic HTML, alt text on images, meta title/description per page.
-- Uploaded images go in `storage/app/public` (with `php artisan storage:link`). No secrets in the repo; `.env.example` has empty values.
+- Team and gallery photos go on the photo disk (`App\Support\PhotoDisk`, `PHOTO_DISK`, default `public` = `storage/app/public` with `php artisan storage:link`; a public bucket on Laravel Cloud). Never use a server path for them. No secrets in the repo; `.env.example` has empty values.
 - Seeders must give a working demo with `php artisan migrate:fresh --seed` (fake members, events, duties, applications).
 - No new Composer/NPM packages without asking and noting the reason in `brain/Decisions/`.
 

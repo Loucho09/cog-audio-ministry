@@ -17,7 +17,8 @@ Boxes ticked with *(code, release/v1)* were verified on this machine during the 
 - [x] Migrations and seeding tried once on a MySQL 8 copy (tests use SQLite). *(code, release/v1: MySQL 8.0.46, empty DB `cog_audio_test_release_check`: migrate + seed, second migrate, reset + re-migrate all clean; DB dropped)*
 - [ ] No demo data on the live site. `SEED_DEMO` is not set. Demo emails (`@cog<branch>.audio`) do not exist.
 - [ ] Only the manually created super-admin exists (`php artisan ministry:create-super-admin`).
-- [ ] `php artisan storage:link` done. Uploaded photos load.
+- [ ] `php artisan storage:link` done (when `PHOTO_DISK=public`). Uploaded photos load.
+- [ ] Laravel Cloud only: public bucket attached with the disk name in `PHOTO_DISK`. An uploaded photo is still there after a redeploy.
 - [ ] `php artisan gallery:thumbnails` run once.
 - [ ] `php artisan optimize` run. `storage` and `bootstrap/cache` are writable.
 - [ ] `npm ci && npm run build` run on this release (the site and `/admin` skin need `public/build`, incl. `admin-skin.css` and `admin-home.css`).
@@ -33,7 +34,7 @@ Boxes ticked with *(code, release/v1)* were verified on this machine during the 
 ## Content (owner)
 
 - [ ] Real contact details set: `MINISTRY_EMAIL`, `MINISTRY_FACEBOOK_URL`.
-- [ ] TODO content decided or left hidden on purpose: `MINISTRY_ADDRESS`, `MINISTRY_MESSENGER_URL`, `MINISTRY_VISION`, `MINISTRY_MISSION`, `MINISTRY_YEARS_SERVING`, team list.
+- [ ] TODO content decided or left hidden on purpose: `MINISTRY_ADDRESS`, `MINISTRY_MESSENGER_URL`, `MINISTRY_VISION`, `MINISTRY_MISSION`, `MINISTRY_YEARS_SERVING`, team list (Meet the Team shows once someone is featured and published).
 - [ ] Service schedule in Filament is correct.
 - [ ] Real gallery photos uploaded. Placeholder gallery items and placeholder team members (both seed in production) replaced or removed in Filament.
 - [ ] Everyone shown in gallery photos agreed to be shown (photo consent).

@@ -106,7 +106,9 @@ Set every line below. Anything not listed: keep the `.env.example` value.
 | `MINISTRY_ADDRESS` | empty until confirmed (hides the map) |
 | `MINISTRY_VISION` / `MINISTRY_MISSION` | empty shows "Coming soon" |
 | `MINISTRY_YEARS_SERVING` | empty hides the stat |
-| `MINISTRY_SHOW_TEAM` | `false` until the team list is ready |
+| `PHOTO_DISK` | `public` on your own server. On Laravel Cloud: `photos`, the disk name of a public bucket (see `DEPLOY.md`, "Photos on Laravel Cloud") |
+
+Meet the Team has no setting: it shows when someone in `/admin` → Team is featured and published.
 
 ```bash
 chmod 640 .env
@@ -233,7 +235,7 @@ Copy `~/backups` off the server now and then.
 4. In `/admin` → Join applications → Review → Approve. The applicant gets the set-password email; set the password; you land on the login page with a "password set" message. Log in: you land on the member home.
 5. Log out. Try wrong passwords for that email: after 5 tries in a minute you see "Too many tries. Please wait a minute and try again." (Setting the password counts as one try, so this can show on the 5th wrong password.)
 6. Log in as the new member and open `/admin`: you are sent back to the member home.
-7. Upload a gallery photo in `/admin` → Gallery. It shows on the homepage.
+7. Upload a gallery photo in `/admin` → Gallery. It shows on the homepage. On Laravel Cloud, redeploy once and check it is still there.
 8. Open `/scan` on the phone: the camera asks for permission and scans a printed QR label.
 9. Delete the test application, test member and test photo.
 

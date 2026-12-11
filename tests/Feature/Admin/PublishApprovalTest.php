@@ -21,7 +21,6 @@ beforeEach(function () {
     Filament::setCurrentPanel('admin');
     Storage::fake('public');
     $this->withoutVite();
-    config(['ministry.show_team' => true]);
     $this->branch = Branch::factory()->create(['is_main' => true]);
     $this->head = User::factory()->branchAdmin($this->branch)->create();
     $this->admin = User::factory()->superAdmin()->create();

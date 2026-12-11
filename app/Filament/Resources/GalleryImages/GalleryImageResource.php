@@ -12,6 +12,7 @@ use App\Filament\Support\PhotoColumn;
 use App\Filament\Support\PublishStatus;
 use App\Models\Branch;
 use App\Models\GalleryImage;
+use App\Support\PhotoDisk;
 use App\Support\PublishGuard;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -113,7 +114,7 @@ class GalleryImageResource extends Resource
                         ->schema([
                             FileUpload::make('path')
                                 ->label('Image')
-                                ->disk('public')
+                                ->disk(PhotoDisk::name())
                                 ->directory('gallery')
                                 ->image()
                                 ->imagePreviewHeight('220')
