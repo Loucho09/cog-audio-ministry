@@ -274,6 +274,12 @@ input.fi-input[type='datetime-local'] {
     background-color: rgb(var(--color-button));
 }
 
+/* A tick box on its own row (regular volunteers): the whole label is a 44px tap target. */
+.cog-tap-check label {
+    align-items: center;
+    min-height: 2.75rem;
+}
+
 /* File upload (gallery photo, team face): a dashed drop zone on the page colour; "Browse" is a primary link. */
 .fi-fo-file-upload .filepond--root {
     border-radius: var(--cog-radius-inner);

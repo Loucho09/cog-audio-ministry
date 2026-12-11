@@ -31,6 +31,8 @@ class RosterEventController extends Controller
         // Undo is only for events added from this sheet in this session, not any empty event of the branch.
         $request->session()->put(self::UNDO_KEY, array_slice([...(array) $request->session()->get(self::UNDO_KEY, []), $event->id], -10));
 
+        $regulars = $event->assignments()->count(); // just created, so only its regular volunteers are on it
+
         $monday = WeekBoard::mondayOf($event->starts_at->timezone(config('app.timezone'))->toDateString());
 
         return redirect()
@@ -38,7 +40,9 @@ class RosterEventController extends Controller
                 'week' => $monday->toDateString(),
                 'branch' => $request->user()->hasRole('super-admin') ? $branch->id : null,
             ]))
-            ->with('status', __('roster.sheet.added', ['name' => $event->name]))
+            ->with('status', $regulars > 0
+                ? trans_choice('roster.sheet.added_regulars', $regulars, ['name' => $event->name, 'count' => $regulars])
+                : __('roster.sheet.added', ['name' => $event->name]))
             ->with(['event_undo_id' => $event->id]);
     }
 

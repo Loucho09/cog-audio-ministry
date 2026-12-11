@@ -46,12 +46,18 @@ class DutyRole extends Model
         return $this->hasMany(DutyAssignment::class);
     }
 
-    /** True when any service slot, event slot or assignment still points at this role. */
+    public function regularDuties(): HasMany
+    {
+        return $this->hasMany(RegularDuty::class);
+    }
+
+    /** True when any service slot, event slot, assignment or regular duty still points at this role. */
     public function isInUse(): bool
     {
         return $this->serviceSlots()->exists()
             || $this->eventSlots()->exists()
-            || $this->assignments()->exists();
+            || $this->assignments()->exists()
+            || $this->regularDuties()->exists();
     }
 
     public function scopeActive(Builder $query): Builder

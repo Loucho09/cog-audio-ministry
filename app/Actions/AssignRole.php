@@ -49,6 +49,12 @@ class AssignRole
                 $this->assertAdminSlotFree($target, 'role');
             }
 
+            if ($role !== 'member') {
+                // Admins never serve, so their regular duties go. The row lock waits for a RegularVolunteers::set() in progress.
+                User::query()->whereKey($target->id)->lockForUpdate()->first();
+                $target->regularDuties()->delete();
+            }
+
             $target->syncRoles([$role]);
         });
 

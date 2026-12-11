@@ -826,6 +826,8 @@ return [
     'notice' => [
         'sent' => 'Sent :time',
         'duty_time' => 'Duty: :time',
+        'first_duty' => 'First: :duty',
+        'more_duties' => 'and :count more',
     ],
 
     // Notifications page (V14 inbox): tabs, day groups and empty states.

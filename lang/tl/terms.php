@@ -255,6 +255,8 @@ return [
     'notice' => [
         'sent' => 'Ipinadala :time', // TODO owner check
         'duty_time' => 'Duty: :time',
+        'first_duty' => 'Una: :duty', // TODO owner check
+        'more_duties' => 'at :count pa', // TODO owner check
     ],
 
     // Live notification pop-up (x-live-notices) and the bell badge.

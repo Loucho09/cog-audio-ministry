@@ -7,6 +7,7 @@ use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Schemas\RegularDutiesSection;
 use App\Filament\Support\EmptyText;
 use App\Filament\Support\NameColumn;
 use App\Filament\Support\Ring;
@@ -285,7 +286,8 @@ class UserResource extends Resource
                                 ->disabled(fn () => ! self::isSuperAdmin()),
                         ]),
                     Section::make('Access')
-                        ->description('The branch and role decide what this person can see and manage.')
+                        ->description(fn (?User $record) => 'The branch and role decide what this person can see and manage.'
+                            .($record?->regularDuties()->exists() ? ' '.__('roster.regulars.removal_hint') : ''))
                         ->icon(Heroicon::OutlinedShieldCheck)
                         ->columns(2)
                         ->visible(fn () => self::isSuperAdmin())
@@ -313,6 +315,7 @@ class UserResource extends Resource
                                 })
                                 ->visible(fn () => self::isSuperAdmin()),
                         ]),
+                    RegularDutiesSection::make(),
                     Section::make('Password')
                         ->description('How this person gets their first password.')
                         ->icon(Heroicon::OutlinedLockClosed)

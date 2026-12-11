@@ -30,6 +30,13 @@ return [
         'outro' => 'Please open your dashboard to accept or decline.',
     ],
 
+    // Several duties in one message (DutiesAssigned).
+    'assigned_many' => [
+        'subject' => 'You have :count duty|You have :count duties',
+        'intro' => 'These are your new duties. Thank you for serving.',
+        'outro' => 'Please open your dashboard to accept or decline each one.',
+    ],
+
     // An admin took the member off a duty they were already told about (DutyRemoved).
     'removed' => [
         'subject' => 'Off duty: :role',
