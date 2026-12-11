@@ -73,3 +73,11 @@ See [[phone-push]] and [[phone-push-decisions]]. Every line in `lang/tl/phone_pu
 - Settings card (`settings`): heading "Ang phone na ito", intro (bell messages can show on this phone; emails unchanged), label, checking, on, off, blocked, unsupported, no-JavaScript note.
 - Status messages: `now_on`, `now_off`, `not_allowed` (tap "I-on" again, then "Allow"), `blocked` (allow in browser settings), `unsupported` (try Chrome on Android or Safari on iPhone), `failed`, `too_many` (wait one minute).
 - Test message (`test`): send button, sending, sent, not sent, phone is off, and the test message title "Gumagana!" and body.
+
+### Added 2026-12-12 (duty alarm) - TODO owner check
+See [[android-app]]. Every line in `lang/tl/alarm.php` is marked `TODO owner check`. English source: `lang/en/alarm.php`.
+- Connect page (`connect`): title "Ikonekta ang phone na ito?", text, "Naka-sign in ka bilang :name.", button "Ikonekta ang phone na ito", busy "Kumokonekta…".
+- Open step (`open`): title "Isang hakbang na lang", text, button "Buksan ang COG Audio", help with :minutes.
+- From the app (`from_app`): title "Buksan ito mula sa app" and text. The text is also the error for a bad challenge.
+- `home`: "Pumunta sa home".
+- `refused`: "Hindi ito gumana. Kumonekta ulit mula sa app." (same message for a wrong, used or old code).
