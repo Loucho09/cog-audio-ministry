@@ -103,6 +103,8 @@
         </div>
     </form>
 
+    <x-phone-push variant="settings" />
+    <x-duty-alarm />
     @include('settings.partials.contact')
     @include('settings.partials.security')
 </x-account-page>

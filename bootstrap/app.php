@@ -15,12 +15,15 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // For the Android app and for Android itself: no session, cookies or CSRF.
+        then: fn () => Route::middleware(SecurityHeaders::class)->group(__DIR__.'/../routes/app.php'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Only the APP_URL host (and its www./apex twin) is accepted (Host header attacks, poisoned
@@ -58,6 +61,6 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('app/*', 'api/*') || $request->expectsJson(),
         );
     })->create();

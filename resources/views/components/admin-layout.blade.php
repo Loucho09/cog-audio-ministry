@@ -26,6 +26,7 @@
         <title>{{ $pageTitle }}</title>
 
         <x-site.favicons />
+        <x-site.app-manifest />
         <meta name="description" content="{{ $siteName }}, {{ config('ministry.subheader') }}.">
 
         {{-- account.css (menu, page title, cards) goes first: app.css must be able to win, as when it was one file. --}}

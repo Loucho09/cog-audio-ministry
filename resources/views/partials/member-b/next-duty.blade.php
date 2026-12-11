@@ -1,5 +1,5 @@
 {{-- "Next duty": the soonest duty that is not declined, with a big date. Not answered yet: Yes / I can't right here (x-duty-card).
-     Answered or looking for cover: the status and a link to the full list. $nextDuty, $nextNeedsReply, $coverPeople, $width, $motion. --}}
+     Accepted automatically: only I can't, and the link to the full list. Answered or looking for cover: the status and a link to the full list. $nextDuty, $nextNeedsReply, $coverPeople, $width, $motion. --}}
 <section {{ $motion }} aria-labelledby="next-duty-heading" data-next-duty class="ov-card {{ $width }}">
     <div class="ov-card-head">
         <h2 id="next-duty-heading" class="ov-title">{{ __('terms.home.next_duty') }}</h2>
@@ -12,6 +12,12 @@
         {{-- Links from notifications and older pages point here. --}}
         <div id="reply-heading" class="mh-fill">
             <x-duty-card :duty="$nextDuty" :cover-people="$coverPeople[$nextDuty->id] ?? collect()" :lead="true" />
+        </div>
+    @elseif ($nextDuty?->isAutoAccepted() && ! $nextDuty->event->hasStarted())
+        <div class="mh-fill">
+            <x-duty-card :duty="$nextDuty" :cover-people="$coverPeople[$nextDuty->id] ?? collect()" :lead="true">
+                <a href="#duties-heading" class="ov-btn">{{ __('terms.home.next_duty_all') }}</a>
+            </x-duty-card>
         </div>
     @elseif ($nextDuty)
         <div class="mh-duty mh-fill">

@@ -12,16 +12,21 @@ use App\Services\DompdfScheduleRenderer;
 use App\Services\UnavailableScheduleRenderer;
 use App\Support\Input;
 use App\Support\LiveNotices;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
+use Minishlink\WebPush\WebPush;
+use NotificationChannels\WebPush\WebPushChannel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,10 +42,32 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Phone messages (App\Services\PhonePush): the webpush package builds its HTTP client without `webpush.client_options`, so one slow push
+     * service could hold a queue worker. Made here with a short timeout and no redirects; Http::fake() still works.
+     */
+    private function bindPushClient(): void
+    {
+        $this->app->when(WebPushChannel::class)->needs(WebPush::class)->give(fn () => (new WebPush(
+            ['VAPID' => [
+                'subject' => config('webpush.vapid.subject') ?: config('app.url'),
+                'publicKey' => config('webpush.vapid.public_key'),
+                'privateKey' => config('webpush.vapid.private_key'),
+            ]],
+            [],
+            new Client(['handler' => Http::withOptions([])->buildHandlerStack()] + config('webpush.client_options')),
+            new HttpFactory,
+            new HttpFactory,
+        ))->setReuseVAPIDHeaders(true)->setAutomaticPadding(config('webpush.automatic_padding')));
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
+        // After the package's own binding, so this one counts.
+        $this->bindPushClient();
+
         // Livewire (Filament) requests keep the account language (Settings > Language).
         Livewire::addPersistentMiddleware([SetUserLocale::class]);
 
@@ -79,6 +106,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Live notification pop-up polling (every 20s = 3 a minute), per signed-in user.
         RateLimiter::for('live-notices', fn (Request $request) => Limit::perMinute(12)->by('live-notices:'.$request->user()?->id));
+
+        // Android app (routes/app.php). Many members share one church IP and ask at the same time, so the tight limit is per key and the
+        // one per IP only stops floods. Connecting has no key yet; its codes are too long to guess.
+        RateLimiter::for('app-pair', fn (Request $request) => Limit::perMinute(60)->by('app-pair:'.$request->ip()));
+        RateLimiter::for('app-phone', fn (Request $request) => [
+            Limit::perMinute(20)->by('app-phone-key:'.hash('sha256', $request->bearerToken() ?? 'none:'.$request->ip())),
+            Limit::perMinute(600)->by('app-phone-ip:'.$request->ip()),
+        ]);
 
         // Bell data for the member navbar only (never runs for guests or public pages).
         View::composer('components.notification-bell', function ($view) {

@@ -35,7 +35,8 @@ it('keeps the saved recipient on edit after they moved branch or lost the member
     $this->actingAs($this->admin);
     $moved = Announcement::factory()->privateFor($this->member)->create();
     $this->member->forceFill(['branch_id' => $this->other->id])->save();
-    $peer = User::factory()->member($this->own)->create();
+    // A fixed plain name: a random one with an apostrophe (O'Connell) is written differently on the page than assertSee looks for.
+    $peer = User::factory()->member($this->own)->create(['name' => 'Ben Cruz']);
     $demoted = Announcement::factory()->privateFor($peer)->create();
     $peer->syncRoles([]);
 

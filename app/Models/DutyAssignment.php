@@ -36,6 +36,28 @@ class DutyAssignment extends Model
         return $this->user_id === null && filled($this->guest_name);
     }
 
+    /**
+     * Given as already accepted by the regular fill (RegularVolunteers) and not answered by the member. Stays true while their
+     * cover request is open. Every real answer sets responded_at: yes, "I can't", and covering for someone.
+     */
+    public function arrivedAccepted(): bool
+    {
+        return $this->user_id !== null && $this->responded_at === null
+            && in_array($this->status, [DutyStatus::Accepted, DutyStatus::SwapRequested], true);
+    }
+
+    /** Accepted automatically and not answered: the member can still say "I can't" (DutyRosterService::respond). */
+    public function isAutoAccepted(): bool
+    {
+        return $this->status === DutyStatus::Accepted && $this->arrivedAccepted();
+    }
+
+    /** The member has not answered: it waits for a reply, or it was accepted automatically. */
+    public function isUnanswered(): bool
+    {
+        return $this->status === DutyStatus::Assigned || $this->isAutoAccepted();
+    }
+
     /** A real member who was already sent this duty and did not say no: removing them needs a "you're off" message. */
     public function memberWasTold(): bool
     {
@@ -77,6 +99,19 @@ class DutyAssignment extends Model
     public function liveSwap(): ?DutySwap
     {
         return $this->swaps()->live()->latest('id')->first();
+    }
+
+    /** Same rule as isAutoAccepted(). */
+    public function scopeAutoAccepted(Builder $query): Builder
+    {
+        return $query->where('status', DutyStatus::Accepted->value)->whereNotNull('user_id')->whereNull('responded_at');
+    }
+
+    /** Same rule as isUnanswered(). */
+    public function scopeUnanswered(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->where('status', DutyStatus::Assigned->value)
+            ->orWhere(fn (Builder $auto) => $auto->autoAccepted()));
     }
 
     /** Still serving: not declined, and not replaced by an approved swap. SwapRequested stays active. */

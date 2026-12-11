@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hold the app icon. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_stat_alarm"
+        android:shortcutId="alarm"
+        android:shortcutShortLabel="@string/alarm_title">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="cogaudio://alarm"
+            android:targetClass="online.cogaudioministry.app.screen.LinkActivity"
+            android:targetPackage="online.cogaudioministry.app" />
+    </shortcut>
+</shortcuts>

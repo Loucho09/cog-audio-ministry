@@ -34,10 +34,11 @@ class DutyRosterService
      * 2026-12-10, see roster-export-decisions); away, "said no to this duty", a full spot and the same spot twice do.
      * Member swaps keep the overlap rule (DutySwapService uses isServingDuring / blockerFor).
      * Pass $notify = false for seeders/bulk code that must not message members.
+     * Pass $accepted = true for a regular volunteer: the duty is saved as accepted without an answer (DutyAssignment::isAutoAccepted).
      */
-    public function assign(Event $event, DutyRole $role, User $member, ?User $by = null, bool $notify = true): DutyAssignment
+    public function assign(Event $event, DutyRole $role, User $member, ?User $by = null, bool $notify = true, bool $accepted = false): DutyAssignment
     {
-        $assignment = DB::transaction(function () use ($event, $role, $member, $by) {
+        $assignment = DB::transaction(function () use ($event, $role, $member, $by, $accepted) {
             // Lock order everywhere: event, then users, then slots. Re-read fresh values inside the locks.
             $event = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
             $member = User::query()->whereKey($member->id)->lockForUpdate()->firstOrFail();
@@ -48,7 +49,7 @@ class DutyRosterService
                 ->lockForUpdate()
                 ->first();
 
-            return $this->createMemberDuty($event, $role, $slot, $member, $by);
+            return $this->createMemberDuty($event, $role, $slot, $member, $by, $accepted ? DutyStatus::Accepted : DutyStatus::Assigned);
         });
 
         if ($notify) {
@@ -56,6 +57,29 @@ class DutyRosterService
         }
 
         return $assignment;
+    }
+
+    /**
+     * A duty that still waits for its answer became a regular one: accept it, like the ones the regular fill makes.
+     * Nobody is told here, and notified_at stays as it is.
+     *
+     * @return DutyAssignment|null the fresh duty, or null when it was left alone: answered meanwhile, started, or the member is away
+     */
+    public function acceptForRegular(DutyAssignment $assignment): ?DutyAssignment
+    {
+        return DB::transaction(function () use ($assignment) {
+            // Locked and read again, so an "I can't" tapped at the same moment wins.
+            $current = DutyAssignment::query()->whereKey($assignment->id)->whereNotNull('user_id')
+                ->where('status', DutyStatus::Assigned->value)->lockForUpdate()->first();
+
+            if ($current === null || $current->event->hasStarted() || MemberUnavailability::blocks($current->user, $current->event)) {
+                return null;
+            }
+
+            $current->update(['status' => DutyStatus::Accepted]);
+
+            return $current;
+        });
     }
 
     /**
@@ -121,7 +145,7 @@ class DutyRosterService
     }
 
     /** The locked rule checks and insert shared by assign() and assignMany(). Run inside their transaction. */
-    private function createMemberDuty(Event $event, DutyRole $role, ?EventDutySlot $slot, User $member, ?User $by): DutyAssignment
+    private function createMemberDuty(Event $event, DutyRole $role, ?EventDutySlot $slot, User $member, ?User $by, DutyStatus $status = DutyStatus::Assigned): DutyAssignment
     {
 
         if ($event->hasStarted()) {
@@ -189,7 +213,7 @@ class DutyRosterService
             'duty_role_id' => $role->id,
             'user_id' => $member->id,
             'assigned_by' => $by?->id,
-            'status' => DutyStatus::Assigned,
+            'status' => $status,
         ]);
     }
 
@@ -475,6 +499,8 @@ class DutyRosterService
     public const DECLINE_REASONS = ['work', 'sick', 'travel', 'family', 'other'];
 
     /**
+     * The member's answer. A duty that waits takes yes or "I can't"; one that was accepted automatically only takes "I can't".
+     *
      * @param  string|null  $reason  optional, one of DECLINE_REASONS; only used when declining. It goes to the admins in the
      *                               DutyDeclined message and is not stored.
      */
@@ -537,7 +563,7 @@ class DutyRosterService
                 throw new RosterRuleViolation('This duty is not yours to answer.');
             }
 
-            if ($current->status !== DutyStatus::Assigned) {
+            if ($current->status !== DutyStatus::Assigned && ! ($answer === DutyStatus::Declined && $current->isAutoAccepted())) {
                 throw new RosterRuleViolation('You have already responded to this duty.');
             }
 

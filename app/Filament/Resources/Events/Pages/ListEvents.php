@@ -4,15 +4,19 @@ namespace App\Filament\Resources\Events\Pages;
 
 use App\Exceptions\RosterRuleViolation;
 use App\Filament\Resources\Events\EventResource;
+use App\Filament\Support\FillNotice;
 use App\Models\Branch;
 use App\Services\EventGenerator;
+use App\Services\RegularVolunteers;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Throwable;
 
 class ListEvents extends ListRecords
 {
@@ -36,6 +40,7 @@ class ListEvents extends ListRecords
                         'branch_id' => $arguments['branch'] ?? null,
                         'from' => $today->toDateString(),
                         'to' => $today->copy()->endOfMonth()->toDateString(),
+                        'tell_regulars' => true,
                     ]);
                 })
                 ->schema([
@@ -47,6 +52,10 @@ class ListEvents extends ListRecords
                         ->visible(fn () => EventResource::isSuperAdmin()),
                     DatePicker::make('from')->required()->native(false)->minDate(fn () => today(config('app.timezone'))),
                     DatePicker::make('to')->required()->native(false)->minDate(fn () => today(config('app.timezone')))->afterOrEqual('from'),
+                    Checkbox::make('tell_regulars')
+                        ->label(__('roster.regulars.tell_dates'))
+                        ->extraFieldWrapperAttributes(['class' => 'cog-tap-check'])
+                        ->helperText(__('roster.regulars.tell_dates_hint')),
                 ])
                 ->action(function (array $data): void {
                     $branchId = EventResource::isSuperAdmin() ? $data['branch_id'] : auth()->user()->branch_id;
@@ -54,7 +63,7 @@ class ListEvents extends ListRecords
                     $tz = config('app.timezone');
 
                     try {
-                        $count = app(EventGenerator::class)->generate(
+                        $events = app(EventGenerator::class)->generate(
                             $branch,
                             CarbonImmutable::parse($data['from'], $tz),
                             CarbonImmutable::parse($data['to'], $tz),
@@ -65,7 +74,15 @@ class ListEvents extends ListRecords
                         return;
                     }
 
-                    Notification::make()->success()->title("{$count} events created")->send();
+                    $title = trans_choice('roster.regulars.created', $events->count(), ['count' => $events->count()]);
+
+                    try {
+                        $filled = app(RegularVolunteers::class)->fill(auth()->user(), $events, (bool) ($data['tell_regulars'] ?? false));
+                        FillNotice::make($title, $filled)->send();
+                    } catch (Throwable $e) {
+                        report($e); // The services are already on the calendar; their spots can still be filled by hand.
+                        Notification::make()->warning()->title($title)->body(__('roster.regulars.fill_failed'))->persistent()->send();
+                    }
                 }),
             CreateAction::make()->label('New event')->icon(null),
         ];

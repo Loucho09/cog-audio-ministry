@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">@color/site_background_dark</color>
+    <color name="line">#4DE2E8F0</color>
+    <color name="text">#E2E8F0</color>
+    <color name="muted">#A3B1C6</color>
+    <color name="accent">#38BDF8</color>
+</resources>

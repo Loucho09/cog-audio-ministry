@@ -32,10 +32,11 @@ it('generates one event per weekly occurrence with copied slots', function () {
     $role = DutyRole::factory()->create(['branch_id' => $branch->id]);
     $service->dutySlots()->create(['duty_role_id' => $role->id, 'quantity' => 2]);
 
-    $count = app(EventGenerator::class)->generate($branch, genFrom(), genFrom()->addDays(21));
+    $created = app(EventGenerator::class)->generate($branch, genFrom(), genFrom()->addDays(21));
 
-    expect($count)->toBe(4);
+    expect($created)->toHaveCount(4)->each->toBeInstanceOf(Event::class);
     $events = Event::where('service_id', $service->id)->orderBy('starts_at')->get();
+    expect($created->pluck('id')->all())->toBe($events->pluck('id')->all());
     expect($events)->toHaveCount(4);
     expect($events[0]->name)->toBe('Sunday Worship');
     expect($events[0]->starts_at->format('Y-m-d H:i'))->toBe('2026-12-06 09:00');
@@ -50,8 +51,8 @@ it('running twice creates no duplicates', function () {
     sundayService($branch);
     $gen = app(EventGenerator::class);
 
-    expect($gen->generate($branch, genFrom(), genFrom()->addDays(14)))->toBe(3);
-    expect($gen->generate($branch, genFrom(), genFrom()->addDays(14)))->toBe(0);
+    expect($gen->generate($branch, genFrom(), genFrom()->addDays(14)))->toHaveCount(3);
+    expect($gen->generate($branch, genFrom(), genFrom()->addDays(14)))->toHaveCount(0);
     expect(Event::count())->toBe(3);
 });
 
@@ -63,7 +64,7 @@ it('changed service time does not duplicate a date', function () {
 
     $service->update(['start_time' => '10:30:00']);
 
-    expect($gen->generate($branch, genFrom(), genFrom()))->toBe(0);
+    expect($gen->generate($branch, genFrom(), genFrom()))->toHaveCount(0);
     expect(Event::count())->toBe(1);
 });
 
@@ -71,9 +72,9 @@ it('respects the service date window', function () {
     $branch = Branch::factory()->create();
     sundayService($branch, ['starts_on' => '2026-12-13', 'ends_on' => '2026-12-20']);
 
-    $count = app(EventGenerator::class)->generate($branch, genFrom(), genFrom()->addDays(21));
+    $created = app(EventGenerator::class)->generate($branch, genFrom(), genFrom()->addDays(21));
 
-    expect($count)->toBe(2);
+    expect($created)->toHaveCount(2);
     expect(Event::orderBy('starts_at')->pluck('starts_at')->map->format('Y-m-d')->all())
         ->toBe(['2026-12-13', '2026-12-20']);
 });
@@ -84,7 +85,7 @@ it('ignores inactive services and other branches', function () {
     sundayService($branch, ['is_active' => false]);
     sundayService($other);
 
-    expect(app(EventGenerator::class)->generate($branch, genFrom(), genFrom()->addDays(14)))->toBe(0);
+    expect(app(EventGenerator::class)->generate($branch, genFrom(), genFrom()->addDays(14)))->toHaveCount(0);
     expect(Event::count())->toBe(0);
 });
 
@@ -105,9 +106,9 @@ it('skips an occurrence that has already started today', function () {
     sundayService($branch, ['start_time' => '09:00:00']);
     $this->travelTo(CarbonImmutable::parse('2026-12-06 10:00', 'Asia/Manila'));
 
-    expect(app(EventGenerator::class)->generate($branch, genFrom(), genFrom()))->toBe(0);
+    expect(app(EventGenerator::class)->generate($branch, genFrom(), genFrom()))->toHaveCount(0);
 
     $this->travelTo(CarbonImmutable::parse('2026-12-06 08:00', 'Asia/Manila'));
 
-    expect(app(EventGenerator::class)->generate($branch, genFrom(), genFrom()))->toBe(1);
+    expect(app(EventGenerator::class)->generate($branch, genFrom(), genFrom()))->toHaveCount(1);
 });

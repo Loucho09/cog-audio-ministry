@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tagalog. TODO owner check: every line in this file. English: values/strings.xml. -->
+<resources>
+    <string name="alarm_title">Duty alarm</string>
+    <string name="alarm_about">Tumutunog bago ang bawat duty na tinanggap mo.</string>
+    <string name="early_title">Gaano kaaga tutunog</string>
+    <string name="early_two_hours">2 oras</string>
+    <string name="early_one_hour">1 oras</string>
+    <string name="early_half_hour">30 minuto</string>
+    <string name="next_title">Susunod na alarm</string>
+    <string name="next_none">Walang naka-set na alarm. Kapag tumanggap ka ng duty, makikita rito ang alarm nito.</string>
+    <string name="next_unknown">Hindi pa nakuha ang mga duty mo. Susubukan ulit ng app kapag may internet.</string>
+    <string name="other_zone">Ibang time zone ang naka-set sa phone na ito. Ang oras ng alarm ay ang oras sa phone na ito.</string>
+    <string name="test">Subukan ang alarm</string>
+    <string name="test_set">Tutunog pagkalipas ng %1$d segundo. I-lock ang phone para makita ang itsura nito.</string>
+    <string name="background">Hindi tumutunog? Payagang tumakbo ang app sa background</string>
+
+    <string name="step_waiting">Hindi pa nakakonekta. Tapusin sa site, o i-on ulit ang alarm.</string>
+    <string name="step_connecting">Kumokonekta…</string>
+    <string name="step_failed">Hindi ito gumana. Tingnan ang internet mo at i-on ulit ang alarm.</string>
+    <string name="step_disconnected">Hindi na nakakonekta ang phone na ito, kaya hindi ito tutunog. I-on ulit ang alarm.</string>
+
+    <string name="missing_notifications">Naka-off ang notifications. Kung wala ito, hindi mo makikita ang alarm o ang button na Ihinto.</string>
+    <string name="missing_alarms">Naka-off ang mga alarm para sa app na ito, kaya hindi ito makakatunog.</string>
+    <string name="missing_full_screen">Naka-off ang full screen, kaya hindi mapupuno ng alarm ang naka-lock na screen. Tutunog pa rin ito.</string>
+    <string name="missing_volume">Naka-off ang tunog ng alarm sa phone na ito, kaya hindi mo maririnig ang duty alarm. Lakasan ang volume ng alarm, o i-off ang Do Not Disturb.</string>
+    <string name="missing_volume_fix">Buksan ang sound settings</string>
+    <string name="missing_fix">Buksan ang settings</string>
+
+    <string name="new_version">May mas bagong version ang app na ito.</string>
+    <string name="new_version_get">Kunin ang bagong version</string>
+
+    <string name="ringing_duty">Duty: %1$s</string>
+    <string name="ringing_arrive">Dumating nang %1$s</string>
+    <string name="ringing_stop">Ihinto</string>
+    <string name="ringing_snooze">Ulitin pagkalipas ng 10 minuto</string>
+    <string name="ringing_test">Test alarm</string>
+    <string name="ringing_test_detail">Ganito tutunog ang duty alarm mo.</string>
+
+    <string name="asking">Tinitingnan ang duty mo</string>
+</resources>

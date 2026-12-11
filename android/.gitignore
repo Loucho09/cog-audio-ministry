@@ -1,0 +1,18 @@
+# Build output and tool caches
+build/
+.gradle/
+.kotlin/
+.idea/
+.cxx/
+*.iml
+captures/
+*.apk
+*.aab
+
+# This PC only
+local.properties
+
+# The signing key is made and kept by the owner. Never in the repo.
+*.jks
+*.keystore
+keystore.properties
