@@ -23,6 +23,7 @@
         <title>{{ $pageTitle }}</title>
 
         <x-site.favicons />
+        <x-site.app-manifest />
         <meta name="description" content="{{ $siteName }}, {{ config('ministry.subheader') }}.">
 
         <!-- Fonts -->

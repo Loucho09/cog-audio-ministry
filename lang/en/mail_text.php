@@ -33,6 +33,28 @@ return [
         'outro' => 'Please open your dashboard to accept or decline.',
     ],
 
+    // Several duties in one message (DutiesAssigned).
+    'assigned_many' => [
+        'subject' => 'You have :count duty|You have :count duties',
+        'intro' => 'These are your new duties. Thank you for serving.',
+        'outro' => 'Please open your dashboard to accept or decline each one.',
+    ],
+
+    // The same two messages for a regular volunteer, whose duty is already accepted (DutyAssignment::arrivedAccepted).
+    // "message" is the bell, pop-up and phone text.
+    'serving' => [
+        'subject' => "You're serving: :role",
+        'message' => "You're serving as :role for :event on :when. Can't make it? Open your dashboard.",
+        'intro' => "You're serving on this date. It's already accepted. Thank you for serving.",
+        'outro' => "Can't make it? Open your dashboard and tap “I can't”.",
+    ],
+    'serving_many' => [
+        'subject' => "You're serving on this date|You're serving on these dates",
+        'message' => "You're serving on this date. Can't make it? Open your dashboard.|You're serving on these dates. Can't make one? Open your dashboard.",
+        'intro' => 'These duties are already accepted. Thank you for serving.',
+        'outro' => "Can't make one? Open your dashboard and tap “I can't” on that date.",
+    ],
+
     // An admin took the member off a duty they were already told about (DutyRemoved).
     'removed' => [
         'subject' => 'Off duty: :role',

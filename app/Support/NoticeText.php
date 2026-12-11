@@ -31,9 +31,31 @@ final class NoticeText
         return $start ? __('terms.notice.duty_time', ['time' => $start->format('D, M j, g:i A')]) : null;
     }
 
-    /** The one second line for the pop-up: the duty time, else the role line, else an empty string. */
+    /**
+     * "Sun, Dec 6, 7:30 PM · Sound" for each duty of a "You have 4 duties" notification (DutiesAssigned), else an empty list.
+     *
+     * @return list<string>
+     */
+    public static function duties(DatabaseNotification $notification): array
+    {
+        $duties = $notification->data['duties'] ?? null;
+
+        if (! is_array($duties)) {
+            return [];
+        }
+
+        return collect($duties)->filter(fn ($duty) => is_array($duty))
+            ->map(fn (array $duty) => collect([NoticeTime::dutyStart($duty)?->format('D, M j, g:i A'), (string) ($duty['role'] ?? '')])->filter()->implode(' · '))
+            ->filter()->values()->all();
+    }
+
+    /** The one second line for the pop-up: the duty time (the first one of several), else the role line, else an empty string. */
     public static function text(DatabaseNotification $notification): string
     {
-        return self::dutyTime($notification) ?? self::role($notification) ?? '';
+        $first = self::duties($notification)[0] ?? null;
+
+        return self::dutyTime($notification)
+            ?? ($first !== null ? __('terms.notice.first_duty', ['duty' => $first]) : null)
+            ?? self::role($notification) ?? '';
     }
 }

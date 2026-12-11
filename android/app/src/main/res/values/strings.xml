@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tagalog: values-fil/strings.xml. -->
+<resources>
+    <string name="app_name" translatable="false">COG Audio</string>
+
+    <!-- The alarm screen -->
+    <string name="alarm_title">Duty alarm</string>
+    <string name="alarm_about">Rings before every duty you accepted.</string>
+    <string name="early_title">Ring this early</string>
+    <string name="early_two_hours">2 hours</string>
+    <string name="early_one_hour">1 hour</string>
+    <string name="early_half_hour">30 minutes</string>
+    <string name="next_title">Next alarm</string>
+    <string name="next_none">No alarm set. When you accept a duty, its alarm shows here.</string>
+    <string name="next_unknown">We could not get your duties yet. The app tries again when there is internet.</string>
+    <string name="other_zone">This phone is set to another time zone. The alarm time is the time on this phone.</string>
+    <string name="test">Test the alarm</string>
+    <string name="test_set">Rings in %1$d seconds. Lock your phone to see how it looks.</string>
+    <string name="background">Not ringing? Let the app run in the background</string>
+
+    <!-- What is going on, or what to do next -->
+    <string name="step_waiting">Not connected yet. Finish on the site, or turn the alarm on again.</string>
+    <string name="step_connecting">Connecting…</string>
+    <string name="step_failed">This did not work. Check your internet and turn the alarm on again.</string>
+    <string name="step_disconnected">This phone is no longer connected, so it does not ring. Turn the alarm on again.</string>
+
+    <!-- What the phone does not allow -->
+    <string name="missing_notifications">Notifications are off. Without them you do not see the alarm or the Stop button.</string>
+    <string name="missing_alarms">Alarms are off for this app, so it cannot ring.</string>
+    <string name="missing_full_screen">Full screen is off, so the alarm does not fill a locked screen. It still sounds.</string>
+    <string name="missing_volume">The alarm sound of this phone is off, so you will not hear the duty alarm. Turn up the alarm volume, or turn off Do Not Disturb.</string>
+    <string name="missing_volume_fix">Open sound settings</string>
+    <string name="missing_fix">Open settings</string>
+
+    <!-- Shown when the site has a newer app -->
+    <string name="new_version">There is a newer version of this app.</string>
+    <string name="new_version_get">Get the new version</string>
+
+    <!-- When it rings -->
+    <string name="ringing_duty">Duty: %1$s</string>
+    <string name="ringing_arrive">Arrive by %1$s</string>
+    <string name="ringing_stop">Stop</string>
+    <string name="ringing_snooze">Snooze 10 minutes</string>
+    <string name="ringing_test">Test alarm</string>
+    <string name="ringing_test_detail">This is how your duty alarm rings.</string>
+
+    <!-- Only in the phone's notification settings, or very short on the screen -->
+    <string name="asking">Checking your duty</string>
+</resources>

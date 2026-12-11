@@ -5,6 +5,7 @@ use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\Event;
 use App\Models\EventDutySlot;
+use App\Models\RegularDuty;
 use App\Models\Service;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DutyRosterSeeder;
@@ -36,7 +37,23 @@ it('can be seeded twice without error', function () {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    expect(Event::count())->toBeGreaterThan(0);
+    expect(Event::count())->toBeGreaterThan(0)
+        ->and(RegularDuty::selectRaw('user_id, count(*) as total')->groupBy('user_id')->pluck('total')->unique()->all())->toBe([1]);
+});
+
+it('seeds regular volunteers with their weekly duties, without messages', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(RegularDuty::count())->toBeGreaterThan(0);
+
+    foreach (RegularDuty::with('service')->get() as $regular) {
+        $served = DutyAssignment::where('user_id', $regular->user_id)->where('duty_role_id', $regular->duty_role_id)
+            ->whereHas('event', fn ($q) => $q->where('service_id', $regular->service_id));
+        expect((clone $served)->count())->toBeGreaterThan(1)
+            ->and((clone $served)->autoAccepted()->whereHas('event', fn ($q) => $q->where('starts_at', '>', now()))->count())->toBeGreaterThan(0)
+            ->and((clone $served)->whereNotNull('notified_at')->whereHas('event', fn ($q) => $q->where('starts_at', '>', now()))->count())->toBe(0)
+            ->and($regular->user->branch_id)->toBe($regular->service->branch_id);
+    }
 });
 
 it('skips the demo roster outside local and testing', function () {

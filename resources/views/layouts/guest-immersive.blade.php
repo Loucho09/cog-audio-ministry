@@ -19,6 +19,9 @@
         <title>{{ $pageTitle }}</title>
 
         <x-site.favicons />
+        @if (request()->routeIs('login'))
+            <x-site.app-manifest />
+        @endif
         <meta name="description" content="{{ $description ?? $siteName.', '.config('ministry.subheader').'.' }}">
 
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>

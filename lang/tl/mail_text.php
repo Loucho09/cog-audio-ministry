@@ -31,6 +31,26 @@ return [
         'outro' => 'Pakibuksan ang dashboard mo para tanggapin o tanggihan ito.',
     ],
 
+    'assigned_many' => [
+        'subject' => 'May :count duty ka|May :count duty ka', // TODO owner check
+        'intro' => 'Ito ang mga bago mong duty. Salamat sa pagse-serve.', // TODO owner check
+        'outro' => 'Pakibuksan ang dashboard mo para tanggapin o tanggihan ang bawat isa.', // TODO owner check
+    ],
+
+    'serving' => [
+        'subject' => 'Magse-serve ka: :role', // TODO owner check
+        'message' => 'Magse-serve ka bilang :role sa :event, :when. Hindi ka puwede? Buksan ang dashboard mo.', // TODO owner check
+        'intro' => 'Magse-serve ka sa petsang ito. Tanggap na ito. Salamat sa pagse-serve.', // TODO owner check
+        'outro' => 'Hindi ka puwede? Buksan ang dashboard mo at i-tap ang “Hindi ako puwede”.', // TODO owner check
+    ],
+
+    'serving_many' => [
+        'subject' => '{1} Magse-serve ka sa petsang ito|[2,*] Magse-serve ka sa mga petsang ito', // TODO owner check
+        'message' => '{1} Magse-serve ka sa petsang ito. Hindi ka puwede? Buksan ang dashboard mo.|[2,*] Magse-serve ka sa mga petsang ito. May petsang hindi ka puwede? Buksan ang dashboard mo.', // TODO owner check
+        'intro' => 'Tanggap na ang mga duty na ito. Salamat sa pagse-serve.', // TODO owner check
+        'outro' => 'May petsang hindi ka puwede? Buksan ang dashboard mo at i-tap ang “Hindi ako puwede” sa petsang iyon.', // TODO owner check
+    ],
+
     'reminder' => [
         'subject' => 'Paalala: :role :phrase',
         'title' => 'Magse-serve ka :phrase',

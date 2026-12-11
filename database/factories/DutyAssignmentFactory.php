@@ -23,7 +23,9 @@ class DutyAssignmentFactory extends Factory
             'user_id' => User::factory(),
             'assigned_by' => null,
             'status' => DutyStatus::Assigned,
-            'responded_at' => null,
+            // Like the services save it: only a duty without an answer is empty. Pass status Accepted and responded_at null for a
+            // regular who was accepted automatically.
+            'responded_at' => fn (array $attrs) => in_array($attrs['status'], [DutyStatus::Assigned, DutyStatus::Assigned->value], true) ? null : now(),
         ];
     }
 

@@ -122,6 +122,7 @@ return [
         'show' => 'Show',
         'no_services' => 'No services this week yet.',
         'seat_yes' => 'Said yes',
+        'seat_accepted' => 'Accepted',
         'seat_waiting' => 'Waiting',
         'seat_cover' => 'Looking for cover',
         'seat_declined' => "Can't make it",
@@ -786,7 +787,7 @@ return [
             'total' => 'Duties',
             'total_hint' => 'In this period',
             'accepted' => 'Serving',
-            'accepted_hint' => 'Said yes',
+            'accepted_hint' => 'Said yes, or a regular',
             'declined' => "Can't make it",
             'declined_hint' => 'Said no',
             'no_reply' => 'No reply',
@@ -826,6 +827,8 @@ return [
     'notice' => [
         'sent' => 'Sent :time',
         'duty_time' => 'Duty: :time',
+        'first_duty' => 'First: :duty',
+        'more_duties' => 'and :count more',
     ],
 
     // Notifications page (V14 inbox): tabs, day groups and empty states.

@@ -4,8 +4,11 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Actions\AssignRole;
 use App\Filament\Concerns\ReturnsToResourceList;
+use App\Filament\Resources\Users\Schemas\RegularDutiesSection;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Support\FillNotice;
 use App\Models\User;
+use App\Services\RegularVolunteers;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -21,9 +24,14 @@ class EditUser extends EditRecord
 
     protected static string $resource = UserResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return [...$data, ...RegularDutiesSection::state($this->getRecord())];
+    }
+
     /**
      * Only a super-admin may change branch and role (role via AssignRole only).
-     * Anyone else is limited to name and email, whatever the request contains.
+     * Anyone else is limited to the name and the regular duties, whatever the request contains.
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
@@ -31,6 +39,7 @@ class EditUser extends EditRecord
         $actor = auth()->user();
 
         if (! $actor->hasRole('super-admin')) {
+            $this->saveRegularDuties($record, $data);
             $record->update(Arr::only($data, ['name']));
 
             return $record;
@@ -46,6 +55,11 @@ class EditUser extends EditRecord
             Notification::make()->danger()->title('Cannot move this user')
                 ->body("{$record->name} still has upcoming duties in their current branch. Remove those duties first, then move them.")->send();
             $this->halt();
+        }
+
+        // A new branch or role removes the regular duties (User::booted, AssignRole), so they are not checked or saved here.
+        if ($newBranch == $record->branch_id && ($data['role'] ?? 'member') === 'member') {
+            $this->saveRegularDuties($record, $data);
         }
 
         try {
@@ -93,6 +107,44 @@ class EditUser extends EditRecord
         }
 
         return $record;
+    }
+
+    /**
+     * Saved first and on its own: a refused duty stops the page before anything else is saved, and the duties it gives take
+     * their locks (event, then member) outside the transaction that changes the member.
+     *
+     * @param  array<string, mixed>  $data  no 'regular_duties' key when the section is not shown for this person
+     *
+     * @throws ValidationException on the repeater fields
+     */
+    private function saveRegularDuties(User $record, array $data): void
+    {
+        if (! array_key_exists('regular_duties', $data)) {
+            return;
+        }
+
+        try {
+            $result = app(RegularVolunteers::class)->set(auth()->user(), $record, $data['regular_duties'] ?? [], (bool) ($data['tell_regular'] ?? false));
+        } catch (ValidationException $e) {
+            // duties.N.field -> the Nth repeater row, which Filament knows by its own key.
+            $rows = array_keys($this->data['regular_duties'] ?? []);
+            $this->dispatch('form-validation-error', livewireId: $this->getId()); // scroll to the row, like Filament's own rules do
+
+            throw UserResource::formErrors(ValidationException::withMessages(
+                collect($e->errors())->mapWithKeys(function (array $messages, string $key) use ($rows) {
+                    [, $row, $field] = explode('.', $key);
+
+                    return ["regular_duties.{$rows[(int) $row]}.$field" => $messages];
+                })->all(),
+            ));
+        } catch (AuthorizationException $e) {
+            Notification::make()->danger()->title('Not allowed')->body($e->getMessage())->send();
+            $this->halt();
+        }
+
+        if ($result->lines() !== []) {
+            FillNotice::make(__('roster.regulars.heading'), $result)->send();
+        }
     }
 
     /** Duties on events that have not started yet (past duties stay as history). */

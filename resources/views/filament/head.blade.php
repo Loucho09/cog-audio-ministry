@@ -4,6 +4,7 @@
      theme as the rest of the site. A change made with Filament's own switcher is copied back to the site key (browser only). --}}
 @vite(['resources/css/filament/admin-skin.css', 'resources/js/admin-motion.js'])
 <x-site.favicons />
+<x-site.app-manifest />
 <x-site.theme-script />
 {{-- Live notification pop-ups: the script must run before Livewire starts Alpine; the toast stack comes from BODY_END (filament/live-notices). --}}
 @auth

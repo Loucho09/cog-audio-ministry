@@ -7,12 +7,19 @@ use App\Models\Branch;
 use App\Models\Event;
 use App\Models\Service;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class EventGenerator
 {
-    /** Create events from the branch's active service schedule. Returns how many were created. */
-    public function generate(Branch $branch, CarbonImmutable $from, CarbonImmutable $to): int
+    /**
+     * Create events from the branch's active service schedule. Spots are copied, people are not (RegularVolunteers::fill).
+     *
+     * @return Collection<int, Event> the events it created
+     *
+     * @throws RosterRuleViolation for a backwards range or one over 3 months
+     */
+    public function generate(Branch $branch, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
         $tz = config('app.timezone');
         $from = $from->setTimezone($tz)->startOfDay();
@@ -26,7 +33,7 @@ class EventGenerator
             throw new RosterRuleViolation('Please pick a range of 3 months or less.');
         }
 
-        $created = 0;
+        $created = collect();
 
         $services = Service::query()
             ->where('branch_id', $branch->id)
@@ -63,7 +70,7 @@ class EventGenerator
                     continue;
                 }
 
-                DB::transaction(function () use ($service, $branch, $startsAt) {
+                $created->push(DB::transaction(function () use ($service, $branch, $startsAt) {
                     $event = Event::create([
                         'branch_id' => $branch->id,
                         'service_id' => $service->id,
@@ -78,9 +85,9 @@ class EventGenerator
                             'quantity' => $slot->quantity,
                         ]);
                     }
-                });
 
-                $created++;
+                    return $event;
+                }));
             }
         }
 

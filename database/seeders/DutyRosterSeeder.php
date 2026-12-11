@@ -15,8 +15,10 @@ use App\Services\AvailabilityService;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\EventGenerator;
+use App\Services\RegularVolunteers;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 /**
  * Demo roster. Needs demo users, so DatabaseSeeder only runs it in local/testing.
@@ -24,7 +26,7 @@ use Illuminate\Database\Seeder;
  */
 class DutyRosterSeeder extends Seeder
 {
-    public function run(EventGenerator $generator, DutyRosterService $roster, AvailabilityService $availability, DutySwapService $swaps): void
+    public function run(EventGenerator $generator, DutyRosterService $roster, AvailabilityService $availability, DutySwapService $swaps, RegularVolunteers $regulars): void
     {
         if (! app()->environment(['local', 'testing']) && ! config('ministry.seed_demo')) {
             $this->command?->warn('Skipping demo duty roster outside local/testing.');
@@ -64,7 +66,7 @@ class DutyRosterSeeder extends Seeder
                 continue;
             }
 
-            $generator->generate($branch, $from, $to);
+            $created = $generator->generate($branch, $from, $to);
 
             $members = User::where('branch_id', $branch->id)
                 ->role('member')->orderBy('id')->get();
@@ -73,10 +75,12 @@ class DutyRosterSeeder extends Seeder
             }
             $head = User::where('branch_id', $branch->id)->role('branch-admin')->first();
 
+            $this->seedRegulars($regulars, $head, $members, $services, $roles, $created);
+
             $events = Event::where('branch_id', $branch->id)->upcoming()->orderBy('starts_at')->get();
             foreach ($events as $i => $event) {
                 if ($i % 2 === 1) {
-                    continue; // leave every other event fully empty
+                    continue; // leave every other event empty (its regulars aside)
                 }
 
                 foreach ($roles as $name => $role) {
@@ -135,6 +139,33 @@ class DutyRosterSeeder extends Seeder
 
             $this->seedSwaps($branch, $members, $roster, $swaps);
         }
+    }
+
+    /**
+     * Regular volunteers: the first two members serve the same duty at the same service every week, accepted automatically. Set before
+     * the fill, like an admin would, and nobody is messaged. Seeding again changes nothing.
+     *
+     * @param  array<string, DutyRole>  $roles
+     */
+    private function seedRegulars(RegularVolunteers $regulars, ?User $head, Collection $members, Collection $services, array $roles, Collection $created): void
+    {
+        if ($head === null) {
+            return;
+        }
+
+        // Services that run now go first, so the demo shows these duties this month.
+        $active = $services->where('is_active', true)->sortBy(fn (Service $s) => $s->starts_on?->isFuture() ? 1 : 0)->values();
+        $roles = array_values($roles);
+
+        foreach ($members->take(2)->values() as $i => $member) {
+            $service = $active->get($i);
+
+            if ($service !== null && $member->regularDuties()->doesntExist()) {
+                $regulars->set($head, $member, [['service_id' => $service->id, 'duty_role_id' => $roles[$i]->id]], tell: false);
+            }
+        }
+
+        $regulars->fill($head, $created, tell: false);
     }
 
     /** One open and one claimed demo swap on future duties; skipped quietly when the branch lacks members or duties. */

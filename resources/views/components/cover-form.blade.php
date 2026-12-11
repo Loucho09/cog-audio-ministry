@@ -2,9 +2,10 @@
     "Who can cover?" form: ask everyone in the branch, or one teammate, then Send request.
     Needs an Alpine parent with `who` ('everyone' | 'one') and `reason` ('' or a reason key). Only UI state lives there;
     the rules (free teammates, started events, one request per duty) are DutySwapService::askForCover / coverCandidates.
-    Look: resources/css/member-home.css. Props: duty (DutyAssignment, event and dutyRole loaded), people (Collection<User> from coverCandidates).
+    Look: resources/css/member-home.css. Props: duty (DutyAssignment, event and dutyRole loaded), people (Collection<User> from coverCandidates),
+    idPrefix (another one when the same duty has two forms on the page).
 --}}
-@props(['duty', 'people'])
+@props(['duty', 'people', 'idPrefix' => 'cover-person'])
 
 <form method="POST" action="{{ route('swaps.ask', $duty) }}" data-submit-guard {{ $attributes->class(['mh-cover-form']) }}>
     @csrf
@@ -21,8 +22,8 @@
     </label>
     @if ($people->isNotEmpty())
         <div x-show="who === 'one'" x-cloak>
-            <label for="cover-person-{{ $duty->id }}" class="mh-label">{{ __('terms.duty_card.cover_pick') }}</label>
-            <select id="cover-person-{{ $duty->id }}" name="person" x-bind:disabled="who !== 'one'" class="mh-field">
+            <label for="{{ $idPrefix }}-{{ $duty->id }}" class="mh-label">{{ __('terms.duty_card.cover_pick') }}</label>
+            <select id="{{ $idPrefix }}-{{ $duty->id }}" name="person" x-bind:disabled="who !== 'one'" class="mh-field">
                 @foreach ($people as $person)
                     <option value="{{ $person->id }}">{{ $person->name }}</option>
                 @endforeach

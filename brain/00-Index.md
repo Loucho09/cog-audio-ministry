@@ -127,6 +127,10 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[csv-writers-rfc-4180-escape]]: every `fputcsv` uses `escape: ''` (RFC-4180 quote doubling); formula guard unchanged (2026-12-10)
 - [[team-section-shows-itself]]: `MINISTRY_SHOW_TEAM` removed; the Team section shows when someone is featured and published (approved 2026-12-11)
 - [[package-flysystem-s3]]: league/flysystem-aws-s3-v3 added so photos can live in a Laravel Cloud bucket (2026-12-11)
+- [[regular-volunteers-decisions]]: same duty every week (no turns), regular duties set on the member's page, members still reply per date, month creation stays manual (2026-12-11)
+- [[phone-push-decisions]]: phone messages: web first then Android app with 2-hour alarm, webpush package approved, one switch per phone, Google developer account facts (2026-12-11)
+- [[android-app]]: Android app, website plus a loud duty alarm; all five slices built, final review and release done; ready for a real-phone test, owner steps pending (2026-12-11; built 2026-12-12)
+- [[android-app-decisions]]: one app with website and alarm, waiting codes as rows, alarm and phone messages independent, password re-hash accepted, alarm time rules, release key and download place (2026-12-12)
 
 ## Features
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
@@ -192,6 +196,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[recovery-email]]: second verified recovery email, "Secure your account" setup, forgot password to both emails, admin clear action (Phase 7 post-launch, done 2026-12-09, shipped with the phone in PR #4 open: https://github.com/Loucho09/cog-audio-ministry/pull/4, not merged (owner merges); decisions [[recovery-email-decisions]])
 - [[member-phone]]: optional Philippine contact number on the account, visible to branch admin and super-admin, view-only in `/admin` (Phase 7 post-launch, done 2026-12-09 on `feature/member-phone`, browser-checked, PR #4 open: https://github.com/Loucho09/cog-audio-ministry/pull/4, not merged (owner merges); decision [[member-phone-contact-only]])
 - [[team-and-photo-fix]]: Team section shows itself when someone is featured and published; photos on a bucket via `PHOTO_DISK` (Phase 7 post-launch fix, built and reviewed 2026-12-11 on `fix/team-and-photos`, committed; Owner merge and Laravel Cloud bucket pending)
+- [[regular-volunteers]]: a member is set once as a regular for a weekly service and duty; new services fill themselves and get one batch message (Phase 7 post-launch UX, built and reviewed 2026-12-11 on `feature/regular-volunteers`, on top of `fix/team-and-photos`; owner check pending; decisions [[regular-volunteers-decisions]])
+- [[phone-push]]: phone messages step 1: bell messages also go to the phone (web push, iPhone home-screen steps, one switch per phone) (Phase 7 post-launch, built and reviewed 2026-12-11 on `feature/phone-push`; real phone test on the live site pending; decisions [[phone-push-decisions]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

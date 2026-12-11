@@ -8,7 +8,7 @@ Launch day itself: follow `LAUNCH-DAY.md` (the short, ordered owner list). This 
 
 ## 1. Server requirements
 
-- PHP 8.2 or newer (CLI and web).
+- PHP 8.4.1 or newer (CLI and web).
 - PHP extensions: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `intl`, `json`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`.
   - `gd` is needed for gallery thumbnails.
   - `intl` is needed by Filament (the admin panel).
@@ -148,6 +148,11 @@ No secrets here. Fill the real values only on the server.
 | `MAIL_FROM_NAME` | `"${APP_NAME}"` | |
 | `TRUSTED_PROXIES` | the real proxy IPs or ranges, comma separated | Set when the host or Cloudflare sits in front. Lets the throttles see the real visitor IP. Use the host's proxy IPs, or for Cloudflare the ranges listed at https://www.cloudflare.com/ips/ (IPv4 and IPv6, CIDR is fine). Use `*` only as a last resort, and only if the server cannot be reached directly (firewall allows only the proxy); otherwise anyone can fake their IP and get past the login and join-form limits. |
 | `PHOTO_DISK` | `public` on a normal server, `photos` on Laravel Cloud | Where team and gallery photos are kept. See "Photos on Laravel Cloud" below. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | the two push keys | Turns on phone messages. See "Phone messages" below. The private key is a secret. |
+| `VAPID_SUBJECT` | empty, or `mailto:` and the ministry email | Contact for the push services. Empty uses `APP_URL`, which must then be `https`. |
+| `ANDROID_CERT_SHA256` | empty until the app's signing key exists | Fingerprint of the Android app's signing key. See "Android app" below. Not a secret. |
+| `ANDROID_DOWNLOAD_URL` | empty until the app file is online | Where members download the app. Must start with `https://`. Empty hides the install steps. |
+| `ANDROID_VERSION` | empty until the app file is online | `versionCode` of that file: a whole number. A higher number than on a phone makes the app say there is a newer version. |
 | `SEED_DEMO` | leave unset | Only `true` for demo data. Never live. |
 | `MINISTRY_*` | see below | Contact details and flags. |
 
@@ -182,6 +187,52 @@ Laravel Cloud starts every deploy with an empty disk, so photos kept on the serv
 
 Never set `visibility` on the bucket's disk. The bucket is public as a whole and refuses per-file visibility. The bucket is paid by usage (see `SPENDING-LIMITS.md`). `php artisan storage:link` is not needed for it.
 
+### Phone messages
+
+Members can turn on messages on their phone (dashboard or Settings > This phone). Without the keys the feature is off and nothing shows.
+
+1. Create the keys once, on the server or in the Laravel Cloud "Commands" tab:
+
+   ```bash
+   php artisan webpush:vapid --show
+   ```
+
+   `--show` only prints them. Without it the command writes to a `.env` file, which Laravel Cloud does not keep.
+2. Put both values in the environment variables, then deploy (or run `php artisan optimize` again).
+3. Keep a safe copy with the other secrets. **Never change the keys**: every phone would stop getting messages until its owner taps "Turn on" again.
+4. The queue worker and the scheduler must be running (sections 6 and 7).
+5. Test: sign in on an Android phone with Chrome, open Settings > This phone, tap "Turn on", then "Send a test message". On an iPhone (iOS 16.4 or newer) first add the site to the home screen and open it from there.
+
+- Needs HTTPS. Phones are tied to the exact web address, so share only one address. Moving to a new domain means everyone turns it on again.
+- The server must be able to call the push services of Google, Mozilla, Apple and Microsoft (outgoing HTTPS).
+- If messages stop, look in the log for "Phone message not accepted". Status 401 or 403 usually means the keys are wrong or were changed.
+
+### Android app
+
+The app gets a member's next duties from this site, so it can ring before them. Making the signing key, building the signed file, where to put it and testing on real phones: `android/RELEASE.md`.
+
+1. Run `php artisan migrate --force` (new table `alarm_phones`). Nothing else is needed for the server part.
+2. When the signing key exists, set `ANDROID_CERT_SHA256` to its SHA-256 fingerprint: 32 pairs with colons, like `AA:BB:...`. Print it with `keytool -list -v -keystore <file>` (the `SHA256:` line; not the `apksigner` form, which has no colons). Use commas for more than one. Then deploy (or run `php artisan optimize` again).
+3. Open `https://<your-domain>/.well-known/assetlinks.json`. It must show the fingerprint. "Not found" means the value is empty or not written correctly.
+
+**Giving out the app, or a new version**
+
+1. In `android/app/build.gradle.kts` raise `versionCode` by 1 and set `versionName`. Build the release file and sign it with the same key as always. With another key, phones refuse the update.
+2. Upload the signed APK to a place that opens without signing in, over `https`. Give every version its own file name, so nobody gets an old copy from a cache.
+3. Open the address on a phone. It must download the file.
+4. Only then set `ANDROID_DOWNLOAD_URL` to that address and `ANDROID_VERSION` to the `versionCode` of the file (`.\gradlew.bat -q printVersion`), the version last; one deploy for both is fine. Then deploy (or run `php artisan optimize` again).
+5. Check: Settings on an Android phone, signed in as a member, shows "Duty alarm" with the download button. Connected phones with an older app say "There is a newer version" after they ask the site for duties, within a few hours or when the alarm screen opens.
+
+- Never set a higher `ANDROID_VERSION` before the file is there: the app would send members to the old file.
+- To stop giving out the app, empty both. Connected phones keep ringing.
+
+Good to know:
+
+- The fingerprint is public. The signing key and its password are secrets: never in the repo or on the server.
+- Without the fingerprint the app still works, but it shows an address bar.
+- The app calls `/app/pair`, `/app/duties` and `/app/phone`. A cache or bot check in front of the site must leave these and `/.well-known/` alone.
+- Set `TRUSTED_PROXIES` before members connect (see the table above). The app's limits are partly per visitor address. Without it, every phone seems to come from Laravel Cloud's proxy and all members share one limit, so a busy Sunday morning could get "too many requests". Check in the logs that requests show real visitor addresses.
+
 Changes made in code for production:
 
 - In production the app generates `https` URLs only. The web server must still redirect `http` to `https` (section 9).
@@ -207,7 +258,7 @@ Then log in at `https://<your-domain>/admin`. Create the other branch admins fro
 
 ## 6. Queue worker
 
-Emails (join applications, set-password, announcements) and notifications are queued. If no worker runs, they never send.
+Emails (join applications, set-password, announcements), notifications and phone messages are queued. If no worker runs, they never send.
 
 ### Option A: Supervisor (VPS)
 

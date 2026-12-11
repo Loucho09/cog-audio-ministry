@@ -1,7 +1,7 @@
 {{--
     One seat row on the week board (roster export S4, Clean Platinum look, styles in resources/css/roster.css; only inside .roster-ui).
     State is never colour alone: each look has initials or an icon plus a word.
-      said yes       = solid initials, check + "Said yes"
+      said yes       = solid initials, check + "Said yes"; a regular who was accepted automatically says "Accepted"
       waiting        = blue-ringed initials, clock + "Waiting" / "Looking for cover"; "Not sent" (not told yet) has dashed initials
       needs someone  = blue dashed row, role name + "Needs someone" (or "Dina can't") + a solid "+ Add" pill. Without href (started event)
                        it is a plain dashed row that says nobody came.
@@ -27,8 +27,9 @@
     } else {
         $assignment = $seat->assignment;
         $isGuest = $assignment?->isGuest() ?? false;
+        $auto = $assignment?->isAutoAccepted() ?? false;
         [$look, $icon, $word] = match (true) {
-            $seat->state === \App\Support\Seat::YES => ['is-yes', 'check', __('terms.board.seat_yes')],
+            $seat->state === \App\Support\Seat::YES => ['is-yes', 'check', $auto ? __('terms.board.seat_accepted') : __('terms.board.seat_yes')],
             $assignment?->status === \App\Enums\DutyStatus::SwapRequested => ['is-wait', 'clock', __('terms.board.seat_cover')],
             $assignment && $assignment->user_id && ! $assignment->notified_at => ['is-new', null, __('terms.board.seat_not_sent')],
             default => ['is-wait', 'clock', __('terms.board.seat_waiting')],
@@ -37,6 +38,7 @@
 
         if ($openable) {
             $sheetLine = match (true) {
+                $auto => __('roster.seat.auto').($assignment->notified_at ? '' : ' '.__('roster.seat.not_told')),
                 $seat->state === \App\Support\Seat::YES => __('roster.seat.said_yes'),
                 $assignment->status === \App\Enums\DutyStatus::SwapRequested => __('roster.seat.cover'),
                 $assignment->user_id !== null && ! $assignment->notified_at => __('roster.seat.not_told'),

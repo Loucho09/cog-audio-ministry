@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CoverApprovalController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\EquipmentScannerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PhonePushController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\RosterEventController;
@@ -108,11 +110,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/e/{item:qr_token}/return', [EquipmentScanController::class, 'return'])->middleware('throttle:20,1')->name('equipment.return');
 });
 
+// The Android app opens this page to connect its duty alarm. What the app itself calls is in routes/app.php.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/alarm/connect', [AlarmConnectController::class, 'show'])->name('alarm.connect');
+    Route::post('/alarm/connect', [AlarmConnectController::class, 'store'])->middleware('throttle:10,1,alarm-connect')->name('alarm.connect.store');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/live', [NotificationController::class, 'live'])->middleware('throttle:live-notices')->name('notifications.live');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1,notices')->name('notifications.read-all');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->middleware('throttle:30,1,notices')->name('notifications.read');
+    Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->middleware('throttle:30,1,notices')->name('notifications.open');
+    Route::post('/phone-push', [PhonePushController::class, 'store'])->middleware('throttle:10,1,phone-push')->name('phone-push.store');
+    Route::delete('/phone-push', [PhonePushController::class, 'destroy'])->middleware('throttle:10,1,phone-push')->name('phone-push.destroy');
+    Route::post('/phone-push/test', [PhonePushController::class, 'test'])->middleware('throttle:5,1,phone-push-test')->name('phone-push.test');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
