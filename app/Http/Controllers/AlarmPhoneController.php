@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DutyAlarm;
+use App\Support\AndroidApp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,7 +22,8 @@ class AlarmPhoneController extends Controller
 
     public function duties(Request $request): JsonResponse
     {
-        return response()->json($this->alarm->duties((string) $request->bearerToken()));
+        // latest_version: newest versionCode, so the app can say there is a newer one. 0 = unknown.
+        return response()->json([...$this->alarm->duties((string) $request->bearerToken()), 'latest_version' => AndroidApp::latestVersion()]);
     }
 
     public function destroy(Request $request): JsonResponse

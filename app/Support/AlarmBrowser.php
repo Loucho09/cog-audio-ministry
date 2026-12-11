@@ -29,6 +29,12 @@ final class AlarmBrowser
         return $id;
     }
 
+    /** Is the app on this phone connected for this person? */
+    public function isConnectedFor(User $user): bool
+    {
+        return ($id = $this->id()) !== null && $this->alarm->isConnected($user, $id);
+    }
+
     /** Remove this browser's alarm phone, whoever connected it. The cookie goes last: if this fails, the next sign-in or sign-out tries again. */
     public function turnOff(): void
     {

@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.annotation.IdRes
 import online.cogaudioministry.app.R
 import online.cogaudioministry.app.Words
 
@@ -52,11 +53,19 @@ class RingingActivity : Activity() {
         list.removeAllViews()
         for (line in Words(this).lines(ringing)) {
             val row = layoutInflater.inflate(R.layout.ringing_row, list, false)
-            row.findViewById<TextView>(R.id.row_title).text = line.title
-            row.findViewById<TextView>(R.id.row_detail).text = line.details.joinToString("\n")
+            row.say(R.id.row_time, line.time)
+            row.say(R.id.row_service, line.service)
+            row.say(R.id.row_duty, line.duty)
+            row.say(R.id.row_arrive, line.arrive)
+            row.say(R.id.row_place, line.place)
             list.addView(row)
         }
         findViewById<View>(R.id.snooze).visibility =
             if (ringing is Ringing.Duties && ringing.canSnooze) View.VISIBLE else View.GONE
+    }
+
+    private fun View.say(@IdRes id: Int, text: String) = findViewById<TextView>(id).let {
+        it.text = text
+        it.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 }

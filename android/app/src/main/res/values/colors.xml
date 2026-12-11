@@ -5,12 +5,10 @@
     <color name="site_background">#E4E8ED</color>
     <color name="site_background_dark">#0B1120</color>
 
-    <!-- The app's own screens. Dark: values-night. -->
+    <!-- The app's own screens, drawn like the site's Settings page: cards are a line (text at 30%), the main button is filled with the text color. Dark: values-night. -->
     <color name="background">@color/site_background</color>
-    <color name="surface">#F3F5F8</color>
-    <color name="line">#C3CBD6</color>
+    <color name="line">#4D0F172A</color>
     <color name="text">#0F172A</color>
     <color name="muted">#475569</color>
     <color name="accent">#0369A1</color>
-    <color name="on_accent">#FFFFFF</color>
 </resources>

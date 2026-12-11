@@ -24,7 +24,7 @@ test('the page asks first, and only the button connects', function () {
     $user = alarmMember(['name' => 'Ana Reyes']);
 
     $this->actingAs($user)->get(route('alarm.connect', ['challenge' => challengeFor()]))->assertOk()
-        ->assertSee('Connect this phone?')->assertSee('You are signed in as Ana Reyes.')
+        ->assertSee('Connect this phone?')->assertSee('You are signed in as Ana Reyes')
         ->assertSee('name="challenge" value="'.challengeFor().'"', false)
         ->assertDontSee('intent:', false)
         ->assertCookieMissing(AlarmBrowser::COOKIE);
@@ -77,6 +77,19 @@ test('the pages speak the member\'s language', function () {
     $this->actingAs($user)->get(route('alarm.connect', ['challenge' => challengeFor()]))->assertSee('Ikonekta ang phone na ito?');
     $this->get(route('alarm.connect'))->assertSee('Buksan ito mula sa app');
     $this->post(route('alarm.connect.store'), ['challenge' => challengeFor()])->assertSee('Isang hakbang na lang');
+});
+
+test('a name that ends with a dot does not get a second one', function (string $locale, string $line) {
+    $user = alarmMember(['name' => 'Rey Cruz Jr.']);
+    $user->forceFill(['locale' => $locale])->save();
+
+    $this->actingAs($user)->get(route('alarm.connect', ['challenge' => challengeFor()]))->assertSee($line)->assertDontSee('Jr..');
+})->with([['en', 'You are signed in as Rey Cruz Jr.'], ['tl', 'Naka-sign in ka bilang Rey Cruz Jr.']]);
+
+test('the page with the code has a way home, and the link knows where to go after the app', function () {
+    $this->actingAs(alarmMember())->post(route('alarm.connect.store'), ['challenge' => challengeFor()])
+        ->assertSee('data-leave-to="'.route('dashboard').'"', false)
+        ->assertSee('<a href="'.route('dashboard').'" class="ov-link ov-more">Go to home</a>', false);
 });
 
 test('a guest signs in first and then comes back to the question', function () {

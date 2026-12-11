@@ -155,6 +155,12 @@ class DutyAlarm
         $this->connected($key)->delete();
     }
 
+    /** Did this person connect the app in this browser? A code that was not used yet does not count. */
+    public function isConnected(User $user, #[SensitiveParameter] string $browser): bool
+    {
+        return $this->ofBrowser($browser)->where('user_id', $user->getKey())->whereNotNull('key_hash')->exists();
+    }
+
     /** Remove every phone of this person, and every code that was not used yet. */
     public function turnOffAll(User $user): void
     {

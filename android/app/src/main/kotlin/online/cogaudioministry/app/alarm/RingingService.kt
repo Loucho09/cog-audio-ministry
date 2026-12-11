@@ -171,7 +171,9 @@ class RingingService : Service() {
             .setFullScreenIntent(screen, true)
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    (listOf(lines.first().detail) + lines.drop(1).map { "${it.title}. ${it.detail}" }).joinToString("\n"),
+                    // The first one's title is above this already.
+                    lines.flatMapIndexed { index, line -> listOf(if (index == 0) "" else line.title, line.detail, line.shortPlace) }
+                        .filter { it.isNotEmpty() }.joinToString("\n"),
                 ),
             )
             .addAction(0, words.text(R.string.ringing_stop), tap(stop(this), 1))

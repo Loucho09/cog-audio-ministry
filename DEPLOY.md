@@ -151,6 +151,8 @@ No secrets here. Fill the real values only on the server.
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | the two push keys | Turns on phone messages. See "Phone messages" below. The private key is a secret. |
 | `VAPID_SUBJECT` | empty, or `mailto:` and the ministry email | Contact for the push services. Empty uses `APP_URL`, which must then be `https`. |
 | `ANDROID_CERT_SHA256` | empty until the app's signing key exists | Fingerprint of the Android app's signing key. See "Android app" below. Not a secret. |
+| `ANDROID_DOWNLOAD_URL` | empty until the app file is online | Where members download the app. Must start with `https://`. Empty hides the install steps. |
+| `ANDROID_VERSION` | empty until the app file is online | `versionCode` of that file: a whole number. A higher number than on a phone makes the app say there is a newer version. |
 | `SEED_DEMO` | leave unset | Only `true` for demo data. Never live. |
 | `MINISTRY_*` | see below | Contact details and flags. |
 
@@ -212,6 +214,19 @@ The app gets a member's next duties from this site, so it can ring before them.
 1. Run `php artisan migrate --force` (new table `alarm_phones`). Nothing else is needed for the server part.
 2. When the signing key exists, set `ANDROID_CERT_SHA256` to its SHA-256 fingerprint: 32 pairs with colons, like `AA:BB:...`. Print it with `keytool -list -v -keystore <file>`. Use commas for more than one. Then deploy (or run `php artisan optimize` again).
 3. Open `https://<your-domain>/.well-known/assetlinks.json`. It must show the fingerprint. "Not found" means the value is empty or not written correctly.
+
+**Giving out the app, or a new version**
+
+1. In `android/app/build.gradle.kts` raise `versionCode` by 1 and set `versionName`. Build the release file and sign it with the same key as always. With another key, phones refuse the update.
+2. Upload the signed APK to a place that opens without signing in, over `https`. Give every version its own file name, so nobody gets an old copy from a cache.
+3. Open the address on a phone. It must download the file.
+4. Only then set `ANDROID_DOWNLOAD_URL` to that address and `ANDROID_VERSION` to the `versionCode` of the file, both together. Then deploy (or run `php artisan optimize` again).
+5. Check: Settings on an Android phone, signed in as a member, shows "Duty alarm" with the download button. Connected phones with an older app say "There is a newer version" after they ask the site for duties, within a few hours or when the alarm screen opens.
+
+- Never set a higher `ANDROID_VERSION` before the file is there: the app would send members to the old file.
+- To stop giving out the app, empty both. Connected phones keep ringing.
+
+Good to know:
 
 - The fingerprint is public. The signing key and its password are secrets: never in the repo or on the server.
 - Without the fingerprint the app still works, but it shows an address bar.

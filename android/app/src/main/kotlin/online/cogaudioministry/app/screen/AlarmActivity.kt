@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -19,10 +20,12 @@ import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.Switch
 import android.widget.TextView
+import androidx.annotation.StringRes
 import online.cogaudioministry.app.R
 import online.cogaudioministry.app.Words
 import online.cogaudioministry.app.alarm.RingingActivity
 import online.cogaudioministry.app.alarm.RingingService
+import online.cogaudioministry.app.alarm.byService
 import online.cogaudioministry.app.duty.AlarmState
 import online.cogaudioministry.app.duty.DutyAlarm
 import online.cogaudioministry.app.duty.Early
@@ -113,7 +116,7 @@ class AlarmActivity : Activity() {
         findViewById<TextView>(R.id.next_time).text =
             state.next?.let(words::time) ?: getString(if (state.hasDuties) R.string.next_none else R.string.next_unknown)
         findViewById<TextView>(R.id.next_duties).showOrHide(
-            state.next?.duties?.joinToString("\n") { duty -> listOf(duty.service, duty.duty).filter { it.isNotEmpty() }.joinToString(", ") },
+            state.next?.duties?.byService()?.joinToString("\n") { call -> (listOf(call.service) + call.duties).filter { it.isNotEmpty() }.joinToString(", ") },
         )
         findViewById<View>(R.id.other_zone).visibility = if (state.next?.let(::isElsewhere) == true) View.VISIBLE else View.GONE
         say(
@@ -125,7 +128,7 @@ class AlarmActivity : Activity() {
                 AlarmState.Step.DISCONNECTED -> getString(R.string.step_disconnected)
             },
         )
-        showMissing(state.on)
+        showNotices(state)
     }
 
     /** Is this phone's clock in another time zone than the services? */
@@ -139,16 +142,32 @@ class AlarmActivity : Activity() {
         visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 
-    /** One card for everything the phone does not allow, each with the way to fix it. */
-    private fun showMissing(on: Boolean) {
-        val list = findViewById<ViewGroup>(R.id.missing)
+    private class Notice(@param:StringRes val text: Int, @param:StringRes val button: Int, val pages: List<Intent>)
+
+    /** A card for everything that keeps the alarm from ringing, and one for a newer version, each with its button. */
+    private fun showNotices(state: AlarmState) {
+        val list = findViewById<ViewGroup>(R.id.notices)
         list.removeAllViews()
-        if (!on) return
-        for ((text, settings) in missing()) {
-            val row = layoutInflater.inflate(R.layout.missing_row, list, false)
-            row.findViewById<TextView>(R.id.missing_text).setText(text)
-            row.findViewById<Button>(R.id.missing_fix).setOnClickListener { openFirst(settings, appSettings()) }
+        for (notice in notices(state)) {
+            val row = layoutInflater.inflate(R.layout.notice_row, list, false)
+            row.findViewById<TextView>(R.id.notice_text).setText(notice.text)
+            row.findViewById<Button>(R.id.notice_button).apply {
+                setText(notice.button)
+                setOnClickListener { openFirst(*notice.pages.toTypedArray()) }
+            }
             list.addView(row)
+        }
+    }
+
+    private fun notices(state: AlarmState): List<Notice> = buildList {
+        if (state.on) {
+            if (getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
+                add(Notice(R.string.missing_volume, R.string.missing_volume_fix, listOf(Intent(Settings.ACTION_SOUND_SETTINGS), Intent(Settings.ACTION_SETTINGS))))
+            }
+            missing().mapTo(this) { (text, settings) -> Notice(text, R.string.missing_fix, listOf(settings, appSettings())) }
+        }
+        if (state.newVersion) {
+            add(Notice(R.string.new_version, R.string.new_version_get, listOf(SiteActivity.open(this@AlarmActivity, alarm.downloadPage))))
         }
     }
 

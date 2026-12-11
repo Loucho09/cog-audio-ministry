@@ -28,11 +28,17 @@
     <string name="missing_notifications">Notifications are off. Without them you do not see the alarm or the Stop button.</string>
     <string name="missing_alarms">Alarms are off for this app, so it cannot ring.</string>
     <string name="missing_full_screen">Full screen is off, so the alarm does not fill a locked screen. It still sounds.</string>
+    <string name="missing_volume">The alarm sound of this phone is off, so you will not hear the duty alarm. Turn up the alarm volume, or turn off Do Not Disturb.</string>
+    <string name="missing_volume_fix">Open sound settings</string>
     <string name="missing_fix">Open settings</string>
 
+    <!-- Shown when the site has a newer app -->
+    <string name="new_version">There is a newer version of this app.</string>
+    <string name="new_version_get">Get the new version</string>
+
     <!-- When it rings -->
-    <string name="ringing_duty">Duty: %1$s.</string>
-    <string name="ringing_arrive">Arrive by %1$s.</string>
+    <string name="ringing_duty">Duty: %1$s</string>
+    <string name="ringing_arrive">Arrive by %1$s</string>
     <string name="ringing_stop">Stop</string>
     <string name="ringing_snooze">Snooze 10 minutes</string>
     <string name="ringing_test">Test alarm</string>
