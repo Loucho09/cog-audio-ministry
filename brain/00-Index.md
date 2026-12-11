@@ -128,6 +128,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[team-section-shows-itself]]: `MINISTRY_SHOW_TEAM` removed; the Team section shows when someone is featured and published (approved 2026-12-11)
 - [[package-flysystem-s3]]: league/flysystem-aws-s3-v3 added so photos can live in a Laravel Cloud bucket (2026-12-11)
 - [[regular-volunteers-decisions]]: same duty every week (no turns), regular duties set on the member's page, members still reply per date, month creation stays manual (2026-12-11)
+- [[phone-push-decisions]]: phone messages: web first then Android app with 2-hour alarm, webpush package approved, one switch per phone, Google developer account facts (2026-12-11)
 
 ## Features
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
@@ -194,6 +195,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[member-phone]]: optional Philippine contact number on the account, visible to branch admin and super-admin, view-only in `/admin` (Phase 7 post-launch, done 2026-12-09 on `feature/member-phone`, browser-checked, PR #4 open: https://github.com/Loucho09/cog-audio-ministry/pull/4, not merged (owner merges); decision [[member-phone-contact-only]])
 - [[team-and-photo-fix]]: Team section shows itself when someone is featured and published; photos on a bucket via `PHOTO_DISK` (Phase 7 post-launch fix, built and reviewed 2026-12-11 on `fix/team-and-photos`, committed; Owner merge and Laravel Cloud bucket pending)
 - [[regular-volunteers]]: a member is set once as a regular for a weekly service and duty; new services fill themselves and get one batch message (Phase 7 post-launch UX, built and reviewed 2026-12-11 on `feature/regular-volunteers`, on top of `fix/team-and-photos`; owner check pending; decisions [[regular-volunteers-decisions]])
+- [[phone-push]]: phone messages step 1: bell messages also go to the phone (web push, iPhone home-screen steps, one switch per phone) (Phase 7 post-launch, built and reviewed 2026-12-11 on `feature/phone-push`; real phone test on the live site pending; decisions [[phone-push-decisions]])
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

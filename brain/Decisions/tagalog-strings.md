@@ -54,3 +54,12 @@ Also in `lang/tl/` with the same marker and not listed above: `settings.php` lin
   - `outro`: "Pakibuksan ang dashboard mo para tanggapin o tanggihan ang bawat isa."
 - `lang/tl/terms.php` `notice.first_duty`: "Una: :duty" (bell line, first duty)
 - `lang/tl/terms.php` `notice.more_duties`: "at :count pa" (bell line, count of the rest)
+
+### Added 2026-12-11 (phone messages) - TODO owner check
+See [[phone-push]] and [[phone-push-decisions]]. Every line in `lang/tl/phone_push.php` is marked `TODO owner check`. Grouped:
+- Offer card (`offer`): title "Tumanggap ng mga mensahe tungkol sa duty sa phone na ito", hint about seeing duties and reminders with the site closed.
+- iPhone steps (`install`): title for iPhone, Share / Add to Home Screen step, open-from-home-screen step, "I-tap ang "I-on"" step, iOS 16.4 note.
+- Buttons (`turn_on`, `turning_on`, `turn_off`, `turning_off`, `later`): "I-on", "Ino-on…", "I-off", "Ino-off…", "Hindi muna".
+- Settings card (`settings`): heading "Ang phone na ito", intro (bell messages can show on this phone; emails unchanged), label, checking, on, off, blocked, unsupported, no-JavaScript note.
+- Status messages: `now_on`, `now_off`, `not_allowed` (tap "I-on" again, then "Allow"), `blocked` (allow in browser settings), `unsupported` (try Chrome on Android or Safari on iPhone), `failed`, `too_many` (wait one minute).
+- Test message (`test`): send button, sending, sent, not sent, phone is off, and the test message title "Gumagana!" and body.
