@@ -106,6 +106,14 @@ return [
     // TODO: owner to confirm the real ministry list
     'host_ministries' => ['Youth', "Women's", "Men's", 'Kids', 'Music', 'Other'],
 
+    // The COG Audio Android app (App\Support\AndroidApp). The package name can never change.
+    // cert_sha256: SHA-256 fingerprint of the signing key, more than one with commas. Empty = /.well-known/assetlinks.json is a 404.
+    'android' => [
+        'package' => 'online.cogaudioministry.app',
+        'scheme' => 'cogaudio',
+        'cert_sha256' => env('ANDROID_CERT_SHA256'),
+    ],
+
     // Proxies to trust (X-Forwarded-*): '*' or comma-separated IPs. Empty = trust none. Applied in AppServiceProvider.
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 

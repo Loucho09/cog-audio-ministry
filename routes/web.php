@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CoverApprovalController;
@@ -107,6 +108,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/e/{item:qr_token}', [EquipmentScanController::class, 'show'])->name('equipment.scan');
     Route::post('/e/{item:qr_token}/borrow', [EquipmentScanController::class, 'borrow'])->middleware('throttle:20,1')->name('equipment.borrow');
     Route::post('/e/{item:qr_token}/return', [EquipmentScanController::class, 'return'])->middleware('throttle:20,1')->name('equipment.return');
+});
+
+// The Android app opens this page to connect its duty alarm. What the app itself calls is in routes/app.php.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/alarm/connect', [AlarmConnectController::class, 'show'])->name('alarm.connect');
+    Route::post('/alarm/connect', [AlarmConnectController::class, 'store'])->middleware('throttle:10,1,alarm-connect')->name('alarm.connect.store');
 });
 
 Route::middleware('auth')->group(function () {

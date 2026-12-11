@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Notifications\QueuedResetPassword;
 use App\Services\AccountSecurity;
 use App\Services\AccountSettings;
+use App\Services\DutyAlarm;
 use App\Services\PhonePush;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -41,6 +42,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         static::updated(function (User $user) {
             if ($user->wasChanged('password')) {
                 self::forgetResetTokens($user->email);
+                // The duty alarm goes first and on its own, so trouble with one never stops the other.
+                rescue(fn () => app(DutyAlarm::class)->turnOffAll($user));
                 // Any password change (settings, reset, temporary one from an admin) turns phone messages off everywhere.
                 app(PhonePush::class)->turnOffAll($user);
             }
