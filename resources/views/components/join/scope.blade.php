@@ -36,6 +36,7 @@
         'old' => $old,
         // Invite link code (?ref=...), checked on the server (App\Support\Referral).
         'ref' => \Illuminate\Support\Str::limit((string) old('ref', is_string(request('ref')) ? request('ref') : ''), 32, ''),
+        'invitersUrl' => route('join.inviters'),
         'serverErrors' => collect($errors->messages())->map(fn ($messages) => $messages[0])->all(),
     ];
 @endphp

@@ -68,6 +68,7 @@ const blank = () => ({
     experience: '',
     message: '',
     heard_from: '',
+    inviter_id: '',
     consent: false,
     website: '',
 });
@@ -84,6 +85,12 @@ export default (config) => {
         step: 1,
         done: false,
         submitting: false,
+        // "Who invited you?" search (optional; hidden when an invite link is used).
+        hasInviteLink: Boolean(config.ref),
+        inviterQuery: '',
+        inviterLabel: '',
+        inviterResults: [],
+        inviterTimer: null,
         firstName: '',
         phone: '',
         formError: '',
@@ -349,6 +356,40 @@ export default (config) => {
         },
 
         // ---- keyboard and viewport ----
+
+        /** Matches after 2 letters, a short pause after typing. Only short names come back from the server. */
+        findInviters() {
+            clearTimeout(this.inviterTimer);
+            this.data.inviter_id = '';
+            this.inviterLabel = '';
+            const q = this.inviterQuery.trim();
+            if (q.length < 2 || !config.invitersUrl) {
+                this.inviterResults = [];
+                return;
+            }
+            this.inviterTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`${config.invitersUrl}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+                    this.inviterResults = response.ok ? ((await response.json()).results ?? []) : [];
+                } catch (e) {
+                    this.inviterResults = [];
+                }
+            }, 250);
+        },
+
+        pickInviter(person) {
+            this.data.inviter_id = String(person.id);
+            this.inviterLabel = person.label;
+            this.inviterQuery = person.label;
+            this.inviterResults = [];
+        },
+
+        clearInviter() {
+            this.data.inviter_id = '';
+            this.inviterLabel = '';
+            this.inviterQuery = '';
+            this.inviterResults = [];
+        },
 
         /** Sizes the overlay to the visual viewport and keeps the focused field inside the scrolling body. */
         fit() {
@@ -670,6 +711,7 @@ export default (config) => {
                         consent: this.data.consent,
                         website: this.data.website,
                         ref: config.ref || '',
+                        inviter_id: config.ref ? null : this.data.inviter_id || null,
                     }),
                 });
 
