@@ -8,6 +8,7 @@
         $announcements->isNotEmpty() ? 'notices' : null,
         'churches', 'gallery',
         $teamMembers->isNotEmpty() ? 'team' : null,
+        $memberStories->isNotEmpty() ? 'stories' : null,
         'praise', 'join', 'contact',
     ]));
     $n = fn (string $key) => str_pad((string) (array_search($key, $numbered, true) + 1), 2, '0', STR_PAD_LEFT);
@@ -41,6 +42,7 @@
     <x-immersive.churches :n="$n('churches')" :churches="$churches" />
     <x-immersive.gallery :n="$n('gallery')" :images="$galleryImages" />
     <x-immersive.team :n="$n('team')" :members="$teamMembers" />
+    <x-immersive.stories :n="$n('stories')" :stories="$memberStories" />
 
     <x-immersive.chapter id="praise" name="His praise" shape="10" labelledby="praise-title">
         <span class="imm-k imm-mono">{{ $n('praise') }} &middot; Why we do it</span>
