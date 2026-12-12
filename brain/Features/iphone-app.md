@@ -1,0 +1,61 @@
+# Phone app step 3: iPhone app (install link, like the Android APK)
+Status: in progress: slice 1 (proof) built 2026-12-12 on `feature/iphone-app`, waiting for the first GitHub Mac run; approved by the owner 2026-12-12
+Phase: 7 (post-launch feature)
+Goal: iPhone members install a COG Audio app from one link, without the App Store, the same way Android members install the APK. It opens the site and rings like an alarm before their duty.
+Users: member (admins can use it too)
+Related: [[android-app]], [[phone-push]], [[android-developer-verification]]
+
+## Approaches
+1. **Ad Hoc install link (picked by the owner, 2026-12-12).** Paid Apple Developer account ($99 a year). Each iPhone is registered first (up to 100 iPhones a year), then one link installs the app. No App Store, no Apple review.
+2. TestFlight: up to 10,000 people, but builds expire after 90 days and Apple reviews them; an app that is mostly the website may be refused.
+3. Home screen web app only (free): push works on iOS 16.4+, but no loud alarm and not an "installed app".
+Sideloading a file like an APK is not possible on iPhone outside the EU.
+
+## What members see
+- Website full screen inside the app (opens on login, like Android), sign-in kept.
+- Alarm screen like Android: on/off, ring 2 h / 1 h / 30 min early, next alarm, test button.
+- The alarm uses Apple's AlarmKit (iOS 26 and later): it rings on silent and shows on the lock screen with Stop and Snooze. On older iPhones the alarm part is hidden and the app says to update iOS.
+
+## Rules
+Same alarm rules as [[android-app]] (accepted duties only, 30 days kept on the phone, same-start duties ring once, rings offline). Differences come from iOS:
+- iOS does not run apps every few hours on request. Times refresh when the app opens and when iOS allows a background refresh; members should open the app now and then. A duty given after the last refresh has no alarm (bell and email still come).
+- The check "is the duty still there?" right before ringing is not possible on iPhone: a removed duty rings until the app next refreshes.
+
+## Server
+- Reuse `App\Services\DutyAlarm` and `/app/pair`, `/app/duties`, `DELETE /app/phone` unchanged.
+- `/alarm/connect` hands the code to the iPhone app as well (a `cogaudio://` link the app catches); today it only builds the Android link (`AndroidApp::connectUrl`).
+- `/.well-known/apple-app-site-association` only if needed for links; not planned.
+- New config: `IOS_INSTALL_URL` (https only), `IOS_VERSION`. Settings > "This phone" shows "Download the app" on iPhones when it is set.
+
+## The app
+- Swift + SwiftUI, in `ios/` in this repo. iOS 17 and later for the website; alarm needs iOS 26. App id `online.cogaudioministry.app`.
+- Website in a WKWebView (iPhone has no TWA). No outside libraries.
+- Built on a Mac. Owner has none: build on a GitHub Actions macOS runner (free for this public repo). Needs the owner's OK for a new workflow file.
+- Signing certificate and Ad Hoc profile come from the owner's Apple account, stored only as GitHub Actions secrets, never in the repo or chat.
+- Install link: an `itms-services://` link on the site pointing to a small `manifest.plist` over https; the `.ipa` file is on a GitHub release, like the APK.
+
+## Out of scope (v1)
+- Phone messages (push) inside the iPhone app. Web push does not work inside an app's web view; native push needs Apple's push service on the server (an extra package). iPhone members keep push through the home screen web app for now. v2 if wanted.
+- App Store, TestFlight, iPad layout, own alarm sounds.
+
+## Slices
+1. **Proof first** (CI build for the simulator, no Apple account needed): app opens the live site, keeps sign-in, one test alarm with AlarmKit. If AlarmKit cannot ring on silent, stop and tell the owner.
+2. Server: iPhone connect link, `IOS_INSTALL_URL`/`IOS_VERSION`, install steps for iPhone in Settings and a public `/app` page, tests.
+3. App: connect, keep and refresh alarm times, alarm screen, Stop, Snooze. Unit tests for the time rules.
+4. Signed Ad Hoc build in CI with the owner's secrets, `.ipa` + `manifest.plist` on a release, install guide `ios/RELEASE.md`.
+5. Review, full tests, brain. Then the owner's real-iPhone test.
+
+## Owner steps
+- Join the Apple Developer Program ($99 a year, Apple ID with two-factor, ID check). Individual is enough; an organization needs a D-U-N-S number.
+- Collect each member's iPhone device ID (UDID) and add it in the Apple account (up to 100 a year). Each new iPhone means a new build.
+- Make the signing certificate and Ad Hoc profile (I will guide), add them as GitHub secrets yourself.
+- Renew yearly: if the account lapses, the app stops opening.
+- Tell how many iPhone members there are.
+
+## As built: proof (slice 1, 2026-12-12)
+- App in `ios/`: SwiftUI, WKWebView opening https://cogaudioministry.online/login. Cookies kept. Our https host stays inside the app; other links open outside. User agent adds `COGAudioApp-iOS/1` (for slice 2).
+- "Test alarm in 20 seconds" button, shown only when the app starts with `-proof`. Uses AlarmKit (iOS 26+).
+- UI tests on a simulator take screenshots: login page, permission, alarm set, alarm ringing.
+- `.github/workflows/ios.yml` builds on GitHub's `macos-26` runner. It makes the Xcode project with XcodeGen from `ios/project.yml`. No signing, no secrets. Screenshots are in the run's "iphone-proof" download. See [[iphone-build-on-github-mac]].
+- Not proven yet: anything at all, until the owner pushes the branch and the run passes.
+- "Rings on silent" is not checked here. A simulator has no silent switch. Owner checks it on a real iPhone after the Apple account (slice 4).
