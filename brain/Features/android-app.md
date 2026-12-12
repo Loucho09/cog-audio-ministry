@@ -265,6 +265,7 @@ Owner approved. Branch `feature/app-login-start`. Verification choice: [[android
 - Partial: `resources/views/partials/app-shell-detect.blade.php`. Included in `components/immersive/layout.blade.php` with redirect, and in `layouts/guest-immersive.blade.php` without redirect (login, forgot, reset only mark the app tab).
 - App detection: display-mode standalone (not fullscreen: F11 in a normal browser would match), or referrer `android-app://`. Remembered in sessionStorage `cog-in-app` (per tab, never leaks to the phone's normal Chrome).
 - Inside the app, `<html>` gets the class `in-app`; anything marked `data-app-hide` is hidden. Used for the "Home" button at the top of the login pages (2026-12-12, owner request). The website keeps it.
+- The login page "Apply" link goes to `/join` (not `/#join`), so it works inside the app too (2026-12-12).
 - No redirect for signed-in users, or during the admin "View site" preview, so admins can still preview the homepage in the app.
 - Normal browsers unchanged. No new APK; ships with the next web deploy.
 - Tests: `tests/Feature/AppShellHomeRedirectTest.php`.
