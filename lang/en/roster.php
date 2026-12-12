@@ -345,4 +345,18 @@ return [
         'body' => 'Every service you help with lets people hear clearly and worship freely. Thank you for your faithful work on the audio team.',
         'message' => 'You have served :count times. Thank you for your faithful work on the audio team!',
     ],
+    'recruiting' => [
+        'title' => 'Recruiting',
+        'note' => 'Join applications sent in this period.',
+        'summary' => ':total applied · :approved approved · :rejected not this time · :pending waiting',
+        'rate' => ':rate% of reviewed applications were approved',
+        'by_month' => 'Applications by month',
+        'heard' => 'How they heard about us',
+        'inviters' => 'Who invited the most',
+        'inviter_row' => ':count invited · :approved approved',
+        'no_inviters' => 'Nobody used an invite yet in this period.',
+        'not_answered' => 'Did not say',
+        'removed_member' => 'A removed member',
+        'empty' => 'No applications in this period.',
+    ],
 ];

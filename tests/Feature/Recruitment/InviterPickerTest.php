@@ -7,6 +7,7 @@ use App\Support\Referral;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Symfony\Component\Process\Process;
 
 beforeEach(function () {
     RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
@@ -63,4 +64,14 @@ it('lets an invite link win over the picker', function () {
 
 it('shows the picker on the last step of the join form', function () {
     $this->get(route('join.create'))->assertOk()->assertSee('Who invited you?')->assertSee('data-join-inviter', false);
+});
+
+it('remembers an invite link on the device for 30 days', function () {
+    $node = new Process(['node', '--test', base_path('tests/js/invite-memory.test.mjs')]);
+    $node->run();
+    if ($node->getExitCode() === 127 || str_contains($node->getErrorOutput(), 'not recognized')) {
+        $this->markTestSkipped('Node is not installed.');
+    }
+
+    expect($node->isSuccessful())->toBeTrue($node->getOutput().$node->getErrorOutput());
 });
