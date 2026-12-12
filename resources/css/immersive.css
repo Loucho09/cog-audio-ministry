@@ -2566,9 +2566,11 @@ html.dark .imm-login .imm-login-check input:checked {
     display: none;
 }
 
-.imm-app-h2 {
+/* ".imm" in front: the general ".imm h2" (big display heading) and ".imm a" (color: inherit) rules must not win here. */
+.imm .imm-app-h2 {
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.4;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--im-accent-text);
@@ -2592,9 +2594,10 @@ html.dark .imm-login .imm-login-check input:checked {
     color: var(--im-body);
 }
 
-.imm-app-btn {
+.imm .imm-app-btn {
     margin-top: 16px;
     text-decoration: none;
+    color: var(--im-btn-ink);
 }
 
 .imm-app-url {
