@@ -282,3 +282,9 @@
         width: 8rem;
     }
 }
+
+/* Small headings inside one card (Recruiting). */
+.rp .rp-subhead {
+    margin-top: 1rem;
+    font-weight: 600;
+}

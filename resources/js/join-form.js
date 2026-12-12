@@ -1,3 +1,4 @@
+import { forgetInvite, rememberInvite } from './invite-memory';
 import { lockScroll, unlockScroll } from './scroll-lock';
 
 /**
@@ -76,6 +77,8 @@ const blank = () => ({
 const coarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
 
 export default (config) => {
+    config.ref = rememberInvite(config.ref);
+
     return {
         sheet: config.sheet,
         roles: config.roles,
@@ -733,6 +736,7 @@ export default (config) => {
                     this.done = true;
                     this.resumed = false;
                     this.clearDraft();
+                    if (!body.preview) forgetInvite();
                     // Admin "View site" preview: the server saved nothing; say so (toast in the preview banner).
                     if (body.preview) window.dispatchEvent(new CustomEvent('site-toast', { detail: body.message }));
                     this.$nextTick(() => this.$refs.success?.focus());

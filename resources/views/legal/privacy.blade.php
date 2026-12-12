@@ -7,7 +7,7 @@
         <h1 class="mt-6 text-3xl font-extrabold tracking-tight text-text">Privacy notice</h1>
 
         <h2 class="mt-8 text-xl font-bold text-text">What we collect</h2>
-        <p class="mt-2">When you apply to join, we keep the details you type in the form: your name, email, mobile number, Facebook profile link, church branch, age, the roles you are interested in and your message. Members also keep their own account details and duty schedule here.</p>
+        <p class="mt-2">When you apply to join, we keep the details you type in the form: your name, email, mobile number, Facebook profile link, church branch, age, the roles you are interested in and your message. Members also keep their own account details and duty schedule here. If you open a member's invite link, your browser remembers it for 30 days so they are credited if you apply later. It stays on your device and is cleared when you apply.</p>
 
         <h2 class="mt-8 text-xl font-bold text-text">Why we use it</h2>
         <p class="mt-2">We use your details only to review your application, contact you about serving in the audio ministry, and run the team's schedule. We do not sell your details or use them for advertising.</p>
