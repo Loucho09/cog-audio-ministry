@@ -4,6 +4,7 @@ namespace App\Filament\Resources\JoinApplications\Pages;
 
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Models\JoinApplication;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
@@ -17,6 +18,18 @@ class ListJoinApplications extends ListRecords
     public function getTitle(): string
     {
         return 'Join applications';
+    }
+
+    /** Printable poster with a QR code to /join, in the same look as the gear stickers. */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('joinPoster')
+                ->label(__('roster.poster.open'))
+                ->icon(Heroicon::OutlinedQrCode)
+                ->color('gray')
+                ->url(route('join.poster'), shouldOpenInNewTab: true),
+        ];
     }
 
     public function getDefaultActiveTab(): string|int|null

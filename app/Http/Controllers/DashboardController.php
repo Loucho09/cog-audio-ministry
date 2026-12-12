@@ -15,6 +15,7 @@ use App\Services\DutySwapService;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
 use App\Support\SetupChecklist;
+use App\Support\VolunteerPath;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -114,6 +115,8 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'setupDuty' => $setupDuty,
+            // Shown until all three steps are done (App\Support\VolunteerPath).
+            'volunteerPath' => VolunteerPath::isDone($user) ? null : VolunteerPath::steps($user),
             'setupChecks' => $setupDuty ? $checklist->checks($setupDuty->event) : collect(),
             'home' => $this->home->for($user),
             'availability' => $availability,

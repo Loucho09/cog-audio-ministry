@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
 use App\Support\PhilippinePhone;
+use App\Support\VolunteerPath;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -231,6 +232,25 @@ class UserResource extends Resource
         return $actor !== null && $record !== null
             && (filled($record->recovery_email) || filled($record->pending_recovery_email))
             && Gate::forUser($actor)->allows('clearRecoveryEmail', $record);
+    }
+
+    /** New volunteer path: tick the welcome talk or the shadowed service (App\Support\VolunteerPath). */
+    public static function pathStepAction(string $step): Action
+    {
+        $column = $step === 'welcome' ? 'welcomed_at' : 'shadowed_at';
+
+        return Action::make('pathStep'.ucfirst($step))
+            ->label(__('roster.path.mark_'.$step))
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->requiresConfirmation()
+            ->visible(fn (User $record) => $record->path_started_at !== null
+                && $record->{$column} === null
+                && Gate::allows('update', $record))
+            ->action(function (User $record) use ($step): void {
+                Gate::authorize('update', $record);
+                VolunteerPath::mark($record, $step);
+                Notification::make()->success()->title(__('roster.path.marked'))->send();
+            });
     }
 
     /** "Clear recovery email" (brain/Features/recovery-email.md). AccountSecurity::clear re-checks the policy and logs it. */
@@ -459,6 +479,14 @@ class UserResource extends Resource
             ->visible(fn () => ! static::canCreate() && JoinApplicationResource::canViewAny());
     }
 
+    /** "New volunteer: 1 of 3 steps" while a member is on the path; nothing otherwise. */
+    public static function pathLabel(User $record): ?string
+    {
+        $done = VolunteerPath::doneCount($record);
+
+        return $done === null || $done === count(VolunteerPath::STEPS) ? null : __('roster.path.progress', ['done' => $done]);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -476,6 +504,7 @@ class UserResource extends Resource
                         ['lg', __('security.admin.column').': '.self::recoveryLabel($record), 'md'],
                         ['xl', PhilippinePhone::format($record->phone), 'md'],
                         ['xl', __('terms.lists.joined', ['when' => $record->created_at?->diffForHumans()]), 'lg'],
+                        ['lg', self::pathLabel($record)],
                     ])
                     ->searchable(['name', 'email'])
                     ->sortable(),
@@ -541,6 +570,10 @@ class UserResource extends Resource
                     ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null)
                         ? $query->whereHas('roles', fn (Builder $q) => $q->where('name', $data['value']))
                         : $query),
+                Filter::make('new_volunteers')
+                    ->label(__('roster.path.filter'))
+                    ->toggle()
+                    ->query(fn (Builder $query) => VolunteerPath::inProgress($query)),
                 Filter::make('missing_recovery_email')
                     ->label(__('security.admin.filter_missing'))
                     ->toggle()
@@ -560,6 +593,8 @@ class UserResource extends Resource
                     self::temporaryPasswordAction(),
                     self::resendAction(),
                     self::clearRecoveryEmailAction(),
+                    self::pathStepAction('welcome'),
+                    self::pathStepAction('shadow'),
                 ])->tooltip('More actions'),
             ])
             ->toolbarActions([

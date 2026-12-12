@@ -114,7 +114,7 @@ class ServiceIcs
         return $first;
     }
 
-    private static function escape(string $text): string
+    public static function escape(string $text): string
     {
         return str_replace(
             ['\\', ';', ',', "\r\n", "\n", "\r"],
@@ -124,7 +124,7 @@ class ServiceIcs
     }
 
     /** Fold a content line to at most 75 octets, never splitting a UTF-8 character. */
-    private static function fold(string $line): string
+    public static function fold(string $line): string
     {
         if (strlen($line) <= 75) {
             return $line;
