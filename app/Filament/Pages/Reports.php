@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\User;
 use App\Services\DutyReport;
 use App\Services\QuietMembers;
+use App\Services\RecruitingReport;
 use App\Support\ReportFilter;
 use App\Support\SetupChecklist;
 use BackedEnum;
@@ -155,6 +156,7 @@ class Reports extends Page
             'members' => $filter ? $report->byMember($this->viewer(), $filter) : collect(),
             'dutyRoles' => $filter ? $report->byDutyRole($this->viewer(), $filter) : collect(),
             'quietMembers' => app(QuietMembers::class)->list($this->isSuperAdmin() ? ($this->branchId ?: null) : (int) $this->viewer()->branch_id),
+            'recruiting' => $filter ? app(RecruitingReport::class)->for($this->viewer(), $filter) : null,
             'setupReport' => $filter ? app(SetupChecklist::class)->report($this->viewer(), $filter) : collect(),
         ];
     }

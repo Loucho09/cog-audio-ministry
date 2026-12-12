@@ -189,6 +189,49 @@
                     </table>
                 @endif
             </section>
+            {{-- Recruiting: join applications in the period (App\Services\RecruitingReport). --}}
+            <section aria-labelledby="report-recruiting" data-report-card="recruiting" {!! $enter !!} class="ov-card">
+                <div class="ov-card-head">
+                    <div>
+                        <h2 id="report-recruiting" class="ov-title">{{ __('roster.recruiting.title') }}</h2>
+                        <p class="ov-note">{{ __('roster.recruiting.note') }}</p>
+                    </div>
+                </div>
+                @if (! $recruiting || $recruiting['total'] === 0)
+                    <p class="ov-empty">{{ __('roster.recruiting.empty') }}</p>
+                @else
+                    <p class="rp-name" data-recruiting-summary>{{ __('roster.recruiting.summary', ['total' => $recruiting['total'], 'approved' => $recruiting['approved'], 'rejected' => $recruiting['rejected'], 'pending' => $recruiting['pending']]) }}</p>
+                    @if ($recruiting['rate'] !== null)
+                        <p class="rp-sub" data-recruiting-rate>{{ __('roster.recruiting.rate', ['rate' => $recruiting['rate']]) }}</p>
+                    @endif
+
+                    <h3 class="ov-note rp-subhead">{{ __('roster.recruiting.by_month') }}</h3>
+                    <ul class="rp-list rp-list-always">
+                        @foreach ($recruiting['months'] as $row)
+                            <li><span class="rp-name">{{ $row['label'] }}</span><span class="rp-sub">{{ $row['count'] }}</span></li>
+                        @endforeach
+                    </ul>
+
+                    <h3 class="ov-note rp-subhead">{{ __('roster.recruiting.heard') }}</h3>
+                    <ul class="rp-list rp-list-always">
+                        @foreach ($recruiting['heard'] as $row)
+                            <li><span class="rp-name">{{ $row['label'] }}</span><span class="rp-sub">{{ $row['count'] }}</span></li>
+                        @endforeach
+                    </ul>
+
+                    <h3 class="ov-note rp-subhead">{{ __('roster.recruiting.inviters') }}</h3>
+                    @if ($recruiting['inviters']->isEmpty())
+                        <p class="ov-empty">{{ __('roster.recruiting.no_inviters') }}</p>
+                    @else
+                        <ul class="rp-list rp-list-always">
+                            @foreach ($recruiting['inviters'] as $row)
+                                <li data-recruiting-inviter><span class="rp-name">{{ $row['name'] }}</span><span class="rp-sub">{{ __('roster.recruiting.inviter_row', ['count' => $row['count'], 'approved' => $row['approved']]) }}</span></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                @endif
+            </section>
+
             {{-- Setup checklist: past services with people on duty, and the items nobody ticked (App\Support\SetupChecklist). --}}
             <section aria-labelledby="report-setup" data-report-card="setup" {!! $enter !!} class="ov-card">
                 <div class="ov-card-head">
