@@ -212,5 +212,29 @@
                 @endif
             </section>
         @endif
+        {{-- Members with no duty and no sign-in for 60 days, with a friendly message to send (App\Services\QuietMembers). Not tied to the period. --}}
+        <section aria-labelledby="report-quiet" data-report-card="quiet" {!! $enter !!} class="ov-card">
+            <div class="ov-card-head">
+                <div>
+                    <h2 id="report-quiet" class="ov-title">{{ __('roster.quiet.report_title') }}</h2>
+                    <p class="ov-note">{{ __('roster.quiet.report_note') }}</p>
+                </div>
+            </div>
+            @if ($quietMembers->isEmpty())
+                <p class="ov-empty">{{ __('roster.quiet.report_empty') }}</p>
+            @else
+                <ul class="rp-list rp-list-always">
+                    @foreach ($quietMembers as $member)
+                        @php $message = \App\Services\QuietMembers::message($member); @endphp
+                        <li data-quiet-member="{{ $member->id }}" x-data="{ copied: false }">
+                            <span class="rp-name">{{ $member->name }}</span>
+                            <span class="rp-sub">{{ $member->branch?->name }} · {{ $member->last_seen_at ? __('roster.quiet.last_seen', ['date' => $member->last_seen_at->timezone(config('app.timezone'))->format('M j, Y')]) : __('roster.quiet.never_seen') }}</span>
+                            <span class="rp-sub">{{ $message }}</span>
+                            <button type="button" class="ov-btn rp-download" x-on:click="navigator.clipboard?.writeText(@js($message)); copied = true" x-text="copied ? '✓' : @js(__('roster.quiet.copy'))">{{ __('roster.quiet.copy') }}</button>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
 </x-filament-panels::page>

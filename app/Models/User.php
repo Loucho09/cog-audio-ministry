@@ -196,6 +196,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'notification_prefs' => 'array',
             'recovery_email_verified_at' => 'datetime',
             'recovery_email_skipped_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 }
