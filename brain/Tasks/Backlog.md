@@ -9,9 +9,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - [ ] Test the app redirect on a phone: open the app signed out, tap the logo, expect login (see [[android-app]]).
 
 ## Needs owner: iPhone app (added 2026-12-12)
-- [ ] Push `feature/iphone-app` so the GitHub Mac runner builds the proof (see [[iphone-app]], [[iphone-build-on-github-mac]]).
-- [ ] Join the Apple Developer Program ($99 a year) before slice 4 (see [[iphone-app]]).
-- [ ] Count iPhone members (see [[iphone-app]])
+- [x] Push `feature/iphone-app` so the GitHub Mac runner builds the proof (slices 1-3 passed, 2026-12-12).
+- [ ] Parked (owner, 2026-12-12): Apple Developer Program ($99 a year) only when the native iPhone app is wanted; then slice 4 (see [[iphone-free-for-now]]).
+- [ ] Merge `feature/iphone-app` so `/app` and the login "Get the app" link go live (iPhone: free home screen steps).
 - [ ] Check the Tagalog in `lang/tl/get_app.php` and `lang/tl/alarm.php` (see [[iphone-app]])
 - [ ] Decide if `/app` should be shared in the members' group chat now (the Android download already works there) (see [[iphone-app]]).
 - [ ] Check the Tagalog in `ios/COGAudio/fil.lproj/Localizable.strings` (see [[iphone-app]]).

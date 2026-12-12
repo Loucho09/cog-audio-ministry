@@ -1,5 +1,5 @@
 # Phone app step 3: iPhone app (install link, like the Android APK)
-Status: in progress: slices 1-3 built on `feature/iphone-app` (2026-12-12); slice 3 not compiled yet (waits for a GitHub Mac run)
+Status: parked after slice 3 (2026-12-12). Owner decision: stay on the Android app; iPhone members use the free home screen web app for now (no Apple Developer account). Slices 1-3 built and passing on GitHub's Mac; slice 4 (signed install link) waits for the $99 account. See [[iphone-free-for-now]].
 Phase: 7 (post-launch feature)
 Goal: iPhone members install a COG Audio app from one link, without the App Store, the same way Android members install the APK. It opens the site and rings like an alarm before their duty.
 Users: member (admins can use it too)
