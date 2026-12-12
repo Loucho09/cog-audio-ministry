@@ -81,10 +81,10 @@ class RosterBoardController extends Controller
             return $this->run($request, function () use ($request, $event, $role, $members) {
                 $this->roster->assignMany($event, $role, $members, $request->user(), notify: false);
 
-                return __('terms.board.assigned_many', [
+                return trim(__('terms.board.assigned_many', [
                     'names' => $members->pluck('name')->join(', ', ' '.__('terms.board.and').' '),
                     'spot' => $role->name,
-                ]);
+                ]).' '.$this->board->trainingWarning($event, $role));
             });
         }
 
@@ -97,7 +97,7 @@ class RosterBoardController extends Controller
             $duty = $this->roster->assign($event, $role, $member, $request->user(), notify: false);
             $undo = ['undo_id' => $duty->id, 'undo_name' => $member->name, 'undo_role' => $role->name];
 
-            return __('terms.board.assigned', ['name' => $member->name, 'spot' => $role->name]);
+            return trim(__('terms.board.assigned', ['name' => $member->name, 'spot' => $role->name]).' '.$this->board->trainingWarning($event, $role));
         });
 
         return $undo === [] ? $response : $response->with($undo);

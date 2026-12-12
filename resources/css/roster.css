@@ -1648,6 +1648,12 @@
     font-weight: 600;
 }
 
+/* Training-aware roster: the person's level for this duty's skill; not yet "can do alone" stands out. */
+.roster-ui .rx-pc .rx-pn small[data-training].is-warn {
+    color: rgb(var(--color-warn-bar));
+    font-weight: 600;
+}
+
 .roster-ui .rx-pc.is-off {
     opacity: 0.6;
     cursor: not-allowed;

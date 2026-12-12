@@ -213,6 +213,9 @@ return [
     ],
     // Week board look (roster export S4-S6, docs/design/roster-export/roster-brand.html).
     'ui' => [
+        'training_warning' => 'Heads up: nobody on :spot is trained to do it alone yet. Pair them with someone who is.',
+        'training_none' => 'No training yet',
+        'training_pair' => 'Pair with someone trained',
         'kicker' => 'Roster · :branch',
         'week_of' => 'Week of',
         'services' => ':count service|:count services',
