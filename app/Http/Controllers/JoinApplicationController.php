@@ -7,11 +7,13 @@ use App\Http\Requests\StoreJoinApplicationRequest;
 use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Notifications\ApplicationReceived;
+use App\Support\InviterSearch;
 use App\Support\Referral;
 use App\Support\SitePreview;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -25,6 +27,14 @@ class JoinApplicationController extends Controller
         return view('join.create', [
             'branches' => Branch::orderByDesc('is_main')->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    /** Matches for "Who invited you?": short names only, after 2 letters (App\Support\InviterSearch). */
+    public function inviters(Request $request): JsonResponse
+    {
+        $query = $request->query('q');
+
+        return response()->json(['results' => InviterSearch::search(is_string($query) ? Str::limit($query, 60, '') : '')]);
     }
 
     public function store(StoreJoinApplicationRequest $request, NotifyStaffOfJoinApplication $notifyStaff): RedirectResponse|JsonResponse
@@ -49,7 +59,8 @@ class JoinApplicationController extends Controller
         $ten = $request->validated('contact_number');
         $roles = array_values($request->validated('roles'));
 
-        $referrer = Referral::resolve($request->validated('ref'));
+        // A signed invite link wins; otherwise the member picked in "Who invited you?" (App\Support\InviterSearch).
+        $referrer = Referral::resolve($request->validated('ref')) ?? InviterSearch::resolve($request->validated('inviter_id'));
 
         $saved = Cache::lock('join-application:'.$email, 10)->block(5, function () use ($request, $email, $ten, $roles, $referrer) {
             if (StoreJoinApplicationRequest::emailTaken($email)) {

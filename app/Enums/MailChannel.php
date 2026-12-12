@@ -10,6 +10,7 @@ enum MailChannel: string
     case Account = 'account';
     case Applications = 'applications';
     case Gear = 'gear';
+    case Team = 'team';
 
     /** In the recipient's language. */
     public function label(): string
@@ -20,6 +21,7 @@ enum MailChannel: string
             self::Account => 3,
             self::Applications => 4,
             self::Gear => 5,
+            self::Team => 6,
         };
 
         return sprintf('CH %02d — %s', $number, __('mail_text.channel.'.$this->value));

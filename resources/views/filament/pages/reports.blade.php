@@ -189,6 +189,52 @@
                     </table>
                 @endif
             </section>
+            {{-- Setup checklist: past services with people on duty, and the items nobody ticked (App\Support\SetupChecklist). --}}
+            <section aria-labelledby="report-setup" data-report-card="setup" {!! $enter !!} class="ov-card">
+                <div class="ov-card-head">
+                    <div>
+                        <h2 id="report-setup" class="ov-title">{{ __('roster.setup.report_title') }}</h2>
+                        <p class="ov-note">{{ __('roster.setup.report_note') }}</p>
+                    </div>
+                </div>
+                @if ($setupReport->isEmpty())
+                    <p class="ov-empty">{{ __('roster.setup.report_empty') }}</p>
+                @else
+                    <ul class="rp-list rp-list-always">
+                        @foreach ($setupReport as $row)
+                            <li data-setup-row="{{ $row['event']->id }}">
+                                <span class="rp-name">{{ $row['event']->name }}</span>
+                                <span class="rp-sub">{{ $row['event']->starts_at->timezone(config('app.timezone'))->format('M j, Y') }}@if ($this->isSuperAdmin() && $row['event']->branch) · {{ $row['event']->branch->name }}@endif</span>
+                                <span @class(['rp-sub', 'rp-strong' => $row['missed'] !== []])>{{ $row['missed'] === [] ? __('roster.setup.report_all_done') : __('roster.setup.report_missed', ['items' => implode(', ', $row['missed'])]) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
         @endif
+        {{-- Members with no duty and no sign-in for 60 days, with a friendly message to send (App\Services\QuietMembers). Not tied to the period. --}}
+        <section aria-labelledby="report-quiet" data-report-card="quiet" {!! $enter !!} class="ov-card">
+            <div class="ov-card-head">
+                <div>
+                    <h2 id="report-quiet" class="ov-title">{{ __('roster.quiet.report_title') }}</h2>
+                    <p class="ov-note">{{ __('roster.quiet.report_note') }}</p>
+                </div>
+            </div>
+            @if ($quietMembers->isEmpty())
+                <p class="ov-empty">{{ __('roster.quiet.report_empty') }}</p>
+            @else
+                <ul class="rp-list rp-list-always">
+                    @foreach ($quietMembers as $member)
+                        @php $message = \App\Services\QuietMembers::message($member); @endphp
+                        <li data-quiet-member="{{ $member->id }}" x-data="{ copied: false }">
+                            <span class="rp-name">{{ $member->name }}</span>
+                            <span class="rp-sub">{{ $member->branch?->name }} · {{ $member->last_seen_at ? __('roster.quiet.last_seen', ['date' => $member->last_seen_at->timezone(config('app.timezone'))->format('M j, Y')]) : __('roster.quiet.never_seen') }}</span>
+                            <span class="rp-sub">{{ $message }}</span>
+                            <button type="button" class="ov-btn rp-download" x-on:click="navigator.clipboard?.writeText(@js($message)); copied = true" x-text="copied ? '✓' : @js(__('roster.quiet.copy'))">{{ __('roster.quiet.copy') }}</button>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
 </x-filament-panels::page>

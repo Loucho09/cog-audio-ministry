@@ -107,7 +107,14 @@
                                     <input type="checkbox" name="user_ids[]" value="{{ $user->id }}" aria-label="{{ $user->name }}, {{ $line }}"
                                         @if ($off) disabled @else x-on:change="toggle($event, @js($person))" x-bind:disabled="! isOn({{ $user->id }}) && full" @endif>
                                     <span class="rx-av" aria-hidden="true">{{ $initials($user->name) }}<i><x-tabler-icon name="check" class="h-[11px] w-[11px]" /></i></span>
-                                    <span class="rx-pn"><b>{{ $user->name }}</b><small @class(['is-blue' => ! $off && $row['also'] !== []]) @if ($row['also'] !== []) data-also @endif>{{ $line }}</small></span>
+                                    <span class="rx-pn"><b>{{ $user->name }}</b><small @class(['is-blue' => ! $off && $row['also'] !== []]) @if ($row['also'] !== []) data-also @endif>{{ $line }}</small>
+                                    @if (($row['training'] ?? null) !== null)
+                                        @php($level = $row['training'])
+                                        <small data-training="{{ $level ? $level->value : 'none' }}" @class(['is-warn' => ! $level || $level !== \App\Enums\TrainingLevel::Solo])>
+                                            {{ $level ? $level->label() : __('roster.ui.training_none') }}@if (! $level || $level !== \App\Enums\TrainingLevel::Solo) · {{ __('roster.ui.training_pair') }}@endif
+                                        </small>
+                                    @endif
+                                </span>
                                     @if ($off)<span class="rx-badge" data-state-badge="{{ $row['state'] }}">{{ $row['state'] === 'away' ? __('roster.ui.badge_away') : __('roster.ui.badge_no') }}</span>@endif
                                 </label>
                             </li>

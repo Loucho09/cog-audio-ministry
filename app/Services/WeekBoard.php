@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DutyStatus;
 use App\Enums\SwapStatus;
+use App\Enums\TrainingLevel;
 use App\Exceptions\RosterRuleViolation;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
@@ -11,6 +12,7 @@ use App\Models\DutyRole;
 use App\Models\DutySwap;
 use App\Models\Event;
 use App\Models\MemberUnavailability;
+use App\Models\TrainingRecord;
 use App\Models\User;
 use App\Notifications\DutyAssigned;
 use App\Notifications\DutyRemoved;
@@ -173,8 +175,17 @@ class WeekBoard
             ->get()
             ->groupBy('user_id');
 
+        // Training-aware roster: each person's latest level for the skill this duty needs (one query; none when no skill is set).
+        $levels = $role->skill_id === null ? collect() : TrainingRecord::query()
+            ->whereIn('user_id', $ids)
+            ->where('skill_id', $role->skill_id)
+            ->orderByDesc('trained_on')->orderByDesc('id')
+            ->get(['user_id', 'level'])
+            ->unique('user_id')
+            ->mapWithKeys(fn (TrainingRecord $r) => [$r->user_id => $r->level]);
+
         return $people
-            ->map(function (User $user) use ($blockers, $weekDuties, $event, $role, $tz, $dayStart) {
+            ->map(function (User $user) use ($blockers, $weekDuties, $event, $role, $tz, $dayStart, $levels) {
                 $duties = $weekDuties->get($user->id, collect());
 
                 if ($duties->contains(fn (DutyAssignment $d) => (int) $d->event_id === (int) $event->id && (int) $d->duty_role_id === (int) $role->id)) {
@@ -194,11 +205,44 @@ class WeekBoard
                     'state' => in_array($blockers->get($user->id), ['away', 'declined'], true) ? $blockers->get($user->id) : 'free',
                     'also' => $also,
                     'weekLoad' => $duties->count(),
+                    // null = this duty needs no skill; false = needs one, and this person has no record for it yet.
+                    'training' => $role->skill_id === null ? null : ($levels->get($user->id) ?? false),
                 ];
             })
             ->filter()
             ->sortBy(fn (array $row) => [$row['state'] === 'free' ? 0 : 1, $row['weekLoad'], mb_strtolower($row['user']->name)])
             ->values();
+    }
+
+    /**
+     * Training-aware roster: a warning when this duty needs a skill, someone is on it, and nobody on it can do it alone.
+     * Null when the duty needs no skill, is empty, or has at least one person trained to do it alone.
+     */
+    public function trainingWarning(Event $event, DutyRole $role): ?string
+    {
+        if ($role->skill_id === null) {
+            return null;
+        }
+
+        $userIds = DutyAssignment::query()->active()
+            ->where('event_id', $event->id)
+            ->where('duty_role_id', $role->id)
+            ->whereNotNull('user_id')
+            ->pluck('user_id');
+
+        if ($userIds->isEmpty()) {
+            return null;
+        }
+
+        $solo = TrainingRecord::query()
+            ->whereIn('user_id', $userIds)
+            ->where('skill_id', $role->skill_id)
+            ->orderByDesc('trained_on')->orderByDesc('id')
+            ->get(['user_id', 'level'])
+            ->unique('user_id')
+            ->contains(fn (TrainingRecord $r) => $r->level === TrainingLevel::Solo);
+
+        return $solo ? null : __('roster.ui.training_warning', ['spot' => $role->name]);
     }
 
     /**

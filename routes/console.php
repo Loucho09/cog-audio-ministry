@@ -28,3 +28,9 @@ Schedule::command('announcements:publish-due')->everyFiveMinutes()->withoutOverl
 
 // Applications still waiting after 3 days get one reminder to staff (brain/Features/admin-application-reminder.md).
 Schedule::command('join:remind-waiting')->dailyAt('09:00')->withoutOverlapping();
+
+// Members with no duty and no sign-in for 60 days: one friendly list to admins on the 1st of each month.
+Schedule::command('members:check-quiet')->monthlyOn(1, '09:00')->withoutOverlapping();
+
+// Thank-you at 10, 25 and 50 services served, once each.
+Schedule::command('duty:milestones')->dailyAt('18:00')->withoutOverlapping();
