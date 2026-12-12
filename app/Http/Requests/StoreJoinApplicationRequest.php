@@ -116,6 +116,7 @@ class StoreJoinApplicationRequest extends FormRequest
             'website' => ['nullable', 'string'],
             // Invite link code; an unknown or tampered one is ignored, never an error.
             'ref' => ['nullable', 'string', 'max:32'],
+            'inviter_id' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

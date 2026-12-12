@@ -28,6 +28,7 @@ use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\ServiceSpotsController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SetupCheckController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
@@ -73,6 +74,7 @@ Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms')
 
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
+Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->middleware('throttle:30,1')->name('join.inviters');
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
@@ -85,6 +87,7 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/swaps/{swap}/claim', [DutySwapController::class, 'claim'])->whereNumber('swap')->name('swaps.claim');
     Route::post('/swaps/{swap}/ask-everyone', [DutySwapController::class, 'askEveryone'])->whereNumber('swap')->name('swaps.ask-everyone');
     Route::post('/swaps/{swap}/cancel', [DutySwapController::class, 'cancel'])->whereNumber('swap')->name('swaps.cancel');
+    Route::post('/events/{event}/setup-checks', SetupCheckController::class)->whereNumber('event')->name('setup-checks.toggle');
     Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     Route::delete('/availability/{unavailability}', [AvailabilityController::class, 'destroy'])->whereNumber('unavailability')->name('availability.destroy');
 });

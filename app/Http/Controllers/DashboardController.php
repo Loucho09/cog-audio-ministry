@@ -14,6 +14,7 @@ use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
+use App\Support\SetupChecklist;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -107,7 +108,13 @@ class DashboardController extends Controller
             ->filter(fn (DutyAssignment $duty) => $duty->status === DutyStatus::Declined)
             ->values();
 
+        // Setup checklist for a service the member serves today (App\Support\SetupChecklist).
+        $checklist = app(SetupChecklist::class);
+        $setupDuty = $duties->first(fn (DutyAssignment $duty) => $duty->status !== DutyStatus::Declined && $checklist->isOpen($duty->event));
+
         return view('dashboard', [
+            'setupDuty' => $setupDuty,
+            'setupChecks' => $setupDuty ? $checklist->checks($setupDuty->event) : collect(),
             'home' => $this->home->for($user),
             'availability' => $availability,
             'duties' => $duties,

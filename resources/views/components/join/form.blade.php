@@ -200,6 +200,23 @@
                         </select>
                     </div>
 
+                    {{-- "Who invited you?": optional. Hidden when an invite link already names the member (that link wins). --}}
+                    <div data-join-inviter x-show="!hasInviteLink" class="relative">
+                        <label for="join-inviter" class="js-label">Who invited you? <span class="js-muted-note">optional</span></label>
+                        <input type="hidden" name="inviter_id" :value="data.inviter_id">
+                        <input id="join-inviter" type="search" x-model="inviterQuery" @input="findInviters()" @keydown.escape="inviterResults = []" maxlength="60" autocomplete="off" placeholder="Type a member's name" role="combobox" aria-autocomplete="list" aria-controls="join-inviter-list" :aria-expanded="inviterResults.length > 0 ? 'true' : 'false'" class="js-input">
+                        <ul id="join-inviter-list" role="listbox" x-show="inviterResults.length > 0" x-cloak class="js-input mt-1 space-y-1">
+                            <template x-for="person in inviterResults" :key="person.id">
+                                <li><button type="button" role="option" @click="pickInviter(person)" x-text="person.label" class="w-full text-left underline-offset-2 hover:underline"></button></li>
+                            </template>
+                        </ul>
+                        <p x-show="inviterLabel" x-cloak class="js-muted-note mt-1">
+                            <span x-text="'Invited by ' + inviterLabel"></span>
+                            <button type="button" @click="clearInviter()" class="underline">Clear</button>
+                        </p>
+                    </div>
+                    <p x-show="hasInviteLink" x-cloak data-join-invite-link class="js-muted-note">You came through a member's invite link. Thank you!</p>
+
                     <div>
                         <label for="join-message" class="js-label">Anything we should know? <span class="js-muted-note">optional</span></label>
                         <textarea id="join-message" name="message" x-model="data.message" rows="3" maxlength="500" placeholder="e.g. I play guitar, free after 3 PM" aria-describedby="join-err-message" :aria-invalid="error('message') ? 'true' : 'false'" class="js-input"></textarea>

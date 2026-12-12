@@ -205,7 +205,7 @@
 
 /* Tablet and PC: a table like the admin lists. */
 @media (min-width: 768px) {
-    .rp .rp-list {
+    .rp .rp-list:not(.rp-list-always) {
         display: none;
     }
 
