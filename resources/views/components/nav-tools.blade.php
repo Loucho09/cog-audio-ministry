@@ -33,6 +33,7 @@
                 <li><a href="{{ route('profile.edit') }}" @if ($here('profile.*')) aria-current="page" @endif class="{{ $menuLink }}"><x-tabler-icon name="user" class="h-5 w-5 shrink-0 text-muted" />{{ __('Profile') }}</a></li>
                 <li><a href="{{ route('settings.edit') }}" @if ($here('settings.*')) aria-current="page" @endif data-settings-link class="{{ $menuLink }}"><x-tabler-icon name="adjustments-horizontal" class="h-5 w-5 shrink-0 text-muted" />{{ __('settings.link') }}</a></li>
                 <li><a href="{{ route('password.change') }}" class="{{ $menuLink }}"><x-tabler-icon name="lock" class="h-5 w-5 shrink-0 text-muted" />{{ __('Change password') }}</a></li>
+                <li><a href="{{ route('problem-report.create', ['from' => request()->getRequestUri()]) }}" data-report-problem class="{{ $menuLink }}"><x-tabler-icon name="alert-circle" class="h-5 w-5 shrink-0 text-muted" />Report a problem</a></li>
                 {{ $slot }}
                 <li data-admin-theme class="flex min-h-11 items-center justify-between gap-3 pl-3">
                     <span class="text-[0.9375rem] text-text" aria-hidden="true">{{ __('terms.shell.theme') }}</span>

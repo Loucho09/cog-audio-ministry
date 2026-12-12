@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\Notification;
 use SensitiveParameter;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'phone'])]
-#[Hidden(['password', 'remember_token', 'phone'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'facebook_url'])]
+#[Hidden(['password', 'remember_token', 'phone', 'facebook_url'])]
 class User extends Authenticatable implements FilamentUser, HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */

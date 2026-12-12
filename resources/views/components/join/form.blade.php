@@ -79,6 +79,7 @@
                 {{-- Honeypot: hidden from people and screen readers; bots tend to fill it. Never saved to the draft. --}}
                 <div class="hidden" aria-hidden="true">
                     <label for="join-website">Leave this field empty</label>
+                    <input type="hidden" name="ref" value="{{ \Illuminate\Support\Str::limit((string) old('ref', is_string(request('ref')) ? request('ref') : ''), 32, '') }}">
                     <input type="text" id="join-website" name="website" x-model="data.website" tabindex="-1" autocomplete="off">
                 </div>
 
@@ -134,6 +135,13 @@
                     </div>
 
                     <div>
+                        <label for="join-facebook_url" class="js-label">Facebook profile link</label>
+                        <input type="url" id="join-facebook_url" name="facebook_url" x-model="data.facebook_url" value="{{ old('facebook_url') }}" maxlength="255" inputmode="url" autocapitalize="off" spellcheck="false" required aria-required="true" @blur="touch('facebook_url')" @input="live('facebook_url')" :aria-invalid="error('facebook_url') ? 'true' : 'false'" aria-describedby="join-hint-facebook_url join-err-facebook_url" placeholder="e.g. facebook.com/juan.delacruz" class="js-input">
+                        <p id="join-hint-facebook_url" x-show="!error('facebook_url')" class="js-hint">So the team knows who you are. Open your profile in Facebook and copy its link.</p>
+                        <p id="join-err-facebook_url" x-show="error('facebook_url')" x-text="error('facebook_url')" class="js-error"></p>
+                    </div>
+
+                    <div>
                         <label for="join-branch_id" class="js-label">Your church</label>
                         @if (empty($branchList))
                             {{-- No branches in the database (e.g. production not seeded): say so instead of an empty list. --}}
@@ -183,6 +191,16 @@
                     </fieldset>
 
                     <div>
+                        <label for="join-heard_from" class="js-label">How did you hear about us? <span class="js-muted-note">optional</span></label>
+                        <select id="join-heard_from" name="heard_from" x-model="data.heard_from" class="js-input">
+                            <option value="">Choose one</option>
+                            @foreach (\App\Enums\HeardFrom::options() as $value => $label)
+                                <option value="{{ $value }}" @selected(old('heard_from') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
                         <label for="join-message" class="js-label">Anything we should know? <span class="js-muted-note">optional</span></label>
                         <textarea id="join-message" name="message" x-model="data.message" rows="3" maxlength="500" placeholder="e.g. I play guitar, free after 3 PM" aria-describedby="join-err-message" :aria-invalid="error('message') ? 'true' : 'false'" class="js-input"></textarea>
                         <p id="join-err-message" x-show="error('message')" x-text="error('message')" class="js-error"></p>
@@ -193,6 +211,10 @@
                             <input type="checkbox" id="join-consent" name="consent" x-model="data.consent" @change="live('consent')" @checked(old('consent')) :aria-invalid="error('consent') ? 'true' : 'false'" aria-describedby="join-err-consent">
                             <span>I agree that the ministry may contact me about my application using these details.</span>
                         </label>
+                        <p class="js-hint" data-join-legal>
+                            Read our <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline">privacy notice</a>
+                            and <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="underline">terms of use</a>.
+                        </p>
                         <p id="join-err-consent" x-show="error('consent')" x-text="error('consent')" class="js-error"></p>
                     </div>
                 </div>

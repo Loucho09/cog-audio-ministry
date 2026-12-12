@@ -4,6 +4,7 @@ namespace App\Filament\Resources\JoinApplications;
 
 use App\Actions\ApproveJoinApplication;
 use App\Actions\RejectJoinApplication;
+use App\Enums\HeardFrom;
 use App\Exceptions\JoinApplicationReviewException;
 use App\Filament\Resources\JoinApplications\Pages\ListJoinApplications;
 use App\Filament\Resources\JoinApplications\Pages\ViewJoinApplication;
@@ -18,6 +19,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -151,12 +153,18 @@ class JoinApplicationResource extends Resource
             ->modalIcon(Heroicon::OutlinedXCircle)
             ->modalIconColor('danger')
             ->modalHeading(fn (JoinApplication $record) => "Reject {$record->full_name}?")
-            ->modalDescription(fn (JoinApplication $record) => "{$record->full_name} will not be emailed. This can't be undone.")
+            ->modalDescription("This can't be undone.")
+            ->schema([
+                Toggle::make('send_note')
+                    ->label('Send a kind "not this time" email')
+                    ->helperText('Thanks them, invites them to visit the booth and apply again later.')
+                    ->default(true),
+            ])
             ->modalSubmitActionLabel('Reject')
             ->visible(fn (JoinApplication $record) => $record->isPending() && (auth()->user()?->can('reject', $record) ?? false))
-            ->action(function (JoinApplication $record) {
+            ->action(function (JoinApplication $record, array $data) {
                 self::review(
-                    fn () => app(RejectJoinApplication::class)->handle($record, auth()->user()),
+                    fn () => app(RejectJoinApplication::class)->handle($record, auth()->user(), (bool) ($data['send_note'] ?? false)),
                     "{$record->full_name}'s application was rejected",
                     null,
                     "Couldn't reject",
@@ -231,6 +239,13 @@ class JoinApplicationResource extends Resource
                                 ->label('Available services')
                                 ->state(fn (JoinApplication $record) => implode(', ', $record->availabilityLabels()))
                                 ->placeholder('Not provided'),
+                            TextEntry::make('referrer.name')
+                                ->label('Invited by')
+                                ->placeholder('No one'),
+                            TextEntry::make('heard_from_label')
+                                ->label('Heard about us from')
+                                ->state(fn (JoinApplication $record) => $record->heardFromLabel())
+                                ->placeholder('Not given'),
                             TextEntry::make('message')
                                 ->placeholder('No message')
                                 ->columnSpanFull(),
@@ -359,6 +374,13 @@ class JoinApplicationResource extends Resource
                     // Empty cell when no account exists: no row link to click.
                     ->disabledClick(fn (JoinApplication $record) => ! self::emailHasAccount($record))
                     ->visibleFrom('lg'),
+                TextColumn::make('facebook_url')
+                    ->label('Facebook')
+                    ->formatStateUsing(fn () => 'Open profile')
+                    ->icon(Heroicon::OutlinedLink)
+                    ->url(fn (JoinApplication $record) => str_starts_with((string) $record->facebook_url, 'https://') ? $record->facebook_url : null, shouldOpenInNewTab: true)
+                    ->placeholder('None')
+                    ->visibleFrom('md'),
                 TextColumn::make('branch.name')
                     ->label('Branch')
                     // Branch admins only see their own branch, so the column says nothing new for them.
@@ -411,6 +433,9 @@ class JoinApplicationResource extends Resource
                     ->label('Branch')
                     ->options(fn () => Branch::query()->orderBy('name')->pluck('name', 'id'))
                     ->visible(fn () => self::isSuperAdmin()),
+                SelectFilter::make('heard_from')
+                    ->label('Heard about us from')
+                    ->options(HeardFrom::options()),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->recordActions([

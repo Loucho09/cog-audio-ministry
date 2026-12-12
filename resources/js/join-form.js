@@ -23,18 +23,20 @@ import { lockScroll, unlockScroll } from './scroll-lock';
 
 const STEP_FIELDS = {
     1: ['roles'],
-    2: ['full_name', 'contact_number', 'email', 'branch_id'],
+    2: ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id'],
     3: ['availability', 'experience', 'message', 'consent'],
 };
 
 const DRAFT_KEY = 'cog-join-draft';
 const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
-const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'consent'];
+const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'heard_from', 'consent'];
 const SHEET_LAYOUT = '(max-width: 639.98px)';
 const DRAG_CLOSE = 80;
 const TOAST_MS = 6000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE = /^9\d{9}$/;
+// Same hosts as App\Support\FacebookUrl; the server does the full check.
+const FACEBOOK = /^(https?:\/\/)?((www|m|web|mbasic|touch)\.)?(facebook\.com|fb\.com)\/[^\s]+$/i;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Digits only; a 63 country code (12 digits) or a leading 0 (11 digits) is dropped. Same rule as the server. */
@@ -59,11 +61,13 @@ const blank = () => ({
     full_name: '',
     contact_number: '',
     email: '',
+    facebook_url: '',
     branch_id: '',
     available_services: [],
     special_events: false,
     experience: '',
     message: '',
+    heard_from: '',
     consent: false,
     website: '',
 });
@@ -445,6 +449,7 @@ export default (config) => {
                 || d.full_name.trim() !== ''
                 || d.contact_number.trim() !== ''
                 || d.email.trim() !== ''
+                || d.facebook_url.trim() !== ''
                 || d.available_services.length > 0
                 || d.special_events
                 || d.experience !== ''
@@ -480,7 +485,7 @@ export default (config) => {
                     return;
                 }
                 if (Array.isArray(draft.roles)) this.data.roles = draft.roles.filter((role) => this.roles.includes(role));
-                ['full_name', 'contact_number', 'email', 'branch_id', 'experience', 'message'].forEach((key) => {
+                ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'experience', 'message', 'heard_from'].forEach((key) => {
                     if (typeof draft[key] === 'string') this.data[key] = draft[key];
                 });
                 if (Array.isArray(draft.available_services)) this.data.available_services = draft.available_services.map(String);
@@ -521,6 +526,11 @@ export default (config) => {
                     const email = d.email.trim();
                     if (!email) return 'Please add your email.';
                     return email.length <= 255 && EMAIL.test(email) ? '' : 'That email looks incomplete.';
+                }
+                case 'facebook_url': {
+                    const link = d.facebook_url.trim();
+                    if (!link) return 'Please add your Facebook profile link so the team knows who you are.';
+                    return link.length <= 255 && FACEBOOK.test(link) ? '' : 'Paste the link of your Facebook profile, like facebook.com/yourname.';
                 }
                 case 'branch_id':
                     return d.branch_id ? '' : 'Please choose your church.';
@@ -650,13 +660,16 @@ export default (config) => {
                         full_name: this.data.full_name.trim(),
                         contact_number: normalizeMobile(this.data.contact_number),
                         email: this.data.email.trim(),
+                        facebook_url: this.data.facebook_url.trim(),
                         branch_id: this.data.branch_id,
                         available_services: this.data.available_services.map(Number),
                         special_events: this.data.special_events,
                         experience: this.data.experience,
                         message: this.data.message,
+                        heard_from: this.data.heard_from,
                         consent: this.data.consent,
                         website: this.data.website,
+                        ref: config.ref || '',
                     }),
                 });
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PhonePushController;
+use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\RosterEventController;
@@ -64,6 +65,11 @@ Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
 
 // "Get the COG Audio app": public, no login. The app's own routes under /app/... live in routes/app.php.
 Route::get('/app', GetAppController::class)->middleware('throttle:60,1')->name('app.get');
+
+// Public recruiting and legal pages: no login, plain views.
+Route::view('/serve', 'serve.show')->middleware('throttle:60,1')->name('serve');
+Route::view('/privacy', 'legal.privacy')->middleware('throttle:60,1')->name('privacy');
+Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms');
 
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
@@ -136,6 +142,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
     Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
+    Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
+    Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
+    Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');
     Route::post('/settings/recovery-email', [SecuritySettingsController::class, 'update'])->middleware('throttle:recovery-email')->name('settings.recovery-email.update');
 });
 

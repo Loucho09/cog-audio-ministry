@@ -6,12 +6,15 @@ use App\Actions\NotifyStaffOfJoinApplication;
 use App\Http\Requests\StoreJoinApplicationRequest;
 use App\Models\Branch;
 use App\Models\JoinApplication;
+use App\Notifications\ApplicationReceived;
+use App\Support\Referral;
 use App\Support\SitePreview;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -46,21 +49,28 @@ class JoinApplicationController extends Controller
         $ten = $request->validated('contact_number');
         $roles = array_values($request->validated('roles'));
 
-        $saved = Cache::lock('join-application:'.$email, 10)->block(5, function () use ($request, $email, $ten, $roles) {
+        $referrer = Referral::resolve($request->validated('ref'));
+
+        $saved = Cache::lock('join-application:'.$email, 10)->block(5, function () use ($request, $email, $ten, $roles, $referrer) {
             if (StoreJoinApplicationRequest::emailTaken($email)) {
                 return false;
             }
 
-            return JoinApplication::create([
+            $application = new JoinApplication([
                 ...$request->safe()->only([
                     'full_name', 'age', 'email', 'facebook_url',
-                    'branch_id', 'experience', 'available_services', 'special_events', 'message',
+                    'branch_id', 'experience', 'available_services', 'special_events', 'message', 'heard_from',
                 ]),
                 'contact_number' => StoreJoinApplicationRequest::storedNumber($ten),
                 'roles' => $roles,
                 'role' => $roles[0],
                 'consented_at' => now(),
             ]);
+            // Not mass assignable: only a valid signed invite code sets it.
+            $application->referred_by_user_id = $referrer;
+            $application->save();
+
+            return $application;
         });
 
         // A taken email (member or pending request) gets the same thank-you as a new one, so the form never
@@ -74,6 +84,16 @@ class JoinApplicationController extends Controller
             if (! $sent) {
                 Log::warning('Join staff-mail daily cap reached; application saved without email', ['id' => $saved->id]);
             }
+
+            // "We got your application" to the applicant (brain/Features/applicant-emails.md), with its own daily cap.
+            // Never sent for a taken email, so the form still reveals nothing about who has an account.
+            RateLimiter::attempt('join:ack-day', (int) config('ministry.join_daily_limit'), function () use ($saved) {
+                try {
+                    Notification::route('mail', $saved->email)->notify(new ApplicationReceived($saved));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }, 86400);
         }
 
         if ($request->expectsJson()) {

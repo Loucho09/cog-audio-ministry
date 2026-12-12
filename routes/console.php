@@ -25,3 +25,6 @@ Schedule::command('duty:send-reminders')->everyFiveMinutes()->withoutOverlapping
 
 // Announcements that went live (scheduled ones especially) get their bell/email fan-out here.
 Schedule::command('announcements:publish-due')->everyFiveMinutes()->withoutOverlapping();
+
+// Applications still waiting after 3 days get one reminder to staff (brain/Features/admin-application-reminder.md).
+Schedule::command('join:remind-waiting')->dailyAt('09:00')->withoutOverlapping();

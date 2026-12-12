@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\HeardFrom;
 use App\Enums\JoinExperience;
 use App\Enums\JoinRole;
 use App\Models\JoinApplication;
 use App\Models\User;
+use App\Rules\FacebookProfileUrl;
+use App\Support\FacebookUrl;
 use App\Support\Input;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -52,6 +55,8 @@ class StoreJoinApplicationRequest extends FormRequest
             'full_name' => trim((string) preg_replace('/\s+/u', ' ', Input::text($this->input('full_name')))),
             'contact_number' => self::normalizeNumber($this->input('contact_number')),
             'special_events' => $this->boolean('special_events'),
+            // Stored as one clean link; anything that is not a Facebook profile stays as typed and fails the rule.
+            'facebook_url' => FacebookUrl::normalize($this->input('facebook_url')) ?? Input::text($this->input('facebook_url')),
         ]);
     }
 
@@ -97,7 +102,7 @@ class StoreJoinApplicationRequest extends FormRequest
             // Normalised in prepareForValidation to the 10 digits after +63.
             'contact_number' => ['required', 'string', 'regex:/^9\d{9}$/D'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
-            'facebook_url' => ['nullable', 'url:https', 'max:255'],
+            'facebook_url' => ['required', 'string', 'max:255', new FacebookProfileUrl],
             'branch_id' => ['required', 'integer', Rule::exists('branches', 'id')],
             'roles' => ['required', 'array', 'min:1', 'max:5'],
             'roles.*' => ['required', 'distinct', Rule::enum(JoinRole::class)],
@@ -106,8 +111,11 @@ class StoreJoinApplicationRequest extends FormRequest
             'available_services' => ['nullable', 'array', 'max:50'],
             'available_services.*' => ['integer', 'distinct', Rule::exists('services', 'id')->where('is_active', true)->where('branch_id', $this->integer('branch_id'))],
             'message' => ['nullable', 'string', 'max:500'],
+            'heard_from' => ['nullable', Rule::enum(HeardFrom::class)],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string'],
+            // Invite link code; an unknown or tampered one is ignored, never an error.
+            'ref' => ['nullable', 'string', 'max:32'],
         ];
     }
 
@@ -127,7 +135,8 @@ class StoreJoinApplicationRequest extends FormRequest
             'age.integer' => $m('age'),
             'age.min' => $m('age'),
             'age.max' => $m('age'),
-            'facebook_url.url' => $m('facebook_url'),
+            'facebook_url.required' => $m('facebook_required'),
+            'facebook_url.max' => $m('facebook_url'),
             'consent.accepted' => $m('consent'),
             'roles.required' => $m('roles'),
             'roles.min' => $m('roles'),

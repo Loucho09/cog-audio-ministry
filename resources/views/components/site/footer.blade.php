@@ -8,8 +8,11 @@
         ['label' => 'Services', 'href' => route('home').'#services'],
         ['label' => 'Gallery', 'href' => route('home').'#gallery'],
         app(\App\Support\HomepageTeam::class)->isVisible() ? ['label' => 'Team', 'href' => route('home').'#team'] : null,
+        ['label' => 'Ways to serve', 'href' => route('serve')],
         ['label' => 'Join', 'href' => request()->routeIs('home') ? '#join' : route('join.create')],
         ['label' => 'Contact', 'href' => route('home').'#contact'],
+        ['label' => 'Privacy', 'href' => route('privacy')],
+        ['label' => 'Terms', 'href' => route('terms')],
     ])->filter()->values();
 
     $linkClasses = 'link-fader inline-flex min-h-11 min-w-11 max-w-full items-center gap-3 rounded-sm text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [overflow-wrap:anywhere]';

@@ -273,7 +273,7 @@ it('shows plain, friendly validation messages', function () {
     $this->postJson(route('join.store'), joinPayload(['email' => 'nope', 'age' => 'abc', 'facebook_url' => 'facebook', 'consent' => '']))
         ->assertJsonPath('errors.email.0', 'That email looks incomplete.')
         ->assertJsonPath('errors.age.0', 'Please type your age in numbers, like 24.')
-        ->assertJsonPath('errors.facebook_url.0', 'Paste the full link of your Facebook page, starting with https://')
+        ->assertJsonPath('errors.facebook_url.0', 'Paste the link of your Facebook profile, like facebook.com/yourname.')
         ->assertJsonPath('errors.consent.0', 'Please tick the box so we can contact you about your request.');
 });
 

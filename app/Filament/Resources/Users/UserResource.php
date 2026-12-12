@@ -13,6 +13,7 @@ use App\Filament\Support\NameColumn;
 use App\Filament\Support\Ring;
 use App\Filament\Support\StatusLook;
 use App\Models\Branch;
+use App\Models\JoinApplication;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
@@ -385,6 +386,16 @@ class UserResource extends Resource
                     ->placeholder(__('settings.contact.none'))
                     ->copyable()
                     ->copyableState(fn (User $record) => $record->phone),
+                TextEntry::make('summary_facebook')
+                    ->label(__('settings.facebook.heading'))
+                    ->columnSpanFull()
+                    ->icon(Heroicon::OutlinedLink)
+                    ->state(fn (User $record) => filled($record->facebook_url) ? __('settings.facebook.open') : null)
+                    ->url(fn (User $record) => str_starts_with((string) $record->facebook_url, 'https://') ? $record->facebook_url : null, shouldOpenInNewTab: true)
+                    ->placeholder(__('settings.facebook.none')),
+                TextEntry::make('summary_invited')
+                    ->label('Friends invited')
+                    ->state(fn (User $record) => JoinApplication::query()->where('referred_by_user_id', $record->id)->count()),
                 TextEntry::make('summary_role')
                     ->label('Role')
                     ->state(fn (User $record) => self::roleLabel($record->getRoleNames()->first() ?? 'no role')),
