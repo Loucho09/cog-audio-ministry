@@ -17,7 +17,7 @@ test('login shows the immersive panel, wordmark, verse and join link', function 
         ->assertSee('Members area')
         ->assertSee(config('ministry.scripture.login.text'))
         ->assertSee('Not a member yet?')
-        ->assertSee('href="'.route('home').'#join"', false)
+        ->assertSee('href="'.route('join.create').'"', false)
         ->assertSee('Apply to join the team')
         ->assertSee(config('ministry.name'))
         ->assertSee(config('ministry.subheader'));

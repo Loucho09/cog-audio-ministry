@@ -106,6 +106,6 @@
 
     <p class="imm-login-foot">
         {{ __('auth.login.not_member') }}
-        <a href="{{ route('home') }}#join">{{ __('auth.login.apply') }}</a>
+        <a href="{{ route('join.create') }}">{{ __('auth.login.apply') }}</a>
     </p>
 </x-guest-layout>
