@@ -58,6 +58,21 @@ return [
         'cleared' => 'Contact number removed.',
     ],
 
+    'facebook' => [
+        'heading' => 'Facebook profile',
+        'intro' => 'Your branch admin and the ministry head can open it to know who you are and message you.',
+        'current' => 'Saved link',
+        'none' => 'Not added yet',
+        'open' => 'Open profile',
+        'field' => 'Facebook profile link',
+        'hint' => 'Open your profile in Facebook and copy its link, like facebook.com/yourname.',
+        'clear_hint' => 'Leave it empty and save to remove the link.',
+        'save' => 'Save link',
+        'saving' => 'Saving…',
+        'saved' => 'Facebook link saved.',
+        'cleared' => 'Facebook link removed.',
+    ],
+
     'save' => 'Save settings',
     'saving' => 'Saving…',
     'saved' => 'Settings saved.',
