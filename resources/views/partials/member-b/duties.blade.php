@@ -54,4 +54,22 @@
             </details>
         @endif
     @endif
+
+    {{-- "My duties" calendar link (App\Support\DutyCalendar). The token is made the first time this opens. --}}
+    @php $calendarUser = auth()->user(); @endphp
+    <details class="mh-more" data-duty-calendar
+        x-data="{ copied: false, async copy() { try { await navigator.clipboard.writeText(@js(\App\Support\DutyCalendar::url($calendarUser))); this.copied = true; setTimeout(() => this.copied = false, 2500); } catch (e) {} } }">
+        <summary class="ov-link">{{ __('roster.calendar.title') }}</summary>
+        <p class="ov-note mt-2">{{ __('roster.calendar.note') }}</p>
+        <div class="mh-actions mt-3 flex flex-wrap gap-2">
+            <a class="ov-btn ov-btn-main" href="{{ \App\Support\DutyCalendar::webcalUrl($calendarUser) }}" data-calendar-phone>{{ __('roster.calendar.phone') }}</a>
+            <a class="ov-btn" href="{{ \App\Support\DutyCalendar::googleUrl($calendarUser) }}" target="_blank" rel="noopener noreferrer" data-calendar-google>{{ __('roster.calendar.google') }}</a>
+            <button type="button" class="ov-btn" @click="copy()"><span x-show="!copied">{{ __('roster.calendar.copy') }}</span><span x-show="copied" x-cloak>{{ __('roster.calendar.copied') }}</span></button>
+        </div>
+        <p class="ov-note mt-3">{{ __('roster.calendar.private') }}</p>
+        <form method="POST" action="{{ route('duties.calendar.reset') }}" class="mt-2" onsubmit="return confirm(@js(__('roster.calendar.reset_confirm')))">
+            @csrf
+            <button type="submit" class="ov-link" data-calendar-reset>{{ __('roster.calendar.reset') }}</button>
+        </form>
+    </details>
 </section>
