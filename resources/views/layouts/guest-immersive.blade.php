@@ -1,4 +1,4 @@
-{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login, forgot password and reset password pages.
+{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login, forgot password, reset password and "Get the app" pages.
      Same look as the homepage (components/immersive/layout, resources/css/immersive.css): platinum light mode (Clean Minimalist Light), navy
      dark mode, blue dust and a soft cross of light (resources/js/immersive/login-dust.js, a small 2D canvas loaded after
      first paint), a frosted panel for the page content. The exception is recorded in brain/Decisions/homepage-immersive-3d.md.
@@ -13,7 +13,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         @include('partials.app-shell-detect')
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="robots" content="noindex">
+        @unless ($indexable ?? false)
+            <meta name="robots" content="noindex">
+        @endunless
 
         <x-site.theme-script />
 

@@ -45,6 +45,16 @@ return [
         'have_it' => 'Nasa akin na ang app', // TODO owner check
         'missing' => 'Wala pa ang app sa phone na ito. Sundin muna ang mga hakbang dito.', // TODO owner check
         'missing_connected' => 'Wala na ang app sa phone na ito, kaya hindi makakatunog ang alarm dito.', // TODO owner check
+        'iphone' => [
+            'registered' => 'Ang mga iPhone lang na naka-register sa ministry ang makakapag-install ng app. Hilingin muna sa branch admin mo na i-register ang iPhone mo.', // TODO owner check
+            'steps' => [
+                'safari' => 'Buksan ang page na ito sa Safari.', // TODO owner check
+                'install' => 'I-tap ang "I-download ang app", tapos i-tap ang Install.', // TODO owner check
+                'sign_in' => 'Buksan ang COG Audio mula sa home screen mo at mag-sign in.', // TODO owner check
+                'turn_on' => 'Sa app, pumunta sa Settings at i-tap ang "Buksan ang alarm" para i-on ito.', // TODO owner check
+            ],
+            'newest_hint' => 'Sasabihin ng app kapag may mas bagong version. I-tap ang button at i-install ito. Mananatiling naka-on ang alarm mo.', // TODO owner check
+        ],
     ],
 
     'refused' => 'Hindi ito gumana. Kumonekta ulit mula sa app.', // TODO owner check

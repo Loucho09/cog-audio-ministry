@@ -26,7 +26,7 @@ return [
 
     'home' => 'Go to home',
 
-    // The card in settings: Android phones only.
+    // The card in settings: Android phones, iPhones and the iPhone app.
     'settings' => [
         'heading' => 'Duty alarm',
         'about' => 'Rings before every duty you accepted, also when this phone is on silent.',
@@ -47,6 +47,17 @@ return [
         'have_it' => 'I already have the app',
         'missing' => 'The app is not on this phone. Follow the steps here first.',
         'missing_connected' => 'The app is not on this phone any more, so the alarm cannot ring here.',
+        // iPhone (brain/Features/iphone-app.md): install steps in Safari, and the "newest app" hint inside the iPhone app.
+        'iphone' => [
+            'registered' => 'Only iPhones registered by the ministry can install the app. Ask your branch admin to register your iPhone first.',
+            'steps' => [
+                'safari' => 'Open this page in Safari.',
+                'install' => 'Tap "Download the app", then tap Install.',
+                'sign_in' => 'Open COG Audio from your home screen and sign in.',
+                'turn_on' => 'In the app, go to Settings and tap "Open the alarm" to turn it on.',
+            ],
+            'newest_hint' => 'The app tells you when there is a newer version. Tap the button and install it. Your alarm stays on.',
+        ],
     ],
 
     // The app sent a code that is wrong, used or too old.
