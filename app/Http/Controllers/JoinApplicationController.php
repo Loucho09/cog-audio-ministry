@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Notifications\ApplicationReceived;
 use App\Support\InviterSearch;
+use App\Support\JoinSharePreview;
 use App\Support\Referral;
 use App\Support\SitePreview;
 use Illuminate\Contracts\View\View;
@@ -26,6 +27,7 @@ class JoinApplicationController extends Controller
     {
         return view('join.create', [
             'branches' => Branch::orderByDesc('is_main')->orderBy('name')->get(['id', 'name']),
+            'share' => JoinSharePreview::for(request()->query('ref')),
         ]);
     }
 
