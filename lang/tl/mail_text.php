@@ -23,6 +23,7 @@ return [
         'account' => 'Account',
         'applications' => 'Applications',
         'gear' => 'Gamit',
+        'team' => 'Team',
     ],
 
     'assigned' => [

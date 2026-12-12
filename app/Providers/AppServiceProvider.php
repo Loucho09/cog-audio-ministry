@@ -14,9 +14,11 @@ use App\Support\Input;
 use App\Support\LiveNotices;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
@@ -67,6 +69,13 @@ class AppServiceProvider extends ServiceProvider
     {
         // After the package's own binding, so this one counts.
         $this->bindPushClient();
+
+        // Last sign-in, for the monthly "members we have not seen" list (App\Services\QuietMembers). A plain update, so no model events run.
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user instanceof User) {
+                User::query()->whereKey($event->user->getKey())->update(['last_seen_at' => now()]);
+            }
+        });
 
         // Livewire (Filament) requests keep the account language (Settings > Language).
         Livewire::addPersistentMiddleware([SetUserLocale::class]);

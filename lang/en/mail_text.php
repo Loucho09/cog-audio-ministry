@@ -25,6 +25,7 @@ return [
         'account' => 'Account',
         'applications' => 'Applications',
         'gear' => 'Gear',
+        'team' => 'Team',
     ],
 
     'assigned' => [
