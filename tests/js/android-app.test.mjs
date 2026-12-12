@@ -2,7 +2,7 @@
 // Also run from Pest (tests/Feature/DutyAlarm/DutyAlarmSettingsTest.php).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isAndroid, leaveAfterApp } from '../../resources/js/android-app.js';
+import { isAndroid, isIphoneBrowser, leaveAfterApp } from '../../resources/js/android-app.js';
 
 test('only Android counts', () => {
     const yes = ['Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36', 'Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0'];
@@ -15,6 +15,13 @@ test('only Android counts', () => {
     yes.forEach((userAgent) => assert.equal(isAndroid({ userAgent }), true, userAgent));
     no.forEach((userAgent) => assert.equal(isAndroid({ userAgent }), false, userAgent));
     assert.equal(isAndroid({}), false);
+});
+
+test('only an iPhone browser counts as an iPhone, not the iPhone app', () => {
+    assert.equal(isIphoneBrowser({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1' }), true);
+    assert.equal(isIphoneBrowser({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 COGAudioApp-iOS/1' }), false);
+    assert.equal(isIphoneBrowser({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36' }), false);
+    assert.equal(isIphoneBrowser({}), false);
 });
 
 test('Desktop site mode on an Android phone still counts', () => {

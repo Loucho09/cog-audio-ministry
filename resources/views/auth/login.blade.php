@@ -107,5 +107,7 @@
     <p class="imm-login-foot">
         {{ __('auth.login.not_member') }}
         <a href="{{ route('join.create') }}">{{ __('auth.login.apply') }}</a>
+        {{-- Hidden inside the Android and iPhone apps (partials/app-shell-detect). --}}
+        <span class="imm-login-app" data-app-hide><a href="{{ route('app.get') }}">{{ __('auth.login.get_app') }}</a></span>
     </p>
 </x-guest-layout>
