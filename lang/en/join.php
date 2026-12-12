@@ -55,4 +55,10 @@ return [
         'welcome_back' => 'Welcome back. We kept your answers.',
         'start_over' => 'Start over',
     ],
+    // Link preview when /join or an invite link is shared (App\Support\JoinSharePreview).
+    'share' => [
+        'title' => 'Join the :name',
+        'description' => 'No experience needed. Serve with the sound, stage and livestream team. Tap to apply.',
+        'image_alt' => 'A sound console in the booth with the COG Audio logo',
+    ],
 ];
