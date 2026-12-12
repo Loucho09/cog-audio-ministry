@@ -74,6 +74,7 @@ Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms')
 
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
+Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->middleware('throttle:30,1')->name('join.inviters');
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
