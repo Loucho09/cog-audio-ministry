@@ -131,6 +131,7 @@
 
                     <ul class="flex flex-col">
                         <li><a href="{{ route('settings.edit') }}" class="{{ $sheetLink }}">{{ __('settings.link') }}</a></li>
+                        <li><a href="{{ route('problem-report.create') }}" data-report-problem class="{{ $sheetLink }}">Report a problem</a></li>
                         @can('preview-site')
                             <li>
                                 <form method="POST" action="{{ route('site-preview.start') }}">

@@ -132,6 +132,10 @@ class AdminPanelProvider extends PanelProvider
                     ->label(fn () => __('settings.link'))
                     ->url(fn () => route('settings.edit'))
                     ->icon(Heroicon::OutlinedAdjustmentsHorizontal),
+                'report-problem' => Action::make('report-problem')
+                    ->label('Report a problem')
+                    ->url(fn () => route('problem-report.create'))
+                    ->icon(Heroicon::OutlinedExclamationCircle),
             ])
             ->authMiddleware([
                 EnsurePasswordChanged::class,

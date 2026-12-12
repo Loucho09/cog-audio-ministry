@@ -17,6 +17,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PhonePushController;
+use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\RosterEventController;
@@ -142,6 +143,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
     Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
     Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
+    Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
+    Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');
     Route::post('/settings/recovery-email', [SecuritySettingsController::class, 'update'])->middleware('throttle:recovery-email')->name('settings.recovery-email.update');
 });
 

@@ -134,6 +134,11 @@
                                 <x-tabler-icon name="lock" class="h-5 w-5 text-muted" />{{ __('Change password') }}
                             </a>
                         </li>
+                        <li>
+                            <a href="{{ route('problem-report.create', ['from' => request()->getRequestUri()]) }}" data-report-problem class="{{ $menuLink }}">
+                                <x-tabler-icon name="alert-circle" class="h-5 w-5 text-muted" />Report a problem
+                            </a>
+                        </li>
                         {{-- Phone only: the rail (with the theme toggle) is hidden below 640px. --}}
                         <li class="flex min-h-11 items-center justify-between gap-3 pl-4 sm:hidden">
                             <span class="text-base text-text" aria-hidden="true">{{ __('terms.shell.theme') }}</span>
