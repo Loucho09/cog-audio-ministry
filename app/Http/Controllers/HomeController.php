@@ -6,6 +6,7 @@ use App\Actions\UpcomingServices;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\GalleryImage;
+use App\Models\MemberStory;
 use App\Models\Service;
 use App\Support\GalleryThumbnail;
 use App\Support\HomepageTeam;
@@ -50,7 +51,16 @@ class HomeController extends Controller
         // One cheap query: public, live, pinned first (branch names come from $churches).
         $announcements = Announcement::query()->live()->publicSite()->with('branch:id,name')->ordered()->limit(3)->get();
 
+        // Never let stories break the homepage (for example, before the migration has run on a new deploy).
+        try {
+            $memberStories = MemberStory::query()->published()->limit(6)->get(['id', 'name', 'role_label', 'quote']);
+        } catch (\Throwable $e) {
+            report($e);
+            $memberStories = collect();
+        }
+
         return view('welcome', [
+            'memberStories' => $memberStories,
             'announcements' => $announcements,
             'servicesPerWeek' => $servicesPerWeek,
             'churches' => $churches,

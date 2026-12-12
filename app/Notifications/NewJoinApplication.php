@@ -76,11 +76,16 @@ class NewJoinApplication extends Notification implements ShouldQueue
             ->line('Someone has applied to join the '.config('ministry.name').'. Here is a quick summary.')
             ->fact('Name', $application->full_name)
             ->fact('Branch', $this->branchName)
+            ->fact('Mobile', $application->contact_number)
+            ->fact('Email', $application->email)
+            ->fact('Facebook', $application->facebook_url)
             ->fact('Submitted', $submitted)
             ->fact('Wants to serve in', $application->rolesLabel())
             ->fact('Experience', $application->experienceLabel())
             ->fact('Available for', implode(', ', $application->availabilityLabels()))
             ->fact('Message', $application->message)
+            ->fact('Heard about us from', $application->heardFromLabel())
+            ->fact('Invited by', $application->referrer?->name)
             // Panel passed explicitly: a queue worker has no current panel.
             ->action('Review in the admin panel', JoinApplicationResource::getUrl('view', ['record' => $application], panel: 'admin'))
             ->line('Please review the application when you can. Thank you for your care for our new applicants.');

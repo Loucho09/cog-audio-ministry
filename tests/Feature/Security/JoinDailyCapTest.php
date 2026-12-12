@@ -26,6 +26,7 @@ function capPayload(Branch $branch, int $i, array $overrides = []): array
         'special_events' => '1',
         'experience' => 'some',
         'contact_number' => '09171234567',
+        'facebook_url' => 'https://www.facebook.com/juan.test',
         'email' => "applicant{$i}@example.test",
         'branch_id' => $branch->id,
         'consent' => '1',

@@ -1,0 +1,88 @@
+<?php
+
+use App\Filament\Resources\ProblemReports\Pages\ListProblemReports;
+use App\Models\Branch;
+use App\Models\ProblemReport;
+use App\Models\User;
+use App\Notifications\ProblemReported;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->seed(RoleSeeder::class);
+    Notification::fake();
+});
+
+it('lets a member report a problem and emails the super-admins', function () {
+    $super = User::factory()->superAdmin()->create();
+    $admin = User::factory()->branchAdmin($branch = Branch::factory()->create())->create();
+    $member = User::factory()->member($branch)->create();
+
+    $this->actingAs($member)->get(route('problem-report.create', ['from' => '/roster']))
+        ->assertOk()->assertSee('Report a problem')->assertSee('value="/roster"', false);
+
+    $this->actingAs($member)->post(route('problem-report.store'), [
+        'message' => 'The roster page shows the wrong date.',
+        'page' => '/roster',
+    ])->assertRedirect(route('problem-report.create'))->assertSessionHas('status', 'problem-reported');
+
+    $report = ProblemReport::sole();
+    expect($report->user_id)->toBe($member->id)
+        ->and($report->page_url)->toBe('/roster')
+        ->and($report->resolved_at)->toBeNull();
+
+    Notification::assertSentTo($super, ProblemReported::class);
+    Notification::assertNotSentTo([$admin, $member], ProblemReported::class);
+});
+
+it('keeps only a path on this site', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($member)->post(route('problem-report.store'), [
+        'message' => 'Something broke here.',
+        'page' => 'https://evil.test/phish',
+    ]);
+
+    expect(ProblemReport::sole()->page_url)->toBeNull();
+});
+
+it('needs a message and a login', function () {
+    $this->post(route('problem-report.store'), ['message' => 'Hello there'])->assertRedirect(route('login'));
+
+    $member = User::factory()->member(Branch::factory()->create())->create();
+    $this->actingAs($member)->post(route('problem-report.store'), ['message' => ''])->assertSessionHasErrors('message');
+    expect(ProblemReport::count())->toBe(0);
+});
+
+it('limits how often someone can report', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    foreach (range(1, 5) as $i) {
+        $this->actingAs($member)->post(route('problem-report.store'), ['message' => "Problem number {$i}"])->assertRedirect();
+    }
+    $this->actingAs($member)->post(route('problem-report.store'), ['message' => 'One more problem'])->assertStatus(429);
+});
+
+it('shows reports only to the super-admin, who can mark them fixed', function () {
+    $member = User::factory()->member($branch = Branch::factory()->create())->create();
+    $report = new ProblemReport(['message' => 'Broken button']);
+    $report->user_id = $member->id;
+    $report->save();
+
+    $this->actingAs(User::factory()->branchAdmin($branch)->create())->get('/admin/problem-reports')->assertForbidden();
+
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->get('/admin/problem-reports')->assertOk()->assertSee('Broken button');
+
+    Livewire::test(ListProblemReports::class)
+        ->callTableAction('resolve', $report);
+
+    expect($report->fresh()->resolved_at)->not->toBeNull();
+});
+
+it('links Report a problem from the member menu', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($member)->get(route('settings.edit'))->assertOk()->assertSee('data-report-problem', false);
+});

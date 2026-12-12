@@ -11,7 +11,7 @@
 @php
     // Server state for the Alpine component (resources/js/join-form.js): choices, old input after a no-JS failed post,
     // and the validation errors (first message per field).
-    $old = collect(['full_name', 'contact_number', 'email', 'branch_id', 'experience', 'message'])
+    $old = collect(['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'experience', 'message', 'heard_from'])
         ->mapWithKeys(fn ($key) => [$key => (string) old($key, '')])
         ->all();
 
@@ -34,6 +34,8 @@
         'branches' => $branches ?? \App\Support\JoinFormOptions::branches(),
         'services' => $services ?? \App\Support\JoinFormOptions::services(),
         'old' => $old,
+        // Invite link code (?ref=...), checked on the server (App\Support\Referral).
+        'ref' => \Illuminate\Support\Str::limit((string) old('ref', is_string(request('ref')) ? request('ref') : ''), 32, ''),
         'serverErrors' => collect($errors->messages())->map(fn ($messages) => $messages[0])->all(),
     ];
 @endphp

@@ -1311,6 +1311,33 @@ html.dark .imm-gmap iframe {
     }
 }
 
+/* ---------- Member stories ---------- */
+.imm-stories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+    list-style: none;
+}
+
+.imm-stories li {
+    border: 1px solid var(--im-line);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--im-chip);
+    min-width: 0;
+}
+
+.imm-stories blockquote {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.imm-stories footer {
+    display: block;
+    margin-top: 10px;
+}
+
 /* ---------- Team ---------- */
 .imm-team {
     display: grid;

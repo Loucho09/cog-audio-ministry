@@ -113,6 +113,9 @@
                 <span>&copy; {{ $siteName }} &middot; {{ config('ministry.subheader') }}</span>
                 <span class="imm-footer-links">
                     <a href="{{ route('join.create') }}">Apply to join</a>
+                    <a href="{{ route('serve') }}">Ways to serve</a>
+                    <a href="{{ route('privacy') }}">Privacy</a>
+                    <a href="{{ route('terms') }}">Terms</a>
                     <a href="{{ route('login') }}">Member Login</a>
                     <a href="#top">Back to the mixer <span aria-hidden="true">&uarr;</span></a>
                 </span>
