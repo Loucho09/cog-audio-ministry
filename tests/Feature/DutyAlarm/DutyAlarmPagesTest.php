@@ -269,3 +269,15 @@ test('the alarm and phone messages turn off separately', function () {
     $this->deleteJson('/app/phone', [], ['Authorization' => 'Bearer '.$key])->assertOk();
     expect(phonesOf($user))->toBe(['one']);
 });
+
+test('the iPhone app gets a cogaudio:// link, every other browser the Android link', function (string $agent, string $start) {
+    $response = $this->actingAs(alarmMember())->withHeader('User-Agent', $agent)
+        ->post(route('alarm.connect.store'), ['challenge' => challengeFor()])->assertOk();
+
+    expect(preg_match('/href="([^"]*code=[A-Za-z0-9]{40}[^"]*)"/', $response->getContent(), $link))->toBe(1)
+        ->and(html_entity_decode($link[1]))->toStartWith($start);
+})->with([
+    'iPhone app' => ['Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 COGAudioApp-iOS/1', 'cogaudio://connect?code='],
+    'Android app' => ['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36', 'intent://connect?code='],
+    'iPhone Safari' => ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1', 'intent://connect?code='],
+]);

@@ -2541,3 +2541,70 @@ html.dark .imm-login .imm-login-check input:checked {
         transform: translateY(16px);
     }
 }
+
+/* Get the app page (resources/views/get-app/show.blade.php): one hairline part per device inside the login panel. */
+.imm-app-inapp {
+    display: none;
+    margin-top: 24px;
+}
+
+.in-app .imm-app-inapp {
+    display: block;
+}
+
+.imm-app-parts {
+    margin-top: 8px;
+}
+
+.imm-app-part {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--im-line);
+}
+
+.imm-app-part[hidden] {
+    display: none;
+}
+
+.imm-app-h2 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--im-accent-text);
+}
+
+.imm-app-steps {
+    margin-top: 12px;
+    padding-left: 22px;
+    list-style: decimal;
+    font-size: 15px;
+    color: var(--im-ink);
+}
+
+.imm-app-steps li + li {
+    margin-top: 6px;
+}
+
+.imm-app-note {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--im-body);
+}
+
+.imm-app-btn {
+    margin-top: 16px;
+    text-decoration: none;
+}
+
+.imm-app-url {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--im-ink);
+    overflow-wrap: anywhere;
+}
+
+/* Login page: "Get the app" link on its own line under the Apply link. */
+.imm-login-app {
+    display: block;
+}

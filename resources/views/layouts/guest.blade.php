@@ -6,6 +6,8 @@
     'immersive' => false,
     // Short page description for the meta tag. Null falls back to the ministry name.
     'description' => null,
+    // Let search engines list the page (immersive variant only; the public "Get the app" page). Default: noindex.
+    'indexable' => false,
 ])
 
 @php

@@ -59,3 +59,8 @@ it('marks the login Home button to be hidden inside the app', function () {
         ->assertSee("document.documentElement.classList.add('in-app')", false)
         ->assertSee('data-app-hide', false);
 });
+
+it('counts the iPhone app (its user agent) as in the app', function () {
+    $this->get('/')->assertOk()->assertSee("navigator.userAgent.indexOf('COGAudioApp-iOS/') !== -1", false);
+    $this->get(route('login'))->assertOk()->assertSee("navigator.userAgent.indexOf('COGAudioApp-iOS/') !== -1", false);
+});

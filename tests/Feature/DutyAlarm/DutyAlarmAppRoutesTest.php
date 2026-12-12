@@ -24,7 +24,7 @@ test('the app pairs, reads its duties and disconnects, without cookies, session 
     $paired = $this->post('/app/pair', ['code' => $code, 'verifier' => verifierOf()])->assertOk()->assertJsonStructure(['key']);
     $key = $paired->json('key');
     $duties = $this->get('/app/duties', bearer($key))->assertOk()->assertJsonPath('language', 'en')->assertJsonPath('duties.0.id', $duty->id);
-    expect(array_keys($duties->json()))->toBe(['language', 'duties', 'latest_version'])
+    expect(array_keys($duties->json()))->toBe(['language', 'duties', 'latest_version', 'latest_ios_version'])
         ->and(array_keys($duties->json('duties.0')))->toBe(['id', 'starts_at', 'arrive_at', 'service', 'duty', 'place']);
     $gone = $this->delete('/app/phone', [], bearer($key))->assertOk()->assertExactJson(['connected' => false]);
 
@@ -166,6 +166,19 @@ test('the app hears the newest version only when there is a good file to downloa
     'version name by mistake' => ['https://files.example.org/app-4.apk', '0.4', 0],
     'below zero' => ['https://files.example.org/app-4.apk', '-1', 0],
     'too high for Android' => ['https://files.example.org/app-4.apk', '99999999999', 0],
+]);
+
+test('the iPhone app hears its newest version only when there is a good manifest to install', function (?string $url, mixed $version, int $told) {
+    config(['ministry.iphone.manifest_url' => $url, 'ministry.iphone.version' => $version]);
+
+    $answer = $this->get('/app/duties', bearer(connectPhone(alarmMember())))->assertOk();
+    expect($answer->json('latest_ios_version'))->toBe($told);
+})->with([
+    'nothing set' => [null, 0, 0],
+    'both set' => ['https://files.example.org/cog-audio.plist', '4', 4],
+    'not https' => ['http://files.example.org/cog-audio.plist', '4', 0],
+    'not a manifest' => ['https://files.example.org/cog-audio.ipa', '4', 0],
+    'no version' => ['https://files.example.org/cog-audio.plist', '', 0],
 ]);
 
 test('a key belongs to one person only', function () {

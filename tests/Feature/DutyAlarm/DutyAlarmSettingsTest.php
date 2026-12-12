@@ -109,6 +109,59 @@ test('the card does not depend on phone messages', function () {
     $this->actingAs(settledMember())->get(route('settings.edit'))->assertSee(CARD, false)->assertDontSee('data-phone-push', false);
 });
 
+const IPHONE_APP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 COGAudioApp-iOS/1';
+const IPHONE_MANIFEST = 'https://files.example.org/cog-audio/manifest.plist';
+
+test('in iPhone Safari a member gets the iPhone install steps, hidden until the browser says this is an iPhone', function () {
+    config(['ministry.iphone.manifest_url' => IPHONE_MANIFEST]);
+
+    $this->actingAs(settledMember())->get(route('settings.edit'))->assertOk()
+        ->assertSee('id="duty-alarm-iphone"', false)->assertSee('data-iphone-only hidden', false)
+        ->assertSee('href="'.e('itms-services://?action=download-manifest&url='.rawurlencode(IPHONE_MANIFEST)).'"', false)
+        ->assertSee('Ask your branch admin to register your iPhone first.')
+        // Android stays as it was.
+        ->assertSee(CARD, false)->assertSee(HIDDEN, false);
+});
+
+test('without a manifest there are no iPhone install steps', function () {
+    config(['ministry.iphone.manifest_url' => null]);
+
+    $this->actingAs(settledMember())->get(route('settings.edit'))->assertDontSee('duty-alarm-iphone', false)->assertDontSee('itms-services:', false);
+});
+
+test('the iPhone install steps show without an Android file too', function () {
+    config(['ministry.android.download_url' => null, 'ministry.iphone.manifest_url' => IPHONE_MANIFEST]);
+
+    $this->actingAs(settledMember())->get(route('settings.edit'))->assertSee('duty-alarm-iphone', false)->assertDontSee(CARD, false);
+});
+
+test('admins never get the iPhone install steps', function (string $role) {
+    config(['ministry.iphone.manifest_url' => IPHONE_MANIFEST]);
+
+    $this->actingAs(settledAdmin($role))->get(route('settings.edit'))->assertOk()->assertDontSee('duty-alarm-iphone', false)->assertDontSee('itms-services:', false);
+})->with(['branch-admin', 'super-admin']);
+
+test('inside the iPhone app the card opens the app\'s alarm, never the Android steps', function (string $who) {
+    config(['ministry.iphone.manifest_url' => IPHONE_MANIFEST]);
+    $user = $who === 'member' ? settledMember() : settledAdmin($who);
+
+    $this->actingAs($user)->withHeader('User-Agent', IPHONE_APP)->get(route('settings.edit'))->assertOk()
+        ->assertSee(CARD, false)->assertSee('data-iphone-app', false)->assertDontSee(HIDDEN, false)
+        ->assertSee('href="cogaudio://alarm"', false)->assertSee('Open the alarm')
+        ->assertDontSee('intent:', false)->assertDontSee('href="'.APK.'"', false)
+        ->assertDontSee('I already have the app')->assertDontSee('duty-alarm-iphone', false);
+})->with(['member', 'branch-admin', 'super-admin']);
+
+test('inside the iPhone app a member can get the newest iPhone app when there is one', function () {
+    config(['ministry.iphone.manifest_url' => IPHONE_MANIFEST]);
+    $this->actingAs(settledMember())->withHeader('User-Agent', IPHONE_APP)->get(route('settings.edit'))
+        ->assertSee('Download the newest app')->assertSee('itms-services:', false);
+
+    config(['ministry.iphone.manifest_url' => null]);
+    $this->actingAs(settledMember())->withHeader('User-Agent', IPHONE_APP)->get(route('settings.edit'))
+        ->assertSee('Open the alarm')->assertDontSee('Download the newest app');
+});
+
 test('the browser code only counts Android as Android', function () {
     $node = new Process(['node', '--test', base_path('tests/js/android-app.test.mjs')]);
     $node->run();

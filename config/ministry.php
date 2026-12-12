@@ -121,6 +121,14 @@ return [
         'version' => env('ANDROID_VERSION', 0),
     ],
 
+    // The COG Audio iPhone app (App\Support\IphoneApp). Its web view's user agent contains "COGAudioApp-iOS/"; it catches cogaudio:// links.
+    'iphone' => [
+        'scheme' => 'cogaudio',
+        // https address of the Ad Hoc manifest (.plist) and the version of that build. Empty = no iPhone install button and no "newer version".
+        'manifest_url' => env('IOS_MANIFEST_URL'),
+        'version' => env('IOS_VERSION', 0),
+    ],
+
     // Proxies to trust (X-Forwarded-*): '*' or comma-separated IPs. Empty = trust none. Applied in AppServiceProvider.
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 

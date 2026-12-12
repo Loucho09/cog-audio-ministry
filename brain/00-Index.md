@@ -131,6 +131,8 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[phone-push-decisions]]: phone messages: web first then Android app with 2-hour alarm, webpush package approved, one switch per phone, Google developer account facts (2026-12-11)
 - [[android-app]]: Android app, website plus a loud duty alarm; all five slices built, final review and release done; ready for a real-phone test, owner steps pending (2026-12-11; built 2026-12-12)
 - [[android-developer-verification]]: owner chose the free Google limited distribution account (50 phones), upgrade later if needed (2026-12-12)
+- [[iphone-app]]: iPhone app (website plus alarm, AlarmKit iOS 26+); slice 1 proof built on `feature/iphone-app`, waiting for the first GitHub Mac run (2026-12-12)
+- [[iphone-build-on-github-mac]]: no Mac, so iPhone builds run on a GitHub macOS runner with XcodeGen; no signing secrets yet (2026-12-12)
 - [[android-app-decisions]]: one app with website and alarm, waiting codes as rows, alarm and phone messages independent, password re-hash accepted, alarm time rules, release key and download place (2026-12-12)
 
 ## Features

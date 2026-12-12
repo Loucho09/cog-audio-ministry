@@ -12,6 +12,7 @@ use App\Http\Controllers\EquipmentLabelController;
 use App\Http\Controllers\EquipmentLoanController;
 use App\Http\Controllers\EquipmentScanController;
 use App\Http\Controllers\EquipmentScannerController;
+use App\Http\Controllers\GetAppController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\NotificationController;
@@ -60,6 +61,9 @@ Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
     ->whereNumber('service')
     ->middleware('throttle:60,1')
     ->name('services.calendar');
+
+// "Get the COG Audio app": public, no login. The app's own routes under /app/... live in routes/app.php.
+Route::get('/app', GetAppController::class)->middleware('throttle:60,1')->name('app.get');
 
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');

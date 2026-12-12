@@ -21,6 +21,7 @@ return [
         'lead' => 'Log in to see your duties, schedule, and announcements.',
         'not_member' => 'Not a member yet?',
         'apply' => 'Apply to join the team',
+        'get_app' => 'Get the app',
         'home' => 'Home',
         'time_left' => 'Time left:',
         'caps_lock' => 'Caps Lock is on.',
