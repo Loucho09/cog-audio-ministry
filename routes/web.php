@@ -65,6 +65,11 @@ Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
 // "Get the COG Audio app": public, no login. The app's own routes under /app/... live in routes/app.php.
 Route::get('/app', GetAppController::class)->middleware('throttle:60,1')->name('app.get');
 
+// Public recruiting and legal pages: no login, plain views.
+Route::view('/serve', 'serve.show')->middleware('throttle:60,1')->name('serve');
+Route::view('/privacy', 'legal.privacy')->middleware('throttle:60,1')->name('privacy');
+Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms');
+
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
