@@ -50,7 +50,7 @@ it('ignores sneaky fields on notification prefs and settings', function () {
 it('ignores sneaky fields on the public join form', function () {
     $this->post(route('join.store'), [
         'full_name' => 'Juan Dela Cruz', 'roles' => ['sound'], 'special_events' => '1', 'experience' => 'some',
-        'contact_number' => '09171234567', 'email' => 'juan@example.com', 'branch_id' => $this->a->id,
+        'contact_number' => '09171234567', 'facebook_url' => 'https://www.facebook.com/juan.test', 'email' => 'juan@example.com', 'branch_id' => $this->a->id,
         'consent' => '1', 'website' => '',
         'status' => 'approved', 'user_id' => 999999, 'reviewed_by' => 999999, 'is_main' => true,
     ])->assertSessionHasNoErrors();

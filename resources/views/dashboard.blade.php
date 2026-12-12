@@ -85,6 +85,7 @@
 
         @include('partials.member-b.upcoming-services')
         @include('partials.member-b.branch')
+        @include('partials.member-b.invite')
         @include('partials.member-b.shortcuts')
     </div>
 </x-app-layout>

@@ -79,6 +79,7 @@
                 {{-- Honeypot: hidden from people and screen readers; bots tend to fill it. Never saved to the draft. --}}
                 <div class="hidden" aria-hidden="true">
                     <label for="join-website">Leave this field empty</label>
+                    <input type="hidden" name="ref" value="{{ \Illuminate\Support\Str::limit((string) old('ref', is_string(request('ref')) ? request('ref') : ''), 32, '') }}">
                     <input type="text" id="join-website" name="website" x-model="data.website" tabindex="-1" autocomplete="off">
                 </div>
 
@@ -134,6 +135,13 @@
                     </div>
 
                     <div>
+                        <label for="join-facebook_url" class="js-label">Facebook profile link</label>
+                        <input type="url" id="join-facebook_url" name="facebook_url" x-model="data.facebook_url" value="{{ old('facebook_url') }}" maxlength="255" inputmode="url" autocapitalize="off" spellcheck="false" required aria-required="true" @blur="touch('facebook_url')" @input="live('facebook_url')" :aria-invalid="error('facebook_url') ? 'true' : 'false'" aria-describedby="join-hint-facebook_url join-err-facebook_url" placeholder="e.g. facebook.com/juan.delacruz" class="js-input">
+                        <p id="join-hint-facebook_url" x-show="!error('facebook_url')" class="js-hint">So the team knows who you are. Open your profile in Facebook and copy its link.</p>
+                        <p id="join-err-facebook_url" x-show="error('facebook_url')" x-text="error('facebook_url')" class="js-error"></p>
+                    </div>
+
+                    <div>
                         <label for="join-branch_id" class="js-label">Your church</label>
                         @if (empty($branchList))
                             {{-- No branches in the database (e.g. production not seeded): say so instead of an empty list. --}}
@@ -181,6 +189,16 @@
                         </div>
                         <p id="join-err-experience" x-show="error('experience')" x-text="error('experience')" class="js-error"></p>
                     </fieldset>
+
+                    <div>
+                        <label for="join-heard_from" class="js-label">How did you hear about us? <span class="js-muted-note">optional</span></label>
+                        <select id="join-heard_from" name="heard_from" x-model="data.heard_from" class="js-input">
+                            <option value="">Choose one</option>
+                            @foreach (\App\Enums\HeardFrom::options() as $value => $label)
+                                <option value="{{ $value }}" @selected(old('heard_from') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
                     <div>
                         <label for="join-message" class="js-label">Anything we should know? <span class="js-muted-note">optional</span></label>

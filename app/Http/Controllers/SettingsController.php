@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAccountSettingsRequest;
+use App\Http\Requests\UpdateFacebookRequest;
 use App\Http\Requests\UpdatePhoneRequest;
 use App\Services\AccountSettings;
 use Illuminate\Http\JsonResponse;
@@ -43,5 +44,15 @@ class SettingsController extends Controller
 
         return redirect()->to(route('settings.edit').'#contact')
             ->with('phone_status', $phone === null ? 'cleared' : 'saved');
+    }
+
+    /** Own Facebook profile link (brain/Features/facebook-profile-link.md). Empty clears it. */
+    public function updateFacebook(UpdateFacebookRequest $request): RedirectResponse
+    {
+        $url = $request->normalizedUrl();
+        $request->user()->update(['facebook_url' => $url]);
+
+        return redirect()->to(route('settings.edit').'#facebook')
+            ->with('facebook_status', $url === null ? 'cleared' : 'saved');
     }
 }

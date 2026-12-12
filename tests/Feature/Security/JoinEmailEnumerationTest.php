@@ -23,6 +23,7 @@ function enumPayload(Branch $branch, string $email, array $overrides = []): arra
     return array_merge([
         'full_name' => 'Test Person',
         'contact_number' => '09171234567',
+        'facebook_url' => 'https://www.facebook.com/juan.test',
         'email' => $email,
         'branch_id' => $branch->id,
         'roles' => ['sound'],

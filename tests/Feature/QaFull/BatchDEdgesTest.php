@@ -30,7 +30,7 @@ function qaJoin(array $o = []): array
     return array_merge([
         'full_name' => 'Juan Dela Cruz', 'roles' => ['sound'], 'special_events' => '1', 'experience' => 'some',
         'contact_number' => '09171234567', 'email' => 'juan@example.com', 'branch_id' => Branch::factory()->create()->id,
-        'consent' => '1', 'website' => '',
+        'facebook_url' => 'https://www.facebook.com/juan.test', 'consent' => '1', 'website' => '',
     ], $o);
 }
 
@@ -42,7 +42,7 @@ test('join accepts Tagalog and emoji text and stores HTML as text', function () 
     expect($app->full_name)->toBe('Muñoz Peña Niño')->and($app->message)->toContain('<script>');
 });
 
-test('join limits: name 81, age 0 and 121, note 501, http facebook link, one-word name', function (array $o, string $field) {
+test('join limits: name 81, age 0 and 121, note 501, non-Facebook link, one-word name', function (array $o, string $field) {
     $this->post('/join', qaJoin($o))->assertSessionHasErrors($field);
     expect(JoinApplication::count())->toBe(0);
 })->with([
@@ -52,7 +52,9 @@ test('join limits: name 81, age 0 and 121, note 501, http facebook link, one-wor
     'age 121' => [['age' => 121], 'age'],
     'age text' => [['age' => 'abc'], 'age'],
     'long note' => [['message' => str_repeat('x', 501)], 'message'],
-    'http link' => [['facebook_url' => 'http://facebook.com/x'], 'facebook_url'],
+    'other site' => [['facebook_url' => 'https://example.com/x'], 'facebook_url'],
+    'look-alike host' => [['facebook_url' => 'https://facebook.com.evil.test/x'], 'facebook_url'],
+    'no facebook' => [['facebook_url' => ''], 'facebook_url'],
     'js link' => [['facebook_url' => 'javascript:alert(1)'], 'facebook_url'],
     'no consent' => [['consent' => null], 'consent'],
     'array email' => [['email' => ['a@b.c']], 'email'],
