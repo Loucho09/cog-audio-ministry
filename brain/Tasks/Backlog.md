@@ -8,6 +8,16 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
 - [ ] Test the app redirect on a phone: open the app signed out, tap the logo, expect login (see [[android-app]]).
 
+## Needs owner: iPhone app (added 2026-12-12)
+- [ ] Push `feature/iphone-app` so the GitHub Mac runner builds the proof (see [[iphone-app]], [[iphone-build-on-github-mac]]).
+- [ ] Join the Apple Developer Program ($99 a year) before slice 4 (see [[iphone-app]]).
+- [ ] Count iPhone members (see [[iphone-app]])
+- [ ] Check the Tagalog in `lang/tl/get_app.php` and `lang/tl/alarm.php` (see [[iphone-app]])
+- [ ] Decide if `/app` should be shared in the members' group chat now (the Android download already works there) (see [[iphone-app]]).
+- [ ] Check the Tagalog in `ios/COGAudio/fil.lproj/Localizable.strings` (see [[iphone-app]]).
+- [ ] Delete `ios/COGAudio/AlarmProof.swift` (empty leftover; agent delete blocked) (see [[iphone-app]]).
+- [ ] Later: Snooze on iPhone (slice 3 has Stop only) (see [[iphone-app]]).
+
 ## Service spots follow-ups (added 2026-12-11; see [[service-spots]])
 - a. Weeks that already have events do not show the service list. Events already on the calendar with 0 spots must be fixed one by one in Admin > Events.
 - b. A role added in the Spots sheet appears in the Add event sheet only after a page reload.

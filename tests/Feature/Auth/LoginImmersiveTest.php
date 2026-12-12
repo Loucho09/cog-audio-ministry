@@ -23,6 +23,12 @@ test('login shows the immersive panel, wordmark, verse and join link', function 
         ->assertSee(config('ministry.subheader'));
 });
 
+test('login links to the app page, hidden inside the apps', function () {
+    $this->get('/login')
+        ->assertOk()
+        ->assertSee('<span class="imm-login-app" data-app-hide><a href="'.route('app.get').'">Get the app</a></span>', false);
+});
+
 test('login keeps its form behaviour', function () {
     $this->get('/login')
         ->assertOk()

@@ -1,0 +1,32 @@
+/* English. Keys are the English words used in the Swift code. Tagalog: fil.lproj/Localizable.strings. */
+
+"Duty alarm" = "Duty alarm";
+"Done" = "Done";
+"The duty alarm needs iOS 26 or later. Update this iPhone in Settings > General > Software Update." = "The duty alarm needs iOS 26 or later. Update this iPhone in Settings > General > Software Update.";
+"There is a newer version of this app." = "There is a newer version of this app.";
+"Get the new version" = "Get the new version";
+"The alarm is on." = "The alarm is on.";
+"The alarm is off." = "The alarm is off.";
+"Turn on the alarm" = "Turn on the alarm";
+"Turn off the alarm" = "Turn off the alarm";
+"Rings before every duty you accepted." = "Rings before every duty you accepted.";
+"You say yes on the site, then come back here." = "You say yes on the site, then come back here.";
+"Alarms are off for this app, so it cannot ring." = "Alarms are off for this app, so it cannot ring.";
+"Open settings" = "Open settings";
+"Ring this early" = "Ring this early";
+"2 hours" = "2 hours";
+"1 hour" = "1 hour";
+"30 minutes" = "30 minutes";
+"Next alarm" = "Next alarm";
+"iPhones do not let the app check for new duties often. Open the app now and then so new duties get their alarm." = "iPhones do not let the app check for new duties often. Open the app now and then so new duties get their alarm.";
+"Test the alarm" = "Test the alarm";
+"Not connected yet. Finish on the site, or turn the alarm on again." = "Not connected yet. Finish on the site, or turn the alarm on again.";
+"Connecting…" = "Connecting…";
+"This did not work. Check your internet and turn the alarm on again." = "This did not work. Check your internet and turn the alarm on again.";
+"This phone is no longer connected, so it does not ring. Turn the alarm on again." = "This phone is no longer connected, so it does not ring. Turn the alarm on again.";
+"No alarm set. When you accept a duty, its alarm shows here." = "No alarm set. When you accept a duty, its alarm shows here.";
+"We could not get your duties yet. The app tries again when there is internet." = "We could not get your duties yet. The app tries again when there is internet.";
+"Rings in %d seconds. Lock your phone to see how it looks." = "Rings in %d seconds. Lock your phone to see how it looks.";
+"The test alarm could not be set. Try again." = "The test alarm could not be set. Try again.";
+"Test alarm" = "Test alarm";
+"Stop" = "Stop";
