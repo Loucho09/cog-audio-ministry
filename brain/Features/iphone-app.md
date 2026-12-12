@@ -1,5 +1,5 @@
 # Phone app step 3: iPhone app (install link, like the Android APK)
-Status: in progress: slice 1 (proof) built 2026-12-12 on `feature/iphone-app`, waiting for the first GitHub Mac run; approved by the owner 2026-12-12
+Status: in progress: slices 1-2 built on `feature/iphone-app` (2026-12-12)
 Phase: 7 (post-launch feature)
 Goal: iPhone members install a COG Audio app from one link, without the App Store, the same way Android members install the APK. It opens the site and rings like an alarm before their duty.
 Users: member (admins can use it too)
@@ -25,7 +25,7 @@ Same alarm rules as [[android-app]] (accepted duties only, 30 days kept on the p
 - Reuse `App\Services\DutyAlarm` and `/app/pair`, `/app/duties`, `DELETE /app/phone` unchanged.
 - `/alarm/connect` hands the code to the iPhone app as well (a `cogaudio://` link the app catches); today it only builds the Android link (`AndroidApp::connectUrl`).
 - `/.well-known/apple-app-site-association` only if needed for links; not planned.
-- New config: `IOS_INSTALL_URL` (https only), `IOS_VERSION`. Settings > "This phone" shows "Download the app" on iPhones when it is set.
+- New config: `IOS_MANIFEST_URL` (https address of the app's `manifest.plist`; the site builds the `itms-services://` install link from it), `IOS_VERSION`. Settings > "This phone" shows "Download the app" on iPhones when it is set.
 
 ## The app
 - Swift + SwiftUI, in `ios/` in this repo. iOS 17 and later for the website; alarm needs iOS 26. App id `online.cogaudioministry.app`.
@@ -75,3 +75,27 @@ Still open:
 - Ringing on silent and on a locked screen: real iPhone only (slice 4).
 - The login page shows its "← Home" button in the iPhone app: the site does not know it is in the app yet. Slice 2 uses the `COGAudioApp-iOS` user agent for that.
 - The GitHub actions use Node 20 (warning only); move to newer versions later.
+
+## As built: server and /app page (slice 2, 2026-12-12)
+- `App\Support\IphoneApp`:
+  - `isApp(Request)`: user agent contains `COGAudioApp-iOS/`.
+  - `connectUrl(code)`: `cogaudio://connect?code=` + code.
+  - `alarmUrl()`: `cogaudio://alarm`.
+  - `installUrl()`: `itms-services` link, or null. Only https `.plist` counts.
+  - `latestVersion()`: `IOS_VERSION`; 0 without an install URL.
+- Config: `ministry.iphone`.
+- In-app detection (`partials/app-shell-detect`) also counts the iPhone app: login Home is hidden, and guests on `/` go to login there.
+- `POST /alarm/connect`: the iPhone app gets the `cogaudio://connect` link; every other browser still gets the Android link. Pairing unchanged.
+- `/app/duties` adds `latest_ios_version`.
+- Settings duty-alarm card:
+  - Inside the iPhone app: "Open the alarm" (admins too, since they can connect a phone).
+  - iPhone Safari, members only (not admins): "Download the app", only when the manifest is set.
+- New public page `GET /app` (`app.get`, throttled, in the sitemap, indexable). Guest layouts got an `indexable` prop (default noindex).
+  - Android: download + 3 steps, or "coming soon".
+  - iPhone: install button (only registered iPhones; open in Safari). Without a manifest: free Add to Home Screen steps.
+  - Computers: both, plus the address.
+  - Inside an app: "You already have the app".
+  - iPads count as computers.
+- Login page: "Get the app" link to `/app`, hidden inside the apps. English only (no `lang/tl/auth.php`).
+- Tagalog strings marked TODO owner check.
+- Not checked: real iPhone, a real itms-services install, pages by eye on a phone.
