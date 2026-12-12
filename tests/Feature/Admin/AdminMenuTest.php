@@ -24,7 +24,7 @@ function adminMenu(User $user): array
 
 $top = ['Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports'];
 $roster = ['Events', 'Duty roles', 'Covers & swaps'];
-$gear = ['Gear', 'Training', 'Skills'];
+$gear = ['Gear', 'Training', 'Skills', 'Supplies'];
 
 it('shows the super-admin the full menu in order, with Setup collapsed and last', function () use ($top, $roster, $gear) {
     $menu = adminMenu(User::factory()->superAdmin()->create());
@@ -60,7 +60,7 @@ it('renders the sidebar labels in menu order', function () {
         ->assertSeeInOrder([
             'Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports',
             'Roster', 'Events', 'Duty roles', 'Covers &amp; swaps',
-            'Gear &amp; Training', 'Gear', 'Training', 'Skills',
+            'Gear &amp; Training', 'Gear', 'Training', 'Skills', 'Supplies',
             'Setup', 'Branches', 'Services', 'Gallery', 'Team',
         ], false);
 });
