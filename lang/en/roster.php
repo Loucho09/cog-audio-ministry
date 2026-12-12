@@ -307,4 +307,22 @@ return [
         'people_count' => ':count person|:count people',
         'new_event' => 'New event',
     ],
+    'setup' => [
+        'title' => 'Setup checklist',
+        'note' => 'Tick each one when it is done. Your leaders see what was missed.',
+        'items' => [
+            'mics' => 'Mic check',
+            'batteries' => 'Fresh batteries',
+            'livestream' => 'Livestream test',
+        ],
+        'done_by' => 'Done by :name',
+        'ticked' => ':item is ticked. Thank you!',
+        'unticked' => ':item is not ticked anymore.',
+        'closed' => 'The checklist is open on the day of the service only.',
+        'report_title' => 'Setup checklist',
+        'report_note' => 'Past services in this period that had people on duty.',
+        'report_missed' => 'Missed: :items',
+        'report_all_done' => 'All done',
+        'report_empty' => 'No past services with people on duty in this period.',
+    ],
 ];

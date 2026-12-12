@@ -65,6 +65,7 @@
         @endforeach
 
         <x-phone-push />
+        @include('partials.member-b.setup-checklist')
         @include('partials.member-b.recovery-reminder')
 
         @foreach ($news as $card)
