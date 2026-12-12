@@ -9,6 +9,9 @@
     'ogUrl' => null,
     'ogImage' => null,
     'ogImageAlt' => null,
+    // Inside the phone app (Android or iPhone app, installed web app) hide the site menu and footer and show a simple app bar.
+    // The website in a normal browser is unchanged. Detection: partials/app-shell-detect.
+    'appShell' => false,
 ])
 
 @php
@@ -74,6 +77,11 @@
 
         <!-- Hide Alpine-controlled elements until Alpine initialises -->
         <style>[x-cloak] { display: none !important; }</style>
+
+        @if ($appShell)
+            @include('partials.app-shell-detect')
+            <style>[data-app-only] { display: none !important; } .in-app [data-app-only] { display: flex !important; } .in-app [data-app-pad] { padding-top: 1.5rem !important; }</style>
+        @endif
     </head>
     <body class="flex min-h-screen flex-col bg-background font-sans text-text antialiased">
         <x-site.page-progress />
@@ -89,13 +97,29 @@
             <x-site.preview-banner />
         @endif
 
-        <x-site.navbar :transparent="$transparentNav" :offset="$sitePreview" />
+        @if ($appShell)
+            <header data-app-only data-app-bar class="sticky top-0 z-50 items-center gap-3 border-b border-border bg-background/95 px-4 pb-3 backdrop-blur" style="padding-top: max(0.75rem, env(safe-area-inset-top))">
+                <a href="{{ route('login') }}" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="{{ __('join.app.back') }}">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                </a>
+                <span class="truncate text-base font-semibold text-text">{{ $title ?? $siteName }}</span>
+            </header>
+            <div data-app-hide>
+                <x-site.navbar :transparent="$transparentNav" :offset="$sitePreview" />
+            </div>
+        @else
+            <x-site.navbar :transparent="$transparentNav" :offset="$sitePreview" />
+        @endif
 
         <main id="main" class="flex-1">
             {{ $slot }}
         </main>
 
-        <x-site.footer />
+        @if ($appShell)
+            <div data-app-hide><x-site.footer /></div>
+        @else
+            <x-site.footer />
+        @endif
 
         @if (request()->routeIs('home'))
             {{-- Back after login can restore this page from the back/forward cache; reload so the server redirects a signed-in user. --}}

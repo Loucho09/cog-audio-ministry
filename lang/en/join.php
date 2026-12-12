@@ -55,6 +55,11 @@ return [
         'welcome_back' => 'Welcome back. We kept your answers.',
         'start_over' => 'Start over',
     ],
+    // The phone app's top bar on /join and /join/thanks (components/public-layout appShell).
+    'app' => [
+        'back' => 'Back to sign in',
+    ],
+
     // Link preview when /join or an invite link is shared (App\Support\JoinSharePreview).
     'share' => [
         'title' => 'Join the :name',
