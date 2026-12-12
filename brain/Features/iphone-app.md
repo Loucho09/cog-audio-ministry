@@ -140,3 +140,10 @@ Not checked:
 
 Leftover:
 - `ios/COGAudio/AlarmProof.swift` is an empty leftover. Owner may delete it (agent delete blocked).
+
+## Slice 3 build results (GitHub Mac run 48942409840, 2026-12-12)
+Compiled on the first try (Xcode 26.6). 13 unit tests (time rules, connect secret) and 2 UI tests passed on a simulator.
+- Alarm screen shows "The alarm is off", "Turn on the alarm", Ring this early (2 hours / 1 hour / 30 minutes) and "Test the alarm".
+- "Test the alarm" rang: "COG Audio, Test alarm" banner with a stop button.
+- The login test passed (email field found); its screenshot was taken while the page was still blank behind the earlier test alarm.
+- Not checked: connecting (needs a signed app), real iPhone, silent mode, Tagalog by eye.
