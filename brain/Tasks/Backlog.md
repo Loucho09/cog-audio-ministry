@@ -4,6 +4,10 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Needs owner: Android app (added 2026-12-12)
+- [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
+- [ ] Test the app redirect on a phone: open the app signed out, tap the logo, expect login (see [[android-app]]).
+
 ## Service spots follow-ups (added 2026-12-11; see [[service-spots]])
 - a. Weeks that already have events do not show the service list. Events already on the calendar with 0 spots must be fixed one by one in Admin > Events.
 - b. A role added in the Spots sheet appears in the Add event sheet only after a page reload.

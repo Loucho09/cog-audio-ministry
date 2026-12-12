@@ -71,6 +71,7 @@ Duty: Sound, COG Dasmariñas. Arrive by 5:00 AM.
 - The signing key is made and kept by the owner, with a backup, never in the repo. If it is lost, everyone must uninstall and install again.
 
 ## Giving it to members
+- Owner chose the free account on 2026-12-12: [[android-developer-verification]].
 - Free Google "limited distribution" account: up to 50 phones, no ID check, each phone approves by link or QR code. More than 50 phones: the full account, $25 once and an ID check.
 - The Google check starts worldwide from January 2027 in stages. No date is published for the Philippines, so register the app before giving it out.
 - Signed-in Android members find the install steps under Settings > "This phone". The app tells them when there is a newer version; they tap to install it.
@@ -254,6 +255,20 @@ Built on `feature/android-app`. Decisions: [[android-app-decisions]]. Owner guid
 
 **Still not proven**
 - Real phones and the brands' battery saving; Android below 16; the live https site; TalkBack by ear; overnight deep sleep; the 4-hour refresh itself; a real https download.
+
+## As built: app starts on login (2026-12-12)
+Owner approved. Branch `feature/app-login-start`. Verification choice: [[android-developer-verification]].
+
+**What:** inside the Android app (TWA `online.cogaudioministry.app`) and an installed PWA, the public homepage never shows.
+- The app starts on `/login` (already true). After login members go to their dashboard (server redirect, already true).
+- New: a guest landing on `/` in the app (logo tap, Back, after logout) is sent to `/login` by a small inline script in the homepage `<head>`.
+- Partial: `resources/views/partials/app-shell-detect.blade.php`. Included in `components/immersive/layout.blade.php` with redirect, and in `layouts/guest-immersive.blade.php` without redirect (login, forgot, reset only mark the app tab).
+- App detection: display-mode standalone (not fullscreen: F11 in a normal browser would match), or referrer `android-app://`. Remembered in sessionStorage `cog-in-app` (per tab, never leaks to the phone's normal Chrome).
+- No redirect for signed-in users, or during the admin "View site" preview, so admins can still preview the homepage in the app.
+- Normal browsers unchanged. No new APK; ships with the next web deploy.
+- Tests: `tests/Feature/AppShellHomeRedirectTest.php`.
+
+**Not yet checked on a real phone.** Owner test: open the app signed out, tap the logo, expect login.
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.
