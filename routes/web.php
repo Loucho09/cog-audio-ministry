@@ -6,6 +6,7 @@ use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CoverApprovalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DevKitController;
+use App\Http\Controllers\DutyCalendarController;
 use App\Http\Controllers\DutyResponseController;
 use App\Http\Controllers\DutySwapController;
 use App\Http\Controllers\EquipmentLabelController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\EquipmentScannerController;
 use App\Http\Controllers\GetAppController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
+use App\Http\Controllers\JoinPosterController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PhonePushController;
 use App\Http\Controllers\ProblemReportController;
@@ -59,6 +61,12 @@ Route::withoutMiddleware([StartSession::class, AddQueuedCookiesToResponse::class
 // Local-only preview of the simple UX kit (the controller returns 404 outside local).
 Route::get('/dev/kit', DevKitController::class)->name('dev.kit');
 
+// A member's own duties feed (App\Support\DutyCalendar): the random token is the key, so calendar apps need no login.
+Route::get('/duties/calendar/{token}.ics', [DutyCalendarController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('duties.calendar');
+
 Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
     ->whereNumber('service')
     ->middleware('throttle:60,1')
@@ -80,6 +88,7 @@ Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
+    Route::post('/duties/calendar/reset', [DutyCalendarController::class, 'reset'])->name('duties.calendar.reset');
     Route::post('/duties/{assignment}/accept', [DutyResponseController::class, 'accept'])->whereNumber('assignment')->name('duties.accept');
     Route::post('/duties/{assignment}/decline', [DutyResponseController::class, 'decline'])->whereNumber('assignment')->name('duties.decline');
     Route::post('/duties/{assignment}/cover', [DutySwapController::class, 'ask'])->whereNumber('assignment')->name('swaps.ask');
@@ -115,6 +124,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/admin/equipment/labels', EquipmentLabelController::class)->name('equipment.labels');
+    Route::get('/admin/join-poster', JoinPosterController::class)->middleware('throttle:30,1')->name('join.poster');
     Route::get('/scan', [EquipmentScannerController::class, 'index'])->name('equipment.scanner');
     Route::post('/scan/code', [EquipmentScannerController::class, 'code'])->middleware('throttle:10,1')->name('equipment.scanner.code');
     Route::post('/equipment/loans/{loan}/remind', [EquipmentLoanController::class, 'remind'])->whereNumber('loan')->middleware('throttle:30,1')->name('equipment.loans.remind');
