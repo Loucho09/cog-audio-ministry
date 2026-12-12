@@ -211,6 +211,10 @@
                             <input type="checkbox" id="join-consent" name="consent" x-model="data.consent" @change="live('consent')" @checked(old('consent')) :aria-invalid="error('consent') ? 'true' : 'false'" aria-describedby="join-err-consent">
                             <span>I agree that the ministry may contact me about my application using these details.</span>
                         </label>
+                        <p class="js-hint" data-join-legal>
+                            Read our <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline">privacy notice</a>
+                            and <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="underline">terms of use</a>.
+                        </p>
                         <p id="join-err-consent" x-show="error('consent')" x-text="error('consent')" class="js-error"></p>
                     </div>
                 </div>

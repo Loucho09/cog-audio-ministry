@@ -9,7 +9,7 @@ class SeoController extends Controller
     /** Public pages only; nothing behind login. */
     public function sitemap(): Response
     {
-        $urls = [route('home'), route('join.create'), route('app.get')];
+        $urls = [route('home'), route('join.create'), route('serve'), route('app.get'), route('privacy'), route('terms')];
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($urls as $url) {
