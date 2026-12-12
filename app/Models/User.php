@@ -26,7 +26,7 @@ use SensitiveParameter;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'phone', 'facebook_url'])]
-#[Hidden(['password', 'remember_token', 'phone', 'facebook_url'])]
+#[Hidden(['password', 'remember_token', 'phone', 'facebook_url', 'calendar_token'])]
 class User extends Authenticatable implements FilamentUser, HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
@@ -197,6 +197,9 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'recovery_email_verified_at' => 'datetime',
             'recovery_email_skipped_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'path_started_at' => 'datetime',
+            'welcomed_at' => 'datetime',
+            'shadowed_at' => 'datetime',
         ];
     }
 }
