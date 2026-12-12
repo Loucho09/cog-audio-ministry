@@ -1,0 +1,20 @@
+{{-- App shell detection (Android app = Trusted Web Activity, installed PWA). Marks this tab with sessionStorage
+     "cog-in-app" so it sticks for the app's tab only (sessionStorage is per tab, never shared with the phone's browser).
+     With redirect => true (homepage only) a guest inside the app is sent to the login page instead of the public homepage.
+     The redirect is not output for signed-in users (the server already redirects them) or during the admin site preview. --}}
+@php
+    $redirectGuest = ($redirect ?? false) && auth()->guest() && ! \App\Support\SitePreview::active();
+@endphp
+<script data-app-shell-detect @if ($redirectGuest) data-app-shell-redirect @endif>
+(function () {
+    var mq = function (m) { return window.matchMedia && window.matchMedia('(display-mode: ' + m + ')').matches; };
+    var inApp = mq('standalone') || document.referrer.indexOf('android-app://') === 0;
+    try {
+        if (inApp) { sessionStorage.setItem('cog-in-app', '1'); }
+        else if (sessionStorage.getItem('cog-in-app') === '1') { inApp = true; }
+    } catch (e) {}
+@if ($redirectGuest)
+    if (inApp) { location.replace(@js(route('login'))); }
+@endif
+})();
+</script>
