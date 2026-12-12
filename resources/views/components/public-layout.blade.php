@@ -3,6 +3,12 @@
     'description' => null,
     // Navbar floats over a dark hero and turns solid on scroll. Defaults to true on the homepage only.
     'transparentNav' => null,
+    // Share preview overrides (Facebook, Messenger, X). Pages that leave them out keep the site defaults below.
+    'ogTitle' => null,
+    'ogDescription' => null,
+    'ogUrl' => null,
+    'ogImage' => null,
+    'ogImageAlt' => null,
 ])
 
 @php
@@ -10,6 +16,9 @@
     $pageTitle = $title ? $title.' | '.$siteName : $siteName;
     $metaDescription = filled($description) ? $description : $siteName.', '.config('ministry.subheader').'.';
     $transparentNav = $transparentNav ?? request()->routeIs('home');
+    $shareTitle = $ogTitle ?? $pageTitle;
+    $shareDescription = $ogDescription ?? $metaDescription;
+    $shareImage = $ogImage ?? asset('images/cover-1200.webp');
     // Admin "View site as visitor" mode: banner on top, guest header and content below (App\Support\SitePreview).
     $sitePreview = \App\Support\SitePreview::active();
 @endphp
@@ -32,18 +41,26 @@
         <x-site.favicons />
 
         <!-- Open Graph -->
-        <meta property="og:title" content="{{ $pageTitle }}">
-        <meta property="og:description" content="{{ $metaDescription }}">
+        <meta property="og:title" content="{{ $shareTitle }}">
+        <meta property="og:description" content="{{ $shareDescription }}">
         <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ asset('images/cover-1200.webp') }}">
+        <meta property="og:url" content="{{ $ogUrl ?? url()->current() }}">
+        <meta property="og:image" content="{{ $shareImage }}">
+        @if ($ogImage)
+            <meta property="og:image:type" content="image/jpeg">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+        @endif
+        @if ($ogImageAlt)
+            <meta property="og:image:alt" content="{{ $ogImageAlt }}">
+        @endif
         <meta property="og:site_name" content="{{ $siteName }}">
 
         <!-- Twitter / X -->
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="{{ $pageTitle }}">
-        <meta name="twitter:description" content="{{ $metaDescription }}">
-        <meta name="twitter:image" content="{{ asset('images/cover-1200.webp') }}">
+        <meta name="twitter:title" content="{{ $shareTitle }}">
+        <meta name="twitter:description" content="{{ $shareDescription }}">
+        <meta name="twitter:image" content="{{ $shareImage }}">
 
         <!-- Fonts: self-hosted (see app.css). The first-screen ones are preloaded so the text does not reflow when they arrive. -->
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
