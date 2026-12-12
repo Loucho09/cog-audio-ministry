@@ -54,6 +54,8 @@ class ApproveJoinApplication
             $user->branch_id = $locked->branch_id;
             // Kept on the member account so admins can still see who they are (brain/Features/facebook-profile-link.md).
             $user->facebook_url = FacebookUrl::normalize($locked->facebook_url);
+            // Starts the new volunteer path: welcome talk, shadow a service, first duty (App\Support\VolunteerPath).
+            $user->path_started_at = now();
 
             try {
                 $user->save();
