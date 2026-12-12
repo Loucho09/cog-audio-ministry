@@ -51,3 +51,11 @@ it('still sends a signed-in member from the homepage to the dashboard', function
         ->get('/')
         ->assertRedirect(route('dashboard'));
 });
+
+it('marks the login Home button to be hidden inside the app', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('.in-app [data-app-hide] { display: none !important; }', false)
+        ->assertSee("document.documentElement.classList.add('in-app')", false)
+        ->assertSee('data-app-hide', false);
+});

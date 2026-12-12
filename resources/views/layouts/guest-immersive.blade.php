@@ -53,7 +53,7 @@
                 </a>
                 <div class="imm-bar-r">
                     <x-site.theme-toggle class="imm-pill imm-ic" />
-                    <a class="imm-pill" href="{{ route('home') }}"><span aria-hidden="true">&larr;</span> {{ __('auth.login.home') }}</a>
+                    <a class="imm-pill" href="{{ route('home') }}" data-app-hide><span aria-hidden="true">&larr;</span> {{ __('auth.login.home') }}</a>
                 </div>
             </header>
 
