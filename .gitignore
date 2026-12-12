@@ -78,3 +78,8 @@ Thumbs.db
 
 # Personal phone-notify watcher (contains a private ntfy topic)
 /scripts/progress-notify.ps1
+
+# iPhone app (XcodeGen makes the project in CI)
+/ios/COGAudio.xcodeproj
+/ios/build
+/ios/COGAudio/Info.plist
