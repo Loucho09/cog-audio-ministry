@@ -1,0 +1,53 @@
+<?php
+
+use App\Models\Branch;
+use App\Models\User;
+
+/*
+ * Inside the Android app (TWA) or an installed PWA, guests never see the public homepage:
+ * a small inline script on `/` sends them to the login page. Normal browsers are unchanged.
+ */
+
+beforeEach(function () {
+    $this->branch = Branch::factory()->create(['is_main' => true]);
+});
+
+it('adds the app redirect script to the homepage for guests', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('data-app-shell-detect', false)
+        ->assertSee('data-app-shell-redirect', false)
+        ->assertSee("sessionStorage.setItem('cog-in-app', '1')", false)
+        ->assertSee('location.replace(', false)
+        ->assertSee(route('login'), false);
+});
+
+it('leaves the redirect out during the admin site preview', function () {
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+
+    $this->actingAs($admin)->post(route('site-preview.start'));
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('data-preview-banner', false)
+        ->assertSee('data-app-shell-detect', false)
+        ->assertDontSee('data-app-shell-redirect', false)
+        ->assertDontSee('location.replace(', false);
+});
+
+it('marks the app tab on the login page without redirecting', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('data-app-shell-detect', false)
+        ->assertSee("sessionStorage.setItem('cog-in-app', '1')", false)
+        ->assertDontSee('data-app-shell-redirect', false)
+        ->assertDontSee('location.replace(', false);
+});
+
+it('still sends a signed-in member from the homepage to the dashboard', function () {
+    $member = User::factory()->member($this->branch)->create();
+
+    $this->actingAs($member)
+        ->get('/')
+        ->assertRedirect(route('dashboard'));
+});
