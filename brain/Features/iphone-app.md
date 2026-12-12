@@ -1,5 +1,5 @@
 # Phone app step 3: iPhone app (install link, like the Android APK)
-Status: in progress: slices 1-2 built on `feature/iphone-app` (2026-12-12)
+Status: in progress: slices 1-3 built on `feature/iphone-app` (2026-12-12); slice 3 not compiled yet (waits for a GitHub Mac run)
 Phase: 7 (post-launch feature)
 Goal: iPhone members install a COG Audio app from one link, without the App Store, the same way Android members install the APK. It opens the site and rings like an alarm before their duty.
 Users: member (admins can use it too)
@@ -99,3 +99,44 @@ Still open:
 - Login page: "Get the app" link to `/app`, hidden inside the apps. English only (no `lang/tl/auth.php`).
 - Tagalog strings marked TODO owner check.
 - Not checked: real iPhone, a real itms-services install, pages by eye on a phone.
+
+## As built: the app's duty alarm (slice 3, 2026-12-12)
+Code in `ios/COGAudio/Duty/`:
+- `DutyAlarm`: the only thing screens call. `turnOn()` gives the connect page, `connect(code:)`, `refresh()`, `setEarly`, `turnOff()`, `test()`, `state`.
+- `Site`: the only class that talks to `/app/pair`, `/app/duties` and `DELETE /app/phone`. JSON, 15 s timeout, no cookies, no redirects.
+- `PhoneStore`: the key is in the Keychain, this device only. A fresh install forgets an old key. Settings and alarm ids are in UserDefaults.
+- `AlarmTimes`: time rules, Foundation only, unit tested.
+- `Pairing`: PKCE secret (32 random bytes; challenge = base64url SHA-256), checked against the RFC 7636 example.
+- `PhoneAlarm`: AlarmKit.
+
+Connect:
+- Alarm screen "Turn on" opens `/alarm/connect?challenge=` in the web view.
+- The web view catches `cogaudio://connect?code=` only from our own main page (not from embeds or new windows).
+- If saving the key fails, the screen shows "failed".
+
+Refresh:
+- Runs when the app opens or comes back, and on iOS background refresh (`online.cogaudioministry.app.refresh`, not before 4 hours; iOS decides).
+- The site saying "This phone is not connected." (401) clears the key and the alarms.
+
+Sign-out:
+- Sign-out on the site (POST `/logout` in the web view) turns the alarm off on the phone.
+- The site also removes the key itself, so any other way of signing out is caught at the next refresh.
+
+Screens and text:
+- The alarm screen opens from Settings > "Open the alarm" (`cogaudio://alarm`).
+- No floating button over the site (it would cover the site's bottom buttons).
+- Lock screen title: service and duty, no name.
+- English and Tagalog (`fil.lproj`, TODO owner check). Language follows the phone.
+
+Left out:
+- Snooze (only Stop).
+- Registered `cogaudio://` URL type (only links inside the app's web view work).
+- Time zone note.
+
+Not checked:
+- Compiling (next GitHub run).
+- Connecting on the simulator (unsigned app; Keychain may refuse).
+- Real iPhone.
+
+Leftover:
+- `ios/COGAudio/AlarmProof.swift` is an empty leftover. Owner may delete it (agent delete blocked).
