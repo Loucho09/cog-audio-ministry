@@ -2,22 +2,30 @@ import SwiftUI
 import WebKit
 
 /// The website inside the app. Cookies live in the default (persistent) store, so sign-in is kept.
-/// Pages of our site stay here; web, mail and phone links open outside the app; anything else is blocked.
+/// Pages of our site stay here; `cogaudio://` links go to the app itself; web, mail and phone links open outside; anything else is blocked.
 struct SiteView: UIViewRepresentable {
     let start: URL
+    let controller: SiteController
+    let onAppLink: @MainActor (URL) -> Void
+    let onSignOut: @MainActor () -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onAppLink: onAppLink, onSignOut: onSignOut)
+    }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
-        // Lets the site tell the iPhone app apart from Safari (used from slice 2).
+        // Lets the site tell the iPhone app apart from Safari (App\Support\IphoneApp::isApp).
         config.applicationNameForUserAgent = "Mobile/15E148 COGAudioApp-iOS/1"
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
+        controller.load = { [weak view] url in
+            view?.load(URLRequest(url: url))
+        }
         view.load(URLRequest(url: start))
         return view
     }
@@ -27,8 +35,20 @@ struct SiteView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         private static let openOutside: Set<String> = ["http", "https", "mailto", "tel"]
 
+        private let onAppLink: @MainActor (URL) -> Void
+        private let onSignOut: @MainActor () -> Void
+
+        init(onAppLink: @escaping @MainActor (URL) -> Void, onSignOut: @escaping @MainActor () -> Void) {
+            self.onAppLink = onAppLink
+            self.onSignOut = onSignOut
+        }
+
         static func isOurs(_ url: URL) -> Bool {
             url.scheme == "https" && url.host == Site.host
+        }
+
+        static func isAppLink(_ url: URL) -> Bool {
+            url.scheme?.lowercased() == Pairing.scheme
         }
 
         func webView(
@@ -36,14 +56,26 @@ struct SiteView: UIViewRepresentable {
             decidePolicyFor action: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
+            guard let url = action.request.url else { return decisionHandler(.cancel) }
+
+            // Handed to the app itself, never to another app, and only from our own page (not from an embed).
+            if Self.isAppLink(url) {
+                let fromOurPage = action.targetFrame?.isMainFrame == true && Self.isOurs(action.sourceFrame.request.url ?? url)
+                if fromOurPage {
+                    onAppLink(url)
+                }
+                return decisionHandler(.cancel)
+            }
+
             // Embeds inside a page (a map, a video) load in place.
             if let frame = action.targetFrame, !frame.isMainFrame {
                 return decisionHandler(.allow)
             }
 
-            guard let url = action.request.url else { return decisionHandler(.cancel) }
-
             if Self.isOurs(url) || url.absoluteString == "about:blank" {
+                if url.path == "/logout" && action.request.httpMethod == "POST" {
+                    onSignOut()
+                }
                 return decisionHandler(.allow)
             }
 
@@ -53,7 +85,7 @@ struct SiteView: UIViewRepresentable {
             decisionHandler(.cancel)
         }
 
-        /// Links with target="_blank": ours open here, others outside the app.
+        /// Links with target="_blank": ours open here, app links go to the app, others outside the app.
         func webView(
             _ webView: WKWebView,
             createWebViewWith configuration: WKWebViewConfiguration,
@@ -61,7 +93,9 @@ struct SiteView: UIViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             if let url = action.request.url {
-                if Self.isOurs(url) {
+                if Self.isAppLink(url) {
+                    // Never from a new window: app links come only from our own main page.
+                } else if Self.isOurs(url) {
                     webView.load(action.request)
                 } else if let scheme = url.scheme?.lowercased(), Self.openOutside.contains(scheme) {
                     UIApplication.shared.open(url)

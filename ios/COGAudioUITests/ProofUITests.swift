@@ -1,7 +1,6 @@
 import XCTest
 
-/// Slice 1 proof, run on a simulator by GitHub's Mac (.github/workflows/ios.yml).
-/// Screenshots are kept in the test result so the owner can see them.
+/// Run on a simulator by GitHub's Mac (.github/workflows/ios.yml). Screenshots are kept in the test result so the owner can see them.
 final class ProofUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -9,7 +8,6 @@ final class ProofUITests: XCTestCase {
 
     func testSiteOpensOnLogin() {
         let app = XCUIApplication()
-        app.launchArguments = ["-proof"]
         app.launch()
 
         let web = app.webViews.firstMatch
@@ -19,29 +17,31 @@ final class ProofUITests: XCTestCase {
         keep("login page")
     }
 
-    func testAlarmCanBeSet() throws {
+    func testAlarmScreenSetsTestAlarm() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-proof"]
+        app.launchArguments = ["-open-alarm"]
         app.launch()
 
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        app.buttons["proof-test-alarm"].tap()
+        let test = app.buttons["alarm-test"]
+        XCTAssertTrue(test.waitForExistence(timeout: 15), "The alarm screen did not open")
+        keep("alarm screen")
+        test.tap()
 
         // Apple asks once whether the app may set alarms.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.buttons["Allow"]
         if allow.waitForExistence(timeout: 10) {
             keep("alarm permission")
             allow.tap()
         }
 
-        let status = app.staticTexts["proof-status"]
-        let set = NSPredicate(format: "label BEGINSWITH 'Alarm: set'")
-        expectation(for: set, evaluatedWith: status)
-        waitForExpectations(timeout: 15)
+        let status = app.staticTexts["alarm-test-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 15), "No answer after Test the alarm")
+        XCTAssertTrue(status.label.hasPrefix("Rings in"), "The test alarm was not set: \(status.label)")
         keep("alarm set")
 
         // Let it ring and take a picture of what the phone shows.
-        sleep(30)
+        sleep(20)
         keep("alarm ringing")
     }
 

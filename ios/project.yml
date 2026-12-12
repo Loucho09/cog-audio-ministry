@@ -19,18 +19,36 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: online.cogaudioministry.app
         PRODUCT_NAME: COG Audio
+        PRODUCT_MODULE_NAME: COGAudio
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
     info:
       path: COGAudio/Info.plist
       properties:
         CFBundleDisplayName: COG Audio
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fil]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSAlarmKitUsageDescription: COG Audio rings an alarm before your duty, also when the phone is on silent.
         ITSAppUsesNonExemptEncryption: false
+        # Background refresh of the duty alarm times (BackgroundRefresh in COGAudioApp.swift).
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [online.cogaudioministry.app.refresh]
+  # Unit tests of the time rules and the connect secret. Compiles those two files itself: no app needed to run them.
+  COGAudioTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - COGAudioTests
+      - path: COGAudio/Duty/AlarmTimes.swift
+      - path: COGAudio/Duty/Pairing.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: online.cogaudioministry.app.tests
+        GENERATE_INFOPLIST_FILE: YES
   COGAudioUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -47,6 +65,7 @@ schemes:
     build:
       targets:
         COGAudio: all
+        COGAudioTests: [test]
         COGAudioUITests: [test]
     test:
-      targets: [COGAudioUITests]
+      targets: [COGAudioTests, COGAudioUITests]

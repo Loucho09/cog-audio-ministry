@@ -1,0 +1,32 @@
+/* Tagalog. TODO owner check: every line in this file. English: en.lproj/Localizable.strings. */
+
+"Duty alarm" = "Duty alarm";
+"Done" = "Tapos na";
+"The duty alarm needs iOS 26 or later. Update this iPhone in Settings > General > Software Update." = "Kailangan ng duty alarm ang iOS 26 o mas bago. I-update ang iPhone na ito sa Settings > General > Software Update.";
+"There is a newer version of this app." = "May mas bagong version ang app na ito.";
+"Get the new version" = "Kunin ang bagong version";
+"The alarm is on." = "Naka-on ang alarm.";
+"The alarm is off." = "Naka-off ang alarm.";
+"Turn on the alarm" = "I-on ang alarm";
+"Turn off the alarm" = "I-off ang alarm";
+"Rings before every duty you accepted." = "Tumutunog bago ang bawat duty na tinanggap mo.";
+"You say yes on the site, then come back here." = "Pumayag sa site, saka bumalik dito.";
+"Alarms are off for this app, so it cannot ring." = "Naka-off ang mga alarm para sa app na ito, kaya hindi ito makakatunog.";
+"Open settings" = "Buksan ang settings";
+"Ring this early" = "Gaano kaaga tutunog";
+"2 hours" = "2 oras";
+"1 hour" = "1 oras";
+"30 minutes" = "30 minuto";
+"Next alarm" = "Susunod na alarm";
+"iPhones do not let the app check for new duties often. Open the app now and then so new duties get their alarm." = "Hindi madalas pinapayagan ng iPhone na tingnan ng app ang mga bagong duty. Buksan ang app paminsan-minsan para magka-alarm ang mga bagong duty.";
+"Test the alarm" = "Subukan ang alarm";
+"Not connected yet. Finish on the site, or turn the alarm on again." = "Hindi pa nakakonekta. Tapusin sa site, o i-on ulit ang alarm.";
+"Connecting…" = "Kumokonekta…";
+"This did not work. Check your internet and turn the alarm on again." = "Hindi ito gumana. Tingnan ang internet mo at i-on ulit ang alarm.";
+"This phone is no longer connected, so it does not ring. Turn the alarm on again." = "Hindi na nakakonekta ang phone na ito, kaya hindi ito tutunog. I-on ulit ang alarm.";
+"No alarm set. When you accept a duty, its alarm shows here." = "Walang naka-set na alarm. Kapag tumanggap ka ng duty, makikita rito ang alarm nito.";
+"We could not get your duties yet. The app tries again when there is internet." = "Hindi pa nakuha ang mga duty mo. Susubukan ulit ng app kapag may internet.";
+"Rings in %d seconds. Lock your phone to see how it looks." = "Tutunog pagkalipas ng %d segundo. I-lock ang phone para makita ang itsura nito.";
+"The test alarm could not be set. Try again." = "Hindi na-set ang test alarm. Subukan ulit.";
+"Test alarm" = "Test alarm";
+"Stop" = "Ihinto";
