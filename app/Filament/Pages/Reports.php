@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\User;
 use App\Services\DutyReport;
 use App\Support\ReportFilter;
+use App\Support\SetupChecklist;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -152,6 +153,7 @@ class Reports extends Page
             'totals' => $this->totals = $filter ? $report->totals($this->viewer(), $filter) : null,
             'members' => $filter ? $report->byMember($this->viewer(), $filter) : collect(),
             'dutyRoles' => $filter ? $report->byDutyRole($this->viewer(), $filter) : collect(),
+            'setupReport' => $filter ? app(SetupChecklist::class)->report($this->viewer(), $filter) : collect(),
         ];
     }
 
