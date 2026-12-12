@@ -59,3 +59,19 @@ Same alarm rules as [[android-app]] (accepted duties only, 30 days kept on the p
 - `.github/workflows/ios.yml` builds on GitHub's `macos-26` runner. It makes the Xcode project with XcodeGen from `ios/project.yml`. No signing, no secrets. Screenshots are in the run's "iphone-proof" download. See [[iphone-build-on-github-mac]].
 - Not proven yet: anything at all, until the owner pushes the branch and the run passes.
 - "Rings on silent" is not checked here. A simulator has no silent switch. Owner checks it on a real iPhone after the Apple account (slice 4).
+
+## Proof results (slice 1, GitHub Mac run 48932600116, 2026-12-12)
+Xcode 26.6, iPhone simulator with the newest iOS. Both UI tests passed. Not a real iPhone.
+
+| Check | Result |
+|---|---|
+| App builds with XcodeGen on `macos-26`, no signing | Works (6.5 minutes) |
+| Live site opens on the login page inside the app | Works |
+| Apple asks "Allow COG Audio to schedule alarms and timers?" with our reason text | Works |
+| AlarmKit alarm set for 20 seconds later | Works |
+| The alarm went off: "COG Audio, Duty alarm test" banner with a stop button | Works. No widget extension needed for a plain alarm. It showed a little later than the 30-second screenshot, in the next test's first picture. |
+
+Still open:
+- Ringing on silent and on a locked screen: real iPhone only (slice 4).
+- The login page shows its "← Home" button in the iPhone app: the site does not know it is in the app yet. Slice 2 uses the `COGAudioApp-iOS` user agent for that.
+- The GitHub actions use Node 20 (warning only); move to newer versions later.
