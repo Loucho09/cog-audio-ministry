@@ -17,7 +17,7 @@
     <p class="ov-note">{{ __('Know someone who would love to serve? Send them your link. When they apply with it, your admin sees that you invited them.') }}</p>
 
     <label for="invite-link" class="sr-only">{{ __('Your invite link') }}</label>
-    <input id="invite-link" x-ref="link" type="text" readonly value="{{ $inviteLink }}" class="mt-3 w-full rounded-console border border-slate-300 bg-transparent px-3 py-2 font-mono text-sm dark:border-slate-600" @focus="$event.target.select()">
+    <input id="invite-link" x-ref="link" type="text" readonly value="{{ $inviteLink }}" class="mh-field mt-3 w-full font-mono text-sm" @focus="$event.target.select()">
 
     <div class="mh-actions mt-3 flex flex-wrap gap-2">
         <button type="button" class="ov-btn ov-btn-main" @click="share()">{{ __('Share link') }}</button>
