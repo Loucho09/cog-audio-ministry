@@ -33,7 +33,7 @@ it('shows the super-admin the full menu in order, with Setup collapsed and last'
         ->and($menu[''])->toBe($top)
         ->and($menu['Roster'])->toBe($roster)
         ->and($menu['Gear & Training'])->toBe($gear)
-        ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team']);
+        ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team', 'Member stories', 'Problem reports']);
 
     $labels = array_merge(...array_values($menu));
     expect($labels)->toBe(array_unique($labels));
