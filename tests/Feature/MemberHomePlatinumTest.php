@@ -262,7 +262,7 @@ it('gives a member without duties a full page of plain empty states', function (
     // Home keeps only the next duty; a cover card shows only when a teammate needs cover. The rest is on its own page.
     expect(substr_count($html, 'No duty coming up.'))->toBe(1)
         ->and($html)->not->toContain('No one needs a cover right now.')->not->toContain('id="covers"');
-    foreach (['duties' => ['No duties yet.', 'No duties in the next 7 days.'], 'announcements' => ['No other announcements right now.'], 'training' => ['No training recorded yet.']] as $page => $texts) {
+    foreach (['duties' => ['No duties yet.'], 'announcements' => ['No other announcements right now.'], 'training' => ['No training recorded yet.']] as $page => $texts) {
         $pageHtml = $this->get(route('member.page', $page))->assertOk()->getContent();
         foreach ($texts as $text) {
             expect(substr_count($pageHtml, $text))->toBe(1);

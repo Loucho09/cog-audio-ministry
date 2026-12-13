@@ -24,6 +24,12 @@
     scroll-margin-top: 1.5rem;
 }
 
+/* Small phones: a long title and its count go on two lines instead of squeezing each other. */
+.mh .ov-card-head {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+}
+
 .mh .mh-caps {
     text-transform: uppercase;
 }

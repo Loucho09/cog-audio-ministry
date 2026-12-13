@@ -10,7 +10,8 @@
     <div class="ov-card-head">
         <h2 id="duties-heading" class="ov-title">{{ __('My upcoming duties') }}</h2>
         @if ($listed->isNotEmpty())
-            <span class="ov-note mh-nowrap">{{ trans_choice('terms.home.duties_count', $listed->count(), ['count' => $listed->count()]) }}</span>
+            {{-- The duties of the next 7 days are counted here, so they are not listed a second time in a "This week" card. --}}
+            <span class="ov-note mh-nowrap" data-duties-count>{{ trans_choice('terms.home.duties_count', $listed->count(), ['count' => $listed->count()]) }}@if (isset($home) && $home->week->isNotEmpty()) · <span data-week-count>{{ trans_choice('terms.home.week_count', $home->week->count(), ['count' => $home->week->count()]) }}</span>@endif</span>
         @endif
     </div>
 
