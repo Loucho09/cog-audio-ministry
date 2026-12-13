@@ -39,6 +39,19 @@
                     <span class="text-[0.9375rem] text-text" aria-hidden="true">{{ __('terms.shell.theme') }}</span>
                     <x-site.theme-toggle x-on:theme-change.window="dark = $event.detail.dark" />
                 </li>
+                {{-- Next to Log out: the super-admin switches into a branch's admin; while switched, the way back (App\Support\SignInAs). --}}
+                @if (\App\Support\SignInAs::active())
+                    <li class="mt-1 border-t border-border pt-1">
+                        <form method="POST" action="{{ route('sign-in-as.back') }}">
+                            @csrf
+                            <button type="submit" data-menu-switch-back class="{{ $menuLink }}"><x-tabler-icon name="arrows-exchange" class="h-5 w-5 shrink-0 text-muted" />{{ __('sign_in_as.back') }}</button>
+                        </form>
+                    </li>
+                @elseif ($user->hasRole('super-admin'))
+                    <li class="mt-1 border-t border-border pt-1">
+                        <a href="{{ \App\Filament\Resources\Users\UserResource::getUrl('index', ['action' => 'signInAsBranch']) }}" data-menu-switch-admin class="{{ $menuLink }}"><x-tabler-icon name="arrows-exchange" class="h-5 w-5 shrink-0 text-muted" />{{ __('sign_in_as.menu') }}</a>
+                    </li>
+                @endif
                 <li class="mt-1 border-t border-border pt-1">
                     <form method="POST" action="{{ route('logout') }}" data-submit-guard>
                         @csrf
