@@ -37,6 +37,9 @@
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
         <link rel="canonical" href="{{ url()->current() }}">
+        @if (filled(config('ministry.google_site_verification')))
+            <meta name="google-site-verification" content="{{ config('ministry.google_site_verification') }}">
+        @endif
 
         {{-- Per-page head tags pushed by components (e.g. the hero's wordmark preload). --}}
         @stack('head')
@@ -77,6 +80,9 @@
 
         <!-- Hide Alpine-controlled elements until Alpine initialises -->
         <style>[x-cloak] { display: none !important; }</style>
+
+        {{-- Structured data for Google (App\Support\StructuredData), pushed by the page. --}}
+        @stack('structured-data')
 
         @if ($appShell)
             @include('partials.app-shell-detect')
