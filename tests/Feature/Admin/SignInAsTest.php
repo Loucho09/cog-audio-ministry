@@ -173,3 +173,13 @@ it('starts each switch with a fresh session, so a full one never signs the super
         ->and(session()->has('filament.tables.saved-filters'))->toBeFalse()
         ->and(session()->has(SignInAs::SESSION_KEY))->toBeFalse();
 });
+
+it('draws the banner inside the admin styles, with a Switch back button', function () {
+    $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id]);
+
+    $this->get('/admin')->assertOk()
+        ->assertSee('data-sign-in-as-banner role="region"', false)
+        ->assertSee('class="cog-admin-home"', false)
+        ->assertSee('Switch back')
+        ->assertSee('Trece · Changes are saved under their name.', false);
+});
