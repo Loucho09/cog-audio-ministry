@@ -60,8 +60,9 @@ it('puts the next duty first, then the pinned admin card, before the number boxe
         ->assertSeeInOrder(['Good morning, Nena', 'data-next-duty', 'data-todo-now', 'data-pinned=', 'Rehearsal moved'], false)
         ->assertDontSee('id="week-heading"', false)->assertDontSee('id="announcements-heading"', false)->assertDontSee('data-stat="duties"', false);
 
-    // The numbers, this week and every duty are on My schedule; the other announcements on their own page.
-    $this->get(route('member.page', 'duties'))->assertOk()->assertSeeInOrder(['data-stat="duties"', 'id="duties-heading"', 'id="week-heading"'], false);
+    // The numbers and every duty are on My schedule, with this week's duties counted (not listed twice); the other announcements on their own page.
+    $this->get(route('member.page', 'duties'))->assertOk()->assertSeeInOrder(['data-stat="duties"', 'id="duties-heading"', 'data-week-count'], false)
+        ->assertSee('2 this week')->assertDontSee('id="week-heading"', false);
     $this->get(route('member.page', 'announcements'))->assertOk()->assertSee('Plain post');
 });
 
@@ -118,7 +119,7 @@ it('shows the next duty with its big date and time and keeps the answer forms on
 it('leaves the phone bottom padding to the layout only and drops the page sidebar grid', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
 
-    expect(substr_count($html, 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'))->toBe(1)
+    expect(substr_count($html, 'pb-[calc(7rem+env(safe-area-inset-bottom))]'))->toBe(1)
         ->and($html)->not->toContain('md:grid-cols-[6rem_minmax(0,1fr)]')
         ->and($html)->not->toContain('aria-label="Side navigation"');
 });

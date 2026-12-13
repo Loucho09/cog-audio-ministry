@@ -2,7 +2,7 @@
 @php
     $rows = collect($serviceGroups)->flatMap(fn ($group) => collect($group['occurrences'])->map(fn ($item) => $item + ['branch' => $group['branch'], 'is_own' => $group['is_own']]));
 @endphp
-<section data-reveal aria-labelledby="services-heading" class="ov-card ov-half">
+<section data-reveal aria-labelledby="services-heading" class="ov-card">
     <div class="ov-card-head">
         <h2 id="services-heading" class="ov-title">{{ __('Upcoming services') }}</h2>
     </div>

@@ -397,7 +397,7 @@
         z-index: 10;
         bottom: calc(4rem + env(safe-area-inset-bottom));
         margin-inline: -1rem;
-        padding: 0.75rem 1rem 2.25rem;
+        padding: 0.75rem 1rem 2.75rem; /* the member Scan button rises about 2.4rem above the bar */
         border-top: 1px solid var(--ov-hair);
         background-color: rgb(var(--color-background));
     }

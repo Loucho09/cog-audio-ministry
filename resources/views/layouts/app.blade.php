@@ -54,7 +54,7 @@
         @endif
 
         {{-- Same side padding and width as x-admin-shell. Below 1024px the bottom padding keeps the content clear of the bottom bar. --}}
-        <main id="main" class="mx-auto w-full min-w-0 max-w-[90rem] flex-1 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-4 lg:px-7 lg:pb-12">
+        <main id="main" class="mx-auto w-full min-w-0 max-w-[90rem] flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-4 lg:px-7 lg:pb-12">
             @if (auth()->user()?->must_change_password && ! request()->routeIs('password.change'))
                 <div role="status" class="mb-4 flex flex-col gap-3 rounded-card border border-accent/30 bg-accent/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm font-medium text-accent-text">You're using a temporary password. Please change it to keep your account safe.</p>

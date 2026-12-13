@@ -335,6 +335,7 @@ return [
         'todo_count' => ':count to do',
         // "My upcoming duties": how many, the column names (PC) and the button of a duty that waits for an answer.
         'duties_count' => ':count coming up|:count coming up',
+        'week_count' => ':count this week|:count this week',
         'col_role' => 'Role',
         'col_time' => 'Time',
         'answer' => 'Answer',
