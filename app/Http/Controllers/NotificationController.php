@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Filament\Pages\Reports;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
+use App\Filament\Resources\Supplies\SupplyResource;
 use App\Http\Requests\LiveNoticesRequest;
 use App\Support\LiveNotices;
 use App\Support\SafeUrl;
@@ -38,7 +40,7 @@ class NotificationController extends Controller
         $notification = $request->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
 
-        $url = $notification->data['url'] ?? $this->joinApplicationUrl($notification->data);
+        $url = $notification->data['url'] ?? $this->pageFor($notification->data);
 
         return redirect()->to($this->safeUrl($url) ?? route('dashboard'));
     }
@@ -50,14 +52,20 @@ class NotificationController extends Controller
         return back(fallback: route('notifications.index'));
     }
 
-    /** Join application rows link to the application in the admin panel (built now, so the host is never stale). */
-    private function joinApplicationUrl(array $data): ?string
+    /**
+     * Alerts saved without a link open the same page as their email (built now, so the host is never stale).
+     * Covers alerts already in the bell too. Duty alerts have no row here: their page is the dashboard.
+     */
+    private function pageFor(array $data): ?string
     {
-        if (($data['type'] ?? null) !== 'join_application' || ! is_numeric($data['application_id'] ?? null)) {
-            return null;
-        }
-
-        return JoinApplicationResource::getUrl('view', ['record' => (int) $data['application_id']], isAbsolute: false, panel: 'admin');
+        return match ($data['type'] ?? null) {
+            'join_application' => is_numeric($data['application_id'] ?? null)
+                ? JoinApplicationResource::getUrl('view', ['record' => (int) $data['application_id']], isAbsolute: false, panel: 'admin')
+                : null,
+            'supply_low' => SupplyResource::getUrl(isAbsolute: false, panel: 'admin'),
+            'quiet_members' => Reports::getUrl(isAbsolute: false, panel: 'admin'),
+            default => null,
+        };
     }
 
     /** Only same-app URLs (App\Support\SafeUrl). */
