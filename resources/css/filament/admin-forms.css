@@ -381,3 +381,24 @@ input.fi-input[type='datetime-local'] {
         border-top: 1px solid rgb(var(--color-border));
     }
 }
+
+/* ---- Announcement form: the live preview (views/filament/announcement-preview). Computer: the member card's width on a big screen
+   (two thirds of the 76.5rem page). Phone: a 360px screen in a rounded frame; the post inside uses the member pages' own phone rules. -- */
+.ann-preview-desktop {
+    max-width: 51rem;
+}
+
+.ann-preview-phone {
+    display: flex;
+    justify-content: center;
+}
+
+.ann-preview-phone iframe {
+    display: block;
+    width: 360px;
+    max-width: 100%;
+    height: 640px;
+    border: 10px solid rgb(var(--color-text));
+    border-radius: 2.25rem;
+    background: rgb(var(--color-background));
+}

@@ -136,6 +136,8 @@ class MemberHome
     private function card(Announcement $a): array
     {
         $plain = trim(preg_replace('/\s+/', ' ', (string) $a->body) ?? '');
+        // A formatted post (body_html) shows as cleaned HTML; a picture or more than the excerpt keeps "Read more".
+        $html = filled($a->body_html) ? (string) $a->richBody() : null;
 
         return [
             'id' => $a->id,
@@ -143,7 +145,8 @@ class MemberHome
             'date' => $a->publish_at->copy()->timezone(config('app.timezone'))->format('M d'),
             'excerpt' => Str::limit($plain, self::EXCERPT),
             'body' => (string) $a->body,
-            'truncated' => mb_strlen($plain) > self::EXCERPT,
+            'html' => $html,
+            'truncated' => mb_strlen($plain) > self::EXCERPT || ($html !== null && str_contains($html, '<img')),
             'scope' => $a->branch?->name,
             'readUrl' => null,
             // A private message for this member: "Got it" unpins it (AnnouncementPins::unpin, recipient only).
