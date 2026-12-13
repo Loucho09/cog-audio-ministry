@@ -51,7 +51,7 @@ it('keeps the invite code on the join page and shows the invite card to members'
 
     $this->get(route('join.create', ['ref' => $code]))->assertOk()->assertSee('name="ref" value="'.$code.'"', false);
 
-    $this->actingAs($member)->get(route('dashboard'))->assertOk()
+    $this->actingAs($member)->get(route('member.page', 'invite'))->assertOk()
         ->assertSee('Invite a friend')
         ->assertSee(Referral::linkFor($member), false);
 });
