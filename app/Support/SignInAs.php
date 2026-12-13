@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Branch;
 use App\Models\SecurityEvent;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,6 +29,41 @@ final class SignInAs
             && $target->branch_id !== null
             && $target->hasRole('branch-admin')
             && ! $target->hasRole('super-admin');
+    }
+
+    /** @return Collection<int, User> the branch's admins (never a super-admin), by name */
+    public static function adminsFor(Branch|int|null $branch): Collection
+    {
+        $id = $branch instanceof Branch ? $branch->id : $branch;
+
+        if (! $id) {
+            return new Collection;
+        }
+
+        return User::query()->where('branch_id', $id)->role('branch-admin')->withoutRole('super-admin')->orderBy('name')->get();
+    }
+
+    /** Every branch by name; a branch with no branch admin yet says so and cannot be picked. @return array<int, string> */
+    public static function branchOptions(): array
+    {
+        $withAdmins = User::query()->whereNotNull('branch_id')->role('branch-admin')->withoutRole('super-admin')
+            ->distinct()->pluck('branch_id')->all();
+
+        return Branch::query()->orderBy('name')->get(['id', 'name'])
+            ->mapWithKeys(fn (Branch $b) => [$b->id => in_array($b->id, $withAdmins, true) ? $b->name : __('sign_in_as.no_admin', ['branch' => $b->name])])
+            ->all();
+    }
+
+    /** The branch admin to sign in as: the one picked, or the branch's only admin. Null when there is none or a pick is needed. */
+    public static function targetFor(Branch|int|null $branch, ?int $userId = null): ?User
+    {
+        $admins = self::adminsFor($branch);
+
+        if ($userId !== null) {
+            return $admins->firstWhere('id', $userId);
+        }
+
+        return $admins->count() === 1 ? $admins->first() : null;
     }
 
     public static function start(Request $request, User $admin, User $target): void

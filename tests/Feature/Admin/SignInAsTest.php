@@ -5,7 +5,6 @@ use App\Models\Branch;
 use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Support\SignInAs;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -23,16 +22,46 @@ beforeEach(function () {
     $this->admin = User::factory()->branchAdmin($this->branch)->create(['name' => 'Trece Admin']);
 });
 
-it('lets the super-admin sign in as a branch admin and logs it', function () {
+it('lets the super-admin pick a branch and sign in as its only admin, and logs it', function () {
     $this->actingAs($this->super);
 
     Livewire::test(ListUsers::class)
-        ->callAction(TestAction::make('signInAs')->table($this->admin))
+        ->callAction('signInAsBranch', ['branch_id' => $this->branch->id])
+        ->assertHasNoActionErrors()
         ->assertRedirect();
 
     expect(auth()->id())->toBe($this->admin->id)
         ->and(session(SignInAs::SESSION_KEY))->toBe($this->super->id)
         ->and(SecurityEvent::query()->where('action', 'signed_in_as')->where('actor_id', $this->super->id)->where('user_id', $this->admin->id)->exists())->toBeTrue();
+});
+
+it('asks which admin when the branch has more than one', function () {
+    $second = User::factory()->branchAdmin($this->branch)->create(['name' => 'Another Admin']);
+    $this->actingAs($this->super);
+
+    Livewire::test(ListUsers::class)
+        ->callAction('signInAsBranch', ['branch_id' => $this->branch->id])
+        ->assertHasActionErrors(['user_id' => 'required']);
+
+    expect(auth()->id())->toBe($this->super->id);
+
+    Livewire::test(ListUsers::class)
+        ->callAction('signInAsBranch', ['branch_id' => $this->branch->id, 'user_id' => $second->id])
+        ->assertRedirect();
+
+    expect(auth()->id())->toBe($second->id);
+});
+
+it('marks a branch with no admin and never signs in there', function () {
+    $empty = Branch::factory()->create(['name' => 'Silang']);
+    $member = User::factory()->create(['branch_id' => $empty->id]);
+    $member->assignRole('member');
+
+    expect(SignInAs::branchOptions()[$empty->id])->toBe('Silang (no branch admin yet)')
+        ->and(SignInAs::branchOptions()[$this->branch->id])->toBe('Trece')
+        ->and(SignInAs::targetFor($empty))->toBeNull()
+        ->and(SignInAs::targetFor($this->branch, $member->id))->toBeNull()
+        ->and(SignInAs::targetFor($this->branch)?->id)->toBe($this->admin->id);
 });
 
 it('shows the banner and goes back to the super-admin account', function () {
@@ -47,7 +76,7 @@ it('shows the banner and goes back to the super-admin account', function () {
         ->and(SecurityEvent::query()->where('action', 'signed_back')->exists())->toBeTrue();
 });
 
-it('offers sign in as only to the super-admin, only for branch admins', function () {
+it('offers sign in as a branch only to the super-admin, only into branch admins', function () {
     $member = User::factory()->create(['branch_id' => $this->branch->id]);
     $member->assignRole('member');
     $otherSuper = User::factory()->superAdmin()->create();
@@ -59,7 +88,7 @@ it('offers sign in as only to the super-admin, only for branch admins', function
         ->and(SignInAs::allowed($this->admin, User::factory()->branchAdmin($this->branch)->create()))->toBeFalse();
 
     $this->actingAs($this->admin);
-    Livewire::test(ListUsers::class)->assertActionHidden(TestAction::make('signInAs')->table($this->admin));
+    Livewire::test(ListUsers::class)->assertActionHidden('signInAsBranch');
 });
 
 it('refuses to start for anyone but the super-admin', function () {
