@@ -137,3 +137,19 @@ it('never lets a branch admin start a switch, even when signed in through one', 
         ->and(SecurityEvent::query()->where('action', 'signed_in_as')->exists())->toBeFalse()
         ->and(fn () => SignInAs::start(request(), $this->admin, $other))->toThrow(HttpException::class);
 });
+
+it('puts Switch admin next to Log out for the super-admin, and opens the branch pick', function () {
+    $this->actingAs($this->super)->get('/admin')->assertOk()
+        ->assertSee('data-menu-switch-admin', false)->assertSee('Switch admin')
+        ->assertDontSee('data-menu-switch-back', false);
+
+    Livewire::withQueryParams(['action' => 'signInAsBranch'])->test(ListUsers::class)->call('mountDefaultActions')->assertSet('mountedActions.0.name', 'signInAsBranch');
+});
+
+it('shows Back to my account next to Log out while switched, and nothing for a plain branch admin', function () {
+    $this->actingAs($this->admin)->get('/admin')->assertOk()
+        ->assertDontSee('data-menu-switch-admin', false)->assertDontSee('data-menu-switch-back', false);
+
+    $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id])->get('/admin')->assertOk()
+        ->assertSee('data-menu-switch-back', false)->assertDontSee('data-menu-switch-admin', false);
+});
