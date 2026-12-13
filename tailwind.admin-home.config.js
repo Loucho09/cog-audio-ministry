@@ -18,6 +18,7 @@ export default {
         './resources/views/components/admin-shell.blade.php',
         './resources/views/components/admin-nav.blade.php',
         './resources/views/components/sign-in-as-banner.blade.php',
+        './resources/views/components/photo-reminder-strip.blade.php',
         './resources/views/components/nav-tools.blade.php',
         './resources/views/components/site/theme-toggle.blade.php',
         './resources/views/components/site/logo.blade.php',
