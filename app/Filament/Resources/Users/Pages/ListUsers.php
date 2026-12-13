@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Actions\ImportMembers;
+use App\Filament\Pages\FacebookLinks;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Branch;
 use App\Support\HomeRedirect;
@@ -33,6 +34,11 @@ class ListUsers extends ListRecords
             self::importAction(),
             UserResource::reviewApplicationsAction(),
             self::signInAsBranchAction(),
+            Action::make('facebookLinks')
+                ->label(__('admin_facebook.title'))
+                ->icon(Heroicon::OutlinedLink)
+                ->color('gray')
+                ->url(FacebookLinks::getUrl()),
         ];
     }
 
