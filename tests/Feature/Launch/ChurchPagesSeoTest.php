@@ -25,7 +25,8 @@ it('gives every church in the branches table its own page, with search title, de
             ->assertSee('<meta name="description"', false);
     }
 
-    $this->get('/churches/trece')->assertSee('<title>COG Trece Audio Ministry, Trece Martires City, Cavite | COG Audio Ministry</title>', false)
+    $this->get('/churches/dasma')->assertSee('<title>COG Dasmariñas Audio Ministry in Cavite | COG Audio Ministry</title>', false);
+    $this->get('/churches/trece')->assertSee('<title>COG Trece Audio Ministry in Trece Martires City | COG Audio Ministry</title>', false)
         ->assertSee('Also known as COG Trece Martires');
     $this->get('/churches/dasma')->assertSee('COG Dasma');
 });
