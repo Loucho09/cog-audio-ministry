@@ -31,6 +31,7 @@ use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\ServiceSpotsController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SetupCheckController;
+use App\Http\Controllers\SignInAsController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
@@ -51,6 +52,9 @@ Route::middleware(['auth', 'can:preview-site', 'throttle:30,1,site-preview'])->g
     Route::post('/admin/preview-site', [SitePreviewController::class, 'start'])->name('site-preview.start');
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
 });
+
+// Super-admin signed in as a branch admin: back to their own account (App\Support\SignInAs).
+Route::post('/admin/sign-in-as/back', [SignInAsController::class, 'back'])->middleware(['auth', 'throttle:30,1,sign-in-as'])->name('sign-in-as.back');
 
 // Crawler files: no session or cookies.
 Route::withoutMiddleware([StartSession::class, AddQueuedCookiesToResponse::class, ShareErrorsFromSession::class, PreventRequestForgery::class, AuthenticateSession::class, EnsurePasswordChanged::class, MarkSitePreview::class, EncryptCookies::class])->group(function () {

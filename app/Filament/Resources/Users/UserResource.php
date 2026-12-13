@@ -17,7 +17,9 @@ use App\Models\JoinApplication;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
+use App\Support\HomeRedirect;
 use App\Support\PhilippinePhone;
+use App\Support\SignInAs;
 use App\Support\VolunteerPath;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -182,6 +184,24 @@ class UserResource extends Resource
             && $record !== null
             && ! $actor->is($record)
             && Gate::forUser($actor)->allows('setTemporaryPassword', $record);
+    }
+
+    /** Super-admin only: sign in as this branch admin (App\Support\SignInAs); the banner at the top leads back. */
+    public static function signInAsAction(): Action
+    {
+        return Action::make('signInAs')
+            ->label(__('sign_in_as.action'))
+            ->icon(Heroicon::OutlinedArrowRightEndOnRectangle)
+            ->requiresConfirmation()
+            ->modalHeading(fn (User $record) => __('sign_in_as.heading', ['name' => $record->name]))
+            ->modalDescription(fn (User $record) => __('sign_in_as.description', ['name' => $record->name]))
+            ->modalSubmitActionLabel(__('sign_in_as.confirm'))
+            ->visible(fn (?User $record) => SignInAs::allowed(auth()->user(), $record))
+            ->action(function (User $record, $livewire): void {
+                SignInAs::start(request(), auth()->user(), $record);
+
+                $livewire->redirect(HomeRedirect::url($record));
+            });
     }
 
     public static function temporaryPasswordAction(): Action
@@ -590,6 +610,7 @@ class UserResource extends Resource
                     ->button()
                     ->outlined(),
                 ActionGroup::make([
+                    self::signInAsAction(),
                     self::temporaryPasswordAction(),
                     self::resendAction(),
                     self::clearRecoveryEmailAction(),
