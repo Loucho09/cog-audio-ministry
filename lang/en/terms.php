@@ -359,6 +359,8 @@ return [
         'alerts' => 'Alerts',
         'me' => 'Me',
         'new' => '(new)',
+        'scan' => 'Scan',
+        'to_answer' => '(:count duty to answer)|(:count duties to answer)',
         'account_menu' => 'Account menu for :name',
         'close_menu' => 'Close menu',
         'theme' => 'Dark mode',
