@@ -122,12 +122,12 @@ it('validates title length, body length and required fields', function () {
     Livewire::test(CreateAnnouncement::class)
         ->fillForm(announcementForm(['title' => str_repeat('a', 121), 'body' => str_repeat('b', 2001)]))
         ->call('create')
-        ->assertHasFormErrors(['title' => 'max', 'body' => 'max']);
+        ->assertHasFormErrors(['title' => 'max', 'body' => __('validation.max.string', ['attribute' => 'message', 'max' => 2000])]);
 
     Livewire::test(CreateAnnouncement::class)
         ->fillForm(announcementForm(['title' => '', 'body' => '']))
         ->call('create')
-        ->assertHasFormErrors(['title' => 'required', 'body' => 'required']);
+        ->assertHasFormErrors(['title' => 'required', 'body' => __('validation.required', ['attribute' => 'message'])]);
 
     Livewire::test(CreateAnnouncement::class)
         ->fillForm(announcementForm(['title' => str_repeat('a', 120), 'body' => str_repeat('b', 2000)]))
