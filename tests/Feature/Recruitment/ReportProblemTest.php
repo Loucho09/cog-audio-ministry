@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\ProblemReport;
 use App\Models\User;
 use App\Notifications\ProblemReported;
+use App\Services\TicketFlow;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Notification;
@@ -80,7 +81,8 @@ it('shows reports only to the super-admin, who can mark them fixed', function ()
     Livewire::test(ListProblemReports::class)
         ->callTableAction('resolve', $report);
 
-    expect($report->fresh()->resolved_at)->not->toBeNull();
+    expect($report->fresh()->resolved_at)->not->toBeNull()
+        ->and($report->fresh()->status)->toBe(ProblemReport::RESOLVED);
 });
 
 it('links Report a problem from the member menu', function () {
@@ -114,7 +116,7 @@ it('puts a new report in the super-admin bell, linked to the report, and counts 
     $this->actingAs($super)->get('/admin/problem-reports')->assertOk()->assertSee('The scanner will not open.');
     expect(ProblemReportResource::getNavigationBadge())->toBe('1');
 
-    $report->forceFill(['resolved_at' => now()])->save();
+    app(TicketFlow::class)->move($report, ProblemReport::RESOLVED, $super);
     expect(ProblemReportResource::getNavigationBadge())->toBeNull();
 });
 
