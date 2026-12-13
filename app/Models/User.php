@@ -77,6 +77,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         return $this->belongsTo(Branch::class);
     }
 
+    /** Browsers and apps signed in to this account ("Where you're signed in" on Profile). */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(UserDevice::class);
+    }
+
     public function dutyAssignments(): HasMany
     {
         return $this->hasMany(DutyAssignment::class);
@@ -200,6 +206,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'recovery_email_verified_at' => 'datetime',
             'recovery_email_skipped_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'devices_signed_out_at' => 'datetime',
             'path_started_at' => 'datetime',
             'welcomed_at' => 'datetime',
             'shadowed_at' => 'datetime',

@@ -6,6 +6,7 @@ use App\Filament\Pages\Overview;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrackSignedInDevice;
 use App\Models\Event;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -120,6 +121,7 @@ class AdminPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                TrackSignedInDevice::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,

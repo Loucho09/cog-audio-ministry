@@ -34,6 +34,8 @@
         'verification-link-sent' => __('A new verification link has been sent to your email address.'),
         'photo-updated' => __('terms.profile_page.saved_photo'),
         'photo-removed' => __('terms.profile_page.removed_photo'),
+        'device-signed-out' => __('terms.devices.signed_out_one'),
+        'devices-signed-out' => __('terms.devices.signed_out_others'),
         default => null,
     };
     $hasErrors = $errors->any() || $errors->updatePassword->any() || $errors->photo->any();
@@ -173,6 +175,12 @@
     <section data-enter aria-labelledby="password-heading" class="ov-card ov-half">
         @include('profile.partials.update-password-form')
     </section>
+
+    @if (\App\Services\SignedInDevices::enabled() && ! \App\Support\SignInAs::active())
+        <section data-enter id="devices" data-profile-devices aria-labelledby="devices-heading" class="ov-card">
+            @include('profile.partials.signed-in-devices')
+        </section>
+    @endif
 
     @include('settings.partials.contact')
     @include('settings.partials.facebook')
