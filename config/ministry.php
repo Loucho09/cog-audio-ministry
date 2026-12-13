@@ -116,7 +116,9 @@ return [
     ],
 
     // Google Search Console "HTML tag" verification code (only the content value). Empty adds no tag.
-    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+    // Google Search Console's HTML-tag code for cogaudioministry.online. It is public (it shows in every page's head),
+    // so it lives here and works even when the Laravel Cloud variable is missing; the variable still overrides it.
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION') ?: 'e0dlvInOpnUuuPiBKJJUkYD8qqZ31Hqb_1PYVvRj0zk',
 
     // Vision and mission in the owner's own words (About section). Override in .env if they change.
     'vision' => env('MINISTRY_VISION') ?: 'We envision an atmosphere of excellent worship by enhancing ears to become sensitive with hearts fully committed and passionate in producing heavenly sound.',
