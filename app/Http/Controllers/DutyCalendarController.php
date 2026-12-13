@@ -30,6 +30,6 @@ class DutyCalendarController extends Controller
     {
         DutyCalendar::reset($request->user());
 
-        return redirect()->to(route('dashboard').'#duties-heading')->with('status', __('roster.calendar.reset_done'));
+        return redirect()->to(route('member.page', 'duties').'#duties-heading')->with('status', __('roster.calendar.reset_done'));
     }
 }

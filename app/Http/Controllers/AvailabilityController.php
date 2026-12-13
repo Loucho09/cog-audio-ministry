@@ -7,6 +7,7 @@ use App\Exceptions\RosterRuleViolation;
 use App\Http\Requests\StoreAvailabilityRequest;
 use App\Models\MemberUnavailability;
 use App\Services\AvailabilityService;
+use App\Support\MemberReturn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -26,10 +27,10 @@ class AvailabilityController extends Controller
                 $data['note'] ?? null,
             );
         } catch (RosterRuleViolation $e) {
-            return redirect()->route('dashboard')->withInput()->with('availability_error', $e->getMessage());
+            return redirect()->to(MemberReturn::url())->withInput()->with('availability_error', $e->getMessage());
         }
 
-        return redirect()->route('dashboard')->with('status', 'Got it. Your admin will see you are unavailable.');
+        return redirect()->to(MemberReturn::url())->with('status', 'Got it. Your admin will see you are unavailable.');
     }
 
     public function destroy(MemberUnavailability $unavailability): RedirectResponse
@@ -39,9 +40,9 @@ class AvailabilityController extends Controller
         try {
             $this->availability->remove($unavailability);
         } catch (RosterRuleViolation $e) {
-            return redirect()->route('dashboard')->with('availability_error', $e->getMessage());
+            return redirect()->to(MemberReturn::url())->with('availability_error', $e->getMessage());
         }
 
-        return redirect()->route('dashboard')->with('status', 'Removed. Thank you for updating us.');
+        return redirect()->to(MemberReturn::url())->with('status', 'Removed. Thank you for updating us.');
     }
 }

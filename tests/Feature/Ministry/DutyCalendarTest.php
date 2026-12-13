@@ -50,7 +50,7 @@ it('stops the old link when the member makes a new one', function () {
 });
 
 it('shows the calendar links on the member home', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))
+    $this->actingAs($this->member)->get(route('member.page', 'duties'))
         ->assertOk()
         ->assertSee('data-duty-calendar', false)
         ->assertSee('webcal://', false)

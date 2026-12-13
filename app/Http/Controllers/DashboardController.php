@@ -16,11 +16,16 @@ use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
 use App\Support\SetupChecklist;
 use App\Support\VolunteerPath;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    /** The member pages in the menu, in menu order (route member.page). */
+    public const PAGES = ['duties', 'days-off', 'training', 'announcements', 'invite', 'branch', 'me'];
+
     public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome) {}
 
     public function __invoke(Request $request): View
@@ -34,6 +39,33 @@ class DashboardController extends Controller
             return $this->adminHome($request, $user);
         }
 
+        return view('dashboard', $this->memberData($user, $now, $greeting));
+    }
+
+    /**
+     * A member page in the menu (My schedule, Days I can't serve, My training, Announcements, Invite a friend, My branch, Me).
+     * Same data as the member home, so every card keeps working as it did there. Admins have their own home.
+     */
+    public function page(Request $request, string $page): View|RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->isAdminRole()) {
+            return redirect()->route('dashboard');
+        }
+
+        if ($page === 'days-off' && ! $user->can('create', MemberUnavailability::class)) {
+            return redirect()->route('member.page', 'me');
+        }
+
+        $now = now()->toImmutable()->setTimezone(config('app.timezone'));
+
+        return view('member.page', ['page' => $page] + $this->memberData($user, $now, AdminHome::greeting($now)));
+    }
+
+    /** Everything the member home and the member pages show. */
+    private function memberData(User $user, CarbonImmutable $now, string $greeting): array
+    {
         $branch = $user->branch;
 
         // Own branch first, then the rest by name; one occurrence per service (next week).
@@ -113,7 +145,7 @@ class DashboardController extends Controller
         $checklist = app(SetupChecklist::class);
         $setupDuty = $duties->first(fn (DutyAssignment $duty) => $duty->status !== DutyStatus::Declined && $checklist->isOpen($duty->event));
 
-        return view('dashboard', [
+        return [
             'setupDuty' => $setupDuty,
             // Shown until all three steps are done (App\Support\VolunteerPath).
             'volunteerPath' => VolunteerPath::isDone($user) ? null : VolunteerPath::steps($user),
@@ -135,7 +167,7 @@ class DashboardController extends Controller
             'serviceGroups' => $serviceGroups,
             'trainingSkills' => $this->training->currentSkills($user),
             'isAdmin' => $user->hasAdminAccess(),
-        ]);
+        ];
     }
 
     /** The admin home. All view data comes from AdminHome (shared with the /admin home page). */

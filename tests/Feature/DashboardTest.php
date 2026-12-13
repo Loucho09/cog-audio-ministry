@@ -16,7 +16,7 @@ it('lists the own branch services before other branches', function () {
 
     $user = User::factory()->member($own)->create();
 
-    $this->actingAs($user)->get('/dashboard')
+    $this->actingAs($user)->get('/my/duties')
         ->assertOk()
         ->assertSeeInOrder(['Own Service', 'Other Service'])
         ->assertSee('Alpha Other');
@@ -45,7 +45,7 @@ it('renders no Facebook link for unsafe urls and escapes the address', function 
     ]);
 
     $this->actingAs(User::factory()->member($branch)->create())
-        ->get('/dashboard')->assertOk()
+        ->get('/my/branch')->assertOk()
         ->assertDontSee('Visit our Facebook page')
         ->assertDontSee('<script>alert(1)</script>', false)
         ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
@@ -54,14 +54,14 @@ it('renders no Facebook link for unsafe urls and escapes the address', function 
 it('hides empty branch fields and shows filled ones', function () {
     $empty = Branch::factory()->create();
     $this->actingAs(User::factory()->member($empty)->create())
-        ->get('/dashboard')->assertOk()
+        ->get('/my/branch')->assertOk()
         ->assertDontSee('Address')
         ->assertDontSee('Visit our Facebook page')
         ->assertSee('has not added its details yet');
 
     $full = Branch::factory()->create(['address' => '123 Test St', 'facebook_url' => 'https://facebook.com/test']);
     $this->actingAs(User::factory()->member($full)->create())
-        ->get('/dashboard')->assertOk()
+        ->get('/my/branch')->assertOk()
         ->assertSee('123 Test St')
         ->assertSee('Visit our Facebook page')
         ->assertDontSee('has not added its details yet');

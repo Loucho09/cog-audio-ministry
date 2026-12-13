@@ -239,27 +239,30 @@ it('lists every coming duty with one button: answer, or ask for cover', function
     $later = accountDuty($this->member, DutyStatus::Assigned, 6, 'Second Service');
     $accepted = accountDuty($this->member, DutyStatus::Accepted, 9, 'Third Service');
 
-    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
+    $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()->getContent();
     $card = str($html)->after('id="duties-heading"')->before('</section>')->toString();
     $row = fn (DutyAssignment $duty) => str($card)->after('data-duty-row="'.$duty->id.'"')->before('</li>')->toString();
 
     expect($card)->toContain('3 coming up')
-        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Needs your reply')->toContain('href="#next-duty-heading"')
-        ->and($row($later))->toContain('href="#todo-heading"')
+        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Needs your reply')->toContain('href="'.route('dashboard').'#next-duty-heading"')
+        ->and($row($later))->toContain('href="'.route('dashboard').'#todo-heading"')
         ->and($row($accepted))->toContain('Accepted')->toContain('action="'.route('swaps.ask', $accepted).'"')->not->toContain('href="#');
 
-    foreach (['id="next-duty-heading"', 'id="todo-heading"', 'id="duties-heading"'] as $target) {
-        expect(substr_count($html, $target))->toBe(1);
+    // The Answer buttons go to the cards with Yes / I can't on Home.
+    $home = $this->get(route('dashboard'))->assertOk()->getContent();
+    foreach (['id="next-duty-heading"', 'id="todo-heading"'] as $target) {
+        expect(substr_count($home, $target))->toBe(1);
     }
+    expect(substr_count($html, 'id="duties-heading"'))->toBe(1);
     foreach ([$next, $later, $accepted] as $duty) {
         expect(substr_count($row($duty), 'mh-ask'))->toBe(1);
     }
 });
 
-it('marks Duties as the current item in the browser only on the home', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))
-        ->assertSee('x-on:hashchange.window="hash = window.location.hash"', false)
-        ->assertSee('x-bind:aria-current="hash === &#039;#duties-heading&#039; ? &#039;page&#039; : null"', false);
+it('marks Duties as the current item on My schedule, its own page', function () {
+    $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()->getContent();
+    expect($html)->toMatch('/data-nav-item="duties"[^>]*aria-current="page"/')
+        ->not->toMatch('/data-nav-item="home"[^>]*aria-current="page"/');
     $this->get(route('profile.edit'))->assertDontSee('x-bind:aria-current', false);
 });
 
@@ -279,7 +282,7 @@ it('shows an error once: duty forms above the cards, a bad date beside its box',
     $html = $this->from(route('dashboard'))->followingRedirects()->post(route('swaps.ask', $duty), ['who' => 'nobody'])->assertOk()->getContent();
     expect(substr_count($html, 'The selected who is invalid.'))->toBe(1);
 
-    $html = $this->from(route('dashboard'))->followingRedirects()->post(route('availability.store'), ['date' => 'nope', 'part' => 'whole_day'])->assertOk()->getContent();
+    $html = $this->from(route('member.page', 'days-off'))->followingRedirects()->post(route('availability.store'), ['date' => 'nope', 'part' => 'whole_day'])->assertOk()->getContent();
     expect($html)->toContain('id="availability-date-error"')->not->toContain('mh-flash-error');
 });
 
