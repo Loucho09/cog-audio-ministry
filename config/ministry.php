@@ -30,6 +30,10 @@ return [
     // Shortest allowed password. One source for the rule (AppServiceProvider) and every message that mentions it.
     'password_min' => 10,
 
+    // Send the one "add your profile photo" notice on the next page visit too, not only at sign-in (NotifyMissingPhoto).
+    // Off in the test suite so other tests' alert counts stay as they were; its own tests turn it on.
+    'photo_notice_on_visit' => (bool) env('PHOTO_NOTICE_ON_VISIT', true),
+
     'name' => env('MINISTRY_NAME', 'COG Audio Ministry'),
 
     'subheader' => env('MINISTRY_SUBHEADER', 'Dasmariñas'),

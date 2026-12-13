@@ -75,3 +75,25 @@ test('opening the notice marks it read and lands on the photo form', function ()
         ->assertRedirect(route('profile.edit').'#photo');
     expect($notice->fresh()->read_at)->not->toBeNull();
 });
+
+test('someone who stays signed in gets the notice in Alerts on their next visit, once', function () {
+    config(['ministry.photo_notice_on_visit' => true]);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk();
+    $this->get(route('notifications.index'))->assertOk()->assertSee(__('terms.photo_reminder.notice'));
+    $this->get(route('dashboard'));
+
+    expect($this->member->notifications()->where('type', ProfilePhotoReminder::class)->count())->toBe(1);
+});
+
+test('no visit notice for someone with a photo, or while a super admin is signed in as them', function () {
+    config(['ministry.photo_notice_on_visit' => true]);
+    $withPhoto = User::factory()->member($this->branch)->create(['avatar_path' => 'avatars/x.webp']);
+    $this->actingAs($withPhoto)->get(route('dashboard'))->assertOk();
+    expect($withPhoto->notifications()->count())->toBe(0);
+
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+    $super = User::factory()->superAdmin()->create();
+    $this->actingAs($admin)->withSession([SignInAs::SESSION_KEY => $super->id])->get('/admin')->assertOk();
+    expect($admin->notifications()->count())->toBe(0);
+});
