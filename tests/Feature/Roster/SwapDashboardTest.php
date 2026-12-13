@@ -240,6 +240,7 @@ it('still stops an admin from covering a duty', function () {
     expect($swap->fresh()->status)->toBe(SwapStatus::Open);
 });
 
+// The member home's "Swap duty" shortcut is the owner's wording (mockup, Dec 13, 2026); every other line still says cover.
 it('uses cover words, not swap, on the member dashboard', function () {
     [$duty] = dashSwapDuty();
     dashOpenSwap($duty);
@@ -251,5 +252,7 @@ it('uses cover words, not swap, on the member dashboard', function () {
         ->assertSee('asked by')
         ->getContent();
 
-    expect(strtolower(strip_tags($html)))->not->toContain('swap');
+    $text = strtolower(strip_tags(preg_replace('#<a [^>]*data-tile="swap".*?</a>#s', '', $html)));
+    expect($text)->not->toContain('swap')
+        ->and($html)->toContain('data-tile="swap"');
 });

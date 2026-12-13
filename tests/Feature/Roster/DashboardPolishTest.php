@@ -14,16 +14,16 @@ function polishDuty(User $user, array $event = [], array $attrs = []): DutyAssig
     return DutyAssignment::factory()->create(['event_id' => $event->id, 'user_id' => $user->id] + $attrs);
 }
 
-it('shows Needs your reply only when a duty is assigned and not started', function () {
+it('shows Reply needed only when a duty is assigned and not started', function () {
     $me = User::factory()->member(Branch::factory()->create())->create();
 
-    $this->actingAs($me)->get('/dashboard')->assertOk()->assertDontSee('Needs your reply');
+    $this->actingAs($me)->get('/dashboard')->assertOk()->assertDontSee('Reply needed');
 
     polishDuty($me, ['name' => 'Accepted One'], ['status' => DutyStatus::Accepted]);
-    $this->get('/dashboard')->assertOk()->assertDontSee('Needs your reply');
+    $this->get('/dashboard')->assertOk()->assertDontSee('Reply needed');
 
     polishDuty($me, ['name' => 'Waiting One']);
-    $this->get('/dashboard')->assertOk()->assertSeeInOrder(['Needs your reply', 'Waiting One']);
+    $this->get('/dashboard')->assertOk()->assertSeeInOrder(['Reply needed', 'Waiting One']);
     // Every coming duty is listed on My schedule.
     $this->get('/my/duties')->assertOk()->assertSeeInOrder(['My upcoming duties', 'Accepted One']);
 });

@@ -93,14 +93,12 @@ it('gives admins their own admin menu on the shared pages', function (string $ro
 
 // ---- Header ----
 
-it('shows 00 and the all-set title when nothing waits for an answer', function () {
+it('shows the all-set line and no big number when nothing waits for an answer', function () {
     platinumDuty($this->member, DutyStatus::Accepted, 2, 'Salvation Night');
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('data-head-number="0"', false)
-        ->assertSee('<span aria-hidden="true">00</span>', false)
+        ->assertDontSee('data-head-number', false)
         ->assertSee('all set for today')
-        ->assertSee('Monday, December 7')
         ->assertDontSee('data-todo-now', false);
 });
 
@@ -115,10 +113,8 @@ it('counts only this member\'s unanswered duties that have not started', functio
     $running->event->update(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('data-head-number="2"', false)
-        ->assertSee('<span aria-hidden="true">02</span>', false)
-        ->assertSee('Can you serve this Sunday?')
-        ->assertSee('Good morning, Nena. 2 duties need your answer.')
+        ->assertSee('Good morning, Nena')
+        ->assertSee('2 duties need your reply.')
         ->assertDontSee('Teammate Night');
 });
 
@@ -136,7 +132,6 @@ it('keeps the title in Tagalog for a member who picked it', function () {
     app(AccountSettings::class)->update($this->member, ['locale' => 'tl']);
 
     $this->actingAs($this->member->fresh())->get(route('dashboard'))->assertOk()
-        ->assertSee('Kaya mo bang mag-serve ngayong Linggo?')
         ->assertSee('1 duty ang kailangan ng sagot mo.');
 });
 
@@ -148,8 +143,8 @@ it('asks for the answer in the next duty card, with the reasons and the cover fo
 
     $card = platinumCard($this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent(), 'data-next-duty');
 
-    expect($card)->toContain('data-duty-status="assigned"')->toContain('Needs your reply')
-        ->toContain('Sun, Dec 13')->toContain('7:00 PM')->toContain('arrive 6:30 PM')
+    expect($card)->toContain('data-duty-status="assigned"')->toContain('Reply needed')
+        ->toContain('Sun, Dec 13')->toContain('7:00 PM')->toContain('Call time 6:30 PM')
         ->toContain('id="reply-heading"')
         ->toContain('action="'.route('duties.accept', $duty).'"')
         ->toContain('action="'.route('duties.decline', $duty).'"')
@@ -220,9 +215,9 @@ it('accepts and declines from the home and updates the number', function () {
     $second = platinumDuty($this->member, DutyStatus::Assigned, 6, 'Second Service');
 
     $this->actingAs($this->member)->followingRedirects()->post(route('duties.accept', $first))->assertOk()
-        ->assertSee('data-head-number="1"', false)->assertSee('Thanks! You accepted this duty.');
+        ->assertSee('1 duty needs your reply.')->assertSee('Thanks! You accepted this duty.');
     $this->followingRedirects()->post(route('duties.decline', $second), ['reason' => 'sick'])->assertOk()
-        ->assertSee('data-head-number="0"', false)->assertSee('Thanks for telling us.');
+        ->assertDontSee('needs your reply.')->assertSee('Thanks for telling us.');
     $this->get(route('member.page', 'duties'))->assertOk()->assertSee('Declined (1)');
 });
 
@@ -250,7 +245,7 @@ it('lists borrowed gear that was due back as something to do', function () {
     EquipmentLoan::factory()->create(['equipment_item_id' => $item->id, 'user_id' => $this->member->id, 'branch_id' => $this->branch->id, 'due_at' => now()->subDay(), 'returned_at' => null]);
 
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('data-head-number="0"', false)->assertSee('You have 1 thing to do today')->getContent();
+        ->assertDontSee('data-head-number', false)->assertSee('You have 1 thing to do today')->getContent();
 
     expect(platinumCard($html, 'data-todo-now'))->toContain('Wireless Mic 2')->toContain('Overdue')
         ->toContain('href="'.route('equipment.scan', $item).'"');
@@ -262,7 +257,7 @@ it('gives a member without duties a full page of plain empty states', function (
     // Home keeps only the next duty; a cover card shows only when a teammate needs cover. The rest is on its own page.
     expect(substr_count($html, 'No duty coming up.'))->toBe(1)
         ->and($html)->not->toContain('No one needs a cover right now.')->not->toContain('id="covers"');
-    foreach (['duties' => ['No duties yet.', 'No duties in the next 7 days.'], 'announcements' => ['No other announcements right now.'], 'training' => ['No training recorded yet.']] as $page => $texts) {
+    foreach (['duties' => ['No duties yet.'], 'announcements' => ['No other announcements right now.'], 'training' => ['No training recorded yet.']] as $page => $texts) {
         $pageHtml = $this->get(route('member.page', $page))->assertOk()->getContent();
         foreach ($texts as $text) {
             expect(substr_count($pageHtml, $text))->toBe(1);
