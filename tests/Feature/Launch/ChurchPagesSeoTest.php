@@ -101,7 +101,15 @@ it('adds the church pages to the sitemap with their last change', function () {
     }
 });
 
-it('adds the Google Search Console tag only when its code is set', function () {
+it('shows the Google Search Console code on every public page, even with no Laravel Cloud variable', function () {
+    $tag = '<meta name="google-site-verification" content="e0dlvInOpnUuuPiBKJJUkYD8qqZ31Hqb_1PYVvRj0zk">';
+    foreach (['/', '/churches', '/churches/dasma', '/join', '/serve'] as $page) {
+        $this->get($page)->assertSee($tag, false);
+    }
+});
+
+it('lets the Laravel Cloud variable replace the code, and leaves the tag out when the code is blank', function () {
+    config(['ministry.google_site_verification' => '']);
     $this->get('/')->assertDontSee('google-site-verification', false);
 
     config(['ministry.google_site_verification' => 'abc123']);
