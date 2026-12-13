@@ -83,10 +83,11 @@
             required
         />
 
-        <!-- Remember me + forgot password -->
+        <!-- Remember me + forgot password. Ticked by default (owner, 2026-12-13): people stay signed in, in the app too,
+             until they log out. Someone on a shared computer can untick it. After a failed try it keeps their choice. -->
         <div class="imm-login-row">
             <label for="remember_me" class="imm-login-check">
-                <input id="remember_me" type="checkbox" name="remember">
+                <input id="remember_me" type="checkbox" name="remember" @checked(session()->hasOldInput() ? old('remember') : true)>
                 <span>{{ __('Remember me') }}</span>
             </label>
             @if (Route::has('password.request'))
