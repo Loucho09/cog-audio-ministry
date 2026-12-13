@@ -162,9 +162,9 @@ it('keeps guests and members away from the admin numbers', function () {
     $this->actingAs(User::factory()->member($this->alpha)->create());
     $this->get(JoinApplicationResource::getUrl('index'))->assertRedirect(route('dashboard'));
 
-    // A member's home has one number of its own: the duties that wait for their answer (MemberHomePlatinumTest).
+    // A member's home has no big number: it says how many duties wait for an answer in words (MemberHomePlatinumTest).
     $html = $this->get('/dashboard')->assertOk()->assertDontSee(JoinApplicationResource::getUrl('index'), false)->getContent();
-    expect(headNumbers($html))->toBe([0]);
+    expect(headNumbers($html))->toBe([]);
 });
 
 it('keeps the header styles on tokens, in one file for the panel and the admin dashboard', function () {

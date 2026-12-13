@@ -82,7 +82,7 @@ it('counts action items and shows each with real buttons', function () {
         ->and($home->nextDate)->toBe($nextDate);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('2 duties need your answer.')
+        ->assertSee('2 duties need your reply.')
         ->assertSee("Yes, I'll serve")
         ->assertSee("I can't")
         ->assertSee('action="'.route('duties.accept', $first).'" data-submit-guard', false)

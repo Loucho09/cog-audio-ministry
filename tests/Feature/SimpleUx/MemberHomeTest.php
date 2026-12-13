@@ -66,5 +66,5 @@ it('shows the gear and schedule shortcuts to a member', function () {
         ->assertSee('My schedule')
         ->assertSee('href="'.route('member.page', 'duties').'"', false);
 
-    $this->get('/dashboard')->assertOk()->assertSee("Nothing to do right now. We'll show it here when something needs you.");
+    $this->get('/dashboard')->assertOk()->assertSee("You're all set for today. Thank you!");
 });
