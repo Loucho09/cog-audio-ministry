@@ -2,6 +2,7 @@
 
 return [
     'action' => 'Sign in as a branch',
+    'menu' => 'Switch admin',
     'heading' => 'Sign in as a branch admin',
     'description' => 'Pick a branch and you will see the site exactly as its admin does. Anything you change is saved under their name. Use "Back to my account" at the top to return.',
     'branch' => 'Branch',
