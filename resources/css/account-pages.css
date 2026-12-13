@@ -248,6 +248,16 @@
     color: rgb(var(--color-background));
 }
 
+/* Own profile photo, same circle as the initials. */
+.ac img.ac-photo {
+    object-fit: cover;
+}
+
+.ac input[type='file'].mh-field {
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+}
+
 /* ---- Settings ---- */
 .ac fieldset {
     min-width: 0;
