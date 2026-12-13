@@ -362,6 +362,8 @@ return [
         'all_branches' => 'All branches',
         'serving' => 'You',
         'tile_swap' => 'Swap duty',
+        'tile_report' => 'Report',
+        'tile_invite' => 'Invite',
         'tile_rota' => 'Rota',
         'tile_team' => 'Team',
         'tiles' => 'Shortcuts',

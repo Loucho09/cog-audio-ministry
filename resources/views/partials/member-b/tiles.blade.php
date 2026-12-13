@@ -1,11 +1,11 @@
-{{-- Shortcut tiles on the member home: Swap duty (My schedule, where each duty asks for cover), Borrow gear (the gear scanner),
-     Rota (the services of every branch on My schedule) and Team (My branch). Look: .mh-tiles in resources/css/member-home.css. --}}
+{{-- Shortcut buttons on the member home, three icons: Report (a problem with the site), Invite (the member's join link page) and
+     Swap duty (My schedule, where each duty asks for cover). Borrow gear, Rota and Team are in the menu ("Me" page, My schedule).
+     Look: .mh-tiles in resources/css/member-home.css. --}}
 @php
     $tiles = [
+        ['url' => route('problem-report.create', ['from' => request()->getRequestUri()]), 'label' => __('terms.home.tile_report'), 'icon' => 'alert-circle', 'key' => 'report'],
+        ['url' => route('member.page', 'invite'), 'label' => __('terms.home.tile_invite'), 'icon' => 'user-plus', 'key' => 'invite'],
         ['url' => route('member.page', 'duties').'#duties-heading', 'label' => __('terms.home.tile_swap'), 'icon' => 'arrows-exchange', 'key' => 'swap'],
-        ['url' => route('equipment.scanner'), 'label' => __('terms.home.tile_gear'), 'icon' => 'microphone', 'key' => 'gear'],
-        ['url' => route('member.page', 'duties').'#services-heading', 'label' => __('terms.home.tile_rota'), 'icon' => 'calendar', 'key' => 'rota'],
-        ['url' => route('member.page', 'branch'), 'label' => __('terms.home.tile_team'), 'icon' => 'users', 'key' => 'team'],
     ];
 @endphp
 <nav data-enter aria-label="{{ __('terms.home.tiles') }}" class="mh-tiles">
