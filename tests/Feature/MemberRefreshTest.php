@@ -27,14 +27,22 @@ beforeEach(function () {
     $this->travelTo(Carbon::parse('2026-12-07 15:00', config('app.timezone'))); // a Monday afternoon
 });
 
-it('shows the four shortcut tiles on Home, each opening a real page', function () {
+it('shows the three shortcut icons on Home (Report, Invite, Swap duty), each opening a real page', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('Good afternoon, Juan')
         ->getContent();
 
-    expect($html)->toContain('data-tile="swap"')->toContain('data-tile="gear"')->toContain('data-tile="rota"')->toContain('data-tile="team"')
-        ->toContain('href="'.route('equipment.scanner').'"')
-        ->toContain('href="'.route('member.page', 'branch').'"');
+    expect($html)->toContain('data-tile="report"')->toContain('data-tile="invite"')->toContain('data-tile="swap"')
+        ->not->toContain('data-tile="gear"')->not->toContain('data-tile="rota"')->not->toContain('data-tile="team"')
+        ->toContain('href="'.e(route('problem-report.create', ['from' => '/dashboard'])).'"')
+        ->toContain('href="'.route('member.page', 'invite').'"')
+        ->toContain('href="'.route('member.page', 'duties').'#duties-heading"');
+
+    // The places that left the row are still in the menu on the "Me" page.
+    $this->get(route('member.page', 'me'))->assertOk()
+        ->assertSee('href="'.route('equipment.scanner').'"', false)
+        ->assertSee('href="'.route('member.page', 'branch').'"', false)
+        ->assertSee('href="'.route('member.page', 'duties').'"', false);
 });
 
 it('answers a duty from its card on My schedule and filters the cards with tabs', function () {
