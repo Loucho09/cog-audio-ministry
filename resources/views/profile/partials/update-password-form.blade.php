@@ -17,6 +17,23 @@
         <x-account-field id="update_password_password" name="password" type="password" :label="__('New password')" :messages="$errors->updatePassword->get('password')" />
         <x-account-field id="update_password_password_confirmation" name="password_confirmation" type="password" :label="__('Type the new password again')" :messages="$errors->updatePassword->get('password_confirmation')" />
 
+        {{-- This device stays signed in either way. --}}
+        @php($otherDevices = old('other_devices', \App\Http\Controllers\Auth\PasswordController::SIGN_OUT_OTHERS))
+        <fieldset data-password-other-devices>
+            <legend class="mh-label">{{ __('terms.profile_page.other_devices') }}</legend>
+            <div class="ac-choices">
+                <label class="mh-choice ac-choice-tall">
+                    <input type="radio" name="other_devices" value="{{ \App\Http\Controllers\Auth\PasswordController::SIGN_OUT_OTHERS }}" @checked($otherDevices !== \App\Http\Controllers\Auth\PasswordController::STAY_SIGNED_IN)>
+                    <span>{{ __('terms.profile_page.sign_out_others') }}<small class="ac-choice-hint">{{ __('terms.profile_page.sign_out_others_hint') }}</small></span>
+                </label>
+                <label class="mh-choice ac-choice-tall">
+                    <input type="radio" name="other_devices" value="{{ \App\Http\Controllers\Auth\PasswordController::STAY_SIGNED_IN }}" @checked($otherDevices === \App\Http\Controllers\Auth\PasswordController::STAY_SIGNED_IN)>
+                    <span>{{ __('terms.profile_page.stay_signed_in') }}<small class="ac-choice-hint">{{ __('terms.profile_page.stay_signed_in_hint') }}</small></span>
+                </label>
+            </div>
+            <x-input-error :messages="$errors->updatePassword->get('other_devices')" class="mh-error" />
+        </fieldset>
+
         <div class="mh-actions"><x-account-save :saving="__('Saving…')">{{ __('Save') }}</x-account-save></div>
     </form>
 @endif

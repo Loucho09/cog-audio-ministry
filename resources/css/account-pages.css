@@ -269,6 +269,19 @@
     margin-top: 0.75rem;
 }
 
+/* A choice with a second line: a rounded box, not a pill. */
+.ac .mh-choice.ac-choice-tall {
+    padding-block: 0.625rem;
+    border-radius: 1.25rem;
+}
+
+.ac .ac-choice-hint {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    color: rgb(var(--color-muted));
+}
+
 .ac .ac-switches {
     display: grid;
     margin-top: 0.5rem;
