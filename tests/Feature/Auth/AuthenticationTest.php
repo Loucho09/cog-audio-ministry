@@ -79,3 +79,23 @@ test('login errors are linked to the email field for screen readers', function (
         ->assertSee('aria-describedby="email-error"', false)
         ->assertSee('id="email-error"', false);
 });
+
+test('remember me is ticked by default, so members stay signed in until they log out', function () {
+    $this->get('/login')->assertOk()->assertSee('name="remember" checked', false);
+
+    $user = User::factory()->create();
+
+    $response = $this->post('/login', ['email' => $user->email, 'password' => 'password', 'remember' => 'on']);
+
+    $this->assertAuthenticatedAs($user);
+    $response->assertCookie(auth()->guard()->getRecallerName());
+    expect($user->fresh()->remember_token)->not->toBeNull();
+});
+
+test('a failed login keeps remember me unticked when it was unticked', function () {
+    $user = User::factory()->create();
+
+    $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'wrong-password'])->assertRedirect('/login');
+
+    $this->get('/login')->assertOk()->assertDontSee('name="remember" checked', false);
+});
