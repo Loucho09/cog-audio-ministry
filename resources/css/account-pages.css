@@ -580,3 +580,135 @@
     width: 1.25rem;
     height: 1.25rem;
 }
+
+/* ---- Problem report tickets (My reports, report-problem/*.blade.php) ---- */
+.ac .ac-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: rgb(var(--color-warn));
+    background-color: rgb(var(--color-warn-tint) / 0.5);
+}
+
+.ac .ac-status[data-status='in_progress'] {
+    color: rgb(var(--color-primary-dark));
+    background-color: rgb(var(--color-primary) / 0.14);
+}
+
+.ac .ac-status[data-status='resolved'] {
+    color: rgb(var(--color-ok));
+    background-color: rgb(var(--color-ok-tint) / 0.5);
+}
+
+.ac .ac-status[data-status='unresolved'] {
+    color: rgb(var(--color-live));
+    background-color: rgb(var(--color-live-tint) / 0.4);
+}
+
+.ac .ac-status[data-status='closed'],
+.ac .ac-status[data-status='archived'] {
+    color: rgb(var(--color-muted));
+    background-color: rgb(var(--color-text) / 0.06);
+}
+
+.ac .ac-tickets {
+    display: grid;
+}
+
+.ac .ac-tickets > li + li {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-ticket {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.75rem;
+    border-radius: 0.75rem;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-ticket-main {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.ac .ac-ticket-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ac .ac-ticket:hover .ac-ticket-title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ac .ac-ticket-meta,
+.ac .ac-timeline-when {
+    font-size: 0.8125rem;
+    color: rgb(var(--color-muted));
+}
+
+.ac .ac-ticket-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ac .ac-ticket-message {
+    font-weight: 400;
+    white-space: pre-line;
+}
+
+.ac .ac-timeline {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0.875rem 0 0;
+    padding-left: 1rem;
+    border-left: 2px solid rgb(var(--color-border));
+}
+
+.ac .ac-timeline > li {
+    position: relative;
+}
+
+.ac .ac-timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: calc(-1rem - 6px);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-border));
+}
+
+.ac .ac-timeline > li.ac-timeline-reply::before {
+    background-color: rgb(var(--color-primary));
+}
+
+.ac .ac-timeline-what {
+    margin: 0;
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-timeline-body {
+    margin: 0.25rem 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    background-color: rgb(var(--color-text) / 0.05);
+    color: rgb(var(--color-body));
+}

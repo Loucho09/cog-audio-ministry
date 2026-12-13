@@ -9,8 +9,13 @@ class ViewProblemReport extends ViewRecord
 {
     protected static string $resource = ProblemReportResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Problem report '.$this->getRecord()->number();
+    }
+
     protected function getHeaderActions(): array
     {
-        return [ProblemReportResource::resolveAction()];
+        return ProblemReportResource::ticketActions();
     }
 }
