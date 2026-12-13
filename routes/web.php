@@ -169,6 +169,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
     Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
     Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');
+    Route::get('/my-reports', [ProblemReportController::class, 'index'])->name('problem-report.index');
+    Route::get('/my-reports/{report}', [ProblemReportController::class, 'show'])->whereNumber('report')->name('problem-report.show');
+    Route::post('/my-reports/{report}/reopen', [ProblemReportController::class, 'reopen'])->whereNumber('report')->middleware('throttle:10,10,problem-report-reopen')->name('problem-report.reopen');
     Route::post('/settings/recovery-email', [SecuritySettingsController::class, 'update'])->middleware('throttle:recovery-email')->name('settings.recovery-email.update');
 });
 

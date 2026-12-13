@@ -1,7 +1,11 @@
 {{-- "Report a problem" for signed-in members and admins (ProblemReportController). The report goes to the site's super-admins. --}}
 <x-account-page title="Report a problem" sub="Something not working? Tell us and the site's admins will look into it.">
+    <x-slot:actions>
+        <a href="{{ route('problem-report.index') }}" class="cog-head-btn" data-my-reports-link>{{ __('terms.tickets.see_mine') }}</a>
+    </x-slot:actions>
+
     @if (session('status') === 'problem-reported')
-        <x-account-flash data-problem-reported>Thank you. We got your report and the admins will look into it.</x-account-flash>
+        <x-account-flash data-problem-reported>Thank you. We got your report and the admins will look into it. You can follow it on <a href="{{ route('problem-report.index') }}" class="ov-link">{{ __('terms.tickets.my_title') }}</a>.</x-account-flash>
     @endif
 
     <section aria-labelledby="problem-heading" class="ov-card ov-half">
