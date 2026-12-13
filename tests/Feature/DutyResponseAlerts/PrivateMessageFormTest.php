@@ -116,7 +116,8 @@ it('prefills the member and the duty from the admin home link', function () {
             'recipient_id' => $this->member->id,
             'is_pinned' => true,
             'title' => 'About your duty: Sound, Tue, Dec 15, 7:00 PM',
-            'body' => 'Hi Ana Reyes, this is about your Sound duty for Revival Night on Tue, Dec 15, 7:00 PM.',
+            // The editor holds HTML: the prefilled plain text opens as one paragraph.
+            'body' => '<p>Hi Ana Reyes, this is about your Sound duty for Revival Night on Tue, Dec 15, 7:00 PM.</p>',
         ]);
 });
 
