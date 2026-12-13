@@ -125,3 +125,15 @@ it('ignores a stale flag and does nothing when going back without one', function
 it('shows no banner normally', function () {
     $this->actingAs($this->admin)->get('/admin')->assertOk()->assertDontSee('data-sign-in-as-banner', false);
 });
+
+it('never lets a branch admin start a switch, even when signed in through one', function () {
+    $other = User::factory()->branchAdmin(Branch::factory()->create())->create();
+    $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id]);
+
+    // Hidden for them (Filament refuses to run a hidden action), and the server check refuses it too.
+    Livewire::test(ListUsers::class)->assertActionHidden('signInAsBranch');
+
+    expect(auth()->id())->toBe($this->admin->id)
+        ->and(SecurityEvent::query()->where('action', 'signed_in_as')->exists())->toBeFalse()
+        ->and(fn () => SignInAs::start(request(), $this->admin, $other))->toThrow(HttpException::class);
+});
