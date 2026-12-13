@@ -560,6 +560,24 @@ html.an-lock {
     position: relative;
 }
 
+/* Member bar: the scan button is the one to notice. Bigger, raised higher, with a shadow in its own color and a bolder icon. */
+.an-nav [data-member-bottom] .an-plus {
+    width: 4.25rem;
+    height: 4.25rem;
+    margin-top: -2rem;
+    box-shadow: 0 0 0 6px var(--an-page), 0 0.5rem 1.25rem color-mix(in srgb, var(--an-blue) 45%, transparent);
+}
+
+.an-nav [data-member-bottom] .an-plus svg {
+    width: 2rem;
+    height: 2rem;
+    stroke-width: 2;
+}
+
+.an-nav [data-member-bottom] .an-plus.an-focus:focus-visible {
+    box-shadow: 0 0 0 6px var(--an-page), 0 0.5rem 1.25rem color-mix(in srgb, var(--an-blue) 45%, transparent);
+}
+
 .an-nav .an-plus-label {
     position: absolute;
     top: calc(100% + 0.1875rem);
