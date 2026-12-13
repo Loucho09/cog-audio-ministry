@@ -7,14 +7,14 @@ use App\Support\FacebookUrl;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Own Facebook profile link on /settings (brain/Features/facebook-profile-link.md). Errors use the "facebook" bag. */
+/** Own Facebook profile link on /profile (brain/Features/facebook-profile-link.md). Errors use the "facebook" bag. */
 class UpdateFacebookRequest extends FormRequest
 {
     protected $errorBag = 'facebook';
 
     protected function getRedirectUrl(): string
     {
-        return route('settings.edit').'#facebook';
+        return route('profile.edit').'#facebook';
     }
 
     /**

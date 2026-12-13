@@ -155,6 +155,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.update');
+    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.destroy');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:password-change')->name('profile.destroy');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');

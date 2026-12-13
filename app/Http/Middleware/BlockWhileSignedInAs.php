@@ -14,6 +14,7 @@ class BlockWhileSignedInAs
         'password.change.store',
         'password.update',
         'profile.update',
+        'profile.photo.*',
         'profile.destroy',
         'settings.recovery-email.*',
         'security.setup.*',

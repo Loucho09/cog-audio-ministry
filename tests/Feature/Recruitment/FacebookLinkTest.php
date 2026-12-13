@@ -76,7 +76,7 @@ it('lets a member save and clear their own link in settings', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->patch(route('settings.facebook.update'), ['facebook_url' => 'facebook.com/new.me'])
-        ->assertRedirect(route('settings.edit').'#facebook');
+        ->assertRedirect(route('profile.edit').'#facebook');
     expect($user->fresh()->facebook_url)->toBe('https://www.facebook.com/new.me');
 
     $this->actingAs($user)->patch(route('settings.facebook.update'), ['facebook_url' => 'https://example.com/x'])
