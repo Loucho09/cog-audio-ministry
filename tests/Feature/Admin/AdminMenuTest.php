@@ -22,7 +22,7 @@ function adminMenu(User $user): array
         ->all();
 }
 
-$top = ['Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports'];
+$top = ['Overview', 'Week board', 'Join applications', 'Members', 'Facebook links', 'Announcements', 'Reports'];
 $roster = ['Events', 'Duty roles', 'Covers & swaps'];
 $gear = ['Gear', 'Training', 'Skills', 'Supplies'];
 
