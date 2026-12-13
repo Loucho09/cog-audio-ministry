@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Branch;
+use Illuminate\Support\Str;
 
 /**
  * Search wording for each church page: the town and the short names people search for.
@@ -28,7 +29,10 @@ final class ChurchPages
     {
         $city = self::city($church);
 
-        return $church->name.' Audio Ministry'.($city ? ', '.$city.', Cavite' : '');
+        // Short enough for Google to show whole; the town is left out when the name already says it.
+        $place = ($city && ! str_contains(Str::ascii($church->name), Str::ascii($city))) ? $city : 'Cavite';
+
+        return $church->name.' Audio Ministry in '.$place;
     }
 
     public static function description(Branch $church): string
