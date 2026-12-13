@@ -106,6 +106,18 @@ return [
     // Join form: the branch label to show for a branch slug (others use the branch name).
     'join_branch_labels' => ['dasma' => 'Dasma · Marilag'],
 
+    // Church pages (/churches/{slug}, App\Support\ChurchPages): the town from each branch's address and the short names
+    // people search for. Only branches in the branches table get a page; a branch missing here shows its name only.
+    'church_pages' => [
+        'dasma' => ['city' => 'Dasmariñas', 'also' => ['COG Dasma', 'Church of God Dasmariñas']],
+        'trece' => ['city' => 'Trece Martires City', 'also' => ['COG Trece Martires', 'Church of God Trece Martires']],
+        'silang' => ['city' => 'Silang', 'also' => ['Church of God Silang']],
+        'jabez' => ['city' => 'Dasmariñas', 'also' => ['Church of God Jabez']],
+    ],
+
+    // Google Search Console "HTML tag" verification code (only the content value). Empty adds no tag.
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+
     // Vision and mission in the owner's own words (About section). Override in .env if they change.
     'vision' => env('MINISTRY_VISION') ?: 'We envision an atmosphere of excellent worship by enhancing ears to become sensitive with hearts fully committed and passionate in producing heavenly sound.',
     'mission' => env('MINISTRY_MISSION') ?: 'To enhance the worship experience of the congregation by providing quality and excellent sound.',

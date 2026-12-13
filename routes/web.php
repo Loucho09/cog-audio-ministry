@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\ChurchController;
 use App\Http\Controllers\CoverApprovalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceController;
@@ -82,6 +83,10 @@ Route::get('/app', GetAppController::class)->middleware('throttle:60,1')->name('
 
 // Public recruiting and legal pages: no login, plain views.
 Route::view('/serve', 'serve.show')->middleware('throttle:60,1')->name('serve');
+
+// Public church pages, one per branch (Google search: COG Dasma, COG Trece, COG Silang, COG Jabez).
+Route::get('/churches', [ChurchController::class, 'index'])->middleware(['throttle:60,1', MinifyHtml::class])->name('churches.index');
+Route::get('/churches/{branch:slug}', [ChurchController::class, 'show'])->middleware(['throttle:60,1', MinifyHtml::class])->name('churches.show');
 Route::view('/privacy', 'legal.privacy')->middleware('throttle:60,1')->name('privacy');
 Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms');
 
