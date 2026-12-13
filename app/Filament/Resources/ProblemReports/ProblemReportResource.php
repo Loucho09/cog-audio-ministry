@@ -35,6 +35,23 @@ class ProblemReportResource extends Resource
 
     protected static ?int $navigationSort = 6;
 
+    /** Open reports, counted live (only super-admin sees this menu item). */
+    public static function getNavigationBadge(): ?string
+    {
+        if (auth()->user() === null) {
+            return null;
+        }
+
+        $count = ProblemReport::query()->whereNull('resolved_at')->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'danger';
+    }
+
     public static function resolveAction(): Action
     {
         return Action::make('resolve')
