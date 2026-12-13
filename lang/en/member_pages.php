@@ -2,7 +2,7 @@
 
 // The member pages in the menu (route member.page). Home keeps what needs the member now; these hold the rest.
 return [
-    'duties' => ['title' => 'My schedule', 'lead' => 'Every duty coming up, this week, and the services of each branch.'],
+    'duties' => ['title' => 'My schedule', 'lead' => "Your duties and each branch's services."],
     'days-off' => ['title' => "Days I can't serve", 'lead' => 'Mark the days you are away, so your admin knows before making the schedule.'],
     'training' => ['title' => 'My training', 'lead' => 'The skills on your training record.'],
     'announcements' => ['title' => 'Announcements', 'lead' => 'News for the team. Messages pinned by your admin stay on Home.'],
