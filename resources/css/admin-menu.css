@@ -319,6 +319,17 @@ html.an-lock {
 }
 
 /* Account menu: a card under the initials at every size. */
+/* Own profile photo in place of the initials. */
+.an-nav .an-me-photo {
+    overflow: hidden;
+}
+
+.an-nav .an-me-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .an-nav .an-menu {
     position: absolute;
     right: 0;

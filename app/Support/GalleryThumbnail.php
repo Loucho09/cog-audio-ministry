@@ -246,7 +246,7 @@ class GalleryThumbnail
         return $ok && $bytes !== '' && PhotoDisk::get()->put(self::pathFor($source, $width), $bytes);
     }
 
-    private static function applyOrientation(\GdImage $image, int $orientation): \GdImage
+    public static function applyOrientation(\GdImage $image, int $orientation): \GdImage
     {
         if (in_array($orientation, [2, 4, 5, 7], true)) {
             imageflip($image, IMG_FLIP_HORIZONTAL);

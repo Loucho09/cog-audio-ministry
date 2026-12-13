@@ -105,7 +105,11 @@
 
     <x-phone-push variant="settings" />
     <x-duty-alarm />
-    @include('settings.partials.contact')
-    @include('settings.partials.facebook')
+    {{-- Phone and Facebook moved to Profile; old links still find them from here. --}}
+    <section id="contact" data-enter data-settings-contact-moved aria-labelledby="contact-moved-heading" class="ov-card ov-half">
+        <h2 id="contact-moved-heading" class="ov-title">{{ __('settings.contact.heading') }}</h2>
+        <p class="ov-note ac-hint">{{ __('terms.profile_page.contact_moved') }}</p>
+        <p><a href="{{ route('profile.edit') }}#contact" class="ov-btn" data-contact-moved-link>{{ __('terms.profile_page.open_profile') }}</a></p>
+    </section>
     @include('settings.partials.security')
 </x-account-page>
