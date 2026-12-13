@@ -26,15 +26,23 @@
     </div>
     <p class="mh-wide">{{ $duty->dutyRole->name }}<span class="ov-note mh-wide">{{ $event->branch->name }}</span></p>
     <p class="mh-wide">{{ $start->format('g:i A') }}</p>
+    {{-- The status and its one button share a line on phones (wrapping when they don't fit); on tablet and PC the wrapper steps aside
+         (display: contents) so both keep their own column. --}}
+    <div class="mh-duty-acts">
     <x-duty-status-pill :status="$duty->status" :needs-reply="$answerUrl !== null" />
 
     @if ($answerUrl)
         <a href="{{ $answerUrl }}" aria-label="{{ __('terms.home.answer') }}: {{ $what }}" class="ov-btn ov-btn-main mh-ask">{{ __('terms.home.answer') }}</a>
     @elseif ($canDecline)
         <button type="button" x-ref="cant" x-on:click="step === 'ask' ? go('cant', 'sorry') : step = 'ask'" x-bind:aria-expanded="(step !== 'ask').toString()" aria-expanded="false" aria-label="{{ __('terms.duty_card.cant') }}: {{ $what }}" class="ov-btn mh-ask">{{ __('terms.duty_card.cant') }}</button>
-        <x-duty-cant :duty="$duty" :cover-people="$coverPeople" id-prefix="cover-person-row" />
     @elseif ($canAsk)
         <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open.toString()" aria-expanded="false" aria-controls="cover-{{ $duty->id }}" aria-label="{{ __('terms.duty_card.ask_cover') }}: {{ $what }}" class="ov-btn mh-ask">{{ __('terms.duty_card.ask_cover') }}</button>
+    @endif
+    </div>
+
+    @if ($canDecline && ! $answerUrl)
+        <x-duty-cant :duty="$duty" :cover-people="$coverPeople" id-prefix="cover-person-row" />
+    @elseif ($canAsk && ! $answerUrl && ! $canDecline)
         <div id="cover-{{ $duty->id }}" x-show="open" x-cloak class="mh-panel">
             <p class="mh-panel-title">{{ __('terms.duty_card.cover_title', ['when' => $start->format('D g:i A'), 'role' => $duty->dutyRole->name]) }}</p>
             <x-cover-form :duty="$duty" :people="$coverPeople" />
