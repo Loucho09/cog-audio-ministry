@@ -410,3 +410,49 @@ input.fi-input[type='datetime-local'] {
     border-radius: 2.25rem;
     background: rgb(var(--color-background));
 }
+
+/* Problem report activity on the admin ticket page (filament/ticket-timeline.blade.php). */
+.tk-timeline {
+    display: grid;
+    gap: 0.875rem;
+    padding-left: 1rem;
+    border-left: 2px solid rgb(var(--color-border));
+}
+
+.tk-timeline > li {
+    position: relative;
+}
+
+.tk-timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: calc(-1rem - 6px);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-border));
+}
+
+.tk-timeline > li.tk-reply::before {
+    background-color: rgb(var(--color-primary));
+}
+
+.tk-what {
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.tk-body {
+    margin: 0.25rem 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    background-color: rgb(var(--color-text) / 0.05);
+}
+
+.tk-when {
+    font-size: 0.8125rem;
+    color: rgb(var(--color-muted));
+}
