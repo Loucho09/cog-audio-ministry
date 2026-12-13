@@ -15,4 +15,18 @@ return [
     'invite_link' => 'Invite a friend',
     'branch_link' => 'My branch',
     'settings_link' => 'Settings',
+    // The grouped list on the Me page (partials/member-b/shortcuts.blade.php).
+    'groups' => ['duties' => 'My duties', 'team' => 'Learn and connect', 'account' => 'Account'],
+    'hints' => [
+        'schedule' => 'Every duty coming up',
+        'days_off' => 'Let your admin know when you are away',
+        'gear' => 'Scan a sticker to borrow or return',
+        'training' => 'The skills on your record',
+        'announcements' => 'News for the team',
+        'invite' => 'Share your own join link',
+        'branch' => 'Your branch and how to reach it',
+        'profile' => 'Your photo and contact details',
+        'settings' => 'Your account choices',
+        'password' => 'Keep your account safe',
+    ],
 ];
