@@ -120,7 +120,7 @@ it('shows Looking for cover and Confirmed in This week, and ignores duties beyon
 
     expect(app(MemberHome::class)->for($this->member)->week->pluck('title')->all())->toBe(['Salvation Night', 'Empowered Night']);
 
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+    $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()
         ->assertSee('Looking for cover')
         ->assertSee('Confirmed')
         ->assertSee('Salvation Night');
@@ -145,7 +145,7 @@ it('shows Got it only for an announcement with an unread notification', function
     $unread = Announcement::factory()->create(['branch_id' => $this->branch->id, 'title' => 'Unread post']);
     $this->member->notifications()->delete(); // posting may already have notified the member
 
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+    $this->actingAs($this->member)->get(route('member.page', 'announcements'))->assertOk()
         ->assertSee('Plain post')->assertSee('Unread post')
         ->assertDontSee('Got it');
 
@@ -156,7 +156,7 @@ it('shows Got it only for an announcement with an unread notification', function
         'read_at' => null,
     ]);
 
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+    $this->actingAs($this->member)->get(route('member.page', 'announcements'))->assertOk()
         ->assertSee('Got it')
         ->assertSee('action="'.route('notifications.read', $notice->id).'"', false);
 
@@ -184,22 +184,23 @@ it('shows Got it on the pinned card only with an unread notification for it', fu
 });
 
 it('keeps covers, availability and training reachable', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('id="covers"', false)
-        ->assertSee('id="availability"', false)
-        ->assertSee('id="training"', false);
+    $this->actingAs($this->member)->get(route('member.page', 'days-off'))->assertOk()->assertSee('id="availability"', false);
+    $this->get(route('member.page', 'training'))->assertOk()->assertSee('id="training"', false);
+
+    // The cover card is on Home only while a teammate needs cover.
+    $this->get(route('dashboard'))->assertOk()->assertDontSee('id="covers"', false);
 });
 
 it('keeps schedule, days off, training, profile and Scan gear reachable without the old page sidebar', function () {
-    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+    $html = $this->actingAs($this->member)->get(route('member.page', 'me'))->assertOk()
         ->assertSee('My schedule')
         ->assertSee("Days I can't serve")
         ->assertSee('My training')
         ->assertSee('Scan gear')
         ->assertSee('href="'.route('equipment.scanner').'"', false)
         ->assertSee('href="'.route('profile.edit').'"', false)
-        ->assertSee('href="#availability"', false)
-        ->assertSee('href="#training"', false)
+        ->assertSee('href="'.route('member.page', 'days-off').'"', false)
+        ->assertSee('href="'.route('member.page', 'training').'"', false)
         ->getContent();
 
     expect($html)->not->toContain('aria-label="Side navigation"');

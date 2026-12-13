@@ -57,7 +57,12 @@ it('puts the next duty first, then the pinned admin card, before the number boxe
     v14Duty($this->member, DutyStatus::Assigned, 3, 'Second Night');
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSeeInOrder(['Good morning, Nena', 'data-next-duty', 'data-todo-now', 'data-pinned=', 'Rehearsal moved', 'id="week-heading"', 'id="announcements-heading"', 'data-stat="duties"', 'id="duties-heading"'], false);
+        ->assertSeeInOrder(['Good morning, Nena', 'data-next-duty', 'data-todo-now', 'data-pinned=', 'Rehearsal moved'], false)
+        ->assertDontSee('id="week-heading"', false)->assertDontSee('id="announcements-heading"', false)->assertDontSee('data-stat="duties"', false);
+
+    // The numbers, this week and every duty are on My schedule; the other announcements on their own page.
+    $this->get(route('member.page', 'duties'))->assertOk()->assertSeeInOrder(['data-stat="duties"', 'id="duties-heading"', 'id="week-heading"'], false);
+    $this->get(route('member.page', 'announcements'))->assertOk()->assertSee('Plain post');
 });
 
 it('shows the real numbers in the stat tiles and counts only this member\'s duties left this month', function () {
@@ -70,7 +75,7 @@ it('shows the real numbers in the stat tiles and counts only this member\'s duti
     $item = EquipmentItem::factory()->create(['branch_id' => $this->branch->id]);
     EquipmentLoan::factory()->create(['equipment_item_id' => $item->id, 'user_id' => $this->member->id, 'branch_id' => $this->branch->id, 'returned_at' => null]);
 
-    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+    $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()
         ->assertSee('Duties left this month')
         ->assertSee('Waiting for cover')
         ->assertSee('Items borrowed')
@@ -84,8 +89,8 @@ it('shows the real numbers in the stat tiles and counts only this member\'s duti
 
 it('shows zero tiles and a plain next-duty empty state for a new member', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('No duty coming up. Your branch admin will assign you.')
-        ->getContent();
+        ->assertSee('No duty coming up. Your branch admin will assign you.');
+    $html = $this->get(route('member.page', 'duties'))->assertOk()->getContent();
 
     expect(v14Tile($html, 'duties'))->toContain('data-count-up="0"')
         ->and(v14Tile($html, 'cover'))->toContain('data-count-up="0"')

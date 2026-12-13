@@ -39,7 +39,7 @@ it('shows a QR of the invite link on the member home', function () {
     $member = User::factory()->member($this->branch)->create();
     $svg = app(QrLabel::class)->svgForUrl(Referral::linkFor($member));
 
-    $this->actingAs($member)->get(route('dashboard'))
+    $this->actingAs($member)->get(route('member.page', 'invite'))
         ->assertOk()
         ->assertSee('data-invite-qr', false)
         ->assertSee($svg, false);

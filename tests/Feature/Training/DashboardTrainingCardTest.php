@@ -32,7 +32,7 @@ it('shows the member own skills with level, date and trainer', function () {
         'trainer_name' => 'Branch Trainer',
     ]);
 
-    $this->actingAs($this->member)->get('/dashboard')
+    $this->actingAs($this->member)->get('/my/training')
         ->assertOk()
         ->assertSee('My training')
         ->assertSee('Mixing console')
@@ -58,7 +58,7 @@ it('does not show another members training records', function () {
         'trainer_name' => 'Secret Trainer',
     ]);
 
-    $this->actingAs($this->member)->get('/dashboard')
+    $this->actingAs($this->member)->get('/my/training')
         ->assertOk()
         ->assertDontSee('Recording')
         ->assertDontSee('Secret Trainer')
@@ -66,7 +66,7 @@ it('does not show another members training records', function () {
 });
 
 it('shows the empty state when no training is recorded', function () {
-    $this->actingAs($this->member)->get('/dashboard')
+    $this->actingAs($this->member)->get('/my/training')
         ->assertOk()
         ->assertSee('My training')
         ->assertSee('No training recorded yet. Your branch admin adds it after a session.');

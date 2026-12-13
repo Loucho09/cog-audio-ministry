@@ -344,7 +344,8 @@ test('the dashboard offers "I can\'t" without "Yes", and nothing is waiting', fu
         ->getContent();
 
     $card = str($html)->after('data-duty-card="'.$next->id.'"')->before('</article>')->toString();
-    $row = str($html)->after('data-duty-row="'.$later->id.'"')->before('</section>')->toString();
+    $schedule = $this->get(route('member.page', 'duties'))->assertOk()->getContent();
+    $row = str($schedule)->after('data-duty-row="'.$later->id.'"')->before('</section>')->toString();
     expect($card)->toContain(route('duties.decline', $next), route('swaps.ask', $next), 'I can&#039;t')
         ->and($row)->toContain(route('duties.decline', $later), route('swaps.ask', $later), 'I can&#039;t');
 
@@ -362,7 +363,8 @@ test('a duty accepted by hand keeps "Ask someone to cover" and has no "I can\'t"
     [$event] = autoSundays($this->branch, 1);
     $duty = svc()->respond(svc()->assign($event, $this->role, $this->member, $this->admin), $this->member, DutyStatus::Accepted);
 
-    $this->actingAs($this->member)->get('/dashboard')->assertOk()
+    $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()
         ->assertSee('Ask someone to cover')
         ->assertDontSee(route('duties.decline', $duty), false);
+    $this->get('/dashboard')->assertOk()->assertDontSee(route('duties.decline', $duty), false);
 });

@@ -151,12 +151,12 @@ it('shows the cover form on the duty card and the tracker once asked', function 
         ->assertSee('Ask someone to cover')->assertSee('Ask everyone in my branch')->assertSee('Send request')->assertSee('Carlo');
 
     $swap = swapSvc()->askForCover($duty, $member, $carlo);
-    $this->get(route('dashboard'))->assertOk()
+    $this->get(route('member.page', 'duties'))->assertOk()
         ->assertSee('Your cover request')->assertSee('Asked')->assertSee('Carlo said yes')->assertSee('Admin OK')
         ->assertSee('still on duty until the admin approves');
 
     swapSvc()->claim($swap, $carlo);
-    $this->get(route('dashboard'))->assertOk()->assertSee('Carlo said yes');
+    $this->get(route('member.page', 'duties'))->assertOk()->assertSee('Carlo said yes');
 });
 
 it('leaves the duty unanswered when the cover request fails', function () {
@@ -184,5 +184,5 @@ it('shows the ask-everyone button on a targeted request', function () {
     [$duty, $member] = cvDuty();
     swapSvc()->askForCover($duty, $member, User::factory()->member($duty->event->branch)->create());
 
-    $this->actingAs($member)->get(route('dashboard'))->assertSee('Ask everyone instead');
+    $this->actingAs($member)->get(route('member.page', 'duties'))->assertSee('Ask everyone instead');
 });
