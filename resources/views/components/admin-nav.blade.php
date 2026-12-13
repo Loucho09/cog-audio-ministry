@@ -36,6 +36,7 @@
     $icon = fn (string $name) => svg($name, '', ['aria-hidden' => 'true'])->toHtml();
 @endphp
 <x-sign-in-as-banner />
+<x-photo-reminder-strip />
 <div data-admin-nav class="cog-admin-home an-nav" x-data="{
     dialog: null,
     from: null,
