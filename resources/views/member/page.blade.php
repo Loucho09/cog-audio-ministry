@@ -28,7 +28,6 @@
             @case('duties')
                 @include('partials.member-b.numbers')
                 @include('partials.member-b.duties')
-                    @include('partials.member-b.week', ['width' => '', 'motion' => 'data-reveal'])
                 @include('partials.member-b.upcoming-services')
                 @break
             @case('days-off')

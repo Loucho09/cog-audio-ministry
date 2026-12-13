@@ -82,7 +82,7 @@ it('counts action items and shows each with real buttons', function () {
         ->and($home->nextDate)->toBe($nextDate);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('2 duties need your answer.')
+        ->assertSee('2 duties need your reply.')
         ->assertSee("Yes, I'll serve")
         ->assertSee("I can't")
         ->assertSee('action="'.route('duties.accept', $first).'" data-submit-guard', false)
@@ -113,7 +113,7 @@ it('gives the pill bar and the bottom bar distinct labels and marks Home as the 
         ->and(substr_count($bottom[0] ?? '', 'aria-current="page"'))->toBe(1);
 });
 
-it('shows Looking for cover and Confirmed in This week, and ignores duties beyond 7 days', function () {
+it('counts this week\'s duties on My schedule, shows Looking for cover, and ignores duties beyond 7 days', function () {
     weekDuty($this->member, DutyStatus::SwapRequested, 1, 'Salvation Night');
     weekDuty($this->member, DutyStatus::Accepted, 2, 'Empowered Night');
     weekDuty($this->member, DutyStatus::Accepted, 12, 'Far Away Night');
@@ -122,8 +122,9 @@ it('shows Looking for cover and Confirmed in This week, and ignores duties beyon
 
     $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()
         ->assertSee('Looking for cover')
-        ->assertSee('Confirmed')
-        ->assertSee('Salvation Night');
+        ->assertSee('Salvation Night')
+        ->assertSee('2 this week')
+        ->assertDontSee('id="week-heading"', false);
 });
 
 it('hides the gear section when nothing is borrowed and shows it with Bring back when something is', function () {

@@ -339,7 +339,7 @@ test('the dashboard offers "I can\'t" without "Yes", and nothing is waiting', fu
 
     $html = $this->actingAs($this->member)->get('/dashboard')->assertOk()
         ->assertSee("You're all set for today")
-        ->assertDontSee("Yes, I'll serve")->assertDontSee('Needs your reply')->assertDontSee('data-todo-now', false)
+        ->assertDontSee("Yes, I'll serve")->assertDontSee('Reply needed')->assertDontSee('data-todo-now', false)
         ->assertDontSee(route('duties.accept', $next), false)
         ->getContent();
 

@@ -39,11 +39,10 @@ function v14Tile(string $html, string $key): string
     return substr($html, $start, 1400);
 }
 
-it('greets the member by first name with the time of day and today\'s date', function () {
+it('greets the member by first name with the time of day', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('Good morning, Nena')
-        ->assertDontSee('Good morning, Nena Reyes')
-        ->assertSee('Monday, December 7');
+        ->assertDontSee('Good morning, Nena Reyes');
 
     $this->travelTo(Carbon::parse('2026-12-07 19:30', config('app.timezone')));
 
@@ -60,8 +59,9 @@ it('puts the next duty first, then the pinned admin card, before the number boxe
         ->assertSeeInOrder(['Good morning, Nena', 'data-next-duty', 'data-todo-now', 'data-pinned=', 'Rehearsal moved'], false)
         ->assertDontSee('id="week-heading"', false)->assertDontSee('id="announcements-heading"', false)->assertDontSee('data-stat="duties"', false);
 
-    // The numbers, this week and every duty are on My schedule; the other announcements on their own page.
-    $this->get(route('member.page', 'duties'))->assertOk()->assertSeeInOrder(['data-stat="duties"', 'id="duties-heading"', 'id="week-heading"'], false);
+    // The numbers and every duty are on My schedule, with this week's duties counted (not listed twice); the other announcements on their own page.
+    $this->get(route('member.page', 'duties'))->assertOk()->assertSeeInOrder(['data-stat="duties"', 'id="duties-heading"', 'data-week-count'], false)
+        ->assertSee('2 this week')->assertDontSee('id="week-heading"', false);
     $this->get(route('member.page', 'announcements'))->assertOk()->assertSee('Plain post');
 });
 
@@ -76,8 +76,8 @@ it('shows the real numbers in the stat tiles and counts only this member\'s duti
     EquipmentLoan::factory()->create(['equipment_item_id' => $item->id, 'user_id' => $this->member->id, 'branch_id' => $this->branch->id, 'returned_at' => null]);
 
     $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()
-        ->assertSee('Duties left this month')
-        ->assertSee('Waiting for cover')
+        ->assertSee('Left this month')
+        ->assertSee('Awaiting cover')
         ->assertSee('Items borrowed')
         ->assertDontSee('Other Branch Night')
         ->getContent();
@@ -101,10 +101,10 @@ it('shows the next duty with its big date and time and keeps the answer forms on
     $duty = v14Duty($this->member, DutyStatus::Assigned, 2, 'Sunday Service');
 
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('Next duty')
+        ->assertSee('Your next duty')
         ->assertSee('Wed, Dec 9')
         ->assertSee('7:00 PM')
-        ->assertSee('Needs your reply')
+        ->assertSee('Reply needed')
         ->assertSee('id="reply-heading"', false)
         ->assertSee('action="'.route('duties.accept', $duty).'" data-submit-guard', false)
         ->assertSee('action="'.route('duties.decline', $duty).'"', false)
@@ -118,7 +118,7 @@ it('shows the next duty with its big date and time and keeps the answer forms on
 it('leaves the phone bottom padding to the layout only and drops the page sidebar grid', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
 
-    expect(substr_count($html, 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'))->toBe(1)
+    expect(substr_count($html, 'pb-[calc(7rem+env(safe-area-inset-bottom))]'))->toBe(1)
         ->and($html)->not->toContain('md:grid-cols-[6rem_minmax(0,1fr)]')
         ->and($html)->not->toContain('aria-label="Side navigation"');
 });

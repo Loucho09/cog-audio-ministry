@@ -26,7 +26,7 @@ it('never reveal-animates the hero (above the fold)', function () {
 });
 
 it('marks the member cards for scroll reveal', function () {
-    // A plain member (no admin role) sees reveal sections on the member pages in the menu (duties, week, services, availability, branch).
+    // A plain member (no admin role) sees reveal sections on the member pages in the menu (duties, services, availability, branch).
     $branch = Branch::factory()->create();
     $member = User::factory()->member($branch)->create();
     expect($member->hasRole('member'))->toBeTrue()->and($member->hasRole(['branch-admin', 'super-admin']))->toBeFalse();
@@ -34,7 +34,7 @@ it('marks the member cards for scroll reveal', function () {
     $this->actingAs($member);
     $html = collect(['duties', 'days-off', 'branch'])->map(fn (string $page) => $this->get(route('member.page', $page))->assertOk()->getContent())->implode('');
 
-    expect(substr_count($html, '<section data-reveal'))->toBeGreaterThanOrEqual(5)
+    expect(substr_count($html, '<section data-reveal'))->toBeGreaterThanOrEqual(4)
         ->and($html)->toContain('data-reveal-delay="80"');
 });
 
