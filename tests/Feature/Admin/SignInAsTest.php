@@ -153,3 +153,23 @@ it('shows Back to my account next to Log out while switched, and nothing for a p
     $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id])->get('/admin')->assertOk()
         ->assertSee('data-menu-switch-back', false)->assertDontSee('data-menu-switch-admin', false);
 });
+
+it('starts each switch with a fresh session, so a full one never signs the super-admin out', function () {
+    $this->actingAs($this->super);
+    session()->put('filament.tables.saved-filters', str_repeat('x', 3000));
+
+    Livewire::test(ListUsers::class)
+        ->callAction('signInAsBranch', ['branch_id' => $this->branch->id])
+        ->assertRedirect();
+
+    expect(auth()->id())->toBe($this->admin->id)
+        ->and(session()->has('filament.tables.saved-filters'))->toBeFalse()
+        ->and(session(SignInAs::SESSION_KEY))->toBe($this->super->id);
+
+    session()->put('filament.tables.saved-filters', str_repeat('y', 3000));
+    $this->post(route('sign-in-as.back'))->assertRedirect();
+
+    expect(auth()->id())->toBe($this->super->id)
+        ->and(session()->has('filament.tables.saved-filters'))->toBeFalse()
+        ->and(session()->has(SignInAs::SESSION_KEY))->toBeFalse();
+});

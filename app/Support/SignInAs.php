@@ -75,9 +75,10 @@ final class SignInAs
         self::log($target, 'signed_in_as', $admin, $request);
 
         // The session store, not $request->session(): this also runs inside a Livewire action (Filament's user list).
+        // A fresh, empty session: the super-admin's saved table filters and the like stay behind. A full session can
+        // grow past what a browser keeps in one cookie, and a new session id with too much in it signed them out.
+        session()->invalidate();
         Auth::login($target);
-        session()->forget(SitePreview::SESSION_KEY);
-        session()->regenerate();
         session()->put(self::SESSION_KEY, $admin->id);
     }
 
@@ -128,8 +129,9 @@ final class SignInAs
             self::log($request->user(), 'signed_back', $admin, $request);
         }
 
+        // A fresh, empty session here too (see start()).
+        $request->session()->invalidate();
         Auth::login($admin);
-        $request->session()->regenerate();
 
         return $admin;
     }
