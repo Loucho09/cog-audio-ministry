@@ -12,6 +12,13 @@
     $on = fn (string ...$routes) => request()->routeIs(...$routes);
     $onPage = fn (string $page) => $on('member.page') && request()->route('page') === $page;
     $morePages = $on('member.page') && ! in_array(request()->route('page'), ['duties', 'me'], true);
+    // Bottom bar: duties still waiting for this member's yes or no (same rule as Home: assigned, not started yet), and own photo on Me.
+    $toAnswer = \App\Models\DutyAssignment::query()
+        ->where('user_id', $user->id)
+        ->where('status', \App\Enums\DutyStatus::Assigned)
+        ->whereHas('event', fn ($q) => $q->where('starts_at', '>', now()))
+        ->count();
+    $mePhoto = \App\Support\ProfilePhoto::url($user);
 
     // page = this exact page; section = a page that belongs to the item (one gear item, the settings).
     $items = [
@@ -63,11 +70,21 @@
                 @endphp
                 <li>
                     @if ($key === 'scan')
-                        <a href="{{ $item['url'] }}" data-nav-item="scan" aria-label="{{ $item['label'] }}" @if ($item['page']) aria-current="page" @endif class="an-plus an-focus"><x-tabler-icon name="qrcode" /></a>
+                        <a href="{{ $item['url'] }}" data-nav-item="scan" aria-label="{{ $item['label'] }}" @if ($item['page']) aria-current="page" @endif class="an-plus an-focus"><x-tabler-icon name="qrcode" /><span class="an-plus-label" aria-hidden="true">{{ __('terms.shell.scan') }}</span></a>
                     @else
                         <a href="{{ $item['url'] }}" data-nav-item="{{ $key }}" @if ($item['page']) aria-current="page" @endif @isset($currentByHash[$key]) x-bind:aria-current="{{ $currentByHash[$key] }}" @endisset @class(['an-tab an-focus', 'is-active' => $item['section']])>
-                            <x-tabler-icon :name="$item['icon']" />
+                            <span class="an-tab-icon">
+                                @if ($key === 'more')
+                                    <span data-nav-me @class(['an-tab-me', 'an-tab-me-photo' => $mePhoto])>@if ($mePhoto)<img src="{{ $mePhoto }}" alt="" width="28" height="28" loading="lazy">@else{{ \App\Support\Initials::of($user->name) }}@endif</span>
+                                @else
+                                    <x-tabler-icon :name="$item['icon']" />
+                                @endif
+                            </span>
                             <span>{{ $key === 'more' ? __('terms.home.me') : $item['label'] }}</span>
+                            @if ($key === 'duties' && $toAnswer > 0)
+                                <span data-nav-duty-badge class="an-badge an-badge-alert" aria-hidden="true">{{ $toAnswer > 9 ? '9+' : $toAnswer }}</span>
+                                <span class="sr-only">{{ trans_choice('terms.shell.to_answer', $toAnswer, ['count' => $toAnswer]) }}</span>
+                            @endif
                             @if ($key === 'alerts')
                                 {{-- Follows the live count (x-live-notices) without a reload; the server count is the first paint. --}}
                                 <span data-nav-badge x-show="unread > 0" x-text="unread > 9 ? '9+' : unread" @style(['display: none' => $unread < 1]) class="an-badge" aria-hidden="true">{{ $unread > 9 ? '9+' : $unread }}</span>
