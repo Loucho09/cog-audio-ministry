@@ -1,11 +1,13 @@
 <?php
 
 use App\Filament\Resources\ProblemReports\Pages\ListProblemReports;
+use App\Filament\Resources\ProblemReports\ProblemReportResource;
 use App\Models\Branch;
 use App\Models\ProblemReport;
 use App\Models\User;
 use App\Notifications\ProblemReported;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
@@ -85,4 +87,45 @@ it('links Report a problem from the member menu', function () {
     $member = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($member)->get(route('settings.edit'))->assertOk()->assertSee('data-report-problem', false);
+});
+
+it('puts a new report in the super-admin bell, linked to the report, and counts open reports in the menu', function () {
+    Notification::swap(new ChannelManager(app()));
+    config(['queue.default' => 'sync']);
+
+    $super = User::factory()->superAdmin()->create();
+    $member = User::factory()->member($branch = Branch::factory()->create())->create(['name' => 'Ana Reyes']);
+    $admin = User::factory()->branchAdmin($branch)->create();
+
+    $this->actingAs($member)->post(route('problem-report.store'), ['message' => 'The scanner will not open.'])->assertRedirect();
+
+    $report = ProblemReport::sole();
+    $notice = $super->notifications()->sole();
+    expect($notice->data['type'])->toBe('problem_report')
+        ->and($notice->data['report_id'])->toBe($report->id)
+        ->and($notice->data['message'])->toBe('Ana Reyes reported a problem.')
+        ->and($admin->notifications()->count())->toBe(0)
+        ->and($member->notifications()->count())->toBe(0);
+
+    $this->actingAs($super)->get(route('notifications.live'))->assertOk()->assertJsonPath('unread', 1);
+    $this->actingAs($super)->get(route('notifications.open', $notice->id))
+        ->assertRedirect(ProblemReportResource::getUrl('view', ['record' => $report], isAbsolute: false, panel: 'admin'));
+
+    $this->actingAs($super)->get('/admin/problem-reports')->assertOk()->assertSee('The scanner will not open.');
+    expect(ProblemReportResource::getNavigationBadge())->toBe('1');
+
+    $report->forceFill(['resolved_at' => now()])->save();
+    expect(ProblemReportResource::getNavigationBadge())->toBeNull();
+});
+
+it('skips the bell for someone who is no longer super-admin when it sends', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+    $report = new ProblemReport(['message' => 'Broken']);
+    $report->user_id = $member->id;
+    $report->save();
+
+    $notice = new ProblemReported($report);
+    expect($notice->via($member))->toBe(['database', 'mail'])
+        ->and($notice->shouldSend($member, 'database'))->toBeFalse()
+        ->and($notice->shouldSend(User::factory()->superAdmin()->create(), 'database'))->toBeTrue();
 });

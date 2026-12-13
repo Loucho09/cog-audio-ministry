@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 
-/** "Report a problem" for signed-in members and admins. Saves the report and emails the super-admins. */
+/** "Report a problem" for signed-in members and admins. Saves the report and alerts the super-admins (bell and email). */
 class ProblemReportController extends Controller
 {
     public function create(Request $request): View

@@ -867,6 +867,8 @@ return [
 
     // Notification items (bell + notifications page): exact sent time and the duty time.
     'notice' => [
+        'problem_reported' => ':name reported a problem.',
+        'someone' => 'A member',
         'sent' => 'Sent :time',
         'duty_time' => 'Duty: :time',
         'first_duty' => 'First: :duty',
