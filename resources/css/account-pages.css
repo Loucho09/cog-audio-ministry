@@ -258,6 +258,67 @@
     font-size: 0.875rem;
 }
 
+/* ---- Where you're signed in ---- */
+.ac .ac-devices {
+    display: grid;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ac .ac-devices > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.625rem;
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-device-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--ov-line);
+    border-radius: 9999px;
+    color: rgb(var(--color-primary));
+}
+
+.ac .ac-device-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.ac .ac-device-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.ac .ac-device-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-device-here {
+    margin-left: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(var(--color-primary));
+}
+
+.ac .ac-device-meta {
+    font-size: 0.875rem;
+    color: rgb(var(--color-muted));
+}
+
+.ac .ac-device-out {
+    flex: none;
+}
+
 /* ---- Settings ---- */
 .ac fieldset {
     min-width: 0;

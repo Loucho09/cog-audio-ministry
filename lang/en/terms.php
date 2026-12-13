@@ -906,6 +906,26 @@ return [
     ],
 
     // Profile photo reminder (App\Support\PhotoReminder): member home card, admin strip, one in-app notice.
+    // "Where you're signed in" on Profile (App\Services\SignedInDevices).
+    'devices' => [
+        'heading' => "Where you're signed in",
+        'lead' => "Phones and computers using your account. If you don't know one, sign it out.",
+        'this_device' => 'This device',
+        'on' => ':browser on :platform',
+        'browser_on' => 'A browser on :platform',
+        'unknown' => 'A device',
+        'active_now' => 'Active now',
+        'active_ago' => 'Active :when',
+        'sign_out' => 'Sign out',
+        'sign_out_label' => 'Sign out :device',
+        'sign_out_others' => 'Sign out all other devices',
+        'note' => 'A device shows here after its next visit. Signing out all other devices also covers ones not listed yet.',
+        'none_yet' => 'Devices show here after their next visit.',
+        'signed_out_one' => 'Signed out. That device needs your password to come back in.',
+        'signed_out_others' => 'Signed out. Your other devices need your password to come back in.',
+        'signed_out_here' => 'You were signed out on this device. Please sign in again.',
+    ],
+
     'photo_reminder' => [
         'label' => 'Profile photo',
         'title' => 'Please add your profile photo',

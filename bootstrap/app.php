@@ -8,6 +8,7 @@ use App\Http\Middleware\NotifyMissingPhoto;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetUserLocale;
+use App\Http\Middleware\TrackSignedInDevice;
 use App\Http\Middleware\TrustHostsExceptHealthCheck;
 use App\Support\HomeRedirect;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             MarkSitePreview::class,
             BlockWhileSignedInAs::class,
             NotifyMissingPhoto::class,
+            TrackSignedInDevice::class,
         ]);
 
         // Laravel sorts auth middleware first; the panel's member redirect must run before Filament's
