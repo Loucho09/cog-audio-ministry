@@ -5,6 +5,7 @@ use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CoverApprovalController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\DevKitController;
 use App\Http\Controllers\DutyCalendarController;
 use App\Http\Controllers\DutyResponseController;
@@ -157,6 +158,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
     Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.update');
     Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.destroy');
+    Route::post('/profile/devices/sign-out-others', [DeviceController::class, 'signOutOthers'])->middleware('throttle:10,1,profile-devices')->name('profile.devices.others');
+    Route::delete('/profile/devices/{device}', [DeviceController::class, 'destroy'])->middleware('throttle:10,1,profile-devices')->name('profile.devices.destroy');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:password-change')->name('profile.destroy');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');

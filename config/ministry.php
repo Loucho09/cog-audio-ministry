@@ -34,6 +34,9 @@ return [
     // Off in the test suite so other tests' alert counts stay as they were; its own tests turn it on.
     'photo_notice_on_visit' => (bool) env('PHOTO_NOTICE_ON_VISIT', true),
 
+    // "Where you're signed in" on Profile (App\Services\SignedInDevices). Off only in tests that count queries.
+    'device_list' => (bool) env('DEVICE_LIST', true),
+
     'name' => env('MINISTRY_NAME', 'COG Audio Ministry'),
 
     'subheader' => env('MINISTRY_SUBHEADER', 'Dasmariñas'),
