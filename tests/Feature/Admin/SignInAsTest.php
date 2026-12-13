@@ -1,0 +1,98 @@
+<?php
+
+use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Models\Branch;
+use App\Models\SecurityEvent;
+use App\Models\User;
+use App\Support\SignInAs;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+// Super-admin "Sign in as" a branch admin, and "Back to my account".
+
+beforeEach(function () {
+    Filament::setCurrentPanel('admin');
+    foreach (['super-admin', 'branch-admin', 'member'] as $role) {
+        Role::findOrCreate($role, 'web');
+    }
+    $this->branch = Branch::factory()->create(['name' => 'Trece']);
+    $this->super = User::factory()->superAdmin()->create();
+    $this->admin = User::factory()->branchAdmin($this->branch)->create(['name' => 'Trece Admin']);
+});
+
+it('lets the super-admin sign in as a branch admin and logs it', function () {
+    $this->actingAs($this->super);
+
+    Livewire::test(ListUsers::class)
+        ->callAction(TestAction::make('signInAs')->table($this->admin))
+        ->assertRedirect();
+
+    expect(auth()->id())->toBe($this->admin->id)
+        ->and(session(SignInAs::SESSION_KEY))->toBe($this->super->id)
+        ->and(SecurityEvent::query()->where('action', 'signed_in_as')->where('actor_id', $this->super->id)->where('user_id', $this->admin->id)->exists())->toBeTrue();
+});
+
+it('shows the banner and goes back to the super-admin account', function () {
+    $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id]);
+
+    $this->get('/admin')->assertOk()->assertSee('data-sign-in-as-banner', false)->assertSee('Signed in as Trece Admin');
+
+    $this->post(route('sign-in-as.back'))->assertRedirect();
+
+    expect(auth()->id())->toBe($this->super->id)
+        ->and(session(SignInAs::SESSION_KEY))->toBeNull()
+        ->and(SecurityEvent::query()->where('action', 'signed_back')->exists())->toBeTrue();
+});
+
+it('offers sign in as only to the super-admin, only for branch admins', function () {
+    $member = User::factory()->create(['branch_id' => $this->branch->id]);
+    $member->assignRole('member');
+    $otherSuper = User::factory()->superAdmin()->create();
+
+    expect(SignInAs::allowed($this->super, $this->admin))->toBeTrue()
+        ->and(SignInAs::allowed($this->super, $member))->toBeFalse()
+        ->and(SignInAs::allowed($this->super, $otherSuper))->toBeFalse()
+        ->and(SignInAs::allowed($this->super, $this->super))->toBeFalse()
+        ->and(SignInAs::allowed($this->admin, User::factory()->branchAdmin($this->branch)->create()))->toBeFalse();
+
+    $this->actingAs($this->admin);
+    Livewire::test(ListUsers::class)->assertActionHidden(TestAction::make('signInAs')->table($this->admin));
+});
+
+it('refuses to start for anyone but the super-admin', function () {
+    $other = User::factory()->branchAdmin($this->branch)->create();
+    $this->actingAs($this->admin);
+
+    expect(fn () => SignInAs::start(request(), $this->admin, $other))->toThrow(HttpException::class);
+});
+
+it('keeps the branch admin\'s own password and recovery settings locked while signed in as them', function () {
+    $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id]);
+
+    $this->put(route('password.update'), ['current_password' => 'x', 'password' => 'Something-long-1', 'password_confirmation' => 'Something-long-1'])->assertForbidden();
+    $this->patch(route('profile.update'), ['name' => 'X', 'email' => 'x@example.test'])->assertForbidden();
+    $this->post(route('settings.recovery-email.update'), ['recovery_email' => 'r@example.test'])->assertForbidden();
+});
+
+it('skips the secure your account page for a signed in as session', function () {
+    $this->admin->forceFill(['must_change_password' => true])->save();
+    $this->actingAs($this->admin)->withSession([SignInAs::SESSION_KEY => $this->super->id]);
+
+    $this->get('/admin')->assertOk();
+});
+
+it('ignores a stale flag and does nothing when going back without one', function () {
+    $this->actingAs($this->super)->withSession([SignInAs::SESSION_KEY => $this->super->id]);
+
+    expect(SignInAs::active())->toBeFalse();
+
+    $this->post(route('sign-in-as.back'))->assertRedirect();
+    expect(auth()->id())->toBe($this->super->id);
+});
+
+it('shows no banner normally', function () {
+    $this->actingAs($this->admin)->get('/admin')->assertOk()->assertDontSee('data-sign-in-as-banner', false);
+});
