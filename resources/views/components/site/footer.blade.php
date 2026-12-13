@@ -9,6 +9,7 @@
         ['label' => 'Gallery', 'href' => route('home').'#gallery'],
         app(\App\Support\HomepageTeam::class)->isVisible() ? ['label' => 'Team', 'href' => route('home').'#team'] : null,
         ['label' => 'Ways to serve', 'href' => route('serve')],
+        ['label' => 'Our churches', 'href' => route('churches.index')],
         ['label' => 'Join', 'href' => request()->routeIs('home') ? '#join' : route('join.create')],
         ['label' => 'Contact', 'href' => route('home').'#contact'],
         ['label' => 'Privacy', 'href' => route('privacy')],

@@ -33,7 +33,7 @@ it('renders the immersive homepage with one h1, meta tags and the 3D stage conta
         ->and($xpath->query('//*[@data-immersive]')->length)->toBe(1)
         ->and($xpath->query('//canvas[@id="imm-gl"][@aria-hidden="true"]')->length)->toBe(1)
         ->and($xpath->evaluate('string(//canvas[@id="imm-gl"]/@data-logo)'))->toBe(asset('images/cog-church-logo-256.png'))
-        ->and($html)->toContain('<title>Home | '.config('ministry.name').'</title>')
+        ->and($html)->toContain('<title>COG Audio Ministry | Church of God Audio Team in Cavite</title>')
         ->and($html)->toContain('<meta name="description"');
 });
 

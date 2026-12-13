@@ -82,6 +82,13 @@
                 </div>
             </div>
         </div>
+
+        {{-- A plain link to each church's own page (also how Google finds them from the homepage). --}}
+        <nav class="imm-clinks" aria-label="Church pages">
+            @foreach ($ordered as $church)
+                <a href="{{ route('churches.show', $church) }}">{{ $church->name }} <span aria-hidden="true">&rarr;</span></a>
+            @endforeach
+        </nav>
     @else
         <p class="imm-todo">Churches will be listed soon.</p>
     @endif
