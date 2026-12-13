@@ -88,8 +88,8 @@ it('keeps every form of the account pages, each with its token', function () {
     accountAlert($this->member, 'Hello');
 
     foreach ([
-        'profile.edit' => ['profile.update', 'password.update', 'profile.notifications.update', 'profile.destroy', 'verification.send'],
-        'settings.edit' => ['settings.update', 'settings.phone.update', 'settings.recovery-email.update', 'security.setup.resend'],
+        'profile.edit' => ['profile.update', 'password.update', 'profile.notifications.update', 'profile.destroy', 'verification.send', 'settings.phone.update', 'settings.facebook.update', 'profile.photo.update'],
+        'settings.edit' => ['settings.update', 'settings.recovery-email.update', 'security.setup.resend'],
         'notifications.index' => ['notifications.read-all'],
         'equipment.scanner' => ['equipment.scanner.code'],
     ] as $page => $actions) {

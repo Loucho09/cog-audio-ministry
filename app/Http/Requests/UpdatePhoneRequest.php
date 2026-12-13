@@ -7,15 +7,15 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Own contact number on /settings (brain/Features/member-phone.md). Errors go to their own "phone" bag. */
+/** Own contact number on /profile (brain/Features/member-phone.md). Errors go to their own "phone" bag. */
 class UpdatePhoneRequest extends FormRequest
 {
     protected $errorBag = 'phone';
 
-    /** On error, land back on the contact card so the message is in view (not the top of /settings). */
+    /** On error, land back on the contact card so the message is in view (not the top of /profile). */
     protected function getRedirectUrl(): string
     {
-        return route('settings.edit').'#contact';
+        return route('profile.edit').'#contact';
     }
 
     /**

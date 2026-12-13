@@ -16,8 +16,8 @@ beforeEach(function () {
     $this->member = User::factory()->member($this->branchA)->create();
 });
 
-test('the settings page shows the contact number field', function () {
-    $this->actingAs($this->member)->get(route('settings.edit'))
+test('the profile page shows the contact number field', function () {
+    $this->actingAs($this->member)->get(route('profile.edit'))
         ->assertOk()
         ->assertSee('data-contact-section', false)
         ->assertSee('autocomplete="tel"', false)
@@ -28,13 +28,13 @@ test('the settings page shows the contact number field', function () {
 test('accepted formats are saved as +639 and shown as 0917 123 4567', function (string $typed) {
     $this->actingAs($this->member)->patch(route('settings.phone.update'), ['phone' => $typed])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('settings.edit').'#contact')
+        ->assertRedirect(route('profile.edit').'#contact')
         ->assertSessionHas('phone_status', 'saved');
 
     expect($this->member->refresh()->phone)->toBe('+639171234567')
         ->and(PhilippinePhone::format($this->member->phone))->toBe('0917 123 4567');
 
-    $this->get(route('settings.edit'))->assertSee('0917 123 4567')->assertSee(__('settings.contact.saved'));
+    $this->get(route('profile.edit'))->assertSee('0917 123 4567')->assertSee(__('settings.contact.saved'));
 })->with(['09171234567', '+639171234567', '639171234567', '0917 123 4567', '0917-123-4567', '+63 917 123 4567', ' 0917 - 123 - 4567 ']);
 
 test('invalid numbers are rejected and nothing is saved', function (string $typed) {
@@ -42,7 +42,7 @@ test('invalid numbers are rejected and nothing is saved', function (string $type
 
     $this->actingAs($this->member)->patch(route('settings.phone.update'), ['phone' => $typed])
         ->assertSessionHasErrorsIn('phone', 'phone')
-        ->assertRedirect(route('settings.edit').'#contact');
+        ->assertRedirect(route('profile.edit').'#contact');
 
     expect($this->member->refresh()->phone)->toBe('+639181112222');
 })->with(['+63 0917 123 4567', '0917123456', '08171234567', '+6328123456', '12345', 'call me', '091712345678', '(0917) 123 4567']);
@@ -142,7 +142,7 @@ test('a phone sent as a list is rejected with a validation error, not a server e
     $this->member->update(['phone' => '+639181112222']);
 
     $this->actingAs($this->member)->patch(route('settings.phone.update'), ['phone' => ['09171234567']])
-        ->assertRedirect(route('settings.edit').'#contact')
+        ->assertRedirect(route('profile.edit').'#contact')
         ->assertSessionHasErrorsIn('phone', 'phone');
 
     expect($this->member->refresh()->phone)->toBe('+639181112222');

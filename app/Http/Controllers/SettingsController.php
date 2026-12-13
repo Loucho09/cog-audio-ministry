@@ -42,7 +42,7 @@ class SettingsController extends Controller
         $phone = $request->normalizedPhone();
         $request->user()->update(['phone' => $phone]);
 
-        return redirect()->to(route('settings.edit').'#contact')
+        return redirect()->to(route('profile.edit').'#contact')
             ->with('phone_status', $phone === null ? 'cleared' : 'saved');
     }
 
@@ -52,7 +52,7 @@ class SettingsController extends Controller
         $url = $request->normalizedUrl();
         $request->user()->update(['facebook_url' => $url]);
 
-        return redirect()->to(route('settings.edit').'#facebook')
+        return redirect()->to(route('profile.edit').'#facebook')
             ->with('facebook_status', $url === null ? 'cleared' : 'saved');
     }
 }
