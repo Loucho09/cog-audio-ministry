@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
 use App\Support\PhilippinePhone;
+use App\Support\ProfilePhoto;
 use App\Support\VolunteerPath;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -493,10 +494,11 @@ class UserResource extends Resource
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
-                // The ring has the initials, so there is no photo column and no empty space for one on phones.
+                // The ring has the member's photo (initials when there is none), so there is no photo column and no empty space for one on phones.
                 NameColumn::make('name')
                     ->label('Name')
                     ->person()
+                    ->photo(fn (User $record) => ProfilePhoto::url($record))
                     ->details(fn (User $record) => [
                         $record->email,
                         ['lg', $record->roles->map(fn ($role) => self::roleLabel($role->name))->implode(', ') ?: 'No role'],

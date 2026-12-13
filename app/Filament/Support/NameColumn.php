@@ -13,6 +13,7 @@ use Illuminate\Support\HtmlString;
  * Still a TextColumn, so search, sort and formatting work as usual.
  *
  *   NameColumn::make('name')->person()                       ring with the initials of the name
+ *   ->person()->photo(fn (User $record) => ProfilePhoto::url($record))  their photo in the ring, initials when there is none
  *   NameColumn::make('name')->ringIcon(Heroicon::OutlinedX)  ring with an icon
  *   ->details(fn (User $record) => [$record->email, ['lg', $record->branch?->name]])
  *
@@ -28,6 +29,8 @@ class NameColumn extends TextColumn
 
     protected ?Closure $person = null;
 
+    protected ?Closure $photo = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,6 +42,14 @@ class NameColumn extends TextColumn
     public function person(?Closure $name = null): static
     {
         $this->person = $name ?? fn (mixed $state) => $state;
+
+        return $this;
+    }
+
+    /** @param  Closure  $url  the person's photo address, or null to keep the initials */
+    public function photo(Closure $url): static
+    {
+        $this->photo = $url;
 
         return $this;
     }
@@ -60,6 +71,7 @@ class NameColumn extends TextColumn
     {
         $ring = match (true) {
             $this->ringIcon !== null => Ring::icon($this->ringIcon),
+            $this->person !== null && $this->photo !== null => Ring::photo($this->evaluate($this->photo), (string) $this->evaluate($this->person)),
             $this->person !== null => Ring::person((string) $this->evaluate($this->person)),
             default => '',
         };
