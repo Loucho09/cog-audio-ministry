@@ -18,9 +18,17 @@ class EditAnnouncement extends EditRecord
 
     protected static string $resource = AnnouncementResource::class;
 
+    /** The editor opens with the saved formatting, or an older plain-text post as paragraphs with its line breaks. */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['body'] = $this->record->body_html ?? AnnouncementResource::editorState((string) ($data['body'] ?? ''));
+
+        return $data;
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        return AnnouncementResource::applyWhen(AnnouncementResource::forceBranch($data), $this->record);
+        return AnnouncementResource::applyWhen(AnnouncementResource::forceBranch(AnnouncementResource::splitBody($data)), $this->record);
     }
 
     /** Save, recipient and pin/unpin succeed or fail together. */

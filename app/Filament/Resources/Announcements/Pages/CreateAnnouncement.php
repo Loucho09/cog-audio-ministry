@@ -47,9 +47,9 @@ class CreateAnnouncement extends CreateRecord
         if ($duty !== null) {
             $when = $duty->event->starts_at->copy()->timezone(config('app.timezone'))->format('D, M j, g:i A');
             $state['title'] = __('terms.admin_form.duty_title', ['role' => $duty->dutyRole->name, 'when' => $when]);
-            $state['body'] = __('terms.admin_form.duty_body', [
+            $state['body'] = AnnouncementResource::editorState(__('terms.admin_form.duty_body', [
                 'name' => $member->name, 'role' => $duty->dutyRole->name, 'event' => $duty->event->name, 'when' => $when,
-            ]);
+            ]));
         }
 
         $this->form->fill(array_merge($this->form->getRawState(), $state));
@@ -58,7 +58,7 @@ class CreateAnnouncement extends CreateRecord
     /** Branch, author and recipient are decided here on the server, never mass-assigned from the form. */
     protected function handleRecordCreation(array $data): Model
     {
-        $data = AnnouncementResource::applyWhen(AnnouncementResource::forceBranch($data));
+        $data = AnnouncementResource::applyWhen(AnnouncementResource::forceBranch(AnnouncementResource::splitBody($data)));
 
         return DB::transaction(function () use ($data) {
             $announcement = new Announcement($data);
