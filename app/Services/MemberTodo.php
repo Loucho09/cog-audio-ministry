@@ -216,7 +216,7 @@ class MemberTodo
                 status: __('terms.duty.accepted'),
                 meta: $this->when($duty->event->starts_at).' · '.$duty->event->branch->name,
                 actionLabel: __('terms.todo.see_duties'),
-                actionUrl: route('dashboard').'#duties-heading',
+                actionUrl: route('member.page', 'duties').'#duties-heading',
                 startsAt: $duty->event->starts_at,
             ))
             ->values();

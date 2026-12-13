@@ -690,3 +690,10 @@
         grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }
+
+/* A member page in the menu (member/page.blade.php) shows one card, so a half-width card (My branch, Invite a friend) takes the full row. */
+@media (min-width: 1024px) {
+    .ov[data-member-page] > .ov-half {
+        grid-column: 1 / -1;
+    }
+}
