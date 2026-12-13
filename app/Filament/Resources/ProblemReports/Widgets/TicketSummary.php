@@ -9,6 +9,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 /** Summary cards over the problem report list: how many tickets are in each status (one grouped query). */
 class TicketSummary extends StatsOverviewWidget
 {
+    protected static bool $isLazy = false;
+
     protected ?string $pollingInterval = '30s';
 
     protected function getStats(): array
