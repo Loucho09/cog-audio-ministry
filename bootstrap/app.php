@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockWhileSignedInAs;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\ForwardOldAddress;
 use App\Http\Middleware\MarkSitePreview;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetUserLocale::class,
             EnsurePasswordChanged::class,
             MarkSitePreview::class,
+            BlockWhileSignedInAs::class,
         ]);
 
         // Laravel sorts auth middleware first; the panel's member redirect must run before Filament's

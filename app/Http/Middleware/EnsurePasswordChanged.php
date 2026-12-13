@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\AccountSecurity;
+use App\Support\SignInAs;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -32,7 +33,8 @@ class EnsurePasswordChanged
     {
         $user = $request->user();
 
-        if (! $user || $request->routeIs(...self::ALLOWED) || $this->security->nextStep($user) === null) {
+        // A super-admin signed in as a branch admin never sets that admin's password or recovery email (App\Support\SignInAs).
+        if (! $user || $request->routeIs(...self::ALLOWED) || SignInAs::active($request) || $this->security->nextStep($user) === null) {
             return $next($request);
         }
 
