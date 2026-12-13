@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBranch;
+use App\Support\AnnouncementHtml;
 use Database\Factories\AnnouncementFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\HtmlString;
 
 /**
  * A short news post for members. branch_id null means "all branches".
@@ -33,7 +36,7 @@ class Announcement extends Model
      * after AnnouncementResource checks the member is in the post's branch).
      */
     protected $fillable = [
-        'branch_id', 'title', 'body', 'send_email', 'is_public', 'publish_at', 'expires_at',
+        'branch_id', 'title', 'body', 'body_html', 'send_email', 'is_public', 'publish_at', 'expires_at',
     ];
 
     protected function casts(): array
@@ -47,6 +50,18 @@ class Announcement extends Model
             'expires_at' => 'datetime',
             'notified_at' => 'datetime',
         ];
+    }
+
+    /** The formatted message is cleaned on every save (AnnouncementHtml::clean), so nothing unsafe is ever stored. */
+    protected function bodyHtml(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value) => ($clean = AnnouncementHtml::clean($value)) === '' ? null : $clean);
+    }
+
+    /** What members see: the formatted message (cleaned again on the way out), or the plain one with its line breaks. */
+    public function richBody(): HtmlString
+    {
+        return AnnouncementHtml::render($this->body_html, $this->body);
     }
 
     public function branch(): BelongsTo
