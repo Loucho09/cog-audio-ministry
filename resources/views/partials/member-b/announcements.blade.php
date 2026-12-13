@@ -11,11 +11,7 @@
             @foreach ($home->announcements as $post)
                 <li x-data="{ open: false }" data-announcement="{{ $post['id'] }}" class="mh-post">
                     <p class="mh-mono mh-caps">{{ $post['date'] }}</p>
-                    <h3 class="ov-pin-title">{{ $post['title'] }}</h3>
-                    <p x-show="!open" class="ov-pin-text">{{ $post['excerpt'] }}</p>
-                    @if ($post['truncated'])
-                        <p x-show="open" x-cloak class="ov-pin-text">{!! nl2br(e($post['body'])) !!}</p>
-                    @endif
+                    <x-announcement-body :post="$post" />
                     @include('partials.member-b.post-actions', ['gotIt' => $post['readUrl']])
                 </li>
             @endforeach
