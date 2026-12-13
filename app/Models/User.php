@@ -8,6 +8,7 @@ use App\Services\AccountSecurity;
 use App\Services\AccountSettings;
 use App\Services\DutyAlarm;
 use App\Services\PhonePush;
+use App\Support\KeptSessions;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -42,6 +43,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         static::updated(function (User $user) {
             if ($user->wasChanged('password')) {
                 self::forgetResetTokens($user->email);
+                // A new password signs other devices out again, unless the change itself chose to keep them (PasswordController).
+                KeptSessions::forget($user);
                 // The duty alarm goes first and on its own, so trouble with one never stops the other.
                 rescue(fn () => app(DutyAlarm::class)->turnOffAll($user));
                 // Any password change (settings, reset, temporary one from an admin) turns phone messages off everywhere.

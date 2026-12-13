@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ScheduleRenderer;
+use App\Http\Middleware\FilamentAuthenticateSession;
 use App\Http\Middleware\SetUserLocale;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
@@ -19,6 +20,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
@@ -42,6 +44,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ScheduleRenderer::class, fn () => class_exists('Barryvdh\DomPDF\Facade\Pdf')
             ? new DompdfScheduleRenderer
             : new UnavailableScheduleRenderer);
+
+        // Same checks as before, plus devices the user chose to keep signed in after a password change (App\Support\KeptSessions).
+        $this->app->bind(AuthenticateSession::class, \App\Http\Middleware\AuthenticateSession::class);
+        $this->app->bind(\Filament\Http\Middleware\AuthenticateSession::class, FilamentAuthenticateSession::class);
     }
 
     /**

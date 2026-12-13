@@ -29,6 +29,7 @@
     $saved = match (session('status')) {
         'profile-updated' => __('terms.profile_page.saved_details'),
         'password-updated' => __('terms.profile_page.saved_password'),
+        'password-updated-kept' => __('terms.profile_page.saved_password_kept'),
         'notifications-updated' => __('terms.profile_page.saved_emails'),
         'verification-link-sent' => __('A new verification link has been sent to your email address.'),
         'photo-updated' => __('terms.profile_page.saved_photo'),

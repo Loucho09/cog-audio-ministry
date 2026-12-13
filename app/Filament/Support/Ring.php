@@ -16,6 +16,16 @@ class Ring
         return self::html(e(Initials::of($name)), 'cog-ring cog-ring-text');
     }
 
+    /** A member's profile photo in the same ring; their initials when there is no photo. */
+    public static function photo(?string $url, ?string $name): string
+    {
+        if (blank($url)) {
+            return self::person($name);
+        }
+
+        return self::html('<img src="'.e($url).'" alt="" loading="lazy" decoding="async">', 'cog-ring cog-ring-photo');
+    }
+
     public static function icon(Heroicon $icon): string
     {
         return self::html((string) generate_icon_html($icon, size: IconSize::Medium)?->toHtml(), 'cog-ring');

@@ -322,6 +322,16 @@
     color: currentColor;
 }
 
+.cog-ring-photo {
+    overflow: hidden;
+}
+
+.cog-ring-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .cog-ring-text {
     font-size: 0.875rem;
     font-weight: 600;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\KeptSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,10 @@ use Illuminate\Validation\Rules\Password;
 
 class PasswordController extends Controller
 {
+    public const SIGN_OUT_OTHERS = 'sign-out';
+
+    public const STAY_SIGNED_IN = 'stay';
+
     /**
      * Update the user's password.
      */
@@ -25,6 +30,7 @@ class PasswordController extends Controller
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
+            'other_devices' => ['nullable', 'in:'.self::SIGN_OUT_OTHERS.','.self::STAY_SIGNED_IN],
         ], [
             'current_password.required' => __('auth.messages.current_required_own'),
             'current_password.current_password' => __('auth.messages.current_wrong_own'),
@@ -35,7 +41,21 @@ class PasswordController extends Controller
             'password.numbers' => __('auth.messages.password_numbers'),
         ]);
 
-        $request->user()->forceFill([
+        $user = $request->user();
+
+        if (($validated['other_devices'] ?? self::SIGN_OUT_OTHERS) === self::STAY_SIGNED_IN) {
+            // Keep the other devices: remember the old fingerprint (and every one still kept) before the new password clears the list.
+            $kept = [...KeptSessions::for($user), Auth::guard()->hashPasswordForCookie($user->getAuthPassword())];
+
+            $user->forceFill(['password' => Hash::make($validated['password'])])->save();
+
+            KeptSessions::put($user, $kept);
+            $request->session()->regenerate();
+
+            return back()->with('status', 'password-updated-kept');
+        }
+
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
             'remember_token' => Str::random(60),
         ])->save();
