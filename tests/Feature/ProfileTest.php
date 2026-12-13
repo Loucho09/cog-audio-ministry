@@ -171,7 +171,8 @@ test('the notifications page uses the Platinum line card', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->get('/notifications')->assertOk()
-        ->assertSee('data-empty="all" aria-label="Notifications" class="ov-card"', false)
+        ->assertSee('data-empty="all"', false)
+        ->assertSee('ov-card mh-state', false)
         ->assertDontSee('data-card="app"', false);
 });
 

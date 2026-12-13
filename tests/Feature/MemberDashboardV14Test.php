@@ -39,11 +39,10 @@ function v14Tile(string $html, string $key): string
     return substr($html, $start, 1400);
 }
 
-it('greets the member by first name with the time of day and today\'s date', function () {
+it('greets the member by first name with the time of day', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('Good morning, Nena')
-        ->assertDontSee('Good morning, Nena Reyes')
-        ->assertSee('Monday, December 7');
+        ->assertDontSee('Good morning, Nena Reyes');
 
     $this->travelTo(Carbon::parse('2026-12-07 19:30', config('app.timezone')));
 
@@ -77,8 +76,8 @@ it('shows the real numbers in the stat tiles and counts only this member\'s duti
     EquipmentLoan::factory()->create(['equipment_item_id' => $item->id, 'user_id' => $this->member->id, 'branch_id' => $this->branch->id, 'returned_at' => null]);
 
     $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()
-        ->assertSee('Duties left this month')
-        ->assertSee('Waiting for cover')
+        ->assertSee('Left this month')
+        ->assertSee('Awaiting cover')
         ->assertSee('Items borrowed')
         ->assertDontSee('Other Branch Night')
         ->getContent();
@@ -102,10 +101,10 @@ it('shows the next duty with its big date and time and keeps the answer forms on
     $duty = v14Duty($this->member, DutyStatus::Assigned, 2, 'Sunday Service');
 
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('Next duty')
+        ->assertSee('Your next duty')
         ->assertSee('Wed, Dec 9')
         ->assertSee('7:00 PM')
-        ->assertSee('Needs your reply')
+        ->assertSee('Reply needed')
         ->assertSee('id="reply-heading"', false)
         ->assertSee('action="'.route('duties.accept', $duty).'" data-submit-guard', false)
         ->assertSee('action="'.route('duties.decline', $duty).'"', false)

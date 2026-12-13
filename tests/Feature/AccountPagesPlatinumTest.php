@@ -72,10 +72,10 @@ it('shows every account page in the one account look with the menu of the role',
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and(str_contains($html, 'data-member-nav'))->toBe($role === 'member')
         ->and(str_contains($html, 'data-admin-nav'))->toBe($role !== 'member')
-        // Only alerts have a true count; forms have no number.
-        ->and(str_contains($html, 'data-head-number'))->toBe($page === 'notifications.index');
+        // No page has a big number any more; Alerts shows its count on the Unread tab.
+        ->and(str_contains($html, 'data-head-number'))->toBeFalse();
 })->with(['member', 'branch-admin', 'super-admin'])->with([
-    ['notifications.index', 'Notifications'],
+    ['notifications.index', 'Alerts'],
     ['profile.edit', 'Profile'],
     ['settings.edit', 'Settings'],
     ['equipment.scanner', 'Scan gear'],
@@ -113,7 +113,7 @@ it('counts all unread alerts beside the title, not only the ones on this page', 
     accountAlert(User::factory()->member($this->branch)->create(), 'Not mine');
 
     $html = $this->actingAs($this->member)->get(route('notifications.index'))->assertOk()
-        ->assertSee('data-head-number="23"', false)
+        ->assertSee('<span data-unread-total>23</span>', false)
         ->assertSee('23 unread notifications')
         ->assertDontSee('Not mine')
         ->getContent();
@@ -142,10 +142,10 @@ it('says unread in words on the page and goes back to 00 after marking all as re
     $this->actingAs($this->member);
 
     $main = str($this->get(route('notifications.index'))->getContent())->after('<main')->before('</main>')->toString();
-    expect($main)->toContain('class="ov-status ov-status-yes"')->toContain('Unread (1)');
+    expect($main)->toContain('class="ov-status ov-status-yes"')->toContain('<span data-unread-total>1</span>');
 
     $this->from(route('notifications.index'))->followingRedirects()->post(route('notifications.read-all'))->assertOk()
-        ->assertSee('data-head-number="0"', false)
+        ->assertDontSee('data-unread-total', false)
         ->assertDontSee('data-mark-all', false)
         ->assertSee('data-empty="unread"', false);
 });
@@ -244,18 +244,15 @@ it('lists every coming duty with one button: answer, or ask for cover', function
     $row = fn (DutyAssignment $duty) => str($card)->after('data-duty-row="'.$duty->id.'"')->before('</li>')->toString();
 
     expect($card)->toContain('3 coming up')
-        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Needs your reply')->toContain('href="'.route('dashboard').'#next-duty-heading"')
-        ->and($row($later))->toContain('href="'.route('dashboard').'#todo-heading"')
+        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Reply needed')->toContain('action="'.route('duties.accept', $next).'"')->toContain('Can&#039;t make it')
+        ->and($row($later))->toContain('action="'.route('duties.accept', $later).'"')
         ->and($row($accepted))->toContain('Accepted')->toContain('action="'.route('swaps.ask', $accepted).'"')->not->toContain('href="#');
 
-    // The Answer buttons go to the cards with Yes / I can't on Home.
-    $home = $this->get(route('dashboard'))->assertOk()->getContent();
-    foreach (['id="next-duty-heading"', 'id="todo-heading"'] as $target) {
-        expect(substr_count($home, $target))->toBe(1);
-    }
-    expect(substr_count($html, 'id="duties-heading"'))->toBe(1);
-    foreach ([$next, $later, $accepted] as $duty) {
-        expect(substr_count($row($duty), 'mh-ask'))->toBe(1);
+    // Duties that need a reply are answered on the card (Accept / Can't make it, as on Home); answered ones keep one cover button.
+    expect(substr_count($html, 'id="duties-heading"'))->toBe(1)
+        ->and(substr_count($row($accepted), 'mh-ask'))->toBe(1);
+    foreach ([$next, $later] as $duty) {
+        expect(substr_count($row($duty), 'action="'.route('duties.accept', $duty).'"'))->toBe(1);
     }
 });
 
@@ -344,10 +341,9 @@ it('never claims all is read while unread alerts are on another page', function 
     }
 
     $this->actingAs($this->member)->get(route('notifications.index'))->assertOk()
-        ->assertSee('data-head-number="3"', false)
+        ->assertSee('<span data-unread-total>3</span>', false)
         ->assertSee('No unread notifications on this page.')
         ->assertSee('More unread ones are on the other pages.')
-        ->assertDontSee('Unread (')
-        ->assertDontSee(__('terms.notices_page.no_unread'));
-    $this->get(route('notifications.index', ['page' => 2]))->assertOk()->assertSee('Unread (3)');
+        ->assertDontSee(__('terms.notices_page.caught_up'));
+    $this->get(route('notifications.index', ['page' => 2]))->assertOk()->assertSee('<span data-unread-total>3</span>', false);
 });

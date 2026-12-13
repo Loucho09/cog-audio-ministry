@@ -105,12 +105,12 @@ it('shows the two big buttons, the reasons and the arrive time on the member hom
 
     $this->actingAs($member)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Next duty')
-        ->assertSee("Yes, I'll serve")
-        ->assertSee("I can't")
+        ->assertSee('Your next duty')
+        ->assertSee('Accept')
+        ->assertSee("Can't make it")
         ->assertSee('Sorry you can')
         ->assertSee('Work')->assertSee('Sick')->assertSee('Travel')->assertSee('Family')->assertSee('Other')
         ->assertSee('Just decline')
-        ->assertSee('arrive 8:30 AM')
+        ->assertSee('Call time 8:30 AM')
         ->assertSee('Your admin is told right away');
 });
