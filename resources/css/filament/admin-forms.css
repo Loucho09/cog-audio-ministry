@@ -164,6 +164,14 @@ input.fi-input[type='datetime-local'] {
     }
 }
 
+/* Announcement create / edit on a phone: the buttons stay at the very bottom, after the preview, and do not follow the scroll, so they
+   never cover the post while it is being written. */
+@media (max-width: 639px) {
+    .fi-page.fi-resource-announcements .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
+        position: static;
+    }
+}
+
 /* Delete in the edit header: outline red (DeleteAction is ->outlined() in AdminPanelProvider::boot), never filled. */
 .fi-btn.fi-outlined.fi-color-danger {
     --tw-ring-color: rgb(var(--color-live) / 0.7);
