@@ -86,3 +86,32 @@ it('sends people who cannot mark days off to the Me page instead', function () {
     $this->actingAs($roleless)->get(route('member.page', 'days-off'))->assertRedirect(route('member.page', 'me'));
     $this->get(route('member.page', 'me'))->assertOk()->assertDontSee('href="'.route('member.page', 'days-off').'"', false);
 });
+
+it('groups the More list on the Me page into duties, learn and connect, and account, keeping every link', function () {
+    $html = $this->actingAs($this->member)->get(route('member.page', 'me'))->assertOk()->getContent();
+
+    preg_match('#<nav[^>]*aria-labelledby="more-heading".*?</nav>#s', $html, $more);
+    expect($more[0])->toContain('<h3 id="more-duties" class="mh-group-title">My duties</h3>')
+        ->toContain('<h3 id="more-team" class="mh-group-title">Learn and connect</h3>')
+        ->toContain('<h3 id="more-account" class="mh-group-title">Account</h3>')
+        ->toContain('<small>Every duty coming up</small>')
+        ->toContain('<small>Keep your account safe</small>');
+
+    foreach ([route('member.page', 'duties'), route('equipment.scanner'), route('member.page', 'training'), route('member.page', 'announcements'),
+        route('member.page', 'invite'), route('member.page', 'branch'), route('profile.edit'), route('settings.edit'), route('password.change')] as $url) {
+        expect($more[0])->toContain('href="'.$url.'"');
+    }
+
+    // Duties come first, the account last.
+    expect(strpos($more[0], 'more-duties'))->toBeLessThan(strpos($more[0], 'more-team'))
+        ->and(strpos($more[0], 'more-team'))->toBeLessThan(strpos($more[0], 'more-account'));
+});
+
+it('shows the member photo on the Edit profile row once there is one', function () {
+    $html = $this->actingAs($this->member)->get(route('member.page', 'me'))->getContent();
+    expect($html)->not->toContain('mh-row-icon mh-row-photo');
+
+    $this->member->forceFill(['avatar_path' => 'avatars/me.webp'])->save();
+    $html = $this->actingAs($this->member)->get(route('member.page', 'me'))->getContent();
+    expect($html)->toMatch('#data-more-link="profile" class="mh-row">\s*<span class="mh-row-icon mh-row-photo" aria-hidden="true">\s*<img src="#');
+});
