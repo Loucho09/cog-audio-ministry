@@ -106,6 +106,16 @@ return [
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,
 
+    // Each branch's service slots, by branch slug, as the Audio Head gave them (2026-12-13). They are the quick picks for
+    // "Slot" when adding an event, and name the columns of a Sunday's weekly services on the downloaded schedule
+    // (App\Support\BranchSlots). A branch not listed here keeps the general picks and the automatic MAIN/MID names.
+    'branch_slots' => [
+        'jabez' => ['Whole day'],
+        'trece' => ['AM', 'PM'],
+        'silang' => ['AM', 'PM'],
+        'dasma' => ['Main slot', 'Mid slot'],
+    ],
+
     // Ministries that can host a "Ministry event" on the roster (Filament "Hosted by" select).
     // TODO: owner to confirm the real ministry list
     'host_ministries' => ['Youth', "Women's", "Men's", 'Kids', 'Music', 'Other'],

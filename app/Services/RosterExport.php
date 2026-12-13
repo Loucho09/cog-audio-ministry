@@ -6,11 +6,13 @@ use App\Contracts\ScheduleRenderer;
 use App\Enums\DutyStatus;
 use App\Enums\EventKind;
 use App\Exceptions\RosterRuleViolation;
+use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\EventDutySlot;
 use App\Models\User;
+use App\Support\BranchSlots;
 use App\Support\CsvCell;
 use App\Support\Roster\ScheduleSheet;
 use App\Support\Roster\SheetColumn;
@@ -110,9 +112,13 @@ final class RosterExport
         ]);
     }
 
+    /** @var array<int, string> branch id => slug, for the events being exported */
+    private array $branchSlugs = [];
+
     /** @param  EloquentCollection<int, Event>  $events */
     private function build(EloquentCollection $events): ScheduleSheet
     {
+        $this->branchSlugs = Branch::query()->whereIn('id', $events->pluck('branch_id')->filter()->unique())->pluck('slug', 'id')->all();
         $tz = (string) config('app.timezone');
         $local = fn (Event $e) => CarbonImmutable::instance($e->starts_at)->setTimezone($tz);
 
@@ -215,7 +221,8 @@ final class RosterExport
     }
 
     /**
-     * The event's own slot label in upper case ("PM", "YOUTH SLOT") when set. Otherwise: MAIN SLOT / MID SLOT when a Sunday has
+     * The event's own slot label in upper case ("PM", "YOUTH SLOT") when set. Otherwise the branch's own slot names on a Sunday
+     * of weekly services (config ministry.branch_slots), or MAIN SLOT / MID SLOT when a Sunday has
      * exactly two weekly-service events and neither has a label; else the start time ("8:30 AM").
      *
      * @param  Collection<int, Event>  $dayEvents
@@ -229,6 +236,18 @@ final class RosterExport
 
             // Two events with the same label on one day ("PM" twice): add the time so the columns stay apart.
             return $same > 1 ? mb_strtoupper($label).' · '.$start->format('g:i A') : mb_strtoupper($label);
+        }
+
+        // A Sunday whose unlabelled weekly services match the branch's own slots, one each (Jabez: WHOLE DAY; Trece and
+        // Silang: AM / PM; Dasma: MAIN SLOT / MID SLOT), takes those names in start-time order.
+        $branchIds = $dayEvents->pluck('branch_id')->unique();
+        $named = $branchIds->count() === 1 ? BranchSlots::named($this->branchSlugs[$branchIds->first()] ?? null) : null;
+
+        if ($named !== null
+            && $day->isSunday()
+            && $dayEvents->count() === count($named)
+            && $dayEvents->every(fn (Event $e) => $e->service_id !== null && blank($e->slot_label))) {
+            return mb_strtoupper($named[$index]);
         }
 
         $twoSundaySlots = $day->isSunday()

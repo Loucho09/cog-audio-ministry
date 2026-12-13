@@ -10,6 +10,7 @@ use App\Models\Event;
 use App\Models\EventDutySlot;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\BranchSlots;
 use App\Support\NewEvent;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -245,6 +246,7 @@ class RosterEvents
             ->all();
 
         return [
+            'slotPresets' => BranchSlots::presets($branch),
             'services' => $services,
             'roles' => $roles->map(fn (DutyRole $role) => ['id' => $role->id, 'name' => $role->name])->values()->all(),
         ];
