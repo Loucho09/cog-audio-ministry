@@ -876,7 +876,7 @@ return [
         'photo' => 'photo',
         'photo_add' => 'Add a photo',
         'photo_change' => 'Change your photo',
-        'photo_hint' => 'A JPG, PNG or WebP picture of you, up to 8 MB. We cut it to a square.',
+        'photo_hint' => 'Required. A clear JPG, PNG or WebP picture of you, up to 8 MB. We cut it to a square.',
         'photo_save' => 'Save photo',
         'photo_saving' => 'Saving…',
         'photo_remove' => 'Remove photo',
@@ -897,6 +897,15 @@ return [
         'see_duties' => 'See all your duties',
         'contact_moved' => 'Your phone number and Facebook link are now on your Profile page.',
         'open_profile' => 'Open my Profile',
+    ],
+
+    // Profile photo reminder (App\Support\PhotoReminder): member home card, admin strip, one in-app notice.
+    'photo_reminder' => [
+        'label' => 'Profile photo',
+        'title' => 'Please add your profile photo',
+        'why' => 'Everyone needs one, so the team can see who is serving. It takes a minute.',
+        'add' => 'Add photo',
+        'notice' => 'Please add your profile photo. Tap to open your Profile.',
     ],
 
     // Every account page with a form: shown at the top when something was not saved.

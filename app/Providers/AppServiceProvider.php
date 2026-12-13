@@ -12,6 +12,7 @@ use App\Services\DompdfScheduleRenderer;
 use App\Services\UnavailableScheduleRenderer;
 use App\Support\Input;
 use App\Support\LiveNotices;
+use App\Support\PhotoReminder;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Auth\Events\Login;
@@ -74,6 +75,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, function (Login $event) {
             if ($event->user instanceof User) {
                 User::query()->whereKey($event->user->getKey())->update(['last_seen_at' => now()]);
+                // No profile photo yet: one in-app notice that leads to Profile.
+                PhotoReminder::notifyOnce($event->user);
             }
         });
 
