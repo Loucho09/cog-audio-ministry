@@ -1,10 +1,22 @@
-{{-- "Upcoming services": the next week of every branch, the member's own branch first. First 3 rows, the rest behind "Show all". $serviceGroups. --}}
+{{-- "Upcoming services" (My schedule) and "Services this week" (member home, $onHome): the next week of every branch, the member's own branch
+     first. First 3 rows, the rest behind "Show all". "You" marks a service the member serves (one of $duties at that branch and time):
+     orange while it waits for an answer, green once accepted. $serviceGroups, $duties. --}}
 @php
-    $rows = collect($serviceGroups)->flatMap(fn ($group) => collect($group['occurrences'])->map(fn ($item) => $item + ['branch' => $group['branch'], 'is_own' => $group['is_own']]));
+    $onHome ??= false;
+    $mine = collect($duties ?? [])->reject(fn ($duty) => $duty->status === \App\Enums\DutyStatus::Declined)
+        ->mapWithKeys(fn ($duty) => [$duty->event->branch_id.'@'.$duty->event->starts_at->getTimestamp() => $duty->status]);
+    $rows = collect($serviceGroups)->flatMap(fn ($group) => collect($group['occurrences'])->map(fn ($item) => $item + [
+        'branch' => $group['branch'], 'is_own' => $group['is_own'],
+        'mine' => $mine->get($group['branch']->id.'@'.$item['starts_at']->getTimestamp()),
+    ]));
+    $heading = $onHome ? 'home-services-heading' : 'services-heading';
 @endphp
-<section data-reveal aria-labelledby="services-heading" class="ov-card">
+<section data-reveal aria-labelledby="{{ $heading }}" @class(['ov-card', 'mh-services-card' => $onHome])>
     <div class="ov-card-head">
-        <h2 id="services-heading" class="ov-title">{{ __('Upcoming services') }}</h2>
+        <h2 id="{{ $heading }}" class="ov-title">{{ $onHome ? __('terms.home.services_week') : __('Upcoming services') }}</h2>
+        @if ($onHome)
+            <a href="{{ route('member.page', 'duties') }}#services-heading" class="ov-link">{{ __('terms.home.all_branches') }}</a>
+        @endif
     </div>
 
     @if ($rows->isEmpty())

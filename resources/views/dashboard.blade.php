@@ -59,6 +59,8 @@
             @endforeach
         @endforeach
 
+        @include('partials.member-b.tiles')
+
         <x-phone-push />
         @include('partials.member-b.setup-checklist')
         @include('partials.member-b.volunteer-path')
@@ -68,5 +70,8 @@
         @foreach ($news as $card)
             @include('partials.member-b.'.$card, ['width' => $width($card, $news), 'motion' => 'data-enter'])
         @endforeach
+
+        {{-- Every branch's services of the next week, compact (the same card as on My schedule). --}}
+        @include('partials.member-b.upcoming-services', ['onHome' => true])
     </div>
 </x-app-layout>
