@@ -21,7 +21,7 @@
 
     $items = [
         'dashboard' => ['label' => __('terms.shell.dashboard'), 'href' => route('dashboard'), 'icon' => 'home', 'active' => request()->routeIs('dashboard')],
-        'duties' => ['label' => __('terms.shell.duties'), 'href' => route('dashboard').'#duties-heading', 'icon' => 'calendar', 'active' => false],
+        'duties' => ['label' => __('terms.shell.duties'), 'href' => route('member.page', 'duties').'#duties-heading', 'icon' => 'calendar', 'active' => false],
         'scan' => ['label' => __('terms.things.scan_gear'), 'href' => route('equipment.scanner'), 'icon' => 'qrcode', 'active' => request()->routeIs('equipment.scanner')],
         'notifications' => ['label' => __('terms.shell.notifications'), 'href' => route('notifications.index'), 'icon' => 'bell', 'active' => request()->routeIs('notifications.*')],
         'profile' => ['label' => __('terms.shell.profile'), 'href' => route('profile.edit'), 'icon' => 'user', 'active' => request()->routeIs('profile.*')],

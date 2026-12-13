@@ -91,6 +91,8 @@ Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->mi
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
+// The member pages in the menu; the member home keeps only what needs the member now.
+Route::get('/my/{page}', [DashboardController::class, 'page'])->middleware(['auth', 'verified'])->whereIn('page', DashboardController::PAGES)->name('member.page');
 
 Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/duties/calendar/reset', [DutyCalendarController::class, 'reset'])->name('duties.calendar.reset');
