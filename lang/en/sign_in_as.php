@@ -13,5 +13,6 @@ return [
     'banner' => 'Signed in as :name',
     'banner_note' => 'Changes are saved under their name.',
     'back' => 'Back to my account',
+    'back_short' => 'Switch back',
     'blocked' => 'This is their own account setting. Go back to your account first.',
 ];

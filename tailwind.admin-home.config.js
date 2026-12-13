@@ -17,6 +17,8 @@ export default {
         './resources/views/filament/pages/reports.blade.php',
         './resources/views/components/admin-shell.blade.php',
         './resources/views/components/admin-nav.blade.php',
+        './resources/views/components/sign-in-as-banner.blade.php',
+        './resources/views/components/nav-tools.blade.php',
         './resources/views/components/site/theme-toggle.blade.php',
         './resources/views/components/site/logo.blade.php',
         './resources/views/components/notification-bell.blade.php',
