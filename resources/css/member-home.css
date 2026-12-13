@@ -1404,10 +1404,12 @@
     color: rgb(var(--color-text));
 }
 
-/* Shortcut tiles: four in a row. */
+/* Shortcut tiles: Report, Invite and Swap duty, three in a row; no wider than a phone row on big screens. */
 .mh .mh-tiles {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    max-width: 30rem;
     gap: 0.5rem;
 }
 
