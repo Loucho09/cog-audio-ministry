@@ -15,6 +15,7 @@ use App\Models\Branch;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\Service;
+use App\Support\BranchSlots;
 use BackedEnum;
 use Carbon\Carbon;
 use Closure;
@@ -202,7 +203,7 @@ class EventResource extends Resource
                 ->label(__('terms.admin_form.event_slot'))
                 ->helperText(__('terms.admin_form.event_slot_hint'))
                 ->maxLength(30)
-                ->datalist(__('roster.sheet.slot_presets'))
+                ->datalist(fn (Get $get) => BranchSlots::presets(filled($get('branch_id')) ? Branch::find($get('branch_id')) : auth()->user()?->branch))
                 ->dehydrateStateUsing(fn (?string $state) => filled($state) && filled($clean = trim(strip_tags($state))) ? $clean : null),
             ToggleButtons::make('kind')
                 ->label(__('terms.admin_form.event_kind'))

@@ -14,7 +14,7 @@
         'services' => $addEvent['services'],
         'roles' => $addEvent['roles'],
         'hosts' => config('ministry.host_ministries', []),
-        'slotPresets' => __('roster.sheet.slot_presets'),
+        'slotPresets' => $addEvent['slotPresets'] ?? __('roster.sheet.slot_presets'),
         'monday' => $week->monday->toDateString(),
         'today' => now($tz)->toDateString(),
         'defaultDate' => $defaultDate->toDateString(),
@@ -157,8 +157,8 @@
                     <div class="rx-chips" role="radiogroup" aria-labelledby="add-event-slot" aria-describedby="add-event-slot-hint" data-slot-pills>
                         <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot('')"
                             x-bind:aria-checked="(slotChoice === '').toString()" aria-checked="{{ blank(old('slot_label')) ? 'true' : 'false' }}">{{ __('roster.sheet.slot_none') }}</button>
-                        @foreach (__('roster.sheet.slot_presets') as $preset)
-                            <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot(@js($preset))"
+                        @foreach ($addEvent['slotPresets'] ?? __('roster.sheet.slot_presets') as $preset)
+                            <button type="button" role="radio" class="rx-chip" data-slot-pick="{{ $preset }}" x-on:click="pickSlot(@js($preset))"
                                 x-bind:aria-checked="(slotChoice === @js($preset)).toString()" aria-checked="false">{{ $preset }}</button>
                         @endforeach
                         <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot('other')"
