@@ -29,7 +29,7 @@ test('a member still gets the member dashboard', function () {
         ->get('/dashboard')
         ->assertOk()
         ->assertViewIs('dashboard')
-        ->assertSee('My upcoming duties')
+        ->assertSee('Next duty')
         ->assertDontSee('Nothing needs you right now');
 });
 

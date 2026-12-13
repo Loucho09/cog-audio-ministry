@@ -46,18 +46,21 @@ it('shows the member menu with the right current item on every shared page', fun
     preg_match('#<nav[^>]*data-member-pills.*?</nav>#s', $html, $pills);
     preg_match('#<nav[^>]*data-member-bottom.*?</nav>#s', $html, $dock);
 
-    foreach ([$pills[0], $dock[0]] as $nav) {
+    // PC: Home, Duties, Scan gear, Alerts, Profile, More. Phone: Me (the Me page, Profile first) takes Profile's place.
+    $menu = [
+        'home' => route('dashboard'),
+        'duties' => route('member.page', 'duties'),
+        'scan' => route('equipment.scanner'),
+        'alerts' => route('notifications.index'),
+        'profile' => route('profile.edit'),
+        'more' => route('member.page', 'me'),
+    ];
+    foreach (['pills' => $pills[0], 'dock' => $dock[0]] as $where => $nav) {
         preg_match_all('#<a href="([^"]+)" data-nav-item="(\w+)"#', $nav, $links);
-        expect(array_combine($links[2], $links[1]))->toBe([
-            'home' => route('dashboard'),
-            'duties' => route('dashboard').'#duties-heading',
-            'scan' => route('equipment.scanner'),
-            'alerts' => route('notifications.index'),
-            'profile' => route('profile.edit'),
-        ]);
+        expect(array_combine($links[2], $links[1]))->toBe($where === 'pills' ? $menu : array_diff_key($menu, ['profile' => true]));
 
         preg_match_all('#data-nav-item="(\w+)"[^>]*aria-current="page"#', $nav, $active);
-        expect($active[1])->toBe($current === null ? [] : [$current]);
+        expect($active[1])->toBe($current === null || ($where === 'dock' && $current === 'profile') ? [] : [$current]);
     }
 
     // Everything else lives in the account menu; the Platinum colors are on.
@@ -162,7 +165,7 @@ it('shows an answered next duty without answer buttons', function (DutyStatus $s
     $card = platinumCard($html, 'data-next-duty');
 
     expect($card)->toContain('data-duty-status="'.$status->value.'"')->toContain($word)
-        ->toContain('href="#duties-heading"')
+        ->toContain('href="'.route('member.page', 'duties').'#duties-heading"')
         ->not->toContain(route('duties.accept', $duty))
         ->and($html)->not->toContain('id="reply-heading"');
 })->with([
@@ -174,7 +177,8 @@ it('says the member is still on duty while a cover request is live', function ()
     $duty = platinumDuty($this->member, DutyStatus::Accepted, 2, 'Salvation Night');
     swapSvc()->askForCover($duty, $this->member);
 
-    $card = platinumCard($this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertSee('Cancel request')->getContent(), 'data-next-duty');
+    $card = platinumCard($this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent(), 'data-next-duty');
+    $this->get(route('member.page', 'duties'))->assertOk()->assertSee('Cancel request');
 
     expect($card)->toContain('Looking for cover')->toContain('still on duty until the admin approves');
 });
@@ -218,7 +222,8 @@ it('accepts and declines from the home and updates the number', function () {
     $this->actingAs($this->member)->followingRedirects()->post(route('duties.accept', $first))->assertOk()
         ->assertSee('data-head-number="1"', false)->assertSee('Thanks! You accepted this duty.');
     $this->followingRedirects()->post(route('duties.decline', $second), ['reason' => 'sick'])->assertOk()
-        ->assertSee('data-head-number="0"', false)->assertSee('Thanks for telling us.')->assertSee('Declined (1)');
+        ->assertSee('data-head-number="0"', false)->assertSee('Thanks for telling us.');
+    $this->get(route('member.page', 'duties'))->assertOk()->assertSee('Declined (1)');
 });
 
 // ---- Cover, gear, no duties ----
@@ -254,8 +259,14 @@ it('lists borrowed gear that was due back as something to do', function () {
 it('gives a member without duties a full page of plain empty states', function () {
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
 
-    foreach (['No duty coming up.', 'No one needs a cover right now.', 'No duties yet.', 'No duties in the next 7 days.', 'No other announcements right now.', 'No training recorded yet.'] as $text) {
-        expect(substr_count($html, $text))->toBe(1);
+    // Home keeps only the next duty; a cover card shows only when a teammate needs cover. The rest is on its own page.
+    expect(substr_count($html, 'No duty coming up.'))->toBe(1)
+        ->and($html)->not->toContain('No one needs a cover right now.')->not->toContain('id="covers"');
+    foreach (['duties' => ['No duties yet.', 'No duties in the next 7 days.'], 'announcements' => ['No other announcements right now.'], 'training' => ['No training recorded yet.']] as $page => $texts) {
+        $pageHtml = $this->get(route('member.page', $page))->assertOk()->getContent();
+        foreach ($texts as $text) {
+            expect(substr_count($pageHtml, $text))->toBe(1);
+        }
     }
     expect($html)->not->toContain('data-todo-now')->not->toContain('data-gear ')->not->toContain('data-updates')->not->toContain('data-pinned');
 });

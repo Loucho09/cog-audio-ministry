@@ -7,6 +7,7 @@ use App\Exceptions\RosterRuleViolation;
 use App\Http\Requests\DeclineDutyRequest;
 use App\Models\DutyAssignment;
 use App\Services\DutyRosterService;
+use App\Support\MemberReturn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,9 +33,9 @@ class DutyResponseController extends Controller
         try {
             $this->roster->respond($assignment, $request->user(), $answer, $reason);
         } catch (RosterRuleViolation $e) {
-            return redirect()->route('dashboard')->with('error', $e->getMessage());
+            return redirect()->to(MemberReturn::url())->with('error', $e->getMessage());
         }
 
-        return redirect()->route('dashboard')->with('status', $message);
+        return redirect()->to(MemberReturn::url())->with('status', $message);
     }
 }

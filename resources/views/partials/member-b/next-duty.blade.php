@@ -16,7 +16,7 @@
     @elseif ($nextDuty?->isAutoAccepted() && ! $nextDuty->event->hasStarted())
         <div class="mh-fill">
             <x-duty-card :duty="$nextDuty" :cover-people="$coverPeople[$nextDuty->id] ?? collect()" :lead="true">
-                <a href="#duties-heading" class="ov-btn">{{ __('terms.home.next_duty_all') }}</a>
+                <a href="{{ route('member.page', 'duties').'#duties-heading' }}" class="ov-btn">{{ __('terms.home.next_duty_all') }}</a>
             </x-duty-card>
         </div>
     @elseif ($nextDuty)
@@ -25,7 +25,7 @@
             @if ($nextDuty->status === \App\Enums\DutyStatus::SwapRequested)
                 <p class="ov-note">{{ $nextDuty->swaps->isEmpty() ? __("No one could cover in time. You're still on this duty.") : __('terms.duty_card.still_on_duty') }}</p>
             @endif
-            <div class="mh-actions"><a href="#duties-heading" class="ov-btn">{{ __('terms.home.next_duty_all') }}</a></div>
+            <div class="mh-actions"><a href="{{ route('member.page', 'duties').'#duties-heading' }}" class="ov-btn">{{ __('terms.home.next_duty_all') }}</a></div>
         </div>
     @else
         <p class="ov-empty">{{ __('terms.home.next_duty_empty') }}</p>

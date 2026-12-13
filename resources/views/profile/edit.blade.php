@@ -163,7 +163,7 @@
                 <dd data-profile-served>{{ trans_choice('terms.profile_page.served_count', $servedThisYear, ['count' => $servedThisYear]) }}</dd>
             </div>
         </dl>
-        <p class="ov-note"><a href="{{ route('dashboard') }}#duties-heading" class="underline">{{ __('terms.profile_page.see_duties') }}</a></p>
+        <p class="ov-note"><a href="{{ route('member.page', 'duties') }}#duties-heading" class="underline">{{ __('terms.profile_page.see_duties') }}</a></p>
     </section>
 
     @endif

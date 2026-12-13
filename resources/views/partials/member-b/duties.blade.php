@@ -1,9 +1,9 @@
-{{-- "My upcoming duties": every duty that is coming up with its status. Duties to answer first (their button goes to the card with Yes / I can't),
+{{-- "My upcoming duties": every duty that is coming up with its status. Duties to answer first (their button goes to the card with Yes / I can't on the member home),
      then the answered ones with their cover request and cover form; declined ones at the end.
-     The Duties menu item opens this card (#duties-heading). $duties, $needsReply, $nextDuty, $upcomingDuties, $declinedDuties, $coverPeople. --}}
+     Shown on My schedule (route member.page, duties); the Duties menu item opens that page. $duties, $needsReply, $nextDuty, $upcomingDuties, $declinedDuties, $coverPeople. --}}
 @php
     $listed = $needsReply->concat($upcomingDuties);
-    $answerUrl = fn ($duty) => ! $needsReply->contains('id', $duty->id) ? null : ($duty->id === $nextDuty?->id ? '#next-duty-heading' : '#todo-heading');
+    $answerUrl = fn ($duty) => ! $needsReply->contains('id', $duty->id) ? null : route('dashboard').($duty->id === $nextDuty?->id ? '#next-duty-heading' : '#todo-heading');
     $limit = 5;
 @endphp
 <section data-reveal aria-labelledby="duties-heading" class="ov-card">
