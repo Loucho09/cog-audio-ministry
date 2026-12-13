@@ -835,8 +835,8 @@
 
     .mh .mh-duty-item .ov-ring {
         align-self: start;
-        width: 2.25rem;
-        height: 2.25rem;
+        width: 2rem;
+        height: 2rem;
     }
 
     .mh .mh-duty-item .ov-row-title {
@@ -856,17 +856,11 @@
         min-width: 0;
     }
 
-    .mh .mh-duty-acts > .ov-status {
-        min-height: 1.75rem;
-        padding: 0 0.625rem;
-        font-size: 0.75rem;
-    }
-
     .mh .mh-duty-acts > .mh-ask {
         width: auto;
-        min-height: 2.5rem;
-        padding: 0 1rem;
-        font-size: 0.875rem;
+        min-height: 2rem;
+        padding: 0 0.875rem;
+        font-size: 0.8125rem;
     }
 
     /* To do: the gear button goes under the text, so the title keeps its width. */
@@ -885,7 +879,7 @@
 
     /* Yes / I can't on the duty cards: touch size, not taller. */
     .mh .mh-fill .mh-answer .ov-btn {
-        min-height: 2.75rem;
+        min-height: 2.5rem;
     }
 }
 
@@ -894,5 +888,120 @@
     .mh .mh-actions:has(> :nth-child(3)) {
         grid-auto-flow: row;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---- Phones: a compact, app-like scale. Titles 15px, details 13px, labels and small buttons about 28 to 32px tall. A small button
+   keeps a 40px tap area with an invisible ::before around it. ---- */
+@media (max-width: 639.98px) {
+    .mh {
+        --ov-pad: 0.75rem;
+    }
+
+    .mh .ov-card {
+        border-radius: 1.25rem;
+    }
+
+    .mh .ov-card-head {
+        min-height: 0;
+        margin-bottom: 0.375rem;
+    }
+
+    .mh .ov-title {
+        font-size: 1.0625rem;
+    }
+
+    .mh :is(.ov-note, .ov-row-hint, .ov-empty) {
+        font-size: 0.8125rem;
+    }
+
+    .mh .ov-row-title {
+        font-size: 0.9375rem;
+    }
+
+    .mh .ov-row {
+        gap: 0.5rem 0.625rem;
+        padding-block: 0.5rem;
+    }
+
+    .mh .ov-ring {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .mh .ov-ring svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .mh .ov-status {
+        gap: 0.25rem;
+        min-height: 1.625rem;
+        padding: 0 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .mh .ov-status svg {
+        width: 0.75rem;
+        height: 0.75rem;
+    }
+
+    .mh .ov-btn {
+        min-height: 2.25rem;
+        font-size: 0.875rem;
+    }
+
+    .mh :is(.mh-ask, .ov-row-btn) {
+        position: relative;
+    }
+
+    .mh :is(.mh-ask, .ov-row-btn)::before {
+        content: '';
+        position: absolute;
+        inset: -0.25rem 0;
+    }
+
+    .mh .mh-actions .ov-btn {
+        min-height: 2.5rem;
+    }
+
+    .mh .ov-box {
+        gap: 0.5rem;
+        padding: 0.5rem 0.625rem;
+        border-radius: 1rem;
+    }
+
+    .mh .ov-box-number {
+        font-size: 1.375rem;
+    }
+
+    .mh .ov-box-label {
+        margin-top: 0.125rem;
+        font-size: 0.75rem;
+        line-height: 1.25;
+    }
+
+    .mh .cog-head-title {
+        font-size: 1.5rem;
+    }
+
+    .mh .mh-row {
+        gap: 0.75rem;
+        min-height: 3.25rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .mh .mh-row-icon {
+        width: 2.125rem;
+        height: 2.125rem;
+    }
+
+    .mh .mh-row-icon svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .mh .mh-row-text b {
+        font-size: 0.9375rem;
     }
 }
