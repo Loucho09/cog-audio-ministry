@@ -119,4 +119,24 @@
         {{-- Hidden inside the Android and iPhone apps (partials/app-shell-detect). --}}
         <span class="imm-login-app" data-app-hide><a href="{{ route('app.get') }}">{{ __('auth.login.get_app') }}</a></span>
     </p>
+
+    {{-- Inside the app only, after "Always" was ticked on the link choice (partials/app-link-choice): undo it. --}}
+    <p class="imm-app-choice-reset" data-app-choice-reset hidden>
+        <button type="button">{{ __('auth.app_choice.reset') }}</button>
+        <span role="status"></span>
+    </p>
+    <script>
+    (function () {
+        var p = document.querySelector('[data-app-choice-reset]');
+        var saved = null;
+        try { saved = localStorage.getItem('cog-link-choice'); } catch (e) {}
+        if (!p || !saved || !document.documentElement.classList.contains('in-app')) { return; }
+        p.hidden = false;
+        p.querySelector('button').addEventListener('click', function () {
+            try { localStorage.removeItem('cog-link-choice'); } catch (e) {}
+            this.hidden = true;
+            p.querySelector('[role=status]').textContent = @js(__('auth.app_choice.reset_done'));
+        });
+    })();
+    </script>
 </x-guest-layout>
