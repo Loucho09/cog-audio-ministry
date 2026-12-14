@@ -80,6 +80,8 @@
             autocomplete="current-password"
             caps-id="caps-lock-warning"
             :messages="$passwordErrors"
+            :motion="true"
+            :failed="filled($emailFieldErrors) || filled($passwordErrors)"
             required
         />
 
