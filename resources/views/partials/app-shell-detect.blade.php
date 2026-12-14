@@ -10,7 +10,11 @@
 <script data-app-shell-detect @if ($redirectGuest) data-app-shell-redirect @endif>
 (function () {
     var mq = function (m) { return window.matchMedia && window.matchMedia('(display-mode: ' + m + ')').matches; };
-    var inApp = mq('standalone') || document.referrer.indexOf('android-app://') === 0 || navigator.userAgent.indexOf('COGAudioApp-iOS/') !== -1;
+    // Only our own Android app counts: the Google app also opens results with an android-app:// referrer
+    // (android-app://com.google.android.googlequicksearchbox/), and those visitors must see the homepage.
+    var app = @js('android-app://'.config('ministry.android.package'));
+    var fromApp = document.referrer === app || document.referrer.indexOf(app + '/') === 0;
+    var inApp = mq('standalone') || fromApp || navigator.userAgent.indexOf('COGAudioApp-iOS/') !== -1;
     try {
         if (inApp) { sessionStorage.setItem('cog-in-app', '1'); }
         else if (sessionStorage.getItem('cog-in-app') === '1') { inApp = true; }
