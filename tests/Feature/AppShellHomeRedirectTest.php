@@ -72,3 +72,31 @@ it('counts only our own Android app referrer as in the app, not the Google app',
         ->toContain("'android-app:\\/\\/online.cogaudioministry.app'")
         ->not->toContain("document.referrer.indexOf('android-app://') === 0");
 });
+
+it('offers Log in or See the website when a link opened the app, with an Always box', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('data-app-choice')
+        ->toContain("document.documentElement.classList.add('app-choose')")
+        ->toContain("localStorage.getItem('cog-link-choice')")
+        ->toContain('Where would you like to go?')
+        ->toContain('See the website')
+        ->toContain('Always do this on this phone')
+        ->toContain('href="'.route('login').'" data-app-choice-pick="login"');
+});
+
+it('leaves the link choice out for signed-in admins previewing the site', function () {
+    $admin = User::factory()->branchAdmin($this->branch)->create();
+    $this->actingAs($admin)->post(route('site-preview.start'));
+
+    $this->get('/')->assertOk()->assertDontSee('data-app-choice', false);
+});
+
+it('lets the app login page clear a remembered link choice', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('data-app-choice-reset', false)
+        ->assertSee("localStorage.removeItem('cog-link-choice')", false)
+        ->assertSee('Ask me again when a link opens the app');
+});

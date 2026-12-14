@@ -70,6 +70,7 @@
     </head>
     <body class="imm-body font-sans antialiased">
         <x-site.page-progress />
+        @include('partials.app-link-choice')
 
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-accent">
             Skip to content
