@@ -1,6 +1,8 @@
 {{-- App shell detection (Android app = Trusted Web Activity, iPhone app = web view whose user agent has COGAudioApp-iOS, installed PWA). Marks this tab with sessionStorage
      "cog-in-app" so it sticks for the app's tab only (sessionStorage is per tab, never shared with the phone's browser).
      With redirect => true (homepage only) a guest inside the app is sent to the login page instead of the public homepage.
+     Opened from a link outside the app, they get a choice instead (partials/app-link-choice); "See the website" keeps the
+     homepage for the rest of that app session (sessionStorage cog-site-mode). "Always" is kept in localStorage cog-link-choice.
      The redirect is not output for signed-in users (the server already redirects them) or during the admin site preview.
      In the app, <html> gets the class "in-app", which hides anything marked data-app-hide (the login page's Home button). --}}
 @php
@@ -21,7 +23,19 @@
     } catch (e) {}
     if (inApp) { document.documentElement.classList.add('in-app'); }
 @if ($redirectGuest)
-    if (inApp) { location.replace(@js(route('login'))); }
+    // A guest on the homepage inside the app goes to the login page. When a link from outside (a Google result) opened
+    // the app, they choose instead: Log in or See the website (partials/app-link-choice), unless they ticked "Always".
+    if (inApp) {
+        var pick = null, siteMode = false;
+        try { pick = localStorage.getItem('cog-link-choice'); siteMode = sessionStorage.getItem('cog-site-mode') === '1'; } catch (e) {}
+        if (fromApp && !siteMode && pick === 'site') {
+            try { sessionStorage.setItem('cog-site-mode', '1'); } catch (e) {}
+        } else if (fromApp && !siteMode && pick !== 'login') {
+            document.documentElement.classList.add('app-choose');
+        } else if (!siteMode) {
+            location.replace(@js(route('login')));
+        }
+    }
 @endif
 })();
 </script>
