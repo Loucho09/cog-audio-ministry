@@ -53,6 +53,7 @@
         action="{{ route('login') }}"
         class="imm-login-form"
         data-submit-guard
+        data-login-confirm
     >
         @csrf
 
@@ -104,6 +105,11 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </span>
             </x-loading-label>
+            {{-- Shown by login-confirm.js only after the server accepts the login --}}
+            <span class="imm-login-done" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span>{{ __('auth.login.signed_in') }}</span>
+            </span>
         </button>
     </form>
 
