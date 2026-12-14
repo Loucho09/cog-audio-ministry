@@ -26,6 +26,14 @@ return [
         'time_left' => 'Time left:',
         'caps_lock' => 'Caps Lock is on.',
         'back' => 'Back to log in',
+        'signed_in' => 'Signed in',
+    ],
+
+    // Strength curve on the set / reset password page (the site's rules: length, a letter, a number).
+    'strength' => [
+        'weak' => 'Weak',
+        'medium' => 'Almost there',
+        'strong' => 'Good',
     ],
 
     // Forgot password page (immersive design, resources/views/auth/forgot-password.blade.php).

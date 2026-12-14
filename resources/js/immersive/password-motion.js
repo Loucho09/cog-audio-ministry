@@ -80,7 +80,9 @@ export function initPasswordMotion(field) {
     input.form?.addEventListener('submit', (event) => {
         // After the other submit handlers: a blocked (double) submit or an empty field gets no motion.
         setTimeout(() => {
-            if (event.defaultPrevented || reduced() || input.value === '') {
+            // login-confirm.js cancels the native post to send it itself; that one still gets the motion.
+            const sentByScript = input.form.hasAttribute('data-login-sending');
+            if ((event.defaultPrevented && !sentByScript) || reduced() || input.value === '') {
                 return;
             }
             reset();
