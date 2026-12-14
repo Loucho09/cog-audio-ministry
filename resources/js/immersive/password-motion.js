@@ -12,6 +12,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const DOT_GAP = 11;
 const FIRST_DOT = 22; // centre of the first dot: the input's 18px padding plus half a dot
 const TILT = Math.tan((7 * Math.PI) / 180);
+const RUN_OFF = 40; // px the wrong-password dots roll past the end of the line
 const BELOW = 30; // the line and the falling dots sit up to this far below the field
 const SETTLE = 400; // ms with no viewport change before the slide plays
 
@@ -110,10 +111,10 @@ export function initPasswordMotion(field) {
         dots(10).forEach((dot) => {
             const x = parseFloat(dot.style.left);
             const drop = lineTop - height / 2 + (x - 18) * TILT - 4;
-            const dx = end - x;
+            const dx = end - x + RUN_OFF; // roll past the end of the line, fading out there
             dot.style.setProperty('--drop', `${drop}px`);
             dot.style.setProperty('--dx', `${dx}px`);
-            dot.style.setProperty('--dy', `${drop + dx * TILT}px`);
+            dot.style.setProperty('--dy', `${dx * TILT}px`); // added to the drop, so this is the slope only
         });
         field.classList.add('imm-pw-failing');
         setTimeout(() => {
