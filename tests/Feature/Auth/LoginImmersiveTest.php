@@ -104,3 +104,21 @@ test('other auth pages keep the plain layout', function () {
         ->assertDontSee('data-imm-dust', false)
         ->assertSee('Back to homepage');
 });
+
+it('gives the login password field its motion line, and the failed-login slide only after a wrong password', function () {
+    $this->get('/login')->assertOk()
+        ->assertSee('data-pw-motion', false)
+        ->assertSee('class="imm-pw-line" aria-hidden="true"', false)
+        ->assertDontSee('data-pw-failed', false);
+
+    $user = User::factory()->create();
+    $this->from('/login')->followingRedirects()
+        ->post('/login', ['email' => $user->email, 'password' => 'not-the-password'])
+        ->assertSee("That email or password isn't right")
+        ->assertSee('data-pw-failed', false);
+});
+
+it('keeps the reset password fields without the login motion', function () {
+    $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@example.com']))->assertOk()
+        ->assertDontSee('data-pw-motion', false);
+});

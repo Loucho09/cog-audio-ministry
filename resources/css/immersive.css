@@ -2416,6 +2416,120 @@ html.dark .imm-login {
     pointer-events: none;
 }
 
+/* ---------- Password motion (login; components/immersive/password-field motion, resources/js/immersive/password-motion.js) ----------
+   A line under the field fills as you type. Log in: the dots gather into a spinning ring. A wrong password: the dots
+   slide off a tilted red line. Decoration only (aria-hidden); the real input stays in place. */
+.imm-pw-line {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: calc(100% + 5px);
+    height: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--im-muted) 30%, transparent);
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+.imm-pw-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--im-accent);
+    transform: scaleX(var(--pw-fill, 0));
+    transform-origin: left center;
+    transition: transform 0.25s ease-out, background-color 0.3s;
+}
+
+.imm-pw-bad .imm-pw-line::after {
+    background: var(--im-live);
+    transform: scaleX(1);
+}
+
+.imm-pw-sending .imm-pw-line::after {
+    transform: scaleX(1);
+}
+
+.imm-pw-dots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.imm-pw-dot {
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--im-ink);
+}
+
+/* The real dots hide while the drawn ones move (also over browser autofill). */
+.imm-pw-sending .imm-login-input {
+    color: transparent;
+    caret-color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.imm-pw-sending .imm-pw-dot {
+    animation: imm-pw-gather 0.55s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+    animation-delay: calc(var(--i) * 14ms);
+}
+
+@keyframes imm-pw-gather {
+    70% { transform: translateX(var(--tx)) scale(0.8); opacity: 1; }
+    100% { transform: translateX(var(--tx)) scale(0); opacity: 0; }
+}
+
+.imm-pw-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 50%;
+    border: 2.5px solid var(--im-accent);
+    border-top-color: transparent;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--im-accent) 55%, transparent);
+    opacity: 0;
+    animation: imm-pw-ring-in 0.3s ease-out 0.45s forwards, imm-pw-spin 0.8s linear 0.45s infinite;
+}
+
+@keyframes imm-pw-ring-in {
+    from { opacity: 0; scale: 0.2; }
+    to { opacity: 1; scale: 1; }
+}
+
+@keyframes imm-pw-spin {
+    to { transform: rotate(360deg); }
+}
+
+.imm-pw-failing .imm-pw-line {
+    animation: imm-pw-tilt 1.7s ease-in-out forwards;
+}
+
+@keyframes imm-pw-tilt {
+    0% { transform: rotate(0); }
+    20%, 70% { transform: rotate(7deg); }
+    100% { transform: rotate(0); }
+}
+
+.imm-pw-failing .imm-pw-dot {
+    animation: imm-pw-slide 1.4s ease-in forwards;
+    animation-delay: calc(var(--i) * 30ms);
+}
+
+@keyframes imm-pw-slide {
+    0% { transform: translate(0, 0); opacity: 1; }
+    22% { transform: translate(0, var(--drop)); }
+    75% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) + 14px), calc(var(--dy) + 46px)); opacity: 0; }
+}
+
 .imm-login-error {
     margin-top: 8px;
     font-size: 14px;
