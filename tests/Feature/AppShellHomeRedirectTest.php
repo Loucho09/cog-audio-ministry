@@ -64,3 +64,11 @@ it('counts the iPhone app (its user agent) as in the app', function () {
     $this->get('/')->assertOk()->assertSee("navigator.userAgent.indexOf('COGAudioApp-iOS/') !== -1", false);
     $this->get(route('login'))->assertOk()->assertSee("navigator.userAgent.indexOf('COGAudioApp-iOS/') !== -1", false);
 });
+
+it('counts only our own Android app referrer as in the app, not the Google app', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain("'android-app:\\/\\/online.cogaudioministry.app'")
+        ->not->toContain("document.referrer.indexOf('android-app://') === 0");
+});
