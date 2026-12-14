@@ -67,6 +67,13 @@ if (dustCanvas) {
     requestAnimationFrame(() => idle(startDust));
 }
 
+// Login password motion (components/immersive/password-field, motion on): a tiny chunk, only where the field asks for it.
+document.querySelectorAll('[data-pw-motion]').forEach((field) => {
+    import('./immersive/password-motion')
+        .then(({ initPasswordMotion }) => initPasswordMotion(field))
+        .catch((error) => console.error(error));
+});
+
 // The controllable hero console (resources/js/console): its own chunk, on every device and with reduced motion too (the
 // controls work without motion). Fetched after the hero paints, so the hero text is never blocked.
 const consoleRoot = document.querySelector('[data-console]');
