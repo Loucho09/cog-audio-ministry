@@ -118,17 +118,27 @@
                 {{ $slot }}
             </main>
 
+            {{-- Footer: the wordmark beside the links, then one thin row with the copyright and Contact / back to top. --}}
             <footer class="imm-footer">
-                <span>&copy; {{ $siteName }} &middot; {{ config('ministry.subheader') }}</span>
-                <span class="imm-footer-links">
-                    <a href="{{ route('join.create') }}">Apply to join</a>
-                    <a href="{{ route('serve') }}">Ways to serve</a>
-                    <a href="{{ route('churches.index') }}">Our churches</a>
-                    <a href="{{ route('privacy') }}">Privacy</a>
-                    <a href="{{ route('terms') }}">Terms</a>
-                    <a href="{{ route('login') }}">Member Login</a>
-                    <a href="#top">Back to the mixer <span aria-hidden="true">&uarr;</span></a>
-                </span>
+                <div class="imm-footer-top">
+                    <span class="imm-footer-mark" role="img" aria-label="{{ $siteName }}"></span>
+                    <span class="imm-footer-links">
+                        <a href="{{ route('join.create') }}">Apply to join</a>
+                        <a href="{{ route('serve') }}">Ways to serve</a>
+                        <a href="{{ route('churches.index') }}">Our churches</a>
+                        <a href="{{ route('privacy') }}">Privacy</a>
+                        <a href="{{ route('terms') }}">Terms</a>
+                        <a href="{{ route('login') }}">Member Login</a>
+                    </span>
+                </div>
+                <div class="imm-footer-bar">
+                    <span>&copy; {{ $siteName }} &middot; {{ config('ministry.subheader') }}</span>
+                    <span class="imm-footer-end">
+                        <a href="#contact">Contact</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="#top">Back to the mixer <span aria-hidden="true">&uarr;</span></a>
+                    </span>
+                </div>
             </footer>
         </div>
 

@@ -1574,35 +1574,106 @@ html.dark .imm-gmap iframe {
     }
 }
 
+/* Footer: compact. The wordmark (white logo used as a mask, so it takes the theme's ink) with a faint accent glow,
+   the links beside it, and one thin bottom row. */
 .imm-footer {
     position: relative;
     z-index: 10;
-    padding: 28px var(--im-pad) 90px;
+    padding: 22px var(--im-pad) calc(18px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--im-line);
-    background: color-mix(in srgb, var(--im-bg) 85%, transparent);
+    background:
+        radial-gradient(60% 120% at 12% 0%, color-mix(in srgb, var(--im-accent) 7%, transparent), transparent 70%),
+        color-mix(in srgb, var(--im-bg) 85%, transparent);
+    color: var(--im-muted);
+    font-size: 14px;
+}
+
+.imm-footer-top {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 32px;
+    gap: 10px 40px;
     justify-content: space-between;
     align-items: center;
-    color: var(--im-muted);
+    padding-bottom: 12px;
+}
+
+.imm-footer-mark {
+    display: block;
+    flex: none;
+    width: 132px;
+    aspect-ratio: 327 / 144;
+    background: var(--im-ink);
+    -webkit-mask: url('/images/logo-wordmark.webp') center / contain no-repeat;
+    mask: url('/images/logo-wordmark.webp') center / contain no-repeat;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--im-accent) 45%, transparent));
 }
 
 .imm-footer-links {
     display: flex;
     flex-wrap: wrap;
+    gap: 0 22px;
+}
+
+.imm-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
     gap: 0 24px;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--im-line);
+    font-size: 13px;
+}
+
+.imm-footer-end {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .imm-footer a {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     min-height: 44px;
     text-decoration: none;
+    transition: color 0.2s ease;
 }
 
-.imm-footer a:hover {
+.imm-footer a:hover,
+.imm-footer a:focus-visible {
     color: var(--im-accent-text);
+}
+
+@media (max-width: 640px) {
+    .imm-footer-mark {
+        width: 104px;
+    }
+
+    .imm-footer-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 0 16px;
+    }
+}
+
+/* A gentle fade-in as the footer scrolls into view, where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .imm-footer-mark {
+            animation: imm-footer-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 80%;
+        }
+    }
+}
+
+@keyframes imm-footer-in {
+    from {
+        opacity: 0;
+        filter: drop-shadow(0 0 0 transparent);
+    }
 }
 
 /* ---------- Phone: text low, the scene above it ---------- */
