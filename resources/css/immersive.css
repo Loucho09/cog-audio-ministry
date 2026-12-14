@@ -2439,7 +2439,7 @@ html.dark .imm-login {
     background: var(--im-accent);
     transform: scaleX(var(--pw-fill, 0));
     transform-origin: left center;
-    transition: transform 0.25s ease-out, background-color 0.3s;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
 }
 
 .imm-pw-bad .imm-pw-line::after {
@@ -2474,14 +2474,29 @@ html.dark .imm-login {
     -webkit-text-fill-color: transparent;
 }
 
-.imm-pw-sending .imm-pw-dot {
-    animation: imm-pw-gather 0.55s cubic-bezier(0.5, 0, 0.3, 1) forwards;
-    animation-delay: calc(var(--i) * 14ms);
+.imm-pw-sending .imm-pw-dot,
+.imm-pw-failing .imm-pw-dot {
+    will-change: transform, translate, opacity;
 }
 
-@keyframes imm-pw-gather {
-    70% { transform: translateX(var(--tx)) scale(0.8); opacity: 1; }
-    100% { transform: translateX(var(--tx)) scale(0); opacity: 0; }
+/* Log in: each dot glides to the middle along one eased path (translate) while a small wave lifts it on the way
+   (transform), then they merge into the ring. Two animations on two properties, so the glide never stops mid-way. */
+.imm-pw-sending .imm-pw-dot {
+    animation:
+        imm-pw-glide 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+        imm-pw-wave 0.7s ease-in-out forwards;
+    animation-delay: calc(var(--i) * 12ms);
+}
+
+@keyframes imm-pw-glide {
+    to { translate: var(--tx) 0; }
+}
+
+@keyframes imm-pw-wave {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    40% { transform: translateY(-7px) scale(1.15); opacity: 1; }
+    80% { transform: translateY(0) scale(0.9); opacity: 1; }
+    100% { transform: translateY(0) scale(0.5); opacity: 0; }
 }
 
 .imm-pw-ring {
@@ -2496,7 +2511,10 @@ html.dark .imm-login {
     border-top-color: transparent;
     box-shadow: 0 0 14px color-mix(in srgb, var(--im-accent) 55%, transparent);
     opacity: 0;
-    animation: imm-pw-ring-in 0.3s ease-out 0.45s forwards, imm-pw-spin 0.8s linear 0.45s infinite;
+    scale: 0.2;
+    animation:
+        imm-pw-ring-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s forwards,
+        imm-pw-spin 0.9s linear 0.6s infinite;
 }
 
 @keyframes imm-pw-ring-in {
@@ -2508,26 +2526,43 @@ html.dark .imm-login {
     to { transform: rotate(360deg); }
 }
 
+/* A wrong password: the line tips, the dots drop onto it with a small bounce, then roll down the slope as one
+   train, speeding up like a falling ball, and run off the end. The front dot leaves first. */
 .imm-pw-failing .imm-pw-line {
-    animation: imm-pw-tilt 1.7s ease-in-out forwards;
+    animation: imm-pw-tilt 1.9s forwards;
 }
 
 @keyframes imm-pw-tilt {
-    0% { transform: rotate(0); }
-    20%, 70% { transform: rotate(7deg); }
+    0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    16% { transform: rotate(7deg); }
+    78% { transform: rotate(7deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
     100% { transform: rotate(0); }
 }
 
 .imm-pw-failing .imm-pw-dot {
-    animation: imm-pw-slide 1.4s ease-in forwards;
-    animation-delay: calc(var(--i) * 30ms);
+    opacity: 0;
+    animation:
+        imm-pw-drop 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) forwards,
+        imm-pw-roll 1.05s cubic-bezier(0.55, 0, 0.85, 0.5) forwards,
+        imm-pw-fade 1.05s linear forwards;
+    animation-delay:
+        calc((9 - var(--i)) * 12ms),
+        calc(0.36s + (9 - var(--i)) * 28ms),
+        calc(0.36s + (9 - var(--i)) * 28ms);
 }
 
-@keyframes imm-pw-slide {
-    0% { transform: translate(0, 0); opacity: 1; }
-    22% { transform: translate(0, var(--drop)); }
-    75% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
-    100% { transform: translate(calc(var(--dx) + 14px), calc(var(--dy) + 46px)); opacity: 0; }
+@keyframes imm-pw-drop {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(var(--drop)); opacity: 1; }
+}
+
+@keyframes imm-pw-roll {
+    to { translate: var(--dx) var(--dy); }
+}
+
+@keyframes imm-pw-fade {
+    0%, 78% { opacity: 1; }
+    100% { opacity: 0; }
 }
 
 .imm-login-error {
