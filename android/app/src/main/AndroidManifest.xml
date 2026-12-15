@@ -96,6 +96,11 @@
             android:launchMode="singleTask"
             android:taskAffinity="online.cogaudioministry.app.alarm" />
 
+        <!-- "Update needed", instead of the site while the site has a newer app (update/UpdateCheck.kt). -->
+        <activity
+            android:name=".screen.UpdateActivity"
+            android:exported="false" />
+
         <!-- Shows the site's phone messages under this app's name. The browser calls it, so it must be exported; it only answers the browser that runs the site. -->
         <service
             android:name="com.google.androidbrowserhelper.trusted.DelegationService"
