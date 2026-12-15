@@ -35,6 +35,7 @@
         @vite(['resources/css/app.css', 'resources/css/immersive.css', 'resources/js/app.js'])
 
         <style>[x-cloak] { display: none !important; }</style>
+        <x-app-version-check />
     </head>
     <body class="imm-body font-sans antialiased">
         <x-site.page-progress />
