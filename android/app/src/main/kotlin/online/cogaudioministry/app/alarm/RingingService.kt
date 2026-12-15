@@ -19,6 +19,7 @@ import online.cogaudioministry.app.Words
 import online.cogaudioministry.app.duty.AlarmTimes
 import online.cogaudioministry.app.duty.Duty
 import online.cogaudioministry.app.duty.DutyAlarm
+import online.cogaudioministry.app.duty.RingStyle
 import java.time.Instant
 import kotlin.concurrent.thread
 
@@ -93,6 +94,11 @@ class RingingService : Service() {
     }
 
     private fun ring(more: Ringing) {
+        // The member picked the gentle way: one pop-up like a text message, nothing that keeps ringing.
+        if (alarm.style == RingStyle.MESSAGE) {
+            message(more)
+            return settle()
+        }
         val ringing = (now as? Ringing.Duties)?.duties.orEmpty()
         show(if (more is Ringing.Duties) Ringing.Duties((more.duties + ringing).distinctBy { it.id }.sortedBy { it.start }) else more)
         Awake.hold(this, RING_FOR_MILLIS + 10_000)
@@ -184,6 +190,32 @@ class RingingService : Service() {
         return builder.build()
     }
 
+    /** A pop-up with the phone's notification sound, once. Follows silent mode and Do Not Disturb, and stays in the list until tapped. */
+    private fun message(ringing: Ringing) {
+        val words = Words(this)
+        messageChannel(this)
+        val lines = words.lines(ringing)
+        val open = packageManager.getLaunchIntentForPackage(packageName)
+            ?.let { PendingIntent.getActivity(this, MESSAGE_ID, it, PendingIntent.FLAG_IMMUTABLE) }
+        val builder = NotificationCompat.Builder(this, MESSAGE_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setContentTitle(lines.first().title)
+            .setContentText(lines.first().detail)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    lines.flatMapIndexed { index, line -> listOf(if (index == 0) "" else line.title, line.detail, line.shortPlace) }
+                        .filter { it.isNotEmpty() }.joinToString("\n"),
+                ),
+            )
+        if (open != null) builder.setContentIntent(open)
+        // Without the notifications permission Android drops it quietly; the alarm screen says notifications are off.
+        getSystemService(NotificationManager::class.java).notify(MESSAGE_ID, builder.build())
+    }
+
     private fun channel(id: String, name: String, importance: Int) = getSystemService(NotificationManager::class.java)
         .createNotificationChannel(NotificationChannel(id, name, importance).apply { setSound(null, null) })
 
@@ -191,6 +223,8 @@ class RingingService : Service() {
 
     companion object {
         const val RINGING_CHANNEL = "duty-alarm"
+        const val MESSAGE_CHANNEL = "duty-message"
+        private const val MESSAGE_ID = 3
         private const val ASKING_CHANNEL = "duty-alarm-asking"
         private const val TAG = "CogAudioAlarm"
         private const val RINGING_ID = 1
@@ -223,6 +257,14 @@ class RingingService : Service() {
             .putExtra(UNTIL, until.toEpochMilli())
 
         fun test(context: Context): Intent = intent(context, TEST)
+
+        /**
+         * The channel of the message pop-ups: high importance, so it pops up, with the phone's default notification sound. Android keeps the
+         * member's own changes (sound, vibration) when this runs again. The alarm screen opens its settings for "Change the sound".
+         */
+        fun messageChannel(context: Context) = context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(MESSAGE_CHANNEL, Words(context).text(R.string.message_channel), NotificationManager.IMPORTANCE_HIGH),
+        )
 
         fun stop(context: Context): Intent = intent(context, STOP)
 
