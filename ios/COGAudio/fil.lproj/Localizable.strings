@@ -37,3 +37,19 @@
 "Message" = "Message";
 "A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows." = "Maikling pop-up, parang text. Isang beses tutunog ang notification sound mo. Kapag naka-silent o naka-Focus, lalabas lang ito.";
 "Full screen. Rings until you stop it, also on silent." = "Buong screen. Tutunog hanggang patayin mo, kahit naka-silent.";
+
+/* Church arrival alerts (Arrivals) */
+"Church arrival alerts" = "Church arrival alerts";
+"A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first." = "Maikling pagbati pagdating mo sa isa sa mga church natin. I-on muna ito sa Settings sa website.";
+"Open Settings" = "Buksan ang Settings";
+"Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location." = "Payagan ang location para malaman ng phone mo kapag dumating ka sa church. Ang phone mo mismo ang tumitingin nito; hindi kailanman nakukuha ng website ang location mo.";
+"Allow location" = "Payagan ang location";
+"Choose \"Change to Always Allow\" so it also works while the app is closed." = "Piliin ang \"Change to Always Allow\" para gumana rin ito kahit sarado ang app.";
+"Allow all the time" = "Allow all the time";
+"In Settings, set Location to \"Always\" for this app so it also works while the app is closed." = "Sa Settings, gawing \"Always\" ang Location ng app na ito para gumana rin ito kahit sarado ang app.";
+"Allow notifications so the welcome can show." = "Payagan ang notifications para lumabas ang pagbati.";
+"Allow notifications" = "Payagan ang notifications";
+"Notifications are off for this app. Turn them on in Settings so the welcome can show." = "Naka-off ang notifications ng app na ito. I-on ito sa Settings para lumabas ang pagbati.";
+"Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website." = "Handa na. Magsisimulang bantayan ng phone mo ang mga church natin sa susunod na makuha nito ang arrival alerts mo mula sa website.";
+"On. You get a short welcome when you arrive at one of our churches." = "Naka-on. Makakatanggap ka ng maikling pagbati pagdating mo sa isa sa mga church natin.";
+"This iPhone cannot watch for arrivals." = "Hindi kayang bantayan ng iPhone na ito ang pagdating.";
