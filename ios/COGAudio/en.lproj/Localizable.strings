@@ -37,3 +37,19 @@
 "Message" = "Message";
 "A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows." = "A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows.";
 "Full screen. Rings until you stop it, also on silent." = "Full screen. Rings until you stop it, also on silent.";
+
+/* Church arrival alerts (Arrivals) */
+"Church arrival alerts" = "Church arrival alerts";
+"A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first." = "A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first.";
+"Open Settings" = "Open Settings";
+"Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location." = "Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location.";
+"Allow location" = "Allow location";
+"Choose \"Change to Always Allow\" so it also works while the app is closed." = "Choose \"Change to Always Allow\" so it also works while the app is closed.";
+"Allow all the time" = "Allow all the time";
+"In Settings, set Location to \"Always\" for this app so it also works while the app is closed." = "In Settings, set Location to \"Always\" for this app so it also works while the app is closed.";
+"Allow notifications so the welcome can show." = "Allow notifications so the welcome can show.";
+"Allow notifications" = "Allow notifications";
+"Notifications are off for this app. Turn them on in Settings so the welcome can show." = "Notifications are off for this app. Turn them on in Settings so the welcome can show.";
+"Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website." = "Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website.";
+"On. You get a short welcome when you arrive at one of our churches." = "On. You get a short welcome when you arrive at one of our churches.";
+"This iPhone cannot watch for arrivals." = "This iPhone cannot watch for arrivals.";
