@@ -4,6 +4,7 @@ import UIKit
 /// The duty alarm screen (a sheet over the site). Words: en.lproj and fil.lproj Localizable.strings.
 struct AlarmScreen: View {
     @ObservedObject var alarm: DutyAlarm
+    @ObservedObject var arrivals: Arrivals
     /// Closes this sheet and opens a page of the site in the web view.
     let openOnSite: (URL) -> Void
 
@@ -46,6 +47,9 @@ struct AlarmScreen: View {
         .onAppear {
             early = alarm.state.early
             style = alarm.state.style
+        }
+        .task {
+            await arrivals.refresh()
         }
         .onChange(of: early) { _, value in
             Task { await alarm.setEarly(value) }
@@ -152,6 +156,65 @@ struct AlarmScreen: View {
                     .font(.footnote)
                     .accessibilityIdentifier("alarm-test-status")
             }
+        }
+
+        if alarm.state.on {
+            arrivalParts
+        }
+    }
+
+    /// Church arrival alerts (Arrivals): one line on where they stand, and the one button that moves them on.
+    @ViewBuilder
+    private var arrivalParts: some View {
+        Section {
+            Text(arrivalText)
+                .accessibilityIdentifier("arrival-state")
+            if let button = arrivalButton {
+                Button(button) {
+                    if arrivals.step == .siteOff {
+                        openOnSite(Site.arrivalPage)
+                    } else {
+                        arrivals.allow { openURL($0) }
+                    }
+                }
+                .frame(minHeight: 44)
+            }
+        } header: {
+            Text("Church arrival alerts")
+        }
+    }
+
+    private var arrivalText: LocalizedStringKey {
+        switch arrivals.step {
+        case .siteOff:
+            return "A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first."
+        case .needLocation:
+            return "Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location."
+        case .needAlways:
+            return "Choose \"Change to Always Allow\" so it also works while the app is closed."
+        case .locationInSettings:
+            return "In Settings, set Location to \"Always\" for this app so it also works while the app is closed."
+        case .needNotifications:
+            return "Allow notifications so the welcome can show."
+        case .notificationsInSettings:
+            return "Notifications are off for this app. Turn them on in Settings so the welcome can show."
+        case .waiting:
+            return "Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website."
+        case .on:
+            return "On. You get a short welcome when you arrive at one of our churches."
+        case .unavailable:
+            return "This iPhone cannot watch for arrivals."
+        }
+    }
+
+    private var arrivalButton: LocalizedStringKey? {
+        switch arrivals.step {
+        case .siteOff: return "Open Settings"
+        case .needLocation: return "Allow location"
+        case .needAlways: return "Allow all the time"
+        case .needNotifications: return "Allow notifications"
+        case .locationInSettings, .notificationsInSettings: return "Open settings"
+        case .waiting, .on, .unavailable: return nil
         }
     }
 

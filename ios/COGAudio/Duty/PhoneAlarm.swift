@@ -205,9 +205,12 @@ private enum Messages {
     }
 }
 
-/// Shows a duty message as a banner with its sound also while the app is open (iOS hides it otherwise), for example the test.
+/// Shows a duty message or a church welcome as a banner with its sound also while the app is open (iOS hides it otherwise),
+/// for example the test. A tap on a church welcome with a page opens that page.
 final class MessageShower: NSObject, UNUserNotificationCenterDelegate {
     static let shared = MessageShower()
+    /// A church welcome's page (Arrivals), in the notification's userInfo.
+    static let arrivalLinkKey = "arrival-link"
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -215,5 +218,18 @@ final class MessageShower: NSObject, UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         completionHandler([.banner, .list, .sound])
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        if let text = response.notification.request.content.userInfo[MessageShower.arrivalLinkKey] as? String, let url = URL(string: text) {
+            Task { @MainActor in
+                Arrivals.shared.linkToOpen = url
+            }
+        }
+        completionHandler()
     }
 }
