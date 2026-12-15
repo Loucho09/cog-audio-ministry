@@ -80,7 +80,8 @@ it('gives the homepage a search title, Organization and WebSite data, and links 
 
     $graph = collect(jsonLd($html)[0]['@graph'])->keyBy('@type');
     expect($graph['WebSite']['url'])->toBe(route('home'))
-        ->and($graph['WebSite']['alternateName'])->toContain('COG Audio')
+        ->and($graph['WebSite']['alternateName'])->toContain('COG Audio', 'CogAudio', 'COG Audio Dasmariñas')
+        ->and($graph['Organization']['alternateName'])->toContain('CogAudio', 'COG Audio Dasmariñas')
         ->and($graph['Organization']['name'])->toBe(config('ministry.name'))
         ->and(collect($graph['Organization']['subOrganization'])->pluck('name')->sort()->values()->all())
         ->toBe(['COG Dasmariñas', 'COG Jabez', 'COG Silang', 'COG Trece']);
