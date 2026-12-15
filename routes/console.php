@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ChurchArrival;
 use App\Models\GalleryImage;
 use App\Support\GalleryThumbnail;
 use Illuminate\Foundation\Inspiring;
@@ -34,3 +35,6 @@ Schedule::command('members:check-quiet')->monthlyOn(1, '09:00')->withoutOverlapp
 
 // Thank-you at 10, 25 and 50 services served, once each.
 Schedule::command('duty:milestones')->dailyAt('18:00')->withoutOverlapping();
+
+// Church arrival times older than 90 days are removed (brain/Features/arrival-alerts.md).
+Schedule::command('model:prune', ['--model' => [ChurchArrival::class]])->dailyAt('03:30')->withoutOverlapping();

@@ -198,6 +198,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     protected function casts(): array
     {
         return [
+            'arrival_alerts' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
