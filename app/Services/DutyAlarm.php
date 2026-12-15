@@ -195,6 +195,19 @@ class DutyAlarm
         ];
     }
 
+    /**
+     * The member of a connected phone, for the app's other phone features (arrival alerts).
+     *
+     * @throws UnknownAlarmPhone
+     */
+    public function userOf(#[SensitiveParameter] string $key): User
+    {
+        $phone = $this->connected($key);
+        $this->seen($phone);
+
+        return $phone->user;
+    }
+
     private function connected(#[SensitiveParameter] string $key): AlarmPhone
     {
         return AlarmPhone::query()->where('key_hash', $this->hash($key))->with('user')->first() ?? throw new UnknownAlarmPhone;

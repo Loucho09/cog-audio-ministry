@@ -55,4 +55,13 @@ class SettingsController extends Controller
         return redirect()->to(route('profile.edit').'#facebook')
             ->with('facebook_status', $url === null ? 'cleared' : 'saved');
     }
+
+    /** Church arrival alerts on or off (brain/Features/arrival-alerts.md). Off also stops the app's welcomes at once. */
+    public function updateArrivalAlerts(Request $request): RedirectResponse
+    {
+        $on = $request->boolean('on');
+        $request->user()->forceFill(['arrival_alerts' => $on])->save();
+
+        return redirect()->to(route('settings.edit').'#arrival')->with('arrival_status', $on ? 'on' : 'off');
+    }
 }
