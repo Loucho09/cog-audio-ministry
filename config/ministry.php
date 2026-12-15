@@ -150,6 +150,8 @@ return [
         // Where members download the app (https only), and the versionCode of that file. Empty = no install steps and no "newer version".
         'download_url' => env('ANDROID_DOWNLOAD_URL'),
         'version' => env('ANDROID_VERSION', 0),
+        // The versionName of that file (like "0.3"), shown to members on Settings > The COG Audio app. Empty = no version line.
+        'version_name' => env('ANDROID_VERSION_NAME'),
     ],
 
     // The COG Audio iPhone app (App\Support\IphoneApp). Its web view's user agent contains "COGAudioApp-iOS/"; it catches cogaudio:// links.
