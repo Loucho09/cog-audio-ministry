@@ -103,6 +103,12 @@
         </div>
     </form>
 
+    {{-- Get or update the COG Audio app (Settings > The COG Audio app). --}}
+    <section data-enter aria-labelledby="app-card-heading" class="ov-card ov-half" data-settings-app-card>
+        <h2 id="app-card-heading" class="ov-title">{{ __('settings.app.card_heading') }}</h2>
+        <p class="ov-note ac-hint">{{ __('settings.app.card_hint') }}</p>
+        <p><a href="{{ route('settings.app') }}" class="ov-btn ov-btn-main">{{ __('settings.app.card_link') }}</a></p>
+    </section>
     <x-phone-push variant="settings" />
     <x-duty-alarm />
     {{-- Phone and Facebook moved to Profile; old links still find them from here. --}}
