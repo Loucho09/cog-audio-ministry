@@ -16,8 +16,9 @@ struct SiteView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
-        // Lets the site tell the iPhone app apart from Safari (App\Support\IphoneApp::isApp).
-        config.applicationNameForUserAgent = "Mobile/15E148 COGAudioApp-iOS/1"
+        // Lets the site tell the iPhone app apart from Safari (App\Support\IphoneApp::isApp), and which build it is, for its update prompts.
+        let build = Int((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "") ?? 1
+        config.applicationNameForUserAgent = "Mobile/15E148 COGAudioApp-iOS/\(build)"
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
@@ -33,7 +34,8 @@ struct SiteView: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        private static let openOutside: Set<String> = ["http", "https", "mailto", "tel"]
+        // itms-services: the site's "Update now" installs the new build (Admin > App versions).
+        private static let openOutside: Set<String> = ["http", "https", "mailto", "tel", "itms-services"]
 
         private let onAppLink: @MainActor (URL) -> Void
         private let onSignOut: @MainActor () -> Void
