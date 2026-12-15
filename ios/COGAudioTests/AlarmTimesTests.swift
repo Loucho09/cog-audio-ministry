@@ -111,3 +111,14 @@ final class PairingTests: XCTestCase {
         XCTAssertTrue(Pairing.isAlarmLink(URL(string: "cogaudio://alarm")!))
     }
 }
+
+final class RingStyleTests: XCTestCase {
+    func testPhonesThatNeverPickedKeepTheFullAlarm() {
+        XCTAssertEqual(RingStyle.standard, .alarm)
+    }
+
+    /// PhoneStore saves the raw value; renaming one would quietly turn a member's choice back to the default.
+    func testSavedValuesStayTheSame() {
+        XCTAssertEqual(RingStyle.allCases.map(\.rawValue), ["alarm", "message"])
+    }
+}

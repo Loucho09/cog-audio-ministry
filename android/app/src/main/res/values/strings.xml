@@ -10,6 +10,13 @@
     <string name="early_two_hours">2 hours</string>
     <string name="early_one_hour">1 hour</string>
     <string name="early_half_hour">30 minutes</string>
+    <string name="style_title">How it rings</string>
+    <string name="style_alarm">Alarm: full screen, rings until you stop it</string>
+    <string name="style_message">Message: a short pop-up, like a text</string>
+    <string name="style_alarm_hint">Rings even when your phone is on silent.</string>
+    <string name="style_message_hint">Uses your notification sound once. On silent or Do Not Disturb it only shows, with no sound.</string>
+    <string name="change_sound">Change the sound</string>
+    <string name="message_channel">Duty messages</string>
     <string name="next_title">Next alarm</string>
     <string name="next_none">No alarm set. When you accept a duty, its alarm shows here.</string>
     <string name="next_unknown">We could not get your duties yet. The app tries again when there is internet.</string>

@@ -1,11 +1,14 @@
 import Foundation
 import SwiftUI
+import UserNotifications
 #if canImport(AlarmKit)
 import AlarmKit
 #endif
 
 /// The phone's alarms, through Apple's AlarmKit (iOS 26 and later). Below iOS 26 it does nothing and `isSupported` is false.
 /// Rings on silent and on the lock screen with a Stop button. No Snooze yet (see ios/README.md).
+/// With the message style (PhoneStore.style) it sets a plain notification per ring instead: a pop-up with the notification sound once,
+/// which follows silent mode and Focus.
 @MainActor
 final class PhoneAlarm {
     enum Result {
@@ -36,7 +39,9 @@ final class PhoneAlarm {
     /// Cancels the alarms set before and sets one per ring. Does nothing when the rings did not change.
     func replace(with rings: [Ring], fallbackTitle: String) async -> Result {
         let wanted = Array(rings.prefix(PhoneAlarm.most))
-        let summary = wanted.map { "\(Int($0.at.timeIntervalSince1970))|\($0.title)" }.joined(separator: "\n")
+        let style = store.style
+        // The alarm style keeps the summary it always had, so phones that never pick Message see no change at all.
+        let summary = (style == .message ? "message\n" : "") + wanted.map { "\(Int($0.at.timeIntervalSince1970))|\($0.title)" }.joined(separator: "\n")
         if summary == (store.alarmsSet ?? "") && wanted.isEmpty == store.alarmIds.isEmpty {
             return .set
         }
@@ -44,6 +49,20 @@ final class PhoneAlarm {
         await cancelAll()
         if wanted.isEmpty {
             return .set
+        }
+
+        if style == .message {
+            guard await Messages.allowed() else { return .refused }
+            store.messagesSet = true
+            var failed = false
+            for (index, ring) in wanted.enumerated() {
+                let title = ring.title.isEmpty ? fallbackTitle : ring.title
+                if !(await Messages.schedule(at: ring.at, title: title, id: Messages.prefix + String(index))) {
+                    failed = true
+                }
+            }
+            store.alarmsSet = failed ? nil : summary
+            return failed ? .failed : .set
         }
 
         #if canImport(AlarmKit)
@@ -72,6 +91,11 @@ final class PhoneAlarm {
         let ids = store.alarmIds
         store.alarmIds = []
         store.alarmsSet = nil
+        // Only phones that used the message style touch notifications here.
+        if store.messagesSet {
+            await Messages.cancelAll()
+            store.messagesSet = false
+        }
 
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
@@ -84,6 +108,11 @@ final class PhoneAlarm {
 
     /// One alarm in `seconds`, not kept with the duty alarms.
     func test(in seconds: TimeInterval, title: String) async -> Result {
+        if store.style == .message {
+            guard await Messages.allowed() else { return .refused }
+            store.messagesSet = true
+            return await Messages.schedule(at: Date().addingTimeInterval(seconds), title: title, id: Messages.prefix + "test") ? .set : .failed
+        }
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             guard await Kit.allowed() else { return .refused }
@@ -143,3 +172,48 @@ private enum Kit {
 @available(iOS 26.0, *)
 struct DutyAlarmData: AlarmMetadata {}
 #endif
+
+/// The message style: plain local notifications, one per ring. Works on every iOS version; ids start with `prefix`.
+private enum Messages {
+    static let prefix = "duty-message-"
+
+    /// Asks once; later calls answer at once with the member's choice.
+    static func allowed() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+
+    static func schedule(at date: Date, title: String, id: String) async -> Bool {
+        // Set here, not at launch, so the alarm style never involves notifications.
+        await MainActor.run { UNUserNotificationCenter.current().delegate = MessageShower.shared }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.sound = .default
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    static func cancelAll() async {
+        let center = UNUserNotificationCenter.current()
+        let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+}
+
+/// Shows a duty message as a banner with its sound also while the app is open (iOS hides it otherwise), for example the test.
+final class MessageShower: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = MessageShower()
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound])
+    }
+}

@@ -19,6 +19,7 @@ data class AlarmState(
     val on: Boolean,
     val step: Step,
     val early: Early,
+    val style: RingStyle,
     val next: Ring?,
     /** False while the phone never got an answer from the site. */
     val hasDuties: Boolean,
@@ -65,6 +66,7 @@ class DutyAlarm private constructor(private val context: Context) {
             else -> AlarmState.Step.NONE
         },
         early = store.early,
+        style = store.style,
         next = times().next(Instant.now()),
         hasDuties = store.list != null,
         newVersion = isNewer(store.list?.latestVersion ?: 0, ownVersion),
@@ -175,6 +177,15 @@ class DutyAlarm private constructor(private val context: Context) {
         store.early = early
         rearm()
     }
+
+    /** Only how it looks and sounds changes; the times stay, so the phone's alarm stays as it is. */
+    @Synchronized
+    fun ringAs(style: RingStyle) {
+        store.style = style
+        changed()
+    }
+
+    val style: RingStyle get() = store.style
 
     @Synchronized
     fun snooze(duties: List<Duty>) {
