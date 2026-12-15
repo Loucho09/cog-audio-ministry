@@ -37,6 +37,19 @@
     <string name="new_version">May mas bagong version ang app na ito.</string>
     <string name="new_version_get">Kunin ang bagong version</string>
 
+    <!-- Update needed -->
+    <string name="update_title">Kailangang i-update</string>
+    <string name="update_about">May bagong version ng COG Audio app. I-download at i-install ito para patuloy na magamit ang app.</string>
+    <string name="update_versions">Sa phone na ito: %1$s · Bago: %2$s</string>
+    <string name="update_this_phone">Sa phone na ito: %1$s</string>
+    <string name="update_alarm">Tutunog pa rin ang duty alarm habang nag-a-update ka.</string>
+    <string name="update_download">I-download ang bagong version</string>
+    <string name="update_check">Na-install ko na, i-check ulit</string>
+    <string name="update_checking">Chine-check…</string>
+    <string name="update_still_old">Luma pa rin ang version sa phone na ito. I-install muna ang bago, saka i-check ulit.</string>
+    <string name="update_offline">Hindi namin ma-check. Tingnan ang internet mo at subukan ulit.</string>
+    <string name="update_cant_open">Hindi nabuksan ang download. Subukan ulit mamaya.</string>
+
     <string name="ringing_duty">Duty: %1$s</string>
     <string name="ringing_arrive">Dumating nang %1$s</string>
     <string name="ringing_stop">Ihinto</string>

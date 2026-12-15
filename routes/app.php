@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlarmPhoneController;
+use App\Http\Controllers\AppVersionController;
 use App\Http\Controllers\ArrivalPhoneController;
 use App\Http\Controllers\AssetLinksController;
 use App\Http\Middleware\NeverStore;
@@ -17,6 +18,8 @@ Route::middleware(NeverStore::class)->prefix('app')->name('app.')->group(functio
     // Church arrival alerts (brain/Features/arrival-alerts.md).
     Route::get('/arrival-areas', [ArrivalPhoneController::class, 'areas'])->middleware('throttle:app-phone')->name('arrival.areas');
     Route::post('/arrivals', [ArrivalPhoneController::class, 'arrived'])->middleware('throttle:app-phone')->name('arrival.store');
+    // Newest app, asked by the app on opening: an older one shows "Update needed" (brain/Features/android-app.md).
+    Route::get('/version', AppVersionController::class)->middleware('throttle:app-version')->name('version');
     Route::delete('/phone', [AlarmPhoneController::class, 'destroy'])->middleware('throttle:app-phone')->name('phone.destroy');
 });
 

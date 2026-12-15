@@ -142,6 +142,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(600)->by('app-phone-ip:'.$request->ip()),
         ]);
 
+        // App version check (no key): every phone asks on opening, and a whole church can share one IP.
+        RateLimiter::for('app-version', fn (Request $request) => Limit::perMinute(300)->by('app-version:'.$request->ip()));
+
         // Bell data for the member navbar only (never runs for guests or public pages).
         View::composer('components.notification-bell', function ($view) {
             $user = auth()->user();

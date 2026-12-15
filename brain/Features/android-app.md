@@ -208,6 +208,7 @@ Built and reviewed on `feature/android-app`. Decisions: [[android-app-decisions]
 - `ANDROID_DOWNLOAD_URL`: https only.
 - `ANDROID_VERSION`: the app's versionCode.
 - `/app/duties` also gives `latest_version` (0 unless both are valid). The app shows "There is a newer version" and a button to the site's Settings.
+- `GET /app/version` (public, no key, `throttle:app-version` 300/min per IP) gives `{version, name, download_url}`, version 0 unless both are valid. From 0.4 on, the app asks it on opening: when its own versionCode is lower, it shows "Update needed" (screen/UpdateActivity) instead of the site, with a button to `download_url`. The duty alarm still rings meanwhile. Lowering `ANDROID_VERSION` takes the screen away on the next check.
 
 **App**
 - Ringing screen: time big, service, duties, "Arrive by", then the place in at most 2 lines. Duties at the same start and service are shown once. Stop is always on screen.
