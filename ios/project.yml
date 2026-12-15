@@ -33,11 +33,14 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSAlarmKitUsageDescription: COG Audio rings an alarm before your duty, also when the phone is on silent.
+        # Church arrival alerts (Arrival/Arrivals.swift): region monitoring only, no "location" background mode.
+        NSLocationWhenInUseUsageDescription: COG Audio can show a short welcome when you arrive at one of our churches. Your phone checks this by itself; the website never gets your location.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Choose Always so the church welcome also works while the app is closed. Your phone checks this by itself; the website never gets your location.
         ITSAppUsesNonExemptEncryption: false
         # Background refresh of the duty alarm times (BackgroundRefresh in COGAudioApp.swift).
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [online.cogaudioministry.app.refresh]
-  # Unit tests of the time rules and the connect secret. Compiles those two files itself: no app needed to run them.
+  # Unit tests of the time rules, the connect secret and the arrival answers. Compiles those files itself: no app needed to run them.
   COGAudioTests:
     type: bundle.unit-test
     platform: iOS
@@ -45,6 +48,7 @@ targets:
       - COGAudioTests
       - path: COGAudio/Duty/AlarmTimes.swift
       - path: COGAudio/Duty/Pairing.swift
+      - path: COGAudio/Arrival/ArrivalAreas.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: online.cogaudioministry.app.tests

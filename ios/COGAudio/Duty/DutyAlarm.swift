@@ -183,6 +183,7 @@ final class DutyAlarm: ObservableObject {
         step = .idle
         update()
         await phone.cancelAll()
+        Arrivals.shared.stop()
         update()
     }
 
