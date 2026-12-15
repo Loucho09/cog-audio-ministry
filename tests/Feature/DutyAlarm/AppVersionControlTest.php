@@ -109,5 +109,7 @@ test('a branch admin does not see App versions', function () {
 test('the update prompt is on member pages and does nothing outside the apps', function () {
     $this->actingAs(alarmMember())->get(route('settings.edit'))->assertOk()
         ->assertSee('data-update-check', false)
-        ->assertSee("searchParams.get('cog_app_version')", false);
+        ->assertSee("searchParams.get('cog_app_version')", false)
+        ->assertSee('android-app:\/\/online.cogaudioministry.app', false)
+        ->assertSee("sessionStorage.setItem('cog-app-version', '3')", false);
 });
