@@ -77,4 +77,45 @@ return [
     'saving' => 'Saving…',
     'saved' => 'Settings saved.',
     'theme_saved' => 'Theme saved to your account.',
+
+    // Settings > The COG Audio app (resources/views/settings/app.blade.php) and its card on the settings page.
+    'app' => [
+        'card_heading' => 'The COG Audio app',
+        'card_hint' => 'Get the app on your phone, or update it to the newest version.',
+        'card_link' => 'Get or update the app',
+        'title' => 'The COG Audio app',
+        'lead' => 'Your duties, schedule and duty alarm on your phone. This page always has the newest version.',
+        'back' => 'Back to settings',
+        'newest' => 'Newest version: :version',
+        'android' => [
+            'heading' => 'Android',
+            'button' => 'Download the newest app',
+            'steps' => [
+                'download' => 'Tap "Download the newest app", then open the file.',
+                'allow' => 'If your phone asks, allow your browser to install apps.',
+                'open' => 'Open COG Audio. If you already had it, you stay signed in and your alarm stays on.',
+            ],
+            'soon' => 'The Android app is not ready to download yet. Please check this page again later.',
+        ],
+        'iphone' => [
+            'heading' => 'iPhone',
+            'button' => 'Install the newest app',
+            'registered' => 'Only iPhones registered by the ministry can install the app. Ask your branch admin to register your iPhone first.',
+            'steps' => [
+                'safari' => 'Open this page in Safari.',
+                'install' => 'Tap "Install the newest app", then tap Install.',
+                'open' => 'Open COG Audio from your home screen.',
+            ],
+            'home_screen' => [
+                'safari' => 'Open this page in Safari.',
+                'share' => 'Tap the Share button, then "Add to Home Screen".',
+                'open' => 'Open COG Audio from your home screen and sign in.',
+            ],
+        ],
+        'updates' => [
+            'heading' => 'Staying up to date',
+            'app' => 'When there is a newer version, the app tells you. Come back to this page and download it again.',
+            'install_over' => 'The new version installs over the old one, so you do not need to remove anything first.',
+        ],
+    ],
 ];
