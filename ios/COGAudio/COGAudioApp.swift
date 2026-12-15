@@ -1,11 +1,16 @@
 import BackgroundTasks
 import SwiftUI
+import UserNotifications
 
 /// The site full screen. The duty alarm screen opens from the site (`cogaudio://alarm`, Settings > Duty alarm).
 @main
 struct COGAudioApp: App {
     init() {
         BackgroundRefresh.register()
+        // Only members who picked the message style: shows the pop-up also while the app is open.
+        if PhoneStore().style == .message {
+            UNUserNotificationCenter.current().delegate = MessageShower.shared
+        }
     }
 
     var body: some Scene {

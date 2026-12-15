@@ -32,6 +32,7 @@ import online.cogaudioministry.app.duty.Early
 import online.cogaudioministry.app.duty.PhoneAlarm
 import online.cogaudioministry.app.duty.RefreshWorker
 import online.cogaudioministry.app.duty.Ring
+import online.cogaudioministry.app.duty.RingStyle
 import java.time.Instant
 import java.time.ZoneId
 
@@ -59,6 +60,18 @@ class AlarmActivity : Activity() {
             // Side by side does not fit with large letters.
             if (resources.configuration.fontScale > 1.15f) stack()
             setOnCheckedChangeListener { _, id -> EARLY[id]?.takeIf { it != alarm.state().early }?.let(alarm::ringEarly) }
+        }
+        findViewById<RadioGroup>(R.id.style).setOnCheckedChangeListener { _, id ->
+            STYLE[id]?.takeIf { it != alarm.state().style }?.let(alarm::ringAs)
+        }
+        findViewById<View>(R.id.change_sound).setOnClickListener {
+            RingingService.messageChannel(this)
+            openFirst(
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, RingingService.MESSAGE_CHANNEL),
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+            )
         }
         findViewById<View>(R.id.test).setOnClickListener {
             PhoneAlarm(this).setTest(Instant.now().plusSeconds(TEST_SECONDS))
@@ -113,6 +126,10 @@ class AlarmActivity : Activity() {
         }
         findViewById<View>(R.id.when_on).visibility = if (state.on) View.VISIBLE else View.GONE
         findViewById<RadioGroup>(R.id.early).check(EARLY.entries.first { it.value == state.early }.key)
+        findViewById<RadioGroup>(R.id.style).check(STYLE.entries.first { it.value == state.style }.key)
+        val message = state.style == RingStyle.MESSAGE
+        findViewById<TextView>(R.id.style_hint).setText(if (message) R.string.style_message_hint else R.string.style_alarm_hint)
+        findViewById<View>(R.id.change_sound).visibility = if (message) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.next_time).text =
             state.next?.let(words::time) ?: getString(if (state.hasDuties) R.string.next_none else R.string.next_unknown)
         findViewById<TextView>(R.id.next_duties).showOrHide(
@@ -161,26 +178,28 @@ class AlarmActivity : Activity() {
 
     private fun notices(state: AlarmState): List<Notice> = buildList {
         if (state.on) {
-            if (getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
+            // The alarm volume only matters for the full alarm; a message uses the notification sound and silent mode on purpose.
+            if (state.style == RingStyle.ALARM && getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
                 add(Notice(R.string.missing_volume, R.string.missing_volume_fix, listOf(Intent(Settings.ACTION_SOUND_SETTINGS), Intent(Settings.ACTION_SETTINGS))))
             }
-            missing().mapTo(this) { (text, settings) -> Notice(text, R.string.missing_fix, listOf(settings, appSettings())) }
+            missing(state.style).mapTo(this) { (text, settings) -> Notice(text, R.string.missing_fix, listOf(settings, appSettings())) }
         }
         if (state.newVersion) {
             add(Notice(R.string.new_version, R.string.new_version_get, listOf(SiteActivity.open(this@AlarmActivity, alarm.downloadPage))))
         }
     }
 
-    private fun missing(): List<Pair<Int, Intent>> = buildList {
+    private fun missing(style: RingStyle): List<Pair<Int, Intent>> = buildList {
         val notices = getSystemService(NotificationManager::class.java)
-        val channelOff = notices.getNotificationChannel(RingingService.RINGING_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+        val channel = if (style == RingStyle.MESSAGE) RingingService.MESSAGE_CHANNEL else RingingService.RINGING_CHANNEL
+        val channelOff = notices.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE
         if (!notices.areNotificationsEnabled() || channelOff) {
             add(R.string.missing_notifications to Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) {
             add(R.string.missing_alarms to Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, thisApp()))
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !notices.canUseFullScreenIntent()) {
+        if (style == RingStyle.ALARM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !notices.canUseFullScreenIntent()) {
             add(R.string.missing_full_screen to Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, thisApp()))
         }
     }
@@ -212,6 +231,7 @@ class AlarmActivity : Activity() {
     private companion object {
         const val ASK_NOTIFICATIONS = 1
         const val TEST_SECONDS = 10L
+        val STYLE = mapOf(R.id.style_alarm to RingStyle.ALARM, R.id.style_message to RingStyle.MESSAGE)
         val EARLY = mapOf(R.id.early_two_hours to Early.TWO_HOURS, R.id.early_one_hour to Early.ONE_HOUR, R.id.early_half_hour to Early.HALF_HOUR)
     }
 }

@@ -7,6 +7,13 @@
     <string name="early_two_hours">2 oras</string>
     <string name="early_one_hour">1 oras</string>
     <string name="early_half_hour">30 minuto</string>
+    <string name="style_title">Paano tumunog</string>
+    <string name="style_alarm">Alarm: buong screen, tutunog hanggang patayin mo</string>
+    <string name="style_message">Message: maikling pop-up, parang text</string>
+    <string name="style_alarm_hint">Tutunog kahit naka-silent ang phone mo.</string>
+    <string name="style_message_hint">Isang beses tutunog ang notification sound mo. Kapag naka-silent o Do Not Disturb, lalabas lang ito nang walang tunog.</string>
+    <string name="change_sound">Palitan ang tunog</string>
+    <string name="message_channel">Mga message ng duty</string>
     <string name="next_title">Susunod na alarm</string>
     <string name="next_none">Walang naka-set na alarm. Kapag tumanggap ka ng duty, makikita rito ang alarm nito.</string>
     <string name="next_unknown">Hindi pa nakuha ang mga duty mo. Susubukan ulit ng app kapag may internet.</string>

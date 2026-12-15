@@ -15,6 +15,17 @@ enum class Early(val minutes: Long) {
     }
 }
 
+/** How a duty rings: the full alarm (the default, as before), or a short message pop-up that follows the phone's sound settings. */
+enum class RingStyle {
+    ALARM,
+    MESSAGE,
+    ;
+
+    companion object {
+        val DEFAULT = ALARM
+    }
+}
+
 /** One moment the phone rings, and for what. */
 data class Ring(val at: Instant, val duties: List<Duty>)
 
