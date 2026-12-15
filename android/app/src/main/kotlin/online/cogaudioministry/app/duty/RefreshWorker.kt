@@ -12,13 +12,24 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import online.cogaudioministry.app.arrival.Arrivals
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /** Gets new duties in the background, when there is internet. */
 class RefreshWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
-    override fun doWork(): Result = when {
-        DutyAlarm.of(applicationContext).refresh() -> Result.success()
+    override fun doWork(): Result {
+        val answered = DutyAlarm.of(applicationContext).refresh()
+        // Church arrival alerts: which churches to watch. Never changes how the duties are fetched.
+        try {
+            Arrivals.of(applicationContext).refresh()
+        } catch (_: Exception) {
+        }
+        return again(answered)
+    }
+
+    private fun again(answered: Boolean): Result = when {
+        answered -> Result.success()
         // Busy or offline after all. The next regular one comes within hours anyway.
         runAttemptCount < TRIES -> Result.retry()
         else -> Result.success()

@@ -138,6 +138,34 @@
                     android:visibility="gone" />
             </LinearLayout>
 
+            <!-- Church arrival alerts (arrival/Arrivals.kt): turned on on the site, location allowed here. -->
+            <LinearLayout
+                android:id="@+id/arrival"
+                style="@style/Card">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/arrival_title"
+                    android:textColor="@color/text"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/arrival_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/muted"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/arrival_button"
+                    style="@style/Button"
+                    android:visibility="gone" />
+            </LinearLayout>
+
             <LinearLayout
                 style="@style/Card"
                 android:screenReaderFocusable="true">
