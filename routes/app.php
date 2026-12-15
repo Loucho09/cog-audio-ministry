@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlarmPhoneController;
+use App\Http\Controllers\ArrivalPhoneController;
 use App\Http\Controllers\AssetLinksController;
 use App\Http\Middleware\NeverStore;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(NeverStore::class)->prefix('app')->name('app.')->group(function () {
     Route::post('/pair', [AlarmPhoneController::class, 'pair'])->middleware('throttle:app-pair')->name('pair');
     Route::get('/duties', [AlarmPhoneController::class, 'duties'])->middleware('throttle:app-phone')->name('duties');
+    // Church arrival alerts (brain/Features/arrival-alerts.md).
+    Route::get('/arrival-areas', [ArrivalPhoneController::class, 'areas'])->middleware('throttle:app-phone')->name('arrival.areas');
+    Route::post('/arrivals', [ArrivalPhoneController::class, 'arrived'])->middleware('throttle:app-phone')->name('arrival.store');
     Route::delete('/phone', [AlarmPhoneController::class, 'destroy'])->middleware('throttle:app-phone')->name('phone.destroy');
 });
 
