@@ -88,6 +88,7 @@
             @include('partials.app-shell-detect')
             <style>[data-app-only] { display: none !important; } .in-app [data-app-only] { display: flex !important; } .in-app [data-app-pad] { padding-top: 1.5rem !important; }</style>
         @endif
+        <x-app-version-check />
     </head>
     <body class="flex min-h-screen flex-col bg-background font-sans text-text antialiased">
         <x-site.page-progress />

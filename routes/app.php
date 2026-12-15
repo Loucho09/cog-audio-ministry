@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlarmPhoneController;
+use App\Http\Controllers\AppVersionCheckController;
 use App\Http\Controllers\AppVersionController;
 use App\Http\Controllers\ArrivalPhoneController;
 use App\Http\Controllers\AssetLinksController;
@@ -22,5 +23,8 @@ Route::middleware(NeverStore::class)->prefix('app')->name('app.')->group(functio
     Route::get('/version', AppVersionController::class)->middleware('throttle:app-version')->name('version');
     Route::delete('/phone', [AlarmPhoneController::class, 'destroy'])->middleware('throttle:app-phone')->name('phone.destroy');
 });
+
+// App version control: must, may or need not this app update? Public, like /app/version (brain/Features/android-app.md).
+Route::middleware(NeverStore::class)->get('/api/app/version-check', AppVersionCheckController::class)->middleware('throttle:app-version')->name('app.version-check');
 
 Route::get('/.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');

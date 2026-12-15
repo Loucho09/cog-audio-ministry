@@ -22,6 +22,7 @@
             android:textSize="26sp" />
 
         <TextView
+            android:id="@+id/update_about"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

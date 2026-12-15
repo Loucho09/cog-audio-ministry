@@ -73,7 +73,10 @@ class SiteActivity : LauncherActivity() {
         val asked = intent.data
         val site = Uri.parse(getString(R.string.site_origin))
 
-        return if (asked != null && asked.scheme == site.scheme && asked.encodedAuthority == site.encodedAuthority) asked else super.getLaunchingUrl()
+        val page = if (asked != null && asked.scheme == site.scheme && asked.encodedAuthority == site.encodedAuthority) asked else super.getLaunchingUrl()
+
+        // Tells the website inside the app which version this is, for its update prompts (x-app-version-check). It removes it from the address.
+        return page.buildUpon().appendQueryParameter("cog_app_version", update.ownVersion.toString()).build()
     }
 
     companion object {

@@ -43,6 +43,7 @@ class UpdateActivity : Activity() {
         findViewById<TextView>(R.id.update_versions).text = latest?.name
             ?.let { getString(R.string.update_versions, check.ownName, it) }
             ?: getString(R.string.update_this_phone, check.ownName)
+        findViewById<TextView>(R.id.update_about).text = latest?.message ?: getString(R.string.update_about)
         findViewById<View>(R.id.update_download).visibility = if (latest?.downloadUrl != null) View.VISIBLE else View.GONE
     }
 
@@ -66,7 +67,7 @@ class UpdateActivity : Activity() {
                 asking = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 when {
-                    answer != null && !answer.isNeededBy(check.ownVersion) -> openSite()
+                    answer != null && !answer.mustUpdate -> openSite()
                     answer == null -> if (saying) say(getString(R.string.update_offline))
                     else -> {
                         show()

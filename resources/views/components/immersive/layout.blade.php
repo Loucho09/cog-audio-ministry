@@ -67,6 +67,7 @@
 
         {{-- Structured data for Google (App\Support\StructuredData), pushed by the page. --}}
         @stack('structured-data')
+        <x-app-version-check />
     </head>
     <body class="imm-body font-sans antialiased">
         <x-site.page-progress />
