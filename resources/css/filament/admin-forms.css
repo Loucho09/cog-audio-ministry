@@ -164,6 +164,14 @@ input.fi-input[type='datetime-local'] {
     }
 }
 
+/* Announcement create / edit on a phone: the buttons stay at the very bottom, after the preview, and do not follow the scroll, so they
+   never cover the post while it is being written. */
+@media (max-width: 639px) {
+    .fi-page.fi-resource-announcements .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
+        position: static;
+    }
+}
+
 /* Delete in the edit header: outline red (DeleteAction is ->outlined() in AdminPanelProvider::boot), never filled. */
 .fi-btn.fi-outlined.fi-color-danger {
     --tw-ring-color: rgb(var(--color-live) / 0.7);
@@ -380,4 +388,71 @@ input.fi-input[type='datetime-local'] {
         padding-top: 1.25rem;
         border-top: 1px solid rgb(var(--color-border));
     }
+}
+
+/* ---- Announcement form: the live preview (views/filament/announcement-preview). Computer: the member card's width on a big screen
+   (two thirds of the 76.5rem page). Phone: a 360px screen in a rounded frame; the post inside uses the member pages' own phone rules. -- */
+.ann-preview-desktop {
+    max-width: 51rem;
+}
+
+.ann-preview-phone {
+    display: flex;
+    justify-content: center;
+}
+
+.ann-preview-phone iframe {
+    display: block;
+    width: 360px;
+    max-width: 100%;
+    height: 640px;
+    border: 10px solid rgb(var(--color-text));
+    border-radius: 2.25rem;
+    background: rgb(var(--color-background));
+}
+
+/* Problem report activity on the admin ticket page (filament/ticket-timeline.blade.php). */
+.tk-timeline {
+    display: grid;
+    gap: 0.875rem;
+    padding-left: 1rem;
+    border-left: 2px solid rgb(var(--color-border));
+}
+
+.tk-timeline > li {
+    position: relative;
+}
+
+.tk-timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: calc(-1rem - 6px);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-border));
+}
+
+.tk-timeline > li.tk-reply::before {
+    background-color: rgb(var(--color-primary));
+}
+
+.tk-what {
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.tk-body {
+    margin: 0.25rem 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    background-color: rgb(var(--color-text) / 0.05);
+}
+
+.tk-when {
+    font-size: 0.8125rem;
+    color: rgb(var(--color-muted));
 }

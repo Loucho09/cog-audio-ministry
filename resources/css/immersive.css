@@ -1203,6 +1203,32 @@ html.dark .imm-gmap iframe {
     outline-offset: 2px;
 }
 
+/* Links to each church's own page, under the map (components/immersive/churches.blade.php). */
+.imm-clinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 16px;
+}
+
+.imm-clinks a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--im-accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.imm-clinks a:focus-visible {
+    outline: 2px solid var(--im-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
 @media (max-width: 860px) {
     .imm-cmap {
         grid-template-columns: 1fr;
@@ -1309,6 +1335,33 @@ html.dark .imm-gmap iframe {
     .imm-gal li:first-child {
         grid-column: 1 / -1;
     }
+}
+
+/* ---------- Member stories ---------- */
+.imm-stories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+    list-style: none;
+}
+
+.imm-stories li {
+    border: 1px solid var(--im-line);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--im-chip);
+    min-width: 0;
+}
+
+.imm-stories blockquote {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.imm-stories footer {
+    display: block;
+    margin-top: 10px;
 }
 
 /* ---------- Team ---------- */
@@ -1521,35 +1574,106 @@ html.dark .imm-gmap iframe {
     }
 }
 
+/* Footer: compact. The wordmark (white logo used as a mask, so it takes the theme's ink) with a faint accent glow,
+   the links beside it, and one thin bottom row. */
 .imm-footer {
     position: relative;
     z-index: 10;
-    padding: 28px var(--im-pad) 90px;
+    padding: 22px var(--im-pad) calc(18px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--im-line);
-    background: color-mix(in srgb, var(--im-bg) 85%, transparent);
+    background:
+        radial-gradient(60% 120% at 12% 0%, color-mix(in srgb, var(--im-accent) 7%, transparent), transparent 70%),
+        color-mix(in srgb, var(--im-bg) 85%, transparent);
+    color: var(--im-muted);
+    font-size: 14px;
+}
+
+.imm-footer-top {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 32px;
+    gap: 10px 40px;
     justify-content: space-between;
     align-items: center;
-    color: var(--im-muted);
+    padding-bottom: 12px;
+}
+
+.imm-footer-mark {
+    display: block;
+    flex: none;
+    width: 132px;
+    aspect-ratio: 327 / 144;
+    background: var(--im-ink);
+    -webkit-mask: url('/images/logo-wordmark.webp') center / contain no-repeat;
+    mask: url('/images/logo-wordmark.webp') center / contain no-repeat;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--im-accent) 45%, transparent));
 }
 
 .imm-footer-links {
     display: flex;
     flex-wrap: wrap;
+    gap: 0 22px;
+}
+
+.imm-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
     gap: 0 24px;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--im-line);
+    font-size: 13px;
+}
+
+.imm-footer-end {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .imm-footer a {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     min-height: 44px;
     text-decoration: none;
+    transition: color 0.2s ease;
 }
 
-.imm-footer a:hover {
+.imm-footer a:hover,
+.imm-footer a:focus-visible {
     color: var(--im-accent-text);
+}
+
+@media (max-width: 640px) {
+    .imm-footer-mark {
+        width: 104px;
+    }
+
+    .imm-footer-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 0 16px;
+    }
+}
+
+/* A gentle fade-in as the footer scrolls into view, where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .imm-footer-mark {
+            animation: imm-footer-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 80%;
+        }
+    }
+}
+
+@keyframes imm-footer-in {
+    from {
+        opacity: 0;
+        filter: drop-shadow(0 0 0 transparent);
+    }
 }
 
 /* ---------- Phone: text low, the scene above it ---------- */
@@ -2363,6 +2487,155 @@ html.dark .imm-login {
     pointer-events: none;
 }
 
+/* ---------- Password motion (login; components/immersive/password-field motion, resources/js/immersive/password-motion.js) ----------
+   A line under the field fills as you type. Log in: the dots gather into a spinning ring. A wrong password: the dots
+   slide off a tilted red line. Decoration only (aria-hidden); the real input stays in place. */
+.imm-pw-line {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: calc(100% + 5px);
+    height: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--im-muted) 30%, transparent);
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+.imm-pw-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--im-accent);
+    transform: scaleX(var(--pw-fill, 0));
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+}
+
+.imm-pw-bad .imm-pw-line::after {
+    background: var(--im-live);
+    transform: scaleX(1);
+}
+
+.imm-pw-sending .imm-pw-line::after {
+    transform: scaleX(1);
+}
+
+.imm-pw-dots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.imm-pw-dot {
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--im-ink);
+}
+
+/* The real dots hide while the drawn ones move (also over browser autofill). */
+.imm-pw-sending .imm-login-input {
+    color: transparent;
+    caret-color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.imm-pw-sending .imm-pw-dot,
+.imm-pw-failing .imm-pw-dot {
+    will-change: transform, translate, opacity;
+}
+
+/* Log in: each dot glides to the middle along one eased path (translate) while a small wave lifts it on the way
+   (transform), then they merge into the ring. Two animations on two properties, so the glide never stops mid-way. */
+.imm-pw-sending .imm-pw-dot {
+    animation:
+        imm-pw-glide 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+        imm-pw-wave 0.7s ease-in-out forwards;
+    animation-delay: calc(var(--i) * 12ms);
+}
+
+@keyframes imm-pw-glide {
+    to { translate: var(--tx) 0; }
+}
+
+@keyframes imm-pw-wave {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    40% { transform: translateY(-7px) scale(1.15); opacity: 1; }
+    80% { transform: translateY(0) scale(0.9); opacity: 1; }
+    100% { transform: translateY(0) scale(0.5); opacity: 0; }
+}
+
+.imm-pw-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 50%;
+    border: 2.5px solid var(--im-accent);
+    border-top-color: transparent;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--im-accent) 55%, transparent);
+    opacity: 0;
+    scale: 0.2;
+    animation:
+        imm-pw-ring-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s forwards,
+        imm-pw-spin 0.9s linear 0.6s infinite;
+}
+
+@keyframes imm-pw-ring-in {
+    from { opacity: 0; scale: 0.2; }
+    to { opacity: 1; scale: 1; }
+}
+
+@keyframes imm-pw-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* A wrong password: the line tips, the dots drop onto it with a small bounce, then roll down the slope as one
+   train, speeding up like a falling ball, and run off the end. The front dot leaves first. */
+.imm-pw-failing .imm-pw-line {
+    animation: imm-pw-tilt 1.9s forwards;
+}
+
+@keyframes imm-pw-tilt {
+    0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    16% { transform: rotate(7deg); }
+    78% { transform: rotate(7deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+    100% { transform: rotate(0); }
+}
+
+.imm-pw-failing .imm-pw-dot {
+    opacity: 0;
+    animation:
+        imm-pw-drop 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) forwards,
+        imm-pw-roll 1.05s cubic-bezier(0.55, 0, 0.85, 0.5) forwards,
+        imm-pw-fade 1.05s linear forwards;
+    animation-delay:
+        calc((9 - var(--i)) * 12ms),
+        calc(0.36s + (9 - var(--i)) * 28ms),
+        calc(0.36s + (9 - var(--i)) * 28ms);
+}
+
+@keyframes imm-pw-drop {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(var(--drop)); opacity: 1; }
+}
+
+@keyframes imm-pw-roll {
+    to { translate: var(--dx) var(--dy); }
+}
+
+@keyframes imm-pw-fade {
+    0%, 78% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 .imm-login-error {
     margin-top: 8px;
     font-size: 14px;
@@ -2539,6 +2812,324 @@ html.dark .imm-login .imm-login-check input:checked {
 @keyframes imm-login-slide {
     from {
         transform: translateY(16px);
+    }
+}
+
+/* Login experience: the form card's glow, the field focus glow, the button's hover, press and "Signed in" states,
+   and the password strength curve (reset / set password). Only transform, opacity and colour move. */
+.imm-login-panel:has(.imm-login-form) {
+    position: relative;
+    isolation: isolate;
+}
+
+/* A soft accent halo and a lit border; box-shadow never adds scroll width. */
+.imm-login-panel:has(.imm-login-form)::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    border: 1px solid color-mix(in srgb, var(--im-accent) 32%, transparent);
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--im-accent) 8%, transparent),
+        0 18px 60px -24px color-mix(in srgb, var(--im-accent) 55%, transparent);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.imm-login .imm-login-input {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: border-color 0.25s var(--im-ease), outline-color 0.25s var(--im-ease), box-shadow 0.25s var(--im-ease);
+}
+
+.imm-login .imm-login-input:focus {
+    outline-color: var(--im-accent);
+    box-shadow: 0 0 24px -6px color-mix(in srgb, var(--im-accent) 60%, transparent);
+}
+
+@media (forced-colors: active) {
+    .imm-login .imm-login-input:not(:focus) {
+        outline: none;
+    }
+}
+
+.imm-login-submit {
+    position: relative;
+    transition: transform 0.18s var(--im-ease), box-shadow 0.2s var(--im-ease), background-color 0.25s, border-color 0.25s;
+}
+
+.imm-login-submit:hover:not(:disabled) {
+    box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--im-accent) 70%, transparent);
+}
+
+.imm-login-submit:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Signed in: the server said yes, so the button turns accent and draws a check before the page moves on. */
+.imm-login-done {
+    display: none;
+    align-items: center;
+    gap: 10px;
+}
+
+.imm-login-done svg {
+    width: 20px;
+    height: 20px;
+}
+
+.imm-login-done path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+form[data-login-done] .imm-login-submit {
+    background: var(--im-accent);
+    border-color: var(--im-accent);
+    color: #fff;
+    opacity: 1;
+    cursor: default;
+}
+
+form[data-login-done] .imm-login-submit > :not(.imm-login-done) {
+    display: none;
+}
+
+form[data-login-done] .imm-login-done {
+    display: inline-flex;
+}
+
+form[data-login-done] .imm-login-done path {
+    animation: imm-login-check 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+form[data-login-done] .imm-login-done span {
+    animation: imm-login-note 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes imm-login-check {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes imm-login-note {
+    from {
+        opacity: 0;
+        transform: translateX(-6px);
+    }
+}
+
+/* The ring in the password field closes and stops once signed in. */
+form[data-login-done] .imm-pw-ring {
+    animation: none;
+    opacity: 1;
+    scale: 1;
+    border-color: var(--im-accent);
+    transition: border-color 0.3s;
+}
+
+/* Password strength curve: fills by the site's three rules, with light running along the filled part. */
+.imm-pw-strength {
+    margin-top: 10px;
+    --pw-c: var(--im-live);
+}
+
+.imm-pw-strength[data-level='2'] {
+    --pw-c: color-mix(in srgb, var(--im-accent) 55%, var(--im-live));
+}
+
+.imm-pw-strength[data-level='3'] {
+    --pw-c: var(--im-accent);
+}
+
+.imm-pw-strength svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.imm-pw-curve-track {
+    stroke: var(--im-line);
+}
+
+.imm-pw-curve-fill,
+.imm-pw-curve-mask {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--pw-f, 0));
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.imm-pw-curve-fill {
+    stroke: var(--pw-c);
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
+    filter: drop-shadow(0 0 3px var(--pw-c));
+}
+
+.imm-pw-spark {
+    fill: var(--pw-c);
+    filter: drop-shadow(0 0 3px var(--pw-c));
+    transition: fill 0.3s;
+}
+
+.imm-pw-strength-text {
+    min-height: 1.5em;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--im-body);
+}
+
+.imm-pw-strength-text b {
+    color: var(--pw-c);
+    font-weight: 700;
+    transition: color 0.3s;
+}
+
+.imm-pw-strength-text > span {
+    display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .imm-login-panel:has(.imm-login-form) {
+        animation-name: imm-login-card;
+        animation-duration: 0.7s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .imm-login-panel:has(.imm-login-form)::before {
+        animation: imm-login-glow 4.5s ease-in-out 0.8s infinite alternate;
+    }
+
+    .imm-pw-strength-text > span {
+        animation: imm-login-note 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .imm-pw-spark {
+        display: none;
+    }
+
+    .imm-pw-curve-fill,
+    .imm-pw-curve-mask,
+    .imm-login .imm-login-input,
+    .imm-login-submit {
+        transition: none;
+    }
+
+    form[data-login-done] .imm-login-done path {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Starts part-visible so the heading still paints at once. */
+@keyframes imm-login-card {
+    from {
+        opacity: 0.4;
+        transform: translateY(18px) scale(0.96);
+    }
+}
+
+@keyframes imm-login-glow {
+    to {
+        opacity: 1;
+    }
+}
+
+/* App link choice (partials/app-link-choice): only when app-shell-detect adds .app-choose to <html>. */
+.imm-app-choice {
+    display: none;
+}
+
+.app-choose .imm-app-choice {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--im-bg) 55%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.app-choose body {
+    overflow: hidden;
+}
+
+.imm-app-choice-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px 22px 18px;
+    border-radius: var(--im-r);
+    border: 1px solid var(--im-panel-b);
+    background: var(--im-bg);
+    color: var(--im-ink);
+    box-shadow: 0 18px 60px -24px color-mix(in srgb, var(--im-accent) 55%, transparent);
+}
+
+.imm-app-choice-h {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.imm-app-choice-lead {
+    margin-top: 6px;
+    font-size: 15px;
+    color: var(--im-body);
+}
+
+.imm-app-choice-btns {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.imm-app-choice-always {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--im-body);
+    cursor: pointer;
+}
+
+.imm-app-choice-always input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--im-accent);
+}
+
+.imm-app-choice-reset {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--im-body);
+}
+
+.imm-app-choice-reset button {
+    min-height: 44px;
+    padding: 0 8px;
+    background: none;
+    border: 0;
+    color: var(--im-ink);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .app-choose .imm-app-choice-card {
+        animation: imm-login-card 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 }
 

@@ -26,3 +26,5 @@
         } catch (e) {}
     })();
 </script>
+{{-- App version control inside the apps (components/app-version-check). --}}
+<x-app-version-check />

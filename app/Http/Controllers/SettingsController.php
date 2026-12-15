@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAccountSettingsRequest;
+use App\Http\Requests\UpdateFacebookRequest;
 use App\Http\Requests\UpdatePhoneRequest;
 use App\Services\AccountSettings;
 use Illuminate\Http\JsonResponse;
@@ -41,7 +42,26 @@ class SettingsController extends Controller
         $phone = $request->normalizedPhone();
         $request->user()->update(['phone' => $phone]);
 
-        return redirect()->to(route('settings.edit').'#contact')
+        return redirect()->to(route('profile.edit').'#contact')
             ->with('phone_status', $phone === null ? 'cleared' : 'saved');
+    }
+
+    /** Own Facebook profile link (brain/Features/facebook-profile-link.md). Empty clears it. */
+    public function updateFacebook(UpdateFacebookRequest $request): RedirectResponse
+    {
+        $url = $request->normalizedUrl();
+        $request->user()->update(['facebook_url' => $url]);
+
+        return redirect()->to(route('profile.edit').'#facebook')
+            ->with('facebook_status', $url === null ? 'cleared' : 'saved');
+    }
+
+    /** Church arrival alerts on or off (brain/Features/arrival-alerts.md). Off also stops the app's welcomes at once. */
+    public function updateArrivalAlerts(Request $request): RedirectResponse
+    {
+        $on = $request->boolean('on');
+        $request->user()->forceFill(['arrival_alerts' => $on])->save();
+
+        return redirect()->to(route('settings.edit').'#arrival')->with('arrival_status', $on ? 'on' : 'off');
     }
 }

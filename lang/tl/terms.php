@@ -183,6 +183,7 @@ return [
         'ask_date' => 'Kaya mo bang mag-serve sa :date?', // TODO owner check
         'reply_count' => ':count duty ang kailangan ng sagot mo.|:count duty ang kailangan ng sagot mo.', // TODO owner check
         'sub' => ':greeting, :name. :rest', // TODO owner check
+        'hello' => ':greeting, :name',
         'from_admin' => 'Mula sa admin mo', // TODO owner check
         'todo_count' => ':count na gagawin', // TODO owner check
         'duties_count' => ':count na paparating|:count na paparating', // TODO owner check

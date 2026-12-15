@@ -3,9 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Overview;
+use App\Filament\Resources\Announcements\Pages\CreateAnnouncement;
+use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrackSignedInDevice;
 use App\Models\Event;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -86,6 +89,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.head'))
             // The scoped Tailwind build: the /admin home partials and the admin navigation (components/admin-nav) on every page.
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/filament/admin-home.css'))
+            // The announcement form's preview draws the post with the members' own styles (every rule starts with .mh).
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/member-home.css'), scopes: [CreateAnnouncement::class, EditAnnouncement::class])
             // The one admin navigation (top row, bottom bar, More and Add pop-ups) on every panel page except the login page.
             ->renderHook(PanelsRenderHook::BODY_START, fn () => auth()->check() ? Blade::render('<x-admin-nav />') : '')
             ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.page-kicker'))
@@ -120,6 +125,7 @@ class AdminPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                TrackSignedInDevice::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
@@ -132,6 +138,10 @@ class AdminPanelProvider extends PanelProvider
                     ->label(fn () => __('settings.link'))
                     ->url(fn () => route('settings.edit'))
                     ->icon(Heroicon::OutlinedAdjustmentsHorizontal),
+                'report-problem' => Action::make('report-problem')
+                    ->label('Report a problem')
+                    ->url(fn () => route('problem-report.create'))
+                    ->icon(Heroicon::OutlinedExclamationCircle),
             ])
             ->authMiddleware([
                 EnsurePasswordChanged::class,

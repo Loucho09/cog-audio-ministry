@@ -88,6 +88,84 @@
                 </RadioGroup>
             </LinearLayout>
 
+            <!-- How it rings: the full alarm, or a short message pop-up (RingStyle). -->
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/style_title"
+                    android:textColor="@color/text"
+                    android:textSize="16sp" />
+
+                <RadioGroup
+                    android:id="@+id/style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="-6dp"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/style_alarm"
+                        style="@style/Choice"
+                        android:layout_width="match_parent"
+                        android:layout_weight="0"
+                        android:text="@string/style_alarm" />
+
+                    <RadioButton
+                        android:id="@+id/style_message"
+                        style="@style/Choice"
+                        android:layout_width="match_parent"
+                        android:layout_weight="0"
+                        android:text="@string/style_message" />
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/style_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/muted"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/change_sound"
+                    style="@style/Button"
+                    android:text="@string/change_sound"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Church arrival alerts (arrival/Arrivals.kt): turned on on the site, location allowed here. -->
+            <LinearLayout
+                android:id="@+id/arrival"
+                style="@style/Card">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/arrival_title"
+                    android:textColor="@color/text"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/arrival_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/muted"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/arrival_button"
+                    style="@style/Button"
+                    android:visibility="gone" />
+            </LinearLayout>
+
             <LinearLayout
                 style="@style/Card"
                 android:screenReaderFocusable="true">

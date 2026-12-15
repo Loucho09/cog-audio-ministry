@@ -9,11 +9,7 @@
             @php $private = $pin['private'] ?? false; @endphp
             <li data-pinned="{{ $pin['id'] }}" x-data="{ open: false }" class="mh-post">
                 <p class="mh-mono">{{ $private ? __('terms.home.private_label') : __('terms.home.pinned_short') }} · <span class="mh-caps">{{ $pin['date'] }}</span></p>
-                <h3 class="ov-pin-title">{{ $pin['title'] }}</h3>
-                <p x-show="!open" class="ov-pin-text">{{ $pin['excerpt'] }}</p>
-                @if ($pin['truncated'])
-                    <p x-show="open" x-cloak class="ov-pin-text">{!! nl2br(e($pin['body'])) !!}</p>
-                @endif
+                <x-announcement-body :post="$pin" />
                 @include('partials.member-b.post-actions', ['post' => $pin, 'gotIt' => $pin['dismissUrl'] ?? $pin['readUrl']])
             </li>
         @endforeach

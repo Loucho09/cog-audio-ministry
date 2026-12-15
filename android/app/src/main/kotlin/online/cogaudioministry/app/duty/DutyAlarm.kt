@@ -7,6 +7,7 @@ import android.os.Looper
 import android.util.Base64
 import androidx.core.content.pm.PackageInfoCompat
 import online.cogaudioministry.app.R
+import online.cogaudioministry.app.arrival.Arrivals
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
@@ -19,6 +20,7 @@ data class AlarmState(
     val on: Boolean,
     val step: Step,
     val early: Early,
+    val style: RingStyle,
     val next: Ring?,
     /** False while the phone never got an answer from the site. */
     val hasDuties: Boolean,
@@ -52,6 +54,9 @@ class DutyAlarm private constructor(private val context: Context) {
 
     val isOn: Boolean get() = store.on
 
+    /** This phone's key for the site's other app features (church arrival alerts). Null while off or before the first unlock. */
+    val phoneKey: String? @Synchronized get() = if (store.on && !store.locked) store.key else null
+
     /** Null until the site told us: then the phone's own language counts. */
     val tagalog: Boolean? get() = store.tagalog
 
@@ -65,6 +70,7 @@ class DutyAlarm private constructor(private val context: Context) {
             else -> AlarmState.Step.NONE
         },
         early = store.early,
+        style = store.style,
         next = times().next(Instant.now()),
         hasDuties = store.list != null,
         newVersion = isNewer(store.list?.latestVersion ?: 0, ownVersion),
@@ -72,6 +78,9 @@ class DutyAlarm private constructor(private val context: Context) {
 
     /** The page of the site where a newer version is. */
     val downloadPage: String get() = site.downloadPage
+
+    /** Settings on the site, at the church arrival alerts card. */
+    val arrivalPage: String get() = site.arrivalPage
 
     /** [changed] is called on the main thread after every change. */
     fun listen(changed: () -> Unit) {
@@ -176,6 +185,15 @@ class DutyAlarm private constructor(private val context: Context) {
         rearm()
     }
 
+    /** Only how it looks and sounds changes; the times stay, so the phone's alarm stays as it is. */
+    @Synchronized
+    fun ringAs(style: RingStyle) {
+        store.style = style
+        changed()
+    }
+
+    val style: RingStyle get() = store.style
+
     @Synchronized
     fun snooze(duties: List<Duty>) {
         store.snoozed = times().snooze(duties, Instant.now())
@@ -235,6 +253,7 @@ class DutyAlarm private constructor(private val context: Context) {
         store.removedBySite = bySite
         step = AlarmState.Step.NONE
         RefreshWorker.stop(context)
+        Arrivals.of(context).stop()
         rearm()
     }
 

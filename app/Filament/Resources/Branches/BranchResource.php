@@ -13,6 +13,7 @@ use App\Models\DutyRole;
 use App\Models\GalleryImage;
 use App\Models\JoinApplication;
 use App\Models\TeamMember;
+use App\Services\ArrivalAlerts;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -22,6 +23,8 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
@@ -244,8 +247,61 @@ class BranchResource extends Resource
                                 ->columnSpanFull()
                                 ->prefixIcon(Heroicon::OutlinedPhoto),
                         ]),
+                    self::arrivalSection(),
                 ])->columnSpan(fn (string $operation) => $operation === 'edit' ? ['default' => 3, 'lg' => 2] : 'full'),
                 self::summary(),
+            ]);
+    }
+
+    /** Church arrival alerts (brain/Features/arrival-alerts.md): the welcome members' phones show when they arrive here. */
+    protected static function arrivalSection(): Section
+    {
+        return Section::make('Arrival welcome')
+            ->description('A short welcome on the phones of members who turned arrival alerts on, when they arrive near this church. It uses the map location above. Phones only send which church and when, never a location.')
+            ->icon(Heroicon::OutlinedBellAlert)
+            ->columns(2)
+            ->collapsible()
+            ->schema([
+                Toggle::make('arrival_alerts_on')
+                    ->label('Send a welcome when members arrive')
+                    ->helperText('Needs the map location above.')
+                    ->columnSpanFull(),
+                Select::make('arrival_radius')
+                    ->label('Distance')
+                    ->options(collect(Branch::ARRIVAL_RADII)->mapWithKeys(fn (int $m) => [$m => $m.' meters'])->all())
+                    ->default(100)
+                    ->selectablePlaceholder(false)
+                    ->required(),
+                Select::make('arrival_cooldown_hours')
+                    ->label('At most once every')
+                    ->options(collect(Branch::ARRIVAL_COOLDOWNS)->mapWithKeys(fn (int $h) => [$h => $h.' hours'])->all())
+                    ->default(12)
+                    ->selectablePlaceholder(false)
+                    ->required(),
+                TextInput::make('arrival_title')
+                    ->label('Title')
+                    ->placeholder('Empty: Welcome to (church name)')
+                    ->maxLength(80)
+                    ->columnSpanFull(),
+                Textarea::make('arrival_message')
+                    ->label('Message')
+                    ->placeholder('Empty: a short general welcome')
+                    ->maxLength(240)
+                    ->rows(2)
+                    ->columnSpanFull(),
+                TextInput::make('arrival_link')
+                    ->label('Opens when tapped (optional)')
+                    ->helperText('A page of this site like /schedule, or a link starting with https://. Empty opens the app.')
+                    ->maxLength(255)
+                    ->rules([
+                        fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                            if (filled($value) && ! ArrivalAlerts::isAllowedLink((string) $value)) {
+                                $fail('Use a page like /schedule or a link that starts with https://.');
+                            }
+                        },
+                    ])
+                    ->columnSpanFull()
+                    ->prefixIcon(Heroicon::OutlinedLink),
             ]);
     }
 

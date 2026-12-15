@@ -60,10 +60,11 @@ it('uses the Platinum cards on the member dashboard', function () {
 it('shows the gear and schedule shortcuts to a member', function () {
     $member = User::factory()->member(Branch::factory()->create())->create();
 
-    $this->actingAs($member)->get('/dashboard')->assertOk()
+    $this->actingAs($member)->get('/my/me')->assertOk()
         ->assertSee('Borrow or return gear')
         ->assertSee('href="'.route('equipment.scanner').'"', false)
         ->assertSee('My schedule')
-        ->assertSee('href="#duties-heading"', false)
-        ->assertSee("Nothing to do right now. We'll show it here when something needs you.");
+        ->assertSee('href="'.route('member.page', 'duties').'"', false);
+
+    $this->get('/dashboard')->assertOk()->assertSee("You're all set for today. Thank you!");
 });

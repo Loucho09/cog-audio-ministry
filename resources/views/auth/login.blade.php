@@ -53,6 +53,7 @@
         action="{{ route('login') }}"
         class="imm-login-form"
         data-submit-guard
+        data-login-confirm
     >
         @csrf
 
@@ -80,13 +81,16 @@
             autocomplete="current-password"
             caps-id="caps-lock-warning"
             :messages="$passwordErrors"
+            :motion="true"
+            :failed="filled($emailFieldErrors) || filled($passwordErrors)"
             required
         />
 
-        <!-- Remember me + forgot password -->
+        <!-- Remember me + forgot password. Ticked by default (owner, 2026-12-13): people stay signed in, in the app too,
+             until they log out. Someone on a shared computer can untick it. After a failed try it keeps their choice. -->
         <div class="imm-login-row">
             <label for="remember_me" class="imm-login-check">
-                <input id="remember_me" type="checkbox" name="remember">
+                <input id="remember_me" type="checkbox" name="remember" @checked(session()->hasOldInput() ? old('remember') : true)>
                 <span>{{ __('Remember me') }}</span>
             </label>
             @if (Route::has('password.request'))
@@ -101,6 +105,11 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </span>
             </x-loading-label>
+            {{-- Shown by login-confirm.js only after the server accepts the login --}}
+            <span class="imm-login-done" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span>{{ __('auth.login.signed_in') }}</span>
+            </span>
         </button>
     </form>
 
@@ -110,4 +119,24 @@
         {{-- Hidden inside the Android and iPhone apps (partials/app-shell-detect). --}}
         <span class="imm-login-app" data-app-hide><a href="{{ route('app.get') }}">{{ __('auth.login.get_app') }}</a></span>
     </p>
+
+    {{-- Inside the app only, after "Always" was ticked on the link choice (partials/app-link-choice): undo it. --}}
+    <p class="imm-app-choice-reset" data-app-choice-reset hidden>
+        <button type="button">{{ __('auth.app_choice.reset') }}</button>
+        <span role="status"></span>
+    </p>
+    <script>
+    (function () {
+        var p = document.querySelector('[data-app-choice-reset]');
+        var saved = null;
+        try { saved = localStorage.getItem('cog-link-choice'); } catch (e) {}
+        if (!p || !saved || !document.documentElement.classList.contains('in-app')) { return; }
+        p.hidden = false;
+        p.querySelector('button').addEventListener('click', function () {
+            try { localStorage.removeItem('cog-link-choice'); } catch (e) {}
+            this.hidden = true;
+            p.querySelector('[role=status]').textContent = @js(__('auth.app_choice.reset_done'));
+        });
+    })();
+    </script>
 </x-guest-layout>

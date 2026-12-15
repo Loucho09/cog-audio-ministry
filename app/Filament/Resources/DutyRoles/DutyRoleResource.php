@@ -100,6 +100,12 @@ class DutyRoleResource extends Resource
                 ->disabled(fn (string $operation) => $operation === 'edit')
                 ->dehydrated(fn (string $operation) => $operation !== 'edit')
                 ->visible(fn () => self::isSuperAdmin()),
+            Select::make('skill_id')
+                ->label('Skill needed')
+                ->helperText('Optional. When set, the roster shows each person\'s training for this skill and warns before someone still learning is put on alone.')
+                ->relationship('skill', 'name', fn ($query) => $query->where('is_active', true)->orderBy('sort_order')->orderBy('name'))
+                ->placeholder('No skill needed')
+                ->nullable(),
             TextInput::make('sort_order')
                 ->label('Order in lists')
                 ->helperText('Lower numbers show first.')

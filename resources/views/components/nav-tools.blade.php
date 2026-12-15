@@ -15,13 +15,14 @@
     $user = auth()->user();
     $menuLink = 'an-focus flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-left text-[0.9375rem] text-text hover:bg-text/5';
     $here = fn (string $pattern) => request()->routeIs($pattern);
+    $mePhoto = $user ? \App\Support\ProfilePhoto::url($user) : null;
 @endphp
 <div class="an-tools">
     <x-notification-bell variant="round" />
 
     <div x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.chip.focus() }" @focusout="if (open && $event.relatedTarget && !$el.contains($event.relatedTarget)) open = false" class="relative">
         <button type="button" x-ref="chip" data-user-menu-button @click="open = !open" :aria-expanded="open.toString()" aria-expanded="false" aria-haspopup="true" aria-controls="{{ $menuId }}"
-            aria-label="{{ __('terms.shell.account_menu', ['name' => $user->name]) }}" class="an-me an-focus">{{ \App\Support\Initials::of($user->name) }}</button>
+            aria-label="{{ __('terms.shell.account_menu', ['name' => $user->name]) }}" @class(['an-me an-focus', 'an-me-photo' => $mePhoto])>@if ($mePhoto)<img src="{{ $mePhoto }}" alt="" width="44" height="44">@else{{ \App\Support\Initials::of($user->name) }}@endif</button>
 
         <div id="{{ $menuId }}" x-show="open" x-cloak style="display: none" @click.outside="if (! $refs.chip.contains($event.target)) open = false" class="an-menu">
             <div class="px-3 pb-2 pt-1">
@@ -33,11 +34,25 @@
                 <li><a href="{{ route('profile.edit') }}" @if ($here('profile.*')) aria-current="page" @endif class="{{ $menuLink }}"><x-tabler-icon name="user" class="h-5 w-5 shrink-0 text-muted" />{{ __('Profile') }}</a></li>
                 <li><a href="{{ route('settings.edit') }}" @if ($here('settings.*')) aria-current="page" @endif data-settings-link class="{{ $menuLink }}"><x-tabler-icon name="adjustments-horizontal" class="h-5 w-5 shrink-0 text-muted" />{{ __('settings.link') }}</a></li>
                 <li><a href="{{ route('password.change') }}" class="{{ $menuLink }}"><x-tabler-icon name="lock" class="h-5 w-5 shrink-0 text-muted" />{{ __('Change password') }}</a></li>
+                <li><a href="{{ route('problem-report.create', ['from' => request()->getRequestUri()]) }}" data-report-problem class="{{ $menuLink }}"><x-tabler-icon name="alert-circle" class="h-5 w-5 shrink-0 text-muted" />Report a problem</a></li>
                 {{ $slot }}
                 <li data-admin-theme class="flex min-h-11 items-center justify-between gap-3 pl-3">
                     <span class="text-[0.9375rem] text-text" aria-hidden="true">{{ __('terms.shell.theme') }}</span>
                     <x-site.theme-toggle x-on:theme-change.window="dark = $event.detail.dark" />
                 </li>
+                {{-- Next to Log out: the super-admin switches into a branch's admin; while switched, the way back (App\Support\SignInAs). --}}
+                @if (\App\Support\SignInAs::active())
+                    <li class="mt-1 border-t border-border pt-1">
+                        <form method="POST" action="{{ route('sign-in-as.back') }}">
+                            @csrf
+                            <button type="submit" data-menu-switch-back class="{{ $menuLink }}"><x-tabler-icon name="arrows-exchange" class="h-5 w-5 shrink-0 text-muted" />{{ __('sign_in_as.back') }}</button>
+                        </form>
+                    </li>
+                @elseif ($user->hasRole('super-admin'))
+                    <li class="mt-1 border-t border-border pt-1">
+                        <a href="{{ \App\Filament\Resources\Users\UserResource::getUrl('index', ['action' => 'signInAsBranch']) }}" data-menu-switch-admin class="{{ $menuLink }}"><x-tabler-icon name="arrows-exchange" class="h-5 w-5 shrink-0 text-muted" />{{ __('sign_in_as.menu') }}</a>
+                    </li>
+                @endif
                 <li class="mt-1 border-t border-border pt-1">
                     <form method="POST" action="{{ route('logout') }}" data-submit-guard>
                         @csrf

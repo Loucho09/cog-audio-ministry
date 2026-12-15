@@ -43,6 +43,10 @@ class PhoneStore(private val context: Context) {
         get() = Early.entries.firstOrNull { it.name == open.getString("early", null) } ?: Early.DEFAULT
         set(value) = open.put("early", value.name)
 
+    var style: RingStyle
+        get() = RingStyle.entries.firstOrNull { it.name == open.getString("style", null) } ?: RingStyle.DEFAULT
+        set(value) = open.put("style", value.name)
+
     /** The last good answer of the site. Null when there was none yet. */
     var list: DutyList?
         get() = open.getString("list", null)?.let { DutyList.from(it) }
@@ -65,7 +69,7 @@ class PhoneStore(private val context: Context) {
         }.toMap()
         set(value) = open.put("snoozed", value.entries.joinToString(",") { "${it.key}=${it.value.toEpochMilli()}" }.ifEmpty { null })
 
-    /** Everything of the connection. How early to ring and the language stay. */
+    /** Everything of the connection. How early and how to ring, and the language, stay. */
     fun disconnect() {
         secret?.edit()?.remove("key")?.save()
         open.edit().remove("on").remove("list").remove("snoozed").save()

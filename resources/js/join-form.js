@@ -1,3 +1,4 @@
+import { forgetInvite, rememberInvite } from './invite-memory';
 import { lockScroll, unlockScroll } from './scroll-lock';
 
 /**
@@ -23,18 +24,20 @@ import { lockScroll, unlockScroll } from './scroll-lock';
 
 const STEP_FIELDS = {
     1: ['roles'],
-    2: ['full_name', 'contact_number', 'email', 'branch_id'],
+    2: ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id'],
     3: ['availability', 'experience', 'message', 'consent'],
 };
 
 const DRAFT_KEY = 'cog-join-draft';
 const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
-const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'consent'];
+const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'heard_from', 'consent'];
 const SHEET_LAYOUT = '(max-width: 639.98px)';
 const DRAG_CLOSE = 80;
 const TOAST_MS = 6000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE = /^9\d{9}$/;
+// Same hosts as App\Support\FacebookUrl; the server does the full check.
+const FACEBOOK = /^(https?:\/\/)?((www|m|web|mbasic|touch)\.)?(facebook\.com|fb\.com)\/[^\s]+$/i;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Digits only; a 63 country code (12 digits) or a leading 0 (11 digits) is dropped. Same rule as the server. */
@@ -59,11 +62,14 @@ const blank = () => ({
     full_name: '',
     contact_number: '',
     email: '',
+    facebook_url: '',
     branch_id: '',
     available_services: [],
     special_events: false,
     experience: '',
     message: '',
+    heard_from: '',
+    inviter_id: '',
     consent: false,
     website: '',
 });
@@ -71,6 +77,8 @@ const blank = () => ({
 const coarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
 
 export default (config) => {
+    config.ref = rememberInvite(config.ref);
+
     return {
         sheet: config.sheet,
         roles: config.roles,
@@ -80,6 +88,12 @@ export default (config) => {
         step: 1,
         done: false,
         submitting: false,
+        // "Who invited you?" search (optional; hidden when an invite link is used).
+        hasInviteLink: Boolean(config.ref),
+        inviterQuery: '',
+        inviterLabel: '',
+        inviterResults: [],
+        inviterTimer: null,
         firstName: '',
         phone: '',
         formError: '',
@@ -346,6 +360,40 @@ export default (config) => {
 
         // ---- keyboard and viewport ----
 
+        /** Matches after 2 letters, a short pause after typing. Only short names come back from the server. */
+        findInviters() {
+            clearTimeout(this.inviterTimer);
+            this.data.inviter_id = '';
+            this.inviterLabel = '';
+            const q = this.inviterQuery.trim();
+            if (q.length < 2 || !config.invitersUrl) {
+                this.inviterResults = [];
+                return;
+            }
+            this.inviterTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`${config.invitersUrl}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+                    this.inviterResults = response.ok ? ((await response.json()).results ?? []) : [];
+                } catch (e) {
+                    this.inviterResults = [];
+                }
+            }, 250);
+        },
+
+        pickInviter(person) {
+            this.data.inviter_id = String(person.id);
+            this.inviterLabel = person.label;
+            this.inviterQuery = person.label;
+            this.inviterResults = [];
+        },
+
+        clearInviter() {
+            this.data.inviter_id = '';
+            this.inviterLabel = '';
+            this.inviterQuery = '';
+            this.inviterResults = [];
+        },
+
         /** Sizes the overlay to the visual viewport and keeps the focused field inside the scrolling body. */
         fit() {
             const root = this.$refs.root;
@@ -445,6 +493,7 @@ export default (config) => {
                 || d.full_name.trim() !== ''
                 || d.contact_number.trim() !== ''
                 || d.email.trim() !== ''
+                || d.facebook_url.trim() !== ''
                 || d.available_services.length > 0
                 || d.special_events
                 || d.experience !== ''
@@ -480,7 +529,7 @@ export default (config) => {
                     return;
                 }
                 if (Array.isArray(draft.roles)) this.data.roles = draft.roles.filter((role) => this.roles.includes(role));
-                ['full_name', 'contact_number', 'email', 'branch_id', 'experience', 'message'].forEach((key) => {
+                ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'experience', 'message', 'heard_from'].forEach((key) => {
                     if (typeof draft[key] === 'string') this.data[key] = draft[key];
                 });
                 if (Array.isArray(draft.available_services)) this.data.available_services = draft.available_services.map(String);
@@ -521,6 +570,11 @@ export default (config) => {
                     const email = d.email.trim();
                     if (!email) return 'Please add your email.';
                     return email.length <= 255 && EMAIL.test(email) ? '' : 'That email looks incomplete.';
+                }
+                case 'facebook_url': {
+                    const link = d.facebook_url.trim();
+                    if (!link) return 'Please add your Facebook profile link so the team knows who you are.';
+                    return link.length <= 255 && FACEBOOK.test(link) ? '' : 'Paste the link of your Facebook profile, like facebook.com/yourname.';
                 }
                 case 'branch_id':
                     return d.branch_id ? '' : 'Please choose your church.';
@@ -650,13 +704,17 @@ export default (config) => {
                         full_name: this.data.full_name.trim(),
                         contact_number: normalizeMobile(this.data.contact_number),
                         email: this.data.email.trim(),
+                        facebook_url: this.data.facebook_url.trim(),
                         branch_id: this.data.branch_id,
                         available_services: this.data.available_services.map(Number),
                         special_events: this.data.special_events,
                         experience: this.data.experience,
                         message: this.data.message,
+                        heard_from: this.data.heard_from,
                         consent: this.data.consent,
                         website: this.data.website,
+                        ref: config.ref || '',
+                        inviter_id: config.ref ? null : this.data.inviter_id || null,
                     }),
                 });
 
@@ -678,6 +736,7 @@ export default (config) => {
                     this.done = true;
                     this.resumed = false;
                     this.clearDraft();
+                    if (!body.preview) forgetInvite();
                     // Admin "View site" preview: the server saved nothing; say so (toast in the preview banner).
                     if (body.preview) window.dispatchEvent(new CustomEvent('site-toast', { detail: body.message }));
                     this.$nextTick(() => this.$refs.success?.focus());

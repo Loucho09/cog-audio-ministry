@@ -144,9 +144,10 @@ it('shows the kind badge next to the event name on the member duty card and duty
     $html = $this->actingAs($member)->get('/dashboard')->assertOk()->getContent();
 
     preg_match('#data-duty-card=.*?</article>#s', $html, $card);
+    $schedule = $this->get(route('member.page', 'duties'))->assertOk()->getContent();
     expect($card[0] ?? '')->toContain('data-kind-badge="special"')->toContain('Christmas Cantata')
-        ->and($html)->toContain('Ministry event · Youth')
-        ->and($html)->not->toContain('data-kind-badge="regular"');
+        ->and($schedule)->toContain('Ministry event · Youth')
+        ->and($html.$schedule)->not->toContain('data-kind-badge="regular"');
 });
 
 it('keeps the step cards on the own branch: another branch admin is refused', function () {

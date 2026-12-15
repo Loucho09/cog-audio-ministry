@@ -26,6 +26,25 @@ return [
         'time_left' => 'Time left:',
         'caps_lock' => 'Caps Lock is on.',
         'back' => 'Back to log in',
+        'signed_in' => 'Signed in',
+    ],
+
+    // Inside the app, when a link from outside opened the homepage (partials/app-link-choice).
+    'app_choice' => [
+        'heading' => 'Where would you like to go?',
+        'lead' => 'You opened a link to the COG Audio Ministry website in the app.',
+        'login' => 'Log in',
+        'site' => 'See the website',
+        'always' => 'Always do this on this phone',
+        'reset' => 'Ask me again when a link opens the app',
+        'reset_done' => "Done. We'll ask next time.",
+    ],
+
+    // Strength curve on the set / reset password page (the site's rules: length, a letter, a number).
+    'strength' => [
+        'weak' => 'Weak',
+        'medium' => 'Almost there',
+        'strong' => 'Good',
     ],
 
     // Forgot password page (immersive design, resources/views/auth/forgot-password.blade.php).

@@ -83,3 +83,16 @@ it('includes the favicon tags on the plain guest layout', function () {
         ->assertOk()
         ->assertSee('href="'.asset('favicon-32.png').'"', false);
 });
+
+test('set password page shows the strength curve on the new password only', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $html = $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+        ->assertOk()
+        ->assertSee('class="imm-pw-strength"', false)
+        ->assertSee('id="pw-strength-text"', false)
+        ->getContent();
+
+    expect(substr_count($html, 'class="imm-pw-strength"'))->toBe(1);
+});

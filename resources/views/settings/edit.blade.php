@@ -9,6 +9,8 @@
 <x-account-page :title="__('settings.title')" :sub="__('settings.lead')">
     @if (session('status') === 'settings-saved')
         <x-account-flash data-settings-status>{{ __('settings.saved') }}</x-account-flash>
+    @elseif (in_array(session('arrival_status'), ['on', 'off'], true))
+        <x-account-flash data-arrival-status>{{ __('arrival.settings.saved_'.session('arrival_status')) }}</x-account-flash>
     @elseif ($errors->any())
         <x-account-flash error>{{ __('terms.account.check_boxes') }}</x-account-flash>
     @endif
@@ -103,8 +105,32 @@
         </div>
     </form>
 
+    {{-- Get or update the COG Audio app (Settings > The COG Audio app). --}}
+    <section data-enter aria-labelledby="app-card-heading" class="ov-card ov-half" data-settings-app-card>
+        <h2 id="app-card-heading" class="ov-title">{{ __('settings.app.card_heading') }}</h2>
+        <p class="ov-note ac-hint">{{ __('settings.app.card_hint') }}</p>
+        <p><a href="{{ route('settings.app') }}" class="ov-btn ov-btn-main">{{ __('settings.app.card_link') }}</a></p>
+    </section>
+    {{-- Church arrival alerts (brain/Features/arrival-alerts.md). --}}
+    <section id="arrival" data-enter aria-labelledby="arrival-heading" class="ov-card ov-half" data-settings-arrival>
+        <h2 id="arrival-heading" class="ov-title">{{ __('arrival.settings.heading') }}</h2>
+        <p class="ov-note ac-hint">{{ __('arrival.settings.hint') }}</p>
+        <p class="ov-note ac-hint">{{ __('arrival.settings.privacy') }}</p>
+        <p class="ov-note" data-arrival-state>{{ $user->arrival_alerts ? __('arrival.settings.on') : __('arrival.settings.off') }}</p>
+        <form method="POST" action="{{ route('settings.arrival.update') }}" data-submit-guard>
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="on" value="{{ $user->arrival_alerts ? '0' : '1' }}">
+            <button type="submit" class="ov-btn{{ $user->arrival_alerts ? '' : ' ov-btn-main' }}" data-arrival-toggle>{{ $user->arrival_alerts ? __('arrival.settings.turn_off') : __('arrival.settings.turn_on') }}</button>
+        </form>
+    </section>
     <x-phone-push variant="settings" />
     <x-duty-alarm />
-    @include('settings.partials.contact')
+    {{-- Phone and Facebook moved to Profile; old links still find them from here. --}}
+    <section id="contact" data-enter data-settings-contact-moved aria-labelledby="contact-moved-heading" class="ov-card ov-half">
+        <h2 id="contact-moved-heading" class="ov-title">{{ __('settings.contact.heading') }}</h2>
+        <p class="ov-note ac-hint">{{ __('terms.profile_page.contact_moved') }}</p>
+        <p><a href="{{ route('profile.edit') }}#contact" class="ov-btn" data-contact-moved-link>{{ __('terms.profile_page.open_profile') }}</a></p>
+    </section>
     @include('settings.partials.security')
 </x-account-page>

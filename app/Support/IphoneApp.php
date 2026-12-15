@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AppVersion;
 use Illuminate\Http\Request;
 
 /** Facts about the COG Audio iPhone app (config/ministry.php, 'iphone'): how the site knows it, opens it and installs it. */
@@ -31,7 +32,8 @@ final class IphoneApp
     /** Ad Hoc install link (itms-services) for the https manifest .plist, or null while there is no good manifest address. */
     public static function installUrl(): ?string
     {
-        $manifest = trim((string) config('ministry.iphone.manifest_url'));
+        $saved = AppVersion::for('ios');
+        $manifest = trim((string) ($saved ? $saved->download_url : config('ministry.iphone.manifest_url')));
         $path = (string) parse_url($manifest, PHP_URL_PATH);
 
         if (preg_match('#\Ahttps://#i', $manifest) !== 1 || filter_var($manifest, FILTER_VALIDATE_URL) === false || ! str_ends_with(strtolower($path), '.plist')) {
@@ -44,7 +46,8 @@ final class IphoneApp
     /** Version of the app members can install. 0 = unknown, also while there is nothing to install: then no app says "newer version". */
     public static function latestVersion(): int
     {
-        $version = filter_var(config('ministry.iphone.version'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::HIGHEST_VERSION]]);
+        $saved = AppVersion::for('ios');
+        $version = filter_var($saved ? $saved->latest_version : config('ministry.iphone.version'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::HIGHEST_VERSION]]);
 
         return self::installUrl() === null || $version === false ? 0 : $version;
     }

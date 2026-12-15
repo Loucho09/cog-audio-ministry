@@ -8,6 +8,7 @@
         $announcements->isNotEmpty() ? 'notices' : null,
         'churches', 'gallery',
         $teamMembers->isNotEmpty() ? 'team' : null,
+        $memberStories->isNotEmpty() ? 'stories' : null,
         'praise', 'join', 'contact',
     ]));
     $n = fn (string $key) => str_pad((string) (array_search($key, $numbered, true) + 1), 2, '0', STR_PAD_LEFT);
@@ -15,9 +16,23 @@
     $praise = config('ministry.verse');
 @endphp
 
+@php
+    // Search title and snippet (Google). The church names come from the branches table, so nothing here is invented.
+    $churchNames = $churches->pluck('name')->all();
+    $churchList = count($churchNames) > 1
+        ? implode(', ', array_slice($churchNames, 0, -1)).' and '.end($churchNames)
+        : ($churchNames[0] ?? 'our churches');
+    $searchDescription = \Illuminate\Support\Str::limit('COG Audio Ministry serves the sound, stage, and livestream at '.$churchList.' in Cavite. No experience needed to join the team.', 300, '');
+@endphp
+
+@push('structured-data')
+    <script type="application/ld+json">{!! \App\Support\StructuredData::encode(\App\Support\StructuredData::site($churches)) !!}</script>
+@endpush
+
 <x-immersive.layout
     title="Home"
-    description="Learn about the COG Audio Ministry in Dasmariñas and the sound, stage, and livestream roles we serve in."
+    full-title="COG Audio Ministry | Church of God Audio Team in Cavite"
+    :description="$searchDescription"
 >
     <x-immersive.hero :next-service="$nextService" :slots="$nextServiceSlots" />
     <x-immersive.marquee />
@@ -41,6 +56,7 @@
     <x-immersive.churches :n="$n('churches')" :churches="$churches" />
     <x-immersive.gallery :n="$n('gallery')" :images="$galleryImages" />
     <x-immersive.team :n="$n('team')" :members="$teamMembers" />
+    <x-immersive.stories :n="$n('stories')" :stories="$memberStories" />
 
     <x-immersive.chapter id="praise" name="His praise" shape="10" labelledby="praise-title">
         <span class="imm-k imm-mono">{{ $n('praise') }} &middot; Why we do it</span>

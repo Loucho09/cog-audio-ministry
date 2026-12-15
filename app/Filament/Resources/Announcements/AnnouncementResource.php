@@ -11,6 +11,9 @@ use App\Filament\Support\StatusLook;
 use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\User;
+use App\Services\AnnouncementPins;
+use App\Support\AnnouncementHtml;
+use App\Support\PhotoDisk;
 use BackedEnum;
 use Carbon\Carbon;
 use Closure;
@@ -21,8 +24,9 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -37,6 +41,7 @@ use Filament\Tables\Table;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AnnouncementResource extends Resource
@@ -243,18 +248,37 @@ class AnnouncementResource extends Resource
                 ->live()
                 ->dehydrated(false),
             TextInput::make('title')->required()->maxLength(120)->live(debounce: 400),
-            Textarea::make('body')
+            // The formatted message. Saved cleaned (AnnouncementHtml::clean) in body_html, with its plain text in body for emails,
+            // phone pushes, excerpts and the homepage (splitBody). Images go to the photo disk like gallery photos.
+            RichEditor::make('body')
                 ->label('Message')
                 ->required()
-                ->rows(6)
-                ->maxLength(2000)
-                ->live(debounce: 400)
-                ->helperText('Plain text. Line breaks are kept.'),
+                ->toolbarButtons([
+                    ['bold', 'italic', 'underline'],
+                    ['h2', 'h3', 'lead', 'small'],
+                    ['textColor', 'highlight'],
+                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                    ['bulletList', 'orderedList', 'link'],
+                    ['attachFiles'],
+                    ['undo', 'redo'],
+                ])
+                ->resizableImages()
+                ->fileAttachmentsDisk(PhotoDisk::name())
+                ->fileAttachmentsDirectory('announcements')
+                ->fileAttachmentsAcceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                ->fileAttachmentsMaxSize(4096)
+                // No per-file visibility: the photo disk may be a bucket that refuses it (see PhotoDisk).
+                ->saveUploadedFileAttachmentUsing(fn ($file) => PhotoDisk::get()->putFile('announcements', $file))
+                ->getFileAttachmentUrlUsing(fn ($file) => is_string($file) && $file !== '' ? Storage::disk(PhotoDisk::name())->url($file) : null)
+                ->live(debounce: 500)
+                ->rules([fn () => self::bodyRule()])
+                ->helperText(__('terms.admin_form.rich_hint')),
             View::make('filament.announcement-preview')
                 ->viewData(fn (Get $get): array => [
                     'title' => (string) $get('title'),
-                    'body' => (string) $get('body'),
+                    'html' => self::previewHtml($get('body')),
                     'pinned' => (bool) $get('is_pinned'),
+                    'private' => filled($get('recipient_id')),
                     'branch' => self::previewBranch($get('branch_id')),
                     'when' => $get('when') ?? 'now',
                     'at' => self::safeDate($get('publish_at')),
@@ -300,6 +324,72 @@ class AnnouncementResource extends Resource
             Toggle::make('is_public')->label(__('terms.admin_form.homepage'))
                 ->visible(fn (Get $get) => blank($get('recipient_id'))),
         ]);
+    }
+
+    /** Editor state (HTML or the editor's JSON) as cleaned HTML. Never throws, so the live preview cannot break the form. */
+    public static function editorHtml(mixed $state): string
+    {
+        if (blank($state)) {
+            return '';
+        }
+
+        try {
+            $html = is_string($state) ? self::editorState($state) : RichContentRenderer::make($state)
+                ->fileAttachmentsDisk(PhotoDisk::name())
+                ->toUnsafeHtml();
+        } catch (\Throwable) {
+            return '';
+        }
+
+        return AnnouncementHtml::clean($html);
+    }
+
+    /** Editor HTML as it is; a plain text (an older post, a prefill) as paragraphs with its line breaks. */
+    public static function editorState(mixed $state): mixed
+    {
+        if (! is_string($state) || str_starts_with(ltrim($state), '<')) {
+            return $state;
+        }
+
+        return AnnouncementHtml::fromPlain($state);
+    }
+
+    private static function previewHtml(mixed $state): string
+    {
+        return self::editorHtml($state);
+    }
+
+    /**
+     * The form's `body` (editor HTML) becomes body_html (cleaned) and body (its plain text). Used by the Create and Edit pages.
+     */
+    public static function splitBody(array $data): array
+    {
+        if (! array_key_exists('body', $data)) {
+            return $data;
+        }
+
+        $html = self::editorHtml($data['body']);
+        $data['body_html'] = $html;
+        $data['body'] = AnnouncementHtml::plain($html);
+
+        return $data;
+    }
+
+    /** Some words are needed, the text stays email-sized (2,000 characters), and the HTML fits its column. */
+    private static function bodyRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $html = self::editorHtml($value);
+            $plain = AnnouncementHtml::plain($html);
+
+            if ($plain === '' && ! str_contains($html, '<img')) {
+                $fail(__('validation.required', ['attribute' => 'message']));
+            } elseif (mb_strlen($plain) > 2000) {
+                $fail(__('validation.max.string', ['attribute' => 'message', 'max' => 2000]));
+            } elseif (strlen($html) > AnnouncementHtml::MAX_HTML) {
+                $fail(__('terms.admin_form.rich_too_long'));
+            }
+        };
     }
 
     /** Half-typed or invalid dates become null so the preview never errors. */
@@ -439,6 +529,17 @@ class AnnouncementResource extends Resource
                     ->button()
                     ->outlined(),
                 ActionGroup::make([
+                    // Same rules as the form's pin switch (AnnouncementPins: live posts only, one pin per scope).
+                    Action::make('pin')
+                        ->label(__('terms.admin_form.pin_action'))
+                        ->icon(Heroicon::OutlinedBookmark)
+                        ->visible(fn (Announcement $record) => ! $record->is_pinned && $record->status() === Announcement::STATUS_LIVE && Gate::allows('pin', $record))
+                        ->action(fn (Announcement $record) => app(AnnouncementPins::class)->pin(auth()->user(), $record)),
+                    Action::make('unpin')
+                        ->label(__('terms.admin_form.unpin_action'))
+                        ->icon(Heroicon::OutlinedBookmarkSlash)
+                        ->visible(fn (Announcement $record) => $record->is_pinned && Gate::allows('unpin', $record))
+                        ->action(fn (Announcement $record) => app(AnnouncementPins::class)->unpin(auth()->user(), $record)),
                     DeleteAction::make(),
                 ])->tooltip('More actions'),
             ]);

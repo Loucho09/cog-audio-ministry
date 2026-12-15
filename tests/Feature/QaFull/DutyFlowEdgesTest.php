@@ -18,7 +18,7 @@ test('availability note: too long refused, ñ emoji kept, html escaped on the da
     $this->actingAs($m)->post(route('availability.store'), ['date' => '2026-12-05', 'part' => 'whole_day', 'note' => str_repeat('ñ', 100)])->assertSessionHasNoErrors();
     $this->actingAs($m)->post(route('availability.store'), ['date' => '2026-12-06', 'part' => 'whole_day', 'note' => '<script>alert(1)</script> 😀 Salamat po'])->assertSessionHasNoErrors();
 
-    $html = $this->actingAs($m)->get(route('dashboard'))->assertOk()->getContent();
+    $html = $this->actingAs($m)->get(route('member.page', 'days-off'))->assertOk()->getContent();
     expect($html)->not->toContain('<script>alert(1)</script>')->and($html)->toContain('&lt;script&gt;');
 
     $this->actingAs($m)->post(route('availability.store'), ['date' => '2026-12-05', 'part' => 'am'])->assertSessionHas('availability_error');

@@ -35,6 +35,8 @@ final class ProofUITests: XCTestCase {
             allow.tap()
         }
 
+        // The answer shows under the button, which can sit at the bottom edge now that "How it rings" is above it.
+        app.swipeUp()
         let status = app.staticTexts["alarm-test-status"]
         XCTAssertTrue(status.waitForExistence(timeout: 15), "No answer after Test the alarm")
         XCTAssertTrue(status.label.hasPrefix("Rings in"), "The test alarm was not set: \(status.label)")

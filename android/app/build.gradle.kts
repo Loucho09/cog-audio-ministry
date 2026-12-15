@@ -142,5 +142,8 @@ dependencies {
     // Gets new duties every few hours, when there is internet.
     implementation("androidx.work:work-runtime:2.11.2")
 
+    // Church arrival alerts: Android watches the church areas itself, also while the app is closed (geofencing).
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+
     testImplementation("junit:junit:4.13.2")
 }

@@ -10,6 +10,13 @@
     <string name="early_two_hours">2 hours</string>
     <string name="early_one_hour">1 hour</string>
     <string name="early_half_hour">30 minutes</string>
+    <string name="style_title">How it rings</string>
+    <string name="style_alarm">Alarm: full screen, rings until you stop it</string>
+    <string name="style_message">Message: a short pop-up, like a text</string>
+    <string name="style_alarm_hint">Rings even when your phone is on silent.</string>
+    <string name="style_message_hint">Uses your notification sound once. On silent or Do Not Disturb it only shows, with no sound.</string>
+    <string name="change_sound">Change the sound</string>
+    <string name="message_channel">Duty messages</string>
     <string name="next_title">Next alarm</string>
     <string name="next_none">No alarm set. When you accept a duty, its alarm shows here.</string>
     <string name="next_unknown">We could not get your duties yet. The app tries again when there is internet.</string>
@@ -37,6 +44,19 @@
     <string name="new_version_update">Update now</string>
     <string name="new_version_later">Later</string>
 
+    <!-- Update needed: shown instead of the site while the site has a newer app -->
+    <string name="update_title">Update needed</string>
+    <string name="update_about">A new version of the COG Audio app is ready. Download and install it to keep using the app.</string>
+    <string name="update_versions">This phone: %1$s · New: %2$s</string>
+    <string name="update_this_phone">This phone: %1$s</string>
+    <string name="update_alarm">Your duty alarm still rings while you update.</string>
+    <string name="update_download">Download the new version</string>
+    <string name="update_check">I installed it, check again</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_still_old">This phone still has the old version. Install the new one first, then check again.</string>
+    <string name="update_offline">We could not check. Check your internet and try again.</string>
+    <string name="update_cant_open">The download did not open. Try again in a moment.</string>
+
     <!-- When it rings -->
     <string name="ringing_duty">Duty: %1$s</string>
     <string name="ringing_arrive">Arrive by %1$s</string>
@@ -47,4 +67,14 @@
 
     <!-- Only in the phone's notification settings, or very short on the screen -->
     <string name="asking">Checking your duty</string>
+    <string name="arrival_title">Church arrival alerts</string>
+    <string name="arrival_off">A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first.</string>
+    <string name="arrival_turn_on">Open Settings</string>
+    <string name="arrival_need_location">Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location.</string>
+    <string name="arrival_allow">Allow location</string>
+    <string name="arrival_need_background">Choose \"Allow all the time\" so it also works while the app is closed.</string>
+    <string name="arrival_allow_always">Allow all the time</string>
+    <string name="arrival_waiting">Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website.</string>
+    <string name="arrival_on">On. You get a short welcome when you arrive at one of our churches.</string>
+    <string name="arrival_channel">Church arrival welcome</string>
 </resources>

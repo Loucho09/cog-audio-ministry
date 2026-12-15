@@ -4,12 +4,14 @@ import UIKit
 /// The duty alarm screen (a sheet over the site). Words: en.lproj and fil.lproj Localizable.strings.
 struct AlarmScreen: View {
     @ObservedObject var alarm: DutyAlarm
+    @ObservedObject var arrivals: Arrivals
     /// Closes this sheet and opens a page of the site in the web view.
     let openOnSite: (URL) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var early: Early = .standard
+    @State private var style: RingStyle = .standard
 
     private static let accent = Color(red: 0.008, green: 0.518, blue: 0.780)
 
@@ -42,9 +44,18 @@ struct AlarmScreen: View {
             }
         }
         .tint(AlarmScreen.accent)
-        .onAppear { early = alarm.state.early }
+        .onAppear {
+            early = alarm.state.early
+            style = alarm.state.style
+        }
+        .task {
+            await arrivals.refresh()
+        }
         .onChange(of: early) { _, value in
             Task { await alarm.setEarly(value) }
+        }
+        .onChange(of: style) { _, value in
+            Task { await alarm.setStyle(value) }
         }
     }
 
@@ -105,6 +116,24 @@ struct AlarmScreen: View {
             .labelsHidden()
         }
 
+        Section {
+            Picker("How it rings", selection: $style) {
+                Text("Alarm").tag(RingStyle.alarm)
+                Text("Message").tag(RingStyle.message)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityIdentifier("alarm-style")
+        } header: {
+            Text("How it rings")
+        } footer: {
+            if style == .message {
+                Text("A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows.")
+            } else {
+                Text("Full screen. Rings until you stop it, also on silent.")
+            }
+        }
+
         if alarm.state.on {
             Section {
                 nextAlarm
@@ -127,6 +156,65 @@ struct AlarmScreen: View {
                     .font(.footnote)
                     .accessibilityIdentifier("alarm-test-status")
             }
+        }
+
+        if alarm.state.on {
+            arrivalParts
+        }
+    }
+
+    /// Church arrival alerts (Arrivals): one line on where they stand, and the one button that moves them on.
+    @ViewBuilder
+    private var arrivalParts: some View {
+        Section {
+            Text(arrivalText)
+                .accessibilityIdentifier("arrival-state")
+            if let button = arrivalButton {
+                Button(button) {
+                    if arrivals.step == .siteOff {
+                        openOnSite(Site.arrivalPage)
+                    } else {
+                        arrivals.allow { openURL($0) }
+                    }
+                }
+                .frame(minHeight: 44)
+            }
+        } header: {
+            Text("Church arrival alerts")
+        }
+    }
+
+    private var arrivalText: LocalizedStringKey {
+        switch arrivals.step {
+        case .siteOff:
+            return "A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first."
+        case .needLocation:
+            return "Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location."
+        case .needAlways:
+            return "Choose \"Change to Always Allow\" so it also works while the app is closed."
+        case .locationInSettings:
+            return "In Settings, set Location to \"Always\" for this app so it also works while the app is closed."
+        case .needNotifications:
+            return "Allow notifications so the welcome can show."
+        case .notificationsInSettings:
+            return "Notifications are off for this app. Turn them on in Settings so the welcome can show."
+        case .waiting:
+            return "Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website."
+        case .on:
+            return "On. You get a short welcome when you arrive at one of our churches."
+        case .unavailable:
+            return "This iPhone cannot watch for arrivals."
+        }
+    }
+
+    private var arrivalButton: LocalizedStringKey? {
+        switch arrivals.step {
+        case .siteOff: return "Open Settings"
+        case .needLocation: return "Allow location"
+        case .needAlways: return "Allow all the time"
+        case .needNotifications: return "Allow notifications"
+        case .locationInSettings, .notificationsInSettings: return "Open settings"
+        case .waiting, .on, .unavailable: return nil
         }
     }
 

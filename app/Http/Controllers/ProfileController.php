@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateNotificationPreferencesRequest;
+use App\Support\ProfilePhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +50,28 @@ class ProfileController extends Controller
         ])->save();
 
         return Redirect::route('profile.edit')->with('status', 'notifications-updated');
+    }
+
+    /** Own profile photo: jpg, png or webp, cut to a small square. */
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('photo', [
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+        ], [], ['photo' => __('terms.profile_page.photo')]);
+
+        if (! ProfilePhoto::replace($request->user(), $request->file('photo'))) {
+            return Redirect::to(route('profile.edit').'#photo')
+                ->withErrors(['photo' => __('terms.profile_page.photo_unreadable')], 'photo');
+        }
+
+        return Redirect::to(route('profile.edit').'#photo')->with('status', 'photo-updated');
+    }
+
+    public function destroyPhoto(Request $request): RedirectResponse
+    {
+        ProfilePhoto::remove($request->user());
+
+        return Redirect::to(route('profile.edit').'#photo')->with('status', 'photo-removed');
     }
 
     /**

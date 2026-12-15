@@ -41,7 +41,7 @@ it('lets the owner offer a swap through the route', function () {
     expect($duty->fresh()->status)->toBe(DutyStatus::SwapRequested)
         ->and(DutySwap::where('duty_assignment_id', $duty->id)->where('status', SwapStatus::Open)->count())->toBe(1);
 
-    $this->get('/dashboard')->assertOk()->assertSee('Looking for cover')->assertSee('Your cover request')->assertSee('Cancel request');
+    $this->get('/my/duties')->assertOk()->assertSee('Looking for cover')->assertSee('Your cover request')->assertSee('Cancel request');
 });
 
 it('stops someone else from offering a duty that is not theirs', function () {
@@ -67,7 +67,7 @@ it('lets a same-branch member claim through the route', function () {
     expect($swap->fresh()->status)->toBe(SwapStatus::Claimed)
         ->and($swap->fresh()->claimed_by)->toBe($claimer->id);
 
-    $this->actingAs($duty->user)->get('/dashboard')->assertSee($claimer->name.' said yes');
+    $this->actingAs($duty->user)->get('/my/duties')->assertSee($claimer->name.' said yes');
 });
 
 it('lets the offerer cancel through the route', function () {
@@ -130,9 +130,10 @@ it('hides own offers and ineligible swaps from the open list', function () {
     dashOpenSwap($duty);
     $viewer = User::factory()->member($duty->event->branch)->create();
 
-    $this->actingAs($owner)->get('/dashboard')->assertSee('No one needs a cover right now.');
+    // Nothing to cover: the cover card is not on Home at all.
+    $this->actingAs($owner)->get('/dashboard')->assertDontSee('id="covers"', false);
 
-    $this->actingAs($viewer)->get('/dashboard')->assertDontSee('No one needs a cover right now.');
+    $this->actingAs($viewer)->get('/dashboard')->assertSee('id="covers"', false);
 
     MemberUnavailability::create([
         'branch_id' => $viewer->branch_id,
@@ -141,7 +142,7 @@ it('hides own offers and ineligible swaps from the open list', function () {
         'part' => AvailabilityPart::WholeDay,
     ]);
 
-    $this->get('/dashboard')->assertOk()->assertSee('No one needs a cover right now.');
+    $this->get('/dashboard')->assertOk()->assertDontSee('id="covers"', false);
 });
 
 it('redirects guests to login', function () {
@@ -205,12 +206,12 @@ it('agrees with claim() on overlap and AM-unavailable cases', function () {
     $free = User::factory()->member($branch)->create();
 
     foreach ([$busy, $away] as $blocked) {
-        $this->actingAs($blocked)->get('/dashboard')->assertSee('No one needs a cover right now.');
+        $this->actingAs($blocked)->get('/dashboard')->assertDontSee('id="covers"', false);
         expect(fn () => app(DutySwapService::class)->claim($swap, $blocked))->toThrow(RosterRuleViolation::class);
     }
 
     foreach ([$pmAway, $free] as $ok) {
-        $this->actingAs($ok)->get('/dashboard')->assertDontSee('No one needs a cover right now.');
+        $this->actingAs($ok)->get('/dashboard')->assertSee('id="covers"', false);
     }
 
     expect(app(DutySwapService::class)->claim($swap, $pmAway)->status)->toBe(SwapStatus::Claimed);
@@ -239,6 +240,7 @@ it('still stops an admin from covering a duty', function () {
     expect($swap->fresh()->status)->toBe(SwapStatus::Open);
 });
 
+// The member home's "Swap duty" shortcut is the owner's wording (mockup, Dec 13, 2026); every other line still says cover.
 it('uses cover words, not swap, on the member dashboard', function () {
     [$duty] = dashSwapDuty();
     dashOpenSwap($duty);
@@ -250,5 +252,7 @@ it('uses cover words, not swap, on the member dashboard', function () {
         ->assertSee('asked by')
         ->getContent();
 
-    expect(strtolower(strip_tags($html)))->not->toContain('swap');
+    $text = strtolower(strip_tags(preg_replace('#<a [^>]*data-tile="swap".*?</a>#s', '', $html)));
+    expect($text)->not->toContain('swap')
+        ->and($html)->toContain('data-tile="swap"');
 });

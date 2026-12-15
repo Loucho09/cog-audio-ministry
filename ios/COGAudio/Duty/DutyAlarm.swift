@@ -15,6 +15,7 @@ struct AlarmState: Equatable {
     var on = false
     var step: Step = .idle
     var early: Early = .standard
+    var style: RingStyle = .standard
     var next: Ring?
     /// False while the phone never got an answer from the site.
     var hasDuties = false
@@ -140,6 +141,14 @@ final class DutyAlarm: ObservableObject {
         await rearm()
     }
 
+    /// The rings are set again the new way: AlarmKit alarms, or message pop-ups.
+    func setStyle(_ style: RingStyle) async {
+        guard style != store.style else { return }
+        store.style = style
+        update()
+        await rearm()
+    }
+
     /// Works offline too: the phone forgets its key at once, so it cannot be used any more.
     func turnOff() async {
         let key = store.key
@@ -174,6 +183,7 @@ final class DutyAlarm: ObservableObject {
         step = .idle
         update()
         await phone.cancelAll()
+        Arrivals.shared.stop()
         update()
     }
 
@@ -208,6 +218,7 @@ final class DutyAlarm: ObservableObject {
         next.on = on
         next.step = step != .idle || on ? step : (store.removedBySite ? .disconnected : .idle)
         next.early = store.early
+        next.style = store.style
         next.next = on ? times().next(after: Date()) : nil
         next.hasDuties = list != nil
         next.newVersion = (list?.latestVersion ?? 0) > ownVersion && ownVersion > 0

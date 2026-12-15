@@ -3,20 +3,27 @@
 namespace App\Providers;
 
 use App\Contracts\ScheduleRenderer;
+use App\Http\Middleware\FilamentAuthenticateSession;
 use App\Http\Middleware\SetUserLocale;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Services\DompdfScheduleRenderer;
+use App\Services\SignedInDevices;
 use App\Services\UnavailableScheduleRenderer;
 use App\Support\Input;
 use App\Support\LiveNotices;
+use App\Support\PhotoReminder;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ScheduleRenderer::class, fn () => class_exists('Barryvdh\DomPDF\Facade\Pdf')
             ? new DompdfScheduleRenderer
             : new UnavailableScheduleRenderer);
+
+        // Same checks as before, plus devices the user chose to keep signed in after a password change (App\Support\KeptSessions).
+        $this->app->bind(AuthenticateSession::class, \App\Http\Middleware\AuthenticateSession::class);
+        $this->app->bind(\Filament\Http\Middleware\AuthenticateSession::class, FilamentAuthenticateSession::class);
     }
 
     /**
@@ -67,6 +78,22 @@ class AppServiceProvider extends ServiceProvider
     {
         // After the package's own binding, so this one counts.
         $this->bindPushClient();
+
+        // Last sign-in, for the monthly "members we have not seen" list (App\Services\QuietMembers). A plain update, so no model events run.
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user instanceof User) {
+                User::query()->whereKey($event->user->getKey())->update(['last_seen_at' => now()]);
+                // No profile photo yet: one in-app notice that leads to Profile.
+                PhotoReminder::notifyOnce($event->user);
+                // A fresh sign-in is never caught by an earlier "Sign out all other devices".
+                SignedInDevices::markLogin(request());
+            }
+        });
+
+        // Log out takes this browser off "Where you're signed in".
+        Event::listen(Logout::class, function (Logout $event) {
+            SignedInDevices::forgetCurrent(request(), $event->user);
+        });
 
         // Livewire (Filament) requests keep the account language (Settings > Language).
         Livewire::addPersistentMiddleware([SetUserLocale::class]);
@@ -114,6 +141,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by('app-phone-key:'.hash('sha256', $request->bearerToken() ?? 'none:'.$request->ip())),
             Limit::perMinute(600)->by('app-phone-ip:'.$request->ip()),
         ]);
+
+        // App version check (no key): every phone asks on opening, and a whole church can share one IP.
+        RateLimiter::for('app-version', fn (Request $request) => Limit::perMinute(300)->by('app-version:'.$request->ip()));
 
         // Bell data for the member navbar only (never runs for guests or public pages).
         View::composer('components.notification-bell', function ($view) {

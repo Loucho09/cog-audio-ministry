@@ -3,9 +3,12 @@
 use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\ChurchController;
 use App\Http\Controllers\CoverApprovalController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\DevKitController;
+use App\Http\Controllers\DutyCalendarController;
 use App\Http\Controllers\DutyResponseController;
 use App\Http\Controllers\DutySwapController;
 use App\Http\Controllers\EquipmentLabelController;
@@ -15,8 +18,10 @@ use App\Http\Controllers\EquipmentScannerController;
 use App\Http\Controllers\GetAppController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinApplicationController;
+use App\Http\Controllers\JoinPosterController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PhonePushController;
+use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
 use App\Http\Controllers\RosterEventController;
@@ -26,7 +31,10 @@ use App\Http\Controllers\SecuritySetupController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\ServiceSpotsController;
+use App\Http\Controllers\SettingsAppController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SetupCheckController;
+use App\Http\Controllers\SignInAsController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
@@ -48,6 +56,9 @@ Route::middleware(['auth', 'can:preview-site', 'throttle:30,1,site-preview'])->g
     Route::post('/admin/preview-site/exit', [SitePreviewController::class, 'stop'])->name('site-preview.exit');
 });
 
+// Super-admin signed in as a branch admin: back to their own account (App\Support\SignInAs).
+Route::post('/admin/sign-in-as/back', [SignInAsController::class, 'back'])->middleware(['auth', 'throttle:30,1,sign-in-as'])->name('sign-in-as.back');
+
 // Crawler files: no session or cookies.
 Route::withoutMiddleware([StartSession::class, AddQueuedCookiesToResponse::class, ShareErrorsFromSession::class, PreventRequestForgery::class, AuthenticateSession::class, EnsurePasswordChanged::class, MarkSitePreview::class, EncryptCookies::class])->group(function () {
     Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
@@ -57,6 +68,12 @@ Route::withoutMiddleware([StartSession::class, AddQueuedCookiesToResponse::class
 // Local-only preview of the simple UX kit (the controller returns 404 outside local).
 Route::get('/dev/kit', DevKitController::class)->name('dev.kit');
 
+// A member's own duties feed (App\Support\DutyCalendar): the random token is the key, so calendar apps need no login.
+Route::get('/duties/calendar/{token}.ics', [DutyCalendarController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('duties.calendar');
+
 Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
     ->whereNumber('service')
     ->middleware('throttle:60,1')
@@ -65,13 +82,26 @@ Route::get('/services/{service}/calendar.ics', ServiceCalendarController::class)
 // "Get the COG Audio app": public, no login. The app's own routes under /app/... live in routes/app.php.
 Route::get('/app', GetAppController::class)->middleware('throttle:60,1')->name('app.get');
 
+// Public recruiting and legal pages: no login, plain views.
+Route::view('/serve', 'serve.show')->middleware('throttle:60,1')->name('serve');
+
+// Public church pages, one per branch (Google search: COG Dasma, COG Trece, COG Silang, COG Jabez).
+Route::get('/churches', [ChurchController::class, 'index'])->middleware(['throttle:60,1', MinifyHtml::class])->name('churches.index');
+Route::get('/churches/{branch:slug}', [ChurchController::class, 'show'])->middleware(['throttle:60,1', MinifyHtml::class])->name('churches.show');
+Route::view('/privacy', 'legal.privacy')->middleware('throttle:60,1')->name('privacy');
+Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms');
+
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
+Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->middleware('throttle:30,1')->name('join.inviters');
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
+// The member pages in the menu; the member home keeps only what needs the member now.
+Route::get('/my/{page}', [DashboardController::class, 'page'])->middleware(['auth', 'verified'])->whereIn('page', DashboardController::PAGES)->name('member.page');
 
 Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
+    Route::post('/duties/calendar/reset', [DutyCalendarController::class, 'reset'])->name('duties.calendar.reset');
     Route::post('/duties/{assignment}/accept', [DutyResponseController::class, 'accept'])->whereNumber('assignment')->name('duties.accept');
     Route::post('/duties/{assignment}/decline', [DutyResponseController::class, 'decline'])->whereNumber('assignment')->name('duties.decline');
     Route::post('/duties/{assignment}/cover', [DutySwapController::class, 'ask'])->whereNumber('assignment')->name('swaps.ask');
@@ -79,6 +109,7 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/swaps/{swap}/claim', [DutySwapController::class, 'claim'])->whereNumber('swap')->name('swaps.claim');
     Route::post('/swaps/{swap}/ask-everyone', [DutySwapController::class, 'askEveryone'])->whereNumber('swap')->name('swaps.ask-everyone');
     Route::post('/swaps/{swap}/cancel', [DutySwapController::class, 'cancel'])->whereNumber('swap')->name('swaps.cancel');
+    Route::post('/events/{event}/setup-checks', SetupCheckController::class)->whereNumber('event')->name('setup-checks.toggle');
     Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     Route::delete('/availability/{unavailability}', [AvailabilityController::class, 'destroy'])->whereNumber('unavailability')->name('availability.destroy');
 });
@@ -106,6 +137,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/admin/equipment/labels', EquipmentLabelController::class)->name('equipment.labels');
+    Route::get('/admin/join-poster', JoinPosterController::class)->middleware('throttle:30,1')->name('join.poster');
     Route::get('/scan', [EquipmentScannerController::class, 'index'])->name('equipment.scanner');
     Route::post('/scan/code', [EquipmentScannerController::class, 'code'])->middleware('throttle:10,1')->name('equipment.scanner.code');
     Route::post('/equipment/loans/{loan}/remind', [EquipmentLoanController::class, 'remind'])->whereNumber('loan')->middleware('throttle:30,1')->name('equipment.loans.remind');
@@ -132,10 +164,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.update');
+    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.destroy');
+    Route::post('/profile/devices/sign-out-others', [DeviceController::class, 'signOutOthers'])->middleware('throttle:10,1,profile-devices')->name('profile.devices.others');
+    Route::delete('/profile/devices/{device}', [DeviceController::class, 'destroy'])->middleware('throttle:10,1,profile-devices')->name('profile.devices.destroy');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:password-change')->name('profile.destroy');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
     Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
+    Route::get('/settings/app', SettingsAppController::class)->name('settings.app');
+    Route::patch('/settings/arrival-alerts', [SettingsController::class, 'updateArrivalAlerts'])->middleware('throttle:30,1,arrival')->name('settings.arrival.update');
+    Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
+    Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
+    Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');
+    Route::get('/my-reports', [ProblemReportController::class, 'index'])->name('problem-report.index');
+    Route::get('/my-reports/{report}', [ProblemReportController::class, 'show'])->whereNumber('report')->name('problem-report.show');
+    Route::post('/my-reports/{report}/reopen', [ProblemReportController::class, 'reopen'])->whereNumber('report')->middleware('throttle:10,10,problem-report-reopen')->name('problem-report.reopen');
     Route::post('/settings/recovery-email', [SecuritySettingsController::class, 'update'])->middleware('throttle:recovery-email')->name('settings.recovery-email.update');
 });
 

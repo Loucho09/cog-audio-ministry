@@ -3,12 +3,14 @@
      header, chapter rail and footer. Every other public page keeps components/public-layout unchanged. --}}
 @props([
     'title' => null,
+    // The whole <title> as given (the homepage's search title), instead of "Title | Site name".
+    'fullTitle' => null,
     'description' => null,
 ])
 
 @php
     $siteName = config('ministry.name');
-    $pageTitle = $title ? $title.' | '.$siteName : $siteName;
+    $pageTitle = $fullTitle ?? ($title ? $title.' | '.$siteName : $siteName);
     $metaDescription = filled($description) ? $description : $siteName.', '.config('ministry.subheader').'.';
     $sitePreview = \App\Support\SitePreview::active();
 
@@ -35,6 +37,9 @@
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
         <link rel="canonical" href="{{ url()->current() }}">
+        @if (filled(config('ministry.google_site_verification')))
+            <meta name="google-site-verification" content="{{ config('ministry.google_site_verification') }}">
+        @endif
 
         <x-site.favicons />
 
@@ -59,9 +64,14 @@
         @vite(['resources/css/app.css', 'resources/css/immersive.css', 'resources/js/app.js'])
 
         <style>[x-cloak] { display: none !important; }</style>
+
+        {{-- Structured data for Google (App\Support\StructuredData), pushed by the page. --}}
+        @stack('structured-data')
+        <x-app-version-check />
     </head>
     <body class="imm-body font-sans antialiased">
         <x-site.page-progress />
+        @include('partials.app-link-choice')
 
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-accent">
             Skip to content
@@ -109,13 +119,27 @@
                 {{ $slot }}
             </main>
 
+            {{-- Footer: the wordmark beside the links, then one thin row with the copyright and Contact / back to top. --}}
             <footer class="imm-footer">
-                <span>&copy; {{ $siteName }} &middot; {{ config('ministry.subheader') }}</span>
-                <span class="imm-footer-links">
-                    <a href="{{ route('join.create') }}">Apply to join</a>
-                    <a href="{{ route('login') }}">Member Login</a>
-                    <a href="#top">Back to the mixer <span aria-hidden="true">&uarr;</span></a>
-                </span>
+                <div class="imm-footer-top">
+                    <span class="imm-footer-mark" role="img" aria-label="{{ $siteName }}"></span>
+                    <span class="imm-footer-links">
+                        <a href="{{ route('join.create') }}">Apply to join</a>
+                        <a href="{{ route('serve') }}">Ways to serve</a>
+                        <a href="{{ route('churches.index') }}">Our churches</a>
+                        <a href="{{ route('privacy') }}">Privacy</a>
+                        <a href="{{ route('terms') }}">Terms</a>
+                        <a href="{{ route('login') }}">Member Login</a>
+                    </span>
+                </div>
+                <div class="imm-footer-bar">
+                    <span>&copy; {{ $siteName }} &middot; {{ config('ministry.subheader') }}</span>
+                    <span class="imm-footer-end">
+                        <a href="#contact">Contact</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="#top">Back to the mixer <span aria-hidden="true">&uarr;</span></a>
+                    </span>
+                </div>
             </footer>
         </div>
 

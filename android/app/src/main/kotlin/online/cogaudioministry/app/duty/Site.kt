@@ -56,6 +56,9 @@ class Site(private val origin: String) {
     /** Where the member downloads a newer version of this app. */
     val downloadPage: String get() = "$origin/settings#duty-alarm"
 
+    /** Where the member turns church arrival alerts on. */
+    val arrivalPage: String get() = "$origin/settings#arrival"
+
     /** Trades the code for this phone's key. Null when the site refused or did not answer. */
     fun pair(code: String, verifier: String): String? {
         val answer = ask("POST", "/app/pair", body = JSONObject().put("code", code).put("verifier", verifier).toString())
@@ -84,6 +87,18 @@ class Site(private val origin: String) {
     } catch (_: JSONException) {
         false
     }
+
+    /** Church arrival alerts: which churches to watch, as the site's JSON. Null without a good answer. */
+    fun arrivalAreas(key: String): String? = ask("GET", "/app/arrival-areas", key)?.takeIf { it.status == HttpURLConnection.HTTP_OK }?.body
+
+    /** Church arrival alerts: the phone arrived at [church]. The site's JSON says whether to show a welcome. */
+    fun arrived(key: String, church: Long, timeoutMillis: Int): String? =
+        ask("POST", "/app/arrivals", key, body = JSONObject().put("church", church).toString(), timeoutMillis = timeoutMillis)
+            ?.takeIf { it.status == HttpURLConnection.HTTP_OK }?.body
+
+    /** Must this version of the app update? The site's JSON. Needs no key. Null without a good answer. */
+    fun versionCheck(version: Long, timeoutMillis: Int): String? =
+        ask("GET", "/api/app/version-check?platform=android&version=$version", timeoutMillis = timeoutMillis)?.takeIf { it.status == HttpURLConnection.HTTP_OK }?.body
 
     /** Tells the site to forget this key. Nothing to do when it does not answer: the phone has forgotten the key already. */
     fun disconnect(key: String) {

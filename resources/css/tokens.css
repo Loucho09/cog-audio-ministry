@@ -92,6 +92,8 @@
        Cover and Empty spots tags, the CH 02 number, part-filled counts and the cover-pending bar. Admin home only. */
     --color-warn: 154 52 18; /* #9A3412 text (7.3:1 on the tint) */
     --color-warn-tint: 255 237 213; /* #FFEDD5 tag background */
+    --color-ok: 21 128 61; /* #15803D "Confirmed" and "You" text on member pages (5:1 on the tint) */
+    --color-ok-tint: 220 252 231; /* #DCFCE7 "Confirmed" tag background */
     --color-warn-bar: 251 146 60; /* #FB923C cover-pending seat bar */
     --color-marquee-bg: 241 245 249; /* #F1F5F9 word band */
     --color-marquee-ink: 15 23 42; /* #0F172A solid words */
@@ -172,6 +174,8 @@
     --color-live-tint: 127 29 29; /* #7F1D1D soft red tint behind the LIVE badge (used at low alpha) */
     --color-warn: 253 186 116; /* #FDBA74 */
     --color-warn-tint: 67 20 7; /* #431407 */
+    --color-ok: 134 239 172; /* #86EFAC */
+    --color-ok-tint: 20 83 45; /* #14532D */
     --color-warn-bar: 251 146 60; /* #FB923C */
     --color-marquee-bg: 11 17 32; /* #0B1120 */
     --color-marquee-ink: 226 232 240; /* #E2E8F0 */
