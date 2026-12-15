@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 final class StructuredData
 {
     /** Search names people use for the ministry. Plain variations of its own name, not other places. */
-    public const ALTERNATE_NAMES = ['COG Audio', 'Church of God Audio Ministry'];
+    public const ALTERNATE_NAMES = ['COG Audio', 'CogAudio', 'COG Audio Dasmariñas', 'Church of God Audio Ministry'];
 
     /** @param  Collection<int, Branch>  $churches */
     public static function site(Collection $churches): array
