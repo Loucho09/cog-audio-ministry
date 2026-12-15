@@ -40,6 +40,7 @@ class AlarmActivity : Activity() {
     private lateinit var alarm: DutyAlarm
     private lateinit var words: Words
     private var tagalog: Boolean? = null
+    private var updateDismissed = false
     private val show = { show() }
 
     override fun attachBaseContext(base: Context) {
@@ -142,9 +143,9 @@ class AlarmActivity : Activity() {
         visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 
-    private class Notice(@param:StringRes val text: Int, @param:StringRes val button: Int, val pages: List<Intent>)
+    private class Notice(@param:StringRes val text: Int, @param:StringRes val button: Int, val pages: List<Intent>, @param:StringRes val later: Int? = null)
 
-    /** A card for everything that keeps the alarm from ringing, and one for a newer version, each with its button. */
+    /** Cards for alarm problems and the v4 update prompt. The update prompt has an explicit Later choice. */
     private fun showNotices(state: AlarmState) {
         val list = findViewById<ViewGroup>(R.id.notices)
         list.removeAllViews()
@@ -154,6 +155,16 @@ class AlarmActivity : Activity() {
             row.findViewById<Button>(R.id.notice_button).apply {
                 setText(notice.button)
                 setOnClickListener { openFirst(*notice.pages.toTypedArray()) }
+            }
+            row.findViewById<Button>(R.id.notice_later).apply {
+                notice.later?.let {
+                    visibility = View.VISIBLE
+                    setText(it)
+                    setOnClickListener {
+                        updateDismissed = true
+                        show()
+                    }
+                }
             }
             list.addView(row)
         }
@@ -166,8 +177,8 @@ class AlarmActivity : Activity() {
             }
             missing().mapTo(this) { (text, settings) -> Notice(text, R.string.missing_fix, listOf(settings, appSettings())) }
         }
-        if (state.newVersion) {
-            add(Notice(R.string.new_version, R.string.new_version_get, listOf(SiteActivity.open(this@AlarmActivity, alarm.downloadPage))))
+        if (state.newVersion && !updateDismissed) {
+            add(Notice(R.string.new_version, R.string.new_version_update, listOf(SiteActivity.open(this@AlarmActivity, alarm.downloadPage)), R.string.new_version_later))
         }
     }
 
