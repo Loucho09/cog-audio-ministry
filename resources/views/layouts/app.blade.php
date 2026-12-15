@@ -36,6 +36,7 @@
         @stack('head')
 
         <style>[x-cloak] { display: none !important; }</style>
+        <x-app-version-check />
     </head>
     <body class="cog-platinum flex min-h-screen flex-col bg-background font-sans text-text antialiased">
         <x-site.page-progress />

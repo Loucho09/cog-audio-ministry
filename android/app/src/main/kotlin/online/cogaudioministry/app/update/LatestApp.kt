@@ -1,25 +1,25 @@
 package online.cogaudioministry.app.update
 
-import online.cogaudioministry.app.duty.isNewer
 import org.json.JSONException
 import org.json.JSONObject
 
-/** The newest app members can download, as GET /app/version says. [version]: its versionCode, 0 when there is none. */
-class LatestApp private constructor(val version: Long, val name: String?, val downloadUrl: String?, val json: String) {
-    /** True when this phone's own version is older, so it must update before it opens the site. */
-    fun isNeededBy(own: Long): Boolean = isNewer(version, own)
-
+/**
+ * The site's answer to /api/app/version-check for this phone's version: [mustUpdate] when it is below the minimum (or below the latest while
+ * the admin requires the latest). [name], [message] and [downloadUrl] are left out when they are not plain enough to show or open.
+ */
+class LatestApp private constructor(val mustUpdate: Boolean, val name: String?, val message: String?, val downloadUrl: String?, val json: String) {
     companion object {
-        /** Null when this is not the site's answer. A bad name or address is left out; the version alone decides. */
+        /** Null when this is not the site's answer. */
         fun from(json: String): LatestApp? = try {
             val answer = JSONObject(json)
-            val version = answer.optLong("version", -1)
-            if (!answer.has("version") || version < 0) {
+            val status = answer.optString("status")
+            if (status !in STATUSES) {
                 null
             } else {
                 LatestApp(
-                    version,
-                    answer.text("name")?.takeIf { isPlainName(it) },
+                    status == "force",
+                    answer.text("latest_version_name")?.takeIf { isPlainName(it) },
+                    answer.text("message")?.take(240),
                     answer.text("download_url")?.takeIf { isDownload(it) },
                     json,
                 )
@@ -34,8 +34,10 @@ class LatestApp private constructor(val version: Long, val name: String?, val do
         /** Like "0.5": shown on the screen, so nothing else. */
         fun isPlainName(name: String): Boolean = NAME.matches(name)
 
+        private val STATUSES = setOf("force", "optional", "up_to_date")
+
         private val NAME = Regex("[0-9A-Za-z.\\-]{1,20}")
 
-        private fun JSONObject.text(name: String): String? = if (isNull(name)) null else optString(name).takeIf { it.isNotEmpty() }
+        private fun JSONObject.text(name: String): String? = if (isNull(name)) null else optString(name).takeIf { it.isNotBlank() }
     }
 }

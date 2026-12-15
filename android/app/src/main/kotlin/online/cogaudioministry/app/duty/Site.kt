@@ -96,8 +96,9 @@ class Site(private val origin: String) {
         ask("POST", "/app/arrivals", key, body = JSONObject().put("church", church).toString(), timeoutMillis = timeoutMillis)
             ?.takeIf { it.status == HttpURLConnection.HTTP_OK }?.body
 
-    /** The newest app, as the site's JSON. Needs no key. Null without a good answer. */
-    fun latestApp(timeoutMillis: Int): String? = ask("GET", "/app/version", timeoutMillis = timeoutMillis)?.takeIf { it.status == HttpURLConnection.HTTP_OK }?.body
+    /** Must this version of the app update? The site's JSON. Needs no key. Null without a good answer. */
+    fun versionCheck(version: Long, timeoutMillis: Int): String? =
+        ask("GET", "/api/app/version-check?platform=android&version=$version", timeoutMillis = timeoutMillis)?.takeIf { it.status == HttpURLConnection.HTTP_OK }?.body
 
     /** Tells the site to forget this key. Nothing to do when it does not answer: the phone has forgotten the key already. */
     fun disconnect(key: String) {

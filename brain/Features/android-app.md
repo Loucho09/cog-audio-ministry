@@ -275,3 +275,11 @@ Owner approved. Branch `feature/app-login-start`. Verification choice: [[android
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.
+
+## As built: admin version control (2026-12-15)
+
+- Super admins set each app's latest build, minimum build, download link, message and a "force update" switch at Admin > Setup > App versions (table `app_versions`, one row per platform).
+- `GET /api/app/version-check?platform=android|ios&version=N` answers `force`, `optional` or `up_to_date` (`App\Support\AppUpdate`). No row yet: Android keeps the env values with minimum = latest; iPhone has no forced update.
+- The site shows the prompt in both apps when a page opens and when the app comes back to the front: a full cover for `force`, a dialog with Update now / Later (snoozed a day) for `optional`. Android passes its build as `cog_app_version` on launch; iPhone sends it in its user agent.
+- The Android app still blocks at launch on `force` (UpdateActivity). `/app/version` stays for older builds and returns the minimum.
+- Changing the minimum needs no new app release.
