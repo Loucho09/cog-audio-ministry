@@ -12,4 +12,9 @@
     <Button
         android:id="@+id/notice_button"
         style="@style/Button" />
+
+    <Button
+        android:id="@+id/notice_later"
+        style="@style/Button"
+        android:visibility="gone" />
 </LinearLayout>

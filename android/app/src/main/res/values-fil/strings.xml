@@ -28,7 +28,8 @@
     <string name="missing_fix">Buksan ang settings</string>
 
     <string name="new_version">May mas bagong version ang app na ito.</string>
-    <string name="new_version_get">Kunin ang bagong version</string>
+    <string name="new_version_update">Mag-update ngayon</string>
+    <string name="new_version_later">Mamaya</string>
 
     <string name="ringing_duty">Duty: %1$s</string>
     <string name="ringing_arrive">Dumating nang %1$s</string>
