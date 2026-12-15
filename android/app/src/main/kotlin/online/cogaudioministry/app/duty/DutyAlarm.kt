@@ -7,6 +7,7 @@ import android.os.Looper
 import android.util.Base64
 import androidx.core.content.pm.PackageInfoCompat
 import online.cogaudioministry.app.R
+import online.cogaudioministry.app.arrival.Arrivals
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
@@ -53,6 +54,9 @@ class DutyAlarm private constructor(private val context: Context) {
 
     val isOn: Boolean get() = store.on
 
+    /** This phone's key for the site's other app features (church arrival alerts). Null while off or before the first unlock. */
+    val phoneKey: String? @Synchronized get() = if (store.on && !store.locked) store.key else null
+
     /** Null until the site told us: then the phone's own language counts. */
     val tagalog: Boolean? get() = store.tagalog
 
@@ -74,6 +78,9 @@ class DutyAlarm private constructor(private val context: Context) {
 
     /** The page of the site where a newer version is. */
     val downloadPage: String get() = site.downloadPage
+
+    /** Settings on the site, at the church arrival alerts card. */
+    val arrivalPage: String get() = site.arrivalPage
 
     /** [changed] is called on the main thread after every change. */
     fun listen(changed: () -> Unit) {
@@ -246,6 +253,7 @@ class DutyAlarm private constructor(private val context: Context) {
         store.removedBySite = bySite
         step = AlarmState.Step.NONE
         RefreshWorker.stop(context)
+        Arrivals.of(context).stop()
         rearm()
     }
 
