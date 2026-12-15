@@ -13,6 +13,14 @@ enum Early: Int, CaseIterable {
     var seconds: TimeInterval { TimeInterval(rawValue * 60) }
 }
 
+/// How a duty rings: the full alarm (the default, as before), or a short message pop-up that follows the phone's sound settings.
+enum RingStyle: String, CaseIterable {
+    case alarm
+    case message
+
+    static let standard: RingStyle = .alarm
+}
+
 /// One duty as the site gives it (GET /app/duties). Never a person's name.
 struct Duty: Equatable {
     let id: Int64

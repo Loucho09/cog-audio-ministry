@@ -30,3 +30,10 @@
 "The test alarm could not be set. Try again." = "The test alarm could not be set. Try again.";
 "Test alarm" = "Test alarm";
 "Stop" = "Stop";
+
+/* How it rings (RingStyle) */
+"How it rings" = "How it rings";
+"Alarm" = "Alarm";
+"Message" = "Message";
+"A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows." = "A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows.";
+"Full screen. Rings until you stop it, also on silent." = "Full screen. Rings until you stop it, also on silent.";
