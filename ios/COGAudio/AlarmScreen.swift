@@ -10,6 +10,7 @@ struct AlarmScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var early: Early = .standard
+    @State private var style: RingStyle = .standard
 
     private static let accent = Color(red: 0.008, green: 0.518, blue: 0.780)
 
@@ -42,9 +43,15 @@ struct AlarmScreen: View {
             }
         }
         .tint(AlarmScreen.accent)
-        .onAppear { early = alarm.state.early }
+        .onAppear {
+            early = alarm.state.early
+            style = alarm.state.style
+        }
         .onChange(of: early) { _, value in
             Task { await alarm.setEarly(value) }
+        }
+        .onChange(of: style) { _, value in
+            Task { await alarm.setStyle(value) }
         }
     }
 
@@ -103,6 +110,24 @@ struct AlarmScreen: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+        }
+
+        Section {
+            Picker("How it rings", selection: $style) {
+                Text("Alarm").tag(RingStyle.alarm)
+                Text("Message").tag(RingStyle.message)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityIdentifier("alarm-style")
+        } header: {
+            Text("How it rings")
+        } footer: {
+            if style == .message {
+                Text("A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows.")
+            } else {
+                Text("Full screen. Rings until you stop it, also on silent.")
+            }
         }
 
         if alarm.state.on {

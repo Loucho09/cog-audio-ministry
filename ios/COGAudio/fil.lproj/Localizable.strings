@@ -30,3 +30,10 @@
 "The test alarm could not be set. Try again." = "Hindi na-set ang test alarm. Subukan ulit.";
 "Test alarm" = "Test alarm";
 "Stop" = "Ihinto";
+
+/* How it rings (RingStyle) */
+"How it rings" = "Paano tumunog";
+"Alarm" = "Alarm";
+"Message" = "Message";
+"A short pop-up, like a text. It uses your notification sound once. On silent or in a Focus it only shows." = "Maikling pop-up, parang text. Isang beses tutunog ang notification sound mo. Kapag naka-silent o naka-Focus, lalabas lang ito.";
+"Full screen. Rings until you stop it, also on silent." = "Buong screen. Tutunog hanggang patayin mo, kahit naka-silent.";
