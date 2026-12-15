@@ -15,7 +15,14 @@ class Branch extends Model
     use HasFactory;
 
     // is_main is intentionally NOT fillable: only seeders or super-admin code may set it explicitly.
-    protected $fillable = ['name', 'slug', 'address', 'contact_number', 'email', 'facebook_url', 'latitude', 'longitude', 'map_url', 'logo_path'];
+    protected $fillable = ['name', 'slug', 'address', 'contact_number', 'email', 'facebook_url', 'latitude', 'longitude', 'map_url', 'logo_path',
+        'arrival_alerts_on', 'arrival_radius', 'arrival_title', 'arrival_message', 'arrival_link', 'arrival_cooldown_hours'];
+
+    /** Arrival alert sizes in metres the admin can pick. Below 50 m phones are not reliable. */
+    public const ARRIVAL_RADII = [50, 100];
+
+    /** Hours before the same member gets the same church's welcome again. */
+    public const ARRIVAL_COOLDOWNS = [6, 12, 24, 72];
 
     /** Logo shown on the homepage map when a branch has none (the Church of God logo). */
     public const DEFAULT_LOGO = 'images/cog-church-logo-256.png';
@@ -26,6 +33,9 @@ class Branch extends Model
             'is_main' => 'boolean',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'arrival_alerts_on' => 'boolean',
+            'arrival_radius' => 'integer',
+            'arrival_cooldown_hours' => 'integer',
         ];
     }
 
