@@ -80,8 +80,8 @@ android {
         applicationId = "online.cogaudioministry.app" // Can never change.
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
     }
 
     // The libraries bring texts in many languages. This app has two; "fil" is Android's name for Tagalog.

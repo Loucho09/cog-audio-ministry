@@ -34,7 +34,8 @@
 
     <!-- Shown when the site has a newer app -->
     <string name="new_version">There is a newer version of this app.</string>
-    <string name="new_version_get">Get the new version</string>
+    <string name="new_version_update">Update now</string>
+    <string name="new_version_later">Later</string>
 
     <!-- When it rings -->
     <string name="ringing_duty">Duty: %1$s</string>
