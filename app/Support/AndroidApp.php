@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\AppVersion;
+
 /** Facts about the COG Audio Android app (config/ministry.php, 'android'): how the site opens it, and how it proves they belong together. */
 final class AndroidApp
 {
@@ -21,10 +23,11 @@ final class AndroidApp
             .';S.browser_fallback_url='.rawurlencode($without).';end';
     }
 
-    /** Where members download the app, or null while there is no good https address. */
+    /** Where members download the app, or null while there is no good https address. Admin > App versions first, then the environment. */
     public static function downloadUrl(): ?string
     {
-        $url = trim((string) config('ministry.android.download_url'));
+        $saved = AppVersion::for('android');
+        $url = trim((string) ($saved ? $saved->download_url : config('ministry.android.download_url')));
 
         return preg_match('#\Ahttps://#i', $url) === 1 && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : null;
     }
@@ -32,9 +35,19 @@ final class AndroidApp
     /** versionCode of the app members can download. 0 = unknown, also while there is nothing to download: then no app says "newer version". */
     public static function latestVersion(): int
     {
-        $version = filter_var(config('ministry.android.version'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::HIGHEST_VERSION]]);
+        $saved = AppVersion::for('android');
+        $version = filter_var($saved ? $saved->latest_version : config('ministry.android.version'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::HIGHEST_VERSION]]);
 
         return self::downloadUrl() === null || $version === false ? 0 : $version;
+    }
+
+    /** Version name of the app members can download (like "0.3"), or null when there is nothing to download or no short, plain name. */
+    public static function latestVersionName(): ?string
+    {
+        $saved = AppVersion::for('android');
+        $name = trim((string) ($saved ? $saved->latest_version_name : config('ministry.android.version_name')));
+
+        return self::downloadUrl() !== null && preg_match('/\A[0-9A-Za-z.\-]{1,20}\z/', $name) === 1 ? $name : null;
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Services\AccountSecurity;
 use App\Services\AccountSettings;
 use App\Services\DutyAlarm;
 use App\Services\PhonePush;
+use App\Support\KeptSessions;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -25,8 +26,8 @@ use Illuminate\Support\Facades\Notification;
 use SensitiveParameter;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'phone'])]
-#[Hidden(['password', 'remember_token', 'phone'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'facebook_url'])]
+#[Hidden(['password', 'remember_token', 'phone', 'facebook_url', 'calendar_token'])]
 class User extends Authenticatable implements FilamentUser, HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
@@ -42,6 +43,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         static::updated(function (User $user) {
             if ($user->wasChanged('password')) {
                 self::forgetResetTokens($user->email);
+                // A new password signs other devices out again, unless the change itself chose to keep them (PasswordController).
+                KeptSessions::forget($user);
                 // The duty alarm goes first and on its own, so trouble with one never stops the other.
                 rescue(fn () => app(DutyAlarm::class)->turnOffAll($user));
                 // Any password change (settings, reset, temporary one from an admin) turns phone messages off everywhere.
@@ -72,6 +75,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /** Browsers and apps signed in to this account ("Where you're signed in" on Profile). */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(UserDevice::class);
     }
 
     public function dutyAssignments(): HasMany
@@ -189,6 +198,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     protected function casts(): array
     {
         return [
+            'arrival_alerts' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
@@ -196,6 +206,11 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'notification_prefs' => 'array',
             'recovery_email_verified_at' => 'datetime',
             'recovery_email_skipped_at' => 'datetime',
+            'last_seen_at' => 'datetime',
+            'devices_signed_out_at' => 'datetime',
+            'path_started_at' => 'datetime',
+            'welcomed_at' => 'datetime',
+            'shadowed_at' => 'datetime',
         ];
     }
 }

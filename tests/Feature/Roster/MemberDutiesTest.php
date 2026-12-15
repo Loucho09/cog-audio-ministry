@@ -25,7 +25,7 @@ it('lists own upcoming duties and not others or past ones', function () {
     $this->actingAs($me)->get('/dashboard')
         ->assertOk()
         ->assertSee('Sunday Service Mine')
-        ->assertSee("Yes, I'll serve: Sunday Service Mine")
+        ->assertSee('Accept: Sunday Service Mine')
         ->assertDontSee('Someone Elses Event')
         ->assertDontSee('Long Gone Event');
 });
@@ -56,11 +56,11 @@ it('renders secondary buttons as submit when asked and as button by default', fu
 
 it('shows an empty state and hides buttons for non-assigned duties', function () {
     $me = User::factory()->member(Branch::factory()->create())->create();
-    $this->actingAs($me)->get('/dashboard')->assertOk()
+    $this->actingAs($me)->get('/my/duties')->assertOk()
         ->assertSee('No duties yet. Your branch admin will assign you.');
 
     memberDuty($me, ['name' => 'Done Event'], ['status' => DutyStatus::Declined]);
-    $this->get('/dashboard')->assertOk()
+    $this->get('/my/duties')->assertOk()
         ->assertSee('Done Event')
         ->assertSee('Declined')
         ->assertDontSee('Accept Done Event duty', false);

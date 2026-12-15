@@ -248,6 +248,77 @@
     color: rgb(var(--color-background));
 }
 
+/* Own profile photo, same circle as the initials. */
+.ac img.ac-photo {
+    object-fit: cover;
+}
+
+.ac input[type='file'].mh-field {
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+}
+
+/* ---- Where you're signed in ---- */
+.ac .ac-devices {
+    display: grid;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ac .ac-devices > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.625rem;
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-device-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--ov-line);
+    border-radius: 9999px;
+    color: rgb(var(--color-primary));
+}
+
+.ac .ac-device-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.ac .ac-device-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.ac .ac-device-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-device-here {
+    margin-left: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(var(--color-primary));
+}
+
+.ac .ac-device-meta {
+    font-size: 0.875rem;
+    color: rgb(var(--color-muted));
+}
+
+.ac .ac-device-out {
+    flex: none;
+}
+
 /* ---- Settings ---- */
 .ac fieldset {
     min-width: 0;
@@ -257,6 +328,19 @@
     display: grid;
     gap: 0.5rem;
     margin-top: 0.75rem;
+}
+
+/* A choice with a second line: a rounded box, not a pill. */
+.ac .mh-choice.ac-choice-tall {
+    padding-block: 0.625rem;
+    border-radius: 1.25rem;
+}
+
+.ac .ac-choice-hint {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    color: rgb(var(--color-muted));
 }
 
 .ac .ac-switches {
@@ -313,7 +397,7 @@
         z-index: 10;
         bottom: calc(4rem + env(safe-area-inset-bottom));
         margin-inline: -1rem;
-        padding: 0.75rem 1rem 2.25rem;
+        padding: 0.75rem 1rem 2.75rem; /* the member Scan button rises about 2.4rem above the bar */
         border-top: 1px solid var(--ov-hair);
         background-color: rgb(var(--color-background));
     }
@@ -495,4 +579,136 @@
     flex: none;
     width: 1.25rem;
     height: 1.25rem;
+}
+
+/* ---- Problem report tickets (My reports, report-problem/*.blade.php) ---- */
+.ac .ac-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: rgb(var(--color-warn));
+    background-color: rgb(var(--color-warn-tint) / 0.5);
+}
+
+.ac .ac-status[data-status='in_progress'] {
+    color: rgb(var(--color-primary-dark));
+    background-color: rgb(var(--color-primary) / 0.14);
+}
+
+.ac .ac-status[data-status='resolved'] {
+    color: rgb(var(--color-ok));
+    background-color: rgb(var(--color-ok-tint) / 0.5);
+}
+
+.ac .ac-status[data-status='unresolved'] {
+    color: rgb(var(--color-live));
+    background-color: rgb(var(--color-live-tint) / 0.4);
+}
+
+.ac .ac-status[data-status='closed'],
+.ac .ac-status[data-status='archived'] {
+    color: rgb(var(--color-muted));
+    background-color: rgb(var(--color-text) / 0.06);
+}
+
+.ac .ac-tickets {
+    display: grid;
+}
+
+.ac .ac-tickets > li + li {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.ac .ac-ticket {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.75rem;
+    border-radius: 0.75rem;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-ticket-main {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.ac .ac-ticket-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ac .ac-ticket:hover .ac-ticket-title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ac .ac-ticket-meta,
+.ac .ac-timeline-when {
+    font-size: 0.8125rem;
+    color: rgb(var(--color-muted));
+}
+
+.ac .ac-ticket-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ac .ac-ticket-message {
+    font-weight: 400;
+    white-space: pre-line;
+}
+
+.ac .ac-timeline {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0.875rem 0 0;
+    padding-left: 1rem;
+    border-left: 2px solid rgb(var(--color-border));
+}
+
+.ac .ac-timeline > li {
+    position: relative;
+}
+
+.ac .ac-timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: calc(-1rem - 6px);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-border));
+}
+
+.ac .ac-timeline > li.ac-timeline-reply::before {
+    background-color: rgb(var(--color-primary));
+}
+
+.ac .ac-timeline-what {
+    margin: 0;
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.ac .ac-timeline-body {
+    margin: 0.25rem 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    background-color: rgb(var(--color-text) / 0.05);
+    color: rgb(var(--color-body));
 }

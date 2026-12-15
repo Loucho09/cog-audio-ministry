@@ -6,6 +6,7 @@ use App\Exceptions\JoinApplicationReviewException;
 use App\Models\JoinApplication;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
+use App\Support\FacebookUrl;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,10 @@ class ApproveJoinApplication
             // Random and never shown; the member sets their own via the welcome link.
             $user->password = Str::password(40);
             $user->branch_id = $locked->branch_id;
+            // Kept on the member account so admins can still see who they are (brain/Features/facebook-profile-link.md).
+            $user->facebook_url = FacebookUrl::normalize($locked->facebook_url);
+            // Starts the new volunteer path: welcome talk, shadow a service, first duty (App\Support\VolunteerPath).
+            $user->path_started_at = now();
 
             try {
                 $user->save();

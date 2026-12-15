@@ -208,6 +208,7 @@ Built and reviewed on `feature/android-app`. Decisions: [[android-app-decisions]
 - `ANDROID_DOWNLOAD_URL`: https only.
 - `ANDROID_VERSION`: the app's versionCode.
 - `/app/duties` also gives `latest_version` (0 unless both are valid). The app shows "There is a newer version" and a button to the site's Settings.
+- `GET /app/version` (public, no key, `throttle:app-version` 300/min per IP) gives `{version, name, download_url}`, version 0 unless both are valid. From 0.4 on, the app asks it on opening: when its own versionCode is lower, it shows "Update needed" (screen/UpdateActivity) instead of the site, with a button to `download_url`. The duty alarm still rings meanwhile. Lowering `ANDROID_VERSION` takes the screen away on the next check.
 
 **App**
 - Ringing screen: time big, service, duties, "Arrive by", then the place in at most 2 lines. Duties at the same start and service are shown once. Stop is always on screen.
@@ -274,3 +275,11 @@ Owner approved. Branch `feature/app-login-start`. Verification choice: [[android
 
 ## Sources (read 2026-12-11)
 - developer.android.com: limited distribution, schedule alarms. source.android.com: full-screen intent limits. The emulator cannot prove how each phone brand saves battery.
+
+## As built: admin version control (2026-12-15)
+
+- Super admins set each app's latest build, minimum build, download link, message and a "force update" switch at Admin > Setup > App versions (table `app_versions`, one row per platform).
+- `GET /api/app/version-check?platform=android|ios&version=N` answers `force`, `optional` or `up_to_date` (`App\Support\AppUpdate`). No row yet: Android keeps the env values with minimum = latest; iPhone has no forced update.
+- The site shows the prompt in both apps when a page opens and when the app comes back to the front: a full cover for `force`, a dialog with Update now / Later (snoozed a day) for `optional`. Android passes its build as `cog_app_version` on launch; iPhone sends it in its user agent.
+- The Android app still blocks at launch on `force` (UpdateActivity). `/app/version` stays for older builds and returns the minimum.
+- Changing the minimum needs no new app release.

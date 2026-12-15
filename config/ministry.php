@@ -30,6 +30,13 @@ return [
     // Shortest allowed password. One source for the rule (AppServiceProvider) and every message that mentions it.
     'password_min' => 10,
 
+    // Send the one "add your profile photo" notice on the next page visit too, not only at sign-in (NotifyMissingPhoto).
+    // Off in the test suite so other tests' alert counts stay as they were; its own tests turn it on.
+    'photo_notice_on_visit' => (bool) env('PHOTO_NOTICE_ON_VISIT', true),
+
+    // "Where you're signed in" on Profile (App\Services\SignedInDevices). Off only in tests that count queries.
+    'device_list' => (bool) env('DEVICE_LIST', true),
+
     'name' => env('MINISTRY_NAME', 'COG Audio Ministry'),
 
     'subheader' => env('MINISTRY_SUBHEADER', 'Dasmariñas'),
@@ -99,12 +106,36 @@ return [
     // Join form: the branch label to show for a branch slug (others use the branch name).
     'join_branch_labels' => ['dasma' => 'Dasma · Marilag'],
 
+    // Church pages (/churches/{slug}, App\Support\ChurchPages): the town from each branch's address and the short names
+    // people search for. Only branches in the branches table get a page; a branch missing here shows its name only.
+    'church_pages' => [
+        'dasma' => ['city' => 'Dasmariñas', 'also' => ['COG Dasma', 'Church of God Dasmariñas']],
+        'trece' => ['city' => 'Trece Martires City', 'also' => ['COG Trece Martires', 'Church of God Trece Martires']],
+        'silang' => ['city' => 'Silang', 'also' => ['Church of God Silang']],
+        'jabez' => ['city' => 'Dasmariñas', 'also' => ['Church of God Jabez']],
+    ],
+
+    // Google Search Console "HTML tag" verification code (only the content value). Empty adds no tag.
+    // Google Search Console's HTML-tag code for cogaudioministry.online. It is public (it shows in every page's head),
+    // so it lives here and works even when the Laravel Cloud variable is missing; the variable still overrides it.
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION') ?: 'e0dlvInOpnUuuPiBKJJUkYD8qqZ31Hqb_1PYVvRj0zk',
+
     // Vision and mission in the owner's own words (About section). Override in .env if they change.
     'vision' => env('MINISTRY_VISION') ?: 'We envision an atmosphere of excellent worship by enhancing ears to become sensitive with hearts fully committed and passionate in producing heavenly sound.',
     'mission' => env('MINISTRY_MISSION') ?: 'To enhance the worship experience of the congregation by providing quality and excellent sound.',
 
     // TODO: owner to provide the number of years serving. Null hides the stat.
     'years_serving' => ((int) env('MINISTRY_YEARS_SERVING')) > 0 ? (int) env('MINISTRY_YEARS_SERVING') : null,
+
+    // Each branch's service slots, by branch slug, as the Audio Head gave them (2026-12-13). They are the quick picks for
+    // "Slot" when adding an event, and name the columns of a Sunday's weekly services on the downloaded schedule
+    // (App\Support\BranchSlots). A branch not listed here keeps the general picks and the automatic MAIN/MID names.
+    'branch_slots' => [
+        'jabez' => ['Whole day'],
+        'trece' => ['AM', 'PM'],
+        'silang' => ['AM', 'PM'],
+        'dasma' => ['Main slot', 'Mid slot'],
+    ],
 
     // Ministries that can host a "Ministry event" on the roster (Filament "Hosted by" select).
     // TODO: owner to confirm the real ministry list
@@ -119,6 +150,8 @@ return [
         // Where members download the app (https only), and the versionCode of that file. Empty = no install steps and no "newer version".
         'download_url' => env('ANDROID_DOWNLOAD_URL'),
         'version' => env('ANDROID_VERSION', 0),
+        // The versionName of that file (like "0.3"), shown to members on Settings > The COG Audio app. Empty = no version line.
+        'version_name' => env('ANDROID_VERSION_NAME'),
     ],
 
     // The COG Audio iPhone app (App\Support\IphoneApp). Its web view's user agent contains "COGAudioApp-iOS/"; it catches cogaudio:// links.

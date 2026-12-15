@@ -205,7 +205,7 @@
 
 /* Tablet and PC: a table like the admin lists. */
 @media (min-width: 768px) {
-    .rp .rp-list {
+    .rp .rp-list:not(.rp-list-always) {
         display: none;
     }
 
@@ -281,4 +281,10 @@
         flex: none;
         width: 8rem;
     }
+}
+
+/* Small headings inside one card (Recruiting). */
+.rp .rp-subhead {
+    margin-top: 1rem;
+    font-weight: 600;
 }

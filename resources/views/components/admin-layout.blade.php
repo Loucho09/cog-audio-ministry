@@ -35,6 +35,7 @@
         @stack('head')
 
         <style>[x-cloak] { display: none !important; }</style>
+        <x-app-version-check />
     </head>
     <body class="{{ trim('min-h-screen bg-background font-sans text-text antialiased '.$bodyClass) }}">
         <x-site.page-progress />

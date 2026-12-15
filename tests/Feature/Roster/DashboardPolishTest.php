@@ -14,17 +14,18 @@ function polishDuty(User $user, array $event = [], array $attrs = []): DutyAssig
     return DutyAssignment::factory()->create(['event_id' => $event->id, 'user_id' => $user->id] + $attrs);
 }
 
-it('shows Needs your reply only when a duty is assigned and not started', function () {
+it('shows Reply needed only when a duty is assigned and not started', function () {
     $me = User::factory()->member(Branch::factory()->create())->create();
 
-    $this->actingAs($me)->get('/dashboard')->assertOk()->assertDontSee('Needs your reply');
+    $this->actingAs($me)->get('/dashboard')->assertOk()->assertDontSee('Reply needed');
 
     polishDuty($me, ['name' => 'Accepted One'], ['status' => DutyStatus::Accepted]);
-    $this->get('/dashboard')->assertOk()->assertDontSee('Needs your reply');
+    $this->get('/dashboard')->assertOk()->assertDontSee('Reply needed');
 
     polishDuty($me, ['name' => 'Waiting One']);
-    $this->get('/dashboard')->assertOk()
-        ->assertSeeInOrder(['Needs your reply', 'Waiting One', 'My upcoming duties', 'Accepted One']);
+    $this->get('/dashboard')->assertOk()->assertSeeInOrder(['Reply needed', 'Waiting One']);
+    // Every coming duty is listed on My schedule.
+    $this->get('/my/duties')->assertOk()->assertSeeInOrder(['My upcoming duties', 'Accepted One']);
 });
 
 it('puts declined duties inside a details disclosure at the end', function () {
@@ -32,7 +33,7 @@ it('puts declined duties inside a details disclosure at the end', function () {
     polishDuty($me, ['name' => 'Turned Down Event'], ['status' => DutyStatus::Declined]);
     polishDuty($me, ['name' => 'Kept Event'], ['status' => DutyStatus::Accepted]);
 
-    $html = $this->actingAs($me)->get('/dashboard')->assertOk()->getContent();
+    $html = $this->actingAs($me)->get('/my/duties')->assertOk()->getContent();
 
     expect($html)->toMatch('#<details[^>]*>\s*<summary[^>]*>\s*Declined \(1\)#')
         ->and(strpos($html, 'Kept Event'))->toBeLessThan(strpos($html, 'Turned Down Event'));
@@ -44,12 +45,12 @@ it('caps upcoming duties at five behind a show all disclosure', function () {
         polishDuty($me, ['name' => "Cap Event {$i}", 'starts_at' => now()->addDays($i), 'ends_at' => now()->addDays($i)->addHours(2)], ['status' => DutyStatus::Accepted]);
     }
 
-    $this->actingAs($me)->get('/dashboard')->assertOk()->assertSee('Show all (7)');
+    $this->actingAs($me)->get('/my/duties')->assertOk()->assertSee('Show all (7)');
 });
 
 it('shows the real announcements card (not the placeholder) and has one h1', function () {
     $html = $this->actingAs(User::factory()->member(Branch::factory()->create())->create())
-        ->get('/dashboard')->assertOk()
+        ->get('/my/announcements')->assertOk()
         ->assertSee('Other announcements')
         ->assertDontSee('Coming soon')
         ->getContent();

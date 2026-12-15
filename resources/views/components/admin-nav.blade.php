@@ -35,6 +35,8 @@
     $menuLink = 'an-focus flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-left text-[0.9375rem] text-text hover:bg-text/5';
     $icon = fn (string $name) => svg($name, '', ['aria-hidden' => 'true'])->toHtml();
 @endphp
+<x-sign-in-as-banner />
+<x-photo-reminder-strip />
 <div data-admin-nav class="cog-admin-home an-nav" x-data="{
     dialog: null,
     from: null,

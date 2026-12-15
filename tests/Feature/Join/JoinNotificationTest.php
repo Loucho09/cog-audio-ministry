@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Models\Service;
 use App\Models\User;
+use App\Notifications\ApplicationReceived;
 use App\Notifications\NewJoinApplication;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Collection;
@@ -34,6 +35,7 @@ function submission(Branch $branch, array $overrides = []): array
         'special_events' => '1',
         'experience' => 'none',
         'contact_number' => '09171234567',
+        'facebook_url' => 'https://www.facebook.com/juan.test',
         'email' => 'juan@example.com',
         'branch_id' => $branch->id,
         'consent' => '1',
@@ -61,7 +63,7 @@ it('queues the notification to own-branch staff and super-admins only', function
 
     Notification::assertSentTo([$head, $admin, $super], NewJoinApplication::class);
     Notification::assertNotSentTo([$otherHead, $otherAdmin, $member], NewJoinApplication::class);
-    Notification::assertCount(3);
+    Notification::assertSentTimes(NewJoinApplication::class, 3);
 });
 
 it('sends one notification to a user with several roles', function () {
@@ -75,10 +77,11 @@ it('sends one notification to a user with several roles', function () {
     Notification::assertSentToTimes($both, NewJoinApplication::class, 1);
 });
 
-it('does nothing quietly when there are no recipients, and the applicant is not emailed', function () {
+it('does nothing quietly when there are no staff recipients, and the applicant only gets the receipt', function () {
     $this->post(route('join.store'), submission($this->branch))->assertRedirect(route('join.thanks'));
 
-    Notification::assertNothingSent();
+    Notification::assertSentTimes(NewJoinApplication::class, 0);
+    Notification::assertSentOnDemandTimes(ApplicationReceived::class, 1);
     expect(JoinApplication::count())->toBe(1);
 });
 
@@ -248,7 +251,7 @@ it('does not notify a branch-admin without a branch', function () {
     $this->post(route('join.store'), submission($this->branch));
 
     Notification::assertNotSentTo($orphan, NewJoinApplication::class);
-    Notification::assertNothingSent();
+    Notification::assertSentTimes(NewJoinApplication::class, 0);
 });
 
 it('queues a real job end to end and renders with the persisted model', function () {

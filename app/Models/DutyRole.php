@@ -16,7 +16,7 @@ class DutyRole extends Model
 {
     use BelongsToBranch, HasFactory;
 
-    protected $fillable = ['branch_id', 'name', 'sort_order', 'is_active'];
+    protected $fillable = ['branch_id', 'name', 'skill_id', 'sort_order', 'is_active'];
 
     protected function casts(): array
     {
@@ -68,5 +68,11 @@ class DutyRole extends Model
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** The skill this duty needs, if the admin set one (training-aware roster). */
+    public function skill(): BelongsTo
+    {
+        return $this->belongsTo(Skill::class);
     }
 }

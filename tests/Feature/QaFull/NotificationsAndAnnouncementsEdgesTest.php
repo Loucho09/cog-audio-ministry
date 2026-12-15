@@ -85,7 +85,7 @@ it('escapes script and HTML in announcement title and body on the dashboard, bel
 it('renders the longest allowed title and body without breaking the dashboard', function () {
     Announcement::factory()->create(['branch_id' => $this->branch->id, 'title' => Str::repeat('Ñ', 120), 'body' => Str::repeat('Mahabang salita ', 125)]);
 
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->assertSee(Str::repeat('Ñ', 120));
+    $this->actingAs($this->member)->get(route('member.page', 'announcements'))->assertOk()->assertSee(Str::repeat('Ñ', 120));
 });
 
 it('handles odd after values on the live route', function () {

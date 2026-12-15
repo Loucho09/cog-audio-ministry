@@ -22,9 +22,9 @@ function adminMenu(User $user): array
         ->all();
 }
 
-$top = ['Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports'];
+$top = ['Overview', 'Week board', 'Join applications', 'Members', 'Facebook links', 'Announcements', 'Reports'];
 $roster = ['Events', 'Duty roles', 'Covers & swaps'];
-$gear = ['Gear', 'Training', 'Skills'];
+$gear = ['Gear', 'Training', 'Skills', 'Supplies'];
 
 it('shows the super-admin the full menu in order, with Setup collapsed and last', function () use ($top, $roster, $gear) {
     $menu = adminMenu(User::factory()->superAdmin()->create());
@@ -33,7 +33,7 @@ it('shows the super-admin the full menu in order, with Setup collapsed and last'
         ->and($menu[''])->toBe($top)
         ->and($menu['Roster'])->toBe($roster)
         ->and($menu['Gear & Training'])->toBe($gear)
-        ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team']);
+        ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team', 'Member stories', 'Problem reports', 'App versions']);
 
     $labels = array_merge(...array_values($menu));
     expect($labels)->toBe(array_unique($labels));
@@ -60,7 +60,7 @@ it('renders the sidebar labels in menu order', function () {
         ->assertSeeInOrder([
             'Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports',
             'Roster', 'Events', 'Duty roles', 'Covers &amp; swaps',
-            'Gear &amp; Training', 'Gear', 'Training', 'Skills',
+            'Gear &amp; Training', 'Gear', 'Training', 'Skills', 'Supplies',
             'Setup', 'Branches', 'Services', 'Gallery', 'Team',
         ], false);
 });

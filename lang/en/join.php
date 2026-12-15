@@ -17,7 +17,8 @@ return [
         'email_invalid' => 'That email looks incomplete.',
         'email_max' => 'Please use a shorter email.',
         'age' => 'Please type your age in numbers, like 24.',
-        'facebook_url' => 'Paste the full link of your Facebook page, starting with https://',
+        'facebook_required' => 'Please add your Facebook profile link so the team knows who you are.',
+        'facebook_url' => 'Paste the link of your Facebook profile, like facebook.com/yourname.',
         'consent' => 'Please tick the box so we can contact you about your request.',
         'roles' => 'Please choose where you would like to serve.',
         'experience' => 'Please tell us your experience level.',
@@ -53,5 +54,16 @@ return [
         'continue' => 'Continue',
         'welcome_back' => 'Welcome back. We kept your answers.',
         'start_over' => 'Start over',
+    ],
+    // The phone app's top bar on /join and /join/thanks (components/public-layout appShell).
+    'app' => [
+        'back' => 'Back to sign in',
+    ],
+
+    // Link preview when /join or an invite link is shared (App\Support\JoinSharePreview).
+    'share' => [
+        'title' => 'Join the :name',
+        'description' => 'No experience needed. Serve with the sound, stage and livestream team. Tap to apply.',
+        'image_alt' => 'A sound console in the booth with the COG Audio logo',
     ],
 ];

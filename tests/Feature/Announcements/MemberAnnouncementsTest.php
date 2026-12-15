@@ -20,7 +20,7 @@ it('shows own-branch and all-branch live announcements only', function () {
     Announcement::factory()->scheduled()->create(['branch_id' => $own->id, 'title' => 'Scheduled post']);
     Announcement::factory()->expired()->create(['branch_id' => $own->id, 'title' => 'Expired post']);
 
-    $this->actingAs(User::factory()->member($own)->create())->get('/dashboard')
+    $this->actingAs(User::factory()->member($own)->create())->get('/my/announcements')
         ->assertOk()
         ->assertSee('Own branch post')
         ->assertSee('Everyone post')
@@ -36,12 +36,14 @@ it('lists pinned first then newest and caps at five', function () {
     Announcement::factory()->create(['branch_id' => $branch->id, 'title' => 'Newest post', 'publish_at' => now()->subHour()]);
     Announcement::factory()->create(['branch_id' => $branch->id, 'title' => 'Pinned old post', 'is_pinned' => true, 'publish_at' => now()->subDays(9)]);
 
-    $this->actingAs(User::factory()->member($branch)->create())->get('/dashboard')
-        ->assertSeeInOrder(['Pinned old post', 'Newest post', 'Older post']);
+    $member = User::factory()->member($branch)->create();
+    // Pinned posts stay on Home; the rest are on the Announcements page, newest first.
+    $this->actingAs($member)->get('/dashboard')->assertSee('Pinned old post');
+    $this->get('/my/announcements')->assertSeeInOrder(['Newest post', 'Older post']);
 
     Announcement::factory()->count(6)->create(['branch_id' => $branch->id, 'publish_at' => now()->subMinutes(5)]);
 
-    $html = $this->actingAs(User::factory()->member($branch)->create())->get('/dashboard')->getContent();
+    $html = $this->actingAs(User::factory()->member($branch)->create())->get('/my/announcements')->getContent();
     expect(substr_count($html, 'data-announcement="'))->toBe(5);
 });
 
@@ -53,7 +55,7 @@ it('escapes the body and keeps line breaks', function () {
         'body' => "<script>alert('x')</script>\nSecond line ".str_repeat('More words here. ', 12), // long text sits behind Read more
     ]);
 
-    $this->actingAs(User::factory()->member($branch)->create())->get('/dashboard')
+    $this->actingAs(User::factory()->member($branch)->create())->get('/my/announcements')
         ->assertOk()
         ->assertDontSee("<script>alert('x')</script>", false)
         ->assertSee('&lt;script&gt;', false)
@@ -62,7 +64,7 @@ it('escapes the body and keeps line breaks', function () {
 
 it('shows a warm empty state', function () {
     $this->actingAs(User::factory()->member(Branch::factory()->create())->create())
-        ->get('/dashboard')->assertOk()->assertSee('No other announcements right now.');
+        ->get('/my/announcements')->assertOk()->assertSee('No other announcements right now.');
 });
 
 it('renders announcement items in the bell even after the post is deleted', function () {

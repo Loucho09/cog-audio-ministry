@@ -9,7 +9,7 @@ use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 
 /**
- * The only place that touches the QR package: turns an item into an inline SVG and a short label.
+ * The only place that touches the QR package: turns an item (or any link) into an inline SVG and a short label.
  * Black only: round dots, solid corner eyes and the COG Audio logo in the middle (resources/svg/qr-logo.svg).
  */
 class QrLabel
@@ -52,7 +52,13 @@ class QrLabel
     /** Inline SVG (no external images) encoding the absolute scan URL. */
     public function svg(EquipmentItem $item): string
     {
-        $matrix = $this->matrix($this->url($item));
+        return $this->svgForUrl($this->url($item));
+    }
+
+    /** The same look for any link: the join poster and a member's invite QR use it too. */
+    public function svgForUrl(string $url): string
+    {
+        $matrix = $this->matrix($url);
         $size = $matrix->getSize();
         $box = $size + 2 * self::QUIET_ZONE;
 

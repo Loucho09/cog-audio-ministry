@@ -72,10 +72,10 @@ it('shows every account page in the one account look with the menu of the role',
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and(str_contains($html, 'data-member-nav'))->toBe($role === 'member')
         ->and(str_contains($html, 'data-admin-nav'))->toBe($role !== 'member')
-        // Only alerts have a true count; forms have no number.
-        ->and(str_contains($html, 'data-head-number'))->toBe($page === 'notifications.index');
+        // No page has a big number any more; Alerts shows its count on the Unread tab.
+        ->and(str_contains($html, 'data-head-number'))->toBeFalse();
 })->with(['member', 'branch-admin', 'super-admin'])->with([
-    ['notifications.index', 'Notifications'],
+    ['notifications.index', 'Alerts'],
     ['profile.edit', 'Profile'],
     ['settings.edit', 'Settings'],
     ['equipment.scanner', 'Scan gear'],
@@ -88,8 +88,8 @@ it('keeps every form of the account pages, each with its token', function () {
     accountAlert($this->member, 'Hello');
 
     foreach ([
-        'profile.edit' => ['profile.update', 'password.update', 'profile.notifications.update', 'profile.destroy', 'verification.send'],
-        'settings.edit' => ['settings.update', 'settings.phone.update', 'settings.recovery-email.update', 'security.setup.resend'],
+        'profile.edit' => ['profile.update', 'password.update', 'profile.notifications.update', 'profile.destroy', 'verification.send', 'settings.phone.update', 'settings.facebook.update', 'profile.photo.update'],
+        'settings.edit' => ['settings.update', 'settings.recovery-email.update', 'security.setup.resend'],
         'notifications.index' => ['notifications.read-all'],
         'equipment.scanner' => ['equipment.scanner.code'],
     ] as $page => $actions) {
@@ -113,7 +113,7 @@ it('counts all unread alerts beside the title, not only the ones on this page', 
     accountAlert(User::factory()->member($this->branch)->create(), 'Not mine');
 
     $html = $this->actingAs($this->member)->get(route('notifications.index'))->assertOk()
-        ->assertSee('data-head-number="23"', false)
+        ->assertSee('<span data-unread-total>23</span>', false)
         ->assertSee('23 unread notifications')
         ->assertDontSee('Not mine')
         ->getContent();
@@ -142,10 +142,10 @@ it('says unread in words on the page and goes back to 00 after marking all as re
     $this->actingAs($this->member);
 
     $main = str($this->get(route('notifications.index'))->getContent())->after('<main')->before('</main>')->toString();
-    expect($main)->toContain('class="ov-status ov-status-yes"')->toContain('Unread (1)');
+    expect($main)->toContain('class="ov-status ov-status-yes"')->toContain('<span data-unread-total>1</span>');
 
     $this->from(route('notifications.index'))->followingRedirects()->post(route('notifications.read-all'))->assertOk()
-        ->assertSee('data-head-number="0"', false)
+        ->assertDontSee('data-unread-total', false)
         ->assertDontSee('data-mark-all', false)
         ->assertSee('data-empty="unread"', false);
 });
@@ -239,27 +239,27 @@ it('lists every coming duty with one button: answer, or ask for cover', function
     $later = accountDuty($this->member, DutyStatus::Assigned, 6, 'Second Service');
     $accepted = accountDuty($this->member, DutyStatus::Accepted, 9, 'Third Service');
 
-    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent();
+    $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()->getContent();
     $card = str($html)->after('id="duties-heading"')->before('</section>')->toString();
     $row = fn (DutyAssignment $duty) => str($card)->after('data-duty-row="'.$duty->id.'"')->before('</li>')->toString();
 
     expect($card)->toContain('3 coming up')
-        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Needs your reply')->toContain('href="#next-duty-heading"')
-        ->and($row($later))->toContain('href="#todo-heading"')
+        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Reply needed')->toContain('action="'.route('duties.accept', $next).'"')->toContain('Can&#039;t make it')
+        ->and($row($later))->toContain('action="'.route('duties.accept', $later).'"')
         ->and($row($accepted))->toContain('Accepted')->toContain('action="'.route('swaps.ask', $accepted).'"')->not->toContain('href="#');
 
-    foreach (['id="next-duty-heading"', 'id="todo-heading"', 'id="duties-heading"'] as $target) {
-        expect(substr_count($html, $target))->toBe(1);
-    }
-    foreach ([$next, $later, $accepted] as $duty) {
-        expect(substr_count($row($duty), 'mh-ask'))->toBe(1);
+    // Duties that need a reply are answered on the card (Accept / Can't make it, as on Home); answered ones keep one cover button.
+    expect(substr_count($html, 'id="duties-heading"'))->toBe(1)
+        ->and(substr_count($row($accepted), 'mh-ask'))->toBe(1);
+    foreach ([$next, $later] as $duty) {
+        expect(substr_count($row($duty), 'action="'.route('duties.accept', $duty).'"'))->toBe(1);
     }
 });
 
-it('marks Duties as the current item in the browser only on the home', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))
-        ->assertSee('x-on:hashchange.window="hash = window.location.hash"', false)
-        ->assertSee('x-bind:aria-current="hash === &#039;#duties-heading&#039; ? &#039;page&#039; : null"', false);
+it('marks Duties as the current item on My schedule, its own page', function () {
+    $html = $this->actingAs($this->member)->get(route('member.page', 'duties'))->assertOk()->getContent();
+    expect($html)->toMatch('/data-nav-item="duties"[^>]*aria-current="page"/')
+        ->not->toMatch('/data-nav-item="home"[^>]*aria-current="page"/');
     $this->get(route('profile.edit'))->assertDontSee('x-bind:aria-current', false);
 });
 
@@ -279,7 +279,7 @@ it('shows an error once: duty forms above the cards, a bad date beside its box',
     $html = $this->from(route('dashboard'))->followingRedirects()->post(route('swaps.ask', $duty), ['who' => 'nobody'])->assertOk()->getContent();
     expect(substr_count($html, 'The selected who is invalid.'))->toBe(1);
 
-    $html = $this->from(route('dashboard'))->followingRedirects()->post(route('availability.store'), ['date' => 'nope', 'part' => 'whole_day'])->assertOk()->getContent();
+    $html = $this->from(route('member.page', 'days-off'))->followingRedirects()->post(route('availability.store'), ['date' => 'nope', 'part' => 'whole_day'])->assertOk()->getContent();
     expect($html)->toContain('id="availability-date-error"')->not->toContain('mh-flash-error');
 });
 
@@ -341,10 +341,9 @@ it('never claims all is read while unread alerts are on another page', function 
     }
 
     $this->actingAs($this->member)->get(route('notifications.index'))->assertOk()
-        ->assertSee('data-head-number="3"', false)
+        ->assertSee('<span data-unread-total>3</span>', false)
         ->assertSee('No unread notifications on this page.')
         ->assertSee('More unread ones are on the other pages.')
-        ->assertDontSee('Unread (')
-        ->assertDontSee(__('terms.notices_page.no_unread'));
-    $this->get(route('notifications.index', ['page' => 2]))->assertOk()->assertSee('Unread (3)');
+        ->assertDontSee(__('terms.notices_page.caught_up'));
+    $this->get(route('notifications.index', ['page' => 2]))->assertOk()->assertSee('<span data-unread-total>3</span>', false);
 });

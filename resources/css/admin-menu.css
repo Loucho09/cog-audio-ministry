@@ -64,7 +64,7 @@ html.an-lock {
 
 @media (max-width: 1023.98px) {
     html:has(.an-nav) {
-        scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+        scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
     }
 }
 
@@ -319,6 +319,17 @@ html.an-lock {
 }
 
 /* Account menu: a card under the initials at every size. */
+/* Own profile photo in place of the initials. */
+.an-nav .an-me-photo {
+    overflow: hidden;
+}
+
+.an-nav .an-me-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .an-nav .an-menu {
     position: absolute;
     right: 0;
@@ -440,8 +451,10 @@ html.an-lock {
     inset: auto 0 0;
     z-index: 30;
     padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid rgb(var(--color-border));
+    border-radius: 1.25rem 1.25rem 0 0;
     background-color: rgb(var(--color-surface));
+    /* Rounded top with a soft shadow in place of the flat top line, so the bar stands off the page. */
+    box-shadow: 0 0 0 1px rgb(var(--color-border)), 0 -0.375rem 1.25rem rgb(var(--color-text) / 0.08);
 }
 
 .an-nav .an-dock ul {
@@ -479,6 +492,44 @@ html.an-lock {
     font-weight: 700;
 }
 
+/* The icon sits in a pill; the open tab fills it. */
+.an-nav .an-tab-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 1.875rem;
+    border-radius: 9999px;
+}
+
+.an-nav .an-tab:is([aria-current='page'], .is-active) .an-tab-icon {
+    background-color: rgb(var(--color-primary) / 0.14);
+}
+
+/* Me: own photo, or initials. */
+.an-nav .an-tab-me {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.an-nav .an-tab-me img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.an-nav .an-tab:is([aria-current='page'], .is-active) .an-tab-me {
+    box-shadow: 0 0 0 2px var(--an-accent);
+}
+
 .an-nav .an-tab .an-badge {
     position: absolute;
     top: 0.375rem;
@@ -502,6 +553,41 @@ html.an-lock {
     background-color: var(--an-blue);
     color: var(--an-on-blue);
     box-shadow: 0 0 0 5px var(--an-page);
+}
+
+/* "Scan" under the round button, so new members know what it does. */
+.an-nav .an-plus {
+    position: relative;
+}
+
+/* Member bar: the scan button is the one to notice. Bigger, raised higher, with a shadow in its own color and a bolder icon. */
+.an-nav [data-member-bottom] .an-plus {
+    width: 4.25rem;
+    height: 4.25rem;
+    margin-top: -2rem;
+    box-shadow: 0 0 0 6px var(--an-page), 0 0.5rem 1.25rem color-mix(in srgb, var(--an-blue) 45%, transparent);
+}
+
+.an-nav [data-member-bottom] .an-plus svg {
+    width: 2rem;
+    height: 2rem;
+    stroke-width: 2;
+}
+
+.an-nav [data-member-bottom] .an-plus.an-focus:focus-visible {
+    box-shadow: 0 0 0 6px var(--an-page), 0 0.5rem 1.25rem color-mix(in srgb, var(--an-blue) 45%, transparent);
+}
+
+.an-nav .an-plus-label {
+    position: absolute;
+    top: calc(100% + 0.1875rem);
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--an-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .an-nav .an-plus svg {

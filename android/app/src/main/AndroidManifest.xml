@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Church arrival alerts (arrival/Arrivals.kt): only asked when the member turns them on. The site never gets the location. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <application
         android:allowBackup="false"
@@ -92,6 +96,11 @@
             android:launchMode="singleTask"
             android:taskAffinity="online.cogaudioministry.app.alarm" />
 
+        <!-- "Update needed", instead of the site while the site has a newer app (update/UpdateCheck.kt). -->
+        <activity
+            android:name=".screen.UpdateActivity"
+            android:exported="false" />
+
         <!-- Shows the site's phone messages under this app's name. The browser calls it, so it must be exported; it only answers the browser that runs the site. -->
         <service
             android:name="com.google.androidbrowserhelper.trusted.DelegationService"
@@ -127,6 +136,10 @@
             android:name="com.google.androidbrowserhelper.trusted.ShortcutTrampolineActivity"
             tools:node="remove" />
 
+        <!-- Church arrival alerts: Android calls it when the phone walks into a church area. -->
+        <receiver
+            android:name=".arrival.ArrivalReceiver"
+            android:exported="false" />
         <!-- directBootAware: a phone that restarted at night rings before anyone unlocked it. -->
         <receiver
             android:name=".duty.RestartReceiver"

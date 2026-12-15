@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Middleware\BlockWhileSignedInAs;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\ForwardOldAddress;
 use App\Http\Middleware\MarkSitePreview;
+use App\Http\Middleware\NotifyMissingPhoto;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetUserLocale;
+use App\Http\Middleware\TrackSignedInDevice;
 use App\Http\Middleware\TrustHostsExceptHealthCheck;
 use App\Support\HomeRedirect;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -47,6 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SetUserLocale::class,
             EnsurePasswordChanged::class,
             MarkSitePreview::class,
+            BlockWhileSignedInAs::class,
+            NotifyMissingPhoto::class,
+            TrackSignedInDevice::class,
         ]);
 
         // Laravel sorts auth middleware first; the panel's member redirect must run before Filament's

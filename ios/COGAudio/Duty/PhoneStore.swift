@@ -30,6 +30,11 @@ final class PhoneStore {
         set { defaults.set(newValue.rawValue, forKey: "alarm.early") }
     }
 
+    var style: RingStyle {
+        get { defaults.string(forKey: "alarm.style").flatMap { RingStyle(rawValue: $0) } ?? .standard }
+        set { defaults.set(newValue.rawValue, forKey: "alarm.style") }
+    }
+
     /// The last good answer of the site. Nil when there was none yet.
     var list: DutyList? {
         get { defaults.string(forKey: "alarm.list").flatMap { DutyList.from($0) } }
@@ -54,7 +59,13 @@ final class PhoneStore {
         set { put(newValue, "alarm.set") }
     }
 
-    /// Everything of the connection. How early to ring stays. The alarms are cancelled by PhoneAlarm.
+    /// True once message pop-ups were set, so cancelling only touches notifications on phones that used them.
+    var messagesSet: Bool {
+        get { defaults.bool(forKey: "alarm.messages") }
+        set { defaults.set(newValue, forKey: "alarm.messages") }
+    }
+
+    /// Everything of the connection. How early and how to ring stay. The alarms are cancelled by PhoneAlarm.
     func disconnect() {
         saveKey(nil)
         list = nil

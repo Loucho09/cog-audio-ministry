@@ -44,7 +44,7 @@ test('a tagalog member sees the tagalog dashboard', function () {
     $member = User::factory()->member($this->branch)->create();
     app(AccountSettings::class)->update($member, ['locale' => 'tl']);
 
-    $this->actingAs($member)->get('/dashboard')
+    $this->actingAs($member)->get('/my/me')
         ->assertOk()
         ->assertSee('Ang schedule ko')
         ->assertDontSee('My schedule');

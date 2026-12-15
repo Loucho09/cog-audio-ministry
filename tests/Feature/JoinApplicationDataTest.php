@@ -23,6 +23,7 @@ it('ignores guarded columns on mass assignment', function () {
         'experience' => 'none',
         'available_services' => [1, 2],
         'contact_number' => '09123456789',
+        'facebook_url' => 'https://www.facebook.com/juan.test',
         'email' => 'x@example.test',
         'consented_at' => now(),
         'status' => 'approved',

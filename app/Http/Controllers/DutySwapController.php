@@ -8,6 +8,7 @@ use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\User;
 use App\Services\DutySwapService;
+use App\Support\MemberReturn;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,9 +75,9 @@ class DutySwapController extends Controller
         try {
             $action();
         } catch (RosterRuleViolation $e) {
-            return redirect()->route('dashboard')->with('error', $e->getMessage());
+            return redirect()->to(MemberReturn::url())->with('error', $e->getMessage());
         }
 
-        return redirect()->route('dashboard')->with('status', $message);
+        return redirect()->to(MemberReturn::url())->with('status', $message);
     }
 }

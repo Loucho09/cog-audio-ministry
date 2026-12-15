@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\HeardFrom;
 use App\Enums\JoinExperience;
 use App\Enums\JoinRole;
 use App\Models\Concerns\BelongsToBranch;
@@ -26,7 +27,7 @@ class JoinApplication extends Model
     /** status, reviewed_by, reviewed_at and user_id are set by the review action only. */
     protected $fillable = [
         'branch_id', 'full_name', 'age', 'contact_number', 'email', 'facebook_url',
-        'consented_at', 'role', 'roles', 'experience', 'available_services', 'special_events', 'message',
+        'consented_at', 'role', 'roles', 'experience', 'available_services', 'special_events', 'message', 'heard_from',
     ];
 
     protected function casts(): array
@@ -38,6 +39,7 @@ class JoinApplication extends Model
             'special_events' => 'boolean',
             'consented_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'reminded_at' => 'datetime',
         ];
     }
 
@@ -49,6 +51,12 @@ class JoinApplication extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /** The member whose invite link they used (brain/Features/invite-a-friend.md). Set by the controller only. */
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'referred_by_user_id');
     }
 
     public function user(): BelongsTo
@@ -102,6 +110,11 @@ class JoinApplication extends Model
     public function availabilityLabels(): array
     {
         return [...$this->availableServiceNames(), ...($this->special_events ? ['Special events'] : [])];
+    }
+
+    public function heardFromLabel(): ?string
+    {
+        return HeardFrom::tryFrom((string) $this->heard_from)?->label();
     }
 
     public function experienceLabel(): ?string

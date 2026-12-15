@@ -16,6 +16,8 @@ final class Site {
     static let start = URL(string: "\(origin)/login")!
     /// "Get the COG Audio app" page, for a newer version.
     static let appPage = URL(string: "\(origin)/app")!
+    /// Settings > Church arrival alerts, where the member turns them on.
+    static let arrivalPage = URL(string: "\(origin)/settings#arrival")!
 
     /// From App\Exceptions\UnknownAlarmPhone on the site. The same in every language.
     private static let notConnected = "This phone is not connected."
@@ -66,6 +68,19 @@ final class Site {
         }
     }
 
+    /// GET /app/arrival-areas: the churches to watch. Nil when there was no good answer.
+    func arrivalAreas(key: String) async -> ArrivalAreas? {
+        guard let answer = await ask("GET", "/app/arrival-areas", key: key), answer.status == 200 else { return nil }
+        return ArrivalAreas.from(answer.body)
+    }
+
+    /// POST /app/arrivals: the phone arrived at a church. The site says whether to show a welcome (it stops repeats).
+    func arrived(key: String, church: Int) async -> ArrivalWelcome? {
+        guard let body = try? JSONSerialization.data(withJSONObject: ["church": church]),
+              let answer = await ask("POST", "/app/arrivals", key: key, body: body, timeout: 8), answer.status == 200 else { return nil }
+        return ArrivalWelcome.from(answer.body, origin: Site.origin)
+    }
+
     /// DELETE /app/phone: the site forgets this key. Nothing to do when it does not answer; the phone forgot the key already.
     func disconnect(key: String) async {
         _ = await ask("DELETE", "/app/phone", key: key)
@@ -76,10 +91,10 @@ final class Site {
         let body: Data
     }
 
-    private func ask(_ method: String, _ path: String, key: String? = nil, body: Data? = nil) async -> Answer? {
+    private func ask(_ method: String, _ path: String, key: String? = nil, body: Data? = nil, timeout: TimeInterval = Site.timeout) async -> Answer? {
         guard let url = URL(string: Site.origin + path) else { return nil }
 
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Site.timeout)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let key = key {

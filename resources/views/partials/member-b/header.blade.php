@@ -1,21 +1,16 @@
-{{-- Member home header, same parts and look as the admin pages (resources/css/admin-head.css): [duties to answer | today, h1, greeting].
-     The line under the title says the count in words, so the big number is for the eyes only. $greeting comes from DashboardController. --}}
+{{-- Member home header: "Good afternoon, Juan" and one line on what needs the member (how many duties to answer, else MemberHome's title). $greeting comes from DashboardController. --}}
 @php
     $fullName = trim(auth()->user()->name);
     $firstName = \Illuminate\Support\Str::before($fullName, ' ') ?: $fullName;
     $firstName = rtrim($firstName, '.'); // "Prof." ends the greeting sentence with one dot
-    $today = now()->timezone(config('app.timezone'));
-    $rest = match (true) {
-        $home->replyCount > 0 => trans_choice('terms.home.reply_count', $home->replyCount, ['count' => $home->replyCount]),
-        $home->current !== null => $home->current['hint'],
-        default => __('terms.todo.all_set_hint'),
-    };
+    // Duties to answer first (as in the mockup), else the page title: how much there is to do, or "all set".
+    $rest = $home->replyCount > 0
+        ? trans_choice('terms.home.reply_count', $home->replyCount, ['count' => $home->replyCount])
+        : $home->title;
 @endphp
-<header data-enter class="cog-head">
+<header data-enter class="cog-head mh-hello">
     <div class="cog-head-main">
-        <x-admin-number :value="$home->replyCount" />
-        <p class="cog-page-kicker mh-caps"><time datetime="{{ $today->toDateString() }}">{{ $today->format('l, F j') }}</time></p>
-        <h1 class="cog-head-title">{{ $home->title }}</h1>
-        <p class="cog-head-sub">{{ __('terms.home.sub', ['greeting' => __($greeting), 'name' => $firstName, 'rest' => $rest]) }}</p>
+        <h1 class="cog-head-title">{{ __('terms.home.hello', ['greeting' => __($greeting), 'name' => $firstName]) }}</h1>
+        <p class="cog-head-sub">{{ $rest }}</p>
     </div>
 </header>
