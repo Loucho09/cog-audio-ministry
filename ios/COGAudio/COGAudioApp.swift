@@ -7,7 +7,10 @@ import UserNotifications
 struct COGAudioApp: App {
     init() {
         BackgroundRefresh.register()
-        UNUserNotificationCenter.current().delegate = MessageShower.shared
+        // Only members who picked the message style: shows the pop-up also while the app is open.
+        if PhoneStore().style == .message {
+            UNUserNotificationCenter.current().delegate = MessageShower.shared
+        }
     }
 
     var body: some Scene {
