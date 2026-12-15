@@ -43,6 +43,19 @@
     <string name="new_version">There is a newer version of this app.</string>
     <string name="new_version_get">Get the new version</string>
 
+    <!-- Update needed: shown instead of the site while the site has a newer app -->
+    <string name="update_title">Update needed</string>
+    <string name="update_about">A new version of the COG Audio app is ready. Download and install it to keep using the app.</string>
+    <string name="update_versions">This phone: %1$s · New: %2$s</string>
+    <string name="update_this_phone">This phone: %1$s</string>
+    <string name="update_alarm">Your duty alarm still rings while you update.</string>
+    <string name="update_download">Download the new version</string>
+    <string name="update_check">I installed it, check again</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_still_old">This phone still has the old version. Install the new one first, then check again.</string>
+    <string name="update_offline">We could not check. Check your internet and try again.</string>
+    <string name="update_cant_open">The download did not open. Try again in a moment.</string>
+
     <!-- When it rings -->
     <string name="ringing_duty">Duty: %1$s</string>
     <string name="ringing_arrive">Arrive by %1$s</string>
