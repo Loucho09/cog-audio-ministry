@@ -23,6 +23,7 @@ import android.widget.TextView
 import androidx.annotation.StringRes
 import online.cogaudioministry.app.R
 import online.cogaudioministry.app.Words
+import online.cogaudioministry.app.arrival.Arrivals
 import online.cogaudioministry.app.alarm.RingingActivity
 import online.cogaudioministry.app.alarm.RingingService
 import online.cogaudioministry.app.alarm.byService
@@ -35,6 +36,7 @@ import online.cogaudioministry.app.duty.Ring
 import online.cogaudioministry.app.duty.RingStyle
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.concurrent.thread
 
 /** Turn the duty alarm on or off, pick how early, see the next one, and fix what keeps it from ringing. */
 class AlarmActivity : Activity() {
@@ -83,6 +85,7 @@ class AlarmActivity : Activity() {
     override fun onStart() {
         super.onStart()
         alarm.listen(show)
+        checkArrivals()
         RefreshWorker.now(this)
     }
 
@@ -110,7 +113,47 @@ class AlarmActivity : Activity() {
 
     /** Also goes on after "no": the alarm still sounds, and the screen says what is missing. */
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        if (requestCode == ASK_NOTIFICATIONS) connect()
+        when (requestCode) {
+            ASK_NOTIFICATIONS -> connect()
+            ASK_LOCATION, ASK_BACKGROUND -> checkArrivals()
+        }
+    }
+
+    /** Church arrival alerts: asks the site which churches to watch, then shows where things stand. */
+    private fun checkArrivals() {
+        thread(name = "arrival-check") {
+            try {
+                Arrivals.of(this).refresh()
+            } catch (_: Exception) {
+            }
+            runOnUiThread { if (!isFinishing && !isDestroyed) showArrival() }
+        }
+    }
+
+    /** The arrival card: what is still missing, one step at a time, with its button. */
+    private fun showArrival() {
+        val arrivals = Arrivals.of(this)
+        val step: Triple<Int, Int?, (() -> Unit)?> = when {
+            !arrivals.siteOn -> Triple(R.string.arrival_off, R.string.arrival_turn_on, { startActivity(SiteActivity.open(this, alarm.arrivalPage)) })
+            !arrivals.hasLocation -> Triple(
+                R.string.arrival_need_location,
+                R.string.arrival_allow,
+                { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), ASK_LOCATION) },
+            )
+            !arrivals.hasBackground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> Triple(
+                R.string.arrival_need_background,
+                R.string.arrival_allow_always,
+                { requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), ASK_BACKGROUND) },
+            )
+            else -> Triple(if (arrivals.watching) R.string.arrival_on else R.string.arrival_waiting, null, null)
+        }
+        val (text, button, action) = step
+        findViewById<TextView>(R.id.arrival_text).setText(text)
+        findViewById<Button>(R.id.arrival_button).apply {
+            visibility = if (button == null) View.GONE else View.VISIBLE
+            if (button != null) setText(button)
+            setOnClickListener { action?.invoke() }
+        }
     }
 
     private fun connect() = startActivity(SiteActivity.open(this, alarm.startConnecting()))
@@ -230,6 +273,8 @@ class AlarmActivity : Activity() {
 
     private companion object {
         const val ASK_NOTIFICATIONS = 1
+        const val ASK_LOCATION = 2
+        const val ASK_BACKGROUND = 3
         const val TEST_SECONDS = 10L
         val STYLE = mapOf(R.id.style_alarm to RingStyle.ALARM, R.id.style_message to RingStyle.MESSAGE)
         val EARLY = mapOf(R.id.early_two_hours to Early.TWO_HOURS, R.id.early_one_hour to Early.ONE_HOUR, R.id.early_half_hour to Early.HALF_HOUR)

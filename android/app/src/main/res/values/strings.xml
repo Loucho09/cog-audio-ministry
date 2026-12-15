@@ -53,4 +53,14 @@
 
     <!-- Only in the phone's notification settings, or very short on the screen -->
     <string name="asking">Checking your duty</string>
+    <string name="arrival_title">Church arrival alerts</string>
+    <string name="arrival_off">A short welcome when you arrive at one of our churches. Turn it on in Settings on the website first.</string>
+    <string name="arrival_turn_on">Open Settings</string>
+    <string name="arrival_need_location">Allow location so your phone can tell when you arrive at church. Your phone checks this by itself; the website never gets your location.</string>
+    <string name="arrival_allow">Allow location</string>
+    <string name="arrival_need_background">Choose \"Allow all the time\" so it also works while the app is closed.</string>
+    <string name="arrival_allow_always">Allow all the time</string>
+    <string name="arrival_waiting">Ready. Your phone starts watching for our churches the next time it gets your arrival alerts from the website.</string>
+    <string name="arrival_on">On. You get a short welcome when you arrive at one of our churches.</string>
+    <string name="arrival_channel">Church arrival welcome</string>
 </resources>
