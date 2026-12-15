@@ -40,7 +40,8 @@ final class PhoneAlarm {
     func replace(with rings: [Ring], fallbackTitle: String) async -> Result {
         let wanted = Array(rings.prefix(PhoneAlarm.most))
         let style = store.style
-        let summary = ([style.rawValue] + wanted.map { "\(Int($0.at.timeIntervalSince1970))|\($0.title)" }).joined(separator: "\n")
+        // The alarm style keeps the summary it always had, so phones that never pick Message see no change at all.
+        let summary = (style == .message ? "message\n" : "") + wanted.map { "\(Int($0.at.timeIntervalSince1970))|\($0.title)" }.joined(separator: "\n")
         if summary == (store.alarmsSet ?? "") && wanted.isEmpty == store.alarmIds.isEmpty {
             return .set
         }
@@ -52,6 +53,7 @@ final class PhoneAlarm {
 
         if style == .message {
             guard await Messages.allowed() else { return .refused }
+            store.messagesSet = true
             var failed = false
             for (index, ring) in wanted.enumerated() {
                 let title = ring.title.isEmpty ? fallbackTitle : ring.title
@@ -89,7 +91,11 @@ final class PhoneAlarm {
         let ids = store.alarmIds
         store.alarmIds = []
         store.alarmsSet = nil
-        await Messages.cancelAll()
+        // Only phones that used the message style touch notifications here.
+        if store.messagesSet {
+            await Messages.cancelAll()
+            store.messagesSet = false
+        }
 
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
@@ -104,6 +110,7 @@ final class PhoneAlarm {
     func test(in seconds: TimeInterval, title: String) async -> Result {
         if store.style == .message {
             guard await Messages.allowed() else { return .refused }
+            store.messagesSet = true
             return await Messages.schedule(at: Date().addingTimeInterval(seconds), title: title, id: Messages.prefix + "test") ? .set : .failed
         }
         #if canImport(AlarmKit)
@@ -176,6 +183,8 @@ private enum Messages {
     }
 
     static func schedule(at date: Date, title: String, id: String) async -> Bool {
+        // Set here, not at launch, so the alarm style never involves notifications.
+        await MainActor.run { UNUserNotificationCenter.current().delegate = MessageShower.shared }
         let content = UNMutableNotificationContent()
         content.title = title
         content.sound = .default

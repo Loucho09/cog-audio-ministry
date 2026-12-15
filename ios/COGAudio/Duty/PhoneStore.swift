@@ -59,6 +59,12 @@ final class PhoneStore {
         set { put(newValue, "alarm.set") }
     }
 
+    /// True once message pop-ups were set, so cancelling only touches notifications on phones that used them.
+    var messagesSet: Bool {
+        get { defaults.bool(forKey: "alarm.messages") }
+        set { defaults.set(newValue, forKey: "alarm.messages") }
+    }
+
     /// Everything of the connection. How early and how to ring stay. The alarms are cancelled by PhoneAlarm.
     func disconnect() {
         saveKey(nil)
