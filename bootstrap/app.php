@@ -3,6 +3,7 @@
 use App\Http\Middleware\BlockWhileSignedInAs;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\ForwardOldAddress;
+use App\Http\Middleware\KeepAppVersionOnRedirect;
 use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\NotifyMissingPhoto;
 use App\Http\Middleware\RedirectNonAdminsFromPanel;
@@ -43,6 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Links in emails from before the domain move: forwarded before the host check would refuse them.
         $middleware->prepend(ForwardOldAddress::class);
+
+        // Before the rest of the web group, so it also sees their redirects.
+        $middleware->web(prepend: [KeepAppVersionOnRedirect::class]);
 
         $middleware->web(append: [
             SecurityHeaders::class,

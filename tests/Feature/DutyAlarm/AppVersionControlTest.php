@@ -5,6 +5,7 @@ use App\Models\AppVersion;
 use App\Models\Branch;
 use App\Models\User;
 use App\Support\AndroidApp;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 
@@ -112,4 +113,21 @@ test('the update prompt is on member pages and does nothing outside the apps', f
         ->assertSee("searchParams.get('cog_app_version')", false)
         ->assertSee('android-app:\/\/online.cogaudioministry.app', false)
         ->assertSee("sessionStorage.setItem('cog-app-version', '3')", false);
+});
+
+test('the app version survives the redirect from the app start page', function () {
+    $member = alarmMember();
+
+    $target = $this->actingAs($member)->get('/login?cog_app_version=4')->assertRedirect()->headers->get('Location');
+    expect($target)->toContain('cog_app_version=4')
+        ->and(parse_url($target, PHP_URL_HOST))->toBe(parse_url(config('app.url'), PHP_URL_HOST));
+
+    expect($this->actingAs($member)->get('/login')->headers->get('Location'))->not->toContain('cog_app_version')
+        ->and($this->actingAs($member)->get('/login?cog_app_version=4x')->headers->get('Location'))->not->toContain('cog_app_version');
+});
+
+test('the app version is never added to a redirect to another site', function () {
+    Route::middleware('web')->get('/_test/away', fn () => redirect()->away('https://example.com/page'));
+
+    expect($this->get('/_test/away?cog_app_version=4')->headers->get('Location'))->toBe('https://example.com/page');
 });
