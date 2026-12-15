@@ -45,4 +45,14 @@
     <string name="ringing_test_detail">Ganito tutunog ang duty alarm mo.</string>
 
     <string name="asking">Tinitingnan ang duty mo</string>
+    <string name="arrival_title">Church arrival alerts</string>
+    <string name="arrival_off">Maikling pagbati pagdating mo sa isa sa mga church natin. I-on muna ito sa Settings sa website.</string>
+    <string name="arrival_turn_on">Buksan ang Settings</string>
+    <string name="arrival_need_location">Payagan ang location para malaman ng phone mo kapag dumating ka sa church. Ang phone mo mismo ang tumitingin nito; hindi kailanman nakukuha ng website ang location mo.</string>
+    <string name="arrival_allow">Payagan ang location</string>
+    <string name="arrival_need_background">Piliin ang \"Allow all the time\" para gumana rin ito kahit sarado ang app.</string>
+    <string name="arrival_allow_always">Allow all the time</string>
+    <string name="arrival_waiting">Handa na. Magsisimulang bantayan ng phone mo ang mga church natin sa susunod na makuha nito ang arrival alerts mo mula sa website.</string>
+    <string name="arrival_on">Naka-on. Makakatanggap ka ng maikling pagbati pagdating mo sa isa sa mga church natin.</string>
+    <string name="arrival_channel">Pagbati pagdating sa church</string>
 </resources>
