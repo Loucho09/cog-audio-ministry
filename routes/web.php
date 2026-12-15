@@ -31,6 +31,7 @@ use App\Http\Controllers\SecuritySetupController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceCalendarController;
 use App\Http\Controllers\ServiceSpotsController;
+use App\Http\Controllers\SettingsAppController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SetupCheckController;
 use App\Http\Controllers\SignInAsController;
@@ -171,6 +172,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:30,1')->name('settings.update');
     Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
+    Route::get('/settings/app', SettingsAppController::class)->name('settings.app');
     Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
     Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
     Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');

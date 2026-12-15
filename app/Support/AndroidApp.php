@@ -37,6 +37,14 @@ final class AndroidApp
         return self::downloadUrl() === null || $version === false ? 0 : $version;
     }
 
+    /** Version name of the app members can download (like "0.3"), or null when there is nothing to download or no short, plain name. */
+    public static function latestVersionName(): ?string
+    {
+        $name = trim((string) config('ministry.android.version_name'));
+
+        return self::downloadUrl() !== null && preg_match('/\A[0-9A-Za-z.\-]{1,20}\z/', $name) === 1 ? $name : null;
+    }
+
     /**
      * Content of /.well-known/assetlinks.json, or null when no valid fingerprint is set.
      *
