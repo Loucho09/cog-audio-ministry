@@ -188,7 +188,9 @@ it('lists every guide with its status and progress on Guides & Tutorials', funct
         ->assertSee('data-status="not_started"', false)
         ->assertSee('data-guide-action="review"', false)
         ->assertSee('data-guide-action="resume"', false)
-        ->assertSee(route('admin-learn.restart-all'), false);
+        ->assertSee(route('admin-learn.restart-all'), false)
+        // The Filament page has no Tailwind: the search icon is sized by admin-learn.css, not by h-5 w-5 (it once filled the screen).
+        ->assertSee('class="al-search-icon"', false);
 });
 
 it('hides Branches from a branch admin\'s guides', function () {
