@@ -37,7 +37,8 @@
         't' => collect(['need_name', 'need_service', 'need_host', 'need_people', 'person', 'people', 'role_failed'])
             ->mapWithKeys(fn ($key) => [$key => __('roster.sheet.'.$key)])->all() + ['new_event' => __('roster.ui.new_event')],
     ];
-    $durations = [60, 90, 120, 180, 240];
+    // Up to 12 hours, so a full-day event fits too (RosterEvents allows 30 minutes to 12 hours).
+    $durations = [60, 90, 120, 180, 240, 360, 480, 720];
     $kinds = __('roster.sheet.kinds');
     $kindIcons = ['regular' => 'calendar', 'special' => 'star', 'ministry' => 'users'];
     // The numbered question titles without the old "1 · " prefix (the number is drawn as a dot).
@@ -46,7 +47,9 @@
 
 @php
     // After a validation error: open on load, then put focus on the first answer marked wrong (the dialog is still hidden when sheet.js first focuses).
-    $reopenInit = $reopen ? "\$nextTick(() => { show(); setTimeout(() => { if (open && ! panel()?.contains(document.activeElement)) (panel()?.querySelector('[aria-invalid=true]') ?? panel())?.focus() }, 120) })" : null;
+    // ?add=1 (Overview and the Events page "Add event"): open on load too, with fresh answers.
+    $openOnLoad = $reopen || request()->boolean('add');
+    $reopenInit = $openOnLoad ? "\$nextTick(() => { show(); setTimeout(() => { if (open && ! panel()?.contains(document.activeElement)) (panel()?.querySelector('[aria-invalid=true]') ?? panel())?.focus() }, 120) })" : null;
 @endphp
 <x-sheet id="add-event" bare size="l" :title="__('roster.sheet.title')" data-add-event-sheet :x-init="$reopenInit">
     <form method="POST" action="{{ route('roster.events.store') }}" data-submit-guard data-add-event-form

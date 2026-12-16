@@ -1,12 +1,14 @@
 <?php
 
 use App\Enums\EventKind;
+use App\Filament\Resources\Events\EventResource;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\AdminLinks;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 
@@ -280,4 +282,28 @@ test('every add event route is throttled', function () {
         $middleware = Route::getRoutes()->getByName($name)->gatherMiddleware();
         expect(collect($middleware)->contains(fn ($m) => str_starts_with($m, 'throttle:')))->toBeTrue($name);
     }
+});
+
+// One way to add an event (owner's ask 2026-12-16): Overview, the admin menus and the Events page all open this sheet.
+it('sends every Add event button to the week board sheet, opened on load', function () {
+    $url = EventResource::addUrl($this->branch->id);
+
+    expect(AdminLinks::for($this->branch)['event'])->toBe($url)
+        ->and($url)->toBe(route('roster.board', ['branch' => $this->branch->id, 'add' => 1]));
+
+    $html = $this->actingAs($this->admin)->get(route('roster.board', ['add' => 1]))->assertOk()->getContent();
+    $plain = $this->actingAs($this->admin)->get(route('roster.board'))->assertOk()->getContent();
+
+    expect($html)->toContain('data-add-event-sheet')->toContain('show();')
+        ->and($plain)->toContain('data-add-event-sheet')->not->toContain('show();');
+});
+
+it('offers lengths up to 12 hours, so a full-day one-off event fits', function () {
+    $this->actingAs($this->admin)->get(route('roster.board'))->assertOk()->assertSee('12h')->assertSee('8h');
+
+    $this->actingAs($this->admin)->post(route('roster.events.store'), addEventPost($this->role, ['name' => 'Youth Camp', 'start_time' => '07:00', 'minutes' => 720]))
+        ->assertSessionHasNoErrors();
+
+    $event = Event::where('name', 'Youth Camp')->firstOrFail();
+    expect($event->ends_at->diffInMinutes($event->starts_at, true))->toEqual(720);
 });

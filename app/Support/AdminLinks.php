@@ -25,7 +25,8 @@ final class AdminLinks
     {
         return [
             'board' => route('roster.board', array_filter(['branch' => $branch?->id])),
-            'event' => EventResource::getUrl('create'),
+            // One way to add an event: the week board's "Add event" sheet, opened on load.
+            'event' => EventResource::addUrl($branch?->id),
             'events' => EventResource::getUrl('index'),
             'announcement' => AnnouncementResource::getUrl('create'),
             'announcements' => AnnouncementResource::getUrl('index'),

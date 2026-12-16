@@ -10,7 +10,6 @@ use App\Services\EventGenerator;
 use App\Services\RegularVolunteers;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
-use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -84,7 +83,8 @@ class ListEvents extends ListRecords
                         Notification::make()->warning()->title($title)->body(__('roster.regulars.fill_failed'))->persistent()->send();
                     }
                 }),
-            CreateAction::make()->label('New event')->icon(null),
+            // Opens the week board's "Add event" sheet: the one way to add an event.
+            Action::make('add')->label('New event')->url(fn () => EventResource::addUrl()),
         ];
     }
 }
