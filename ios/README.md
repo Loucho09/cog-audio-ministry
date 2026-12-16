@@ -4,7 +4,7 @@ Opens the site full screen and (from iOS 26) rings the duty alarm with Apple's A
 
 ## Status
 Slice 3: the duty alarm. Connect on the site, keep and refresh the duty times, one alarm per ring, alarm screen, unit tests.
-Not yet: signed build for real iPhones (slice 4).
+Slice 4: signed Ad Hoc build for real iPhones (`.github/workflows/ios-adhoc.yml`, owner guide `ios/RELEASE.md`). Needs the owner's Apple account and 4 GitHub secrets.
 
 ## How the duty alarm works
 - Open it from the site: Settings > Duty alarm > "Open the alarm" (`cogaudio://alarm`).
