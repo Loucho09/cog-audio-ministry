@@ -117,16 +117,31 @@ function tell(url) {
 }
 
 export function startTour(root) {
-    const words = JSON.parse(root.dataset.words || "{}");
-    const steps = JSON.parse(root.dataset.steps || "[]")
-        .map((step) => ({
-            ...step,
-            target: TARGETS[root.dataset.walkthrough]?.[step.key] ?? null,
-        }))
-        .filter((step) => !step.target || visibleTarget(step.target));
-    if (steps.length === 0) return;
+    const steps = JSON.parse(root.dataset.steps || "[]").map((step) => ({
+        ...step,
+        target: TARGETS[root.dataset.walkthrough]?.[step.key] ?? null,
+    }));
 
-    const layer = element("div", "wt-layer", { "data-walkthrough-layer": "" });
+    return runTour({
+        steps,
+        words: JSON.parse(root.dataset.words || "{}"),
+        onClose: () => tell(root.dataset.doneUrl),
+        onAction: () => tell(root.dataset.doneUrl),
+    });
+}
+
+/**
+ * The glass card and spotlight, shared by the member tours and the admin guides (resources/js/admin-learn.js).
+ * steps: [{key, title, body, target, action?}]; a step whose target is not on screen is left out. Options for the admin guides:
+ * admin (Step n of m, a progress bar, Skip step and a Close button), start (the step to open on), onStep(index, total) after each step is
+ * shown, and finish(api) when the last step is done: it may return {title, body, buttons: [{label, href?, onClick?, main?}]} for a closing
+ * card, or nothing to close. onClose(finished, index, total) runs when the tour closes. Returns false when no step is on the page.
+ */
+export function runTour({ steps: all, words = {}, admin = false, start = 0, onStep, onClose, onAction, finish }) {
+    const steps = all.filter((step) => !step.target || visibleTarget(step.target));
+    if (steps.length === 0) return false;
+
+    const layer = element("div", admin ? "wt-layer wt-admin" : "wt-layer", { "data-walkthrough-layer": "" });
     const light = element("div", "wt-light", { "aria-hidden": "true" });
     const card = element("div", "wt-card", {
         role: "dialog",
@@ -138,29 +153,40 @@ export function startTour(root) {
         <div class="wt-top"><span class="wt-label"></span><button type="button" class="wt-skip" data-wt-skip></button></div>
         <h2 id="wt-title" class="wt-title"></h2>
         <p id="wt-body" class="wt-body"></p>
+        <div class="wt-meter" hidden><span class="wt-meter-text" aria-live="polite"></span><span class="wt-meter-bar"><i></i></span></div>
         <div class="wt-foot">
             <div class="wt-dots" aria-hidden="true"></div>
             <span class="sr-only wt-count" aria-live="polite"></span>
             <div class="wt-buttons">
                 <button type="button" class="wt-btn" data-wt-back></button>
+                <button type="button" class="wt-btn" data-wt-pass hidden></button>
                 <a class="wt-btn" data-wt-action hidden></a>
                 <button type="button" class="wt-btn wt-main" data-wt-next></button>
             </div>
-        </div>`;
+        </div>
+        <div class="wt-end-buttons" data-wt-end hidden></div>`;
     layer.append(light, card);
     document.body.append(layer);
 
     const $ = (selector) => card.querySelector(selector);
     $(".wt-label").textContent = words.label ?? "";
-    $("[data-wt-skip]").textContent = words.skip ?? "";
+    $("[data-wt-skip]").textContent = admin ? words.close ?? "" : words.skip ?? "";
     $("[data-wt-back]").textContent = words.back ?? "";
     const dots = $(".wt-dots");
-    steps.forEach(() => dots.append(element("span", "wt-dot")));
+    if (admin) {
+        $(".wt-meter").hidden = false;
+        dots.hidden = true;
+        $(".wt-count").remove();
+        $("[data-wt-pass]").textContent = words.skip ?? "";
+    } else {
+        steps.forEach(() => dots.append(element("span", "wt-dot")));
+    }
 
     const opener = document.activeElement;
     let index = 0;
     let target = null;
     let frame = 0;
+    let ended = false;
 
     const place = () => {
         cancelAnimationFrame(frame);
@@ -213,7 +239,7 @@ export function startTour(root) {
     };
 
     const close = (finished) => {
-        tell(root.dataset.doneUrl);
+        onClose?.(finished, index, steps.length);
         window.removeEventListener("resize", place);
         window.removeEventListener("scroll", place, true);
         document.removeEventListener("keydown", keys, true);
@@ -222,19 +248,31 @@ export function startTour(root) {
         if (!finished && opener instanceof HTMLElement) opener.focus?.();
     };
 
-    const show = (to) => {
-        index = Math.max(0, Math.min(steps.length - 1, to));
-        const step = steps[index];
-        const last = index === steps.length - 1;
+    const enter = () => {
         card.classList.remove("wt-in");
         void card.offsetWidth;
         card.classList.add("wt-in");
+    };
+
+    const show = (to) => {
+        ended = false;
+        card.classList.remove("wt-ending");
+        $("[data-wt-end]").hidden = true;
+        $(".wt-foot").hidden = false;
+        index = Math.max(0, Math.min(steps.length - 1, to));
+        const step = steps[index];
+        const last = index === steps.length - 1;
+        enter();
         $(".wt-title").textContent = step.title;
         $(".wt-body").textContent = step.body;
-        $(".wt-count").textContent = fill(words.step ?? "", {
-            n: index + 1,
-            total: steps.length,
-        });
+        const count = fill(words.step ?? "", { n: index + 1, total: steps.length });
+        if (admin) {
+            $(".wt-meter-text").textContent = count;
+            $(".wt-meter-bar i").style.width = `${((index + 1) / steps.length) * 100}%`;
+            $("[data-wt-pass]").hidden = last;
+        } else {
+            $(".wt-count").textContent = count;
+        }
         dots.querySelectorAll(".wt-dot").forEach((dot, i) =>
             dot.classList.toggle("is-on", i === index),
         );
@@ -255,7 +293,7 @@ export function startTour(root) {
             if (
                 offscreen &&
                 getComputedStyle(target).position !== "fixed" &&
-                !target.closest("[data-member-bottom], .an-dock")
+                !target.closest("[data-member-bottom], .an-dock, .an-top")
             ) {
                 target.scrollIntoView({
                     block: "center",
@@ -266,22 +304,65 @@ export function startTour(root) {
         place();
         setTimeout(place, reducedMotion() ? 0 : 420);
         $("[data-wt-next]").focus({ preventScroll: true });
+        onStep?.(index, steps.length);
+    };
+
+    /** The closing card ("Tutorial completed!") in the middle of the screen, with its own buttons. */
+    const showEnd = (end) => {
+        ended = true;
+        target = null;
+        enter();
+        card.classList.add("wt-ending");
+        $(".wt-title").textContent = end.title;
+        $(".wt-body").textContent = end.body;
+        $(".wt-meter-text").textContent = "";
+        $(".wt-meter-bar i").style.width = "100%";
+        $(".wt-foot").hidden = true;
+        const box = $("[data-wt-end]");
+        box.replaceChildren();
+        for (const button of end.buttons ?? []) {
+            const el = button.href
+                ? element("a", button.main ? "wt-btn wt-main" : "wt-btn", { href: button.href })
+                : element("button", button.main ? "wt-btn wt-main" : "wt-btn", { type: "button" });
+            el.textContent = button.label;
+            if (button.data) el.setAttribute(button.data, "");
+            el.addEventListener("click", (event) => {
+                if (button.onClick) {
+                    event.preventDefault();
+                    button.onClick({ restart: () => show(0), close: () => close(true) });
+                }
+            });
+            box.append(el);
+        }
+        box.hidden = false;
+        place();
+        box.querySelector(".wt-main, a, button")?.focus({ preventScroll: true });
+    };
+
+    const next = async () => {
+        if (index < steps.length - 1) {
+            show(index + 1);
+            return;
+        }
+        const end = finish ? await finish() : null;
+        if (end) showEnd(end);
+        else close(true);
     };
 
     function keys(event) {
         if (event.key === "Escape") {
             event.preventDefault();
-            close(false);
-        } else if (event.key === "ArrowRight") {
-            show(index + 1);
-        } else if (event.key === "ArrowLeft") {
+            close(ended);
+        } else if (event.key === "ArrowRight" && !ended) {
+            next();
+        } else if (event.key === "ArrowLeft" && !ended) {
             show(index - 1);
         } else if (event.key === "Tab") {
             const items = [
                 ...card.querySelectorAll(
                     "button:not([hidden]), a:not([hidden])",
                 ),
-            ];
+            ].filter((el) => !el.closest("[hidden]"));
             const at = items.indexOf(document.activeElement);
             if (
                 at === -1 ||
@@ -294,20 +375,19 @@ export function startTour(root) {
         }
     }
 
-    $("[data-wt-skip]").addEventListener("click", () => close(false));
+    $("[data-wt-skip]").addEventListener("click", () => close(ended));
     $("[data-wt-back]").addEventListener("click", () => show(index - 1));
-    $("[data-wt-next]").addEventListener("click", () =>
-        index === steps.length - 1 ? close(true) : show(index + 1),
-    );
-    $("[data-wt-action]").addEventListener("click", () =>
-        tell(root.dataset.doneUrl),
-    );
+    $("[data-wt-pass]").addEventListener("click", () => show(index + 1));
+    $("[data-wt-next]").addEventListener("click", next);
+    $("[data-wt-action]").addEventListener("click", () => onAction?.());
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     document.addEventListener("keydown", keys, true);
 
     requestAnimationFrame(() => layer.classList.add("wt-open"));
-    show(0);
+    show(Math.max(0, Math.min(steps.length - 1, start)));
+
+    return true;
 }
 
 export function initWalkthrough() {
