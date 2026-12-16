@@ -136,6 +136,98 @@ final class AdminTutorials
         ]],
     ];
 
+    /**
+     * Busy pages also have chapters: short, task-based guides that open on their own (Guides & Tutorials → Week board → How to add spots),
+     * each with its own saved progress. The page's main tutorial above is its first chapter, "basics", and keeps its saved key (the
+     * tutorial key), so nothing saved before chapters existed is lost. Other chapters save as "<tutorial>.<chapter>".
+     *
+     * A step is a part of the page (or null), or ['target' => part, 'open' => what to show first]. "open" only shows a form so the guide
+     * can point at its fields: "sheet:<id>" opens that sheet, "click:<part>" presses a button that only opens a sheet. A guide never
+     * saves, sends or deletes anything: its dim layer keeps every click away from the page, and the sheet closes when the step moves on.
+     * A chapter may live on another page of the same resource ('page' => 'create').
+     *
+     * @var array<string, array<string, array{page?: string, steps: array<string, string|array{target?: ?string, open?: string}|null>}>>
+     */
+    private const CHAPTERS = [
+        'week-board' => [
+            'month' => ['steps' => [
+                'intro' => null, 'button' => '[data-month-open], [data-create-month]',
+                'from' => ['target' => '#month-from', 'open' => 'sheet:create-month'],
+                'to' => ['target' => '#month-to', 'open' => 'sheet:create-month'],
+                'tell' => ['target' => 'label[for="month-tell"]', 'open' => 'sheet:create-month'],
+                'save' => ['target' => '[data-month-submit]', 'open' => 'sheet:create-month'],
+                'check' => '[data-board-readout]', 'end' => null,
+            ]],
+            'event' => ['steps' => [
+                'intro' => null, 'button' => '[data-add-event-open], [data-add-event-tile]',
+                'kind' => ['target' => '#add-event [data-q="kind"]', 'open' => 'sheet:add-event'],
+                'service' => ['target' => '#add-event [data-q="service"], #add-event [data-q="name"]', 'open' => 'sheet:add-event'],
+                'slot' => ['target' => '#add-event [data-q="slot"]', 'open' => 'sheet:add-event'],
+                'when' => ['target' => '#add-event [data-q="when"]', 'open' => 'sheet:add-event'],
+                'who' => ['target' => '#add-event [data-q="who"]', 'open' => 'sheet:add-event'],
+                'save' => ['target' => '[data-add-event-submit]', 'open' => 'sheet:add-event'],
+                'check' => '[data-board-columns], [data-board-empty]', 'end' => null,
+            ]],
+            'regulars' => ['steps' => [
+                'intro' => null, 'list' => '[data-empty-services]', 'need' => '[data-spots-need]', 'button' => '.rx-spot-btn',
+                'change' => null, 'check' => '[data-empty-services]', 'end' => null,
+            ]],
+            'spots' => ['steps' => [
+                'intro' => null, 'button' => '.rx-spot-btn',
+                'who' => ['target' => '[data-spots-q="who"]', 'open' => 'click:.rx-spot-btn'],
+                'others' => ['target' => '[data-spots-q="others"]', 'open' => 'click:.rx-spot-btn'],
+                'save' => ['target' => '[data-spots-submit]', 'open' => 'click:.rx-spot-btn'],
+                'check' => '[data-empty-services]', 'end' => null,
+            ]],
+            'manage' => ['steps' => [
+                'intro' => null, 'cards' => '[data-board-columns]', 'seat' => '[data-seats]', 'edit' => '[data-edit-event]',
+                'covers' => '#covers', 'copy' => '[data-board-action="copy"]', 'end' => null,
+            ]],
+            'review' => ['steps' => [
+                'intro' => null, 'readout' => '[data-board-readout]', 'steps' => '[data-board-steps]', 'legend' => '[data-board-legend]',
+                'send' => '[data-board-action="send"]', 'download' => '[data-select-week]', 'checklist' => null, 'end' => null,
+            ]],
+        ],
+        'members' => [
+            'add' => ['page' => 'create', 'steps' => [
+                'intro' => null, 'profile' => '[data-member-section="profile"]', 'access' => '[data-member-section="access"]',
+                'password' => '[data-member-section="password"]', 'save' => '[id="content.form-actions"]', 'check' => null, 'end' => null,
+            ]],
+            'sign-in' => ['steps' => [
+                'intro' => null, 'tabs' => self::TABS, 'search' => self::SEARCH, 'row' => self::ROW, 'check' => null, 'end' => null,
+            ]],
+            'edit' => ['steps' => [
+                'intro' => null, 'list' => self::LIST, 'form' => null, 'duties' => null, 'delete' => null, 'end' => null,
+            ]],
+            'import' => ['steps' => [
+                'intro' => null, 'header' => self::HEADER, 'file' => null, 'check' => null, 'end' => null,
+            ]],
+        ],
+        'reports' => [
+            'period' => ['steps' => [
+                'intro' => null, 'filters' => '[data-report-filters]', 'totals' => '[data-report-boxes]', 'end' => null,
+            ]],
+            'follow-up' => ['steps' => [
+                'intro' => null, 'quiet' => '[data-report-card="quiet"]', 'members' => '[data-report-card="members"]',
+                'recruiting' => '[data-report-card="recruiting"]', 'download' => self::HEADER, 'end' => null,
+            ]],
+        ],
+        'app-versions' => [
+            'release' => ['steps' => [
+                'intro' => null, 'tabs' => '[data-app-versions] .fi-tabs',
+                'latest' => '[data-app-versions] .fi-fo-field:has([id$="latest_version"])',
+                'name' => '[data-app-versions] .fi-fo-field:has([id$="latest_version_name"])',
+                'link' => '[data-app-versions] .fi-fo-field:has([id$="download_url"])',
+                'message' => '[data-app-versions] .fi-fo-field:has([id$="message"])',
+                'save' => '[data-app-versions] button[type="submit"]', 'check' => null, 'end' => null,
+            ]],
+            'force' => ['steps' => [
+                'intro' => null, 'minimum' => '[data-app-versions] .fi-fo-field:has([id$="minimum_version"])',
+                'force' => '[data-app-versions] .fi-fo-field:has([id$="force_update"])', 'end' => null,
+            ]],
+        ],
+    ];
+
     /** @return list<string> every tutorial key, in walkthrough order */
     public static function keys(): array
     {
@@ -221,25 +313,143 @@ final class AdminTutorials
         return __("admin_learn.tutorials.{$key}.name");
     }
 
-    /** @return list<array{key: string, title: string, body: string, target: ?string}> */
-    public static function steps(string $key): array
+    /** @return list<array{key: string, title: string, body: string, target: ?string, open: ?string}> the steps of a tutorial or one of its chapters */
+    public static function steps(string $key, ?string $chapter = null): array
     {
+        $words = self::isBasics($chapter) ? "admin_learn.tutorials.{$key}.steps" : "admin_learn.tutorials.{$key}.chapters.{$chapter}.steps";
         $steps = [];
-        foreach (self::TUTORIALS[$key]['steps'] ?? [] as $step => $target) {
+        foreach (self::stepParts($key, $chapter) as $step => $part) {
             $steps[] = [
                 'key' => $step,
-                'title' => __("admin_learn.tutorials.{$key}.steps.{$step}.title"),
-                'body' => __("admin_learn.tutorials.{$key}.steps.{$step}.body"),
-                'target' => $target,
+                'title' => __("{$words}.{$step}.title"),
+                'body' => __("{$words}.{$step}.body"),
+                'target' => is_array($part) ? ($part['target'] ?? null) : $part,
+                'open' => is_array($part) ? ($part['open'] ?? null) : null,
             ];
         }
 
         return $steps;
     }
 
-    public static function stepCount(string $key): int
+    public static function stepCount(string $key, ?string $chapter = null): int
     {
-        return count(self::TUTORIALS[$key]['steps'] ?? []);
+        return count(self::stepParts($key, $chapter));
+    }
+
+    /** @return array<string, string|array<string, ?string>|null> */
+    private static function stepParts(string $key, ?string $chapter): array
+    {
+        return self::isBasics($chapter) ? (self::TUTORIALS[$key]['steps'] ?? []) : (self::CHAPTERS[$key][$chapter]['steps'] ?? []);
+    }
+
+    private static function isBasics(?string $chapter): bool
+    {
+        return $chapter === null || $chapter === 'basics';
+    }
+
+    /** @return list<string> a busy page's chapters ("basics" first), or [] for a page with one short tutorial */
+    public static function chapters(string $key): array
+    {
+        return isset(self::CHAPTERS[$key]) ? ['basics', ...array_keys(self::CHAPTERS[$key])] : [];
+    }
+
+    public static function hasChapter(string $key, ?string $chapter): bool
+    {
+        return self::exists($key) && (self::isBasics($chapter) || isset(self::CHAPTERS[$key][$chapter]));
+    }
+
+    public static function chapterName(string $key, string $chapter): string
+    {
+        return __("admin_learn.tutorials.{$key}.chapters.{$chapter}.name");
+    }
+
+    /** What progress is saved under: the tutorial key for a short tutorial and for "basics", else "<tutorial>.<chapter>". */
+    public static function unit(string $key, ?string $chapter = null): string
+    {
+        return self::isBasics($chapter) ? $key : "{$key}.{$chapter}";
+    }
+
+    /** @return array{0: string, 1: ?string} the tutorial and chapter of a saved key (chapter null for a short tutorial) */
+    public static function split(string $unit): array
+    {
+        [$key, $chapter] = array_pad(explode('.', $unit, 2), 2, null);
+
+        return [$key, $chapter ?? (isset(self::CHAPTERS[$key]) ? 'basics' : null)];
+    }
+
+    public static function unitExists(string $unit): bool
+    {
+        [$key, $chapter] = self::split($unit);
+
+        return self::hasChapter($key, $chapter) && self::unit($key, $chapter) === $unit;
+    }
+
+    /** May this admin use this tutorial or chapter? A chapter on the "create" page also needs that page. */
+    public static function unitAvailable(User $user, string $unit): bool
+    {
+        [$key, $chapter] = self::split($unit);
+        if (! self::unitExists($unit) || ! self::available($user, $key)) {
+            return false;
+        }
+        $page = self::TUTORIALS[$key]['page'];
+
+        return self::chapterPage($key, $chapter) !== 'create' || (is_subclass_of($page, Resource::class) && $page::canCreate());
+    }
+
+    /** @return list<string> the saved keys of a tutorial this admin may use: its chapters, or the tutorial itself */
+    public static function unitsOf(User $user, string $key): array
+    {
+        $units = self::chapters($key) === [] ? [$key] : array_map(fn (string $chapter) => self::unit($key, $chapter), self::chapters($key));
+
+        return array_values(array_filter($units, fn (string $unit) => self::unitAvailable($user, $unit)));
+    }
+
+    private static function chapterPage(string $key, ?string $chapter): ?string
+    {
+        return self::isBasics($chapter) ? null : (self::CHAPTERS[$key][$chapter]['page'] ?? null);
+    }
+
+    /** The page a tutorial or chapter runs on, started there: ?learn=<tutorial>&chapter=<chapter> plus $query (from, chain). */
+    public static function unitUrl(string $unit, array $query = []): string
+    {
+        [$key, $chapter] = self::split($unit);
+        $query = ['learn' => $key] + (self::isBasics($chapter) ? [] : ['chapter' => $chapter]) + $query;
+        if (self::chapterPage($key, $chapter) === 'create') {
+            $base = self::TUTORIALS[$key]['page']::getUrl('create');
+
+            return $base.(str_contains($base, '?') ? '&' : '?').http_build_query($query);
+        }
+
+        return self::url($key, $query);
+    }
+
+    /** Is the request on the page where this chapter's steps are? */
+    public static function onUnitPage(Request $request, string $key, ?string $chapter): bool
+    {
+        if (self::chapterPage($key, $chapter) === 'create') {
+            return $request->routeIs(self::TUTORIALS[$key]['page']::getRouteBaseName(Filament::getPanel('admin')).'.create');
+        }
+
+        return self::onTutorialPage($request, $key);
+    }
+
+    /** @return list<string> every saved key this admin may use, in the order of the full walkthrough */
+    public static function allUnits(User $user): array
+    {
+        return array_merge([], ...array_map(fn (string $key) => self::unitsOf($user, $key), self::availableFor($user)));
+    }
+
+    /** Progress of one saved key, as the lists show it. @return array{percent: int, status: string, step: int, total: int, completed_at: ?CarbonInterface, last_seen_at: ?CarbonInterface} */
+    private static function state(?AdminTutorialProgress $row, int $count): array
+    {
+        return [
+            'percent' => $row?->percent() ?? 0,
+            'status' => $row?->completed_at ? 'completed' : ($row && $row->furthest > 0 ? 'in_progress' : 'not_started'),
+            'step' => $row?->step ?? 0,
+            'total' => $row?->total ?: $count,
+            'completed_at' => $row?->completed_at,
+            'last_seen_at' => $row?->last_seen_at,
+        ];
     }
 
     /** @return Collection<string, AdminTutorialProgress> this admin's own rows, by tutorial key */
@@ -249,31 +459,48 @@ final class AdminTutorials
     }
 
     /**
-     * Everything the learning center and the help panel show, for the tutorials this admin may use.
+     * Everything the learning center and the help panel show, for the tutorials this admin may use. A busy page's numbers come from its
+     * chapters: its percent is their average, it is completed when every chapter is, and "resume" is the chapter to pick up.
      *
-     * @return list<array{key: string, name: string, about: string, url: string, percent: int, status: string, step: int, total: int, completed_at: ?CarbonInterface, last_seen_at: ?CarbonInterface}>
+     * @return list<array{key: string, name: string, about: string, url: string, percent: int, status: string, step: int, total: int, completed_at: ?CarbonInterface, last_seen_at: ?CarbonInterface, resume: string, resume_name: string, chapters: list<array<string, mixed>>}>
      */
     public static function summary(User $user): array
     {
         $progress = self::progressOf($user);
 
-        return array_map(function (string $key) use ($progress) {
-            $row = $progress->get($key);
-            $percent = $row?->percent() ?? 0;
+        return array_map(fn (string $key) => self::summaryOf($user, $key, $progress), self::availableFor($user));
+    }
 
-            return [
-                'key' => $key,
-                'name' => self::name($key),
-                'about' => __("admin_learn.tutorials.{$key}.about"),
-                'url' => self::url($key),
-                'percent' => $percent,
-                'status' => $row?->completed_at ? 'completed' : ($row && $row->furthest > 0 ? 'in_progress' : 'not_started'),
-                'step' => $row?->step ?? 0,
-                'total' => $row?->total ?: self::stepCount($key),
-                'completed_at' => $row?->completed_at,
-                'last_seen_at' => $row?->last_seen_at,
-            ];
-        }, self::availableFor($user));
+    /** One tutorial's line of summary() (the help panel needs only its own page's). @return array<string, mixed> */
+    public static function summaryOf(User $user, string $key, ?Collection $progress = null): array
+    {
+        $progress ??= self::progressOf($user);
+        $chapters = [];
+        foreach (self::unitsOf($user, $key) as $unit) {
+            [, $chapter] = self::split($unit);
+            $chapters[] = ['key' => $chapter, 'unit' => $unit, 'name' => $chapter ? self::chapterName($key, $chapter) : self::name($key),
+                'steps' => self::stepCount($key, $chapter)] + self::state($progress->get($unit), self::stepCount($key, $chapter));
+        }
+        $list = collect($chapters);
+        $going = $list->where('status', 'in_progress')->sortByDesc(fn ($c) => $c['last_seen_at']?->getTimestamp() ?? 0)->first();
+        $resume = $going ?? $list->firstWhere('status', '!=', 'completed') ?? $list->first();
+        $done = $list->every(fn ($c) => $c['status'] === 'completed');
+
+        return [
+            'key' => $key,
+            'name' => self::name($key),
+            'about' => __("admin_learn.tutorials.{$key}.about"),
+            'url' => self::url($key),
+            'percent' => (int) round($list->avg('percent') ?? 0),
+            'status' => $done ? 'completed' : ($list->contains(fn ($c) => $c['status'] !== 'not_started') ? 'in_progress' : 'not_started'),
+            'step' => $resume['step'],
+            'total' => $resume['total'],
+            'completed_at' => $done ? $list->max('completed_at') : null,
+            'last_seen_at' => $list->max('last_seen_at'),
+            'resume' => $resume['unit'],
+            'resume_name' => self::chapters($key) === [] ? self::name($key) : self::name($key).' · '.$resume['name'],
+            'chapters' => self::chapters($key) === [] ? [] : $chapters,
+        ];
     }
 
     /** Overall progress: the average of every available tutorial's percent. */
@@ -283,14 +510,14 @@ final class AdminTutorials
     }
 
     /**
-     * The next tutorial in the full walkthrough after $key: in "next" mode the next one not finished yet (finished ones are not repeated),
-     * in "every" mode simply the next one (Restart all).
+     * The next guide in the full walkthrough after $unit (a tutorial, or a chapter of a busy page): in "next" mode the next one not
+     * finished yet (finished ones are not repeated), in "every" mode simply the next one (Restart all). Returns a saved key (see unit()).
      */
-    public static function nextInWalkthrough(User $user, string $key, string $mode): ?string
+    public static function nextInWalkthrough(User $user, string $unit, string $mode): ?string
     {
-        $keys = self::availableFor($user);
-        $at = array_search($key, $keys, true);
-        $after = $at === false ? $keys : array_slice($keys, $at + 1);
+        $units = self::allUnits($user);
+        $at = array_search($unit, $units, true);
+        $after = $at === false ? $units : array_slice($units, $at + 1);
         if ($mode === 'every') {
             return $after[0] ?? null;
         }
@@ -299,20 +526,21 @@ final class AdminTutorials
         return collect($after)->first(fn (string $next) => ! in_array($next, $done, true));
     }
 
-    /** Where "Resume walkthrough" goes: the first tutorial not finished yet, or null when all are done. */
+    /** Where "Resume walkthrough" goes: the first tutorial or chapter not finished yet, or null when all are done. */
     public static function firstUnfinished(User $user): ?string
     {
         return self::nextInWalkthrough($user, '', 'next');
     }
 
     /** Save a step the admin reached. Finishing only counts when they reached the last step after seeing the one before it. */
-    public static function record(User $user, string $key, int $step, int $total, bool $done, bool $restart): AdminTutorialProgress
+    public static function record(User $user, string $unit, int $step, int $total, bool $done, bool $restart): AdminTutorialProgress
     {
-        $total = max(1, min($total, self::stepCount($key)));
+        [$key, $chapter] = self::split($unit);
+        $total = max(1, min($total, self::stepCount($key, $chapter)));
         $step = max(0, min($step, $total - 1));
 
         /** @var AdminTutorialProgress $row */
-        $row = $user->tutorialProgress()->firstOrNew(['tutorial' => $key]);
+        $row = $user->tutorialProgress()->firstOrNew(['tutorial' => $unit]);
         $before = $restart && $row->completed_at === null ? 0 : (int) $row->furthest;
         $row->total = $total;
         $row->step = $step;

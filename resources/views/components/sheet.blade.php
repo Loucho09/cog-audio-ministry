@@ -9,7 +9,7 @@
     bare (optional, roster board): no built-in header or body; the slot draws them and must hold an element with id "<id>-title".
     The panel then gets the roster look (.roster-ui .rx-modal, resources/css/roster.css); size = m | l | xl.
     Slots: trigger (optional; a button with x-on:click="show($el)"), default (body), footer (optional, sticky bottom action).
-    Open from anywhere else: $dispatch('open-sheet', 'the-id').
+    Open from anywhere else: $dispatch('open-sheet', 'the-id'). Close: $dispatch('close-sheet', 'the-id'), or '*' for every sheet (admin guides).
 
     Example (plain text so this comment is not ended early):
         x-sheet id="filters" title="Filters"
@@ -27,6 +27,7 @@
     x-data="sheet(@js($id))"
     x-on:keydown.escape.window="hide()"
     x-on:open-sheet.window="if ($event.detail === @js($id)) show()"
+    x-on:close-sheet.window="if ($event.detail === @js($id) || $event.detail === '*') hide()"
     data-sheet-root
     {{ $attributes }}
 >

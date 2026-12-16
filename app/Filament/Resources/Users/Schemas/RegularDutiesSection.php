@@ -26,6 +26,7 @@ final class RegularDutiesSection
     public static function make(): Section
     {
         return Section::make(__('roster.regulars.heading'))
+            ->extraAttributes(['data-member-section' => 'duties'])
             ->description(__('roster.regulars.hint'))
             ->icon(Heroicon::OutlinedArrowPath)
             ->visible(fn (string $operation, ?User $record) => $operation === 'edit' && self::isFor($record))
