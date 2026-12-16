@@ -10,7 +10,7 @@ use UnitEnum;
 
 /**
  * Guides & Tutorials: the admin learning center. Every admin page's own tutorial with its progress, the full walkthrough (start,
- * resume, restart all), search, and finished / not finished lists. Content and saving: App\Support\AdminTutorials.
+ * resume, restart all), search, and finished / not finished lists. A busy page lists its chapters, each opened on its own. Content and saving: App\Support\AdminTutorials.
  */
 class Guides extends Page
 {
@@ -47,13 +47,13 @@ class Guides extends Page
             'overall' => AdminTutorials::overall($summary),
             'finished' => collect($summary)->where('status', 'completed')->count(),
             'current' => $current,
-            'walkthroughUrl' => $next === null ? null : AdminTutorials::url($next, array_filter([
-                'learn' => $next,
+            'walkthroughUrl' => $next === null ? null : AdminTutorials::unitUrl($next, array_filter([
                 'from' => $started ? null : 'start',
                 'chain' => 'next',
             ])),
             'walkthroughStarted' => $started,
             'stepCount' => fn (string $key) => AdminTutorials::stepCount($key),
+            'unitUrl' => fn (string $unit, array $query = []) => AdminTutorials::unitUrl($unit, $query),
         ];
     }
 }

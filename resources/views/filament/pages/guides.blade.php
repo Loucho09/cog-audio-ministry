@@ -3,7 +3,8 @@
      Not finished lists run in the browser (Alpine); progress comes from App\Support\AdminTutorials. Look: resources/css/admin-learn.css. --}}
 <x-filament-panels::page>
     @php
-        $index = array_map(fn ($item) => ['w' => \Illuminate\Support\Str::lower($item['name'].' '.$item['about']), 'done' => $item['status'] === 'completed'], $summary);
+        $index = array_map(fn ($item) => ['w' => \Illuminate\Support\Str::lower($item['name'].' '.$item['about'].' '.implode(' ', array_column($item['chapters'], 'name'))), 'done' => $item['status'] === 'completed'], $summary);
+        $action = fn (string $status) => match ($status) { 'completed' => 'review', 'in_progress' => 'resume', default => 'start' };
     @endphp
     <div class="al-center" data-guides x-data="{
         q: '',
@@ -39,9 +40,9 @@
             <section class="al-glass al-current" data-current-guide aria-labelledby="al-current">
                 <div>
                     <h2 id="al-current">{{ __('admin_learn.center.current') }}</h2>
-                    <p>{{ __('admin_learn.center.current_line', ['name' => $current['name'], 'step' => $current['step'] + 1, 'total' => $current['total']]) }}</p>
+                    <p>{{ __('admin_learn.center.current_line', ['name' => $current['resume_name'], 'step' => $current['step'] + 1, 'total' => $current['total']]) }}</p>
                 </div>
-                <a href="{{ \App\Support\AdminTutorials::url($current['key'], ['learn' => $current['key']]) }}" class="al-btn al-btn-main an-focus">{{ __('admin_learn.actions.resume') }}</a>
+                <a href="{{ $unitUrl($current['resume']) }}" class="al-btn al-btn-main an-focus">{{ __('admin_learn.actions.resume') }}</a>
             </section>
         @endif
 
@@ -60,10 +61,10 @@
         <ul class="al-list" role="list">
             @foreach ($summary as $item)
                 @php
-                    $action = match ($item['status']) { 'completed' => 'review', 'in_progress' => 'resume', default => 'start' };
-                    $url = \App\Support\AdminTutorials::url($item['key'], array_filter(['learn' => $item['key'], 'from' => $item['status'] === 'in_progress' ? null : 'start']));
+                    $going = $item['status'] === 'in_progress';
+                    $url = $unitUrl($going ? $item['resume'] : ($item['chapters'][0]['unit'] ?? $item['key']), $going ? [] : ['from' => 'start']);
                 @endphp
-                <li class="al-glass al-item" data-guide="{{ $item['key'] }}" data-status="{{ $item['status'] }}"
+                <li class="al-glass al-item" id="guide-{{ $item['key'] }}" data-guide="{{ $item['key'] }}" data-status="{{ $item['status'] }}"
                     x-show="match(items[{{ $loop->index }}])">
                     <div class="al-item-head">
                         <h3>{{ $item['name'] }}</h3>
@@ -77,12 +78,27 @@
                     <p class="al-muted al-small">
                         {{ $item['last_seen_at'] ? __('admin_learn.center.last_seen', ['date' => $item['last_seen_at']->timezone(config('app.timezone'))->format('M j, Y')]) : __('admin_learn.center.never') }}
                         @if ($item['completed_at']) · {{ __('admin_learn.center.finished_on', ['date' => $item['completed_at']->timezone(config('app.timezone'))->format('M j, Y')]) }}@endif
-                        · {{ __('admin_learn.center.steps', ['count' => $stepCount($item['key'])]) }}
+                        · {{ $item['chapters'] === [] ? __('admin_learn.center.steps', ['count' => $stepCount($item['key'])]) : __('admin_learn.center.chapter_count', ['count' => count($item['chapters'])]) }}
                     </p>
+                    @if ($item['chapters'] !== [])
+                        <ol class="al-chapters" aria-label="{{ __('admin_learn.center.chapters_of', ['name' => $item['name']]) }}" data-chapters>
+                            @foreach ($item['chapters'] as $chapter)
+                                <li class="al-chapter" data-chapter="{{ $chapter['key'] }}" data-chapter-status="{{ $chapter['status'] }}">
+                                    <span class="al-chapter-num" aria-hidden="true">{{ $loop->iteration }}</span>
+                                    <span class="al-chapter-text">
+                                        <span class="al-chapter-name">{{ $chapter['name'] }}</span>
+                                        <span class="al-muted al-small">{{ __('admin_learn.center.status.'.$chapter['status']) }} · {{ $chapter['percent'] }}% · {{ __('admin_learn.center.steps', ['count' => $chapter['steps']]) }}</span>
+                                    </span>
+                                    <a href="{{ $unitUrl($chapter['unit'], $chapter['status'] === 'in_progress' ? [] : ['from' => 'start']) }}" data-chapter-action="{{ $action($chapter['status']) }}"
+                                        aria-label="{{ __('admin_learn.actions.'.$action($chapter['status'])) }}: {{ $chapter['name'] }}" class="al-btn al-btn-sm an-focus">{{ __('admin_learn.actions.'.$action($chapter['status'])) }}</a>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endif
                     <div class="al-item-actions">
-                        <a href="{{ $url }}" data-guide-action="{{ $action }}" class="al-btn al-btn-main an-focus">{{ __('admin_learn.actions.'.$action) }}</a>
-                        @if ($item['status'] === 'in_progress')
-                            <a href="{{ \App\Support\AdminTutorials::url($item['key'], ['learn' => $item['key'], 'from' => 'start']) }}" data-guide-action="start_again" class="al-btn an-focus">{{ __('admin_learn.actions.start_again') }}</a>
+                        <a href="{{ $url }}" data-guide-action="{{ $action($item['status']) }}" class="al-btn al-btn-main an-focus">{{ __('admin_learn.actions.'.$action($item['status'])) }}</a>
+                        @if ($going)
+                            <a href="{{ $unitUrl($item['resume'], ['from' => 'start']) }}" data-guide-action="start_again" class="al-btn an-focus">{{ __('admin_learn.actions.start_again') }}</a>
                         @endif
                     </div>
                 </li>
