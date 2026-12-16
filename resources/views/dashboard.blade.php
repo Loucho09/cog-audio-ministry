@@ -74,4 +74,5 @@
         {{-- Every branch's services of the next week, compact (the same card as on My schedule). --}}
         @include('partials.member-b.upcoming-services', ['onHome' => true])
     </div>
+    <x-walkthrough tour="home" />
 </x-app-layout>
