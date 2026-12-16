@@ -21,7 +21,6 @@ use Carbon\Carbon;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -324,9 +323,9 @@ class EventResource extends Resource
             ->emptyStateHeading(EmptyText::heading('No events yet'))
             ->emptyStateDescription(EmptyText::body(__('Add one event, or use ":action" to fill a month from your service times.', ['action' => __('terms.board.create_month')])))
             ->emptyStateActions([
-                CreateAction::make()
+                Action::make('add')
                     ->label('Add event')
-                    ->icon(null)
+                    ->url(fn () => self::addUrl())
                     ->button(),
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
@@ -381,6 +380,12 @@ class EventResource extends Resource
         return [
             AssignmentsRelationManager::class,
         ];
+    }
+
+    /** Adding an event always happens on the week board's "Add event" sheet (?add=1 opens it), so admins have one way to do it. */
+    public static function addUrl(?int $branchId = null): string
+    {
+        return route('roster.board', array_filter(['branch' => $branchId, 'add' => 1]));
     }
 
     public static function getPages(): array

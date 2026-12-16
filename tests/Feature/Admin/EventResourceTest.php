@@ -374,7 +374,8 @@ it('has one filled New event button, an outline row Edit, delete in the menu and
 
     Livewire::test(ListEvents::class)
         ->assertActionVisible('generate')
-        ->assertActionVisible('create')
+        ->assertActionVisible('add')
+        ->assertActionHasUrl('add', EventResource::addUrl())
         ->assertSee('New event')
         ->assertTableActionVisible('edit', $this->eventA)
         ->assertTableActionVisible('delete', $this->eventA)
