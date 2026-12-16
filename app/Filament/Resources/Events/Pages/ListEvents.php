@@ -5,12 +5,12 @@ namespace App\Filament\Resources\Events\Pages;
 use App\Exceptions\RosterRuleViolation;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Support\FillNotice;
+use App\Http\Middleware\EventsLiveOnTheBoard;
 use App\Models\Branch;
 use App\Services\EventGenerator;
 use App\Services\RegularVolunteers;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
-use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -21,6 +21,9 @@ use Throwable;
 class ListEvents extends ListRecords
 {
     protected static string $resource = EventResource::class;
+
+    /** Old links land on the week board, where events live now. */
+    protected static string|array $routeMiddleware = EventsLiveOnTheBoard::class;
 
     protected function getHeaderActions(): array
     {
@@ -84,7 +87,8 @@ class ListEvents extends ListRecords
                         Notification::make()->warning()->title($title)->body(__('roster.regulars.fill_failed'))->persistent()->send();
                     }
                 }),
-            CreateAction::make()->label('New event')->icon(null),
+            // Opens the week board's "Add event" sheet: the one way to add an event.
+            Action::make('add')->label('New event')->url(fn () => EventResource::addUrl()),
         ];
     }
 }

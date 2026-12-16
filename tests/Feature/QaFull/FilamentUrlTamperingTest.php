@@ -78,5 +78,8 @@ it('control: the same URLs work for the own-branch admin', function (string $nam
     }
     $record = $make($this->a);
 
-    $this->actingAs($this->admin)->get(route("filament.admin.resources.$name", ['record' => $record]))->assertOk();
+    $response = $this->actingAs($this->admin)->get(route("filament.admin.resources.$name", ['record' => $record]));
+
+    // Events live on the week board now: the old event pages send their own admin there.
+    str_starts_with($name, 'events.') ? $response->assertRedirect() : $response->assertOk();
 })->with(tamperTargets());

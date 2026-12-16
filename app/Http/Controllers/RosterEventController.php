@@ -2,20 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\RosterRuleViolation;
 use App\Http\Requests\BoardActionRequest;
+use App\Http\Requests\CreateMonthRequest;
 use App\Http\Requests\StoreDutyRoleRequest;
 use App\Http\Requests\StoreRosterEventRequest;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Services\DutyRoles;
+use App\Services\EventGenerator;
+use App\Services\RegularVolunteers;
 use App\Services\RosterEvents;
 use App\Services\WeekBoard;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
-/** "Add event" sheet on the week board: add an event, undo it, add a missing duty role. Rules live in RosterEvents and DutyRoles. */
+/**
+ * Events on the week board: add one, undo it, edit it, delete it, create the month's services, add a missing duty role.
+ * Rules live in RosterEvents, EventGenerator and DutyRoles. (The old Events page sends people here.)
+ */
 class RosterEventController extends Controller
 {
     private const UNDO_KEY = 'roster.undoable_event_ids';
@@ -72,6 +81,77 @@ class RosterEventController extends Controller
         $request->session()->put(self::UNDO_KEY, array_values(array_diff($undoable, [$event->id])));
 
         return $back->with('status', __('roster.sheet.removed', ['name' => $event->name]));
+    }
+
+    /** "Edit event" (the add sheet in edit mode). Errors go back to the sheet with the answers, like Add. */
+    public function update(StoreRosterEventRequest $request, Event $event): RedirectResponse
+    {
+        $event = $this->events->update($request->user(), $event, $request->newEvent());
+
+        return redirect()
+            ->route('roster.board', $this->weekOf($request, $event))
+            ->with('status', __('roster.sheet.saved', ['name' => $event->name]));
+    }
+
+    /** "Delete event" in the edit sheet: before it starts, with every duty on it. */
+    public function remove(BoardActionRequest $request, Event $event): RedirectResponse
+    {
+        $back = redirect()->route('roster.board', array_filter([
+            'week' => $request->input('week'),
+            'branch' => $request->input('branch'),
+        ]));
+
+        try {
+            $this->events->remove($request->user(), $event);
+        } catch (ValidationException $e) {
+            return $back->with('error', collect($e->errors())->flatten()->first());
+        }
+
+        return $back->with('status', __('roster.sheet.deleted', ['name' => $event->name]));
+    }
+
+    /** "Create this month's services": weekly services become events, then regular volunteers fill in (as the old Events page did). */
+    public function createMonth(CreateMonthRequest $request): RedirectResponse
+    {
+        Gate::authorize('create', Event::class);
+
+        $branch = $this->board->branchFor($request->user(), $request->integer('branch') ?: null);
+        $tz = config('app.timezone');
+        $back = redirect()->route('roster.board', array_filter([
+            'week' => $request->input('week'),
+            'branch' => $request->user()->hasRole('super-admin') ? $branch->id : null,
+        ]));
+
+        try {
+            $events = app(EventGenerator::class)->generate(
+                $branch,
+                CarbonImmutable::parse($request->string('from')->toString(), $tz),
+                CarbonImmutable::parse($request->string('to')->toString(), $tz),
+            );
+        } catch (RosterRuleViolation $e) {
+            return $back->with('error', $e->getMessage());
+        }
+
+        $title = trans_choice('roster.regulars.created', $events->count(), ['count' => $events->count()]);
+
+        try {
+            $lines = app(RegularVolunteers::class)->fill($request->user(), $events, $request->boolean('tell_regulars'))->lines();
+        } catch (Throwable $e) {
+            report($e); // The services are on the board already; their spots can still be filled by hand.
+
+            return $back->with('status', $title.' '.__('roster.regulars.fill_failed'));
+        }
+
+        return $back->with('status', implode(' ', [$title, ...array_slice($lines, 0, 3)]));
+    }
+
+    /** @return array<string, int|string> the board week (and branch for a super-admin) that holds $event */
+    private function weekOf(BoardActionRequest $request, Event $event): array
+    {
+        return array_filter([
+            'week' => WeekBoard::mondayOf($event->starts_at->timezone(config('app.timezone'))->toDateString())->toDateString(),
+            'branch' => $request->user()->hasRole('super-admin') ? $event->branch_id : null,
+        ]);
     }
 
     public function storeRole(StoreDutyRoleRequest $request): JsonResponse|RedirectResponse

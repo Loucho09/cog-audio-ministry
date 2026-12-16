@@ -4,7 +4,12 @@
  * The − / + steppers and "Add role" are shared with the Spots sheet (role-steppers.js).
  * All rules are checked again by App\Services\RosterEvents on the server.
  *
- * config: { services, roles, hosts, slotPresets, monday, today, defaultDate, rolesUrl, csrf, board: {week, branch}, old, t }
+ * Edit mode: an event card's Edit button dispatches edit-event with that event's answers, then opens the sheet; the same form
+ * then sends PATCH to roster.events.update (formAction), and "Delete event" sends the delete form to roster.events.remove.
+ * Opening the sheet from an Add button afterwards starts a fresh event again.
+ *
+ * config: { services, roles, hosts, slotPresets, monday, today, defaultDate, rolesUrl, csrf, storeUrl, updateUrl, removeUrl,
+ *           board: {week, branch}, old, t }
  */
 import roleSteppers from './role-steppers';
 
@@ -39,30 +44,67 @@ function clock(total) {
     return { text: `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}`, ap: h >= 12 ? 'PM' : 'AM' };
 }
 
-export default function addEvent(config) {
-    const old = config.old;
+/** The sheet's answers from saved values (old input after an error, an event to edit) or a fresh event. */
+export function answers(config, values) {
     const firstRole = config.roles[0];
     const presets = config.slotPresets ?? [];
-    const oldSlot = (old?.slot_label ?? '').trim();
+    const slot = (values?.slot_label ?? '').trim();
 
+    return {
+        editId: values?.edit_event ? Number(values.edit_event) : null,
+        kind: values?.kind ?? 'special',
+        serviceId: values?.service_id ? Number(values.service_id) : null,
+        name: values?.name ?? '',
+        preacher: values?.preacher ?? '',
+        host: values?.host_ministry ?? null,
+        date: values?.date ?? config.defaultDate,
+        time: values?.start_time ?? '18:00',
+        minutes: values?.minutes ? Number(values.minutes) : 120,
+        slots: values
+            ? Object.fromEntries(Object.entries(values.slots ?? {}).map(([id, qty]) => [id, Number(qty)]))
+            : firstRole
+              ? { [firstRole.id]: 1 }
+              : {},
+        // Slot: '' = none, a preset ("PM"), or 'other' with slotCustom typed in.
+        slotChoice: slot === '' ? '' : presets.includes(slot) ? slot : 'other',
+        slotCustom: slot !== '' && !presets.includes(slot) ? slot : '',
+        notesOpen: Boolean(values?.notes),
+        notes: values?.notes ?? '',
+        confirmDelete: false,
+    };
+}
+
+export default function addEvent(config) {
     return {
         ...roleSteppers(config),
         services: config.services,
         hosts: config.hosts,
         t: config.t,
-        kind: old?.kind ?? 'special',
-        serviceId: old?.service_id ? Number(old.service_id) : null,
-        name: old?.name ?? '',
-        host: old?.host_ministry ?? null,
-        date: old?.date ?? config.defaultDate,
-        time: old?.start_time ?? '18:00',
-        minutes: old?.minutes ? Number(old.minutes) : 120,
-        slots: old ? Object.fromEntries(Object.entries(old.slots ?? {}).map(([id, qty]) => [id, Number(qty)])) : (firstRole ? { [firstRole.id]: 1 } : {}),
-        // Slot: '' = none, a preset ("PM"), or 'other' with slotCustom typed in.
-        slotChoice: oldSlot === '' ? '' : (presets.includes(oldSlot) ? oldSlot : 'other'),
-        slotCustom: oldSlot !== '' && !presets.includes(oldSlot) ? oldSlot : '',
-        notesOpen: Boolean(old?.notes),
-        notes: old?.notes ?? '',
+        ...answers(config, config.old),
+        editing: false,
+
+        /** Edit button on an event card: fill the answers from that event (the sheet opens right after). */
+        startEdit(event) {
+            Object.assign(this, answers(config, { ...event, edit_event: event.id }));
+            this.editing = true;
+        },
+
+        /** The sheet opened: from Edit keep the event; from an Add button start fresh if an edit was left open. */
+        opened() {
+            if (this.editing) {
+                this.editing = false;
+            } else if (this.editId) {
+                Object.assign(this, answers(config, null));
+            }
+        },
+
+        get formAction() {
+            return this.editId ? config.updateUrl.replace('__ID__', this.editId) : config.storeUrl;
+        },
+
+        get deleteAction() {
+            return this.editId ? config.removeUrl.replace('__ID__', this.editId) : '';
+        },
 
         setKind(kind) {
             this.kind = kind;
@@ -130,7 +172,14 @@ export default function addEvent(config) {
             if (!day || start === null) return '';
             const from = clock(start);
             const to = clock(start + this.minutes);
-            const range = from.ap === to.ap ? `${from.text}–${to.text} ${to.ap}` : `${from.text} ${from.ap}–${to.text} ${to.ap}`;
+            const daysLater = Math.floor((start + this.minutes) / 1440);
+            const endDay = addDays(day, daysLater);
+            const range =
+                daysLater > 0
+                    ? `${from.text} ${from.ap}–${DAYS[endDay.getDay()]} ${MONTHS[endDay.getMonth()]} ${endDay.getDate()} ${to.text} ${to.ap}`
+                    : from.ap === to.ap
+                      ? `${from.text}–${to.text} ${to.ap}`
+                      : `${from.text} ${from.ap}–${to.text} ${to.ap}`;
             const word = this.people === 1 ? this.t.person : this.t.people;
             const slot = this.slotLabel ? ` · ${this.slotLabel}` : '';
             return `${DAYS[day.getDay()]} ${MONTHS[day.getMonth()]} ${day.getDate()} · ${range} · ${this.people} ${word}${slot}`;
