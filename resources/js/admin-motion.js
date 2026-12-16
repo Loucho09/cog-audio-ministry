@@ -6,11 +6,13 @@
  */
 import { initCountUp, initPageEnter } from './app-motion';
 import { initPhonePush } from './phone-push';
+import { initAdminLearn } from './admin-learn';
 
 const start = () => {
     initCountUp();
     initPageEnter();
     initPhonePush();
+    initAdminLearn();
 };
 
 if (document.readyState === 'loading') {

@@ -83,6 +83,7 @@
                 </ul>
             </nav>
 
+            @if ($user->hasAdminAccess())<x-admin-help />@endif
             <x-nav-tools menu-id="admin-user-menu" :where="$where">
                 @can('preview-site')
                     <li>

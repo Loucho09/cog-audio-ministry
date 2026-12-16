@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminLearnController;
 use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
 use App\Http\Controllers\ArrivalWebController;
@@ -181,6 +182,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/app', SettingsAppController::class)->name('settings.app');
     Route::patch('/settings/arrival-alerts', [SettingsController::class, 'updateArrivalAlerts'])->middleware('throttle:30,1,arrival')->name('settings.arrival.update');
     Route::post('/arrival', ArrivalWebController::class)->middleware('throttle:20,1,arrival-web')->name('arrival.web');
+    // Admin learning center (App\Support\AdminTutorials): each admin saves only their own progress.
+    Route::post('/admin-learn/welcome', [AdminLearnController::class, 'welcome'])->middleware('throttle:20,1,admin-learn')->name('admin-learn.welcome');
+    Route::post('/admin-learn/restart-all', [AdminLearnController::class, 'restartAll'])->middleware('throttle:20,1,admin-learn')->name('admin-learn.restart-all');
+    Route::post('/admin-learn/{tutorial}/progress', [AdminLearnController::class, 'progress'])->middleware('throttle:120,1,admin-learn-step')->name('admin-learn.progress');
     Route::post('/walkthrough/{tour}/done', WalkthroughController::class)->whereIn('tour', Walkthrough::TOURS)->middleware('throttle:20,1,walkthrough')->name('walkthrough.done');
     Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
     Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
