@@ -5,7 +5,6 @@ use App\Filament\Pages\Overview;
 use App\Filament\Pages\Reports;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\Equipment\EquipmentItemResource;
-use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Events\Pages\ListEvents;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Branch;
@@ -79,7 +78,8 @@ it('shows no badge and a Create this month\'s services button on an empty week',
 
     expect($html)->not->toContain('Every spot has someone')
         ->toContain('Create this month&#039;s services')
-        ->toContain(e(EventResource::getUrl('index', ['action' => 'generate'])));
+        ->toContain('data-create-month ')
+        ->toContain('aria-controls="create-month"');
 });
 
 it('marks Fill spots done (all filled) when the week has services and all are filled', function () {
@@ -93,7 +93,7 @@ it('marks Fill spots done (all filled) when the week has services and all are fi
     $this->actingAs($this->admin)->get(route('roster.board'))->assertOk()
         ->assertSee('data-step="2" data-step-state="done"', false)
         ->assertSee('1 of 1 filled')->assertSee('All filled')
-        ->assertDontSee('Create this month&#039;s services', false);
+        ->assertDontSee('data-create-month ', false);
 });
 
 it('opens the Generate events form for this month from the button link', function () {

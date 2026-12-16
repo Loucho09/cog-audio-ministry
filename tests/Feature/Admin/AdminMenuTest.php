@@ -23,7 +23,8 @@ function adminMenu(User $user): array
 }
 
 $top = ['Overview', 'Week board', 'Join applications', 'Members', 'Facebook links', 'Announcements', 'Reports'];
-$roster = ['Events', 'Duty roles', 'Covers & swaps'];
+// Events live on the week board now (no menu item).
+$roster = ['Duty roles', 'Covers & swaps'];
 $gear = ['Gear', 'Training', 'Skills', 'Supplies'];
 
 it('shows the super-admin the full menu in order, with Setup collapsed and last', function () use ($top, $roster, $gear) {
@@ -59,7 +60,7 @@ it('renders the sidebar labels in menu order', function () {
         ->assertOk()
         ->assertSeeInOrder([
             'Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports',
-            'Roster', 'Events', 'Duty roles', 'Covers &amp; swaps',
+            'Roster', 'Duty roles', 'Covers &amp; swaps',
             'Gear &amp; Training', 'Gear', 'Training', 'Skills', 'Supplies',
             'Setup', 'Branches', 'Services', 'Gallery', 'Team',
         ], false);

@@ -15,6 +15,7 @@ use App\Models\Branch;
 use App\Models\DutyRole;
 use App\Models\Event;
 use App\Models\Service;
+use App\Services\WeekBoard;
 use App\Support\BranchSlots;
 use BackedEnum;
 use Carbon\Carbon;
@@ -55,6 +56,9 @@ class EventResource extends Resource
     protected static ?string $navigationLabel = 'Events';
 
     protected static ?int $navigationSort = 1;
+
+    /** Events live on the week board now: no menu item, and every page here sends people there (see the Pages). */
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $modelLabel = 'event';
 
@@ -386,6 +390,15 @@ class EventResource extends Resource
     public static function addUrl(?int $branchId = null): string
     {
         return route('roster.board', array_filter(['branch' => $branchId, 'add' => 1]));
+    }
+
+    /** The week board week (and branch) that holds $event: where the old view and edit pages send people now. */
+    public static function boardUrl(Event $event): string
+    {
+        return route('roster.board', [
+            'week' => WeekBoard::mondayOf($event->starts_at->timezone(config('app.timezone'))->toDateString())->toDateString(),
+            'branch' => $event->branch_id,
+        ]);
     }
 
     public static function getPages(): array

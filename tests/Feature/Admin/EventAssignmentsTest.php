@@ -157,8 +157,9 @@ it('lets a branch-admin view a started own-branch event and see its assignments'
     $a = makeAssignment($this, $this->member, $past);
     $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
 
-    $this->get(EventResource::getUrl('edit', ['record' => $past]))->assertForbidden();
-    $this->get(EventResource::getUrl('view', ['record' => $past]))->assertOk();
+    // The old pages send people to that week on the board, which shows who was on duty.
+    $this->get(EventResource::getUrl('edit', ['record' => $past]))->assertRedirect(EventResource::boardUrl($past));
+    $this->get(EventResource::getUrl('view', ['record' => $past]))->assertRedirect(EventResource::boardUrl($past));
 
     Livewire::test(AssignmentsRelationManager::class, ['ownerRecord' => $past, 'pageClass' => ViewEvent::class])
         ->assertCanSeeTableRecords([$a])

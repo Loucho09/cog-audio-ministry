@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EventKind;
+use App\Exceptions\RosterRuleViolation;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutyRole;
@@ -33,7 +34,14 @@ class RosterEvents
 
     public const MAX_PER_ROLE = 20;
 
-    public function __construct(private readonly Gate $gate, private readonly RegularVolunteers $regulars) {}
+    /** Longest event: a week, so a 2- or 3-day camp fits. */
+    public const MAX_MINUTES = 7 * 24 * 60;
+
+    public function __construct(
+        private readonly Gate $gate,
+        private readonly RegularVolunteers $regulars,
+        private readonly DutyRosterService $roster,
+    ) {}
 
     /**
      * @throws AuthorizationException when $admin may not add events to $branch
@@ -43,6 +51,105 @@ class RosterEvents
     {
         $this->authorizeBranch($admin, $branch);
 
+        ['service' => $service, 'name' => $name, 'preacher' => $preacher, 'slotLabel' => $slotLabel,
+            'startsAt' => $startsAt, 'minutes' => $minutes, 'slots' => $slots] = $this->checked($branch, $data);
+
+        try {
+            $event = DB::transaction(function () use ($branch, $data, $service, $name, $preacher, $slotLabel, $startsAt, $minutes, $slots) {
+                $event = Event::create([
+                    'branch_id' => $branch->id,
+                    'service_id' => $service?->id,
+                    'name' => $name,
+                    'preacher' => $preacher !== '' ? $preacher : null,
+                    'slot_label' => $slotLabel !== '' ? $slotLabel : null,
+                    'kind' => $data->kind,
+                    'host_ministry' => $data->kind === EventKind::Ministry ? $data->hostMinistry : null,
+                    'starts_at' => $startsAt,
+                    'ends_at' => $startsAt->addMinutes($minutes),
+                    'notes' => filled($data->notes) ? $data->notes : null,
+                ]);
+
+                foreach ($slots as $roleId => $quantity) {
+                    $event->dutySlots()->create(['duty_role_id' => (int) $roleId, 'quantity' => (int) $quantity]);
+                }
+
+                return $event;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Two admins saved the same service time at once: the unique index caught the second.
+            throw ValidationException::withMessages(['start_time' => __('roster.events.duplicate')]);
+        }
+
+        if ($event->kind === EventKind::Regular) {
+            $this->fillRegulars($admin, $event);
+        }
+
+        return $event;
+    }
+
+    /**
+     * "Edit event" on the week board: the same answers and rules as "Add event", saved through DutyRosterService::updateEvent
+     * (only before it starts; spots can't drop below the people already on them; reminders start again when the time moves).
+     * Sends nothing.
+     *
+     * @throws AuthorizationException when $admin may not change this event
+     * @throws ValidationException keyed like create(), plus "event" for a rule the saved duties break
+     */
+    public function update(User $admin, Event $event, NewEvent $data): Event
+    {
+        $this->gate->forUser($admin)->authorize('update', $event);
+
+        ['service' => $service, 'name' => $name, 'preacher' => $preacher, 'slotLabel' => $slotLabel,
+            'startsAt' => $startsAt, 'minutes' => $minutes, 'slots' => $slots] = $this->checked($event->branch, $data, $event);
+
+        try {
+            return $this->roster->updateEvent($event, [
+                'service_id' => $service?->id,
+                'name' => $name,
+                'preacher' => $preacher !== '' ? $preacher : null,
+                'slot_label' => $slotLabel !== '' ? $slotLabel : null,
+                'kind' => $data->kind,
+                'host_ministry' => $data->kind === EventKind::Ministry ? $data->hostMinistry : null,
+                'starts_at' => $startsAt,
+                'ends_at' => $startsAt->addMinutes($minutes),
+                'notes' => filled($data->notes) ? $data->notes : null,
+            ], array_map('intval', $slots));
+        } catch (RosterRuleViolation $e) {
+            throw ValidationException::withMessages(['event' => $e->getMessage()]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['start_time' => __('roster.events.duplicate')]);
+        }
+    }
+
+    /**
+     * "Delete event" on the week board, as the old Events page did: only before it starts, and it also removes every duty on it.
+     *
+     * @throws AuthorizationException when $admin may not delete this event
+     * @throws ValidationException when it has started
+     */
+    public function remove(User $admin, Event $event): void
+    {
+        $this->gate->forUser($admin)->authorize('delete', $event);
+
+        DB::transaction(function () use ($event) {
+            $current = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
+
+            if ($current->hasStarted()) {
+                throw ValidationException::withMessages(['event' => __('roster.events.started')]);
+            }
+
+            $current->delete(); // duties and spots go with it (cascade), as on the old Events page
+        });
+    }
+
+    /**
+     * Every rule for the sheet's answers. $current is the event being edited: its own time is not a duplicate,
+     * and an unchanged start may be today.
+     *
+     * @return array{service: ?Service, name: string, preacher: string, slotLabel: string, startsAt: CarbonImmutable, minutes: int, slots: array<int, int>}
+     */
+    private function checked(Branch $branch, NewEvent $data, ?Event $current = null): array
+    {
         $errors = [];
         $tz = config('app.timezone');
         $service = null;
@@ -101,7 +208,7 @@ class RosterEvents
             $errors['notes'] = __('roster.events.notes');
         }
 
-        if ($minutes === null || $minutes < 30 || $minutes > 720) {
+        if ($minutes === null || $minutes < 30 || $minutes > self::MAX_MINUTES) {
             $errors['minutes'] = __('roster.events.minutes');
         }
 
@@ -112,14 +219,16 @@ class RosterEvents
         } else {
             $startsAt = $day->setTimeFromTimeString($startTime);
 
-            if ($startsAt->lessThanOrEqualTo(now())) {
+            $moved = $current === null || ! $startsAt->equalTo($current->starts_at);
+
+            if ($moved && $startsAt->lessThanOrEqualTo(now())) {
                 $errors['start_time'] = __('roster.events.future');
-            } elseif ($service !== null && Event::serviceStartTaken($service->id, $startsAt)) {
+            } elseif ($service !== null && Event::serviceStartTaken($service->id, $startsAt, $current?->id)) {
                 $errors['start_time'] = __('roster.events.duplicate');
             }
         }
 
-        if (! isset($errors['service_id']) && ($slotError = $this->slotError($slots ?? [], $branch)) !== null) {
+        if (! isset($errors['service_id']) && ($slotError = $this->slotError($slots ?? [], $branch, $current)) !== null) {
             $errors['slots'] = $slotError;
         }
 
@@ -127,37 +236,8 @@ class RosterEvents
             throw ValidationException::withMessages($errors);
         }
 
-        try {
-            $event = DB::transaction(function () use ($branch, $data, $service, $name, $preacher, $slotLabel, $startsAt, $minutes, $slots) {
-                $event = Event::create([
-                    'branch_id' => $branch->id,
-                    'service_id' => $service?->id,
-                    'name' => $name,
-                    'preacher' => $preacher !== '' ? $preacher : null,
-                    'slot_label' => $slotLabel !== '' ? $slotLabel : null,
-                    'kind' => $data->kind,
-                    'host_ministry' => $data->kind === EventKind::Ministry ? $data->hostMinistry : null,
-                    'starts_at' => $startsAt,
-                    'ends_at' => $startsAt->addMinutes($minutes),
-                    'notes' => filled($data->notes) ? $data->notes : null,
-                ]);
-
-                foreach ($slots as $roleId => $quantity) {
-                    $event->dutySlots()->create(['duty_role_id' => (int) $roleId, 'quantity' => (int) $quantity]);
-                }
-
-                return $event;
-            });
-        } catch (UniqueConstraintViolationException) {
-            // Two admins saved the same service time at once: the unique index caught the second.
-            throw ValidationException::withMessages(['start_time' => __('roster.events.duplicate')]);
-        }
-
-        if ($event->kind === EventKind::Regular) {
-            $this->fillRegulars($admin, $event);
-        }
-
-        return $event;
+        return ['service' => $service, 'name' => $name, 'preacher' => $preacher, 'slotLabel' => $slotLabel,
+            'startsAt' => $startsAt, 'minutes' => $minutes, 'slots' => $slots];
     }
 
     /** The event is already saved, so a problem here is reported and the spots stay open. */
@@ -270,7 +350,7 @@ class RosterEvents
     }
 
     /** @param  array<int, int>  $slots */
-    private function slotError(array $slots, Branch $branch): ?string
+    private function slotError(array $slots, Branch $branch, ?Event $current = null): ?string
     {
         if ($slots === []) {
             return __('roster.events.slots');
@@ -283,7 +363,10 @@ class RosterEvents
         }
 
         $ids = array_map('intval', array_keys($slots));
-        $valid = DutyRole::query()->where('branch_id', $branch->id)->active()->whereKey($ids)->count();
+        // Editing: a role the event already uses may stay even if it was switched off since.
+        $kept = $current?->dutySlots()->pluck('duty_role_id')->all() ?? [];
+        $valid = DutyRole::query()->where('branch_id', $branch->id)->whereKey($ids)
+            ->where(fn ($q) => $q->active()->orWhereIn('id', $kept))->count();
 
         return $valid === count($ids) ? null : __('roster.events.role');
     }

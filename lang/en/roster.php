@@ -85,8 +85,32 @@ return [
         'added' => ':name added. Tap “+ Add” on it to fill the spots.',
         'added_regulars' => ':name added with :count regular. Nobody is told until you tap Send.|:name added with :count regulars. Nobody is told until you tap Send.',
         'removed' => ':name removed.',
-        'undo_expired' => 'This event can no longer be undone here. To delete it, use Admin → Events.',
+        'undo_expired' => 'This event can no longer be undone here. To delete it, tap Edit on the event, then Delete event.',
         'role_added' => ':name is ready to use.',
+        // Editing an event in the same sheet (the old Events page lives on the board now).
+        'day' => ':count day',
+        'days' => ':count days',
+        'edit' => 'Edit',
+        'edit_aria' => 'Edit :name',
+        'edit_title' => 'Edit event',
+        'edit_sub' => 'Change anything before it starts. People already on it stay on it.',
+        'save' => 'Save changes',
+        'saved' => ':name saved. Nobody is told about the change.',
+        'delete' => 'Delete event',
+        'delete_warn' => 'This also removes every duty assigned for this event. Nobody is told.',
+        'delete_yes' => 'Yes, delete it',
+        'keep' => 'Keep it',
+        'deleted' => ':name deleted.',
+        'note_on' => 'Note',
+    ],
+    // "Create this month's services" sheet on the week board: weekly services become events (EventGenerator), then regulars fill in.
+    'month' => [
+        'sub' => 'Adds your weekly services to the board. Dates already there are skipped. Up to 3 months at a time.',
+        'from' => 'From',
+        'to' => 'To',
+        'submit' => 'Create services',
+        'short' => 'Add month',
+        'bad_dates' => 'Pick a start from today on, and an end on or after it.',
     ],
     // The "Spots" sheet on the empty week board (ServiceSpots): how many people a regular service needs every week.
     'spots' => [
