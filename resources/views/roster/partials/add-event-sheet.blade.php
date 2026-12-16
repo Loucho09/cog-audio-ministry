@@ -95,7 +95,7 @@
             @endif
 
             {{-- 1 · What kind? --}}
-            <fieldset class="rx-qs">
+            <fieldset class="rx-qs" data-q="kind">
                 <legend class="rx-qn"><span aria-hidden="true">1</span>{{ $q('q_kind') }}</legend>
                 <div class="rx-kinds" role="radiogroup" aria-label="{{ $q('q_kind') }}">
                     @foreach ($kinds as $value => [$kindLabel, $kindHint])
@@ -113,7 +113,7 @@
             </fieldset>
 
             {{-- 2 · Which service? (regular) --}}
-            <fieldset class="rx-qs" x-show="kind === 'regular'" x-cloak>
+            <fieldset class="rx-qs" data-q="service" x-show="kind === 'regular'" x-cloak>
                 <legend class="rx-qn"><span aria-hidden="true">2</span>{{ $q('q_service') }}</legend>
                 @if ($addEvent['services'] === [])
                     <p class="rx-hint">{{ __('roster.sheet.no_services') }}</p>
@@ -134,7 +134,7 @@
             <div class="rx-qs">
                 {{-- Editing a regular service: its name can be changed too, as on the old Events page. --}}
                 <div class="rx-qn" x-show="kind !== 'regular' || editId"><span aria-hidden="true">2</span><label for="add-event-name">{{ $q('q_name') }}</label></div>
-                <div class="rx-field" x-show="kind !== 'regular' || editId">
+                <div class="rx-field" data-q="name" x-show="kind !== 'regular' || editId">
                     <x-tabler-icon name="star" class="h-5 w-5" />
                     <input id="add-event-name" name="name" type="text" maxlength="255" autocomplete="off" x-model="name"
                         x-bind:disabled="kind === 'regular' && ! editId"
@@ -167,7 +167,7 @@
 
                 {{-- Slot (optional): its column name on the downloaded schedule. None keeps the automatic MAIN/MID or start time. --}}
                 <input type="hidden" name="slot_label" x-bind:value="slotLabel" value="{{ old('slot_label') }}">
-                <fieldset class="rx-qs">
+                <fieldset class="rx-qs" data-q="slot">
                     <legend id="add-event-slot" class="rx-hint">{{ __('roster.sheet.slot') }}</legend>
                     <div class="rx-chips" role="radiogroup" aria-labelledby="add-event-slot" aria-describedby="add-event-slot-hint" data-slot-pills>
                         <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot('')"
@@ -193,7 +193,7 @@
             </div>
 
             {{-- 3 · When? --}}
-            <fieldset class="rx-qs">
+            <fieldset class="rx-qs" data-q="when">
                 <legend class="rx-qn"><span aria-hidden="true">3</span>{{ $q('q_when') }}</legend>
                 <div class="rx-two">
                     <div class="rx-field">
@@ -233,7 +233,7 @@
             </fieldset>
 
             {{-- 4 · Who serves? --}}
-            <fieldset class="rx-qs">
+            <fieldset class="rx-qs" data-q="who">
                 <legend class="rx-qn w-full"><span aria-hidden="true">4</span>{{ $q('q_who') }}<em class="rx-hint" x-text="people + ' ' + (people === 1 ? t.person : t.people)"></em></legend>
                 @include('roster.partials.role-steppers', [
                     'prefix' => 'add-event',

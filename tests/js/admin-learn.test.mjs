@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readConfig, saveStep, startIndex } from "../../resources/js/admin-learn.js";
+import { canOpen, prepareStep, readConfig, saveStep, startIndex } from "../../resources/js/admin-learn.js";
 
 test("a guide opens on the saved step, and on step 1 when finished or started over", () => {
     assert.equal(startIndex({ step: 3, completed: false }, false), 3);
@@ -29,4 +29,27 @@ test("the page's guide is read from base64 UTF-8 JSON, and bad data gives an emp
     assert.deepEqual(readConfig(encoded), { key: "members", name: "Members – à" });
     assert.deepEqual(readConfig("%%%"), {});
     assert.deepEqual(readConfig(undefined), {});
+});
+
+test("a chapter step only shows a sheet that is on the page, and never anything else", () => {
+    const doc = { querySelector: (sel) => (sel === '[data-sheet="create-month"]' ? {} : null), querySelectorAll: () => [] };
+    assert.equal(canOpen("sheet:create-month", doc), true);
+    assert.equal(canOpen("sheet:service-spots", doc), false);
+    assert.equal(canOpen("click:.rx-spot-btn", doc), false);
+    assert.equal(canOpen("submit:form", doc), false);
+    assert.equal(canOpen(null, doc), false);
+});
+
+test("steps open their sheet once, and the sheet closes when a step without one comes", () => {
+    const events = [];
+    globalThis.window = { dispatchEvent: (event) => events.push([event.type, event.detail]) };
+    try {
+        assert.ok(prepareStep({ open: "sheet:create-month" }) > 0);
+        prepareStep({ open: "sheet:create-month" });
+        assert.ok(prepareStep({ target: "[data-board-readout]" }) > 0);
+        assert.equal(prepareStep({ target: "[data-board-readout]" }), 0);
+        assert.deepEqual(events, [["open-sheet", "create-month"], ["close-sheet", "*"]]);
+    } finally {
+        delete globalThis.window;
+    }
 });

@@ -290,6 +290,7 @@ class UserResource extends Resource
             ->components([
                 Group::make([
                     Section::make('Profile')
+                        ->extraAttributes(['data-member-section' => 'profile'])
                         ->description('Their name and the email they sign in with.')
                         ->icon(Heroicon::OutlinedIdentification)
                         ->columns(2)
@@ -308,6 +309,7 @@ class UserResource extends Resource
                                 ->disabled(fn () => ! self::isSuperAdmin()),
                         ]),
                     Section::make('Access')
+                        ->extraAttributes(['data-member-section' => 'access'])
                         ->description(fn (?User $record) => 'The branch and role decide what this person can see and manage.'
                             .($record?->regularDuties()->exists() ? ' '.__('roster.regulars.removal_hint') : ''))
                         ->icon(Heroicon::OutlinedShieldCheck)
@@ -339,6 +341,7 @@ class UserResource extends Resource
                         ]),
                     RegularDutiesSection::make(),
                     Section::make('Password')
+                        ->extraAttributes(['data-member-section' => 'password'])
                         ->description('How this person gets their first password.')
                         ->icon(Heroicon::OutlinedLockClosed)
                         ->visible(fn (string $operation) => $operation === 'create' && self::isSuperAdmin())

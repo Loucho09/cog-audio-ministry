@@ -64,7 +64,7 @@
                 <p role="alert" x-show="showErrors" class="rx-flash is-error !mb-0">{{ __('roster.sheet.check') }}</p>
             @endif
 
-            <section class="rx-qs" aria-labelledby="spots-who">
+            <section class="rx-qs" aria-labelledby="spots-who" data-spots-q="who">
                 <h3 class="rx-qn" id="spots-who"><span aria-hidden="true">1</span>{{ __('roster.spots.q_who') }}</h3>
                 @include('roster.partials.role-steppers', [
                     'prefix' => 'spots',
@@ -75,7 +75,7 @@
                 ])
             </section>
 
-            <section class="rx-qs" aria-labelledby="spots-others" x-show="others.length > 0{{ $alsoError ? ' || showErrors' : '' }}">
+            <section class="rx-qs" aria-labelledby="spots-others" data-spots-q="others" x-show="others.length > 0{{ $alsoError ? ' || showErrors' : '' }}">
                 <div class="rx-also-head">
                     <h3 class="rx-qn" id="spots-others"><span aria-hidden="true">2</span>{{ __('roster.spots.q_others') }}</h3>
                     <button type="button" class="rx-btn" x-show="others.length > 0" x-on:click="toggleAll()"
