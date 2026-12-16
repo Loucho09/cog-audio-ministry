@@ -73,5 +73,6 @@
         </main>
 
         <x-live-notices />
+        <x-arrival-check />
     </body>
 </html>
