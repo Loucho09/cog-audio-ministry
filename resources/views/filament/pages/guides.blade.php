@@ -47,8 +47,7 @@
 
         <div class="al-tools">
             <label class="al-search">
-                <span class="sr-only">{{ __('admin_learn.center.search') }}</span>
-                <x-tabler-icon name="search" class="h-5 w-5" />
+                <x-tabler-icon name="search" class="al-search-icon" aria-hidden="true" />
                 <input type="search" x-model="q" data-guides-search placeholder="{{ __('admin_learn.center.search_placeholder') }}" aria-label="{{ __('admin_learn.center.search') }}">
             </label>
             <div class="al-tabs" role="group" aria-label="{{ __('admin_learn.center.show') }}">
