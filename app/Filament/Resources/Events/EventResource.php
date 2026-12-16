@@ -33,6 +33,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -40,6 +41,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use UnitEnum;
 
@@ -165,6 +167,43 @@ class EventResource extends Resource
         };
     }
 
+    /**
+     * The service's duty spots (active roles only), as the week board's "Add event" sheet uses them: [dutyRoleId => quantity].
+     *
+     * @return array<int, int>
+     */
+    public static function serviceSpots(mixed $formBranchId, mixed $serviceId): array
+    {
+        $branchId = self::formBranchId($formBranchId);
+        $service = $branchId === null || blank($serviceId) ? null : Service::query()->where('branch_id', $branchId)->find($serviceId);
+
+        return $service === null ? [] : $service->dutySlots()
+            ->whereHas('dutyRole', fn (Builder $q) => $q->where('branch_id', $branchId)->active())
+            ->pluck('quantity', 'duty_role_id')
+            ->map(fn ($quantity) => (int) $quantity)
+            ->all();
+    }
+
+    /**
+     * New event: picking a service fills the duty spots with that service's spots, like the week board does, so admins don't add the
+     * roles again. Spots the admin already changed by hand stay as they are; the spots can still be edited after.
+     */
+    private static function fillServiceSpots(Get $get, Set $set, mixed $old, mixed $state, string $operation): void
+    {
+        if ($operation !== 'create') {
+            return;
+        }
+
+        $current = self::quantitiesFrom((array) $get('dutySlots'));
+        if ($current !== [] && $current !== self::serviceSpots($get('branch_id'), $old)) {
+            return;
+        }
+
+        $set('dutySlots', collect(self::serviceSpots($get('branch_id'), $state))
+            ->mapWithKeys(fn (int $quantity, int $roleId) => [(string) Str::uuid() => ['duty_role_id' => $roleId, 'quantity' => $quantity]])
+            ->all());
+    }
+
     /** [name => name] from config('ministry.host_ministries'). */
     private static function hostOptions(): array
     {
@@ -193,6 +232,8 @@ class EventResource extends Resource
                 ->label('Service (optional)')
                 ->options(fn (Get $get) => self::serviceOptions($get('branch_id')))
                 ->searchable()
+                ->live()
+                ->afterStateUpdated(fn (Get $get, Set $set, mixed $old, mixed $state, string $operation) => self::fillServiceSpots($get, $set, $old, $state, $operation))
                 ->rules([fn (Get $get) => self::serviceRule($get('branch_id'))]),
             TextInput::make('name')->required()->maxLength(255),
             TextInput::make('preacher')

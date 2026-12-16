@@ -398,3 +398,45 @@ it('names the month button with the glossary words, like the week board', functi
     Livewire::test(ListEvents::class)
         ->assertActionHasLabel('generate', "Create this month's services");
 });
+
+it('fills the duty spots from the picked service on a new event, like the week board, and they still save', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    $mixer = DutyRole::factory()->create(['branch_id' => $this->branchA->id, 'name' => 'Mixer']);
+    $retired = DutyRole::factory()->create(['branch_id' => $this->branchA->id, 'name' => 'Old role', 'is_active' => false]);
+    $service = Service::factory()->create(['branch_id' => $this->branchA->id]);
+    $service->dutySlots()->create(['duty_role_id' => $this->roleA->id, 'quantity' => 2]);
+    $service->dutySlots()->create(['duty_role_id' => $mixer->id, 'quantity' => 1]);
+    $service->dutySlots()->create(['duty_role_id' => $retired->id, 'quantity' => 1]);
+
+    expect(EventResource::serviceSpots(null, $service->id))->toEqual([$this->roleA->id => 2, $mixer->id => 1]);
+
+    $form = Livewire::test(CreateEvent::class)->fillForm(['service_id' => $service->id]);
+    expect(EventResource::quantitiesFrom($form->get('data.dutySlots')))->toEqual([$this->roleA->id => 2, $mixer->id => 1]);
+
+    $form->fillForm(eventForm())->call('create')->assertHasNoFormErrors();
+    expect(Event::where('name', 'Special Night')->firstOrFail()->dutySlots()->pluck('quantity', 'duty_role_id')->all())
+        ->toEqual([$this->roleA->id => 2, $mixer->id => 1]);
+});
+
+it('keeps spots the admin set by hand when a service is picked, and never changes spots on edit', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    $service = Service::factory()->create(['branch_id' => $this->branchA->id]);
+    $service->dutySlots()->create(['duty_role_id' => $this->roleA->id, 'quantity' => 3]);
+
+    $form = Livewire::test(CreateEvent::class)
+        ->fillForm(['dutySlots' => [['duty_role_id' => $this->roleA->id, 'quantity' => 1]]])
+        ->fillForm(['service_id' => $service->id]);
+    expect(EventResource::quantitiesFrom($form->get('data.dutySlots')))->toEqual([$this->roleA->id => 1]);
+
+    $this->eventA->dutySlots()->create(['duty_role_id' => $this->roleA->id, 'quantity' => 1]);
+    $edit = Livewire::test(EditEvent::class, ['record' => $this->eventA->getRouteKey()])->fillForm(['service_id' => $service->id]);
+    expect(EventResource::quantitiesFrom($edit->get('data.dutySlots')))->toEqual([$this->roleA->id => 1]);
+});
+
+it('gives no spots for a service of another branch', function () {
+    $this->actingAs(User::factory()->branchAdmin($this->branchA)->create());
+    $other = Service::factory()->create(['branch_id' => $this->branchB->id]);
+    $other->dutySlots()->create(['duty_role_id' => $this->roleB->id, 'quantity' => 2]);
+
+    expect(EventResource::serviceSpots(null, $other->id))->toBe([]);
+});
