@@ -21,7 +21,7 @@
 
         {{-- Language --}}
         <div data-enter class="ov-card ov-third">
-            <fieldset aria-describedby="language-hint">
+            <fieldset aria-describedby="language-hint" data-tour="language">
                 <legend class="sr-only">{{ __('settings.language.heading') }}</legend>
                 <h2 class="ov-title" aria-hidden="true">{{ __('settings.language.heading') }}</h2>
                 <p id="language-hint" class="ov-note ac-hint">{{ __('settings.language.hint') }}</p>
@@ -39,7 +39,7 @@
 
         {{-- Appearance. The menu's dark mode switch already saved the account theme; keep the picked option in step with it. --}}
         <div data-enter class="ov-card ov-third">
-            <fieldset aria-describedby="theme-hint" x-data x-on:theme-saved.window="const r = $el.querySelector('input[name=theme][value=' + $event.detail.theme + ']'); if (r) { r.checked = true; }">
+            <fieldset aria-describedby="theme-hint" data-tour="appearance" x-data x-on:theme-saved.window="const r = $el.querySelector('input[name=theme][value=' + $event.detail.theme + ']'); if (r) { r.checked = true; }">
                 <legend class="sr-only">{{ __('settings.appearance.heading') }}</legend>
                 <h2 class="ov-title" aria-hidden="true">{{ __('settings.appearance.heading') }}</h2>
                 <p id="theme-hint" class="ov-note ac-hint">{{ __('settings.appearance.hint') }}</p>
@@ -56,7 +56,7 @@
         </div>
 
         {{-- Name, email and password live on the profile page. --}}
-        <section data-enter aria-labelledby="account-heading" class="ov-card ac-third-last">
+        <section data-enter data-tour="account" aria-labelledby="account-heading" class="ov-card ac-third-last">
             <h2 id="account-heading" class="ov-title">{{ __('settings.account.heading') }}</h2>
             <p class="ov-note ac-hint">{{ __('settings.account.hint') }}</p>
             <p class="ac-value">{{ $user->email }}</p>
@@ -65,7 +65,7 @@
 
         {{-- Emails --}}
         <div data-enter class="ov-card">
-            <fieldset aria-describedby="emails-hint">
+            <fieldset aria-describedby="emails-hint" data-tour="emails">
                 <legend class="sr-only">{{ __('settings.emails.heading') }}</legend>
                 <h2 class="ov-title" aria-hidden="true">{{ __('settings.emails.heading') }}</h2>
                 <p id="emails-hint" class="ov-note ac-hint">{{ __('settings.emails.hint') }}</p>
@@ -111,6 +111,17 @@
         <p class="ov-note ac-hint">{{ __('settings.app.card_hint') }}</p>
         <p><a href="{{ route('settings.app') }}" class="ov-btn ov-btn-main">{{ __('settings.app.card_link') }}</a></p>
     </section>
+    {{-- Start the tours again (brain/Features/walkthrough.md). Members only; admins have their own home. --}}
+    @if (\App\Support\Walkthrough::isFor($user))
+        <section data-enter aria-labelledby="tour-heading" class="ov-card ov-half" data-settings-tour>
+            <h2 id="tour-heading" class="ov-title">{{ __('walkthrough.card.heading') }}</h2>
+            <p class="ov-note ac-hint">{{ __('walkthrough.card.hint') }}</p>
+            <p class="flex flex-wrap gap-2">
+                <a href="{{ route('dashboard', ['tour' => 'home']) }}" class="ov-btn">{{ __('walkthrough.card.home') }}</a>
+                <a href="{{ route('settings.edit', ['tour' => 'settings']) }}" class="ov-btn">{{ __('walkthrough.card.settings') }}</a>
+            </p>
+        </section>
+    @endif
     {{-- Church arrival alerts (brain/Features/arrival-alerts.md). --}}
     <section id="arrival" data-enter aria-labelledby="arrival-heading" class="ov-card ov-half" data-settings-arrival>
         <h2 id="arrival-heading" class="ov-title">{{ __('arrival.settings.heading') }}</h2>
@@ -140,4 +151,5 @@
         <p><a href="{{ route('profile.edit') }}#contact" class="ov-btn" data-contact-moved-link>{{ __('terms.profile_page.open_profile') }}</a></p>
     </section>
     @include('settings.partials.security')
+    <x-walkthrough tour="settings" />
 </x-account-page>
