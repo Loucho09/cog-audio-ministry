@@ -25,8 +25,7 @@
 }
 .al-help-btn:focus-visible,
 .al-btn:focus-visible,
-.al-tab:focus-visible,
-.al-search:focus-visible {
+.al-tab:focus-visible {
     outline: 2px solid rgb(var(--color-primary));
     outline-offset: 2px;
 }
@@ -258,14 +257,44 @@
     align-items: center;
     gap: 0.625rem;
 }
+/* The search pill: the icon and a borderless field inside one label. The Filament page has no Tailwind, so the icon is sized here. */
 .al-search {
+    display: flex;
     flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
     min-height: 2.75rem;
     padding: 0 1rem;
     border-radius: 9999px;
-    color: rgb(var(--color-text));
+    color: rgb(var(--color-muted));
     background: rgb(var(--color-surface));
     border: 1px solid rgb(var(--color-border));
+}
+.al-search:focus-within {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+}
+.al-search svg,
+.al-search-icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+.al-search input {
+    flex: 1;
+    min-width: 0;
+    height: 2.625rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--color-text));
+    font-size: 1rem;
+    box-shadow: none;
+    outline: none;
+}
+.al-search input::placeholder {
+    color: rgb(var(--color-muted));
 }
 .al-tabs {
     display: inline-flex;
