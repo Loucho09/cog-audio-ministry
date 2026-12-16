@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
+use App\Http\Controllers\ArrivalWebController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\ChurchController;
 use App\Http\Controllers\CoverApprovalController;
@@ -174,6 +175,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
     Route::get('/settings/app', SettingsAppController::class)->name('settings.app');
     Route::patch('/settings/arrival-alerts', [SettingsController::class, 'updateArrivalAlerts'])->middleware('throttle:30,1,arrival')->name('settings.arrival.update');
+    Route::post('/arrival', ArrivalWebController::class)->middleware('throttle:20,1,arrival-web')->name('arrival.web');
     Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
     Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
     Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');

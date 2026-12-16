@@ -26,7 +26,16 @@ final class ArrivalAlerts
      */
     public function areas(#[SensitiveParameter] string $key): array
     {
-        $user = $this->alarm->userOf($key);
+        return self::areasFor($this->alarm->userOf($key));
+    }
+
+    /**
+     * The same for a signed-in member on the website (the iPhone home-screen app checks while it is open, components/arrival-check).
+     *
+     * @return array{on: bool, areas: list<array{id: int, latitude: float, longitude: float, radius: int}>}
+     */
+    public static function areasFor(User $user): array
+    {
         if (! $user->arrival_alerts) {
             return ['on' => false, 'areas' => []];
         }
@@ -50,7 +59,16 @@ final class ArrivalAlerts
      */
     public function arrived(#[SensitiveParameter] string $key, mixed $branchId): array
     {
-        $user = $this->alarm->userOf($key);
+        return $this->arrivedFor($this->alarm->userOf($key), $branchId);
+    }
+
+    /**
+     * The same for a signed-in member on the website. Shares the cooldown with the apps, so one arrival never welcomes twice.
+     *
+     * @return array{show: false}|array{show: true, title: string, message: string, link: string|null}
+     */
+    public function arrivedFor(User $user, mixed $branchId): array
+    {
         $id = filter_var($branchId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $branch = $id === false ? null : self::watched()->find($id);
         if (! $user->arrival_alerts || $branch === null) {
