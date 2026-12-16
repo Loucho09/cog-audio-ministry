@@ -123,6 +123,13 @@
             <input type="hidden" name="on" value="{{ $user->arrival_alerts ? '0' : '1' }}">
             <button type="submit" class="ov-btn{{ $user->arrival_alerts ? '' : ' ov-btn-main' }}" data-arrival-toggle>{{ $user->arrival_alerts ? __('arrival.settings.turn_off') : __('arrival.settings.turn_on') }}</button>
         </form>
+        @if ($user->arrival_alerts)
+            {{-- Phone browsers and the iPhone home-screen app (resources/js/arrival-check.js shows it; hidden in the apps and where location can't work). --}}
+            <div hidden data-arrival-locate class="mt-3">
+                <p class="ov-note" data-arrival-locate-note data-ask="{{ __('arrival.web.ask') }}" data-allowed="{{ __('arrival.web.allowed') }}" data-checking="{{ __('arrival.web.checking') }}" data-not-near="{{ __('arrival.web.not_near') }}" data-here="{{ __('arrival.web.here') }}" data-blocked="{{ __('arrival.web.blocked') }}" data-failed="{{ __('arrival.web.failed') }}"></p>
+                <button type="button" class="ov-btn ov-btn-main" data-arrival-locate-button data-allow="{{ __('arrival.web.allow') }}" data-check="{{ __('arrival.web.check') }}">{{ __('arrival.web.allow') }}</button>
+            </div>
+        @endif
     </section>
     <x-phone-push variant="settings" />
     <x-duty-alarm />

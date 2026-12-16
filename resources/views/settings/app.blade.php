@@ -39,7 +39,7 @@
             </div>
         @else
             <ol class="ov-phone-steps">
-                @foreach (['safari', 'share', 'open'] as $step)
+                @foreach (['safari', 'share', 'open', 'messages', 'arrival'] as $step)
                     <li>{{ __('settings.app.iphone.home_screen.'.$step) }}</li>
                 @endforeach
             </ol>
