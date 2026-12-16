@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Events\Pages;
 use App\Exceptions\RosterRuleViolation;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Support\FillNotice;
+use App\Http\Middleware\EventsLiveOnTheBoard;
 use App\Models\Branch;
 use App\Services\EventGenerator;
 use App\Services\RegularVolunteers;
@@ -20,6 +21,9 @@ use Throwable;
 class ListEvents extends ListRecords
 {
     protected static string $resource = EventResource::class;
+
+    /** Old links land on the week board, where events live now. */
+    protected static string|array $routeMiddleware = EventsLiveOnTheBoard::class;
 
     protected function getHeaderActions(): array
     {

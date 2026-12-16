@@ -240,7 +240,7 @@ test('undo only works for an event added from the sheet, not any empty event of 
 
     $this->actingAs($this->admin)->delete(route('roster.events.destroy', $generated), ['week' => '2026-11-30'])
         ->assertRedirect(route('roster.board', ['week' => '2026-11-30']))
-        ->assertSessionHas('error', 'This event can no longer be undone here. To delete it, use Admin → Events.');
+        ->assertSessionHas('error', 'This event can no longer be undone here. To delete it, tap Edit on the event, then Delete event.');
     expect(Event::whereKey($generated->id)->exists())->toBeTrue();
 });
 
