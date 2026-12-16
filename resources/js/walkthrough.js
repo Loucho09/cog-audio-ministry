@@ -137,8 +137,13 @@ export function startTour(root) {
  * shown, and finish(api) when the last step is done: it may return {title, body, buttons: [{label, href?, onClick?, main?}]} for a closing
  * card, or nothing to close. onClose(finished, index, total) runs when the tour closes. Returns false when no step is on the page.
  */
-export function runTour({ steps: all, words = {}, admin = false, start = 0, onStep, onClose, onAction, finish }) {
-    const steps = all.filter((step) => !step.target || visibleTarget(step.target));
+/**
+ * Extra options for the admin guides (admin-learn.js): keep(step) decides which steps stay (default: those whose part is on the screen),
+ * prepare(step) runs before a step shows and returns how many ms to wait before finding its part (a sheet sliding open), and
+ * menu {label, items: [{label, note, current, onSelect}]} adds a list in the card (chapters) to jump to.
+ */
+export function runTour({ steps: all, words = {}, admin = false, start = 0, onStep, onClose, onAction, finish, keep, prepare, menu }) {
+    const steps = all.filter((step) => (keep ? keep(step) : !step.target || visibleTarget(step.target)));
     if (steps.length === 0) return false;
 
     const layer = element("div", admin ? "wt-layer wt-admin" : "wt-layer", { "data-walkthrough-layer": "" });
@@ -150,7 +155,8 @@ export function runTour({ steps: all, words = {}, admin = false, start = 0, onSt
         "aria-describedby": "wt-body",
     });
     card.innerHTML = `
-        <div class="wt-top"><span class="wt-label"></span><button type="button" class="wt-skip" data-wt-skip></button></div>
+        <div class="wt-top"><span class="wt-label"></span><button type="button" class="wt-skip wt-menu-btn" data-wt-menu hidden aria-expanded="false"></button><button type="button" class="wt-skip" data-wt-skip></button></div>
+        <div class="wt-menu" data-wt-menu-list hidden></div>
         <h2 id="wt-title" class="wt-title"></h2>
         <p id="wt-body" class="wt-body"></p>
         <div class="wt-meter" hidden><span class="wt-meter-text" aria-live="polite"></span><span class="wt-meter-bar"><i></i></span></div>
@@ -173,6 +179,29 @@ export function runTour({ steps: all, words = {}, admin = false, start = 0, onSt
     $("[data-wt-skip]").textContent = admin ? words.close ?? "" : words.skip ?? "";
     $("[data-wt-back]").textContent = words.back ?? "";
     const dots = $(".wt-dots");
+    if (menu?.items?.length) {
+        const toggle = $("[data-wt-menu]");
+        const list = $("[data-wt-menu-list]");
+        toggle.hidden = false;
+        toggle.textContent = menu.label ?? "";
+        toggle.addEventListener("click", () => {
+            list.hidden = !list.hidden;
+            toggle.setAttribute("aria-expanded", String(!list.hidden));
+            place();
+            if (!list.hidden) list.querySelector("button")?.focus({ preventScroll: true });
+        });
+        for (const item of menu.items) {
+            const button = element("button", item.current ? "wt-menu-item is-current" : "wt-menu-item", { type: "button" });
+            if (item.current) button.setAttribute("aria-current", "step");
+            const name = element("span", "wt-menu-name");
+            name.textContent = item.label;
+            const note = element("span", "wt-menu-note");
+            note.textContent = item.note ?? "";
+            button.append(name, note);
+            button.addEventListener("click", () => item.onSelect?.({ close: () => close(false) }));
+            list.append(button);
+        }
+    }
     if (admin) {
         $(".wt-meter").hidden = false;
         dots.hidden = true;
@@ -285,7 +314,19 @@ export function runTour({ steps: all, words = {}, admin = false, start = 0, onSt
             action.href = step.action.url;
         }
 
-        target = visibleTarget(step.target);
+        const shown = index;
+        const wait = prepare?.(step) ?? 0;
+        target = wait > 0 ? null : visibleTarget(step.target);
+        if (wait > 0) {
+            // A sheet is sliding open for this step: find its part once it is there, and keep the focus on this card.
+            setTimeout(() => {
+                if (ended || index !== shown) return;
+                target = visibleTarget(step.target);
+                target?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
+                place();
+                $("[data-wt-next]").focus({ preventScroll: true });
+            }, wait);
+        }
         if (target) {
             const box = target.getBoundingClientRect();
             const offscreen =

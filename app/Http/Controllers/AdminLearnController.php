@@ -14,12 +14,12 @@ use Illuminate\Http\Request;
  */
 class AdminLearnController extends Controller
 {
-    /** A step was shown (Next, Back, Skip step) or the last one was finished. */
+    /** A step was shown (Next, Back, Skip step) or the last one was finished. $tutorial is a tutorial key or "<tutorial>.<chapter>". */
     public function progress(Request $request, string $tutorial): JsonResponse
     {
         $user = $request->user();
-        abort_unless(AdminTutorials::exists($tutorial), 404);
-        abort_unless(AdminTutorials::available($user, $tutorial), 403);
+        abort_unless(AdminTutorials::unitExists($tutorial), 404);
+        abort_unless(AdminTutorials::unitAvailable($user, $tutorial), 403);
 
         $data = $request->validate([
             'step' => ['required', 'integer', 'min:0', 'max:100'],
@@ -49,15 +49,15 @@ class AdminLearnController extends Controller
             $user->forceFill(['admin_welcome_at' => now()])->save();
         }
 
-        $first = AdminTutorials::availableFor($user)[0] ?? null;
+        $first = AdminTutorials::allUnits($user)[0] ?? null;
         if ($request->boolean('start') && $first !== null) {
-            return redirect()->to(AdminTutorials::url($first, ['learn' => $first, 'from' => 'start', 'chain' => 'next']));
+            return redirect()->to(AdminTutorials::unitUrl($first, ['from' => 'start', 'chain' => 'next']));
         }
 
         return redirect()->to(url('/admin'));
     }
 
-    /** Restart all: go through every page again from the first. Finished tutorials stay finished (their history is kept). */
+    /** Restart all: go through every page and chapter again from the first. Finished tutorials stay finished (their history is kept). */
     public function restartAll(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -65,10 +65,10 @@ class AdminLearnController extends Controller
         $user->tutorialProgress()->whereNull('completed_at')->update(['step' => 0, 'furthest' => 0]);
         $user->tutorialProgress()->whereNotNull('completed_at')->update(['step' => 0]);
 
-        $first = AdminTutorials::availableFor($user)[0] ?? null;
+        $first = AdminTutorials::allUnits($user)[0] ?? null;
 
         return $first === null
             ? redirect()->to(Guides::getUrl())
-            : redirect()->to(AdminTutorials::url($first, ['learn' => $first, 'from' => 'start', 'chain' => 'every']));
+            : redirect()->to(AdminTutorials::unitUrl($first, ['from' => 'start', 'chain' => 'every']));
     }
 }
