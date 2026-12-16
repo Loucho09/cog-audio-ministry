@@ -8,7 +8,7 @@
         ['url' => route('member.page', 'duties').'#duties-heading', 'label' => __('terms.home.tile_swap'), 'icon' => 'arrows-exchange', 'key' => 'swap'],
     ];
 @endphp
-<nav data-enter aria-label="{{ __('terms.home.tiles') }}" class="mh-tiles">
+<nav data-enter data-tour="tiles" aria-label="{{ __('terms.home.tiles') }}" class="mh-tiles">
     @foreach ($tiles as $tile)
         <a href="{{ $tile['url'] }}" data-tile="{{ $tile['key'] }}" class="mh-tile">
             <x-tabler-icon :name="$tile['icon']" />
