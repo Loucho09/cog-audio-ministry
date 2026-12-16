@@ -112,6 +112,14 @@
                         </form>
                     @endif
 
+                    @if ($addEvent)
+                        {{-- Was on the old Events page: the weekly services for a month (or up to 3), regulars filled in. --}}
+                        <button type="button" class="rx-btn" x-on:click="$dispatch('open-sheet', 'create-month')" aria-haspopup="dialog" aria-controls="create-month"
+                            aria-label="{{ __('terms.board.create_month') }}" data-month-open>
+                            <x-tabler-icon name="calendar-plus" class="h-4 w-4" /><span class="rx-l-long">{{ __('terms.board.create_month') }}</span><span class="rx-l-short" aria-hidden="true">{{ __('roster.month.short') }}</span>
+                        </button>
+                    @endif
+
                     <button type="button" class="rx-btn rx-selweek" data-select-week x-on:click="$store.rosterSel.toggleWeek()"
                         x-bind:aria-pressed="$store.rosterSel.allWeek.toString()" aria-pressed="false" @disabled($eventCount === 0)>
                         <x-tabler-icon name="square-check" class="h-4 w-4" />
@@ -233,10 +241,12 @@
                         <h2 id="board-empty-title">{{ __('roster.ui.empty_title') }}</h2>
                         <p>{{ __('roster.ui.empty_text') }}</p>
                         <div class="rx-empty-actions">
-                            {{-- Opens Events > "Generate events" with this month filled in (Filament's ?action=generate). --}}
-                            <a href="{{ \App\Filament\Resources\Events\EventResource::getUrl('index', ['action' => 'generate'] + ($isSuper ? ['actionArguments' => ['branch' => $week->branch->id]] : [])) }}" data-create-month class="rx-btn rx-btn-primary rx-btn-lg">
-                                <x-tabler-icon name="calendar-plus" class="h-[18px] w-[18px]" />{{ __('terms.board.create_month') }}
-                            </a>
+                            {{-- Opens the "Create this month's services" sheet on this page (this week's branch). --}}
+                            @if ($addEvent)
+                                <button type="button" x-on:click="$dispatch('open-sheet', 'create-month')" aria-haspopup="dialog" aria-controls="create-month" data-create-month class="rx-btn rx-btn-primary rx-btn-lg">
+                                    <x-tabler-icon name="calendar-plus" class="h-[18px] w-[18px]" />{{ __('terms.board.create_month') }}
+                                </button>
+                            @endif
                             @if ($addEvent)
                                 <button type="button" class="rx-btn rx-btn-lg" x-on:click="$dispatch('open-sheet', 'add-event')" aria-haspopup="dialog" aria-controls="add-event" data-add-event-tile>
                                     <x-tabler-icon name="plus" class="h-[18px] w-[18px]" />{{ __('roster.ui.add_one') }}
@@ -373,6 +383,7 @@
 
     @if ($addEvent)
         @include('roster.partials.add-event-sheet')
+        @include('roster.partials.month-sheet')
     @endif
 
     {{-- One shared sheet for the spots of every regular service (empty week). --}}

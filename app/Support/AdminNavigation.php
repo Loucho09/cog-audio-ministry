@@ -125,7 +125,8 @@ final class AdminNavigation
             ->map(fn (string $resource, string $key): array => [
                 'key' => $key,
                 'label' => __('terms.admin_home.add_items.'.$key),
-                'url' => $resource::getUrl('create', panel: 'admin'),
+                // An event is added on the week board's sheet (the old Events create page sends people there anyway).
+                'url' => $resource === EventResource::class ? EventResource::addUrl() : $resource::getUrl('create', panel: 'admin'),
                 'icon' => $this->icon($resource::getNavigationIcon()),
             ])
             ->values()

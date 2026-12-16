@@ -188,7 +188,7 @@ it('prints the sidebar links and the header buttons for an admin', function () {
         ->assertSee('Week board')->assertSee('Join applications')->assertSee('Reports')
         ->assertSee('View homepage as visitor')
         ->assertSee('Add event')->assertSee('New announcement')
-        ->assertSee('/admin/events/create', false)
+        ->assertSee('/roster?add=1', false)
         ->assertSee('/admin/announcements/create', false)
         ->assertSee('/admin/reports', false);
 });

@@ -137,7 +137,7 @@ class AdminDashboardData
                 ->values()
                 ->all();
 
-            return ['event' => $event, 'url' => EventResource::getUrl('view', ['record' => $event]), 'gaps' => $gaps];
+            return ['event' => $event, 'url' => EventResource::boardUrl($event), 'gaps' => $gaps];
         })->filter(fn (array $row) => $row['gaps'] !== [])->values();
     }
 }

@@ -128,6 +128,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/roster/send', [RosterBoardController::class, 'send'])->middleware('throttle:10,1')->name('roster.send');
     Route::post('/roster/events', [RosterEventController::class, 'store'])->middleware('throttle:30,1')->name('roster.events.store');
     Route::delete('/roster/events/{event}', [RosterEventController::class, 'destroy'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.destroy');
+    Route::patch('/roster/events/{event}', [RosterEventController::class, 'update'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.update');
+    Route::delete('/roster/events/{event}/remove', [RosterEventController::class, 'remove'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.remove');
+    Route::post('/roster/month', [RosterEventController::class, 'createMonth'])->middleware('throttle:10,1')->name('roster.month');
     Route::post('/roster/roles', [RosterEventController::class, 'storeRole'])->middleware('throttle:30,1')->name('roster.roles.store');
     Route::post('/roster/service-spots', [ServiceSpotsController::class, 'store'])->middleware('throttle:30,1')->name('roster.service-spots.store');
     Route::post('/roster/service-spots/undo', [ServiceSpotsController::class, 'undo'])->middleware('throttle:30,1')->name('roster.service-spots.undo');
