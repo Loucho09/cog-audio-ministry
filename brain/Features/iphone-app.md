@@ -147,3 +147,9 @@ Compiled on the first try (Xcode 26.6). 13 unit tests (time rules, connect secre
 - "Test the alarm" rang: "COG Audio, Test alarm" banner with a stop button.
 - The login test passed (email field found); its screenshot was taken while the page was still blank behind the earlier test alarm.
 - Not checked: connecting (needs a signed app), real iPhone, silent mode, Tagalog by eye.
+
+## As built: signed build (slice 4, 2026-12-16)
+- `.github/workflows/ios-adhoc.yml`: started by hand (workflow_dispatch) with build number, version name and the future `.ipa` address. Loads the owner's certificate and Ad Hoc profile from 4 secrets into a throwaway keychain, archives with manual signing, exports `release-testing` (Ad Hoc), writes `manifest.plist`, uploads both as a 7-day run download. Publishes nothing.
+- App icon added (`Assets.xcassets/AppIcon`, 1024 px, from the Android icon art).
+- Owner guide: `ios/RELEASE.md` (Windows only, no Mac: CSR with openssl, UDIDs with iTunes).
+- Not run yet: needs the Apple account and secrets. Whether iPhones install from GitHub release links is not checked.
