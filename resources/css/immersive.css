@@ -2962,6 +2962,107 @@ form[data-login-done] .imm-pw-ring {
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--pw-c) 14%, transparent);
 }
 
+/* Set password typing (password-motion.js typedMotion): drawn dots replace the browser's own (same places, the real
+   caret stays), a new character shrinks into a dot, and a curve replaces the line while there is text. */
+.imm-pw-own .imm-login-input[type='password'] {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: var(--im-ink);
+}
+
+.imm-pw-typed {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 19px;
+    right: 54px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.imm-pw-own:has(.imm-login-input[type='text']) .imm-pw-typed,
+.imm-pw-sending .imm-pw-typed,
+.imm-pw-failing .imm-pw-typed {
+    display: none;
+}
+
+.imm-pw-slot {
+    position: absolute;
+    top: 50%;
+    width: 0;
+    height: 0;
+}
+
+.imm-pw-slot::after {
+    content: '';
+    position: absolute;
+    left: -3.5px;
+    top: -3.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--im-ink);
+}
+
+.imm-pw-new::before {
+    content: attr(data-ch);
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 16px;
+    line-height: 1;
+    white-space: pre;
+    color: var(--im-ink);
+    transform: translate(-50%, -55%);
+    animation: imm-pw-char-out 0.6s ease-in both;
+}
+
+.imm-pw-new::after {
+    animation: imm-pw-dot-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes imm-pw-char-out {
+    0%, 35% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
+    70%, 100% { opacity: 0; transform: translate(-50%, -55%) scale(0.35); }
+}
+
+/* character, then a small muted dot, then the full dot */
+@keyframes imm-pw-dot-in {
+    0%, 45% { transform: scale(0); background: var(--im-muted); }
+    70% { transform: scale(0.5); background: var(--im-muted); }
+    100% { transform: scale(1); background: var(--im-ink); }
+}
+
+.imm-pw-curve {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.imm-pw-curve path {
+    fill: none;
+    stroke: var(--pw-c, var(--im-accent));
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke 0.3s;
+}
+
+.imm-pw-curving .imm-pw-curve {
+    opacity: 1;
+}
+
+.imm-pw-curving .imm-pw-line {
+    opacity: 0;
+}
+
+.imm-pw-failing .imm-pw-curve {
+    display: none;
+}
+
 /* After a weak submit the field is empty (level 0) but stays red until they type again. */
 .imm-login-field.imm-pw-bad {
     --pw-c: var(--im-live);
