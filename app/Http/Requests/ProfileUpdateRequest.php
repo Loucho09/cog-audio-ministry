@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
-use App\Services\AccountSecurity;
 use App\Support\Input;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -33,11 +31,13 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-                // A recovery email (anyone's, your own too) cannot become a sign-in email.
+                // Your own recovery email cannot also be your sign-in email. Another account's address
+                // gets no error here: AccountSecurity::requestEmailChange answers it like a free one
+                // and mails it nothing, so nobody can learn which addresses have accounts (QA M2/M6).
                 function (string $attribute, mixed $value, Closure $fail): void {
-                    if ($this->emailChanged() && is_string($value) && app(AccountSecurity::class)->emailIsTaken($value, $this->user())) {
-                        $fail(__('security.email_change.taken'));
+                    $own = $this->user()->recovery_email;
+                    if ($this->emailChanged() && is_string($value) && filled($own) && mb_strtolower(trim($value)) === mb_strtolower($own)) {
+                        $fail(__('security.email_change.own_recovery'));
                     }
                 },
             ],

@@ -2,15 +2,15 @@
 
 namespace App\Http\Requests\Security;
 
-use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 
 /**
  * A new recovery email (setup step 2 and the Security section in /settings). One shared rule set:
- * not the user's own sign-in email, not any account's sign-in email, not another account's
- * recovery email, not the current one. Comparisons ignore letter case.
+ * not the user's own sign-in email and not the current recovery email. Comparisons ignore letter case.
+ * Another account's address is not refused here, so the answer never shows whether it has an account:
+ * AccountSecurity sends nothing to it and it can never be confirmed (QA M6).
  * The current password is also required, except right after choosing a new password in setup step 1.
  */
 class RecoveryEmailRequest extends FormRequest
@@ -80,15 +80,6 @@ class RecoveryEmailRequest extends FormRequest
                 $fail(__('security.validation.same_as_current'));
 
                 return;
-            }
-
-            $taken = User::query()->whereKeyNot($user->id)
-                ->where(fn ($q) => $q->whereRaw('LOWER(email) = ?', [$email])
-                    ->orWhereRaw('LOWER(recovery_email) = ?', [$email]))
-                ->exists();
-
-            if ($taken) {
-                $fail(__('security.validation.taken'));
             }
         };
     }

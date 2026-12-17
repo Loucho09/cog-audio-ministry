@@ -4,6 +4,8 @@ use App\Models\User;
 use App\Notifications\ConfirmEmailChange;
 use App\Notifications\EmailChanged;
 use App\Notifications\EmailChangeRequested;
+use App\Services\AccountSecurity;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -65,19 +67,64 @@ it('refuses a confirm link opened by another account or carrying another address
     Notification::assertNotSentTo(new AnonymousNotifiable, EmailChanged::class);
 });
 
-it('rejects an address that is any account\'s recovery email, your own included', function (string $whose) {
+it('refuses your own recovery email as your sign-in email', function () {
     $user = User::factory()->withVerifiedRecoveryEmail('mine@example.test')->create(['email' => 'me@example.test']);
-    User::factory()->withVerifiedRecoveryEmail('theirs@example.test')->create();
-    $address = $whose === 'own' ? 'mine@example.test' : 'theirs@example.test';
 
     $this->actingAs($user)->from(route('profile.edit'))
-        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $address, 'current_password' => 'password'])
-        ->assertSessionHasErrors('email');
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => 'mine@example.test', 'current_password' => 'password'])
+        ->assertSessionHasErrors(['email' => __('security.email_change.own_recovery')]);
 
     expect($user->fresh()->email)->toBe('me@example.test')
         ->and($user->fresh()->pending_email)->toBeNull();
     Notification::assertNothingSent();
-})->with(['another account' => 'other', 'your own' => 'own']);
+});
+
+it('answers an address another account uses like a free one, and mails it nothing', function (string $kind) {
+    User::factory()->withVerifiedRecoveryEmail('theirs-backup@example.test')->create(['email' => 'theirs@example.test']);
+    $user = User::factory()->create(['email' => 'me@example.test']);
+    $address = $kind === 'recovery' ? 'theirs-backup@example.test' : 'theirs@example.test';
+
+    $this->actingAs($user)->from(route('profile.edit'))
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $address, 'current_password' => 'password'])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'))
+        ->assertSessionHas('status', 'email-change-sent');
+
+    expect($user->fresh()->email)->toBe('me@example.test')
+        ->and($user->fresh()->pending_email)->toBe($address);
+    Notification::assertNotSentTo(new AnonymousNotifiable, ConfirmEmailChange::class);
+    Notification::assertSentTo(new AnonymousNotifiable, EmailChangeRequested::class,
+        fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'me@example.test');
+
+    // Even with the right link, the address is not taken over.
+    $this->actingAs($user)->get(emailConfirmUrl($user, $address))->assertStatus(410);
+    expect($user->fresh()->email)->toBe('me@example.test');
+})->with(['sign-in email' => 'signin', 'recovery email' => 'recovery']);
+
+it('shows the same page for a taken address and a free one', function () {
+    User::factory()->create(['email' => 'taken@example.test']);
+    $page = function (string $address) {
+        $user = User::factory()->create(['name' => 'Ana Cruz']);
+        $this->actingAs($user)->patch(route('profile.update'), ['name' => $user->name, 'email' => $address, 'current_password' => 'password']);
+        $html = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
+
+        return noLeakMain(preg_replace(['/name="_token" value="[^"]*"/', '/content="[^"]*" name="csrf-token"|name="csrf-token" content="[^"]*"/', '/'.preg_quote($user->email, '/').'/'], '', $html));
+    };
+
+    expect($page('taken@example.test'))->toBe(str_replace('f***@', 't***@', $page('free@example.test')));
+});
+
+it('counts a taken address against the hourly email limit too', function () {
+    User::factory()->create(['email' => 'taken@example.test']);
+    $user = User::factory()->create();
+
+    foreach (range(1, 5) as $i) {
+        app(AccountSecurity::class)->requestEmailChange($user, $i % 2 ? 'taken@example.test' : "free{$i}@example.test");
+    }
+
+    expect(fn () => app(AccountSecurity::class)->requestEmailChange($user, 'taken@example.test'))
+        ->toThrow(ThrottleRequestsException::class);
+});
 
 it('lets the member cancel a pending change, which kills the link', function () {
     $user = User::factory()->create(['email' => 'keep@example.test']);
