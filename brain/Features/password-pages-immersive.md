@@ -27,3 +27,12 @@ Manual checks:
 - Owner: smoke test favicon, forgot password and reset email on a phone after merge.
 Tasks: [[Backlog]] (Password pages follow-ups)
 Notes / decisions: [[clean-platinum-theme]], [[login-immersive-exception]], [[login-immersive]], [[brave-theme-crash-fix]]
+
+## Set password motion (2026-12-17, owner asked; built, uncommitted for the owner's check)
+Owner video reference: a password field that "breaks" on weak passwords. Adapted to the Platinum look on `/reset-password/{token}` (reset and invite set-password) only.
+- The login's password motion now also runs on the new password field. The line under the field and the input border are red (`--im-live`) while a rule is missing and blue (`--im-accent`) once all pass. "Almost there" is red too: a red-blue mix read muddy. No green.
+- Submitting a weak password stays on the page: the dots fall onto the red line, it tilts and they slide off, the field empties and the tip ("Weak · Use at least 10 characters.") stays. The server rules are unchanged and still checked.
+- A strong password: the dots gather into the spinning ring, then the normal post. No "Account created" check (it would need a JSON reply from the reset controller).
+- The curved strength bar was removed; the line replaces it. Strength state moved to the form's `x-data`.
+- Not on secure-your-account, change password or settings (console look; no glass or glow there).
+- Tests: two new cases in `tests/Feature/Auth/PasswordPagesImmersiveTest.php`. Not run in the cloud container (PHP 8.3 there; the project needs 8.4). Checked in Chromium at 360, 768 and 1280 px, light and dark.
