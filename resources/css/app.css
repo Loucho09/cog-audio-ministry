@@ -2031,3 +2031,9 @@ html.theme-transition *::after {
 .dark .photo-tone img {
     filter: saturate(0.82) contrast(1.03) brightness(0.9);
 }
+
+/* Logout: the page fades out (300ms) before the post (resources/js/app.js). Never runs with reduced motion. */
+body.rk-leaving {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}

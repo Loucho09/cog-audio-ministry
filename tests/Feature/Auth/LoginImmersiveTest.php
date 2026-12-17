@@ -7,16 +7,15 @@ use Illuminate\Support\Facades\RateLimiter;
 
 // Login page in the homepage's immersive look (layouts/guest-immersive). Behaviour must match the old login page.
 
-test('login shows the immersive panel, wordmark, verse and join link', function () {
+test('login shows the racket string card on the blurred photo, with the join link', function () {
     $this->get('/login')
         ->assertOk()
         ->assertSee('class="imm-html"', false)
-        ->assertSee('data-imm-dust', false)
+        ->assertSee('class="rk-bg"', false)
+        ->assertDontSee('data-imm-dust', false)
         ->assertSee('id="page-title"', false)
-        ->assertSee('Welcome back')
+        ->assertSee('Log in to '.config('ministry.name'))
         ->assertSee('Log in to see your duties, schedule, and announcements.')
-        ->assertSee('Members area')
-        ->assertSee(config('ministry.scripture.login.text'))
         ->assertSee('Not a member yet?')
         ->assertSee('href="'.route('join.create').'"', false)
         ->assertSee('Apply to join the team')
@@ -106,30 +105,21 @@ test('other auth pages keep the plain layout', function () {
         ->assertSee('Back to homepage');
 });
 
-it('gives the login password field its motion line, and the failed-login slide only after a wrong password', function () {
+it('gives the login password field the racket string, drawn by script from the length only', function () {
     $this->get('/login')->assertOk()
-        ->assertSee('data-pw-motion', false)
-        ->assertSee('class="imm-pw-line" aria-hidden="true"', false)
-        ->assertDontSee('data-pw-failed', false);
-
-    $user = User::factory()->create();
-    $this->from('/login')->followingRedirects()
-        ->post('/login', ['email' => $user->email, 'password' => 'not-the-password'])
-        ->assertSee("That email or password isn't right")
-        ->assertSee('data-pw-failed', false);
+        ->assertSee('data-racket', false)
+        ->assertSee('x-ignore', false)
+        ->assertSee("racketField({ mode: 'login'", false)
+        ->assertSee('class="rk-svg"', false)
+        ->assertSee('x-ref="pw"', false)
+        ->assertSee('id="password-hint"', false)
+        ->assertSee('x-on:submit="submit($event)"', false)
+        ->assertSee('Welcome back');
 });
 
-it('keeps the reset password fields without the login motion', function () {
+it('keeps the reset password fields without the racket string', function () {
     $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@example.com']))->assertOk()
-        ->assertDontSee('data-pw-motion', false);
-});
-
-test('login page asks the script to confirm the login and has the signed-in state', function () {
-    $this->get('/login')
-        ->assertOk()
-        ->assertSee('data-login-confirm', false)
-        ->assertSee('class="imm-login-done"', false)
-        ->assertSee('Signed in');
+        ->assertDontSee('data-racket', false);
 });
 
 test('a login sent by the page script answers JSON with where to go, and signs in', function () {
@@ -142,29 +132,15 @@ test('a login sent by the page script answers JSON with where to go, and signs i
     $this->assertAuthenticatedAs($user);
 });
 
-test('a wrong password sent by the page script answers 422 and flashes the same error state', function () {
+test('a wrong password sent by the page script answers 422 JSON with the usual message and flashes nothing', function () {
     $user = User::factory()->create();
 
     $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password'], ['X-Login-Confirm' => '1', 'Accept' => 'application/json'])
         ->assertStatus(422)
-        ->assertExactJson(['redirect' => route('login')])
-        ->assertSessionHasErrors('email')
-        ->assertSessionHasInput('email', $user->email)
-        ->assertSessionMissing('_old_input.password');
+        ->assertJsonValidationErrors(['email' => __('auth.failed')])
+        ->assertSessionMissing('errors');
 
     $this->assertGuest();
-});
-
-test('after a wrong password sent by the page script, the login page shows the usual error', function () {
-    $user = User::factory()->create();
-
-    $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password'], ['X-Login-Confirm' => '1', 'Accept' => 'application/json'])
-        ->assertStatus(422);
-
-    $this->get('/login')
-        ->assertSee(e(__('auth.failed')), false)
-        ->assertSee('value="'.$user->email.'"', false)
-        ->assertSee('data-pw-failed', false);
 });
 
 test('a JSON login without the script header keeps the old answers', function () {
@@ -175,16 +151,17 @@ test('a JSON login without the script header keeps the old answers', function ()
     $this->assertAuthenticatedAs($user);
 });
 
-test('a locked-out login sent by the page script still shows the countdown alert', function () {
+test('a locked-out login sent by the page script gets the throttle message for its hint line', function () {
     $user = User::factory()->create();
     $key = Input::loginThrottleKey($user->email, '127.0.0.1');
     for ($i = 0; $i < 5; $i++) {
         RateLimiter::hit($key, 60);
     }
 
-    $this->post('/login', ['email' => $user->email, 'password' => 'password'], ['X-Login-Confirm' => '1'])
-        ->assertStatus(422);
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'], ['X-Login-Confirm' => '1', 'Accept' => 'application/json'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('email')
+        ->assertSee('Too many tries. Please wait');
 
-    $this->get('/login')->assertSee('Too many tries. Please wait');
     $this->assertGuest();
 });
