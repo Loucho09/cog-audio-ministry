@@ -4,6 +4,7 @@ use App\Enums\DutyStatus;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\User;
+use App\Support\Initials;
 use App\Support\PhotoDisk;
 use App\Support\ProfilePhoto;
 use App\Support\SignInAs;
@@ -61,6 +62,12 @@ test('a new photo replaces the old file, and remove brings the initials back', f
     expect($this->member->refresh()->avatar_path)->toBeNull();
     Storage::disk(PhotoDisk::name())->assertMissing($second);
     $this->get(route('profile.edit'))->assertDontSee('data-profile-photo-img', false)->assertSee('ac-initials', false);
+});
+
+test('the account menu button hides its initials from screen readers and keeps its label', function () {
+    $this->actingAs($this->member)->get(route('profile.edit'))->assertOk()
+        ->assertSee('<span aria-hidden="true">'.Initials::of($this->member->name).'</span></button>', false)
+        ->assertSee('aria-label="'.e(__('terms.shell.account_menu', ['name' => $this->member->name])).'"', false);
 });
 
 test('a file that is not a picture is turned away and nothing changes', function () {

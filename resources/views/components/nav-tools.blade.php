@@ -25,7 +25,7 @@
 
     <div x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.chip.focus() }" @focusout="if (open && $event.relatedTarget && !$el.contains($event.relatedTarget)) open = false" class="relative">
         <button type="button" x-ref="chip" data-user-menu-button @click="open = !open" :aria-expanded="open.toString()" aria-expanded="false" aria-haspopup="true" aria-controls="{{ $menuId }}"
-            aria-label="{{ __('terms.shell.account_menu', ['name' => $user->name]) }}" @class(['an-me an-focus', 'an-me-photo' => $mePhoto])>@if ($mePhoto)<img src="{{ $mePhoto }}" alt="" width="44" height="44">@else{{ \App\Support\Initials::of($user->name) }}@endif</button>
+            aria-label="{{ __('terms.shell.account_menu', ['name' => $user->name]) }}" @class(['an-me an-focus', 'an-me-photo' => $mePhoto])>@if ($mePhoto)<img src="{{ $mePhoto }}" alt="" width="44" height="44">@else<span aria-hidden="true">{{ \App\Support\Initials::of($user->name) }}</span>@endif</button>
 
         <div id="{{ $menuId }}" x-show="open" x-cloak style="display: none" @click.outside="if (! $refs.chip.contains($event.target)) open = false" class="an-menu">
             <div class="px-3 pb-2 pt-1">

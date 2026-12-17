@@ -27,7 +27,7 @@
         <div>
             <span class="imm-mono">Facebook</span>
             @if ($facebook)
-                <a href="{{ $facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook (opens in a new tab)">{{ $facebookLabel }}</a>
+                <a href="{{ $facebook }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $facebookLabel }} on Facebook (opens in a new tab)">{{ $facebookLabel }}</a>
             @else
                 {{-- TODO: set the Facebook page URL in config/ministry.php. --}}
                 <span class="imm-todo">Facebook page to be added</span>

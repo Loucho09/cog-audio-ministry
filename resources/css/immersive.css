@@ -14,6 +14,7 @@ html.imm-html {
     --im-accent: #0284c7;
     --im-accent-text: #0369a1; /* small text on platinum: 4.5:1+ */
     --im-blue: #0369a1;
+    --im-blue-text: #075985; /* 11px readout on the chip: 5.6:1 (0369a1 was 4.4:1) */
     --im-live: #b91c1c;
     --im-line: rgba(15, 23, 42, 0.14);
     --im-panel: rgba(243, 245, 248, 0.78);
@@ -38,6 +39,7 @@ html.imm-html.dark {
     --im-accent: #38bdf8;
     --im-accent-text: #38bdf8;
     --im-blue: #7dd3fc;
+    --im-blue-text: #7dd3fc; /* 10:1 on the chip */
     --im-live: #fecaca;
     --im-line: rgba(226, 232, 240, 0.14);
     --im-panel: rgba(11, 17, 32, 0.62);
@@ -551,7 +553,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-readout .imm-on {
-    color: var(--im-blue);
+    color: var(--im-blue-text);
 }
 
 .imm-ctas {
