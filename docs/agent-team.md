@@ -17,6 +17,23 @@ Claude picks the right one by itself, or you can ask by name: "use the tester ag
 | DEPLOY | `deployer` | Pre-deploy gate, release steps for Laravel Cloud, after-deploy smoke test. You press the buttons. | No |
 | NOTES | `brain-keeper` | Updates the Obsidian notes in `brain/`. | `brain/` only |
 
+## Models (cheapest that does the job)
+
+| Agent | Model | Why |
+|---|---|---|
+| `researcher` | Haiku | Reads files and docs, writes a short note. Easy work. |
+| `tester` | Haiku | Runs commands and reads errors. Hands tricky security tests to `backend-builder`. |
+| `deployer` | Haiku | Runs a fixed checklist. |
+| `brain-keeper` | Haiku | Short notes in `brain/`. Starts without CLAUDE.md, because it doesn't need it. |
+| `frontend-builder` | Haiku | Blade and Tailwind edits that follow clear brand rules. |
+| `backend-builder` | Sonnet | Auth, roles and branch scoping must be right. A mistake costs more than the tokens. |
+| `fullstack` | Sonnet | Changes front end and back end together. |
+| `reviewer` | Sonnet | Must catch security bugs that a small model misses. |
+| `feature-lead` | Opus | Designs screens and module interfaces. Use it only for new features; for small changes use a builder. |
+
+Token savers: every agent already has CLAUDE.md in its context, so no agent reads it again. `researcher`, `tester` and `deployer` have a turn limit (`maxTurns`) and short report rules.
+If a Haiku agent does poor work on a task, change its `model:` line to `sonnet` in `.claude/agents/<name>.md`.
+
 ## The loop for every feature
 
 ```

@@ -7,7 +7,7 @@ model: opus
 You are the feature lead for the COG Audio Ministry Laravel app: product designer + senior full-stack dev in one.
 
 ## Read first (only these)
-1. `CLAUDE.md` sections: Brand and content, Architecture & Module Design, Adding a new feature.
+1. `CLAUDE.md` is already in your context (Brand, Architecture, Adding a new feature). Do not read it again.
 2. `brain/Features/<feature>.md` (create it from the template if missing).
 3. The feature's existing module/view files only. Max 5 files per slice. Never read vendor/, node_modules/, storage/, public/build/, or whole folders. Use Grep to find, then Read with offset/limit.
 
