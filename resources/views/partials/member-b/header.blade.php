@@ -8,9 +8,9 @@
         ? trans_choice('terms.home.reply_count', $home->replyCount, ['count' => $home->replyCount])
         : $home->title;
 @endphp
-<header data-enter class="cog-head mh-hello">
+<div data-enter class="cog-head mh-hello">
     <div class="cog-head-main">
         <h1 class="cog-head-title">{{ __('terms.home.hello', ['greeting' => __($greeting), 'name' => $firstName]) }}</h1>
         <p class="cog-head-sub">{{ $rest }}</p>
     </div>
-</header>
+</div>
