@@ -421,12 +421,29 @@ class AccountSecurity
     {
         $pending = (string) $user->pending_recovery_email;
 
+        // Another account's address: no mail, but the same answer on screen as a free one, so nobody
+        // can learn which addresses have accounts (QA M6). verify() would refuse it anyway.
+        if ($this->usedByAnotherAccount($pending, $user)) {
+            return;
+        }
+
         $url = URL::temporarySignedRoute('security.recovery.verify', now()->addMinutes(self::LINK_MINUTES), [
             'user' => $user->id,
             'hash' => sha1($pending),
         ]);
 
         $this->notifications->send($this->recipient($pending), new VerifyRecoveryEmail($url, $user->name));
+    }
+
+    /** True when another account signs in with $email or uses it as a recovery email. Case-insensitive. */
+    private function usedByAnotherAccount(string $email, User $user): bool
+    {
+        $needle = mb_strtolower(trim($email));
+
+        return User::query()->whereKeyNot($user->id)
+            ->where(fn ($q) => $q->whereRaw('LOWER(email) = ?', [$needle])
+                ->orWhereRaw('LOWER(recovery_email) = ?', [$needle]))
+            ->exists();
     }
 
     private function hitHourly(User $user): void

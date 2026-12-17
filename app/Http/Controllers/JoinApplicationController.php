@@ -98,15 +98,17 @@ class JoinApplicationController extends Controller
                 Log::warning('Join staff-mail daily cap reached; application saved without email', ['id' => $saved->id]);
             }
 
-            // "We got your application" to the applicant (brain/Features/applicant-emails.md), with its own daily cap.
-            // Never sent for a taken email, so the form still reveals nothing about who has an account.
-            RateLimiter::attempt('join:ack-day', (int) config('ministry.join_daily_limit'), function () use ($saved) {
+            // "We got your application" to the applicant (brain/Features/applicant-emails.md). Never sent for a
+            // taken email, so the form still reveals nothing about who has an account. Its own limits (applicantMailAllowed).
+            if ($this->applicantMailAllowed($saved->email, (string) $request->ip())) {
                 try {
                     Notification::route('mail', $saved->email)->notify(new ApplicationReceived($saved));
                 } catch (\Throwable $e) {
                     report($e);
                 }
-            }, 86400);
+            } else {
+                Log::info('Join applicant mail limit reached; application saved without the applicant email', ['id' => $saved->id]);
+            }
         }
 
         if ($request->expectsJson()) {
@@ -119,6 +121,37 @@ class JoinApplicationController extends Controller
         }
 
         return redirect()->route('join.thanks');
+    }
+
+    /** Applicant mail per address: once a day. */
+    public const ACK_PER_EMAIL = 1;
+
+    /** Applicant mail per IP address: a few a day, so one visitor cannot mail many strangers. */
+    public const ACK_PER_IP = 5;
+
+    /**
+     * The applicant mail's limits, all apart from the staff mail cap (join:notify-day): one address, one IP and the
+     * site-wide day (ministry.join_ack_daily_limit). Counts only when all three still have room.
+     */
+    private function applicantMailAllowed(string $email, string $ip): bool
+    {
+        $limits = [
+            'join:ack-email:'.sha1(mb_strtolower($email)) => self::ACK_PER_EMAIL,
+            'join:ack-ip:'.$ip => self::ACK_PER_IP,
+            'join:ack-day' => (int) config('ministry.join_ack_daily_limit'),
+        ];
+
+        foreach ($limits as $key => $max) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                return false;
+            }
+        }
+
+        foreach (array_keys($limits) as $key) {
+            RateLimiter::hit($key, 86400);
+        }
+
+        return true;
     }
 
     public function thanks(): View

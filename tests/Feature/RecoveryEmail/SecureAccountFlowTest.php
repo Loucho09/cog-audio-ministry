@@ -93,15 +93,18 @@ it('refuses a recovery email equal to the own sign-in email in any case', functi
         ->assertSessionHasErrors(['recovery_email' => __('security.validation.same_as_main')]);
 });
 
-it('refuses another account\'s sign-in or recovery email', function () {
+it('answers another account\'s sign-in or recovery email like a free one, but mails nothing to it', function () {
     User::factory()->create(['email' => 'someone@example.org']);
     User::factory()->withVerifiedRecoveryEmail('taken@example.org')->create();
-    $user = newMember();
 
-    $this->actingAs($user)->post(route('security.setup.recovery'), ['recovery_email' => 'someone@example.org', 'current_password' => 'password'])
-        ->assertSessionHasErrors(['recovery_email' => __('security.validation.taken')]);
-    $this->post(route('security.setup.recovery'), ['recovery_email' => 'Taken@example.org', 'current_password' => 'password'])
-        ->assertSessionHasErrors(['recovery_email' => __('security.validation.taken')]);
+    foreach (['someone@example.org', 'Taken@example.org'] as $address) {
+        $user = newMember();
+        $this->actingAs($user)->post(route('security.setup.recovery'), ['recovery_email' => $address, 'current_password' => 'password'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('security.setup'));
+        expect($user->fresh()->pending_recovery_email)->toBe($address);
+    }
+
     $this->post(route('security.setup.recovery'), ['recovery_email' => 'not-an-email'])
         ->assertSessionHasErrors('recovery_email');
 
