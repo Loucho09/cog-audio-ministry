@@ -150,3 +150,12 @@ function something()
 {
     // ..
 }
+
+/**
+ * Only the page's <main> element, for "same page for a taken and a free address" checks: the
+ * <head> and the scripts Livewire injects can differ between two requests in one test.
+ */
+function noLeakMain(string $html): string
+{
+    return preg_match('/<main\b.*<\/main>/s', $html, $m) ? $m[0] : $html;
+}

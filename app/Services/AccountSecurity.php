@@ -236,17 +236,22 @@ class AccountSecurity
      * Saves $email as the pending sign-in email and mails it a signed confirm link. The current
      * sign-in email keeps working until then, and gets a heads-up now.
      *
-     * @throws ValidationException when the address is taken (emailIsTaken)
+     * An address another account already uses gets the same answer and the same pending notice,
+     * but no mail, so nobody can learn which addresses have accounts (QA M2/M6). confirmEmailChange()
+     * would refuse it anyway.
+     *
+     * @throws ValidationException when $email is $user's own recovery email
      * @throws ThrottleRequestsException over 5 emails an hour
      */
     public function requestEmailChange(User $user, string $newEmail): void
     {
         $newEmail = trim($newEmail);
 
-        if ($this->emailIsTaken($newEmail, $user)) {
-            throw ValidationException::withMessages(['email' => __('security.email_change.taken')]);
+        if (filled($user->recovery_email) && mb_strtolower($newEmail) === mb_strtolower((string) $user->recovery_email)) {
+            throw ValidationException::withMessages(['email' => __('security.email_change.own_recovery')]);
         }
 
+        // Counted before the taken check, so trying many addresses is limited the same way.
         $hourKey = 'email-change-hour:'.$user->id;
         if ($this->limiter->hit($hourKey, 3600) > 5) {
             throw $this->throttled($this->limiter->availableIn($hourKey));
@@ -254,12 +259,15 @@ class AccountSecurity
 
         $user->forceFill(['pending_email' => $newEmail])->save();
 
-        $url = URL::temporarySignedRoute('profile.email.confirm', now()->addMinutes(self::LINK_MINUTES), [
-            'user' => $user->id,
-            'hash' => sha1($newEmail),
-        ]);
+        if (! $this->usedByAnotherAccount($newEmail, $user)) {
+            $url = URL::temporarySignedRoute('profile.email.confirm', now()->addMinutes(self::LINK_MINUTES), [
+                'user' => $user->id,
+                'hash' => sha1($newEmail),
+            ]);
 
-        $this->notifications->send($this->recipient($newEmail), new ConfirmEmailChange($url, $user->name));
+            $this->notifications->send($this->recipient($newEmail), new ConfirmEmailChange($url, $user->name));
+        }
+
         $this->notifications->send($this->recipient($user->email), new EmailChangeRequested($user->name, MaskedEmail::mask($newEmail)));
         $this->log($user, 'email.change_requested', ['email' => MaskedEmail::mask($newEmail)]);
     }
@@ -421,12 +429,29 @@ class AccountSecurity
     {
         $pending = (string) $user->pending_recovery_email;
 
+        // Another account's address: no mail, but the same answer on screen as a free one, so nobody
+        // can learn which addresses have accounts (QA M6). verify() would refuse it anyway.
+        if ($this->usedByAnotherAccount($pending, $user)) {
+            return;
+        }
+
         $url = URL::temporarySignedRoute('security.recovery.verify', now()->addMinutes(self::LINK_MINUTES), [
             'user' => $user->id,
             'hash' => sha1($pending),
         ]);
 
         $this->notifications->send($this->recipient($pending), new VerifyRecoveryEmail($url, $user->name));
+    }
+
+    /** True when another account signs in with $email or uses it as a recovery email. Case-insensitive. */
+    private function usedByAnotherAccount(string $email, User $user): bool
+    {
+        $needle = mb_strtolower(trim($email));
+
+        return User::query()->whereKeyNot($user->id)
+            ->where(fn ($q) => $q->whereRaw('LOWER(email) = ?', [$needle])
+                ->orWhereRaw('LOWER(recovery_email) = ?', [$needle]))
+            ->exists();
     }
 
     private function hitHourly(User $user): void
