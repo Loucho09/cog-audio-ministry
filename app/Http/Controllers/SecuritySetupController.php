@@ -10,6 +10,7 @@ use App\Support\HomeRedirect;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -50,7 +51,7 @@ class SecuritySetupController extends Controller
         ]);
     }
 
-    public function password(SetOwnPasswordRequest $request): RedirectResponse
+    public function password(SetOwnPasswordRequest $request): RedirectResponse|JsonResponse
     {
         $user = $request->user();
 
@@ -63,7 +64,12 @@ class SecuritySetupController extends Controller
         // Right after choosing a new password the recovery step does not ask for it again.
         $request->session()->put(RecoveryEmailRequest::PASSWORD_SET_KEY, now()->timestamp);
 
-        return redirect()->route('security.setup')->with('status', __('security.password.saved'));
+        $request->session()->flash('status', __('security.password.saved'));
+
+        // The racket string card (resources/js/immersive/racket-field.js) posts with fetch and plays its animation first.
+        return $request->expectsJson()
+            ? response()->json(['redirect' => route('security.setup')])
+            : redirect()->route('security.setup');
     }
 
     public function recovery(RecoveryEmailRequest $request): RedirectResponse
