@@ -4,8 +4,8 @@
      (e.g. a note passed in the slot). Hint, errors and extra ids are linked with aria-describedby.
      Extra attributes (required, autofocus, x-model, ...) go on the <input>.
      motion: the password motion (login and set password; resources/js/immersive/password-motion.js): a line under the field that fills as
-     you type; on Log in the dots gather into a spinning ring; after a wrong password (failed) the dots slide off a tilted
-     red line. Off for reduced motion. --}}
+     you type. Log in: the dots curl into a spinning circle and a check; after a wrong password (failed) the red line sags
+     and throws the dots off the page. Set password: ticks and the weak-save string. Off for reduced motion. --}}
 @props([
     'id',
     'name',

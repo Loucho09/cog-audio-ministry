@@ -59,5 +59,11 @@ async function send(form) {
 
     form.setAttribute('data-login-done', '');
     announce(form.querySelector('.imm-login-done span')?.textContent.trim() || 'Signed in');
-    setTimeout(() => window.location.assign(target), reduced() ? 250 : 750);
+    // The password motion (password-motion.js) turns its spinning dots into a check and opens the page itself.
+    const open = () => window.location.assign(target);
+    const saved = new CustomEvent('pw-saved', { cancelable: true, detail: { go: open } });
+    if (form.querySelector('[data-pw-motion] .imm-login-input')?.dispatchEvent(saved) === false) {
+        return;
+    }
+    setTimeout(open, reduced() ? 250 : 750);
 }
