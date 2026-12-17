@@ -103,6 +103,11 @@ return [
     // in the admin list; only the email is skipped. Empty or 0 uses the default.
     'join_daily_limit' => ((int) env('JOIN_DAILY_LIMIT')) > 0 ? (int) env('JOIN_DAILY_LIMIT') : 30,
 
+    // Join form: most "we got your application" emails to applicants per day (site-wide), kept apart from the
+    // staff cap above so one cannot use up the other. Each address and each IP also has its own small daily
+    // limit (JoinApplicationController). Empty or 0 uses the default.
+    'join_ack_daily_limit' => ((int) env('JOIN_ACK_DAILY_LIMIT')) > 0 ? (int) env('JOIN_ACK_DAILY_LIMIT') : 30,
+
     // Join form: the branch label to show for a branch slug (others use the branch name).
     'join_branch_labels' => ['dasma' => 'Dasma · Marilag'],
 
