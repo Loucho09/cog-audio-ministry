@@ -46,7 +46,23 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('password.store') }}" class="imm-login-form" data-submit-guard x-data="{ pw: '', confirm: '' }">
+    <form method="POST" action="{{ route('password.store') }}" class="imm-login-form" data-submit-guard x-data="{
+        pw: '',
+        confirm: '',
+        weakTip: '',
+        min: @js((int) config('ministry.password_min')),
+        get checks() { return [this.pw.length >= this.min, /\p{L}/u.test(this.pw), /\p{N}/u.test(this.pw)]; },
+        get level() { return this.pw === '' ? 0 : Math.max(1, this.checks.filter(Boolean).length); },
+        get tip() {
+            if (this.pw === '') return '';
+            const [long, letter, number] = this.checks;
+            if (! long) return @js(__('terms.password_strength.min', ['min' => config('ministry.password_min')]));
+            if (! letter) return @js(__('terms.password_strength.letter'));
+            if (! number) return @js(__('terms.password_strength.number'));
+            return @js(__('terms.password_strength.good'));
+        },
+        get word() { return [@js(__('auth.strength.weak')), @js(__('auth.strength.weak')), @js(__('auth.strength.medium')), @js(__('auth.strength.strong'))][this.level]; },
+    }">
         @csrf
 
         <!-- Password Reset Token -->
@@ -79,45 +95,18 @@
             required
             autofocus
             x-model="pw"
+            :motion="true"
+            :failed="$errors->has('password')"
+            x-bind:data-level="level"
+            x-on:pw-weak="weakTip = tip"
+            x-on:beforeinput="weakTip = ''"
         >
-            {{-- Strength curve: fills by the site's three password rules (length, a letter, a number); light runs along
-                 the filled part. Styles: "Password strength curve" in resources/css/immersive.css. --}}
-            <div
-                class="imm-pw-strength"
-                x-data="{
-                    min: @js((int) config('ministry.password_min')),
-                    get checks() { return [pw.length >= this.min, /\p{L}/u.test(pw), /\p{N}/u.test(pw)]; },
-                    get level() { return pw === '' ? 0 : Math.max(1, this.checks.filter(Boolean).length); },
-                    get tip() {
-                        if (pw === '') return '';
-                        const [long, letter, number] = this.checks;
-                        if (! long) return @js(__('terms.password_strength.min', ['min' => config('ministry.password_min')]));
-                        if (! letter) return @js(__('terms.password_strength.letter'));
-                        if (! number) return @js(__('terms.password_strength.number'));
-                        return @js(__('terms.password_strength.good'));
-                    },
-                    get word() { return [@js(__('auth.strength.weak')), @js(__('auth.strength.weak')), @js(__('auth.strength.medium')), @js(__('auth.strength.strong'))][this.level]; },
-                }"
-                x-bind:data-level="level"
-                x-bind:style="'--pw-f:' + (pw === '' ? 0 : Math.max(0.08, (Math.min(1, pw.length / min) + checks[1] + checks[2]) / 3))"
-            >
-                <svg viewBox="0 0 320 22" fill="none" aria-hidden="true">
-                    <defs>
-                        <mask id="pw-curve-lit" maskUnits="userSpaceOnUse">
-                            <path class="imm-pw-curve-mask" pathLength="1" d="M4 6 Q160 22 316 6" stroke="#fff" stroke-width="12" stroke-linecap="round" />
-                        </mask>
-                    </defs>
-                    <path class="imm-pw-curve-track" d="M4 6 Q160 22 316 6" stroke-width="3" stroke-linecap="round" />
-                    <path class="imm-pw-curve-fill" pathLength="1" d="M4 6 Q160 22 316 6" stroke-width="3" stroke-linecap="round" />
-                    <g mask="url(#pw-curve-lit)" x-show="level > 0">
-                        <circle class="imm-pw-spark" r="2.2"><animateMotion dur="2.4s" repeatCount="indefinite" path="M4 6 Q160 22 316 6" /></circle>
-                        <circle class="imm-pw-spark" r="1.6"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M4 6 Q160 22 316 6" /></circle>
-                        <circle class="imm-pw-spark" r="1.6"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M4 6 Q160 22 316 6" /></circle>
-                    </g>
-                </svg>
+            {{-- Strength: the motion line under the field takes the colour of the level (immersive.css "Set password
+                 strength"); a weak password on submit slides off it (password-motion.js) and its tip stays here. --}}
+            <div class="imm-pw-strength" x-bind:data-level="level || (weakTip ? 1 : 0)">
                 <p id="pw-strength-text" class="imm-pw-strength-text" aria-live="polite">
-                    <template x-for="line in (level ? [word + ' · ' + tip] : [])" :key="line">
-                        <span><b x-text="word"></b> <span x-text="'· ' + tip"></span></span>
+                    <template x-for="line in (level ? [word + ' · ' + tip] : (weakTip ? [weakTip] : []))" :key="line">
+                        <span><b x-text="level ? word : @js(__('auth.strength.weak'))"></b> <span x-text="'· ' + (level ? tip : weakTip)"></span></span>
                     </template>
                 </p>
             </div>
