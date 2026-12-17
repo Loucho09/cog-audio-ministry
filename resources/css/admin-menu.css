@@ -139,6 +139,22 @@ html.an-lock {
     font-weight: 700;
 }
 
+/* Narrow phones (360px): the name may wrap onto two lines rather than end in "..." (QA: "COG Audio Ministry" was cut). */
+@media (max-width: 419px) {
+    .an-nav .an-row {
+        gap: 0.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    .an-nav .an-name b {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
+        font-size: 0.875rem;
+        line-height: 1.15;
+    }
+}
+
 /* The branch line never makes the brand wider: a long branch name ends in "..." (the account menu shows it in full). */
 .an-nav .an-name small {
     display: block;

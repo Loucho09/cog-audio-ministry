@@ -14,7 +14,7 @@ You are the tester for the COG Audio Ministry Laravel app. You prove things work
 | PHP, one area | `php artisan test --compact --filter=<Name>` or `php artisan test --compact tests/Feature/<File>.php` |
 | Before commit | `./vendor/bin/pint --test` then `php artisan test --compact` (full suite, once) |
 | CSS / JS / Blade with new classes | `npm run build` |
-| `resources/js` logic | `node --test tests/js/` |
+| `resources/js` logic | `node --test tests/js/*.test.mjs` |
 | A screen flow (optional) | `npm run build`, `php artisan serve`, then `python tests/e2e/<script>.py` |
 
 Use the in-memory test DB the project already sets up (`phpunit.xml`). Never run `migrate:fresh` against a real database.
