@@ -170,6 +170,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/phone-push/test', [PhonePushController::class, 'test'])->middleware('throttle:5,1,phone-push-test')->name('phone-push.test');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
+    // Sign-in email change (AccountSecurity::requestEmailChange): the signed link from the new address, and cancel.
+    Route::get('/profile/email/confirm/{user}/{hash}', [ProfileController::class, 'confirmEmail'])->whereNumber('user')->middleware(['signed', 'throttle:6,1'])->name('profile.email.confirm');
+    Route::delete('/profile/email/pending', [ProfileController::class, 'cancelEmailChange'])->middleware('throttle:10,1,email-change')->name('profile.email.cancel');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
     Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.update');
     Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.destroy');
