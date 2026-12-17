@@ -319,9 +319,10 @@ function typedMotion(field, input, box) {
         const width = field.clientWidth;
         const height = field.clientHeight;
         const top = height + 5; // the ticks' line
-        const textTop = next ? next.getBoundingClientRect().top - field.getBoundingClientRect().top : height + 24;
+        const rect = field.getBoundingClientRect();
+        const textTop = next ? next.getBoundingClientRect().top - rect.top : height + 24;
 
-        return { width, height, top, floor: Math.max(top, textTop - 4), x0: 18, x1: width - 18 };
+        return { width, height, top, floor: Math.max(top, textTop - 4), x0: 18, x1: width - 18, screenLeft: rect.left, screenTop: rect.top };
     };
 
     const COUNT = 36;
@@ -351,33 +352,34 @@ function typedMotion(field, input, box) {
         });
     };
 
-    // One 8ms step of the string and the dots.
+    // One 8ms step of the string and the dots. The weak-save throw, like a trampoline: both ends stay put, the
+    // middle sags into a V, the dots drop on and slide into the bottom, then the string snaps back up and throws them
+    // off the page. The V's bottom stops at floor, above the text under the field.
     const step = (g) => {
-        const end = pts[COUNT - 1];
-        pts[0].y = g.top;
-        if (brk) {
-            // The right end drops, swings a little, and comes back up once the dots have left.
-            end.v = (end.v + ((brk.out ? g.top : g.floor) - end.y) * 0.012) * 0.93;
-            end.y = Math.min(Math.max(end.y + end.v, g.top), g.floor);
-        } else {
-            end.y = g.top;
-            end.v = 0;
+        const thrown = brk?.thrown;
+        if (brk && !thrown) {
+            brk.sag = Math.min(brk.sag + 0.012, 1);
         }
-        const drop = end.y - g.top;
-        let moving = Math.abs(end.v);
+        const depth = (g.floor - g.top) * (brk && !thrown ? 1 - (1 - brk.sag) ** 3 : 0);
+        pts[0].y = g.top;
+        pts[COUNT - 1].y = g.top;
+        let moving = 0;
         for (let k = 1; k < COUNT - 1; k += 1) {
             const p = pts[k];
-            const u = k / (COUNT - 1);
             const x = xAt(g, k);
-            let goal = g.top + drop * u + drop * 0.12 * Math.sin(Math.PI * u); // a slight belly, still downhill all the way
+            let goal = g.top + depth * (1 - Math.abs((2 * k) / (COUNT - 1) - 1));
             brk?.beads.forEach((b) => {
                 if (b.phase === 'ride') {
                     goal += 1.4 * Math.exp(-(((b.x - x) / 8) ** 2)); // each dot presses a small dip
                 }
             });
             const neighbours = (pts[k - 1].y + pts[k + 1].y) / 2;
-            p.v = (p.v + (goal - p.y) * 0.035 + (neighbours - p.y) * 0.2) * 0.87;
-            p.y = Math.min(Math.max(p.y + p.v, g.top - 3), g.floor);
+            // Thrown: a stiffer, looser spring for a moment, so the string shoots past its line and settles.
+            const snap = thrown && brk.t - brk.thrownAt < 500;
+            p.v = snap
+                ? (p.v + (goal - p.y) * 0.06 + (neighbours - p.y) * 0.2) * 0.93
+                : (p.v + (goal - p.y) * 0.035 + (neighbours - p.y) * 0.2) * 0.87;
+            p.y = Math.min(Math.max(p.y + p.v, g.top - 12), g.floor);
             moving = Math.max(moving, Math.abs(p.v), Math.abs(goal - p.y));
         }
         if (!brk) {
@@ -385,52 +387,77 @@ function typedMotion(field, input, box) {
         }
 
         brk.t += 8;
-        let ahead = null;
+        const middle = (g.x0 + g.x1) / 2;
+        let riding = 0;
         let alive = 0;
         brk.beads.forEach((b) => {
-            // Front dot (rightmost) first; the ones behind can never pass it.
             if (b.phase === 'wait' && brk.t >= b.at) {
                 b.phase = 'fall';
             }
             if (b.phase === 'fall') {
-                b.vy += 0.055;
-                b.x += 0.15;
+                b.vy += 0.06;
                 b.y += b.vy;
                 const land = ropeY(g, b.x) - DOT_R - 1;
                 if (b.y >= land) {
                     b.y = land;
                     b.phase = 'ride';
-                    b.vx = 0.25;
+                    brk.landed = brk.t;
                 }
             } else if (b.phase === 'ride') {
+                // Gravity along the slope, with friction, so they gather and rest in the bottom.
                 const slope = (ropeY(g, b.x + 3) - ropeY(g, b.x - 3)) / 6;
-                b.vx = Math.min(Math.max(b.vx + 1.1 * slope - 0.003 * b.vx, 0.4), 2.1);
+                b.vx = (b.vx + 1.5 * slope) * 0.96;
                 b.x += b.vx;
-                if (ahead && ahead.phase === 'ride' && b.x > ahead.x - 10) {
-                    b.x = ahead.x - 10;
-                    b.vx = Math.min(b.vx, ahead.vx);
-                }
-                b.y = ropeY(g, b.x) - DOT_R - 1;
-                if (b.x >= g.x1 - 4) {
-                    b.phase = 'off';
-                    b.vy = 0;
-                }
-            } else if (b.phase === 'off') {
-                b.vy += 0.04;
+                riding += 1;
+            } else if (b.phase === 'fly') {
+                b.vy += 0.1;
                 b.x += b.vx;
-                b.y = Math.min(b.y + b.vy, g.floor - DOT_R);
-                b.op = Math.max(b.op - 0.011, 0);
+                b.y += b.vy;
+                b.s = Math.min(b.s + 0.005, 1.6); // a little bigger as they come up, as if closer
+                if (g.screenTop + b.y > window.innerHeight + 20 || brk.t - brk.thrownAt > 4000) {
+                    b.phase = 'gone';
+                }
             }
-            if (b.op > 0) {
+            if (b.phase !== 'gone') {
                 alive += 1;
             }
-            ahead = b;
         });
+
+        // Riding dots never overlap: push close neighbours apart, then back onto the string.
+        const row = brk.beads.filter((b) => b.phase === 'ride').sort((m, n) => m.x - n.x);
+        for (let pass = 0; pass < 2; pass += 1) {
+            for (let i = 0; i + 1 < row.length; i += 1) {
+                const short = 8 - (row[i + 1].x - row[i].x);
+                if (short > 0) {
+                    row[i].x -= short / 2;
+                    row[i + 1].x += short / 2;
+                }
+            }
+        }
+        row.forEach((b) => {
+            b.x = Math.min(Math.max(b.x, g.x0 + 4), g.x1 - 4);
+            b.y = ropeY(g, b.x) - DOT_R - 1;
+        });
+
+        // All on the string and resting a moment: throw them.
+        const settled = riding && riding === brk.beads.length && brk.t - brk.landed > 450;
+        if (!thrown && (settled || brk.t > 3000)) {
+            brk.thrown = true;
+            brk.thrownAt = brk.t;
+            // A fountain: the middle dots go highest, the outer ones fan out wide.
+            const last = Math.max(brk.beads.length - 1, 1);
+            brk.beads.forEach((b, i) => {
+                const side = (2 * i) / last - 1;
+                b.phase = 'fly';
+                b.vy = -(8.6 - 2.2 * side * side + Math.random() * 1.2);
+                b.vx = side * 2.4 + (b.x - middle) * 0.01 + (Math.random() - 0.5) * 0.5;
+            });
+        }
         if (!alive) {
             brk.out = true;
         }
 
-        return 1;
+        return moving;
     };
 
     const draw = (g) => {
@@ -444,13 +471,13 @@ function typedMotion(field, input, box) {
         }
         path.setAttribute('d', `${d} L${g.x1} ${pts[COUNT - 1].y.toFixed(2)}`);
         brk?.beads.forEach((b) => {
-            b.el.style.opacity = String(b.op);
-            b.el.style.transform = `translate(${(b.x - DOT_R).toFixed(1)}px, ${(b.y - DOT_R).toFixed(1)}px)`;
+            b.el.style.opacity = b.phase === 'wait' || b.phase === 'gone' ? '0' : '1';
+            b.el.style.transform = `translate(${(g.screenLeft + b.x).toFixed(1)}px, ${(g.screenTop + b.y).toFixed(1)}px) scale(${b.s})`;
         });
     };
 
     const stopBreak = () => {
-        brk?.beads.forEach((b) => b.el.remove());
+        brk?.sky.remove();
         brk = null;
         field.classList.remove('imm-pw-failing');
     };
@@ -466,10 +493,10 @@ function typedMotion(field, input, box) {
         for (; carry >= 8; carry -= 8) {
             moving = step(g); // fixed 8ms steps: the same motion at 60 or 120 Hz
         }
-        if (brk && brk.out && Math.abs(pts[COUNT - 1].y - g.top) < 0.3 && Math.abs(pts[COUNT - 1].v) < 0.05) {
+        draw(g);
+        if (brk && brk.out && moving < 0.02) {
             stopBreak();
         }
-        draw(g);
         if (!brk && moving < 0.01) {
             frame = 0;
             last = 0;
@@ -525,15 +552,22 @@ function typedMotion(field, input, box) {
         breakOff(count, scroll) {
             stopBreak();
             const g = area();
+            // The thrown dots fly over the whole page, so they live in a fixed layer on the body (clipped to the
+            // window: no scrollbars) and take the field's ink colour with them.
+            const sky = document.createElement('div');
+            sky.className = 'imm-pw-sky';
+            sky.setAttribute('aria-hidden', 'true');
+            sky.style.color = getComputedStyle(field).getPropertyValue('--im-ink');
+            document.body.append(sky);
             const xs = Array.from({ length: count }, (_, i) => slotX(i, scroll)).filter((x) => x > PAD && x < g.width - 54);
-            const beads = xs.reverse().map((x, order) => {
+            const beads = xs.map((x, order) => {
                 const el = document.createElement('span');
-                el.className = 'imm-pw-dot';
-                box.append(el);
+                el.className = 'imm-pw-flyer';
+                sky.append(el);
 
-                return { el, x, y: g.height / 2, vx: 0, vy: 0, op: 1, phase: 'wait', at: 60 + order * 75 };
+                return { el, x, y: g.height / 2, vx: 0, vy: 0, s: 1, phase: 'wait', at: 40 + order * 30 };
             });
-            brk = { t: 0, out: false, beads };
+            brk = { t: 0, sag: 0, landed: 0, thrown: false, thrownAt: 0, out: false, beads, sky };
             field.classList.add('imm-pw-failing');
             go();
         },
