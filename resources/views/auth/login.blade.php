@@ -13,8 +13,13 @@
 {{-- Immersive login (brain/Features/login-immersive.md): the panel content. Wordmark, verse, background and top bar
      come from layouts/guest-immersive. Styles: the "Login page" block in resources/css/immersive.css. --}}
 <x-guest-layout :title="__('Log in')" :description="__('Log in to the COG Audio Ministry member area to see your duties and schedule.')" :immersive="true">
-    <h1 id="page-title" class="imm-login-h1">{{ __('auth.login.heading') }}</h1>
-    <p class="imm-login-lead">{{ __('auth.login.lead') }}</p>
+    <div class="imm-login-head">
+        <span class="imm-login-tile"><x-site.logo /></span>
+        <div>
+            <h1 id="page-title" class="imm-login-h1">{{ __('auth.login.heading') }}</h1>
+            <p class="imm-login-lead">{{ __('auth.login.lead') }}</p>
+        </div>
+    </div>
 
     <!-- Session Status (success alert) -->
     @if (session('status'))
