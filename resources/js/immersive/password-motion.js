@@ -129,6 +129,11 @@ export function initPasswordMotion(field) {
                 return;
             }
             reset();
+            if (typed) {
+                typed.send();
+
+                return;
+            }
             const middle = field.clientWidth / 2;
             dots(input.value.length).forEach((dot) => {
                 dot.style.setProperty('--tx', `${middle - parseFloat(dot.style.left)}px`);
@@ -547,7 +552,145 @@ function typedMotion(field, input, box) {
     layer.addEventListener('animationend', (event) => event.target.classList.remove('imm-pw-new', 'imm-pw-ripple'));
     render();
 
+    // Strong save, while the post is on its way: the form fades, the dots land on a wide smile that curls up into a
+    // circle, and they spin inside it. A pw-saved event on the input (sent only once the server has accepted the
+    // password) turns the dots into a check mark, then the circle grows over the page and detail.go() is called.
+    let stage = null;
+    const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+    const endStage = () => {
+        if (stage) {
+            cancelAnimationFrame(stage.frame);
+            stage.sky.remove();
+            stage.panel.classList.remove('imm-pw-staged');
+            stage = null;
+        }
+    };
+    window.addEventListener('pageshow', (event) => event.persisted && endStage());
+
+    const stageTick = (now) => {
+        const st = stage;
+        const t = now - st.t0;
+        const dt = Math.min(now - (st.last || now), 50);
+        st.last = now;
+        const { L, R, cx, by } = st;
+        const theta = 0.9 + (2 * Math.PI - 0.9) * ease((t - 550) / 900);
+        const k = theta / L;
+        const full = theta > 2 * Math.PI - 0.001;
+        st.spin += full ? (dt * ease((t - 1450) / 500) * L) / 1300 : 0; // spin once the circle is closed
+        const at = (s) => {
+            const phi = k * s;
+            const x = cx + Math.sin(phi) / k;
+            const y = by - (1 - Math.cos(phi)) / k;
+            const d = Math.hypot(cx - x, by - 1 / k - y) || 1;
+
+            return { x, y, ix: x + ((cx - x) / d) * 7, iy: y + ((by - 1 / k - y) / d) * 7 };
+        };
+        let d = '';
+        for (let i = 0; i <= 64; i += 1) {
+            const p = at(-L / 2 + (L * i) / 64);
+            d += `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+        }
+        st.path.setAttribute('d', full ? `${d}Z` : d);
+        st.path.style.opacity = String(ease(t / 300));
+
+        const n = st.beads.length;
+        const done = st.doneAt ? now - st.doneAt : -1;
+        st.beads.forEach((b, j) => {
+            let s = b.s + st.spin;
+            s = ((((s + L / 2) % L) + L) % L) - L / 2;
+            const p = at(s);
+            let x = p.ix;
+            let y = p.iy;
+            const e = ease((t - j * 15) / 550);
+            x = b.x0 + (x - b.x0) * e;
+            y = b.y0 + (y - b.y0) * e;
+            if (done >= 0) {
+                // Along the check: short stroke down-right, long stroke up-right.
+                const u = n > 1 ? j / (n - 1) : 0.5;
+                const a = { x: cx - 0.42 * R, y: by - R };
+                const m = { x: cx - 0.1 * R, y: by - 0.67 * R };
+                const c = { x: cx + 0.45 * R, y: by - 1.3 * R };
+                const q = u < 0.33 ? u / 0.33 : (u - 0.33) / 0.67;
+                const from = u < 0.33 ? a : m;
+                const to = u < 0.33 ? m : c;
+                const f = ease(done / 500);
+                b.cx ??= x;
+                b.cy ??= y;
+                x = b.cx + (from.x + (to.x - from.x) * q - b.cx) * f;
+                y = b.cy + (from.y + (to.y - from.y) * q - b.cy) * f;
+            }
+            b.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            b.el.style.opacity = done > 1100 ? String(1 - ease((done - 1100) / 200)) : '1';
+        });
+
+        if (done > 1100) {
+            // The circle grows over the whole page, filled with the page colour, then the next page opens.
+            const g = ease((done - 1100) / 650);
+            const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(by, innerHeight - by)) + 20;
+            st.path.style.opacity = '0';
+            st.wipe.setAttribute('r', String(R + (far - R) * g));
+            st.wipe.style.opacity = '1';
+            if (g >= 1 && !st.went) {
+                st.went = true;
+                st.go?.();
+            }
+        }
+        if (stage === st && !st.went) {
+            st.frame = requestAnimationFrame(stageTick);
+        }
+    };
+
+    input.addEventListener('pw-saved', (event) => {
+        if (!stage) {
+            event.detail?.go?.();
+
+            return;
+        }
+        stage.go = event.detail?.go;
+        stage.doneAt = performance.now();
+    });
+
     return {
+        send() {
+            endStage();
+            const panel = field.closest('.imm-login-panel') || field.parentElement;
+            const pr = panel.getBoundingClientRect();
+            const fr = field.getBoundingClientRect();
+            const css = getComputedStyle(field);
+            const R = Math.max(30, Math.min(56, (pr.width - 60) / (2 * Math.PI)));
+            const L = 2 * Math.PI * R;
+            const cx = pr.left + pr.width / 2;
+            const by = Math.min(pr.top + pr.height / 2, innerHeight / 2) + R;
+            const sky = document.createElement('div');
+            sky.className = 'imm-pw-sky';
+            sky.setAttribute('aria-hidden', 'true');
+            sky.style.color = css.getPropertyValue('--im-ink');
+            const ring = document.createElementNS(SVG, 'svg');
+            ring.setAttribute('class', 'imm-pw-stage');
+            const wipe = document.createElementNS(SVG, 'circle');
+            wipe.setAttribute('cx', String(cx));
+            wipe.setAttribute('cy', String(by - R));
+            wipe.setAttribute('r', String(R));
+            wipe.style.opacity = '0';
+            const line = document.createElementNS(SVG, 'path');
+            ring.append(wipe, line);
+            sky.append(ring);
+            const all = Array.from({ length: input.value.length }, (_, i) => slotX(i, input.scrollLeft));
+            const xs = all.filter((x) => x > PAD && x < field.clientWidth - 54);
+            const gap = Math.min(9, (L * 0.75) / Math.max(xs.length, 1));
+            const beads = xs.map((x, j) => {
+                const el = document.createElement('span');
+                el.className = 'imm-pw-flyer';
+                sky.append(el);
+
+                return { el, x0: fr.left + x, y0: fr.top + fr.height / 2, s: (j - (xs.length - 1) / 2) * gap };
+            });
+            document.body.append(sky);
+            panel.classList.add('imm-pw-staged');
+            stage = { sky, panel, path: line, wipe, beads, L, R, cx, by, spin: 0, t0: performance.now(), last: 0 };
+            stage.frame = requestAnimationFrame(stageTick);
+        },
+
         // count dots were typed, the input scrolled by scroll; the field is already empty.
         breakOff(count, scroll) {
             stopBreak();
