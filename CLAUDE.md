@@ -5,7 +5,7 @@ Goal: take this project from first commit to a live, maintained production site.
 
 **Current phase:** 7 (Production launch): code complete, `release/v1` ready (2026-12-04; report `brain/Reports/release-v1.md`): main + admin dashboard mix, account settings and admin restyle, plus branded error pages, Laravel security patch, axe fixes, hero perf fix, MySQL 8 migrate check, `LAUNCH-DAY.md`. Owner launch steps pending (follow `LAUNCH-DAY.md`): merge `release/v1` into `main`, server, domain + HTTPS, production `.env`, mail, queue worker, cron, backups, super-admin, phone smoke test, Lighthouse on production. Phase 6 (Equipment, training, reports) done 2026-12-01.
 
-**Stack:** PHP 8.2+, Laravel (latest stable), MySQL 8, Blade, Tailwind CSS, Alpine.js, Filament (admin panel), Spatie Laravel Permission (roles), Laravel Breeze Blade (auth), Pest (tests), Pint, Laravel Mail + queue (notifications), scheduler (reminders), GSAP + Lenis + three.js (homepage motion and 3D hero only). No Livewire/Inertia/React/Vue (outside Filament's internals), no Postgres/Supabase or extra services.
+**Stack:** PHP 8.4.1+, Laravel (latest stable), MySQL 8, Blade, Tailwind CSS, Alpine.js, Filament (admin panel), Spatie Laravel Permission (roles), Laravel Breeze Blade (auth), Pest (tests), Pint, Laravel Mail + queue (notifications), scheduler (reminders), GSAP + Lenis + three.js (homepage motion and 3D hero only). No Livewire/Inertia/React/Vue (outside Filament's internals), no Postgres/Supabase or extra services.
 **Dev environment:** VS Code + Claude Code. Notes live in `brain/` (Obsidian vault).
 
 ## Who it serves
