@@ -3369,3 +3369,116 @@ form[data-login-done] .imm-pw-ring {
 .imm-login-app {
     display: block;
 }
+
+/* ---------- Login card (2026-12-17, owner: "login looks like the video"): a compact card with a logo header, small labels,
+   rounded-rectangle fields, the password line as the field's bottom edge, a solid rounded button and a centred footer.
+   Same theme tokens; scoped to the login form so forgot / reset / set-password keep their look. ---------- */
+.imm-login-panel:has(form[data-login-confirm]) {
+    max-width: 420px;
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: 16px;
+}
+
+.imm-login-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.imm-login-tile {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--im-accent);
+}
+
+.imm-login-tile > * {
+    width: 34px;
+    height: 34px;
+}
+
+.imm-login-head .imm-login-h1 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.imm-login-head .imm-login-lead {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.imm-login-panel:has(form[data-login-confirm]) .imm-login-form {
+    margin-top: 24px;
+    gap: 16px;
+}
+
+.imm-login-panel:has(form[data-login-confirm]) .imm-login-label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.imm-login .imm-login-form[data-login-confirm] .imm-login-input {
+    min-height: 50px;
+    padding: 0 16px;
+    border-radius: 10px;
+}
+
+.imm-login .imm-login-form[data-login-confirm] .imm-login-input.imm-login-input-eye {
+    padding-right: 52px;
+}
+
+.imm-login-form[data-login-confirm] .imm-login-eye {
+    border-radius: 8px;
+}
+
+/* The password line sits on the field's bottom edge, full width, like a strength bar. */
+.imm-login .imm-login-form[data-login-confirm] [data-pw-motion] .imm-login-input {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.imm-login-form[data-login-confirm] .imm-pw-line {
+    left: 0;
+    right: 0;
+    top: calc(100% - 3px);
+    height: 3px;
+    border-radius: 0;
+}
+
+.imm-login-form[data-login-confirm] .imm-login-field[data-pw-motion] {
+    margin-bottom: 26px;
+}
+
+.imm-login-form[data-login-confirm] .imm-login-submit {
+    min-height: 50px;
+    border-radius: 10px;
+    background: var(--im-accent);
+    border-color: var(--im-accent);
+    color: #fff;
+}
+
+html.dark .imm-login-form[data-login-confirm] .imm-login-submit {
+    color: #0b1120;
+}
+
+.imm-login-panel:has(form[data-login-confirm]) .imm-login-foot {
+    margin-top: 18px;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.imm-login-panel:has(form[data-login-confirm]) .imm-login-foot a {
+    color: var(--im-accent-text);
+    text-decoration: none;
+}
+
+.imm-login .imm-login-form[data-login-confirm] .imm-login-input:focus {
+    outline-offset: 0;
+}
