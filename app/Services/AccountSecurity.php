@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\SecurityEvent;
 use App\Models\User;
+use App\Notifications\ConfirmEmailChange;
+use App\Notifications\EmailChanged;
+use App\Notifications\EmailChangeRequested;
 use App\Notifications\RecoveryEmailChanged;
 use App\Notifications\RecoveryEmailRemoved;
 use App\Notifications\VerifyRecoveryEmail;
@@ -22,6 +25,7 @@ use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 /**
@@ -211,6 +215,116 @@ class AccountSecurity
         }
 
         return true;
+    }
+
+    /**
+     * True when $email is another account's sign-in email, or any account's recovery email
+     * ($for's own included), so it cannot become $for's sign-in email. Case-insensitive.
+     */
+    public function emailIsTaken(string $email, ?User $for = null): bool
+    {
+        $needle = mb_strtolower(trim($email));
+
+        return User::query()
+            ->where(fn ($q) => $q->whereRaw('LOWER(recovery_email) = ?', [$needle])
+                ->orWhere(fn ($q) => $q->whereRaw('LOWER(email) = ?', [$needle])
+                    ->when($for !== null, fn ($q) => $q->whereKeyNot($for->id))))
+            ->exists();
+    }
+
+    /**
+     * Saves $email as the pending sign-in email and mails it a signed confirm link. The current
+     * sign-in email keeps working until then, and gets a heads-up now.
+     *
+     * @throws ValidationException when the address is taken (emailIsTaken)
+     * @throws ThrottleRequestsException over 5 emails an hour
+     */
+    public function requestEmailChange(User $user, string $newEmail): void
+    {
+        $newEmail = trim($newEmail);
+
+        if ($this->emailIsTaken($newEmail, $user)) {
+            throw ValidationException::withMessages(['email' => __('security.email_change.taken')]);
+        }
+
+        $hourKey = 'email-change-hour:'.$user->id;
+        if ($this->limiter->hit($hourKey, 3600) > 5) {
+            throw $this->throttled($this->limiter->availableIn($hourKey));
+        }
+
+        $user->forceFill(['pending_email' => $newEmail])->save();
+
+        $url = URL::temporarySignedRoute('profile.email.confirm', now()->addMinutes(self::LINK_MINUTES), [
+            'user' => $user->id,
+            'hash' => sha1($newEmail),
+        ]);
+
+        $this->notifications->send($this->recipient($newEmail), new ConfirmEmailChange($url, $user->name));
+        $this->notifications->send($this->recipient($user->email), new EmailChangeRequested($user->name, MaskedEmail::mask($newEmail)));
+        $this->log($user, 'email.change_requested', ['email' => MaskedEmail::mask($newEmail)]);
+    }
+
+    /**
+     * Makes the pending email the sign-in email when $hash matches it (single use). The link
+     * signature and expiry are checked by the route's `signed` middleware, the account by the controller.
+     */
+    public function confirmEmailChange(User $user, string $hash): bool
+    {
+        try {
+            $result = DB::transaction(function () use ($user, $hash): ?array {
+                // Lock this account's row so two clicks (or two tabs) cannot both confirm.
+                $locked = User::query()->lockForUpdate()->find($user->id);
+                $pending = $locked?->pending_email;
+
+                if ($locked === null || blank($pending) || ! hash_equals(sha1($pending), $hash)) {
+                    return null;
+                }
+
+                // Taken meanwhile (another sign-in email, or someone's recovery email): refuse.
+                if ($this->emailIsTaken($pending, $locked)) {
+                    $locked->forceFill(['pending_email' => null])->save();
+
+                    return null;
+                }
+
+                $old = $locked->email;
+
+                // email_verified_at is left as it is, so the account does not look "not activated".
+                $locked->forceFill(['email' => $pending, 'pending_email' => null])->save();
+
+                return ['old' => $old, 'new' => $pending];
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Lost a race with another account for the same address: drop the pending email, no error page.
+            $user->forceFill(['pending_email' => null])->save();
+
+            return false;
+        }
+
+        $user->refresh();
+
+        if ($result === null) {
+            return false;
+        }
+
+        $this->notifications->send($this->recipient($result['old']), new EmailChanged($user->name, MaskedEmail::mask($result['new'])));
+        $this->log($user, 'email.changed', [
+            'from' => MaskedEmail::mask($result['old']),
+            'to' => MaskedEmail::mask($result['new']),
+        ]);
+
+        return true;
+    }
+
+    /** Drops the pending sign-in email; the old confirm link stops working. */
+    public function cancelEmailChange(User $user): void
+    {
+        if (blank($user->pending_email)) {
+            return;
+        }
+
+        $user->forceFill(['pending_email' => null])->save();
+        $this->log($user, 'email.change_cancelled');
     }
 
     /**

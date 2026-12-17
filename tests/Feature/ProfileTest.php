@@ -4,6 +4,7 @@ use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -16,7 +17,9 @@ test('profile page is displayed', function () {
 });
 
 test('profile information can be updated', function () {
+    Notification::fake();
     $user = User::factory()->create();
+    $oldEmail = $user->email;
 
     $response = $this
         ->actingAs($user)
@@ -32,9 +35,11 @@ test('profile information can be updated', function () {
 
     $user->refresh();
 
+    // The name saves at once; the new email waits for its confirm link (EmailChangeTest).
     $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    $this->assertSame($oldEmail, $user->email);
+    $this->assertSame('test@example.com', $user->pending_email);
+    $this->assertNotNull($user->email_verified_at);
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
