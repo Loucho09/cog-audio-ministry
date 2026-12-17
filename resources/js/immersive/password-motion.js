@@ -6,7 +6,7 @@
  *   loose string: its left end lifts and the string drapes in a curve, the dots slowly slide down it (pressing small
  *   dips as they pass) and fade at the right end. The string never goes below its resting line, so it never touches
  *   the text under the field. The field stays empty.
- * - Set password typing: see typedMotion below.
+ * - Set password (typing, the string line and the weak-save break): see typedMotion below; the slide above is login only.
  * Only decoration: the real input, the form and the submit are untouched. Reduced motion: the line only.
  * Phones: the on-screen keyboard must not hide the line. The page scrolls just enough to show it, and the
  * wrong-password slide waits until the keyboard has settled and the field is in view.
@@ -95,6 +95,9 @@ export function initPasswordMotion(field) {
     // Back/forward cache: the page comes back as it was left, so drop the ring.
     window.addEventListener('pageshow', (event) => event.persisted && reset());
 
+    // Set password: drawn dots and the string line (typedMotion below).
+    const typed = input.hasAttribute('data-level') && !reduced() ? typedMotion(field, input, box) : null;
+
     // Set password: the page marks the strength on the input (data-level 0-3, Alpine). Below 3 the post would fail the
     // same rules on the server, so it stays here: the dots slide off the red line, the field empties, the tip stays.
     // Registered before the sending motion, which skips a prevented submit; submit-guard skips it too.
@@ -104,13 +107,15 @@ export function initPasswordMotion(field) {
                 return;
             }
             event.preventDefault();
+            const count = input.value.length;
+            const scroll = input.scrollLeft;
             input.dispatchEvent(new CustomEvent('pw-weak'));
             input.value = '';
             input.dispatchEvent(new Event('input', { bubbles: true }));
             field.classList.add('imm-pw-bad');
             input.focus();
             if (!reduced()) {
-                playWhenSeen(hiddenBy, reveal, slideOff);
+                playWhenSeen(hiddenBy, reveal, typed ? () => typed.breakOff(count, scroll) : slideOff);
             }
         });
     }
@@ -141,11 +146,7 @@ export function initPasswordMotion(field) {
             return;
         }
         // Skipped if they already started typing the password again.
-        playWhenSeen(hiddenBy, reveal, () => input.value === '' && slideOff());
-    }
-
-    if (input.hasAttribute('data-level') && !reduced()) {
-        typedMotion(field, input, floorY);
+        playWhenSeen(hiddenBy, reveal, () => input.value === '' && (typed ? typed.breakOff(10, 0) : slideOff()));
     }
 
     let frame = 0;
@@ -263,12 +264,14 @@ export function initPasswordMotion(field) {
     }
 }
 
-// Set password typing (data-level fields): the browser's own dots are hidden and drawn ones sit exactly where they
-// were, so the caret and selection stay right. A new character shows for a moment, shrinks to a small dot, then grows
-// into a full one. While typing, the line under the field is a soft curve: its ends rise to the field's bottom edge while a
-// rule is missing, it pulls straight once all pass, and each key plucks it a little. It never goes below the resting
-// line. Showing the password, or reduced motion, leaves the browser's own text.
-function typedMotion(field, input, floorY) {
+// Set password (data-level fields), after the reference video. The browser's own dots are hidden and drawn ones sit
+// exactly where they were (the caret and selection stay right); a new dot pops in and the dots before it ripple.
+// The field's bottom edge is a string: held at both ends, it sags with the weight of a weak password, a little more
+// with each key, and pulls straight (blue) once the password is strong. Weak save (breakOff): the right end drops, the
+// dots fall out of the field one by one, land on the string and slide down it under gravity, pressing small dips,
+// then fall off the end and fade. The string never goes below its area, which ends 4px above the text under the field.
+// Showing the password, or reduced motion, leaves the browser's own text and line.
+function typedMotion(field, input, box) {
     field.classList.add('imm-pw-own');
     const layer = document.createElement('span');
     layer.className = 'imm-pw-typed';
@@ -293,17 +296,189 @@ function typedMotion(field, input, floorY) {
     probe.value = 'x'.repeat(40);
     const gap = (probe.scrollWidth - w20) / 20 || 9;
     probe.remove();
+    const PAD = 19; // the input's left padding plus its border
+    const slotX = (i, scroll) => PAD + (i + 0.5) * gap - scroll;
 
     const place = () => {
         [...layer.children].forEach((slot, i) => {
-            slot.style.left = `${((i + 0.5) * gap - input.scrollLeft).toFixed(1)}px`;
+            slot.style.left = `${(slotX(i, input.scrollLeft) - PAD).toFixed(1)}px`;
         });
     };
 
+    // The string's area: from the field's bottom edge down to 4px above the first text under the field.
+    const area = () => {
+        let next = field.nextElementSibling;
+        while (next && next.getBoundingClientRect().height === 0) {
+            next = next.nextElementSibling;
+        }
+        const width = field.clientWidth;
+        const height = field.clientHeight;
+        const top = height - 0.5;
+        const textTop = next ? next.getBoundingClientRect().top - field.getBoundingClientRect().top : height + 24;
+
+        return { width, height, top, floor: Math.max(top, textTop - 4), x0: 18, x1: width - 18 };
+    };
+
+    const COUNT = 36;
+    const pts = Array.from({ length: COUNT }, () => ({ y: -1, v: 0 }));
+    const xAt = (g, k) => g.x0 + ((g.x1 - g.x0) * k) / (COUNT - 1);
+    const ropeY = (g, x) => {
+        const k = Math.min(Math.max(((x - g.x0) / (g.x1 - g.x0)) * (COUNT - 1), 0), COUNT - 1.001);
+        const i = Math.floor(k);
+
+        return pts[i].y + (pts[i + 1].y - pts[i].y) * (k - i);
+    };
+
+    let brk = null; // the weak-save break while it plays
+    let frame = 0;
+    let last = 0;
     let shown = 0;
+
+    const weight = () => {
+        const n = input.value.length;
+
+        return n === 0 || input.dataset.level === '3' ? 0 : Math.min(n / 12, 1);
+    };
+
+    // One 8ms step of the string and the dots.
+    const step = (g) => {
+        const room = g.floor - g.top;
+        const sag = room * 0.7 * weight();
+        const end = pts[COUNT - 1];
+        pts[0].y = g.top;
+        if (brk) {
+            // The right end drops, swings a little, and comes back up once the dots have left.
+            end.v = (end.v + ((brk.out ? g.top : g.floor) - end.y) * 0.012) * 0.93;
+            end.y = Math.min(Math.max(end.y + end.v, g.top), g.floor);
+        } else {
+            end.y = g.top;
+            end.v = 0;
+        }
+        const drop = end.y - g.top;
+        let moving = Math.abs(end.v);
+        for (let k = 1; k < COUNT - 1; k += 1) {
+            const p = pts[k];
+            const u = k / (COUNT - 1);
+            const x = xAt(g, k);
+            let goal = g.top + drop * u + (drop * 0.12 + sag) * Math.sin(Math.PI * u); // a slight belly, still downhill all the way
+            brk?.beads.forEach((b) => {
+                if (b.phase === 'ride') {
+                    goal += 1.4 * Math.exp(-(((b.x - x) / 8) ** 2)); // each dot presses a small dip
+                }
+            });
+            const neighbours = (pts[k - 1].y + pts[k + 1].y) / 2;
+            p.v = (p.v + (goal - p.y) * 0.035 + (neighbours - p.y) * 0.2) * 0.87;
+            p.y = Math.min(Math.max(p.y + p.v, g.top - 3), g.floor);
+            moving = Math.max(moving, Math.abs(p.v), Math.abs(goal - p.y));
+        }
+        if (!brk) {
+            return moving;
+        }
+
+        brk.t += 8;
+        let ahead = null;
+        let alive = 0;
+        brk.beads.forEach((b) => {
+            // Front dot (rightmost) first; the ones behind can never pass it.
+            if (b.phase === 'wait' && brk.t >= b.at) {
+                b.phase = 'fall';
+            }
+            if (b.phase === 'fall') {
+                b.vy += 0.055;
+                b.x += 0.15;
+                b.y += b.vy;
+                const land = ropeY(g, b.x) - DOT_R - 1;
+                if (b.y >= land) {
+                    b.y = land;
+                    b.phase = 'ride';
+                    b.vx = 0.25;
+                }
+            } else if (b.phase === 'ride') {
+                const slope = (ropeY(g, b.x + 3) - ropeY(g, b.x - 3)) / 6;
+                b.vx = Math.min(Math.max(b.vx + 0.3 * slope - 0.003 * b.vx, 0.2), 2.1);
+                b.x += b.vx;
+                if (ahead && ahead.phase === 'ride' && b.x > ahead.x - 10) {
+                    b.x = ahead.x - 10;
+                    b.vx = Math.min(b.vx, ahead.vx);
+                }
+                b.y = ropeY(g, b.x) - DOT_R - 1;
+                if (b.x >= g.x1 - 4) {
+                    b.phase = 'off';
+                    b.vy = 0;
+                }
+            } else if (b.phase === 'off') {
+                b.vy += 0.04;
+                b.x += b.vx;
+                b.y = Math.min(b.y + b.vy, g.floor - DOT_R);
+                b.op = Math.max(b.op - 0.011, 0);
+            }
+            if (b.op > 0) {
+                alive += 1;
+            }
+            ahead = b;
+        });
+        if (!alive) {
+            brk.out = true;
+        }
+
+        return 1;
+    };
+
+    const draw = (g) => {
+        svg.setAttribute('width', String(g.width));
+        svg.setAttribute('height', String(g.floor + 4));
+        let d = `M${g.x0} ${pts[0].y.toFixed(2)}`;
+        for (let k = 1; k < COUNT - 1; k += 1) {
+            const xm = (xAt(g, k) + xAt(g, k + 1)) / 2;
+            const ym = (pts[k].y + pts[k + 1].y) / 2;
+            d += ` Q${xAt(g, k).toFixed(1)} ${pts[k].y.toFixed(2)} ${xm.toFixed(1)} ${ym.toFixed(2)}`;
+        }
+        path.setAttribute('d', `${d} L${g.x1} ${pts[COUNT - 1].y.toFixed(2)}`);
+        brk?.beads.forEach((b) => {
+            b.el.style.opacity = String(b.op);
+            b.el.style.transform = `translate(${(b.x - DOT_R).toFixed(1)}px, ${(b.y - DOT_R).toFixed(1)}px)`;
+        });
+    };
+
+    const stopBreak = () => {
+        brk?.beads.forEach((b) => b.el.remove());
+        brk = null;
+        field.classList.remove('imm-pw-failing');
+    };
+
+    const tick = (now) => {
+        const g = area();
+        if (pts[0].y < 0) {
+            pts.forEach((p) => (p.y = g.top));
+        }
+        let carry = Math.min(now - (last || now), 50);
+        last = now;
+        let moving = 1;
+        for (; carry >= 8; carry -= 8) {
+            moving = step(g); // fixed 8ms steps: the same motion at 60 or 120 Hz
+        }
+        if (brk && brk.out && Math.abs(pts[COUNT - 1].y - g.top) < 0.3 && Math.abs(pts[COUNT - 1].v) < 0.05) {
+            stopBreak();
+        }
+        draw(g);
+        if (!brk && moving < 0.01) {
+            frame = 0;
+            last = 0;
+
+            return;
+        }
+        frame = requestAnimationFrame(tick);
+    };
+    const go = () => {
+        frame ||= requestAnimationFrame(tick);
+    };
+
     const render = () => {
         const n = input.value.length;
         const typedOne = n === shown + 1 && input.selectionStart === n;
+        if (brk && n > 0) {
+            stopBreak(); // typing again ends the break at once
+        }
         while (layer.children.length > n) {
             layer.lastChild.remove();
         }
@@ -313,70 +488,57 @@ function typedMotion(field, input, floorY) {
             layer.append(slot);
         }
         if (typedOne) {
-            const slot = layer.lastChild;
-            slot.dataset.ch = input.value[n - 1];
-            slot.classList.add('imm-pw-new');
-            // The plain character only lives in the page while it shows.
-            slot.addEventListener('animationend', () => {
-                slot.classList.remove('imm-pw-new');
-                delete slot.dataset.ch;
-            }, { once: true });
+            const slots = [...layer.children];
+            slots.forEach((slot, i) => {
+                slot.classList.remove('imm-pw-new', 'imm-pw-ripple');
+                void slot.offsetWidth; // restart the animation
+                slot.style.setProperty('--d', String(n - 1 - i));
+                slot.classList.add(i === n - 1 ? 'imm-pw-new' : 'imm-pw-ripple');
+            });
+            // The new dot's weight plucks the string where it sits.
+            const g = area();
+            const x = Math.min(slotX(n - 1, input.scrollLeft), g.x1);
+            pts.forEach((p, k) => {
+                if (k > 0 && k < COUNT - 1) {
+                    p.v += 0.9 * weight() * Math.exp(-(((xAt(g, k) - x) / 40) ** 2));
+                }
+            });
         }
         shown = n;
         place();
         field.classList.toggle('imm-pw-curving', n > 0);
-        if (typedOne) {
-            speed += 0.06; // pluck
-        }
-        bendTo();
+        go();
     };
-
-    // The curve: bend 0 = straight on the resting line, 1 = ends lifted to the field's bottom edge.
-    let bend = 0;
-    let speed = 0;
-    let frame = 0;
-    let last = 0;
-    const draw = () => {
-        const width = field.clientWidth;
-        const rest = floorY();
-        const lift = Math.max(rest - field.clientHeight, 0) * bend; // the ends reach up to the field's bottom edge
-        svg.setAttribute('width', String(width));
-        svg.setAttribute('height', String(rest + 4));
-        // Quadratic with its middle on the resting line: (end + 2 * control + end) / 4 = rest.
-        path.setAttribute('d', `M18 ${(rest - lift).toFixed(2)} Q${width / 2} ${(rest + lift).toFixed(2)} ${width - 18} ${(rest - lift).toFixed(2)}`);
-    };
-    const target = () => (input.value !== '' && input.dataset.level !== '3' ? 1 : 0);
-    const tick = (now) => {
-        let carry = Math.min(now - (last || now), 50);
-        last = now;
-        for (; carry >= 8; carry -= 8) {
-            speed = (speed + (target() - bend) * 0.03) * 0.88; // fixed 8ms steps; damped, a small overshoot
-            bend += speed;
-        }
-        bend = Math.max(bend, 0); // never below the resting line
-        draw();
-        const still = Math.abs(target() - bend) < 0.002 && Math.abs(speed) < 0.002;
-        frame = still ? 0 : requestAnimationFrame(tick);
-        if (still) {
-            bend = target();
-            last = 0;
-            draw();
-        }
-    };
-    function bendTo() {
-        frame ||= requestAnimationFrame(tick);
-    }
 
     input.addEventListener('input', render);
     ['scroll', 'keyup', 'click', 'focus', 'select'].forEach((type) => input.addEventListener(type, place));
     window.addEventListener('resize', () => {
         place();
-        draw();
+        go();
     });
     // Alpine sets the level just after the input event.
-    new MutationObserver(bendTo).observe(input, { attributes: true, attributeFilter: ['data-level'] });
+    new MutationObserver(go).observe(input, { attributes: true, attributeFilter: ['data-level'] });
+    layer.addEventListener('animationend', (event) => event.target.classList.remove('imm-pw-new', 'imm-pw-ripple'));
     render();
-    draw();
+
+    return {
+        // count dots were typed, the input scrolled by scroll; the field is already empty.
+        breakOff(count, scroll) {
+            stopBreak();
+            const g = area();
+            const xs = Array.from({ length: count }, (_, i) => slotX(i, scroll)).filter((x) => x > PAD && x < g.width - 54);
+            const beads = xs.reverse().map((x, order) => {
+                const el = document.createElement('span');
+                el.className = 'imm-pw-dot';
+                box.append(el);
+
+                return { el, x, y: g.height / 2, vx: 0, vy: 0, op: 1, phase: 'wait', at: 60 + order * 75 };
+            });
+            brk = { t: 0, out: false, beads };
+            field.classList.add('imm-pw-failing');
+            go();
+        },
+    };
 }
 
 // Run play once the page stops moving (an autofocused field opens the phone keyboard just after load)

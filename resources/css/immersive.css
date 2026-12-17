@@ -2963,7 +2963,13 @@ form[data-login-done] .imm-pw-ring {
 }
 
 /* Set password typing (password-motion.js typedMotion): drawn dots replace the browser's own (same places, the real
-   caret stays), a new character shrinks into a dot, and a curve replaces the line while there is text. */
+   caret stays); a new dot pops in and the ones before it ripple. The field's bottom edge becomes a string (SVG) that
+   sags with a weak password and carries the dots off after a weak save. The field keeps extra room under it for the
+   string, so it never reaches the text below. */
+.imm-login-field:has(.imm-login-input[data-level]) {
+    margin-bottom: 22px;
+}
+
 .imm-pw-own .imm-login-input[type='password'] {
     color: transparent;
     -webkit-text-fill-color: transparent;
@@ -3004,33 +3010,27 @@ form[data-login-done] .imm-pw-ring {
     background: var(--im-ink);
 }
 
-.imm-pw-new::before {
-    content: attr(data-ch);
-    position: absolute;
-    left: 0;
-    top: 0;
-    font-size: 16px;
-    line-height: 1;
-    white-space: pre;
-    color: var(--im-ink);
-    transform: translate(-50%, -55%);
-    animation: imm-pw-char-out 0.6s ease-in both;
-}
-
 .imm-pw-new::after {
-    animation: imm-pw-dot-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: imm-pw-pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-@keyframes imm-pw-char-out {
-    0%, 35% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
-    70%, 100% { opacity: 0; transform: translate(-50%, -55%) scale(0.35); }
+.imm-pw-ripple::after {
+    animation: imm-pw-ripple 0.45s ease-in-out both;
+    animation-delay: calc(var(--d) * 22ms);
 }
 
-/* character, then a small muted dot, then the full dot */
-@keyframes imm-pw-dot-in {
-    0%, 45% { transform: scale(0); background: var(--im-muted); }
-    70% { transform: scale(0.5); background: var(--im-muted); }
-    100% { transform: scale(1); background: var(--im-ink); }
+@keyframes imm-pw-pop {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+
+@keyframes imm-pw-ripple {
+    0%, 100% { transform: none; }
+    50% { transform: translateY(-5px); }
+}
+
+.imm-pw-own .imm-pw-line {
+    display: none;
 }
 
 .imm-pw-curve {
@@ -3048,19 +3048,13 @@ form[data-login-done] .imm-pw-ring {
     stroke: var(--pw-c, var(--im-accent));
     stroke-width: 2;
     stroke-linecap: round;
+    stroke-linejoin: round;
     transition: stroke 0.3s;
 }
 
-.imm-pw-curving .imm-pw-curve {
-    opacity: 1;
-}
-
-.imm-pw-curving .imm-pw-line {
-    opacity: 0;
-}
-
+.imm-pw-curving .imm-pw-curve,
 .imm-pw-failing .imm-pw-curve {
-    display: none;
+    opacity: 1;
 }
 
 /* After a weak submit the field is empty (level 0) but stays red until they type again. */
