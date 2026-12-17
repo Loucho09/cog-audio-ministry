@@ -92,12 +92,13 @@
 .al-btn:active {
     transform: scale(0.97);
 }
-.al-btn-main {
+/* Two classes, so the menu's link reset (.cog-admin-home a: color inherit, filament/admin-home.css) can't turn the words navy on navy. */
+.al-btn.al-btn-main {
     color: rgb(var(--color-surface));
     background: rgb(var(--color-text));
     border-color: rgb(var(--color-text));
 }
-.al-btn-main:hover {
+.al-btn.al-btn-main:hover {
     background: rgb(var(--color-text) / 0.9);
 }
 .al-progress {
