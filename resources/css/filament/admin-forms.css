@@ -170,6 +170,11 @@ input.fi-input[type='datetime-local'] {
     .fi-page.fi-resource-announcements .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
         position: static;
     }
+
+    /* Add user: three buttons make a tall band that covered the Email field at 360px (QA), so they sit under the form instead. */
+    .fi-page.fi-resource-users.fi-resource-create-record-page .fi-sc-form > .fi-grid:last-child:has(.fi-sc-actions) {
+        position: static;
+    }
 }
 
 /* Delete in the edit header: outline red (DeleteAction is ->outlined() in AdminPanelProvider::boot), never filled. */

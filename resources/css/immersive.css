@@ -3171,10 +3171,28 @@ form[data-login-done] .imm-pw-ring {
 
 .imm-app-steps {
     margin-top: 12px;
-    padding-left: 22px;
-    list-style: decimal;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: imm-app-step;
     font-size: 15px;
     color: var(--im-ink);
+}
+
+/* Own numbers ("1."), not the list marker: some phones drew the marker as "1 ." (QA L15). The <ol> has role="list" so
+   Safari still reads it as a list without the marker. */
+.imm-app-steps li {
+    position: relative;
+    padding-left: 22px;
+    counter-increment: imm-app-step;
+}
+
+.imm-app-steps li::before {
+    content: counter(imm-app-step) ".";
+    position: absolute;
+    left: 0;
+    letter-spacing: normal;
+    word-spacing: normal;
+    font-variant-numeric: tabular-nums;
 }
 
 .imm-app-steps li + li {
