@@ -96,3 +96,38 @@ test('set password page shows the strength curve on the new password only', func
 
     expect(substr_count($html, 'class="imm-pw-strength"'))->toBe(1);
 });
+
+test('set password page turns on the password motion for the new password only', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $html = $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+        ->assertOk()
+        ->assertSee('x-bind:data-level="level"', false)
+        ->assertDontSee('data-pw-failed', false)
+        ->getContent();
+
+    expect(substr_count($html, 'data-pw-motion'))->toBe(1)
+        ->and(substr_count($html, 'class="imm-pw-line" aria-hidden="true"'))->toBe(1);
+});
+
+test('a rejected new password plays the slide-off and still keeps the form fields', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $this->from(route('password.reset', ['token' => $token, 'email' => $user->email]))
+        ->post(route('password.store'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'short',
+            'password_confirmation' => 'short',
+        ])
+        ->assertSessionHasErrors('password');
+
+    $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+        ->assertOk()
+        ->assertSee('data-pw-failed', false)
+        ->assertSee('name="password"', false)
+        ->assertSee('name="password_confirmation"', false)
+        ->assertSee('name="token"', false);
+});

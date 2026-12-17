@@ -77,6 +77,26 @@ export function initPasswordMotion(field) {
     // Back/forward cache: the page comes back as it was left, so drop the ring.
     window.addEventListener('pageshow', (event) => event.persisted && reset());
 
+    // Set password: the page marks the strength on the input (data-level 0-3, Alpine). Below 3 the post would fail the
+    // same rules on the server, so it stays here: the dots slide off the red line, the field empties, the tip stays.
+    // Registered before the sending motion, which skips a prevented submit; submit-guard skips it too.
+    if (input.hasAttribute('data-level')) {
+        input.form?.addEventListener('submit', (event) => {
+            if (input.dataset.level === '3') {
+                return;
+            }
+            event.preventDefault();
+            input.dispatchEvent(new CustomEvent('pw-weak'));
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            field.classList.add('imm-pw-bad');
+            input.focus();
+            if (!reduced()) {
+                playWhenSeen(hiddenBy, reveal, slideOff);
+            }
+        });
+    }
+
     input.form?.addEventListener('submit', (event) => {
         // After the other submit handlers: a blocked (double) submit or an empty field gets no motion.
         setTimeout(() => {
@@ -106,7 +126,13 @@ export function initPasswordMotion(field) {
         playWhenSeen(hiddenBy, reveal, () => input.value === '' && slideOff());
     }
 
+    let slideTimer;
     function slideOff() {
+        // A second weak submit restarts the slide.
+        clearTimeout(slideTimer);
+        field.classList.remove('imm-pw-failing');
+        box.replaceChildren();
+        void field.offsetWidth;
         const height = field.clientHeight;
         const end = field.clientWidth - 18;
         const lineTop = height + 6;
@@ -119,7 +145,7 @@ export function initPasswordMotion(field) {
             dot.style.setProperty('--dy', `${dx * TILT}px`); // added to the drop, so this is the slope only
         });
         field.classList.add('imm-pw-failing');
-        setTimeout(() => {
+        slideTimer = setTimeout(() => {
             field.classList.remove('imm-pw-failing');
             box.replaceChildren();
         }, 2000);

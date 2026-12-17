@@ -2939,41 +2939,47 @@ form[data-login-done] .imm-pw-ring {
 }
 
 .imm-pw-strength[data-level='2'] {
-    --pw-c: color-mix(in srgb, var(--im-accent) 55%, var(--im-live));
+    --pw-c: var(--im-live);
 }
 
 .imm-pw-strength[data-level='3'] {
     --pw-c: var(--im-accent);
 }
 
-.imm-pw-strength svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
+/* Set password strength (reset-password): the motion line under the field and the input border take the level's
+   colour: red while a rule is missing (a red-blue mix reads muddy), blue once all pass; focus adds a soft ring in the same colour. */
+.imm-login-field:has(.imm-login-input[data-level]) .imm-pw-line::after {
+    background: var(--pw-c, var(--im-accent));
 }
 
-.imm-pw-curve-track {
-    stroke: var(--im-line);
+.imm-login-field:has(.imm-login-input[data-level='1']),
+.imm-login-field:has(.imm-login-input[data-level='2']) {
+    --pw-c: var(--im-live);
 }
 
-.imm-pw-curve-fill,
-.imm-pw-curve-mask {
-    stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--pw-f, 0));
-    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+.imm-login-field:has(.imm-login-input[data-level='3']) {
+    --pw-c: var(--im-accent);
 }
 
-.imm-pw-curve-fill {
-    stroke: var(--pw-c);
-    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
-    filter: drop-shadow(0 0 3px var(--pw-c));
+.imm-login .imm-login-input[data-level]:not([data-level='0']) {
+    border-color: color-mix(in srgb, var(--pw-c) 70%, transparent);
+    transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.imm-pw-spark {
-    fill: var(--pw-c);
-    filter: drop-shadow(0 0 3px var(--pw-c));
-    transition: fill 0.3s;
+.imm-login .imm-login-input[data-level]:not([data-level='0']):focus {
+    border-color: var(--pw-c);
+    outline-color: var(--pw-c);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--pw-c) 14%, transparent);
+}
+
+/* After a weak submit the field is empty (level 0) but stays red until they type again. */
+.imm-login-field.imm-pw-bad {
+    --pw-c: var(--im-live);
+}
+
+.imm-login .imm-pw-bad .imm-login-input[data-level] {
+    border-color: var(--im-live);
+    outline-color: var(--im-live);
 }
 
 .imm-pw-strength-text {
@@ -3010,12 +3016,6 @@ form[data-login-done] .imm-pw-ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .imm-pw-spark {
-        display: none;
-    }
-
-    .imm-pw-curve-fill,
-    .imm-pw-curve-mask,
     .imm-login .imm-login-input,
     .imm-login-submit {
         transition: none;
