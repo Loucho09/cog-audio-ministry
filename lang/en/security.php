@@ -42,7 +42,7 @@ return [
         'skipped' => 'Skipped for now. You can add a recovery email anytime in Settings.',
         'inbox_heading' => 'Check your inbox',
         'inbox_intro' => 'We sent a confirm link to :email. Open it within :minutes minutes.',
-        'inbox_spam' => 'Not there? Check your spam folder, or send it again.',
+        'inbox_spam' => 'Not there? Check your spam folder, or send it again. Still nothing after a few minutes? The address may already be used by another account, so try a different one.',
         'resend' => 'Send the link again',
         'resend_wait' => 'You can send it again in :seconds seconds.',
         'resent' => 'Sent. Check your inbox.',

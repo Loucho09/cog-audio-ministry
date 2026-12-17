@@ -108,6 +108,10 @@ return [
     // limit (JoinApplicationController). Empty or 0 uses the default.
     'join_ack_daily_limit' => ((int) env('JOIN_ACK_DAILY_LIMIT')) > 0 ? (int) env('JOIN_ACK_DAILY_LIMIT') : 30,
 
+    // Join form: most applicant emails a day from one IP address. Without TRUSTED_PROXIES every visitor shares the
+    // proxy's address, and a sign-up drive on church wifi shares one too, so raise it for those days. Empty or 0 uses the default.
+    'join_ack_per_ip' => ((int) env('JOIN_ACK_PER_IP')) > 0 ? (int) env('JOIN_ACK_PER_IP') : 5,
+
     // Join form: the branch label to show for a branch slug (others use the branch name).
     'join_branch_labels' => ['dasma' => 'Dasma · Marilag'],
 

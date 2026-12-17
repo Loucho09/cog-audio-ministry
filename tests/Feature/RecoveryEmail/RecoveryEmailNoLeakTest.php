@@ -31,7 +31,7 @@ it('gives the same answer for a taken and a free address, and mails only the fre
     $freePage = $this->get(route('settings.edit'))->assertOk()->getContent();
 
     // Same page apart from the address itself (and the form's token).
-    $clean = fn (string $html, string $email) => preg_replace('/name="_token" value="[^"]*"|content="[^"]*"/', '', str_replace([$email, MaskedEmail::mask($email)], 'ADDRESS', $html));
+    $clean = fn (string $html, string $email) => preg_replace('/name="_token" value="[^"]*"|name="csrf-token" content="[^"]*"/', '', str_replace([$email, MaskedEmail::mask($email)], 'ADDRESS', $html));
     expect($clean($takenPage, 'member@example.org'))->toBe($clean($freePage, 'free@example.org'));
 
     Notification::assertSentOnDemandTimes(VerifyRecoveryEmail::class, 1);
@@ -48,4 +48,21 @@ it('sends nothing on resend for a taken address, and the link can never confirm 
     Notification::assertNothingSent();
     expect(app(AccountSecurity::class)->verify($user, sha1('their-recovery@example.org')))->toBeFalse()
         ->and($user->fresh()->recovery_email)->not->toBe('their-recovery@example.org');
+});
+
+it('shows the same setup inbox page for a taken and a free address', function () {
+    User::factory()->create(['email' => 'member@example.org']);
+    $pages = [];
+
+    foreach (['member@example.org', 'free@example.org'] as $address) {
+        $user = User::factory()->withoutRecoveryEmail()->create(['email' => 'me'.count($pages).'@other.test']);
+        $this->actingAs($user)->post(route('security.setup.recovery'), ['recovery_email' => $address, 'current_password' => 'password'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('security.setup'));
+        $html = $this->get(route('security.setup'))->assertOk()->getContent();
+        $pages[] = preg_replace('/name="_token" value="[^"]*"|name="csrf-token" content="[^"]*"/', '',
+            str_replace([$address, MaskedEmail::mask($address), $user->email, $user->name], ['ADDRESS', 'ADDRESS', 'ME', 'NAME'], $html));
+    }
+
+    expect($pages[0])->toBe($pages[1]);
+    Notification::assertSentOnDemandTimes(VerifyRecoveryEmail::class, 1);
 });
