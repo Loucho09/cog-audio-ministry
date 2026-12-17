@@ -126,32 +126,27 @@ class JoinApplicationController extends Controller
     /** Applicant mail per address: once a day. */
     public const ACK_PER_EMAIL = 1;
 
-    /** Applicant mail per IP address: a few a day, so one visitor cannot mail many strangers. */
-    public const ACK_PER_IP = 5;
-
     /**
      * The applicant mail's limits, all apart from the staff mail cap (join:notify-day): one address, one IP and the
-     * site-wide day (ministry.join_ack_daily_limit). Counts only when all three still have room.
+     * site-wide day (ministry.join_ack_daily_limit). Each counter is raised first, then compared, so two submits at
+     * the same moment cannot both slip past; a refused mail may count once too often, which errs on the safe side.
      */
     private function applicantMailAllowed(string $email, string $ip): bool
     {
         $limits = [
             'join:ack-email:'.sha1(mb_strtolower($email)) => self::ACK_PER_EMAIL,
-            'join:ack-ip:'.$ip => self::ACK_PER_IP,
+            'join:ack-ip:'.$ip => (int) config('ministry.join_ack_per_ip'),
             'join:ack-day' => (int) config('ministry.join_ack_daily_limit'),
         ];
 
+        $allowed = true;
         foreach ($limits as $key => $max) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                return false;
+            if (RateLimiter::hit($key, 86400) > $max) {
+                $allowed = false;
             }
         }
 
-        foreach (array_keys($limits) as $key) {
-            RateLimiter::hit($key, 86400);
-        }
-
-        return true;
+        return $allowed;
     }
 
     public function thanks(): View

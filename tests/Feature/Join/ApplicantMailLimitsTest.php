@@ -24,7 +24,7 @@ function limitJoin(string $email, array $o = []): array
 }
 
 it('mails one address at most once a day, even if its application is removed and it applies again', function () {
-    $this->post('/join', limitJoin('juan@example.com'))->assertRedirect(route('join.thanks'));
+    $this->post('/join', limitJoin('Juan@Example.com'))->assertRedirect(route('join.thanks'));
     JoinApplication::query()->delete();
     RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
     $this->post('/join', limitJoin('juan@example.com'))->assertRedirect(route('join.thanks'));
@@ -54,4 +54,15 @@ it('keeps the staff mail going when the applicant mail is capped', function () {
     expect(JoinApplication::count())->toBe(1)
         ->and(RateLimiter::attempts('join:notify-day'))->toBe($staffBefore + 1);
     Notification::assertSentOnDemandTimes(ApplicationReceived::class, 0);
+});
+
+it('follows the per-IP setting', function () {
+    config(['ministry.join_ack_per_ip' => 2]);
+
+    foreach (range(1, 3) as $i) {
+        RateLimiter::clear(md5('join-form'.'join:127.0.0.1'));
+        $this->post('/join', limitJoin("ip{$i}@example.com"))->assertRedirect(route('join.thanks'));
+    }
+
+    Notification::assertSentOnDemandTimes(ApplicationReceived::class, 2);
 });
