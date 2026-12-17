@@ -83,8 +83,13 @@
                 </ul>
             </nav>
 
-            @if ($user->hasAdminAccess())<x-admin-help />@endif
             <x-nav-tools menu-id="admin-user-menu" :where="$where">
+                {{-- The help button goes in with the bell, so on PC it shares the bar's right column (as its own grid item it pushed the bell and photo onto a second row, over the page). --}}
+                <x-slot:lead>
+                    @if ($user->hasAdminAccess())
+                        <x-admin-help />
+                    @endif
+                </x-slot:lead>
                 @can('preview-site')
                     <li>
                         {{-- A POST form (not a link) so another site cannot start the preview (App\Support\SitePreview, 30 minutes). --}}
