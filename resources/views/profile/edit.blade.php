@@ -28,6 +28,8 @@
     }
     $saved = match (session('status')) {
         'profile-updated' => __('terms.profile_page.saved_details'),
+        'email-change-sent' => __('security.email_change.sent', ['email' => \App\Support\MaskedEmail::mask((string) $user->pending_email)]),
+        'email-change-cancelled' => __('security.email_change.cancelled'),
         'password-updated' => __('terms.profile_page.saved_password'),
         'password-updated-kept' => __('terms.profile_page.saved_password_kept'),
         'notifications-updated' => __('terms.profile_page.saved_emails'),

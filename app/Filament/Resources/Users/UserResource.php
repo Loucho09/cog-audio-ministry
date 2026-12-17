@@ -304,6 +304,13 @@ class UserResource extends Resource
                                 ->required()
                                 ->maxLength(255)
                                 ->unique(ignoreRecord: true)
+                                // A recovery email (anyone's) cannot become a sign-in email.
+                                ->rule(fn (?User $record) => function (string $attribute, mixed $value, \Closure $fail) use ($record): void {
+                                    $changed = $record === null || mb_strtolower((string) $value) !== mb_strtolower($record->email);
+                                    if ($changed && is_string($value) && app(AccountSecurity::class)->emailIsTaken($value, $record)) {
+                                        $fail(__('security.email_change.taken'));
+                                    }
+                                })
                                 ->prefixIcon(Heroicon::OutlinedEnvelope)
                                 ->helperText(fn () => self::isSuperAdmin() ? null : 'Only the super-admin can change an email.')
                                 ->disabled(fn () => ! self::isSuperAdmin()),
