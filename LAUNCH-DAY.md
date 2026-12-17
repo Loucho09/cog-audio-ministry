@@ -15,7 +15,7 @@ Replace `<your-domain>`, `<db-name>`, `<db-user>` and `/var/www/cog-audio` with 
    git push origin main
    ```
 
-2. Buy or confirm the domain. Pick a host that gives you PHP 8.2+, MySQL 8, SSH, cron and (best) Supervisor. Ask the host whether a proxy or CDN (for example Cloudflare) sits in front. You need that answer for `TRUSTED_PROXIES`.
+2. Buy or confirm the domain. Pick a host that gives you PHP 8.4.1+, MySQL 8, SSH, cron and (best) Supervisor. Ask the host whether a proxy or CDN (for example Cloudflare) sits in front. You need that answer for `TRUSTED_PROXIES`.
 
 3. Create the Gmail App Password for the ministry sender address:
    Google Account → Security → 2-Step Verification (turn on) → App passwords → create one named "COG Audio site". Copy the 16 letters. You only see it once.
@@ -26,7 +26,7 @@ Replace `<your-domain>`, `<db-name>`, `<db-user>` and `/var/www/cog-audio` with 
 
 ```bash
 ssh <user>@<server>
-php -v            # 8.2 or newer
+php -v            # 8.4.1 or newer
 php -m            # must list: bcmath ctype curl dom fileinfo gd intl mbstring openssl pdo_mysql tokenizer xml zip
 cd /var/www
 git clone <repo-url> cog-audio
@@ -81,7 +81,7 @@ Set every line below. Anything not listed: keep the `.env.example` value.
 | `APP_DEBUG` | `false` |
 | `APP_URL` | `https://<your-domain>` (exact, no slash at the end) |
 | `APP_TIMEZONE` | `Asia/Manila` |
-| `TRUSTED_PROXIES` | empty if no proxy; the proxy IPs, or the Cloudflare ranges from https://www.cloudflare.com/ips/ (comma separated), if the host or Cloudflare is in front. `*` only as a last resort, and only when the server cannot be reached directly (otherwise visitors can fake their IP and skip the login limits). |
+| `TRUSTED_PROXIES` | empty if no proxy; the proxy IPs, or the Cloudflare ranges from https://www.cloudflare.com/ips/ (comma separated), if the host or Cloudflare is in front. `*` only as a last resort, and only when the server cannot be reached directly (otherwise visitors can fake their IP and skip the login limits). On Laravel Cloud, set it before members connect: without it every phone seems to come from Laravel Cloud's proxy, so all members share one rate limit (see `DEPLOY.md`). |
 | `SEED_DEMO` | `false` (never `true` live) |
 | `LOG_LEVEL` | `warning` |
 | `DB_CONNECTION` | `mysql` |
