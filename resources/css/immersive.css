@@ -2963,8 +2963,8 @@ form[data-login-done] .imm-pw-ring {
 }
 
 /* Set password typing (password-motion.js typedMotion): drawn dots replace the browser's own (same places, the real
-   caret stays); a new dot pops in and the ones before it ripple. The field's bottom edge becomes a string (SVG) that
-   sags with a weak password and carries the dots off after a weak save. The field keeps extra room under it for the
+   caret stays); a new dot pops in and the ones before it ripple. 12 ticks under the field light up one per character;
+   after a weak save they join into a string (SVG) that carries the dots off. The field keeps extra room under it for the
    string, so it never reaches the text below. */
 .imm-login-field:has(.imm-login-input[data-level]) {
     margin-bottom: 22px;
@@ -3052,9 +3052,32 @@ form[data-login-done] .imm-pw-ring {
     transition: stroke 0.3s;
 }
 
-.imm-pw-curving .imm-pw-curve,
 .imm-pw-failing .imm-pw-curve {
     opacity: 1;
+}
+
+.imm-pw-ticks {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+
+.imm-pw-ticks path {
+    stroke: color-mix(in srgb, var(--im-muted) 30%, transparent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke 0.25s;
+}
+
+.imm-pw-ticks .imm-pw-lit {
+    stroke: var(--pw-c, var(--im-accent));
+}
+
+.imm-pw-failing .imm-pw-ticks {
+    opacity: 0;
 }
 
 /* After a weak submit the field is empty (level 0) but stays red until they type again. */

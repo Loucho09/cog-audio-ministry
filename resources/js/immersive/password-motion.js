@@ -266,10 +266,10 @@ export function initPasswordMotion(field) {
 
 // Set password (data-level fields), after the reference video. The browser's own dots are hidden and drawn ones sit
 // exactly where they were (the caret and selection stay right); a new dot pops in and the dots before it ripple.
-// The field's bottom edge is a string: held at both ends, it sags with the weight of a weak password, a little more
-// with each key, and pulls straight (blue) once the password is strong. Weak save (breakOff): the right end drops, the
-// dots fall out of the field one by one, land on the string and slide down it under gravity, pressing small dips,
-// then fall off the end and fade. The string never goes below its area, which ends 4px above the text under the field.
+// Under the field, 12 ticks light up one per character (red while weak, blue when strong). Weak save (breakOff): the
+// ticks join into a red string held at its left end; its right end drops, the dots fall out of the field one by one,
+// land on the string and slide down it under gravity, pressing small dips, then fall off the end and fade. The string
+// never goes below its area, which ends 4px above the text under the field.
 // Showing the password, or reduced motion, leaves the browser's own text and line.
 function typedMotion(field, input, box) {
     field.classList.add('imm-pw-own');
@@ -281,7 +281,12 @@ function typedMotion(field, input, box) {
     svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS(SVG, 'path');
     svg.append(path);
-    field.append(svg, layer);
+    // 12 ticks under the field, like a level meter: one lights per character.
+    const meter = document.createElementNS(SVG, 'svg');
+    meter.setAttribute('class', 'imm-pw-ticks');
+    meter.setAttribute('aria-hidden', 'true');
+    const ticks = Array.from({ length: 12 }, () => meter.appendChild(document.createElementNS(SVG, 'path')));
+    field.append(meter, svg, layer);
 
     // Width of one browser password dot in this input (it differs between browsers and fonts).
     const probe = document.createElement('input');
@@ -313,7 +318,7 @@ function typedMotion(field, input, box) {
         }
         const width = field.clientWidth;
         const height = field.clientHeight;
-        const top = height - 0.5;
+        const top = height + 5; // the ticks' line
         const textTop = next ? next.getBoundingClientRect().top - field.getBoundingClientRect().top : height + 24;
 
         return { width, height, top, floor: Math.max(top, textTop - 4), x0: 18, x1: width - 18 };
@@ -334,16 +339,20 @@ function typedMotion(field, input, box) {
     let last = 0;
     let shown = 0;
 
-    const weight = () => {
-        const n = input.value.length;
-
-        return n === 0 || input.dataset.level === '3' ? 0 : Math.min(n / 12, 1);
+    const drawTicks = () => {
+        const g = area();
+        const step = (g.x1 - g.x0) / ticks.length;
+        meter.setAttribute('width', String(g.width));
+        meter.setAttribute('height', String(g.top + 2));
+        ticks.forEach((tick, i) => {
+            const x = g.x0 + step * (i + 0.5);
+            tick.setAttribute('d', `M${(x - step * 0.32).toFixed(1)} ${g.top}H${(x + step * 0.32).toFixed(1)}`);
+            tick.classList.toggle('imm-pw-lit', i < input.value.length);
+        });
     };
 
     // One 8ms step of the string and the dots.
     const step = (g) => {
-        const room = g.floor - g.top;
-        const sag = room * 0.7 * weight();
         const end = pts[COUNT - 1];
         pts[0].y = g.top;
         if (brk) {
@@ -360,7 +369,7 @@ function typedMotion(field, input, box) {
             const p = pts[k];
             const u = k / (COUNT - 1);
             const x = xAt(g, k);
-            let goal = g.top + drop * u + (drop * 0.12 + sag) * Math.sin(Math.PI * u); // a slight belly, still downhill all the way
+            let goal = g.top + drop * u + drop * 0.12 * Math.sin(Math.PI * u); // a slight belly, still downhill all the way
             brk?.beads.forEach((b) => {
                 if (b.phase === 'ride') {
                     goal += 1.4 * Math.exp(-(((b.x - x) / 8) ** 2)); // each dot presses a small dip
@@ -395,7 +404,7 @@ function typedMotion(field, input, box) {
                 }
             } else if (b.phase === 'ride') {
                 const slope = (ropeY(g, b.x + 3) - ropeY(g, b.x - 3)) / 6;
-                b.vx = Math.min(Math.max(b.vx + 0.3 * slope - 0.003 * b.vx, 0.2), 2.1);
+                b.vx = Math.min(Math.max(b.vx + 1.1 * slope - 0.003 * b.vx, 0.4), 2.1);
                 b.x += b.vx;
                 if (ahead && ahead.phase === 'ride' && b.x > ahead.x - 10) {
                     b.x = ahead.x - 10;
@@ -495,29 +504,19 @@ function typedMotion(field, input, box) {
                 slot.style.setProperty('--d', String(n - 1 - i));
                 slot.classList.add(i === n - 1 ? 'imm-pw-new' : 'imm-pw-ripple');
             });
-            // The new dot's weight plucks the string where it sits.
-            const g = area();
-            const x = Math.min(slotX(n - 1, input.scrollLeft), g.x1);
-            pts.forEach((p, k) => {
-                if (k > 0 && k < COUNT - 1) {
-                    p.v += 0.9 * weight() * Math.exp(-(((xAt(g, k) - x) / 40) ** 2));
-                }
-            });
         }
         shown = n;
         place();
-        field.classList.toggle('imm-pw-curving', n > 0);
-        go();
+        drawTicks();
     };
 
     input.addEventListener('input', render);
     ['scroll', 'keyup', 'click', 'focus', 'select'].forEach((type) => input.addEventListener(type, place));
     window.addEventListener('resize', () => {
         place();
+        drawTicks();
         go();
     });
-    // Alpine sets the level just after the input event.
-    new MutationObserver(go).observe(input, { attributes: true, attributeFilter: ['data-level'] });
     layer.addEventListener('animationend', (event) => event.target.classList.remove('imm-pw-new', 'imm-pw-ripple'));
     render();
 
