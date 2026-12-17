@@ -455,11 +455,11 @@ function videoMotion(field, input) {
         }
         const width = field.clientWidth;
         const height = field.clientHeight;
-        const top = height + 5; // the line under the field
+        const top = height - 1.5; // the line is the field's bottom edge (login card, immersive.css)
         const rect = field.getBoundingClientRect();
         const textTop = next ? next.getBoundingClientRect().top - rect.top : height + 24;
 
-        return { width, height, top, floor: Math.max(top, textTop - 4), x0: 18, x1: width - 18, screenLeft: rect.left, screenTop: rect.top };
+        return { width, height, top, floor: Math.max(top, textTop - 4), x0: 0, x1: width, screenLeft: rect.left, screenTop: rect.top };
     };
 
     const COUNT = 36;
