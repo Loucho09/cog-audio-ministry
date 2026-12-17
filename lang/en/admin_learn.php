@@ -478,7 +478,7 @@ return [
         'problem-reports' => [
             'name' => 'Problem reports',
             'about' => 'Problems people reported on the site. Reply and mark them resolved.',
-            'tips' => ['Open Open to see new reports.', 'Reply to tell the person what you did.'],
+            'tips' => ['Choose the Open tab to see new reports.', 'Reply to tell the person what you did.'],
             'remember' => ['Mark a report resolved only when the problem is fixed.'],
             'steps' => [
                 'intro' => ['title' => 'Problem reports', 'body' => 'When someone uses "Report a problem", it lands here.'],

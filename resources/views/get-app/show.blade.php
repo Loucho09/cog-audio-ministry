@@ -16,7 +16,7 @@
         <section class="imm-app-part" data-device="android" aria-labelledby="get-app-android">
             <h2 id="get-app-android" class="imm-app-h2 imm-mono">{{ __('get_app.android.heading') }}</h2>
             @if ($androidUrl !== null)
-                <ol class="imm-app-steps">
+                <ol role="list" class="imm-app-steps">
                     @foreach (['open', 'allow', 'sign_in'] as $step)
                         <li>{{ __('get_app.android.steps.'.$step) }}</li>
                     @endforeach
@@ -31,14 +31,14 @@
             <h2 id="get-app-iphone" class="imm-app-h2 imm-mono">{{ __('get_app.iphone.heading') }}</h2>
             @if ($iphoneUrl !== null)
                 <p class="imm-app-note">{{ __('get_app.iphone.registered') }}</p>
-                <ol class="imm-app-steps">
+                <ol role="list" class="imm-app-steps">
                     @foreach (['safari', 'install', 'sign_in'] as $step)
                         <li>{{ __('get_app.iphone.steps.'.$step) }}</li>
                     @endforeach
                 </ol>
                 <a class="imm-login-submit imm-app-btn" href="{{ $iphoneUrl }}" data-iphone-install>{{ __('get_app.iphone.button') }}</a>
             @else
-                <ol class="imm-app-steps" data-iphone-home-screen>
+                <ol role="list" class="imm-app-steps" data-iphone-home-screen>
                     @foreach (['safari', 'share', 'sign_in'] as $step)
                         <li>{{ __('get_app.iphone.home_screen.'.$step) }}</li>
                     @endforeach
