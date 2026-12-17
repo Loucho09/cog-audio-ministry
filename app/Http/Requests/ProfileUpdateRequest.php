@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Services\AccountSecurity;
 use App\Support\Input;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,12 +27,19 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
+                'bail',
                 'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
+                // A recovery email (anyone's, your own too) cannot become a sign-in email.
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if ($this->emailChanged() && is_string($value) && app(AccountSecurity::class)->emailIsTaken($value, $this->user())) {
+                        $fail(__('security.email_change.taken'));
+                    }
+                },
             ],
             // Only needed when the email changes, so a stolen session cannot silently swap it.
             'current_password' => [
