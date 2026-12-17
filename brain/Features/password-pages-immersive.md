@@ -36,3 +36,4 @@ Owner video reference: a password field that "breaks" on weak passwords. Adapted
 - The curved strength bar was removed; the line replaces it. Strength state moved to the form's `x-data`.
 - Not on secure-your-account, change password or settings (console look; no glass or glow there).
 - Tests: two new cases in `tests/Feature/Auth/PasswordPagesImmersiveTest.php`. Not run in the cloud container (PHP 8.3 there; the project needs 8.4). Checked in Chromium at 360, 768 and 1280 px, light and dark.
+- 2026-12-17 refinement (owner): the wrong/weak-password slide is now slower (about 5.5 s) and the red line acts like a loose string (SVG path, spring-follow points): its left end lifts into the empty field, it hangs in a soft curve, each dot presses a small travelling dip. The string never goes below its resting line, so it never touches the text under the field. Applies to the login too (shared code).
