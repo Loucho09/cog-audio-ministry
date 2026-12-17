@@ -87,8 +87,11 @@ Delegate instead of doing everything in the main conversation. This keeps contex
 - `feature-lead`: default for new features and UI/UX redesigns. Designs first (phone, tablet, PC, light + dark), proposes the interface, then builds in tested slices. Stronger than `fullstack`.
 - `reviewer`: read-only review of recent changes (bugs, security, Laravel conventions).
 - `brain-keeper`: edits only `brain/`.
+- `researcher`: read-only; finds facts in our code, brain notes and library docs before building.
+- `tester`: runs Pest, Pint, build, JS and browser checks; writes tests only, never app code.
+- `deployer`: read-only pre-deploy gate, Laravel Cloud release steps for the owner, after-deploy smoke test. Never merges or pushes `main`.
 
-Standard loop for every feature: **build → review → fix → record in brain**.
+Standard loop for every feature: **research → build → test → review → fix → record in brain → deploy**. Team guide, plugins and install steps: `docs/agent-team.md`.
 
 ## Coding conventions
 - Follow Laravel conventions: Form Requests for validation, Policies/Gates for authorization, Eloquent relationships, resource controllers, named routes.
