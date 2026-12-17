@@ -3080,6 +3080,28 @@ form[data-login-done] .imm-pw-ring {
     opacity: 0;
 }
 
+/* Weak save: the dots thrown off the string fly over the whole page (password-motion.js, typedMotion). */
+.imm-pw-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.imm-pw-flyer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    will-change: transform;
+}
+
 /* After a weak submit the field is empty (level 0) but stays red until they type again. */
 .imm-login-field.imm-pw-bad {
     --pw-c: var(--im-live);
