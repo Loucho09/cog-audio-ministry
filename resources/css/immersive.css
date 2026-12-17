@@ -2605,22 +2605,6 @@ html.dark .imm-login {
     opacity: 0;
 }
 
-.imm-pw-string {
-    position: absolute;
-    left: 0;
-    top: 0;
-    overflow: visible;
-    pointer-events: none;
-}
-
-.imm-pw-string path {
-    fill: none;
-    stroke: var(--im-live);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
 .imm-pw-failing .imm-pw-dot {
     top: 0;
     left: 0;
@@ -2967,7 +2951,7 @@ form[data-login-done] .imm-pw-ring {
    after a weak save they join into a string (SVG) that carries the dots off. The field keeps extra room under it for the
    string, so it never reaches the text below. */
 .imm-login-field:has(.imm-login-input[data-level]) {
-    margin-bottom: 32px;
+    margin-bottom: 22px;
 }
 
 .imm-pw-own .imm-login-input[type='password'] {
@@ -3080,19 +3064,24 @@ form[data-login-done] .imm-pw-ring {
     opacity: 0;
 }
 
-/* Weak save: the dots thrown off the string fly over the whole page (password-motion.js, typedMotion). */
+/* Log in: room under the field for the V, so it never reaches the text below. */
+.imm-login-field[data-pw-motion]:not(:has(.imm-login-input[data-level])) {
+    margin-bottom: 30px;
+}
+
+/* Log in (password-motion.js, videoMotion). A wrong password: the line under the field sags into a V and throws the
+   dots over the whole page. Sign in: the form fades while a smile curls into a spinning circle, then a check. */
+.imm-pw-staged > * {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
 .imm-pw-sky {
     position: fixed;
     inset: 0;
     z-index: 60;
     overflow: hidden;
     pointer-events: none;
-}
-
-/* Strong save: the form fades while the smile curls into the circle over it (typedMotion send). */
-.imm-pw-staged > * {
-    opacity: 0;
-    transition: opacity 0.35s ease;
 }
 
 .imm-pw-stage {
