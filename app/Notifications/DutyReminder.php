@@ -12,6 +12,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Ramsey\Uuid\Uuid;
 
 /** Reminds a member of an upcoming duty ("day_before" or "soon"). Always in-app; email only if they have not turned it off. */
 class DutyReminder extends Notification implements ShouldQueue
@@ -35,6 +36,8 @@ class DutyReminder extends Notification implements ShouldQueue
         $this->expectedStart = $expectedStart ?? $assignment->loadMissing('event')->event?->starts_at;
         $tz = config('app.timezone');
         $this->day = $this->expectedStart?->copy()->timezone($tz)->isSameDay(now($tz)) ? 'today' : 'tomorrow';
+        // Same duty, member, kind and start => same id, so a retry can see the notice is already in Alerts.
+        $this->id = Uuid::uuid5(Uuid::NAMESPACE_URL, 'duty-reminder:'.$assignment->id.':'.$assignment->user_id.':'.$kind.':'.$this->expectedStart?->getTimestamp())->toString();
         $this->afterCommit();
     }
 

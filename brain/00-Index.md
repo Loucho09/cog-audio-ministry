@@ -135,6 +135,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[iphone-app]]: iPhone app (website plus alarm, AlarmKit iOS 26+); slice 1 proof built on `feature/iphone-app`, waiting for the first GitHub Mac run (2026-12-12)
 - [[iphone-build-on-github-mac]]: no Mac, so iPhone builds run on a GitHub macOS runner with XcodeGen; no signing secrets yet (2026-12-12)
 - [[android-app-decisions]]: one app with website and alarm, waiting codes as rows, alarm and phone messages independent, password re-hash accepted, alarm time rules, release key and download place (2026-12-12)
+- [[app-routes-skip-password-gate]]: `/app/*` phone routes skip the "secure your account" gate; pairing is gated on the website and any password change unpairs every phone (2026-12-17)
 
 ## Features
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
