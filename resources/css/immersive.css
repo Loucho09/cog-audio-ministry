@@ -2599,43 +2599,33 @@ html.dark .imm-login {
     to { transform: rotate(360deg); }
 }
 
-/* A wrong password: the line tips, the dots drop onto it with a small bounce, then roll down the slope as one
-   train, speeding up like a falling ball, and run off the end. The front dot leaves first. */
+/* A wrong password: the line becomes a loose string (an SVG path drawn by password-motion.js) and the dots slide
+   down it. The CSS line hides meanwhile; the string starts and ends exactly on it, so the swap does not show. */
 .imm-pw-failing .imm-pw-line {
-    animation: imm-pw-tilt 1.9s forwards;
+    opacity: 0;
 }
 
-@keyframes imm-pw-tilt {
-    0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-    16% { transform: rotate(7deg); }
-    78% { transform: rotate(7deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-    100% { transform: rotate(0); }
+.imm-pw-string {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.imm-pw-string path {
+    fill: none;
+    stroke: var(--im-live);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .imm-pw-failing .imm-pw-dot {
+    top: 0;
+    left: 0;
+    margin: 0;
     opacity: 0;
-    animation:
-        imm-pw-drop 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) forwards,
-        imm-pw-roll 1.05s cubic-bezier(0.55, 0, 0.85, 0.5) forwards,
-        imm-pw-fade 1.05s linear forwards;
-    animation-delay:
-        calc((9 - var(--i)) * 12ms),
-        calc(0.36s + (9 - var(--i)) * 28ms),
-        calc(0.36s + (9 - var(--i)) * 28ms);
-}
-
-@keyframes imm-pw-drop {
-    from { transform: translateY(-10px); opacity: 0; }
-    to { transform: translateY(var(--drop)); opacity: 1; }
-}
-
-@keyframes imm-pw-roll {
-    to { translate: var(--dx) var(--dy); }
-}
-
-@keyframes imm-pw-fade {
-    0%, 78% { opacity: 1; }
-    100% { opacity: 0; }
 }
 
 .imm-login-error {
