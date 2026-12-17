@@ -137,7 +137,10 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: rgb(var(--color-primary));
+    color: rgb(var(--color-primary-dark)); /* 0369A1: 5.6:1 on the welcome card (primary 0284C7 was 3.9:1) */
+}
+.dark .al-kicker {
+    color: rgb(var(--color-primary)); /* 38BDF8: 8.1:1 (primary-dark stays 0369A1 in dark, too dim) */
 }
 
 /* ---------- glass ---------- */

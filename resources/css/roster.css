@@ -13,6 +13,7 @@
     --rx-muted: #5b6474;
     --rx-accent: #0284c7;
     --rx-accent-text: #0369a1;
+    --rx-accent-ink: #075985; /* 10px date tile day: 5.6:1 on the tile (0369a1 was 4.4:1) */
     --rx-line: rgba(15, 23, 42, 0.14);
     --rx-panel: rgba(243, 245, 248, 0.78);
     --rx-panel-b: rgba(15, 23, 42, 0.1);
@@ -35,6 +36,7 @@
     --rx-muted: #9aa3b2;
     --rx-accent: #38bdf8;
     --rx-accent-text: #38bdf8;
+    --rx-accent-ink: #38bdf8; /* 6.2:1 on the tile */
     --rx-line: rgba(226, 232, 240, 0.14);
     --rx-panel: rgba(17, 26, 46, 0.62);
     --rx-panel-b: rgba(226, 232, 240, 0.1);
@@ -528,12 +530,12 @@
 .roster-ui .rx-dtile small {
     font: 500 10px var(--rx-mono);
     letter-spacing: 0.12em;
-    color: var(--rx-muted);
+    color: var(--rx-body); /* 10px text: muted 5b6474 was 4.4:1 on the tile */
     text-transform: uppercase;
 }
 
 .roster-ui .rx-dtile small:first-child {
-    color: var(--rx-accent-text);
+    color: var(--rx-accent-ink);
 }
 
 .roster-ui .rx-dtile b {

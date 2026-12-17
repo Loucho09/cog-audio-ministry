@@ -87,7 +87,7 @@
 
         <div class="imm {{ $sitePreview ? 'imm-preview' : '' }}" data-immersive>
             <header class="imm-bar" data-imm-bar>
-                <a class="imm-brand" href="#top" aria-label="{{ $siteName }} home">
+                <a class="imm-brand" href="#top" aria-label="{{ $siteName }} {{ config('ministry.subheader') }} home">
                     <x-site.logo />
                     <span><b>{{ $siteName }}</b><small>{{ config('ministry.subheader') }}</small></span>
                 </a>

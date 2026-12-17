@@ -50,7 +50,7 @@
 
         <div class="imm imm-login">
             <header class="imm-bar">
-                <a class="imm-brand" href="{{ route('home') }}" aria-label="{{ $siteName }} home">
+                <a class="imm-brand" href="{{ route('home') }}" aria-label="{{ $siteName }} {{ config('ministry.subheader') }} home">
                     <x-site.logo />
                     <span><b>{{ $siteName }}</b><small>{{ config('ministry.subheader') }}</small></span>
                 </a>

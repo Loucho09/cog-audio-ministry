@@ -88,6 +88,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[pin-live-only]]: only live announcements can be pinned; expired pins stay flagged but hidden (2026-12-03)
 - [[pin-visibility]]: all-branches pin first, then own branch; members cannot close pins (2026-12-03)
 - [[confirmed-pill-primary]]: "Confirmed" pill uses primary, not green (2026-12-03)
+- [[serving-label-green]]: member home "Serving" label (`.mh-you-yes`) stays green, owner's choice; passes AA (2026-12-17)
 - [[english-default-copy]]: all copy in English by default, no Tagalog in lang/en; Tagalog later via account settings (2026-12-03)
 - [[account-settings-interface]]: AccountSettings module (for, update, wantsEmail), email type map (2026-12-03)
 - [[account-settings-migration]]: users.locale, users.theme, users.notification_prefs (new columns only, 2026-12-03)
