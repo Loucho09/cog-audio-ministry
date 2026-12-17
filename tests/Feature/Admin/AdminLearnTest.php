@@ -225,3 +225,11 @@ it('keeps the help button off member pages', function () {
         ->assertDontSee('data-admin-help', false)
         ->assertDontSee('data-admin-learn', false);
 });
+
+it('keeps the main guide button readable inside the admin menu', function () {
+    // The menu carries .cog-admin-home, whose link reset (a { color: inherit }) once made "Resume tutorial" navy on navy.
+    $css = file_get_contents(resource_path('css/admin-learn.css'));
+
+    expect($css)->toContain(".al-btn.al-btn-main {\n    color: rgb(var(--color-surface));")
+        ->and(file_get_contents(resource_path('css/filament/admin-home.css')))->toContain(".cog-admin-home a {\n    color: inherit;");
+});
