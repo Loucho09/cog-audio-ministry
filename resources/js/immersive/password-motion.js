@@ -6,7 +6,8 @@
  *   loose string: its left end lifts and the string drapes in a curve, the dots slowly slide down it (pressing small
  *   dips as they pass) and fade at the right end. The string never goes below its resting line, so it never touches
  *   the text under the field. The field stays empty.
- * Only decoration: the real input, its dots, the form and the submit are untouched. Reduced motion: the line only.
+ * - Set password typing: see typedMotion below.
+ * Only decoration: the real input, the form and the submit are untouched. Reduced motion: the line only.
  * Phones: the on-screen keyboard must not hide the line. The page scrolls just enough to show it, and the
  * wrong-password slide waits until the keyboard has settled and the field is in view.
  */
@@ -43,6 +44,17 @@ export function initPasswordMotion(field) {
         if (by > 0) {
             window.scrollBy({ top: by + 8, behavior: reduced() ? 'auto' : 'smooth' });
         }
+    };
+
+    // Lowest a drawn line may go: the resting line, and always 3px above the first text under the field.
+    const floorY = () => {
+        let next = field.nextElementSibling;
+        while (next && next.getBoundingClientRect().height === 0) {
+            next = next.nextElementSibling;
+        }
+        const textTop = next ? next.getBoundingClientRect().top - field.getBoundingClientRect().top : Infinity;
+
+        return Math.min(field.clientHeight + 6, textTop - 3);
     };
 
     const fill = () => line.style.setProperty('--pw-fill', String(Math.min(input.value.length / 12, 1)));
@@ -132,6 +144,10 @@ export function initPasswordMotion(field) {
         playWhenSeen(hiddenBy, reveal, () => input.value === '' && slideOff());
     }
 
+    if (input.hasAttribute('data-level') && !reduced()) {
+        typedMotion(field, input, floorY);
+    }
+
     let frame = 0;
     function stopSlide() {
         cancelAnimationFrame(frame);
@@ -147,14 +163,7 @@ export function initPasswordMotion(field) {
         stopSlide(); // a second weak submit restarts the slide
         const width = field.clientWidth;
         const height = field.clientHeight;
-        const top = field.getBoundingClientRect().top;
-        // Lowest the string may go: its resting line, and always 3px above the first text under the field.
-        let next = field.nextElementSibling;
-        while (next && next.getBoundingClientRect().height === 0) {
-            next = next.nextElementSibling;
-        }
-        const textTop = next ? next.getBoundingClientRect().top - top : Infinity;
-        const floor = Math.min(height + 6, textTop - 3);
+        const floor = floorY();
         const x0 = 18;
         const x1 = width - 18;
         const lift = Math.min(22, height * 0.44); // the left end rises into the (empty) field, never below the line
@@ -252,6 +261,122 @@ export function initPasswordMotion(field) {
         };
         frame = requestAnimationFrame(tick);
     }
+}
+
+// Set password typing (data-level fields): the browser's own dots are hidden and drawn ones sit exactly where they
+// were, so the caret and selection stay right. A new character shows for a moment, shrinks to a small dot, then grows
+// into a full one. While typing, the line under the field is a soft curve: its ends rise to the field's bottom edge while a
+// rule is missing, it pulls straight once all pass, and each key plucks it a little. It never goes below the resting
+// line. Showing the password, or reduced motion, leaves the browser's own text.
+function typedMotion(field, input, floorY) {
+    field.classList.add('imm-pw-own');
+    const layer = document.createElement('span');
+    layer.className = 'imm-pw-typed';
+    layer.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'imm-pw-curve');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG, 'path');
+    svg.append(path);
+    field.append(svg, layer);
+
+    // Width of one browser password dot in this input (it differs between browsers and fonts).
+    const probe = document.createElement('input');
+    probe.type = 'password';
+    probe.className = input.className;
+    probe.tabIndex = -1;
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:0;min-height:0;padding:0;border:0;pointer-events:none';
+    field.append(probe);
+    probe.value = 'x'.repeat(20);
+    const w20 = probe.scrollWidth;
+    probe.value = 'x'.repeat(40);
+    const gap = (probe.scrollWidth - w20) / 20 || 9;
+    probe.remove();
+
+    const place = () => {
+        [...layer.children].forEach((slot, i) => {
+            slot.style.left = `${((i + 0.5) * gap - input.scrollLeft).toFixed(1)}px`;
+        });
+    };
+
+    let shown = 0;
+    const render = () => {
+        const n = input.value.length;
+        const typedOne = n === shown + 1 && input.selectionStart === n;
+        while (layer.children.length > n) {
+            layer.lastChild.remove();
+        }
+        while (layer.children.length < n) {
+            const slot = document.createElement('span');
+            slot.className = 'imm-pw-slot';
+            layer.append(slot);
+        }
+        if (typedOne) {
+            const slot = layer.lastChild;
+            slot.dataset.ch = input.value[n - 1];
+            slot.classList.add('imm-pw-new');
+            // The plain character only lives in the page while it shows.
+            slot.addEventListener('animationend', () => {
+                slot.classList.remove('imm-pw-new');
+                delete slot.dataset.ch;
+            }, { once: true });
+        }
+        shown = n;
+        place();
+        field.classList.toggle('imm-pw-curving', n > 0);
+        if (typedOne) {
+            speed += 0.06; // pluck
+        }
+        bendTo();
+    };
+
+    // The curve: bend 0 = straight on the resting line, 1 = ends lifted to the field's bottom edge.
+    let bend = 0;
+    let speed = 0;
+    let frame = 0;
+    let last = 0;
+    const draw = () => {
+        const width = field.clientWidth;
+        const rest = floorY();
+        const lift = Math.max(rest - field.clientHeight, 0) * bend; // the ends reach up to the field's bottom edge
+        svg.setAttribute('width', String(width));
+        svg.setAttribute('height', String(rest + 4));
+        // Quadratic with its middle on the resting line: (end + 2 * control + end) / 4 = rest.
+        path.setAttribute('d', `M18 ${(rest - lift).toFixed(2)} Q${width / 2} ${(rest + lift).toFixed(2)} ${width - 18} ${(rest - lift).toFixed(2)}`);
+    };
+    const target = () => (input.value !== '' && input.dataset.level !== '3' ? 1 : 0);
+    const tick = (now) => {
+        let carry = Math.min(now - (last || now), 50);
+        last = now;
+        for (; carry >= 8; carry -= 8) {
+            speed = (speed + (target() - bend) * 0.03) * 0.88; // fixed 8ms steps; damped, a small overshoot
+            bend += speed;
+        }
+        bend = Math.max(bend, 0); // never below the resting line
+        draw();
+        const still = Math.abs(target() - bend) < 0.002 && Math.abs(speed) < 0.002;
+        frame = still ? 0 : requestAnimationFrame(tick);
+        if (still) {
+            bend = target();
+            last = 0;
+            draw();
+        }
+    };
+    function bendTo() {
+        frame ||= requestAnimationFrame(tick);
+    }
+
+    input.addEventListener('input', render);
+    ['scroll', 'keyup', 'click', 'focus', 'select'].forEach((type) => input.addEventListener(type, place));
+    window.addEventListener('resize', () => {
+        place();
+        draw();
+    });
+    // Alpine sets the level just after the input event.
+    new MutationObserver(bendTo).observe(input, { attributes: true, attributeFilter: ['data-level'] });
+    render();
+    draw();
 }
 
 // Run play once the page stops moving (an autofocused field opens the phone keyboard just after load)
