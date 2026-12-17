@@ -225,3 +225,22 @@ it('keeps the help button off member pages', function () {
         ->assertDontSee('data-admin-help', false)
         ->assertDontSee('data-admin-learn', false);
 });
+
+it('keeps the main guide button readable inside the admin menu', function () {
+    // The menu carries .cog-admin-home, whose link reset (a { color: inherit }) once made "Resume tutorial" navy on navy.
+    $css = file_get_contents(resource_path('css/admin-learn.css'));
+
+    expect($css)->toContain(".al-btn.al-btn-main {\n    color: rgb(var(--color-surface));")
+        ->and(file_get_contents(resource_path('css/filament/admin-home.css')))->toContain(".cog-admin-home a {\n    color: inherit;");
+});
+
+it('puts the help button in with the bell so the PC bar keeps one row', function () {
+    // As its own item in the PC bar's three-column grid, the help button pushed the bell and photo onto a second row, over the page.
+    $this->actingAs(User::factory()->superAdmin()->create(['admin_welcome_at' => now()]));
+
+    $html = $this->get('/admin')->assertOk()->getContent();
+    $tools = substr($html, strpos($html, 'class="an-tools"'));
+
+    expect($tools)->toContain('data-admin-help')
+        ->and(strpos($tools, 'data-admin-help'))->toBeLessThan(strpos($tools, 'data-user-menu-button'));
+});

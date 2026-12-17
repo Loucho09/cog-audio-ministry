@@ -7,6 +7,8 @@
     'email' => null,
     // Text on the log out button while it works ("Logging out…"). Only where the site's Tailwind build is loaded (member pages).
     'loadingText' => null,
+    // Shown first, before the bell (x-admin-nav: the help button).
+    'lead' => null,
 ])
 {{-- Right end of the account menu, shared by x-admin-nav and x-member-nav: the bell and the initials button with its menu
      (profile, settings, password, the slot's own items, dark mode, log out). A card under the button at every size.
@@ -18,6 +20,7 @@
     $mePhoto = $user ? \App\Support\ProfilePhoto::url($user) : null;
 @endphp
 <div class="an-tools">
+    {{ $lead }}
     <x-notification-bell variant="round" />
 
     <div x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.chip.focus() }" @focusout="if (open && $event.relatedTarget && !$el.contains($event.relatedTarget)) open = false" class="relative">
