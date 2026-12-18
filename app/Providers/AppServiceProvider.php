@@ -8,6 +8,7 @@ use App\Http\Middleware\SetUserLocale;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
 use App\Models\MemberUnavailability;
+use App\Models\ThankYouNote;
 use App\Models\User;
 use App\Services\DompdfScheduleRenderer;
 use App\Services\SignedInDevices;
@@ -175,6 +176,7 @@ class AppServiceProvider extends ServiceProvider
 
             $personal = ($is(DutyAssignment::class) && in_array($ability, ['respond', 'offerSwap'], true))
                 || ($is(DutySwap::class) && in_array($ability, ['claim', 'cancel'], true))
+                || ($is(ThankYouNote::class) && in_array($ability, ['create', 'delete'], true))
                 || $is(MemberUnavailability::class);
 
             return $personal ? null : true;

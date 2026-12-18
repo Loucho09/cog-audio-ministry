@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AdminHome;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use App\Services\ThankYouNotes;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
 use App\Support\SetupChecklist;
@@ -26,7 +27,7 @@ class DashboardController extends Controller
     /** The member pages in the menu, in menu order (route member.page). */
     public const PAGES = ['duties', 'days-off', 'training', 'announcements', 'invite', 'branch', 'me'];
 
-    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome) {}
+    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private ThankYouNotes $thanks) {}
 
     public function __invoke(Request $request): View
     {
@@ -39,7 +40,7 @@ class DashboardController extends Controller
             return $this->adminHome($request, $user);
         }
 
-        return view('dashboard', $this->memberData($user, $now, $greeting));
+        return view('dashboard', $this->memberData($user, $now, $greeting) + ['thanksReceived' => $this->thanks->received($user)]);
     }
 
     /**
@@ -60,7 +61,14 @@ class DashboardController extends Controller
 
         $now = now()->toImmutable()->setTimezone(config('app.timezone'));
 
-        return view('member.page', ['page' => $page] + $this->memberData($user, $now, AdminHome::greeting($now)));
+        // Thank-you notes (App\Services\ThankYouNotes): who to thank on My schedule, the Thanks wall on My branch.
+        $thanks = match ($page) {
+            'duties' => ['thanksTeammates' => $this->thanks->teammates($user)],
+            'branch' => ['thanksWall' => $this->thanks->wall($user)],
+            default => [],
+        };
+
+        return view('member.page', ['page' => $page] + $thanks + $this->memberData($user, $now, AdminHome::greeting($now)));
     }
 
     /** Everything the member home and the member pages show. */

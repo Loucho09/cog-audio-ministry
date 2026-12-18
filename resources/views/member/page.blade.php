@@ -28,6 +28,7 @@
             @case('duties')
                 @include('partials.member-b.numbers')
                 @include('partials.member-b.duties')
+                @include('partials.member-b.thanks-teammates')
                 @include('partials.member-b.upcoming-services')
                 @break
             @case('days-off')
@@ -44,6 +45,7 @@
                 @break
             @case('branch')
                 @include('partials.member-b.branch')
+                @include('partials.member-b.thanks-wall')
                 @break
             @default
                 @include('partials.member-b.shortcuts')
