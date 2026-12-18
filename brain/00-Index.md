@@ -203,6 +203,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[team-and-photo-fix]]: Team section shows itself when someone is featured and published; photos on a bucket via `PHOTO_DISK` (Phase 7 post-launch fix, built and reviewed 2026-12-11 on `fix/team-and-photos`, committed; Owner merge and Laravel Cloud bucket pending)
 - [[regular-volunteers]]: a member is set once as a regular for a weekly service and duty; new services fill themselves and get one batch message (Phase 7 post-launch UX, built and reviewed 2026-12-11 on `feature/regular-volunteers`, on top of `fix/team-and-photos`; owner check pending; decisions [[regular-volunteers-decisions]])
 - [[phone-push]]: phone messages step 1: bell messages also go to the phone (web push, iPhone home-screen steps, one switch per phone) (Phase 7 post-launch, built and reviewed 2026-12-11 on `feature/phone-push`; real phone test on the live site pending; decisions [[phone-push-decisions]])
+- [[thank-you-notes]]: members thank a teammate they served with (last 14 days), admins thank any branch member; branch Thanks wall on My branch, "Thanks you got" on Home, Alerts only (no email), Roster → Thank-you notes to hide/unhide (Phase 7 post-launch, built 2026-12-18 on `claude/thank-you-notes`, uncommitted; owner review pending)
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)

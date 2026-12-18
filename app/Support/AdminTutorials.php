@@ -19,6 +19,7 @@ use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Resources\Skills\SkillResource;
 use App\Filament\Resources\Supplies\SupplyResource;
 use App\Filament\Resources\TeamMembers\TeamMemberResource;
+use App\Filament\Resources\ThankYouNotes\ThankYouNoteResource;
 use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AdminTutorialProgress;
@@ -96,6 +97,9 @@ final class AdminTutorials
             'intro' => null, 'header' => self::HEADER, 'search' => self::SEARCH, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
         ]],
         'covers-swaps' => ['page' => DutySwapResource::class, 'steps' => [
+            'intro' => null, 'filters' => self::FILTERS, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
+        ]],
+        'thank-you-notes' => ['page' => ThankYouNoteResource::class, 'steps' => [
             'intro' => null, 'filters' => self::FILTERS, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
         ]],
         'gear' => ['page' => EquipmentItemResource::class, 'steps' => [
