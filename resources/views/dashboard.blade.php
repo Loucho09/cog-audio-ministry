@@ -66,6 +66,7 @@
         @include('partials.member-b.volunteer-path')
         @include('partials.member-b.photo-reminder')
         @include('partials.member-b.recovery-reminder')
+        @include('partials.member-b.thanks-received')
 
         @foreach ($news as $card)
             @include('partials.member-b.'.$card, ['width' => $width($card, $news), 'motion' => 'data-enter'])

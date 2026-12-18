@@ -349,6 +349,19 @@ return [
                 'end' => ['title' => 'That is Covers & swaps', 'body' => 'Answer covers soon, so both people know who serves.'],
             ],
         ],
+        'thank-you-notes' => [
+            'name' => 'Thank-you notes',
+            'about' => 'Notes of thanks members send each other after serving. They show on the branch Thanks wall.',
+            'tips' => ['To thank a member yourself, open Members and choose Say thanks in the row menu.'],
+            'remember' => ['You can hide a note, but you cannot change what someone wrote.'],
+            'steps' => [
+                'intro' => ['title' => 'Thank-you notes', 'body' => 'Every note of thanks in your branch, newest first.'],
+                'filters' => ['title' => 'Filters', 'body' => 'Show hidden or shown notes, or one branch.'],
+                'list' => ['title' => 'The notes', 'body' => 'Who wrote it, who got it, and for which service.'],
+                'actions' => ['title' => 'Hide or show again', 'body' => 'Hide takes a note off the Thanks wall. Show again puts it back.'],
+                'end' => ['title' => 'That is Thank-you notes', 'body' => 'Members can also hide a note they got.'],
+            ],
+        ],
         'gear' => [
             'name' => 'Gear',
             'about' => 'The ministry\'s equipment: what you have, where it is and who borrowed it.',

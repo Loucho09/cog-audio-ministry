@@ -38,6 +38,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SetupCheckController;
 use App\Http\Controllers\SignInAsController;
 use App\Http\Controllers\SitePreviewController;
+use App\Http\Controllers\ThankYouNoteController;
 use App\Http\Controllers\WalkthroughController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
@@ -116,6 +117,11 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/events/{event}/setup-checks', SetupCheckController::class)->whereNumber('event')->name('setup-checks.toggle');
     Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     Route::delete('/availability/{unavailability}', [AvailabilityController::class, 'destroy'])->whereNumber('unavailability')->name('availability.destroy');
+    // Thank-you notes (App\Services\ThankYouNotes keeps the 10-a-day limit per sender).
+    Route::get('/thanks/new', [ThankYouNoteController::class, 'create'])->name('thanks.create');
+    Route::post('/thanks', [ThankYouNoteController::class, 'store'])->name('thanks.store');
+    Route::post('/thanks/{note}/hide', [ThankYouNoteController::class, 'hide'])->whereNumber('note')->name('thanks.hide');
+    Route::delete('/thanks/{note}', [ThankYouNoteController::class, 'destroy'])->whereNumber('note')->name('thanks.destroy');
 });
 
 // Admin week board (simple duty flow). Policies check the branch; WeekBoard scopes every read.
