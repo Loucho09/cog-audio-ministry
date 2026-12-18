@@ -14,9 +14,11 @@ use App\Filament\Support\Ring;
 use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\JoinApplication;
+use App\Models\ThankYouNote;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
+use App\Services\ThankYouNotes;
 use App\Support\PhilippinePhone;
 use App\Support\ProfilePhoto;
 use App\Support\VolunteerPath;
@@ -29,6 +31,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -270,6 +273,38 @@ class UserResource extends Resource
                 app(AccountSecurity::class)->clear($record, auth()->user());
 
                 Notification::make()->success()->title(__('security.admin.cleared'))->send();
+            });
+    }
+
+    /** "Say thanks": a thank-you note from the admin to a member of their branch (App\Services\ThankYouNotes, in their Alerts only). */
+    public static function sayThanksAction(): Action
+    {
+        return Action::make('sayThanks')
+            ->label(__('thanks.say_thanks'))
+            ->icon(Heroicon::OutlinedHeart)
+            ->modalHeading(fn (User $record) => __('thanks.say_thanks_to', ['name' => $record->name]))
+            ->modalDescription(fn (User $record) => __('thanks.form_lead', ['name' => $record->name]))
+            ->modalSubmitActionLabel(__('thanks.send'))
+            ->schema([
+                Textarea::make('body')
+                    ->label(__('thanks.body_label'))
+                    ->required()
+                    ->maxLength(ThankYouNote::MAX_LENGTH)
+                    ->rows(4),
+            ])
+            ->visible(fn (?User $record) => $record !== null && Gate::allows('create', [ThankYouNote::class, $record]))
+            ->action(function (User $record, array $data): void {
+                Gate::authorize('create', [ThankYouNote::class, $record]);
+
+                try {
+                    app(ThankYouNotes::class)->send(auth()->user(), $record, (string) $data['body']);
+                } catch (ValidationException $e) {
+                    Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+
+                    return;
+                }
+
+                Notification::make()->success()->title(__('thanks.sent', ['name' => $record->name]))->send();
             });
     }
 
@@ -607,6 +642,7 @@ class UserResource extends Resource
                     self::clearRecoveryEmailAction(),
                     self::pathStepAction('welcome'),
                     self::pathStepAction('shadow'),
+                    self::sayThanksAction(),
                 ])->tooltip('More actions'),
             ])
             ->toolbarActions([
