@@ -94,4 +94,8 @@
                 <div class="mh-actions ac-bottom"><a href="{{ route('equipment.scanner') }}" class="ov-btn">{{ __('terms.things.scan_gear') }}</a></div>
         @endswitch
     </section>
+
+    @if ($canCheck)
+        @include('equipment._check-form')
+    @endif
 </x-account-page>

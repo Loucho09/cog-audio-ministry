@@ -38,3 +38,6 @@ Schedule::command('duty:milestones')->dailyAt('18:00')->withoutOverlapping();
 
 // Church arrival times older than 90 days are removed (brain/Features/arrival-alerts.md).
 Schedule::command('model:prune', ['--model' => [ChurchArrival::class]])->dailyAt('03:30')->withoutOverlapping();
+
+// Weekly gear check reminder: Saturday 8 AM Manila, Alerts only (brain/Features/equipment-weekly-check.md).
+Schedule::command('equipment:check-reminders')->saturdays()->at('08:00')->timezone('Asia/Manila')->withoutOverlapping();

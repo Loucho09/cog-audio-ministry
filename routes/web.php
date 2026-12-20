@@ -157,6 +157,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/e/{item:qr_token}', [EquipmentScanController::class, 'show'])->name('equipment.scan');
     Route::post('/e/{item:qr_token}/borrow', [EquipmentScanController::class, 'borrow'])->middleware('throttle:20,1')->name('equipment.borrow');
     Route::post('/e/{item:qr_token}/return', [EquipmentScanController::class, 'return'])->middleware('throttle:20,1')->name('equipment.return');
+    Route::post('/e/{item:qr_token}/check', [EquipmentScanController::class, 'check'])->middleware('throttle:20,1')->name('equipment.check');
 });
 
 // The Android app opens this page to connect its duty alarm. What the app itself calls is in routes/app.php.
