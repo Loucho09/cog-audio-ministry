@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EquipmentCheckResult;
 use App\Enums\ReturnCondition;
 use App\Exceptions\Equipment\EquipmentLoanException;
+use App\Http\Requests\MarkEquipmentCheckedRequest;
 use App\Http\Requests\ReturnEquipmentRequest;
 use App\Models\EquipmentItem;
+use App\Services\EquipmentChecks;
 use App\Services\EquipmentLoanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +30,9 @@ class EquipmentScanController extends Controller
             'conditions' => ReturnCondition::cases(),
             // Same-branch admins (and super-admin) may close someone else's loan here.
             'canReturnForOther' => $request->user()->can('update', $item),
+            // Weekly check card: admins of the item's branch and the super-admin only.
+            'canCheck' => $request->user()->can('check', $item),
+            'nextCheckAt' => app(EquipmentChecks::class)->nextCheckAt($item),
         ]);
     }
 
@@ -55,5 +61,12 @@ class EquipmentScanController extends Controller
         }
 
         return redirect()->route('equipment.scan', $item)->with('status', 'Returned. Thank you!');
+    }
+
+    public function check(MarkEquipmentCheckedRequest $request, EquipmentItem $item, EquipmentChecks $checks): RedirectResponse
+    {
+        $checks->markChecked($request->user(), $item, EquipmentCheckResult::from($request->validated('result')), $request->validated('note'));
+
+        return redirect()->route('equipment.scan', $item)->with('status', __('gear_checks.saved'));
     }
 }

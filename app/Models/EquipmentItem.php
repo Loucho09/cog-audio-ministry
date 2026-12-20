@@ -60,6 +60,11 @@ class EquipmentItem extends Model
         return $this->hasMany(EquipmentLoan::class);
     }
 
+    public function checks(): HasMany
+    {
+        return $this->hasMany(EquipmentCheck::class);
+    }
+
     public function openLoan(): HasOne
     {
         return $this->hasOne(EquipmentLoan::class)->whereNull('returned_at')->latestOfMany();
