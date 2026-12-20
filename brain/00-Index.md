@@ -205,6 +205,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[phone-push]]: phone messages step 1: bell messages also go to the phone (web push, iPhone home-screen steps, one switch per phone) (Phase 7 post-launch, built and reviewed 2026-12-11 on `feature/phone-push`; real phone test on the live site pending; decisions [[phone-push-decisions]])
 - [[thank-you-notes]]: members thank a teammate they served with (last 14 days), admins thank any branch member; branch Thanks wall on My branch, "Thanks you got" on Home, Alerts only (no email), Roster → Thank-you notes to hide/unhide (Phase 7 post-launch, built 2026-12-18 on `claude/thank-you-notes`, uncommitted; owner review pending)
 - [[equipment-weekly-check]]: weekly gear check: due 7 days after the last check, Next check column, Due filter, Mark checked (list, bulk, QR page; OK or Needs repair), check history, Saturday 8 AM Alert to admins (no email) (Phase 7 post-launch, built 2026-12-20 on `claude/equipment-weekly-check`, uncommitted; owner review pending)
+- [[serving-history]]: "My serving history" on My schedule (totals all-time and this year, served services newest first, 10 + Show more) and a sortable Served column in admin Members; same served rule as the milestone thank-yous (Phase 7 post-launch, built 2026-12-20 on `claude/serving-history`, uncommitted; owner review pending)
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
