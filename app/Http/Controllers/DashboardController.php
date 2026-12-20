@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AdminHome;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use App\Services\ServingHistory;
 use App\Services\ThankYouNotes;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
@@ -27,7 +28,7 @@ class DashboardController extends Controller
     /** The member pages in the menu, in menu order (route member.page). */
     public const PAGES = ['duties', 'days-off', 'training', 'announcements', 'invite', 'branch', 'me'];
 
-    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private ThankYouNotes $thanks) {}
+    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private ThankYouNotes $thanks, private ServingHistory $history) {}
 
     public function __invoke(Request $request): View
     {
@@ -63,7 +64,9 @@ class DashboardController extends Controller
 
         // Thank-you notes (App\Services\ThankYouNotes): who to thank on My schedule, the Thanks wall on My branch.
         $thanks = match ($page) {
-            'duties' => ['thanksTeammates' => $this->thanks->teammates($user)],
+            // My serving history (App\Services\ServingHistory): totals and the services served, 10 more per "Show more" (?served=2).
+            'duties' => ['thanksTeammates' => $this->thanks->teammates($user), 'servedTotals' => $this->history->totals($user),
+                'served' => $this->history->history($user, $request->integer('served', 1))],
             'branch' => ['thanksWall' => $this->thanks->wall($user)],
             default => [],
         };
