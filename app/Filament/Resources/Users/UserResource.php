@@ -18,6 +18,7 @@ use App\Models\ThankYouNote;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
+use App\Services\ServingHistory;
 use App\Services\ThankYouNotes;
 use App\Support\PhilippinePhone;
 use App\Support\ProfilePhoto;
@@ -536,6 +537,8 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            // Served count as one subquery on the already branch-scoped query (App\Services\ServingHistory).
+            ->modifyQueryUsing(fn (Builder $query) => ServingHistory::withServedCount($query))
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
@@ -574,6 +577,13 @@ class UserResource extends Resource
                 StatusLook::pill(TextColumn::make('recovery_email_status'), fn ($state, User $record) => $record->hasVerifiedRecoveryEmail() ? StatusLook::Good : StatusLook::NeedsYou)
                     ->label(__('security.admin.column'))
                     ->state(fn (User $record) => self::recoveryLabel($record))
+                    ->visibleFrom('lg'),
+                TextColumn::make('served_count')
+                    ->label('Served')
+                    ->tooltip('Services served: accepted duties of services that already ended')
+                    ->numeric()
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->sortable()
                     ->visibleFrom('lg'),
                 TextColumn::make('phone')
                     ->label(__('settings.contact.heading'))

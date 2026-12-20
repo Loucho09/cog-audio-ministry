@@ -30,6 +30,7 @@
                 @include('partials.member-b.duties')
                 @include('partials.member-b.thanks-teammates')
                 @include('partials.member-b.upcoming-services')
+                @include('partials.member-b.served-history')
                 @break
             @case('days-off')
                 @include('partials.member-b.availability')

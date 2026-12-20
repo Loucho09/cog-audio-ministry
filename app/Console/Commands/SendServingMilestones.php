@@ -2,11 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\DutyStatus;
-use App\Models\DutyAssignment;
 use App\Models\ServingMilestone;
 use App\Models\User;
 use App\Notifications\ServingMilestoneReached;
+use App\Services\ServingHistory;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -22,11 +21,8 @@ class SendServingMilestones extends Command
 
     public function handle(): int
     {
-        $counts = DutyAssignment::query()
-            ->join('events', 'events.id', '=', 'duty_assignments.event_id')
-            ->whereNotNull('duty_assignments.user_id')
-            ->where('duty_assignments.status', DutyStatus::Accepted->value)
-            ->where('events.ends_at', '<', now())
+        // Same "served" rule as My serving history and the admin Served column.
+        $counts = ServingHistory::servedDuties()
             ->groupBy('duty_assignments.user_id')
             ->havingRaw('count(distinct duty_assignments.event_id) >= ?', [min(ServingMilestone::STEPS)])
             ->selectRaw('duty_assignments.user_id as user_id, count(distinct duty_assignments.event_id) as served')
