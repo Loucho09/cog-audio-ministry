@@ -28,6 +28,12 @@ class EquipmentItemPolicy
         return $this->view($user, $item);
     }
 
+    /** Mark a weekly check: the same admins who may edit the item. */
+    public function check(User $user, EquipmentItem $item): bool
+    {
+        return $this->update($user, $item);
+    }
+
     public function delete(User $user, EquipmentItem $item): bool
     {
         return $this->update($user, $item);
