@@ -288,8 +288,8 @@ return [
 
     'lessons' => [
         'feedback' => [
-            'title' => 'Feedback killer',
-            'summary' => 'Hear a ringing mic and stop it with a notch on the EQ.',
+            'title' => 'Feedback: the quick fix',
+            'summary' => 'Start here. Stop a ringing mic fast with the fader, and mute mics nobody uses.',
             'steps' => [
                 'Feedback is the loud ring or squeal when a mic hears its own speaker.',
                 'First, pull the mic fader down a little. That is the fastest fix during a service.',
@@ -311,8 +311,8 @@ return [
             ],
         ],
         'gain' => [
-            'title' => 'Gain staging',
-            'summary' => 'Set the input level so the voice is strong but never clips.',
+            'title' => 'Gain for singers',
+            'summary' => 'Start here. Set the gain while the singer sings, then bring up a quiet choir mic.',
             'steps' => [
                 'Gain is the first knob at the top of a channel. It sets how loud the mic comes in.',
                 'Ask the speaker to talk or sing at their real volume.',
@@ -336,7 +336,7 @@ return [
         ],
         'mic' => [
             'title' => 'Mic technique',
-            'summary' => 'Find the right distance and hear how close mics get boomy.',
+            'summary' => 'Why close mics get boomy, and how the low cut helps.',
             'steps' => [
                 'Hold the mic about a fist away from the mouth.',
                 'Point it at the mouth, not at the chest or chin.',
@@ -359,7 +359,7 @@ return [
         ],
         'mute' => [
             'title' => 'Mute and unmute',
-            'summary' => 'Practice which channels to open at each moment of a service.',
+            'summary' => 'Open the right channels at each moment of a service.',
             'steps' => [
                 'A mic that is open but not used picks up noise and can feed back.',
                 'Open a mic just before the person speaks, not after.',
@@ -398,7 +398,7 @@ return [
         ],
         'signal-flow' => [
             'title' => 'Signal flow',
-            'summary' => 'Patch the path from the mic to the speaker in the right order.',
+            'summary' => 'Follow the sound through a channel and fix a mic nobody can hear.',
             'steps' => [
                 'Sound travels in a path. If one part is missing, there is no sound.',
                 'The mic turns the voice into a signal.',
@@ -429,8 +429,8 @@ return [
             ],
         ],
         'eq' => [
-            'title' => 'Basic EQ',
-            'summary' => 'Find the muddy and harsh spots in a voice and cut them.',
+            'title' => 'EQ: mud and harshness',
+            'summary' => 'Start here. Move an EQ band onto the mud and the harshness in a voice, and cut a little.',
             'steps' => [
                 'EQ shapes the tone of a channel: low, middle and high.',
                 'Cut before you boost. Taking away a problem sounds more natural.',
@@ -455,10 +455,10 @@ return [
                 ['q' => 'How big should EQ moves be?', 'options' => ['Small, then listen', 'As big as possible', 'Only boosts'], 'answer' => 0],
             ],
         ],
-        'parametric-eq' => ['title' => 'Guided: Parametric EQ', 'summary' => 'A coach walks you through the EQ on the mixer simulator, one move at a time.'],
+        'parametric-eq' => ['title' => 'Guided: Parametric EQ', 'summary' => 'Next level. A coach walks you through the EQ on the mixer simulator, one move at a time.'],
         'mixer-basics' => ['title' => 'Guided: Mixer basics', 'summary' => 'Faders, mute, solo and the main mix, step by step on the mixer simulator.'],
-        'gain-staging' => ['title' => 'Guided: Gain staging', 'summary' => 'Watch the input meter and set the gain so the mic is strong but never clips.'],
-        'feedback-killer' => ['title' => 'Guided: Feedback killer', 'summary' => 'Find a ringing pitch on the mixer and stop it with a narrow EQ cut.'],
+        'gain-staging' => ['title' => 'Guided: Gain staging', 'summary' => 'Next level. Watch the input meter and set the gain so the mic is strong but never clips.'],
+        'feedback-killer' => ['title' => 'Guided: Feedback killer', 'summary' => 'Next level. Find a ringing pitch on the mixer and stop it with a narrow EQ cut.'],
         'monitors' => ['title' => 'Stage monitors', 'summary' => 'Help the team hear themselves on stage.'],
         'in-ear' => ['title' => 'In-ear mixes', 'summary' => 'Build a simple mix for in-ear monitors.'],
         'livestream' => ['title' => 'Livestream audio', 'summary' => 'Send a clean mix to the online service.'],
@@ -787,6 +787,370 @@ return [
                 ['q' => 'What kind of EQ cut stops a ringing pitch best?', 'options' => ['A narrow cut on the ringing pitch', 'A wide cut across the middle', 'A boost on the ringing pitch'], 'answer' => 0],
                 ['q' => 'What happens when you boost near the ring?', 'options' => ['The ring stops', 'The feedback gets louder', 'Nothing changes'], 'answer' => 1],
                 ['q' => 'Pulling the fader down stops the ring. What is the cost?', 'options' => ['None', 'The mic stops working', 'The speaker gets quieter too'], 'answer' => 2],
+            ],
+        ],
+
+        // Slice 5b: the first six lessons on the coach. TODO review: all text below with the Audio Head.
+        'feedback' => [
+            'lead' => 'Feedback in the middle of a service: stop it fast without losing the speaker. The ring here is simulated and plays softly.',
+            'steps' => [
+                'hear' => [
+                    'say' => 'The Pulpit mic is ringing. See the lit RING light on channel 4. Tap Start sound if you want to hear it, then tap Looks good.',
+                    'why' => 'Feedback is the loud ring or squeal when a mic hears its own speaker. It gets louder every time it goes round.',
+                    'hint' => 'The RING light is under CLIP on the Pulpit strip. The Looks good button is in this coach panel.',
+                ],
+                'quick' => [
+                    'say' => 'Quick fix: pull the Pulpit fader down a little, just until the RING light goes out (about −6 dB).',
+                    'why' => 'A small pull on the fader is the fastest fix during a service. Stop as soon as the ring stops, so people can still hear the speaker.',
+                    'hint' => ['Drag the Pulpit fader (channel 4) down slowly, or tap it and use the arrow keys.', 'Stop when RING goes out. The number under the fader reads about −6 dB.'],
+                ],
+                'review' => [
+                    'say' => 'The ring stopped and the speaker is still heard. Tap Looks good.',
+                    'why' => 'This is the fix in a hurry. After the service, the Feedback killer lesson shows the lasting fix with a narrow EQ cut.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'unused' => [
+                    'say' => 'Now Vox 3 rings, but nobody is using that mic. Mute it.',
+                    'why' => 'An open mic that nobody uses only picks up the room and the speakers, so it can feed back. Mute it until someone needs it.',
+                    'hint' => 'Tap MUTE on channel 3, Vox 3.',
+                ],
+                'practice' => [
+                    'say' => 'Your turn. Vox 1 rings in the middle of a song. Stop it, but keep the singer heard.',
+                    'why' => 'The singer is using the mic, so muting is not the answer. Bring the fader down just until the ring stops.',
+                    'hint' => [
+                        'The RING light is lit on channel 1, Vox 1.',
+                        'Pull the Vox 1 fader down slowly until RING goes out, about −6 dB. Keep it unmuted.',
+                    ],
+                ],
+            ],
+            'wrong' => [
+                'whole_room' => 'That turns the whole room down. Only the ringing channel needs to come down.',
+                'mute_speaker' => 'Muting stops the ring, but nobody hears the speaker. Unmute and pull the fader down a little.',
+                'too_far' => 'That is further down than needed; the speaker gets very quiet. Bring it back up until just below the ring.',
+                'other_fader' => 'That fader belongs to another channel. Use the Pulpit fader, channel 4.',
+                'mute_unused' => 'Pulling the fader works too, but a mic nobody uses should be muted. Tap MUTE on Vox 3.',
+                'other_mute' => 'That muted another channel. Mute Vox 3, channel 3.',
+                'mute_singer' => 'The singer is still singing. Unmute Vox 1 and pull its fader down a little instead.',
+            ],
+            'mistakes' => [
+                'Muting a mic that someone is using, so the room loses the speaker.',
+                'Pulling the main fader, which turns the whole room down.',
+                'Pulling the fader much further than needed.',
+                'Leaving unused mics open on stage.',
+            ],
+            'quiz' => [
+                ['q' => 'What causes feedback?', 'options' => ['A mic hearing its own speaker', 'A dead battery', 'A cable that is too long'], 'answer' => 0],
+                ['q' => 'What is the fastest fix during a live service?', 'options' => ['Unplug the speaker', 'Pull the ringing mic fader down a little', 'Turn up the music'], 'answer' => 1],
+                ['q' => 'Where should a mic point?', 'options' => ['At the speaker', 'Away from the speaker', 'At the ceiling'], 'answer' => 1],
+            ],
+        ],
+
+        'gain' => [
+            'lead' => 'Set the gain for a singer, then for a quiet choir mic. The coach shows you the gain knob and the meter on the Config screen.',
+            'steps' => [
+                'select' => [
+                    'say' => 'Tap SEL on channel 2, Vox 2.',
+                    'why' => 'The gain knob in the Selected channel panel works on the selected channel.',
+                    'hint' => 'SEL is the top button on each channel strip at the bottom. Swipe sideways on a phone.',
+                ],
+                'screen' => [
+                    'say' => 'Open the Config screen.',
+                    'why' => 'The Config screen shows a big input meter and the peak level of the selected channel.',
+                    'hint' => 'The screen tabs sit along the top of the mixer screen. Tap Config.',
+                ],
+                'set' => [
+                    'say' => 'The singer is singing at full voice. Turn the gain up until the peaks sit between −18 and −6 dB.',
+                    'why' => 'Set gain while the person sings or talks at their real volume. Then the loud parts will not clip later.',
+                    'hint' => ['Drag the Gain knob up slowly and watch the Peak number.', 'Stop when Peak reads between −18 and −6 dB. For this mic that is a gain of about 24 to 32 dB.', 'If the meters stand still, tap Run signal above the mixer.'],
+                ],
+                'level' => [
+                    'say' => 'Now bring the Vox 2 fader to about 0 dB (between −3 and +3).',
+                    'why' => 'Gain is how the mic comes in. The fader is how loud it is in the room.',
+                    'hint' => 'Drag the Vox 2 fader on the channel strip, or tap it and use the arrow keys.',
+                ],
+                'review' => [
+                    'say' => 'Gain first, while they sing. Fader for the room. Tap Looks good.',
+                    'why' => 'If you set gain while the singer is quiet, they will clip when they sing out.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'practice' => [
+                    'say' => 'Your turn. The Choir mic is far from the singers and comes in quiet. Bring its peaks into the safe zone.',
+                    'why' => 'A quiet input turned up with the fader brings up hiss too. Fix the input with the gain first.',
+                    'hint' => [
+                        'The Choir is channel 5. Tap its SEL.',
+                        'Turn the Gain knob up and watch the Peak number.',
+                        'Stop when Peak reads between −18 and −6 dB, then wait for the meter to settle.',
+                    ],
+                ],
+            ],
+            'wrong' => [
+                'stay_channel' => 'That selected another channel. Tap SEL on channel 2, Vox 2.',
+                'wrong_tab' => 'That is a different screen. Tap the Config tab.',
+                'fader_not_gain' => 'That is the fader. It does not change the input meter. Use the Gain knob.',
+                'too_hot' => 'Too hot. The peaks are near the red. Turn the gain down a little.',
+                'gain_for_level' => 'That is the gain. Leave it where it is and use the Vox 2 fader for the room level.',
+                'fader_for_quiet' => 'The fader makes it louder, but the input is still weak. Turn the gain up first.',
+            ],
+            'mistakes' => [
+                'Setting gain while the singer is quiet, so they clip when they sing out.',
+                'Turning a weak mic up with the fader instead of the gain.',
+                'Using the gain to change the room level during the service.',
+            ],
+            'quiz' => [
+                ['q' => 'What does the gain knob set?', 'options' => ['How loud the mic comes into the mixer', 'The speaker volume', 'The bass'], 'answer' => 0],
+                ['q' => 'What should the singer do while you set gain?', 'options' => ['Stay quiet', 'Sing at their real volume', 'Tap the mic'], 'answer' => 1],
+                ['q' => 'Which control sets loudness in the room?', 'options' => ['The gain', 'The fader', 'The EQ'], 'answer' => 1],
+            ],
+        ],
+
+        'mic' => [
+            'lead' => 'Good mic technique happens at the mic: about a fist away, pointed at the mouth. On the mixer, a low cut helps when a singer holds the mic too close.',
+            'steps' => [
+                'select' => [
+                    'say' => 'Tap SEL on channel 3, Vox 3.',
+                    'why' => 'The low cut is in the Selected channel panel. It works on the selected channel.',
+                    'hint' => 'SEL is the top button on each channel strip at the bottom. Swipe sideways on a phone.',
+                ],
+                'screen' => [
+                    'say' => 'Open the Config screen.',
+                    'why' => 'The Config screen shows the input of the selected channel, where the low cut sits.',
+                    'hint' => 'The screen tabs sit along the top of the mixer screen. Tap Config.',
+                ],
+                'close' => [
+                    'say' => 'The singer on Vox 3 holds the mic against the lips. The voice sounds boomy. Tap Looks good.',
+                    'why' => 'A mic very close to the mouth makes the low end louder. This is called the proximity effect. The best fix is to show the singer: about a fist away.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'lowcut' => [
+                    'say' => 'Turn on the Low cut for Vox 3.',
+                    'why' => 'Low cut takes away the deep rumble and boom under the voice. Most voice mics can have it on.',
+                    'hint' => 'Tap Low cut in the Config section of the Selected channel panel.',
+                ],
+                'freq' => [
+                    'say' => 'Turn the Low cut Freq up to between 100 and 150 Hz.',
+                    'why' => 'This takes away more of the boom from a close mic. Going much higher makes the voice thin.',
+                    'hint' => ['Use the Freq knob next to Low cut. Turn it up.', 'Stop when it reads between 100 and 150 Hz.'],
+                ],
+                'review' => [
+                    'say' => 'Low cut helps, but the best fix is still at the mic: about a fist away, pointed at the mouth. Tap Looks good.',
+                    'why' => 'Too close sounds boomy. Too far sounds thin and quiet, and makes feedback more likely. Help speakers before the service.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'practice' => [
+                    'say' => 'Your turn. The singer on Vox 2 also holds the mic very close. Tame the boom.',
+                    'why' => 'Select the channel, turn on its low cut, then set the low cut Freq.',
+                    'hint' => [
+                        'Tap SEL on channel 2, Vox 2.',
+                        'Turn on Low cut.',
+                        'Turn the Low cut Freq to between 100 and 150 Hz.',
+                    ],
+                ],
+            ],
+            'wrong' => [
+                'stay_channel' => 'That selected another channel. Tap SEL on channel 3, Vox 3.',
+                'wrong_tab' => 'That is a different screen. Tap the Config tab.',
+                'eq_not_lowcut' => 'The EQ can do this too, but for this step use the Low cut.',
+                'level_not_lowcut' => 'That makes the whole voice quieter. The boom is only the low end: use the Low cut.',
+                'too_high' => 'That is high for a voice; it starts to sound thin. Keep it between 100 and 150 Hz.',
+                'lowcut_off' => 'That turned the Low cut off. Turn it back on.',
+            ],
+            'mistakes' => [
+                'Holding the mic against the lips, which makes the voice boomy.',
+                'Holding the mic too far away, which makes it thin and invites feedback.',
+                'Pointing the mic at the chest or chin instead of the mouth.',
+                'Setting the low cut so high that the voice sounds thin.',
+            ],
+            'quiz' => [
+                ['q' => 'A good distance for a handheld mic is about…', 'options' => ['A fist away', 'An arm away', 'Touching the lips'], 'answer' => 0],
+                ['q' => 'What happens when the mic is very close?', 'options' => ['The voice gets thin', 'The voice gets boomy', 'Nothing changes'], 'answer' => 1],
+                ['q' => 'What happens when the mic is too far?', 'options' => ['The voice is thin and feedback is more likely', 'The voice gets boomy', 'The mic turns off'], 'answer' => 0],
+            ],
+        ],
+
+        'mute' => [
+            'lead' => 'Open the right mics at each moment of a service. When you tap Start the lesson, every channel is muted. Open only what is needed, and mute what is not.',
+            'steps' => [
+                'worship' => [
+                    'say' => 'The worship team starts. Open Vox 1 (channel 1) and Keys (channel 9).',
+                    'why' => 'Open a mic just before the person sings or speaks. A mic open with nobody on it picks up noise and can feed back.',
+                    'hint' => ['Tap MUTE on Vox 1 so it is no longer lit.', 'Do the same on Keys, channel 9. Swipe sideways on a phone.'],
+                ],
+                'video' => [
+                    'say' => 'A short video plays on the screen. Mute Vox 1 and Keys, and open the Laptop (channel 15).',
+                    'why' => 'During a video only the video sound should be heard. The open stage mics would pick up the room.',
+                    'hint' => ['Tap MUTE on Vox 1 and on Keys.', 'Then tap MUTE on Laptop, channel 15, so it is no longer lit.'],
+                ],
+                'preach' => [
+                    'say' => 'The speaker walks to the pulpit. Mute the Laptop and open the Pulpit (channel 4).',
+                    'why' => 'Look at the stage before every change. Open the Pulpit just before the speaker starts.',
+                    'hint' => ['Tap MUTE on Laptop, channel 15.', 'Tap MUTE on Pulpit, channel 4, so it is no longer lit.'],
+                ],
+                'prayer' => [
+                    'say' => 'Soft music plays while the speaker prays. Keep the Pulpit open and open Keys too.',
+                    'why' => 'Sometimes two channels are needed at once. Add only what the moment needs.',
+                    'hint' => 'Tap MUTE on Keys, channel 9, so it is no longer lit.',
+                ],
+                'review' => [
+                    'say' => 'Open just before, mute right after, and look at the stage first. Tap Looks good.',
+                    'why' => 'If you are not sure what comes next, ask the person in charge before the service starts.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'practice' => [
+                    'say' => 'Your turn. The service has ended. Only the walk-out music on Track (channel 14) should play. Some mics are still open.',
+                    'why' => 'Look at every strip. Mute what is lit open and not needed, then open the one that is.',
+                    'hint' => [
+                        'Vox 1, Vox 2, Pulpit and Keys are still open. Mute them.',
+                        'Then tap MUTE on Track, channel 14, so it is no longer lit.',
+                    ],
+                ],
+            ],
+            'wrong' => [
+                'not_needed' => 'That channel is not needed right now. Mute it again.',
+                'pulpit_on' => 'The speaker is still praying. Keep the Pulpit open.',
+                'solo_for_room' => 'Solo is for checking, not for the service. Use MUTE to open and close channels.',
+                'main_mute' => 'That mutes the whole room. Unmute Main LR.',
+            ],
+            'mistakes' => [
+                'Opening a mic after the person has already started.',
+                'Leaving a mic open after the person walks away.',
+                'Changing channels without looking at the stage first.',
+                'Using solo to choose what the room hears.',
+            ],
+            'quiz' => [
+                ['q' => 'When should you open a mic?', 'options' => ['Just before the person speaks', 'After they start talking', 'At the start of the day'], 'answer' => 0],
+                ['q' => 'Why mute mics that are not used?', 'options' => ['To save batteries only', 'They pick up noise and can feed back', 'It does not matter'], 'answer' => 1],
+                ['q' => 'Where should you look before every change?', 'options' => ['At the stage', 'At your phone', 'At the ceiling'], 'answer' => 0],
+            ],
+        ],
+
+        'signal-flow' => [
+            'lead' => 'Follow the sound through one channel: in at the gain, through mute and fader, out to the main mix and to a monitor. Then fix a channel nobody can hear.',
+            'steps' => [
+                'select' => [
+                    'say' => 'Nobody hears Vox 2. Tap SEL on channel 2, Vox 2.',
+                    'why' => 'Sound travels in a path. When one part of the path is off, there is no sound. Check one channel at a time.',
+                    'hint' => 'SEL is the top button on each channel strip at the bottom. Swipe sideways on a phone.',
+                ],
+                'screen' => [
+                    'say' => 'Open the Config screen and look at the input meter.',
+                    'why' => 'The input meter moves, so the signal reaches the mixer: mic, cable and stage box are working. The problem is further along.',
+                    'hint' => 'The screen tabs sit along the top of the mixer screen. Tap Config. The meter moves only after you tap Run signal above the mixer.',
+                ],
+                'unmute' => [
+                    'say' => 'Next on the path is MUTE. Vox 2 is muted. Unmute it.',
+                    'why' => 'A muted channel stops the sound right there, whatever the fader says.',
+                    'hint' => 'Tap MUTE on the Vox 2 strip so it is no longer lit.',
+                ],
+                'fader' => [
+                    'say' => 'Next is the fader, and it is all the way down. Bring the Vox 2 fader up to about 0 dB.',
+                    'why' => 'The fader sends the channel on to the main mix. All the way down means nothing goes out.',
+                    'hint' => ['Drag the Vox 2 fader up, or tap it and use the arrow keys.', 'Stop between −3 and +3 dB.'],
+                ],
+                'monitor' => [
+                    'say' => 'The singer also wants to hear herself on stage. Turn up the Bus 1 send to between −10 and 0 dB.',
+                    'why' => 'A send is a second path out of the channel, to a bus. Here Bus 1 feeds the stage monitor. It does not change the room.',
+                    'hint' => ['Find Bus sends in the Selected channel panel.', 'Turn the Bus 1 knob up and stop between −10 and 0 dB.'],
+                ],
+                'review' => [
+                    'say' => 'The path: mic, cable, stage box, gain, mute, fader, Main LR, amplifier, speaker. Tap Looks good.',
+                    'why' => 'When there is no sound, start at the mic and follow the path step by step. The first part that is off is the problem.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'practice' => [
+                    'say' => 'Your turn. Now nobody hears anything, and the Pulpit is off too. Follow the path and bring every channel back.',
+                    'why' => 'Check the end of the path first when every channel is silent: Main LR. Then check the one channel that is still off.',
+                    'hint' => [
+                        'Look at Main LR at the right end. Is it muted?',
+                        'Then look at the Pulpit, channel 4: its MUTE and its fader.',
+                        'Unmute the Pulpit and bring its fader up to about 0 dB.',
+                        'Other channels do not need to change. Only Main LR and the Pulpit are off.',
+                    ],
+                ],
+            ],
+            'wrong' => [
+                'stay_channel' => 'That selected another channel. Tap SEL on channel 2, Vox 2.',
+                'wrong_tab' => 'That is a different screen. Tap the Config tab.',
+                'gain_fine' => 'The input meter already moves, so the gain is fine. Look further along the path.',
+                'solo_not_mute' => 'That is SOLO. For this step, use MUTE.',
+                'other_fader' => 'That fader belongs to another channel. Use the Vox 2 fader, channel 2.',
+                'fader_not_send' => 'The fader changes the room. For the monitor, use the Bus 1 send knob.',
+                'other_bus' => 'That is a different bus. Use Bus 1 for this monitor.',
+                'solo_for_room' => 'Solo is for checking one channel. Clear it and follow the path instead.',
+            ],
+            'mistakes' => [
+                'Turning the gain up when the input meter already moves.',
+                'Missing a muted channel or a fader left at the bottom.',
+                'Forgetting that a muted Main LR silences every channel.',
+                'Using the fader to change the monitor instead of the send.',
+            ],
+            'quiz' => [
+                ['q' => 'What is the first part of the path?', 'options' => ['The speaker', 'The mic', 'The mixer'], 'answer' => 1],
+                ['q' => 'There is no sound from one mic. Where do you start looking?', 'options' => ['At the mic, then follow the path', 'At the speaker only', 'Restart everything'], 'answer' => 0],
+                ['q' => 'What comes right before the speaker?', 'options' => ['The mic cable', 'The amplifier', 'The stage box'], 'answer' => 1],
+            ],
+        ],
+
+        'eq' => [
+            'lead' => 'Find the muddy and the harsh spots in a singing voice and cut them a little. You will move each band to the problem first.',
+            'steps' => [
+                'select' => [
+                    'say' => 'Tap SEL on channel 3, Vox 3.',
+                    'why' => 'The EQ knobs work on the selected channel. Pick the channel first.',
+                    'hint' => 'SEL is the top button on each channel strip at the bottom. Swipe sideways on a phone.',
+                ],
+                'screen' => [
+                    'say' => 'Open the EQ screen.',
+                    'why' => 'The EQ screen draws the tone as a curve, so you can see each band move.',
+                    'hint' => 'The screen tabs sit along the top of the mixer screen. Tap EQ.',
+                ],
+                'mud_freq' => [
+                    'say' => 'Mud lives in the low middle. Move the Lo-mid Freq down to between 200 and 500 Hz.',
+                    'why' => 'Each band works around its Freq. Put the band on the problem before you cut.',
+                    'hint' => ['Move Freq first, then Gain. Use the Freq knob in the Lo-mid column. It starts at 1k. Turn it down.', 'Stop when it reads between 200 and 500 Hz.'],
+                ],
+                'mud_cut' => [
+                    'say' => 'Now cut the Lo-mid gain a little, between −2 and −6 dB.',
+                    'why' => 'Cut before you boost. Taking away the mud makes the voice clearer and sounds natural.',
+                    'hint' => 'Freq is set, now Gain. Turn the Lo-mid Gain knob down a few steps. A dip appears on the curve.',
+                ],
+                'harsh' => [
+                    'say' => 'Harshness lives in the upper middle. Move the Hi-mid Freq to between 2k and 4k, then cut it a little (−1 to −6 dB).',
+                    'why' => 'A small cut where a voice sounds sharp makes it easier to listen to.',
+                    'hint' => ['Use the Hi-mid column. Turn its Freq down from 6k to about 3k.', 'Then turn the Hi-mid Gain down a little.'],
+                ],
+                'review' => [
+                    'say' => 'Two small cuts, each on its problem. Tap Looks good.',
+                    'why' => 'Make small moves, then listen in the room. A few dB is usually enough.',
+                    'hint' => 'The Looks good button is in this coach panel.',
+                ],
+                'practice' => [
+                    'say' => 'Your turn. The Choir mic sounds muddy. Move its Lo-mid band onto the mud and cut it.',
+                    'why' => 'Select the channel, move the band to the low middle, then cut a little.',
+                    'hint' => [
+                        'The Choir is channel 5. Tap its SEL.',
+                        'Turn the Lo-mid Freq down to between 200 and 500 Hz.',
+                        'Turn the Lo-mid Gain down to between −2 and −9 dB.',
+                    ],
+                ],
+            ],
+            'wrong' => [
+                'stay_channel' => 'That selected another channel. Tap SEL on channel 3, Vox 3.',
+                'wrong_tab' => 'That is a different screen. Tap the EQ tab.',
+                'mud_boost' => 'That boosts the mud and makes the voice boxier. Cut instead.',
+                'mud_band' => 'That is a different band. Use the Lo-mid band, the second column.',
+                'too_much_cut' => 'That is a big cut. Go back up a little; small moves sound more natural.',
+                'harsh_boost' => 'That makes the voice sharper. Cut a little instead.',
+                'harsh_band' => 'That is a different band. Use the Hi-mid band, the third column.',
+            ],
+            'mistakes' => [
+                'Boosting instead of cutting.',
+                'Cutting without moving the band to the problem first.',
+                'Making very big moves. A few dB is usually enough.',
+            ],
+            'quiz' => [
+                ['q' => 'What is a good first habit with EQ?', 'options' => ['Boost everything', 'Cut before you boost', 'Never touch it'], 'answer' => 1],
+                ['q' => 'Where does mud usually live?', 'options' => ['The low middle', 'The very top', 'Nowhere'], 'answer' => 0],
+                ['q' => 'A voice sounds harsh. Where do you look?', 'options' => ['The very low end', 'The upper middle', 'The gain'], 'answer' => 1],
             ],
         ],
     ],

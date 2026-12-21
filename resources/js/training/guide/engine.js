@@ -20,7 +20,8 @@
  *                                           As a `when`, also only on ticks. settle = { path: value } for replay.
  *                                           Never mix it with param/paramChange in one allOf: no event satisfies both.
  *   { type: 'ring', channel, on? }          the channel is (on: true, default) or is not feeding back (mixer meters().ring)
- *   { type: 'heard', channels: [n] }        exactly these channels are heard in the room (meters().heard)
+ *   { type: 'heard', channels: [n], only? } exactly these channels are heard in the room (meters().heard); with
+ *                                           only: false, at least these (other channels may be heard too)
  *   A select/screen with a target, or a param `equals`, that already holds when its step starts (or on resume)
  *   passes at once: the model sends no event for an unchanged value.
  *   { type: 'allOf' | 'anyOf', of: [specs] }, { type: 'not', of: spec }
@@ -58,8 +59,11 @@ export function matches(spec, e, read, meters) {
             return e.type === 'tick' && inRange(meters().ch[spec.channel - 1].in.peak, spec.range);
         case 'ring':
             return meters().ch[spec.channel - 1].ring > 0 === (spec.on ?? true);
-        case 'heard':
-            return meters().ch.every((c, i) => c.heard === spec.channels.includes(i + 1));
+        case 'heard': {
+            const ch = meters().ch;
+            if (spec.only === false) return spec.channels.every((n) => ch[n - 1]?.heard === true);
+            return ch.every((c, i) => c.heard === spec.channels.includes(i + 1));
+        }
         case 'select':
             return change && e.path === 'sel' && (spec.channel === undefined || e.value === spec.channel);
         case 'screen':
@@ -107,13 +111,18 @@ function alreadyTrue(spec, read) {
 }
 
 /** [path, value] pairs that recreate what a step's expect leaves behind (used to rebuild the mixer on resume). */
-function settle(spec) {
+function settle(spec, count) {
     if (spec.type === 'select') return spec.channel ? [['sel', spec.channel]] : [];
     if (spec.type === 'screen') return spec.tab ? [['screen', spec.tab]] : [];
     // shortcut: a range settles on its middle (rounded to 0.5), not the member's exact value; fine for replay.
     if (spec.type === 'param') return [[spec.path, 'equals' in spec ? spec.equals : Math.round(((spec.range[0] + spec.range[1]) / 2) * 2) / 2]];
     if (spec.type === 'meterPeak') return Object.entries(spec.settle ?? {});
-    if (spec.type === 'allOf') return spec.of.flatMap(settle);
+    // Exactly these heard: open them and mute every other channel (only: false opens them and leaves the rest).
+    if (spec.type === 'heard') {
+        if (spec.only === false || !count) return spec.channels.map((n) => [`ch${n}.mute`, false]);
+        return Array.from({ length: count }, (_, i) => [`ch${i + 1}.mute`, !spec.channels.includes(i + 1)]);
+    }
+    if (spec.type === 'allOf') return spec.of.flatMap((s) => settle(s, count));
     return [];
 }
 
@@ -297,7 +306,7 @@ export function createGuide(def, { read, meters = () => ({ ch: [] }) }) {
             const done = state === 'done' ? def.steps.length : index;
             return [
                 ...Object.entries(def.setup ?? {}),
-                ...def.steps.slice(0, Math.min(done + 1, def.steps.length)).flatMap((s, i) => [...Object.entries(s.setup ?? {}), ...(i < done ? settle(s.expect) : [])]),
+                ...def.steps.slice(0, Math.min(done + 1, def.steps.length)).flatMap((s, i) => [...Object.entries(s.setup ?? {}), ...(i < done ? settle(s.expect, meters().ch.length) : [])]),
             ];
         },
         snapshot: () => ({ id: def.id, sig, state: state === 'running' ? 'paused' : state, index, wrongAttempts, hintsUsed }),

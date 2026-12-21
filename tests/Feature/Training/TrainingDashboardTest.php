@@ -46,7 +46,7 @@ it('counts the passed orientation as one step and opens the first lesson', funct
         ->and($dash['continue_target'])->toBe(['type' => 'lesson', 'key' => 'feedback'])
         ->and($dash['groups']['next']->keys()->all())->toBe(['feedback'])
         ->and($dash['groups']['pending'])->toHaveCount(9)
-        ->and($dash['progress']['gain']['url'])->toBe(route('training.show', 'gain'))
+        ->and($dash['progress']['gain']['url'])->toBe(route('training.guide', 'gain'))
         // Perfect score is for lessons only: a 100% orientation quiz does not earn it.
         ->and($earned($dash))->toBe(['orientation']);
 });
@@ -65,7 +65,7 @@ it('groups lessons and earns badges partway through', function () use ($earned) 
         ->and($dash['groups']['pending'])->toHaveCount(6)
         ->and($dash['progress']['mic']['best_score'])->toBe(40)
         ->and($dash['progress']['feedback']['completed_at'])->not->toBeNull()
-        ->and($dash['continue_url'])->toBe(route('training.show', 'gain'))
+        ->and($dash['continue_url'])->toBe(route('training.guide', 'gain'))
         ->and($earned($dash))->toBe(['orientation', 'first-lesson', 'gain-control', 'perfect']);
 });
 
@@ -144,8 +144,8 @@ it('shows progress, groups, scores and badges partway through', function () {
         ->assertSee('aria-valuenow="27"', false)
         ->assertSee('2 of 10 done')
         ->assertSee('Continue training')
-        ->assertSee('Up next: Gain staging')
-        ->assertSee(route('training.show', 'gain'))
+        ->assertSee('Up next: Gain for singers')
+        ->assertSee(route('training.guide', 'gain'))
         ->assertSeeInOrder(['data-lesson-group="completed"', 'data-lesson-group="next"', 'data-lesson-group="pending"'], false)
         ->assertSee('Done '.now()->translatedFormat('M j, Y'))
         ->assertSee('data-score="mic"', false)

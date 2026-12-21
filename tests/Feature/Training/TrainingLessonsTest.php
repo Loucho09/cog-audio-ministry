@@ -17,13 +17,13 @@ it('lists the seven lessons first, then the coming soon ones', function () {
     $all = $this->lessons->all();
 
     expect($all->pluck('key')->all())->toBe(['feedback', 'gain', 'mic', 'mute', 'signal-flow', 'eq', 'parametric-eq', 'mixer-basics', 'gain-staging', 'feedback-killer', 'monitors', 'in-ear', 'livestream', 'recording'])
-        ->and($all->first()->title)->toBe('Feedback killer')
+        ->and($all->first()->title)->toBe('Feedback: the quick fix')
         ->and($all->first()->number)->toBe(1)
         ->and($all->where('comingSoon', true))->toHaveCount(4);
 });
 
 it('finds a lesson and refuses unknown or coming soon keys', function (string $key) {
-    expect($this->lessons->find('gain')->title)->toBe('Gain staging');
+    expect($this->lessons->find('gain')->title)->toBe('Gain for singers');
     $this->lessons->find($key);
 })->with(['nope', 'monitors'])->throws(UnknownLessonException::class);
 
