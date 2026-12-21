@@ -404,6 +404,20 @@ return [
                 'end' => ['title' => 'That is Training lessons', 'body' => 'Keep questions short and clear. Check the right answer twice.'],
             ],
         ],
+        'practice-songs' => [
+            'name' => 'Practice songs',
+            'about' => 'Songs members can play in the mixer simulator. Every branch sees every song; you change your own branch\'s songs.',
+            'tips' => ['One full song: put the file on Track.', 'Separate instruments: one file per channel, all the same length.'],
+            'remember' => ['MP3 or M4A, up to 25 MB and 10 minutes per file.', 'Deleting a song removes its files too.'],
+            'steps' => [
+                'intro' => ['title' => 'Practice songs', 'body' => 'Add songs the members can practise mixing on.'],
+                'header' => ['title' => 'Add a song', 'body' => 'Give it a title, then add one file, or one file per channel.'],
+                'search' => ['title' => 'Search', 'body' => 'Find a song by title or artist.'],
+                'list' => ['title' => 'The songs', 'body' => 'Each row shows how many files the song has and who added it.'],
+                'actions' => ['title' => 'Edit or delete', 'body' => 'Change the title or files, or delete the song and its files.'],
+                'end' => ['title' => 'That is Practice songs', 'body' => 'Members find the songs under Church songs in the mixer.'],
+            ],
+        ],
         'training-progress' => [
             'name' => 'Training progress',
             'about' => 'How far each member has got in Basic training, and the certificate step. You see your own branch.',

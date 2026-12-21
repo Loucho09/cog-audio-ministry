@@ -15,6 +15,7 @@ use App\Filament\Resources\Equipment\EquipmentItemResource;
 use App\Filament\Resources\GalleryImages\GalleryImageResource;
 use App\Filament\Resources\JoinApplications\JoinApplicationResource;
 use App\Filament\Resources\MemberStories\MemberStoryResource;
+use App\Filament\Resources\PracticeSongs\PracticeSongResource;
 use App\Filament\Resources\ProblemReports\ProblemReportResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Resources\Skills\SkillResource;
@@ -117,6 +118,9 @@ final class AdminTutorials
         ]],
         'training-progress' => ['page' => TrainingProgress::class, 'steps' => [
             'intro' => null, 'search' => self::SEARCH, 'filters' => self::FILTERS, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
+        ]],
+        'practice-songs' => ['page' => PracticeSongResource::class, 'steps' => [
+            'intro' => null, 'header' => self::HEADER, 'search' => self::SEARCH, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
         ]],
         'skills' => ['page' => SkillResource::class, 'steps' => [
             'intro' => null, 'header' => self::HEADER, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,

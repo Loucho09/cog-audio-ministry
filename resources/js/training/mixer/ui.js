@@ -8,6 +8,7 @@ import { LINE_REF_GAIN, createMixer } from './model.js';
 import { OFF_DB, SOURCES, bandType, clamp, compReduction, dbToFader, dbToGain, faderToDb, meterPos, responseDb, ringToneDb } from './dsp.js';
 import { hasAudio, noise, startSound, stopSound } from '../audio';
 import { MAX_MB, MAX_MINUTES, musicAnswer, sharedFlag, songFileProblem, songLengthProblem, takeSharedSong } from './song.js';
+import { DECODE_RATE, churchSongList, decodedSizeProblem, loadingMessage, mixToMono, songLabel } from './church-songs.js';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = (n) => String(n).padStart(2, '0');
@@ -346,7 +347,7 @@ export function initMixer(root) {
             const c = `ch${i + 1}`;
             const r = m.ch[i];
             // A song's samples already carry their level: only the gain relative to the line reference applies (not r.in.now, which would count it twice).
-            go(n.level.gain, song.el && i === song.ch ? dbToGain(get(`${c}.gain`) - LINE_REF_GAIN) : dbToGain(Math.min(r.in.now, 0)));
+            go(n.level.gain, songOn(i) ? dbToGain(get(`${c}.gain`) - LINE_REF_GAIN) : dbToGain(Math.min(r.in.now, 0)));
             go(n.gate.gain, dbToGain(r.gateGain));
             go(n.dyn.gain, get(`${c}.dyn.on`) ? dbToGain(get(`${c}.dyn.makeup`) - r.gr) : 1);
             go(n.fader.gain, mixer.audible(i) ? dbToGain(get(`${c}.fader`)) : 0);
@@ -370,6 +371,11 @@ export function initMixer(root) {
                 sound.nodes = null;
                 if (song.el) {
                     detachSong();
+                    songSay('stopped_sound');
+                }
+                if (multi.live.length) {
+                    pauseMulti();
+                    detachMulti();
                     songSay('stopped_sound');
                 }
                 showSound(false);
@@ -444,17 +450,106 @@ export function initMixer(root) {
     }
     /** Level of the song right now (RMS over ~43 ms, dBFS): a mastered song sits near -14, so the default gain does not clip. */
     function songDb() {
-        if (song.el.paused) return -Infinity;
-        song.an.getFloatTimeDomainData(song.buf);
+        return song.el.paused ? -Infinity : rmsDb(song.an, song.buf);
+    }
+    function rmsDb(an, buf) {
+        an.getFloatTimeDomainData(buf);
         let sum = 0;
-        for (const s of song.buf) sum += s * s;
-        return sum > 0 ? 10 * Math.log10(sum / song.buf.length) : -Infinity;
+        for (const s of buf) sum += s * s;
+        return sum > 0 ? 10 * Math.log10(sum / buf.length) : -Infinity;
     }
     const showSong = (playing) => {
         const btn = song.root.querySelector('[data-mx-song-play]');
         btn.textContent = playing ? btn.dataset.pause : btn.dataset.play; // the label says the state: no aria-pressed too
-        if (playing) songSay('playing');
+        if (playing) songSay(multi.tracks ? 'church_playing' : 'playing', { title: multi.title, count: multi.tracks?.length });
     };
+
+    // ---- church songs with one file per channel (brain/Features/practice-songs.md). Decoded tracks start at one AudioContext time so
+    // they stay in step; each replaces its channel's practice sound, like the song above. A one-file church song uses the song above.
+    const multi = { title: '', tracks: null, live: [], at: 0, startAt: 0, duration: 0, playing: false, run: 0 };
+    const songOn = (i) => (song.el && i === song.ch) || multi.live.some((t) => t.ch === i);
+    function attachMulti() {
+        const { ctx, nodes } = sound;
+        for (const { ch } of multi.tracks) {
+            const an = ctx.createAnalyser();
+            an.fftSize = 2048;
+            multi.live.push({ ch, an, src: null, buf: new Float32Array(an.fftSize) }); // before rewiring, so detachMulti() can undo
+            nodes.chans[ch].gen.disconnect();
+            an.connect(nodes.chans[ch].level);
+        }
+    }
+    function playMulti() {
+        const { ctx } = sound;
+        const run = ++multi.run;
+        const offset = multi.at % multi.duration;
+        const when = ctx.currentTime + 0.05;
+        multi.live.forEach((t, i) => {
+            t.src = ctx.createBufferSource();
+            t.src.buffer = multi.tracks[i].buf;
+            t.src.loop = song.loop;
+            t.src.connect(t.an);
+            if (t.src.buffer.duration === multi.duration) {
+                t.src.onended = () => {
+                    if (run !== multi.run) return; // stopped by pause or stop, not the end of the song
+                    stopMultiSources();
+                    Object.assign(multi, { playing: false, at: 0 });
+                    showSong(false);
+                    songSay('ended');
+                };
+            }
+        });
+        multi.live.forEach((t) => t.src.start(when, Math.min(offset, t.src.buffer.duration)));
+        Object.assign(multi, { playing: true, startAt: when - offset });
+        showSong(true);
+    }
+    function stopMultiSources() {
+        multi.run++;
+        for (const t of multi.live) {
+            try {
+                t.src?.stop();
+            } catch {
+                // already stopped, or the sound was switched off
+            }
+            t.src?.disconnect();
+            t.src = null;
+        }
+    }
+    /** Stops the tracks and keeps the place for the next Play; the channels stay on the song. */
+    function pauseMulti() {
+        if (!multi.playing) return;
+        const played = sound.ctx.currentTime - multi.startAt;
+        multi.at = song.loop ? played % multi.duration : Math.min(played, multi.duration);
+        stopMultiSources();
+        multi.playing = false;
+        showSong(false);
+    }
+    /** Every song channel back to its practice sound. */
+    function detachMulti() {
+        stopMultiSources();
+        multi.playing = false;
+        for (const t of multi.live) {
+            t.an.disconnect();
+            if (sound.nodes) sound.nodes.chans[t.ch].gen.connect(sound.nodes.chans[t.ch].level);
+            mixer.setExternalInput(t.ch, null);
+        }
+        multi.live = [];
+        showSong(false);
+    }
+    /** Decoded at DECODE_RATE and mixed to mono, like a channel on a real desk; keeps memory low on phones. */
+    async function decodeTrack(data) {
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const ctx = new Offline(1, 1, DECODE_RATE);
+        const decoded = await new Promise((resolve, reject) => ctx.decodeAudioData(data, resolve, reject)?.catch?.(reject));
+        if (decoded.numberOfChannels === 1) return decoded;
+        const mono = ctx.createBuffer(1, decoded.length, decoded.sampleRate);
+        mono.copyToChannel(mixToMono(Array.from({ length: decoded.numberOfChannels }, (_, c) => decoded.getChannelData(c))), 0);
+        return mono;
+    }
+    async function fetchTrack(url, as) {
+        const response = await fetch(url, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response[as]();
+    }
     if (song.root && !hasAudio()) song.root.remove();
     else if (song.root) {
         const q = (s) => song.root.querySelector(s);
@@ -486,6 +581,7 @@ export function initMixer(root) {
                     return songSay(error);
                 }
                 detachSong();
+                clearMulti();
                 if (song.url) URL.revokeObjectURL(song.url);
                 Object.assign(song, { url, at: 0 });
                 q('[data-mx-song-name]').textContent = f.name;
@@ -530,6 +626,7 @@ export function initMixer(root) {
             };
         }
         q('[data-mx-song-play]').addEventListener('click', () => {
+            if (multi.tracks) return playOrPauseMulti();
             if (!song.url) return;
             if (song.el && !song.el.paused) return song.el.pause(), songSay('paused');
             song.active = true;
@@ -542,6 +639,8 @@ export function initMixer(root) {
             });
         });
         q('[data-mx-song-stop]').addEventListener('click', () => {
+            detachMulti();
+            multi.at = 0;
             detachSong();
             song.at = 0;
             songSay('stopped');
@@ -550,6 +649,7 @@ export function initMixer(root) {
             song.loop = !song.loop;
             e.currentTarget.setAttribute('aria-pressed', String(song.loop));
             if (song.el) song.el.loop = song.loop;
+            for (const t of multi.live) if (t.src) t.src.loop = song.loop;
         });
         const chSelect = q('[data-mx-song-ch]');
         song.ch = +chSelect.value - 1;
@@ -566,6 +666,80 @@ export function initMixer(root) {
             song.ch = next;
             if (song.el && !song.el.paused) songSay('playing');
         });
+
+        // Church songs (brain/Features/practice-songs.md): the list comes from the server; the row stays hidden while it is empty.
+        function clearMulti() {
+            detachMulti();
+            Object.assign(multi, { title: '', tracks: null, at: 0 });
+            chSelect.disabled = false;
+        }
+        function playOrPauseMulti() {
+            if (multi.playing) return pauseMulti(), songSay('paused');
+            if (!sound.nodes) soundBtn.click(); // this tap is the user gesture the browser needs
+            try {
+                if (!multi.live.length) attachMulti();
+                playMulti();
+            } catch {
+                detachMulti();
+                songSay('bad_file');
+            }
+        }
+        async function loadChurchSong(chosen) {
+            const pick = ++song.pick; // a file picked meanwhile wins, and this load wins over an earlier one
+            const { key, ...vars } = loadingMessage(chosen.tracks);
+            songSay(key, vars);
+            try {
+                if (chosen.tracks.length === 1) {
+                    // One file: exactly the "Your song" path, on the file's channel.
+                    const [{ ch, url }] = chosen.tracks;
+                    const blob = await fetchTrack(url, 'blob');
+                    if (pick !== song.pick) return;
+                    detachSong();
+                    chSelect.value = String(ch + 1);
+                    song.ch = ch;
+                    return loadSong(new File([blob], chosen.title, { type: blob.type }));
+                }
+                const tracks = [];
+                let seconds = 0;
+                for (const { ch, url } of chosen.tracks) {
+                    // One at a time: only one undecoded file is ever held.
+                    const buf = await decodeTrack(await fetchTrack(url, 'arrayBuffer'));
+                    if (pick !== song.pick) return;
+                    seconds += buf.duration;
+                    const problem = songLengthProblem(buf.duration) || decodedSizeProblem(seconds);
+                    if (problem) return songSay(problem);
+                    tracks.push({ ch, buf });
+                }
+                detachSong();
+                clearMulti();
+                if (song.url) URL.revokeObjectURL(song.url);
+                song.url = null;
+                Object.assign(multi, { title: chosen.title, tracks, duration: Math.max(...tracks.map((t) => t.buf.duration)) });
+                chSelect.disabled = true; // each track has its own channel
+                q('[data-mx-song-name]').textContent = songLabel(chosen);
+                song.root.querySelectorAll('[data-mx-song-need]').forEach((b) => (b.disabled = false));
+                songSay('church_ready', { title: chosen.title, count: tracks.length });
+            } catch {
+                if (pick === song.pick) songSay('church_failed');
+            }
+        }
+        const church = q('[data-mx-church]');
+        if (church) {
+            const list = church.querySelector('[data-mx-church-select]');
+            let songs = [];
+            fetch(church.dataset.url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then((response) => (response.ok ? response.json() : []))
+                .then((json) => {
+                    songs = churchSongList(json, JSON.parse(church.dataset.keys));
+                    for (const item of songs) list.add(new Option(songLabel(item), String(item.id)));
+                    church.hidden = songs.length === 0;
+                })
+                .catch(() => {}); // no list: the row stays hidden
+            church.querySelector('[data-mx-church-load]').addEventListener('click', () => {
+                const chosen = songs.find((item) => String(item.id) === list.value);
+                if (chosen) loadChurchSong(chosen);
+            });
+        }
     }
 
     // ---- meters loop ----
@@ -658,6 +832,7 @@ export function initMixer(root) {
         const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
         last = now;
         if (song.el) mixer.setExternalInput(song.ch, songDb()); // the real song level drives meters, gate and compressor
+        for (const t of multi.live) mixer.setExternalInput(t.ch, multi.playing ? rmsDb(t.an, t.buf) : -Infinity);
         mixer.tick(dt);
         paintMeters();
         requestAnimationFrame(loop);

@@ -1,6 +1,6 @@
 <?php
 
-// Tagalog copy for the mixer song lines only (brain/Features/mixer-song-sources.md). English source: lang/en/training.php.
+// Tagalog copy for the mixer song lines only (and church songs, brain/Features/practice-songs.md) (brain/Features/mixer-song-sources.md). English source: lang/en/training.php.
 // Every other training line falls back to English. Every line: TODO owner check.
 
 return [
@@ -11,6 +11,15 @@ return [
             'locked' => 'Naka-lock ng Apple Music ang kantang iyan. Pumili ng kantang binili mo o kinopya sa iPhone mo.', // TODO owner check
             'denied' => 'Hindi pa puwedeng buksan ng COG Audio ang music mo. Payagan ito sa Settings ng iPhone mo, sa COG Audio, tapos subukan ulit.', // TODO owner check
             'share_again' => 'Buksan muna ang mixer, tapos i-share ulit ang kanta.', // TODO owner check
+            'church' => 'Mga kanta ng church', // TODO owner check
+            'church_choose' => 'Pumili ng kanta ng church', // TODO owner check
+            'church_load' => 'I-load', // TODO owner check
+            'church_loading' => 'Nilo-load ang :count track (:mb MB)...', // TODO owner check
+            'church_loading_one' => 'Nilo-load ang kanta (:mb MB)...', // TODO owner check
+            'church_ready' => 'Handa na: :title, :count track, bawat isa sa sariling channel. I-tap ang Play song.', // TODO owner check
+            'church_playing' => 'Tumutugtog ang :title sa :count channel. I-tap ang SOLO sa isang channel para marinig ito nang mag-isa, tapos ayusin gamit ang knobs at fader nito.', // TODO owner check
+            'church_failed' => 'Hindi ma-load ang kantang ito. Tingnan ang internet mo at subukan ulit.', // TODO owner check
+            'church_too_big' => 'Masyadong marami at mahahaba ang track ng kantang ito para sa device na ito. Subukan sa computer.', // TODO owner check
         ],
     ],
 ];
