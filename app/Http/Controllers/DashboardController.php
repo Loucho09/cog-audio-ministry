@@ -7,6 +7,7 @@ use App\Enums\DutyStatus;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
+use App\Models\LessonProgress;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Services\AdminHome;
@@ -167,9 +168,8 @@ class DashboardController extends Controller
             'branch' => $branch,
             'serviceGroups' => $serviceGroups,
             'trainingSkills' => $this->training->currentSkills($user),
-            'lessonSummary' => $this->lessons->summary($user),
-            'orientationStatus' => $this->lessons->orientationStatus($user),
-            'trainingContinueUrl' => $this->lessons->continueUrl($user),
+            // Basic training banner/card: null for accounts that cannot open /training (same policy), so no link that answers 403.
+            'training' => $user->can('create', LessonProgress::class) ? $this->lessons->dashboard($user) : null,
             'isAdmin' => $user->hasAdminAccess(),
         ];
     }

@@ -53,6 +53,9 @@
             <x-account-flash error>{{ $message }}</x-account-flash>
         @endforeach
 
+        {{-- Basic training banner first, so members notice it on a phone without scrolling (gone once every step is done). --}}
+        @include('partials.member-b.basic-training', ['place' => 'top'])
+
         @foreach ($top as $row)
             @foreach ($row as $card)
                 @include('partials.member-b.'.$card, ['width' => $width($card, $row), 'motion' => 'data-enter'])
@@ -64,7 +67,7 @@
         <x-phone-push />
         @include('partials.member-b.setup-checklist')
         @include('partials.member-b.volunteer-path')
-        @include('partials.member-b.basic-training')
+        @include('partials.member-b.basic-training', ['place' => 'card'])
         @include('partials.member-b.photo-reminder')
         @include('partials.member-b.recovery-reminder')
 
