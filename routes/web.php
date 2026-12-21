@@ -23,6 +23,7 @@ use App\Http\Controllers\JoinApplicationController;
 use App\Http\Controllers\JoinPosterController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PhonePushController;
+use App\Http\Controllers\PracticeSongController;
 use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RosterBoardController;
@@ -116,6 +117,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/training/orientation/quiz', [TrainingController::class, 'submitQuiz'])->middleware('throttle:30,1')->name('training.orientation.quiz');
     Route::post('/training/orientation/{section}/read', [TrainingController::class, 'readSection'])->middleware('throttle:30,1')->name('training.orientation.read');
     Route::get('/training/simulator', [TrainingController::class, 'simulator'])->name('training.simulator'); // above {lesson}
+    // Church songs for the mixer (PracticeSongController): any signed-in account, no orientation needed to read them.
+    Route::get('/training/simulator/songs', [PracticeSongController::class, 'index'])->middleware('throttle:60,1,practice-songs')->name('training.simulator.songs');
+    Route::get('/training/simulator/songs/{song}/tracks/{track}', [PracticeSongController::class, 'track'])
+        ->scopeBindings()->whereNumber(['song', 'track'])->middleware('throttle:240,1,practice-song-tracks')->name('training.simulator.songs.track');
     Route::get('/training/certificate', [TrainingController::class, 'certificate'])->middleware('throttle:30,1,training-certificate')->name('training.certificate'); // above {lesson}
     Route::get('/training/guide/{guide}', [TrainingController::class, 'guide'])->name('training.guide');
     Route::get('/training/{lesson}', [TrainingController::class, 'show'])->name('training.show');
