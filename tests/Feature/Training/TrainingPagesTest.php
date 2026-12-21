@@ -1,0 +1,121 @@
+<?php
+
+use App\Models\Branch;
+use App\Models\LessonProgress;
+use App\Models\User;
+use App\Services\TrainingLessons;
+
+beforeEach(function () {
+    $this->branch = Branch::factory()->create();
+    $this->member = User::factory()->member($this->branch)->create();
+});
+
+it('sends guests to the login page', function (string $method, string $url) {
+    $this->{$method}($url)->assertRedirect(route('login'));
+    expect(LessonProgress::count())->toBe(0);
+})->with([
+    ['get', '/training'],
+    ['get', '/training/feedback'],
+    ['post', '/training/feedback/complete'],
+]);
+
+it('lists every lesson with progress and the coming soon list', function () {
+    passOrientation($this->member);
+    app(TrainingLessons::class)->complete($this->member, 'gain', 100);
+
+    $this->actingAs($this->member)->get(route('training.index'))->assertOk()
+        ->assertSee('Feedback killer')->assertSee('Basic EQ')
+        ->assertSee('1 of 10 done')
+        ->assertSee('data-lesson="signal-flow"', false)
+        ->assertSee('data-coming-soon="livestream"', false)
+        ->assertDontSee(route('training.show', 'monitors'));
+});
+
+it('opens each lesson with steps, a simulator and the check', function (string $key) {
+    passOrientation($this->member);
+    $this->actingAs($this->member)->get(route('training.show', $key))->assertOk()
+        ->assertSee('data-training-sim', false)
+        ->assertSee('data-training-quiz', false)
+        ->assertSee(route('training.complete', $key));
+})->with(['feedback', 'gain', 'mic', 'mute', 'signal-flow', 'eq']);
+
+it('answers 404 for unknown and coming soon lessons', function (string $key) {
+    $this->actingAs($this->member)->get("/training/{$key}")->assertNotFound();
+    $this->actingAs($this->member)->post("/training/{$key}/complete", ['score' => 100])->assertNotFound();
+    expect(LessonProgress::count())->toBe(0);
+})->with(['nope', 'monitors']);
+
+it('saves the score for the signed-in member and keeps the best one', function () {
+    passOrientation($this->member);
+    $this->actingAs($this->member)->post(route('training.complete', 'feedback'), ['score' => 80])
+        ->assertRedirect(route('training.show', 'feedback'))
+        ->assertSessionHas('status');
+    $this->actingAs($this->member)->post(route('training.complete', 'feedback'), ['score' => 20]);
+
+    $row = LessonProgress::sole();
+    expect($row->user_id)->toBe($this->member->id)
+        ->and($row->branch_id)->toBe($this->branch->id)
+        ->and($row->best_score)->toBe(80)
+        ->and($row->completed_at)->not->toBeNull();
+});
+
+it('rejects a score outside 0 to 100', function (mixed $score) {
+    passOrientation($this->member);
+    $this->actingAs($this->member)->post(route('training.complete', 'gain'), ['score' => $score])
+        ->assertSessionHasErrors('score');
+    expect(LessonProgress::count())->toBe(0);
+})->with([-1, 101, 'abc', null]);
+
+it('never writes for another member, whatever the form says', function () {
+    $other = User::factory()->member(Branch::factory()->create())->create();
+    passOrientation($other);
+    app(TrainingLessons::class)->complete($other, 'mic', 30);
+    passOrientation($this->member);
+
+    $this->actingAs($this->member)->post(route('training.complete', 'mic'), [
+        'score' => 90, 'user_id' => $other->id, 'branch_id' => $other->branch_id, 'completed_at' => '2020-01-01', 'best_score' => 100,
+    ])->assertRedirect();
+
+    $mine = LessonProgress::where('user_id', $this->member->id)->sole();
+    $theirs = LessonProgress::where('user_id', $other->id)->sole();
+    expect($mine->best_score)->toBe(90)->and($mine->branch_id)->toBe($this->branch->id)
+        ->and($theirs->best_score)->toBe(30)->and($theirs->completed_at)->toBeNull();
+});
+
+it('lets admins take the lessons too', function (string $role) {
+    $admin = $role === 'super-admin'
+        ? User::factory()->superAdmin()->withVerifiedRecoveryEmail()->create()
+        : User::factory()->branchAdmin($this->branch)->withVerifiedRecoveryEmail()->create();
+    passOrientation($admin);
+
+    $this->actingAs($admin)->get(route('training.show', 'eq'))->assertOk();
+    $this->actingAs($admin)->post(route('training.complete', 'eq'), ['score' => 100])->assertRedirect();
+    expect(LessonProgress::where('user_id', $admin->id)->sole()->completed_at)->not->toBeNull();
+})->with(['branch-admin', 'super-admin']);
+
+it('blocks an account without a ministry role', function () {
+    $nobody = User::factory()->create(['branch_id' => $this->branch->id]);
+
+    $this->actingAs($nobody)->get(route('training.index'))->assertForbidden();
+    $this->actingAs($nobody)->post(route('training.complete', 'gain'), ['score' => 100])->assertForbidden();
+    expect(LessonProgress::count())->toBe(0);
+});
+
+it('shows the orientation state on the member home card until it is passed', function () {
+    app(TrainingLessons::class)->markSectionRead($this->member, 'intro');
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('data-basic-training', false)
+        ->assertSee('1 of 6 parts read')
+        ->assertSee('Continue training')
+        ->assertSee(route('training.orientation').'#section-equipment', false);
+});
+
+it('shows lesson progress and continues to the next lesson once orientation is passed', function () {
+    passOrientation($this->member);
+    app(TrainingLessons::class)->complete($this->member, 'feedback', 100);
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('1 of 10 done')
+        ->assertSee(route('training.show', 'gain'));
+});

@@ -1,0 +1,103 @@
+<?php
+
+use App\Exceptions\OrientationRequiredException;
+use App\Exceptions\UnknownLessonException;
+use App\Models\Branch;
+use App\Models\LessonProgress;
+use App\Models\User;
+use App\Services\TrainingLessons;
+
+beforeEach(function () {
+    $this->branch = Branch::factory()->create();
+    $this->member = User::factory()->member($this->branch)->create();
+    $this->lessons = app(TrainingLessons::class);
+});
+
+it('lists the seven lessons first, then the coming soon ones', function () {
+    $all = $this->lessons->all();
+
+    expect($all->pluck('key')->all())->toBe(['feedback', 'gain', 'mic', 'mute', 'signal-flow', 'eq', 'parametric-eq', 'mixer-basics', 'gain-staging', 'feedback-killer', 'monitors', 'in-ear', 'livestream', 'recording'])
+        ->and($all->first()->title)->toBe('Feedback killer')
+        ->and($all->first()->number)->toBe(1)
+        ->and($all->where('comingSoon', true))->toHaveCount(4);
+});
+
+it('finds a lesson and refuses unknown or coming soon keys', function (string $key) {
+    expect($this->lessons->find('gain')->title)->toBe('Gain staging');
+    $this->lessons->find($key);
+})->with(['nope', 'monitors'])->throws(UnknownLessonException::class);
+
+it('saves a pass with the date and counts it in the summary', function () {
+    passOrientation($this->member);
+    $progress = $this->lessons->complete($this->member, 'feedback', 75);
+
+    expect($progress->user_id)->toBe($this->member->id)
+        ->and($progress->branch_id)->toBe($this->branch->id)
+        ->and($progress->best_score)->toBe(75)
+        ->and($progress->completed_at)->not->toBeNull()
+        ->and($this->lessons->summary($this->member))->toBe(['done' => 1, 'total' => 10])
+        ->and($this->lessons->progressFor($this->member)['feedback']['done'])->toBeTrue()
+        ->and($this->lessons->progressFor($this->member)['gain']['done'])->toBeFalse();
+});
+
+it('saves a fail without marking the lesson done', function () {
+    passOrientation($this->member);
+    $progress = $this->lessons->complete($this->member, 'gain', 59);
+
+    expect($progress->best_score)->toBe(59)->and($progress->completed_at)->toBeNull()
+        ->and($this->lessons->summary($this->member)['done'])->toBe(0);
+});
+
+it('keeps the best score and the first pass date', function () {
+    passOrientation($this->member);
+    $this->travelTo(now()->subDay());
+    $first = $this->lessons->complete($this->member, 'mic', 100)->completed_at;
+    $this->travelBack();
+
+    $progress = $this->lessons->complete($this->member, 'mic', 40);
+
+    expect($progress->best_score)->toBe(100)
+        ->and($progress->completed_at->equalTo($first))->toBeTrue()
+        ->and(LessonProgress::where('user_id', $this->member->id)->count())->toBe(1);
+});
+
+it('marks done later when a fail is followed by a pass', function () {
+    passOrientation($this->member);
+    $this->lessons->complete($this->member, 'eq', 20);
+
+    expect($this->lessons->complete($this->member, 'eq', 80)->completed_at)->not->toBeNull();
+});
+
+it('refuses an unknown lesson when saving', function () {
+    passOrientation($this->member);
+    $this->lessons->complete($this->member, 'monitors', 100);
+})->throws(UnknownLessonException::class);
+
+it('refuses to save before the orientation is passed', function () {
+    $this->lessons->complete($this->member, 'feedback', 100);
+})->throws(OrientationRequiredException::class);
+
+it('keeps progress separate per member', function () {
+    $other = User::factory()->member($this->branch)->create();
+    passOrientation($other);
+    $this->lessons->complete($other, 'feedback', 100);
+
+    expect($this->lessons->summary($this->member)['done'])->toBe(0)
+        ->and($this->lessons->summary($other)['done'])->toBe(1);
+});
+
+it('saves progress for a super-admin without a branch', function () {
+    $admin = User::factory()->superAdmin()->create(['branch_id' => null]);
+    passOrientation($admin);
+
+    expect($this->lessons->complete($admin, 'feedback', 90)->branch_id)->toBeNull();
+});
+
+it('never mass assigns the owner, branch or completion date', function () {
+    $progress = (new LessonProgress)->fill(['user_id' => 99, 'branch_id' => 99, 'completed_at' => now(), 'lesson' => 'gain', 'best_score' => 10]);
+
+    expect($progress->user_id)->toBeNull()
+        ->and($progress->branch_id)->toBeNull()
+        ->and($progress->completed_at)->toBeNull()
+        ->and($progress->lesson)->toBe('gain');
+});

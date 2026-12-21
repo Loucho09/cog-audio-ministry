@@ -64,6 +64,7 @@
         <x-phone-push />
         @include('partials.member-b.setup-checklist')
         @include('partials.member-b.volunteer-path')
+        @include('partials.member-b.basic-training')
         @include('partials.member-b.photo-reminder')
         @include('partials.member-b.recovery-reminder')
 

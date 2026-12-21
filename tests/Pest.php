@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\User;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use App\Services\TrainingLessons;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -17,6 +18,16 @@ use Tests\TestCase;
 /*
 | Roster test helpers (shared by tests/Feature/Roster/*).
 */
+
+/** Training helper: passes the Stage 1 orientation through the public interface so the lessons open. */
+function passOrientation(User $member): void
+{
+    $lessons = app(TrainingLessons::class);
+    foreach (config('training.orientation_sections') as $section) {
+        $lessons->markSectionRead($member, $section);
+    }
+    $lessons->submitOrientationQuiz($member, config('training.orientation_quiz'));
+}
 
 /** Reports helper (shared by tests/Feature/Reports and tests/Feature/Admin/ReportsPageTest). */
 function reportDuty(Branch $branch, DutyStatus $status, ?User $user = null, ?DutyRole $role = null, ?CarbonImmutable $at = null, array $extra = []): DutyAssignment
