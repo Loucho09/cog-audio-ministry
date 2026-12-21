@@ -23,6 +23,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Old `lessons.*.quiz` blocks in `lang/en/training.php` still hold the answers. Dead since 5b; delete in the dead-code cleanup above (v2 slice 1, 2026-12-21).
 - Lesson quiz guessing is cheap (3 questions x 3 options). Attempt cooldown needed before certificates (v2 slice 4; see [[virtual-basic-training]]).
 - `config/training.php` (~line 309) comment on `mute` still says "Every channel starts muted". Fix the comment (added 2026-12-21; see [[virtual-basic-training]]).
+- Admin-uploaded approved practice songs for the free-play mixer (added 2026-12-21; needs storage; member files stay never uploaded; see [[virtual-basic-training]] V2).
+- Orientation content editor in Filament (added 2026-12-21; orientation stays in code until built; see [[training-v1-v2-split]]).
+- Unpublished lessons keep their numbers (numbering follows position), so the hub can show a gap in numbers. Decide if numbers should renumber (added 2026-12-21; see [[virtual-basic-training]]).
 
 ## Needs owner: Android app (added 2026-12-12)
 - [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
