@@ -464,6 +464,42 @@ test('ring and heard predicates follow the mixer state on change events', () => 
     assert.equal(guide.state, 'done');
 });
 
+test('replay after a reload rebuilds what heard steps left: exactly those channels open', () => {
+    const d = {
+        id: 'moments',
+        setup: { 'ch1.mute': true, 'ch2.mute': true, 'ch3.mute': true },
+        steps: [
+            { id: 'both', expect: { type: 'heard', channels: [1, 2] } },
+            { id: 'three', expect: { type: 'heard', channels: [3] } },
+            { id: 'end', expect: { type: 'ack' } },
+        ],
+    };
+    const p = play(d, ['speech', 'speech', 'speech']);
+    p.set('ch1.mute', false);
+    p.set('ch2.mute', false);
+    p.set('ch1.mute', true);
+    p.set('ch2.mute', true);
+    p.set('ch3.mute', false);
+    assert.equal(p.guide.current().id, 'end');
+    const snap = JSON.parse(JSON.stringify(p.guide.snapshot()));
+
+    const fresh = createMixer(['speech', 'speech', 'speech'].map((source) => ({ source })));
+    const again = createGuide(d, { read: fresh.getParam, meters: fresh.meters });
+    assert.equal(again.restore(snap), true);
+    again.replay().forEach(([path, v]) => fresh.setParam(path, v));
+    assert.deepEqual(fresh.meters().ch.map((c) => c.heard), [false, false, true]);
+});
+
+test('heard with only: false needs those channels heard and ignores the others', () => {
+    const d = { id: 'some', setup: { 'ch2.mute': true }, steps: [{ id: 'two', expect: { type: 'heard', channels: [2], only: false } }] };
+    const p = play(d, ['speech', 'speech', 'speech']);
+    p.set('ch3.mute', true);
+    assert.equal(p.guide.state, 'running');
+    p.set('ch2.mute', false);
+    assert.equal(p.guide.state, 'done', 'channel 1 still heard does not block it');
+    assert.deepEqual(p.guide.replay(), [['ch2.mute', true], ['ch2.mute', false]]);
+});
+
 /** Scripted member moves for each real guide; every step must pass and the score stays 100. */
 const scripts = {
     'parametric-eq': ({ set, ack, ch }) => {
@@ -539,6 +575,100 @@ const scripts = {
         set('ch1.eq.band2.gain', -8);
         run(1);
     },
+    feedback: ({ set, ack, run, guide, mixer }) => {
+        assert.ok(mixer.meters().ch[3].ring > 0, 'the Pulpit rings from the start');
+        ack();
+        set('ch4.fader', -8);
+        run(1);
+        assert.ok(!(mixer.meters().ch[3].ring > 0), 'a small pull on the fader stops the ring');
+        ack();
+        assert.equal(guide.current().id, 'unused');
+        assert.ok(mixer.meters().ch[2].ring > 0, 'the unused Vox 3 rings');
+        set('ch3.mute', true);
+        assert.equal(guide.current().id, 'practice');
+        assert.ok(mixer.meters().ch[0].ring > 0, 'Vox 1 rings in the practical');
+        set('ch1.fader', -7);
+        run(1);
+    },
+    gain: ({ set, ack, run, guide }) => {
+        set('sel', 2);
+        set('screen', 'config');
+        set('ch2.gain', 28);
+        run(3);
+        assert.equal(guide.current().id, 'level');
+        set('ch2.fader', 0);
+        run(1);
+        ack();
+        assert.equal(guide.current().id, 'practice');
+        set('sel', 5);
+        set('ch5.gain', 32);
+        run(5);
+    },
+    mic: ({ set, ack, run, guide }) => {
+        set('sel', 3);
+        set('screen', 'config');
+        ack();
+        set('ch3.lowcut.on', true);
+        set('ch3.lowcut.freq', 120);
+        run(1);
+        ack();
+        assert.equal(guide.current().id, 'practice');
+        set('sel', 2);
+        set('ch2.lowcut.on', true);
+        set('ch2.lowcut.freq', 120);
+        run(1);
+    },
+    mute: ({ set, ack, guide, mixer }) => {
+        assert.ok(mixer.meters().ch.every((c) => !c.heard), 'every channel starts muted');
+        set('ch1.mute', false);
+        set('ch9.mute', false);
+        set('ch1.mute', true);
+        set('ch9.mute', true);
+        set('ch15.mute', false);
+        set('ch15.mute', true);
+        set('ch4.mute', false);
+        assert.equal(guide.current().id, 'prayer');
+        set('ch9.mute', false);
+        ack();
+        assert.equal(guide.current().id, 'practice');
+        for (const n of [1, 2, 4, 9]) set(`ch${n}.mute`, true);
+        set('ch14.mute', false);
+    },
+    'signal-flow': ({ set, ack, run, guide }) => {
+        set('ch7.mute', true); // an unrelated channel muted while exploring does not block the practical
+        set('sel', 2);
+        set('screen', 'config');
+        set('ch2.mute', false);
+        set('ch2.fader', 0);
+        run(1);
+        set('ch2.send1.level', -5);
+        run(1);
+        ack();
+        assert.equal(guide.current().id, 'practice');
+        set('main.mute', false);
+        set('ch4.mute', false);
+        run(1);
+        assert.equal(guide.current().id, 'practice', 'the Pulpit fader is still down');
+        set('ch4.fader', 0);
+        run(1);
+    },
+    eq: ({ set, ack, run, guide }) => {
+        set('sel', 3);
+        set('screen', 'eq');
+        set('ch3.eq.band2.freq', 300);
+        run(1);
+        set('ch3.eq.band2.gain', -4);
+        run(1);
+        set('ch3.eq.band3.freq', 3000);
+        set('ch3.eq.band3.gain', -3);
+        run(1);
+        ack();
+        assert.equal(guide.current().id, 'practice');
+        set('sel', 5);
+        set('ch5.eq.band2.freq', 300);
+        set('ch5.eq.band2.gain', -4);
+        run(1);
+    },
 };
 
 const real = process.env.GUIDE_JSON && JSON.parse(readFileSync(process.env.GUIDE_JSON, 'utf8'));
@@ -598,4 +728,16 @@ test('real guides give the helpful message for the classic wrong moves', { skip 
     sweep.set('ch4.eq.band3.freq', 1250);
     sweep.run(1);
     assert.equal(sweep.guide.current().id, 'cut', 'letting go on the ring passes');
+
+    const quick = play(real.guides.feedback, real.sources);
+    quick.ack();
+    quick.set('main.fader', -8); // the whole room down
+    quick.set('ch4.mute', true); // the speaker gone
+    assert.equal(quick.errors.length, 2, quick.errors.join(' | '));
+
+    const moments = play(real.guides.mute, real.sources);
+    moments.set('ch5.mute', false); // the Choir is not needed for worship here
+    moments.set('ch1.solo', true); // solo is not for the room
+    assert.equal(moments.errors.length, 2, moments.errors.join(' | '));
+    assert.equal(moments.guide.current().id, 'worship', 'solo on Vox 1 alone does not pass the moment');
 });

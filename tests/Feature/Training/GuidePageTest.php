@@ -24,11 +24,11 @@ it('is locked until the orientation is passed', function () {
 it('answers 404 for an unknown guide or a lesson without one', function (string $key) {
     passOrientation($this->member);
     $this->actingAs($this->member)->get("/training/guide/{$key}")->assertNotFound();
-})->with(['nope', 'eq', 'monitors']);
+})->with(['nope', 'monitors']);
 
 it('answers 404 for an unknown guide even before the orientation is passed', function (string $key) {
     $this->actingAs($this->member)->get("/training/guide/{$key}")->assertNotFound();
-})->with(['nope', 'eq']);
+})->with(['nope', 'monitors']);
 
 it('locks the guided lesson page before the orientation instead of redirecting to the guide', function () {
     $this->actingAs($this->member)->get(route('training.show', 'parametric-eq'))->assertForbidden();
@@ -112,7 +112,21 @@ it('lists every new guided lesson and opens each one once unlocked', function (s
     ['mixer-basics', 'Guided: Mixer basics', 'Tap SEL on channel 4, Pulpit.'],
     ['gain-staging', 'Guided: Gain staging', 'Tap SEL on channel 4, Pulpit.'],
     ['feedback-killer', 'Guided: Feedback killer', 'The Pulpit mic is ringing.'],
+    ['feedback', 'Feedback: the quick fix', 'The Pulpit mic is ringing.'],
+    ['gain', 'Gain for singers', 'Tap SEL on channel 2, Vox 2.'],
+    ['mic', 'Mic technique', 'Tap SEL on channel 3, Vox 3.'],
+    ['mute', 'Mute and unmute', 'The worship team starts.'],
+    ['signal-flow', 'Signal flow', 'Nobody hears Vox 2.'],
+    ['eq', 'EQ: mud and harshness', 'Tap SEL on channel 3, Vox 3.'],
 ]);
+
+it('teaches every lesson on the coach, so no lesson is left on the old page', function () {
+    $lessons = app(TrainingLessons::class);
+    foreach (array_keys(config('training.lessons')) as $key) {
+        expect($lessons->hasGuide($key))->toBeTrue($key)
+            ->and(count(config("training.guides.{$key}.steps")))->toBeBetween(4, 9, $key);
+    }
+});
 
 it('shows the RING lights only on the guide with simulated feedback', function () {
     passOrientation($this->member);

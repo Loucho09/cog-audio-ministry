@@ -138,7 +138,8 @@ it('blocks lesson pages and saving until orientation is passed, then allows them
 
     passOrientation($this->member);
 
-    $this->actingAs($this->member)->get(route('training.show', 'gain'))->assertOk();
+    $this->actingAs($this->member)->get(route('training.show', 'gain'))->assertRedirect(route('training.guide', 'gain'));
+    $this->actingAs($this->member)->get(route('training.guide', 'gain'))->assertOk();
     $this->actingAs($this->member)->post(route('training.complete', 'gain'), ['score' => 100])->assertRedirect();
     expect(LessonProgress::count())->toBe(1);
 });

@@ -1,7 +1,7 @@
 <?php
 
 // Virtual basic training (brain/Features/virtual-basic-training.md). Lessons live in code: key => minutes.
-// Titles, steps and questions are in lang/en/training.php; each lesson has resources/views/training/lessons/<key>.blade.php.
+// Titles, steps and questions are in lang/en/training.php. Every lesson is a guided lesson (see 'guides').
 return [
     // A score at or above this marks a lesson done. TODO review: confirm with the Audio Head.
     'pass_mark' => 60,
@@ -200,6 +200,219 @@ return [
                     ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch1\.mute$', 'direction' => 'boost'], 'say' => 'mute_only'],
                     ['when' => ['type' => 'allOf', 'of' => [['type' => 'paramChange', 'pathMatch' => '^ch1\.eq\.band2\.(q|gain)$'], ['type' => 'param', 'path' => 'ch1.eq.band2.q', 'range' => [0.3, 4.9]], ['type' => 'param', 'path' => 'ch1.eq.band2.gain', 'range' => [-15, -3]]]], 'say' => 'wide_q'],
                     ['when' => ['type' => 'allOf', 'of' => [['type' => 'paramChange', 'pathMatch' => '^ch1\.eq\.band3\.(q|gain)$'], ['type' => 'param', 'path' => 'ch1.eq.band3.q', 'range' => [0.3, 4.9]], ['type' => 'param', 'path' => 'ch1.eq.band3.gain', 'range' => [-15, -3]]]], 'say' => 'wide_q'],
+                ]],
+            ],
+        ],
+
+        // Slice 5b: the first six lessons, moved from their old one-slider pages onto the coach. Same keys, so saved
+        // progress stays. Each one takes an angle the guided twins above do not. TODO review: targets with the Audio Head.
+
+        // The quick fix in a hurry: pull the ringing channel down until it stops; mute an open mic nobody uses.
+        // Ring maths (dsp.js ringLoopDb): at gain 30 and main 0 a channel rings above -6 dB on its fader.
+        'feedback' => [
+            'channel' => 4,
+            'setup' => ['ch4.fader' => 0, 'ch4.ring' => 1250],
+            'wrong' => [
+                ['when' => ['type' => 'paramChange', 'pathMatch' => '^main\.fader$', 'direction' => 'cut'], 'say' => 'whole_room'],
+                ['when' => ['type' => 'paramChange', 'pathMatch' => '^main\.mute$', 'direction' => 'boost'], 'say' => 'whole_room'],
+            ],
+            'steps' => [
+                ['id' => 'hear', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                ['id' => 'quick', 'target' => 'ch4.fader', 'rest' => true, 'expect' => ['type' => 'allOf', 'of' => [
+                    ['type' => 'param', 'path' => 'ch4.fader', 'range' => [-20, -6]],
+                    ['type' => 'ring', 'channel' => 4, 'on' => false],
+                ]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch4\.mute$', 'direction' => 'boost'], 'say' => 'mute_speaker'],
+                    ['when' => ['type' => 'param', 'path' => 'ch4.fader', 'range' => [-90, -20.5]], 'say' => 'too_far'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!4\.)\d+\.fader$'], 'say' => 'other_fader'],
+                ]],
+                ['id' => 'review', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                // An open mic nobody is using (Vox 3) starts to ring.
+                ['id' => 'unused', 'target' => 'ch3.mute', 'setup' => ['ch3.fader' => 0, 'ch3.ring' => 2000], 'expect' => ['type' => 'param', 'path' => 'ch3.mute', 'equals' => true], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.fader$', 'direction' => 'cut'], 'say' => 'mute_unused'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!3\.)\d+\.mute$', 'direction' => 'boost'], 'say' => 'other_mute'],
+                ]],
+                // Practical: Vox 1 rings in the middle of a song. Bring it down until it stops, but keep it open.
+                ['id' => 'practice', 'target' => 'ch1.fader', 'rest' => true, 'setup' => ['ch1.fader' => 0, 'ch1.ring' => 800], 'expect' => ['type' => 'allOf', 'of' => [
+                    ['type' => 'param', 'path' => 'ch1.fader', 'range' => [-20, -6]],
+                    ['type' => 'param', 'path' => 'ch1.mute', 'equals' => false],
+                    ['type' => 'ring', 'channel' => 1, 'on' => false],
+                ]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch1\.mute$', 'direction' => 'boost'], 'say' => 'mute_singer'],
+                    ['when' => ['type' => 'param', 'path' => 'ch1.fader', 'range' => [-90, -20.5]], 'say' => 'too_far'],
+                ]],
+            ],
+        ],
+
+        // Gain on a singing mic (Vox 2), then a quiet choir mic. TODO review: same safe zone as gain-staging.
+        'gain' => [
+            'channel' => 2,
+            'setup' => ['ch2.gain' => 14], // Vox 2 peaks near -26 dBFS: too quiet
+            'steps' => [
+                ['id' => 'select', 'target' => 'ch2.select', 'expect' => ['type' => 'select', 'channel' => 2], 'wrong' => [
+                    ['when' => ['type' => 'select'], 'say' => 'stay_channel'],
+                ]],
+                ['id' => 'screen', 'target' => 'screen.config', 'expect' => ['type' => 'screen', 'tab' => 'config'], 'wrong' => [
+                    ['when' => ['type' => 'screen'], 'say' => 'wrong_tab'],
+                ]],
+                ['id' => 'set', 'target' => 'ch2.gain', 'expect' => ['type' => 'meterPeak', 'channel' => 2, 'range' => [-18, -6], 'settle' => ['ch2.gain' => 28]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.fader$'], 'say' => 'fader_not_gain'],
+                    ['when' => ['type' => 'meterPeak', 'channel' => 2, 'range' => [-5.9, 40]], 'say' => 'too_hot'],
+                    ['when' => ['type' => 'allOf', 'of' => [['type' => 'select'], ['type' => 'not', 'of' => ['type' => 'select', 'channel' => 2]]]], 'say' => 'stay_channel'],
+                ]],
+                ['id' => 'level', 'target' => 'ch2.fader', 'rest' => true, 'expect' => ['type' => 'param', 'path' => 'ch2.fader', 'range' => [-3, 3]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.gain$'], 'say' => 'gain_for_level'],
+                ]],
+                ['id' => 'review', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                // Practical: the Choir mic (channel 5) is far from the singers and comes in quiet (peaks near -31 dBFS).
+                ['id' => 'practice', 'target' => 'ch5.gain', 'setup' => ['ch5.gain' => 14], 'expect' => ['type' => 'meterPeak', 'channel' => 5, 'range' => [-18, -6]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch5\.fader$', 'direction' => 'boost'], 'say' => 'fader_for_quiet'],
+                    ['when' => ['type' => 'meterPeak', 'channel' => 5, 'range' => [-5.9, 40]], 'say' => 'too_hot'],
+                ]],
+            ],
+        ],
+
+        // Mic technique happens at the mic, not on the mixer. The mixer part: the low cut that tames the boom of a mic
+        // held too close (proximity effect). Distance and aim stay in the questions. TODO review: 100 to 150 Hz.
+        'mic' => [
+            'channel' => 3,
+            'steps' => [
+                ['id' => 'select', 'target' => 'ch3.select', 'expect' => ['type' => 'select', 'channel' => 3], 'wrong' => [
+                    ['when' => ['type' => 'select'], 'say' => 'stay_channel'],
+                ]],
+                ['id' => 'screen', 'target' => 'screen.config', 'expect' => ['type' => 'screen', 'tab' => 'config'], 'wrong' => [
+                    ['when' => ['type' => 'screen'], 'say' => 'wrong_tab'],
+                ]],
+                ['id' => 'close', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                ['id' => 'lowcut', 'target' => 'ch3.lowcut.on', 'expect' => ['type' => 'param', 'path' => 'ch3.lowcut.on', 'equals' => true], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.'], 'say' => 'eq_not_lowcut'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.(gain|fader)$', 'direction' => 'cut'], 'say' => 'level_not_lowcut'],
+                ]],
+                ['id' => 'freq', 'target' => 'ch3.lowcut.freq', 'rest' => true, 'expect' => ['type' => 'param', 'path' => 'ch3.lowcut.freq', 'range' => [100, 150]], 'wrong' => [
+                    ['when' => ['type' => 'param', 'path' => 'ch3.lowcut.freq', 'range' => [151, 400]], 'say' => 'too_high'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.lowcut\.on$', 'direction' => 'cut'], 'say' => 'lowcut_off'],
+                ]],
+                ['id' => 'review', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                // Practical: the singer on Vox 2 also holds the mic against the lips.
+                ['id' => 'practice', 'target' => 'ch2.select', 'rest' => true, 'expect' => ['type' => 'allOf', 'of' => [
+                    ['type' => 'param', 'path' => 'ch2.lowcut.on', 'equals' => true],
+                    ['type' => 'param', 'path' => 'ch2.lowcut.freq', 'range' => [100, 150]],
+                ]], 'wrong' => [
+                    ['when' => ['type' => 'param', 'path' => 'ch2.lowcut.freq', 'range' => [151, 400]], 'say' => 'too_high'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.eq\.'], 'say' => 'eq_not_lowcut'],
+                ]],
+            ],
+        ],
+
+        // Which mics are open at each moment of a service. Every channel starts muted; a moment passes when exactly
+        // its channels are heard in the room. TODO review: generic moments, not a real order of service.
+        'mute' => [
+            'channel' => 4,
+            'setup' => array_fill_keys(array_map(fn (int $n) => "ch{$n}.mute", range(1, 16)), true),
+            'wrong' => [
+                ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch\d+\.solo$', 'direction' => 'boost'], 'say' => 'solo_for_room'],
+                ['when' => ['type' => 'paramChange', 'pathMatch' => '^main\.mute$', 'direction' => 'boost'], 'say' => 'main_mute'],
+            ],
+            'steps' => [
+                ['id' => 'worship', 'target' => 'ch1.mute', 'expect' => ['type' => 'heard', 'channels' => [1, 9]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!(?:1|9)\.)\d+\.mute$', 'direction' => 'cut'], 'say' => 'not_needed'],
+                ]],
+                ['id' => 'video', 'target' => 'ch15.mute', 'expect' => ['type' => 'heard', 'channels' => [15]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!15\.)\d+\.mute$', 'direction' => 'cut'], 'say' => 'not_needed'],
+                ]],
+                ['id' => 'preach', 'target' => 'ch4.mute', 'expect' => ['type' => 'heard', 'channels' => [4]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!4\.)\d+\.mute$', 'direction' => 'cut'], 'say' => 'not_needed'],
+                ]],
+                ['id' => 'prayer', 'target' => 'ch9.mute', 'expect' => ['type' => 'heard', 'channels' => [4, 9]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch4\.mute$', 'direction' => 'boost'], 'say' => 'pulpit_on'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!(?:4|9)\.)\d+\.mute$', 'direction' => 'cut'], 'say' => 'not_needed'],
+                ]],
+                ['id' => 'review', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                // Practical: the service ends. Vox 1, Vox 2, Pulpit and Keys are still open; only the walk-out music plays.
+                ['id' => 'practice', 'target' => 'ch14.mute', 'setup' => ['ch1.mute' => false, 'ch2.mute' => false, 'ch4.mute' => false, 'ch9.mute' => false], 'expect' => ['type' => 'heard', 'channels' => [14]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!14\.)\d+\.mute$', 'direction' => 'cut'], 'say' => 'not_needed'],
+                ]],
+            ],
+        ],
+
+        // The path through one channel on the mixer: input (gain) > mute > fader > main, and a send to a bus.
+        // The path before the mixer (mic, cable, stage box) and after it (amp, speaker) stays in the questions.
+        // TODO review: Bus 1 as the stage monitor is an example, not a branch's real patch.
+        'signal-flow' => [
+            'channel' => 2,
+            'setup' => ['ch2.mute' => true, 'ch2.fader' => -90],
+            'steps' => [
+                ['id' => 'select', 'target' => 'ch2.select', 'expect' => ['type' => 'select', 'channel' => 2], 'wrong' => [
+                    ['when' => ['type' => 'select'], 'say' => 'stay_channel'],
+                ]],
+                ['id' => 'screen', 'target' => 'screen.config', 'expect' => ['type' => 'screen', 'tab' => 'config'], 'wrong' => [
+                    ['when' => ['type' => 'screen'], 'say' => 'wrong_tab'],
+                ]],
+                ['id' => 'unmute', 'target' => 'ch2.mute', 'expect' => ['type' => 'param', 'path' => 'ch2.mute', 'equals' => false], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.gain$'], 'say' => 'gain_fine'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.solo$', 'direction' => 'boost'], 'say' => 'solo_not_mute'],
+                ]],
+                ['id' => 'fader', 'target' => 'ch2.fader', 'rest' => true, 'expect' => ['type' => 'param', 'path' => 'ch2.fader', 'range' => [-3, 3]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.gain$'], 'say' => 'gain_fine'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch(?!2\.)\d+\.fader$'], 'say' => 'other_fader'],
+                ]],
+                ['id' => 'monitor', 'target' => 'ch2.send1.level', 'rest' => true, 'expect' => ['type' => 'param', 'path' => 'ch2.send1.level', 'range' => [-10, 0]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.fader$'], 'say' => 'fader_not_send'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch2\.send[234]\.'], 'say' => 'other_bus'],
+                ]],
+                ['id' => 'review', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                // Practical: nobody hears anything. Main LR is muted and the Pulpit is muted with its fader down.
+                ['id' => 'practice', 'target' => 'main.mute', 'rest' => true, 'setup' => ['main.mute' => true, 'ch4.mute' => true, 'ch4.fader' => -90],
+                    // The param checks keep a fader left near the bottom from passing; each one lets its own move finish the step.
+                    // Only the Pulpit must be heard: other channels the member moved earlier do not block the step.
+                    'expect' => ['type' => 'allOf', 'of' => [
+                        ['type' => 'heard', 'channels' => [4], 'only' => false],
+                        ['type' => 'param', 'path' => 'ch4.fader', 'range' => [-10, 3]],
+                        ['type' => 'param', 'path' => 'ch4.mute', 'equals' => false],
+                        ['type' => 'param', 'path' => 'main.mute', 'equals' => false],
+                    ]], 'wrong' => [
+                        ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch\d+\.solo$', 'direction' => 'boost'], 'say' => 'solo_for_room'],
+                        ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch\d+\.gain$'], 'say' => 'gain_fine'],
+                    ]],
+            ],
+        ],
+
+        // Basic EQ on a singing mic (Vox 3): move a band onto the mud and cut it, then a small cut on the harshness.
+        // The bands start away from the problem, so the member learns to move Freq. TODO review: 200-500 Hz and 2-4 kHz.
+        'eq' => [
+            'channel' => 3,
+            'setup' => ['ch3.eq.band2.freq' => 1000, 'ch3.eq.band3.freq' => 6000],
+            'steps' => [
+                ['id' => 'select', 'target' => 'ch3.select', 'expect' => ['type' => 'select', 'channel' => 3], 'wrong' => [
+                    ['when' => ['type' => 'select'], 'say' => 'stay_channel'],
+                ]],
+                ['id' => 'screen', 'target' => 'screen.eq', 'expect' => ['type' => 'screen', 'tab' => 'eq'], 'wrong' => [
+                    ['when' => ['type' => 'screen'], 'say' => 'wrong_tab'],
+                ]],
+                ['id' => 'mud_freq', 'target' => 'ch3.eq.band2.freq', 'rest' => true, 'expect' => ['type' => 'param', 'path' => 'ch3.eq.band2.freq', 'range' => [200, 500]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.band2\.gain$', 'direction' => 'boost'], 'say' => 'mud_boost'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.band[134]\.'], 'say' => 'mud_band'],
+                ]],
+                ['id' => 'mud_cut', 'target' => 'ch3.eq.band2.gain', 'rest' => true, 'expect' => ['type' => 'param', 'path' => 'ch3.eq.band2.gain', 'range' => [-6, -2]], 'wrong' => [
+                    ['when' => ['type' => 'param', 'path' => 'ch3.eq.band2.gain', 'range' => [-15, -6.5]], 'say' => 'too_much_cut'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.band2\.gain$', 'direction' => 'boost'], 'say' => 'mud_boost'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.band[134]\.'], 'say' => 'mud_band'],
+                ]],
+                ['id' => 'harsh', 'target' => 'ch3.eq.band3.freq', 'rest' => true, 'expect' => ['type' => 'allOf', 'of' => [
+                    ['type' => 'param', 'path' => 'ch3.eq.band3.freq', 'range' => [2000, 4000]],
+                    ['type' => 'param', 'path' => 'ch3.eq.band3.gain', 'range' => [-6, -1]],
+                ]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.band3\.gain$', 'direction' => 'boost'], 'say' => 'harsh_boost'],
+                    ['when' => ['type' => 'param', 'path' => 'ch3.eq.band3.gain', 'range' => [-15, -6.5]], 'say' => 'too_much_cut'],
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch3\.eq\.band[124]\.'], 'say' => 'harsh_band'],
+                ]],
+                ['id' => 'review', 'target' => 'guide.ack', 'expect' => ['type' => 'ack']],
+                // Practical: the Choir mic (channel 5) sounds muddy. Its Lo-mid band starts at 1 kHz.
+                ['id' => 'practice', 'target' => 'ch5.select', 'rest' => true, 'setup' => ['ch5.eq.band2.freq' => 1000], 'expect' => ['type' => 'allOf', 'of' => [
+                    ['type' => 'param', 'path' => 'ch5.eq.band2.freq', 'range' => [200, 500]],
+                    ['type' => 'param', 'path' => 'ch5.eq.band2.gain', 'range' => [-9, -2]],
+                ]], 'wrong' => [
+                    ['when' => ['type' => 'paramChange', 'pathMatch' => '^ch5\.eq\.band2\.gain$', 'direction' => 'boost'], 'say' => 'mud_boost'],
                 ]],
             ],
         ],

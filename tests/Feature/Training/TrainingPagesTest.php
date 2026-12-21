@@ -24,18 +24,19 @@ it('lists every lesson with progress and the coming soon list', function () {
     app(TrainingLessons::class)->complete($this->member, 'gain', 100);
 
     $this->actingAs($this->member)->get(route('training.index'))->assertOk()
-        ->assertSee('Feedback killer')->assertSee('Basic EQ')
+        ->assertSee('Feedback killer')->assertSee('EQ: mud and harshness')
         ->assertSee('1 of 10 done')
         ->assertSee('data-lesson="signal-flow"', false)
         ->assertSee('data-coming-soon="livestream"', false)
         ->assertDontSee(route('training.show', 'monitors'));
 });
 
-it('opens each lesson with steps, a simulator and the check', function (string $key) {
+it('sends each old lesson link to its guided lesson on the mixer', function (string $key) {
     passOrientation($this->member);
-    $this->actingAs($this->member)->get(route('training.show', $key))->assertOk()
-        ->assertSee('data-training-sim', false)
-        ->assertSee('data-training-quiz', false)
+    $this->actingAs($this->member)->get(route('training.show', $key))->assertRedirect(route('training.guide', $key));
+    $this->actingAs($this->member)->get(route('training.guide', $key))->assertOk()
+        ->assertSee('data-guide-def', false)
+        ->assertDontSee('data-training-sim', false)
         ->assertSee(route('training.complete', $key));
 })->with(['feedback', 'gain', 'mic', 'mute', 'signal-flow', 'eq']);
 
@@ -48,7 +49,7 @@ it('answers 404 for unknown and coming soon lessons', function (string $key) {
 it('saves the score for the signed-in member and keeps the best one', function () {
     passOrientation($this->member);
     $this->actingAs($this->member)->post(route('training.complete', 'feedback'), ['score' => 80])
-        ->assertRedirect(route('training.show', 'feedback'))
+        ->assertRedirect(route('training.guide', 'feedback'))
         ->assertSessionHas('status');
     $this->actingAs($this->member)->post(route('training.complete', 'feedback'), ['score' => 20]);
 
@@ -88,7 +89,7 @@ it('lets admins take the lessons too', function (string $role) {
         : User::factory()->branchAdmin($this->branch)->withVerifiedRecoveryEmail()->create();
     passOrientation($admin);
 
-    $this->actingAs($admin)->get(route('training.show', 'eq'))->assertOk();
+    $this->actingAs($admin)->get(route('training.guide', 'eq'))->assertOk();
     $this->actingAs($admin)->post(route('training.complete', 'eq'), ['score' => 100])->assertRedirect();
     expect(LessonProgress::where('user_id', $admin->id)->sole()->completed_at)->not->toBeNull();
 })->with(['branch-admin', 'super-admin']);
@@ -147,7 +148,7 @@ it('shows the percentage and continues to the next lesson once orientation is pa
         ->assertSee('aria-valuenow="18"', false)
         ->assertSee('1 of 10 done')
         ->assertSee('Continue training')
-        ->assertSee(route('training.show', 'gain'));
+        ->assertSee(route('training.guide', 'gain'));
 });
 
 it('drops the banner and shows the small card when every step is done', function () {
