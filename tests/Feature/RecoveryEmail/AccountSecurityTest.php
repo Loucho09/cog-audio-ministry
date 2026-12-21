@@ -15,11 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
-function security(): AccountSecurity
-{
-    return app(AccountSecurity::class);
-}
-
 beforeEach(fn () => Notification::fake());
 
 describe('nextStep', function () {

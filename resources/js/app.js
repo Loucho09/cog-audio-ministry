@@ -105,6 +105,26 @@ if (consoleRoot) {
     requestAnimationFrame(() => setTimeout(startConsole, 0));
 }
 
+// Training sound simulators (resources/views/training/lessons): their own small chunk, only on a lesson page that has one.
+if (document.querySelector('[data-training-sim="sweep"], [data-training-sim="level"]')) {
+    import('./training/index')
+        .then(({ initTraining }) => initTraining())
+        .catch((error) => console.error(error));
+}
+
+// Mixer simulator (training/simulator and training/guide): its own chunk, only on those pages. On a guided lesson the
+// coach (resources/js/training/guide) gets the mixer handle to listen to its events.
+const mixerRoot = document.querySelector('[data-mixer]');
+if (mixerRoot) {
+    import('./training/mixer/ui')
+        .then(({ initMixer }) => {
+            const mixer = initMixer(mixerRoot);
+            const coach = document.querySelector('[data-guide]');
+            if (coach) return import('./training/guide/ui').then(({ initGuide }) => initGuide(coach, mixer));
+        })
+        .catch((error) => console.error(error));
+}
+
 // Homepage motion layer (GSAP, Lenis, Three.js): its own chunk, fetched only on pages that opt in,
 // and never with reduced motion. If it fails, the server-rendered page is already complete.
 if (document.querySelector('[data-home-fx]') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\BelongsToBranch;
 use App\Notifications\QueuedResetPassword;
 use App\Services\AccountSecurity;
 use App\Services\AccountSettings;
@@ -31,7 +32,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser, HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use BelongsToBranch, HasFactory, HasRoles, Notifiable;
 
     /**
      * Stale-token hygiene: a pending reset/invite link must not outlive a password

@@ -183,6 +183,8 @@ v1 duty notifications done 2026-11-26 (branch feature/duty-notifications, merged
 
 - Reports v1 (built 2026-12-01 on `feature/reports`; owner browser check pending): admin Reports page with CSV downloads. See [[reports]], tasks in [[reports-tasks]]. v2 parked in [[Backlog]].
 
+- Add-on (2026-12-21): virtual basic training for members (orientation gate, mixer simulator, guided lessons, dashboard). v1 in progress on `feature/virtual-basic-training`, uncommitted; owner check and Audio Head review pending. See [[virtual-basic-training]], tasks in [[virtual-basic-training-tasks]]. v2 (admin and records, certificates) planned, see [[training-v1-v2-split]].
+
 ### Notes from second brief (not planned yet)
 - Equipment per branch: name, status, location, last checked
 - Training records: member, skill, date, trainer. Built 2026-12-01 on `feature/training-records` (owner browser check OK, merged to main 2026-12-01). See [[training-records]], tasks in [[training-records-tasks]].
