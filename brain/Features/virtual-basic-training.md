@@ -93,5 +93,18 @@ Plan approved 2026-12-21; branch `feature/training-v2`. Split and slices: [[trai
   - Scope: `User` now uses `BelongsToBranch` (`User::visibleTo`), so the branch rule is the same central scope as other models. Policy `LessonProgressPolicy::viewAny` = `hasAdminAccess()`; members are redirected away from `/admin`, guests to login.
   - **Privacy:** members' results are shown only to the admins of their own branch and to the super-admin. A branch id from another branch (filter tampering or a crafted Livewire call) gives no rows and no detail. No export in this slice.
   - Not verified: the page in a browser (light/dark, phone, modal layout).
+- **Certificates and quiz cooldown (slice 4, DONE 2026-12-21, branch `feature/training-certificates` cut from `main`, uncommitted):** no change to `users`. Additive migrations `2026_12_21_140000` (`training_practical_confirmations`, `user_id` unique) and `2026_12_21_150000` (`training_certificates`: `user_id` unique, snapshot of name, branch and lessons count, `code`, `revoked_*`). Deploy: `php artisan migrate` adds both tables.
+  - Eligibility (`App\Services\TrainingCertificates`): orientation quiz passed, every published lesson quiz passed (server-scored), practical confirmed by an admin. The certificate text says exactly that and that mixer practice is unchecked self-study. Nothing claims the simulator proved anything.
+  - `confirmPractical`: nobody confirms their own. Branch-admin only for plain members of their own branch. Super-admin for anyone else (branch-admin, other super-admin), never self (checked in the service because `Gate::before` skips policies).
+  - `issueIfReady`: automatic, in any order, after a quiz pass, a confirmation, or opening `/training/certificate` (deliberate and idempotent).
+  - `certificateFor`: code is 12 characters from a 32-character unambiguous alphabet via `random_int`, shown XXXX-XXXX-XXXX.
+  - `revoke`: super-admin only, reason required, PERMANENT (`user_id` unique, no re-issue). Reinstate is not built (see [[Backlog]]).
+  - Public `GET /verify/{code}`: throttle 20/min, noindex meta and `X-Robots-Tag`, `no-store`. Shows only name, branch, issue date, lessons count, valid or revoked. Unknown and malformed codes return the same 404. `robots.txt` disallows `/verify/`.
+  - Audit: `SecurityEvents` `training_practical.confirmed` and `training_certificate.revoked` (certificate id only, never the code).
+  - Member: `/training/certificate` (own only, print-friendly landscape). Link on the hub and member home only when ready or issued.
+  - Admin: `/admin/training-progress` gains a Certificate column (not yet / ready for practical / issued / revoked), a Confirm practical action (note optional) and a super-admin Revoke.
+  - Quiz cooldown (`TrainingLessons`): per user per quiz, not per IP. 60 s after a fail; 5 fails in an hour waits out the hour; a pass clears it. Locked with `Cache::lock` so parallel submits cannot race (database cache driver needs the `cache_locks` table). Failed attempts show only "Not passed yet" and the pass mark. No right-answer count anywhere.
+  - **Verified 2026-12-21:** full suite 3915 passed, 3 skipped, 0 failed; reviewer run, findings fixed.
+  - **Not verified:** print layout in a browser (one-page landscape fit, `:has()` ancestors, dark-mode printing); phone and tablet look; Filament actions in a browser. A lock timeout shows the member a 500 (see [[Backlog]]).
 
 Tasks: [[virtual-basic-training-tasks]]. Decision: [[training-v1-v2-split]].
