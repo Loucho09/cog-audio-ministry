@@ -15,6 +15,7 @@ return [
     'invite_link' => 'Invite a friend',
     'branch_link' => 'My branch',
     'settings_link' => 'Settings',
+    'simulator_link' => 'Mixer simulator',
     // The grouped list on the Me page (partials/member-b/shortcuts.blade.php).
     'groups' => ['duties' => 'My duties', 'team' => 'Learn and connect', 'account' => 'Account'],
     'hints' => [
@@ -22,6 +23,7 @@ return [
         'days_off' => 'Let your admin know when you are away',
         'gear' => 'Scan a sticker to borrow or return',
         'training' => 'The skills on your record',
+        'simulator' => 'Practise on the virtual mixer, with your own song',
         'announcements' => 'News for the team',
         'invite' => 'Share your own join link',
         'branch' => 'Your branch and how to reach it',
