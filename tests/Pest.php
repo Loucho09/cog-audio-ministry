@@ -36,6 +36,12 @@ function passOrientation(User $member): void
     $lessons->submitOrientationQuiz($member, config('training.orientation_quiz'));
 }
 
+/** Training helper: finishes a lesson the only way a member can, by passing its server-scored questions. */
+function passLesson(User $member, string $key): void
+{
+    app(TrainingLessons::class)->submitLessonQuiz($member, $key, config('training.lesson_quiz')[$key]);
+}
+
 /** Reports helper (shared by tests/Feature/Reports and tests/Feature/Admin/ReportsPageTest). */
 function reportDuty(Branch $branch, DutyStatus $status, ?User $user = null, ?DutyRole $role = null, ?CarbonImmutable $at = null, array $extra = []): DutyAssignment
 {

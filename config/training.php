@@ -472,4 +472,19 @@ return [
 
     // Right option index per question; question text is in lang/en/training.php (orientation.quiz). Never sent to the browser.
     'orientation_quiz' => [0, 1, 1, 0, 2],
+
+    // Right option index per lesson question (lang training.guides.<key>.quiz). Scored by TrainingLessons::submitLessonQuiz.
+    // Never sent to the browser. Keep the order in step with the lang questions.
+    'lesson_quiz' => [
+        'feedback' => [0, 1, 1],
+        'gain' => [0, 1, 1],
+        'mic' => [0, 1, 0],
+        'mute' => [0, 1, 0],
+        'signal-flow' => [1, 0, 1],
+        'eq' => [1, 0, 1],
+        'parametric-eq' => [1, 0, 2],
+        'mixer-basics' => [0, 1, 2],
+        'gain-staging' => [0, 1, 1],
+        'feedback-killer' => [0, 1, 2],
+    ],
 ];

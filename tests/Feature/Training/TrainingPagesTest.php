@@ -17,11 +17,12 @@ it('sends guests to the login page', function (string $method, string $url) {
     ['get', '/training'],
     ['get', '/training/feedback'],
     ['post', '/training/feedback/complete'],
+    ['post', '/training/feedback/quiz'],
 ]);
 
 it('lists every lesson with progress and the coming soon list', function () {
     passOrientation($this->member);
-    app(TrainingLessons::class)->complete($this->member, 'gain', 100);
+    passLesson($this->member, 'gain');
 
     $this->actingAs($this->member)->get(route('training.index'))->assertOk()
         ->assertSee('Feedback killer')->assertSee('EQ: mud and harshness')
@@ -46,7 +47,7 @@ it('answers 404 for unknown and coming soon lessons', function (string $key) {
     expect(LessonProgress::count())->toBe(0);
 })->with(['nope', 'monitors']);
 
-it('saves the score for the signed-in member and keeps the best one', function () {
+it('saves the practice score for the signed-in member, keeps the best one and never completes the lesson', function () {
     passOrientation($this->member);
     $this->actingAs($this->member)->post(route('training.complete', 'feedback'), ['score' => 80])
         ->assertRedirect(route('training.guide', 'feedback'))
@@ -57,7 +58,7 @@ it('saves the score for the signed-in member and keeps the best one', function (
     expect($row->user_id)->toBe($this->member->id)
         ->and($row->branch_id)->toBe($this->branch->id)
         ->and($row->best_score)->toBe(80)
-        ->and($row->completed_at)->not->toBeNull();
+        ->and($row->completed_at)->toBeNull(); // only the server-scored questions finish a lesson
 });
 
 it('rejects a score outside 0 to 100', function (mixed $score) {
@@ -91,6 +92,7 @@ it('lets admins take the lessons too', function (string $role) {
 
     $this->actingAs($admin)->get(route('training.guide', 'eq'))->assertOk();
     $this->actingAs($admin)->post(route('training.complete', 'eq'), ['score' => 100])->assertRedirect();
+    $this->actingAs($admin)->post(route('training.quiz', 'eq'), ['answers' => config('training.lesson_quiz.eq')])->assertRedirect();
     expect(LessonProgress::where('user_id', $admin->id)->sole()->completed_at)->not->toBeNull();
 })->with(['branch-admin', 'super-admin']);
 
@@ -140,7 +142,7 @@ it('shows the orientation progress in the banner until it is passed', function (
 
 it('shows the percentage and continues to the next lesson once orientation is passed', function () {
     passOrientation($this->member);
-    app(TrainingLessons::class)->complete($this->member, 'feedback', 100);
+    passLesson($this->member, 'feedback');
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('18%')
@@ -155,7 +157,7 @@ it('drops the banner and shows the small card when every step is done', function
     passOrientation($this->member);
     $lessons = app(TrainingLessons::class);
     foreach ($lessons->progressFor($this->member)->keys() as $key) {
-        $lessons->complete($this->member, $key, 100);
+        passLesson($this->member, $key);
     }
 
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
@@ -189,4 +191,14 @@ it('shows no training link to an account without a ministry role', function () {
 
     expect($html)->not->toMatch('/data-training-banner[\s>]/')
         ->not->toMatch('/data-basic-training[\s>]/');
+});
+
+it('shows the question score, not a practice 0%, for a lesson finished through the questions alone', function () {
+    passOrientation($this->member);
+    passLesson($this->member, 'gain');
+
+    $this->actingAs($this->member)->get(route('training.index'))->assertOk()
+        ->assertSee('Best score 100%')
+        ->assertDontSee('Best score 0%')
+        ->assertDontSee('Best score %');
 });

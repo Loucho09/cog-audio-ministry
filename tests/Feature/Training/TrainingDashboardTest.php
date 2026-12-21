@@ -54,12 +54,14 @@ it('counts the passed orientation as one step and opens the first lesson', funct
 it('groups lessons and earns badges partway through', function () use ($earned) {
     passOrientation($this->member);
     $this->lessons->complete($this->member, 'feedback', 80);
-    $this->lessons->complete($this->member, 'gain-staging', 100);
+    $this->lessons->complete($this->member, 'gain-staging', 100); // practice 100% = the Perfect score badge
+    passLesson($this->member, 'feedback');
+    passLesson($this->member, 'gain-staging');
     $this->lessons->complete($this->member, 'mic', 40); // tried, not passed
     $dash = $this->lessons->dashboard($this->member);
 
     expect([$dash['steps_done'], $dash['percent']])->toBe([3, 27])
-        ->and($dash['summary'])->toBe(['done' => 2, 'total' => 10])
+        ->and($dash['summary'])->toBe(['done' => 2, 'total' => 10, 'quiz_passed' => 2])
         ->and($dash['groups']['completed']->keys()->all())->toBe(['feedback', 'gain-staging'])
         ->and($dash['groups']['next']->keys()->all())->toBe(['gain', 'mic'])
         ->and($dash['groups']['pending'])->toHaveCount(6)
@@ -71,7 +73,7 @@ it('groups lessons and earns badges partway through', function () use ($earned) 
 
 it('floors the percent so it reads 100 only when every step is done', function () {
     passOrientation($this->member);
-    collect(config('training.lessons'))->keys()->take(9)->each(fn (string $key) => $this->lessons->complete($this->member, $key, 90));
+    collect(config('training.lessons'))->keys()->take(9)->each(fn (string $key) => passLesson($this->member, $key));
 
     expect($this->lessons->dashboard($this->member))->toMatchArray(['steps_done' => 10, 'percent' => 90, 'stage' => 'practical']);
 });
@@ -80,6 +82,7 @@ it('finishes with every step done and every badge earned', function () {
     passOrientation($this->member);
     foreach (array_keys(config('training.lessons')) as $key) {
         $this->lessons->complete($this->member, $key, 100);
+        passLesson($this->member, $key);
     }
     $dash = $this->lessons->dashboard($this->member);
 
@@ -101,6 +104,7 @@ it('only shows the signed-in member their own progress', function () {
     $other = User::factory()->member($this->branch)->create();
     passOrientation($other);
     $this->lessons->complete($other, 'feedback', 100);
+    passLesson($other, 'feedback');
 
     expect($this->lessons->dashboard($this->member))->toMatchArray(['steps_done' => 0, 'achievements_earned' => 0]);
 });
@@ -135,7 +139,9 @@ it('shows a friendly start state and no lesson links on the page with zero progr
 it('shows progress, groups, scores and badges partway through', function () {
     passOrientation($this->member);
     $this->lessons->complete($this->member, 'feedback', 80);
-    $this->lessons->complete($this->member, 'gain-staging', 100);
+    $this->lessons->complete($this->member, 'gain-staging', 100); // practice 100% = the Perfect score badge
+    passLesson($this->member, 'feedback');
+    passLesson($this->member, 'gain-staging');
     $this->lessons->complete($this->member, 'mic', 40);
 
     $this->actingAs($this->member)->get(route('training.index'))->assertOk()
@@ -169,6 +175,7 @@ it('shows the certificate as a coming soon note only, never a download', functio
     passOrientation($this->member);
     foreach (array_keys(config('training.lessons')) as $key) {
         $this->lessons->complete($this->member, $key, 100);
+        passLesson($this->member, $key);
     }
 
     $html = $this->actingAs($this->member)->get(route('training.index'))->assertOk()

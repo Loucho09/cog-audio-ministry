@@ -32,7 +32,7 @@ return [
     'right' => 'Right.',
     'wrong' => 'Not quite. The right answer is:',
     'answer_all' => 'Please answer every question first.',
-    'saved_pass' => 'Well done. Lesson done with :score%.',
+    'saved_pass' => 'Practice score saved (:score%). Now answer the questions to finish the lesson.',
     'saved_try' => 'Score saved (:score%). Read the steps again and try once more.',
 
     // Simulator controls shared by the lessons.
@@ -264,7 +264,7 @@ return [
         'completed_on' => 'Done :date',
         'no_score' => 'No score yet',
         'scores' => 'Assessment scores',
-        'scores_note' => 'Your best score for each check. Lesson scores are for your own practice.',
+        'scores_note' => 'Your best score for each check. Practice scores are for your own study; passing the questions finishes a lesson.',
         'orientation_quiz' => 'Orientation quiz',
         'achievements' => 'Achievements',
         'earned_count' => ':earned of :total earned',
@@ -481,10 +481,19 @@ return [
         'paused_note' => 'Paused. The mixer still works; the coach waits until you tap Resume.',
         'success' => 'Well done.',
         'done_title' => 'All steps done',
-        'done_note' => 'Your step score is :score%. Mistakes and hints lower it a little. Answer the questions below to save.',
+        'done_note' => 'Your step score is :score%. Mistakes and hints lower it a little. Save it below, then answer the questions to finish the lesson.',
         'retry_note' => 'Your step score is :score%. You need :mark% to pass. Restart the lesson and try again with fewer hints.',
         'mistakes' => 'Common mistakes',
-        'final_line' => 'Steps :steps% and questions :quiz%. Your lesson score: :score%.',
+        'final_line' => 'Your practice score: :steps%. This is self-study: it comes from this device and is not checked. Passing the questions below finishes the lesson.',
+        'save_practice' => 'Save my practice score',
+        'practice_best' => 'Practice best :score%',
+        'quiz_title' => 'Questions',
+        'quiz_note' => 'Pick one answer for each question, then send. We check your answers. Pass with :mark% or more to finish the lesson.',
+        'quiz_submit' => 'Check my answers',
+        'quiz_checking' => 'Checking…',
+        'quiz_best' => 'Questions best :score%',
+        'quiz_pass' => 'You got :right of :total right (:score%). Questions passed. Lesson done.',
+        'quiz_try' => 'You got :right of :total right (:score%). Read the steps again and try once more.',
         'save_locked' => 'Finish every step first.',
         'reduced' => 'Your device asks for less motion: the highlight stays still.',
         'retry_title' => 'Try it once more',
@@ -561,9 +570,9 @@ return [
                 'Forgetting the EQ is switched off, then wondering why nothing changes.',
             ],
             'quiz' => [
-                ['q' => 'A voice sounds boomy. What do you do first?', 'options' => ['Boost the high band', 'Cut the low or low-mid band', 'Turn the fader up'], 'answer' => 1],
-                ['q' => 'You turn an EQ knob and nothing changes. What do you check?', 'options' => ['That the EQ is on and the right channel is selected', 'The main fader', 'The gate'], 'answer' => 0],
-                ['q' => 'What does too much high boost do to a voice?', 'options' => ['Makes it warmer', 'Nothing', 'Makes S sounds sharp and harsh'], 'answer' => 2],
+                ['q' => 'A voice sounds boomy. What do you do first?', 'options' => ['Boost the high band', 'Cut the low or low-mid band', 'Turn the fader up']],
+                ['q' => 'You turn an EQ knob and nothing changes. What do you check?', 'options' => ['That the EQ is on and the right channel is selected', 'The main fader', 'The gate']],
+                ['q' => 'What does too much high boost do to a voice?', 'options' => ['Makes it warmer', 'Nothing', 'Makes S sounds sharp and harsh']],
             ],
         ],
 
@@ -641,9 +650,9 @@ return [
                 'Opening a mic after the person has already started talking.',
             ],
             'quiz' => [
-                ['q' => 'What does MUTE do?', 'options' => ['Takes one channel out of the mix at once', 'Checks a channel on its own', 'Turns the whole room down'], 'answer' => 0],
-                ['q' => 'What is SOLO for?', 'options' => ['Making a channel louder', 'Checking one channel, then clearing it', 'Muting the band'], 'answer' => 1],
-                ['q' => 'Which fader turns everything in the room up or down together?', 'options' => ['The Pulpit fader', 'The gain knob', 'The Main LR fader'], 'answer' => 2],
+                ['q' => 'What does MUTE do?', 'options' => ['Takes one channel out of the mix at once', 'Checks a channel on its own', 'Turns the whole room down']],
+                ['q' => 'What is SOLO for?', 'options' => ['Making a channel louder', 'Checking one channel, then clearing it', 'Muting the band']],
+                ['q' => 'Which fader turns everything in the room up or down together?', 'options' => ['The Pulpit fader', 'The gain knob', 'The Main LR fader']],
             ],
         ],
 
@@ -710,9 +719,9 @@ return [
                 'Setting gain so low that you need a lot of fader and get hiss.',
             ],
             'quiz' => [
-                ['q' => 'The CLIP light is on. What do you turn down?', 'options' => ['The gain', 'The fader', 'The main fader'], 'answer' => 0],
-                ['q' => 'Where should the peaks sit on the input meter?', 'options' => ['In the red', 'In the safe zone, below the red', 'As low as possible'], 'answer' => 1],
-                ['q' => 'Which control sets how loud a channel is in the room?', 'options' => ['The gain', 'The fader', 'The low cut'], 'answer' => 1],
+                ['q' => 'The CLIP light is on. What do you turn down?', 'options' => ['The gain', 'The fader', 'The main fader']],
+                ['q' => 'Where should the peaks sit on the input meter?', 'options' => ['In the red', 'In the safe zone, below the red', 'As low as possible']],
+                ['q' => 'Which control sets how loud a channel is in the room?', 'options' => ['The gain', 'The fader', 'The low cut']],
             ],
         ],
 
@@ -784,9 +793,9 @@ return [
                 'Only pulling the fader down: it works in a hurry, but the speaker gets quieter.',
             ],
             'quiz' => [
-                ['q' => 'What kind of EQ cut stops a ringing pitch best?', 'options' => ['A narrow cut on the ringing pitch', 'A wide cut across the middle', 'A boost on the ringing pitch'], 'answer' => 0],
-                ['q' => 'What happens when you boost near the ring?', 'options' => ['The ring stops', 'The feedback gets louder', 'Nothing changes'], 'answer' => 1],
-                ['q' => 'Pulling the fader down stops the ring. What is the cost?', 'options' => ['None', 'The mic stops working', 'The speaker gets quieter too'], 'answer' => 2],
+                ['q' => 'What kind of EQ cut stops a ringing pitch best?', 'options' => ['A narrow cut on the ringing pitch', 'A wide cut across the middle', 'A boost on the ringing pitch']],
+                ['q' => 'What happens when you boost near the ring?', 'options' => ['The ring stops', 'The feedback gets louder', 'Nothing changes']],
+                ['q' => 'Pulling the fader down stops the ring. What is the cost?', 'options' => ['None', 'The mic stops working', 'The speaker gets quieter too']],
             ],
         ],
 
@@ -839,9 +848,9 @@ return [
                 'Leaving unused mics open on stage.',
             ],
             'quiz' => [
-                ['q' => 'What causes feedback?', 'options' => ['A mic hearing its own speaker', 'A dead battery', 'A cable that is too long'], 'answer' => 0],
-                ['q' => 'What is the fastest fix during a live service?', 'options' => ['Unplug the speaker', 'Pull the ringing mic fader down a little', 'Turn up the music'], 'answer' => 1],
-                ['q' => 'Where should a mic point?', 'options' => ['At the speaker', 'Away from the speaker', 'At the ceiling'], 'answer' => 1],
+                ['q' => 'What causes feedback?', 'options' => ['A mic hearing its own speaker', 'A dead battery', 'A cable that is too long']],
+                ['q' => 'What is the fastest fix during a live service?', 'options' => ['Unplug the speaker', 'Pull the ringing mic fader down a little', 'Turn up the music']],
+                ['q' => 'Where should a mic point?', 'options' => ['At the speaker', 'Away from the speaker', 'At the ceiling']],
             ],
         ],
 
@@ -897,9 +906,9 @@ return [
                 'Using the gain to change the room level during the service.',
             ],
             'quiz' => [
-                ['q' => 'What does the gain knob set?', 'options' => ['How loud the mic comes into the mixer', 'The speaker volume', 'The bass'], 'answer' => 0],
-                ['q' => 'What should the singer do while you set gain?', 'options' => ['Stay quiet', 'Sing at their real volume', 'Tap the mic'], 'answer' => 1],
-                ['q' => 'Which control sets loudness in the room?', 'options' => ['The gain', 'The fader', 'The EQ'], 'answer' => 1],
+                ['q' => 'What does the gain knob set?', 'options' => ['How loud the mic comes into the mixer', 'The speaker volume', 'The bass']],
+                ['q' => 'What should the singer do while you set gain?', 'options' => ['Stay quiet', 'Sing at their real volume', 'Tap the mic']],
+                ['q' => 'Which control sets loudness in the room?', 'options' => ['The gain', 'The fader', 'The EQ']],
             ],
         ],
 
@@ -961,9 +970,9 @@ return [
                 'Setting the low cut so high that the voice sounds thin.',
             ],
             'quiz' => [
-                ['q' => 'A good distance for a handheld mic is about…', 'options' => ['A fist away', 'An arm away', 'Touching the lips'], 'answer' => 0],
-                ['q' => 'What happens when the mic is very close?', 'options' => ['The voice gets thin', 'The voice gets boomy', 'Nothing changes'], 'answer' => 1],
-                ['q' => 'What happens when the mic is too far?', 'options' => ['The voice is thin and feedback is more likely', 'The voice gets boomy', 'The mic turns off'], 'answer' => 0],
+                ['q' => 'A good distance for a handheld mic is about…', 'options' => ['A fist away', 'An arm away', 'Touching the lips']],
+                ['q' => 'What happens when the mic is very close?', 'options' => ['The voice gets thin', 'The voice gets boomy', 'Nothing changes']],
+                ['q' => 'What happens when the mic is too far?', 'options' => ['The voice is thin and feedback is more likely', 'The voice gets boomy', 'The mic turns off']],
             ],
         ],
 
@@ -1017,9 +1026,9 @@ return [
                 'Using solo to choose what the room hears.',
             ],
             'quiz' => [
-                ['q' => 'When should you open a mic?', 'options' => ['Just before the person speaks', 'After they start talking', 'At the start of the day'], 'answer' => 0],
-                ['q' => 'Why mute mics that are not used?', 'options' => ['To save batteries only', 'They pick up noise and can feed back', 'It does not matter'], 'answer' => 1],
-                ['q' => 'Where should you look before every change?', 'options' => ['At the stage', 'At your phone', 'At the ceiling'], 'answer' => 0],
+                ['q' => 'When should you open a mic?', 'options' => ['Just before the person speaks', 'After they start talking', 'At the start of the day']],
+                ['q' => 'Why mute mics that are not used?', 'options' => ['To save batteries only', 'They pick up noise and can feed back', 'It does not matter']],
+                ['q' => 'Where should you look before every change?', 'options' => ['At the stage', 'At your phone', 'At the ceiling']],
             ],
         ],
 
@@ -1084,9 +1093,9 @@ return [
                 'Using the fader to change the monitor instead of the send.',
             ],
             'quiz' => [
-                ['q' => 'What is the first part of the path?', 'options' => ['The speaker', 'The mic', 'The mixer'], 'answer' => 1],
-                ['q' => 'There is no sound from one mic. Where do you start looking?', 'options' => ['At the mic, then follow the path', 'At the speaker only', 'Restart everything'], 'answer' => 0],
-                ['q' => 'What comes right before the speaker?', 'options' => ['The mic cable', 'The amplifier', 'The stage box'], 'answer' => 1],
+                ['q' => 'What is the first part of the path?', 'options' => ['The speaker', 'The mic', 'The mixer']],
+                ['q' => 'There is no sound from one mic. Where do you start looking?', 'options' => ['At the mic, then follow the path', 'At the speaker only', 'Restart everything']],
+                ['q' => 'What comes right before the speaker?', 'options' => ['The mic cable', 'The amplifier', 'The stage box']],
             ],
         ],
 
@@ -1148,9 +1157,9 @@ return [
                 'Making very big moves. A few dB is usually enough.',
             ],
             'quiz' => [
-                ['q' => 'What is a good first habit with EQ?', 'options' => ['Boost everything', 'Cut before you boost', 'Never touch it'], 'answer' => 1],
-                ['q' => 'Where does mud usually live?', 'options' => ['The low middle', 'The very top', 'Nowhere'], 'answer' => 0],
-                ['q' => 'A voice sounds harsh. Where do you look?', 'options' => ['The very low end', 'The upper middle', 'The gain'], 'answer' => 1],
+                ['q' => 'What is a good first habit with EQ?', 'options' => ['Boost everything', 'Cut before you boost', 'Never touch it']],
+                ['q' => 'Where does mud usually live?', 'options' => ['The low middle', 'The very top', 'Nowhere']],
+                ['q' => 'A voice sounds harsh. Where do you look?', 'options' => ['The very low end', 'The upper middle', 'The gain']],
             ],
         ],
     ],

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\OrientationRequiredException;
 use App\Http\Requests\CompleteLessonRequest;
 use App\Http\Requests\MarkOrientationSectionRequest;
+use App\Http\Requests\SubmitLessonQuizRequest;
 use App\Http\Requests\SubmitOrientationQuizRequest;
 use App\Models\LessonProgress;
 use App\Services\TrainingLessons;
@@ -98,6 +99,16 @@ class TrainingController extends Controller
             : __('training.saved_try', ['score' => $score]);
 
         return redirect()->to($this->lessons->lessonUrl($lesson))->with('status', $message);
+    }
+
+    /** The lesson questions, scored on the server. The result never says which answers were right. */
+    public function lessonQuiz(SubmitLessonQuizRequest $request, string $lesson): RedirectResponse
+    {
+        $result = $this->lessons->submitLessonQuiz($request->user(), $lesson, $request->validated('answers'));
+        $words = ['right' => $result->correct, 'total' => $result->total, 'score' => $result->score];
+
+        return redirect()->to($this->lessons->lessonUrl($lesson))
+            ->with('status', __($result->passed ? 'training.guide.quiz_pass' : 'training.guide.quiz_try', $words));
     }
 
     public function readSection(MarkOrientationSectionRequest $request, string $section): RedirectResponse

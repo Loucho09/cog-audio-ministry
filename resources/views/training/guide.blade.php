@@ -1,7 +1,8 @@
 {{-- A guided lesson on the mixer simulator (TrainingController@guide). The coach panel (resources/js/training/guide/ui.js)
      runs the guide definition (config training.guides + lang, passed as JSON) through engine.js and points at each control.
      Phone and tablet: coach panel sticks to the top, mixer below. PC (xl): mixer beside a sticky coach column.
-     After the last step: common mistakes and a 3-question check; the score is saved through training.complete. --}}
+     After the last step: common mistakes, the practice score (self-study, training.complete) and 3 questions scored
+     on the server (training.quiz). --}}
 @push('head')
     @vite(['resources/css/member-home.css', 'resources/css/mixer.css'])
 @endpush
@@ -80,30 +81,22 @@
             <svg class="gd-hand" data-guide-hand viewBox="0 0 24 24"><path d="M4 2 L4 18 L8.5 13.5 L11.5 21 L14.5 19.7 L11.5 12.5 L18 12.5 Z" /></svg>
         </div>
 
+        {{-- After the steps: the practice score (self-study, from this device) and the questions, which the server scores.
+             The answer key stays on the server (config training.lesson_quiz); the page never says which answer was right. --}}
         <section id="guide-check" class="ov-card" aria-labelledby="guide-check-heading" data-guide-check x-cloak x-show="done"
-            x-data="{
-                done: false,
-                steps: 0,
-                answers: {},
-                key: @js(array_column($quiz, 'answer')),
-                checked: false,
-                missing: false,
-                get right() { return this.key.filter((a, i) => Number(this.answers[i]) === a).length },
-                get quiz() { return Math.round(this.right / this.key.length * 100) },
-                {{-- Lesson score: steps 70%, questions 30%. Client-supplied, self-study only (see Known limits). --}}
-                get score() { return Math.round(this.steps * 0.7 + this.quiz * 0.3) },
-                check() {
-                    this.missing = Object.keys(this.answers).length < this.key.length;
-                    this.checked = ! this.missing;
-                },
-            }"
+            x-data="{ done: false, steps: 0 }"
             @guide-done.window="done = true; steps = $event.detail.score"
-            @guide-restart.window="done = false; checked = false; answers = {}">
+            @guide-restart.window="done = false">
             <div class="ov-card-head">
                 <h2 id="guide-check-heading" class="ov-title">{{ __('training.check') }}</h2>
-                @if ($progress['best_score'] !== null)
-                    <span class="t-label text-muted">{{ __('training.best', ['score' => $progress['best_score']]) }}</span>
-                @endif
+                <span class="flex flex-wrap gap-x-3">
+                    @if ($progress['best_score'])
+                        <span class="t-label text-muted">{{ __($g.'practice_best', ['score' => $progress['best_score']]) }}</span>
+                    @endif
+                    @if ($progress['quiz_score'] !== null)
+                        <span class="t-label text-muted">{{ __($g.'quiz_best', ['score' => $progress['quiz_score']]) }}</span>
+                    @endif
+                </span>
             </div>
 
             <h3 class="t-label text-muted">{{ __($g.'mistakes') }}</h3>
@@ -117,41 +110,34 @@
                 <p class="mt-4 font-medium text-text">{{ __($g.'retry_title') }}</p>
             </template>
             <div x-show="steps >= {{ $passMark }}">
-                <p class="ov-note !mt-4">{{ __('training.check_note', ['mark' => $passMark]) }}</p>
-                <div class="mt-4 space-y-5">
-                    @foreach ($quiz as $q => $question)
-                        <fieldset data-question="{{ $q }}">
-                            <legend class="mb-2 font-medium text-text">{{ $q + 1 }}. {{ $question['q'] }}</legend>
-                            <div class="grid gap-2 sm:grid-cols-3">
-                                @foreach ($question['options'] as $o => $option)
-                                    <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-console border border-border px-3 py-2 has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal">
-                                        <input type="radio" name="q{{ $q }}" value="{{ $o }}" x-model="answers[{{ $q }}]" @change="checked = false" class="h-5 w-5 accent-primary">
-                                        <span class="text-text">{{ $option }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                            <p x-cloak x-show="checked" class="mt-2 text-sm" :class="Number(answers[{{ $q }}]) === key[{{ $q }}] ? 'text-primary-dark dark:text-primary' : 'text-accent-text'">
-                                <span x-show="Number(answers[{{ $q }}]) === key[{{ $q }}]">{{ __('training.right') }}</span>
-                                <span x-show="Number(answers[{{ $q }}]) !== key[{{ $q }}]">{{ __('training.wrong') }} {{ $question['options'][$question['answer']] }}</span>
-                            </p>
-                        </fieldset>
-                    @endforeach
-                </div>
+                <p class="mt-4 font-medium text-text" x-text="@js(__($g.'final_line')).replace(':steps', steps)"></p>
+                <form method="POST" action="{{ route('training.complete', $guide['id']) }}" class="mt-3" data-guide-save>
+                    @csrf
+                    <input type="hidden" name="score" :value="steps">
+                    <button type="submit" class="group ov-btn"><x-loading-label :loading-text="__('training.saving')">{{ __($g.'save_practice') }}</x-loading-label></button>
+                </form>
 
-                <div class="mt-5 space-y-3" aria-live="polite">
-                    <p x-cloak x-show="missing" class="text-sm text-accent-text">{{ __('training.answer_all') }}</p>
-                    <p x-cloak x-show="checked" class="font-medium text-text"
-                        x-text="@js(__($g.'final_line')).replace(':steps', steps).replace(':quiz', quiz).replace(':score', score)"></p>
-                </div>
-
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <button type="button" class="ov-btn" @click="check()" x-show="! checked">{{ __('training.check_button') }}</button>
-                    <form method="POST" action="{{ route('training.complete', $guide['id']) }}" x-cloak x-show="checked" data-guide-save>
-                        @csrf
-                        <input type="hidden" name="score" :value="score">
-                        <button type="submit" class="group ov-btn ov-btn-main"><x-loading-label :loading-text="__('training.saving')">{{ __('training.save') }}</x-loading-label></button>
-                    </form>
-                </div>
+                <form method="POST" action="{{ route('training.quiz', $guide['id']) }}" class="mt-6" data-guide-quiz>
+                    @csrf
+                    <h3 class="t-label text-muted">{{ __($g.'quiz_title') }}</h3>
+                    <p class="ov-note !mt-2">{{ __($g.'quiz_note', ['mark' => $passMark]) }}</p>
+                    <div class="mt-4 space-y-5">
+                        @foreach ($quiz as $q => $question)
+                            <fieldset data-question="{{ $q }}">
+                                <legend class="mb-2 font-medium text-text">{{ $q + 1 }}. {{ $question['q'] }}</legend>
+                                <div class="grid gap-2 sm:grid-cols-3">
+                                    @foreach ($question['options'] as $o => $option)
+                                        <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-console border border-border px-3 py-2 has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal">
+                                            <input type="radio" name="answers[{{ $q }}]" value="{{ $o }}" required @checked((string) old("answers.$q") === (string) $o) class="h-5 w-5 accent-primary">
+                                            <span class="text-text">{{ $option }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                        @endforeach
+                    </div>
+                    <button type="submit" class="group ov-btn ov-btn-main mt-5"><x-loading-label :loading-text="__($g.'quiz_checking')">{{ __($g.'quiz_submit') }}</x-loading-label></button>
+                </form>
             </div>
         </section>
     </div>

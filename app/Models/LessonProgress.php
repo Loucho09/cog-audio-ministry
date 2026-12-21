@@ -10,7 +10,7 @@ class LessonProgress extends Model
 {
     protected $table = 'lesson_progress';
 
-    // user_id, branch_id and completed_at are set by TrainingLessons only, never mass assigned.
+    // user_id, branch_id, completed_at, quiz_score and quiz_passed_at are set by TrainingLessons only, never mass assigned.
     protected $fillable = ['lesson', 'best_score'];
 
     protected function casts(): array
@@ -18,6 +18,8 @@ class LessonProgress extends Model
         return [
             'best_score' => 'integer',
             'completed_at' => 'datetime',
+            'quiz_score' => 'integer',
+            'quiz_passed_at' => 'datetime',
         ];
     }
 

@@ -111,6 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/training/guide/{guide}', [TrainingController::class, 'guide'])->name('training.guide');
     Route::get('/training/{lesson}', [TrainingController::class, 'show'])->name('training.show');
     Route::post('/training/{lesson}/complete', [TrainingController::class, 'complete'])->middleware('throttle:30,1')->name('training.complete');
+    Route::post('/training/{lesson}/quiz', [TrainingController::class, 'lessonQuiz'])->middleware('throttle:30,1')->name('training.quiz'); // orientation/quiz is above
 });
 
 Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
