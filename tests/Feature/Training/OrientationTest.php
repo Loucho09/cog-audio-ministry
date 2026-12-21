@@ -105,11 +105,11 @@ it('points Continue at the next section, then the quiz, then the next lesson', f
     expect($this->lessons->continueTarget($this->member))->toBe(['type' => 'quiz', 'key' => null]);
 
     $this->lessons->submitOrientationQuiz($this->member, config('training.orientation_quiz'));
-    $this->lessons->complete($this->member, 'feedback', 100);
+    passLesson($this->member, 'feedback');
     expect($this->lessons->continueTarget($this->member))->toBe(['type' => 'lesson', 'key' => 'gain']);
 
     foreach (config('training.lessons') as $key => $lesson) {
-        $this->lessons->complete($this->member, $key, 100);
+        passLesson($this->member, $key);
     }
     expect($this->lessons->continueTarget($this->member))->toBeNull()
         ->and($this->lessons->continueUrl($this->member))->toBe(route('training.index'));
@@ -118,7 +118,7 @@ it('points Continue at the next section, then the quiz, then the next lesson', f
 it('does not 500 on reading a section once orientation is passed and every lesson is done', function () {
     passOrientation($this->member);
     foreach (config('training.lessons') as $key => $lesson) {
-        $this->lessons->complete($this->member, $key, 100);
+        passLesson($this->member, $key);
     }
 
     $this->actingAs($this->member)->post(route('training.orientation.read', 'intro'))

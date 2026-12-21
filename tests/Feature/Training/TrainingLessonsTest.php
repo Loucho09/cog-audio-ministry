@@ -27,45 +27,51 @@ it('finds a lesson and refuses unknown or coming soon keys', function (string $k
     $this->lessons->find($key);
 })->with(['nope', 'monitors'])->throws(UnknownLessonException::class);
 
-it('saves a pass with the date and counts it in the summary', function () {
+it('marks a lesson done with the date when its questions are passed and counts it in the summary', function () {
     passOrientation($this->member);
-    $progress = $this->lessons->complete($this->member, 'feedback', 75);
+    passLesson($this->member, 'feedback');
+    $progress = LessonProgress::sole();
 
     expect($progress->user_id)->toBe($this->member->id)
         ->and($progress->branch_id)->toBe($this->branch->id)
-        ->and($progress->best_score)->toBe(75)
         ->and($progress->completed_at)->not->toBeNull()
         ->and($this->lessons->summary($this->member))->toBe(['done' => 1, 'total' => 10])
         ->and($this->lessons->progressFor($this->member)['feedback']['done'])->toBeTrue()
         ->and($this->lessons->progressFor($this->member)['gain']['done'])->toBeFalse();
 });
 
-it('saves a fail without marking the lesson done', function () {
+it('saves a practice score without marking the lesson done, even at 100%', function (int $score) {
     passOrientation($this->member);
-    $progress = $this->lessons->complete($this->member, 'gain', 59);
+    $progress = $this->lessons->complete($this->member, 'gain', $score);
 
-    expect($progress->best_score)->toBe(59)->and($progress->completed_at)->toBeNull()
+    expect($progress->best_score)->toBe($score)->and($progress->completed_at)->toBeNull()
         ->and($this->lessons->summary($this->member)['done'])->toBe(0);
-});
+})->with([59, 100]);
 
-it('keeps the best score and the first pass date', function () {
+it('keeps the best practice score and the first done date', function () {
     passOrientation($this->member);
     $this->travelTo(now()->subDay());
-    $first = $this->lessons->complete($this->member, 'mic', 100)->completed_at;
+    $this->lessons->complete($this->member, 'mic', 100);
+    passLesson($this->member, 'mic');
+    $first = LessonProgress::sole()->completed_at;
     $this->travelBack();
 
     $progress = $this->lessons->complete($this->member, 'mic', 40);
+    $this->lessons->submitLessonQuiz($this->member, 'mic', [9, 9, 9]);
+    passLesson($this->member, 'mic');
 
     expect($progress->best_score)->toBe(100)
-        ->and($progress->completed_at->equalTo($first))->toBeTrue()
+        ->and(LessonProgress::sole()->completed_at->equalTo($first))->toBeTrue()
         ->and(LessonProgress::where('user_id', $this->member->id)->count())->toBe(1);
 });
 
-it('marks done later when a fail is followed by a pass', function () {
+it('marks done later when a failed quiz is followed by a pass', function () {
     passOrientation($this->member);
-    $this->lessons->complete($this->member, 'eq', 20);
+    $this->lessons->submitLessonQuiz($this->member, 'eq', [9, 9, 9]);
+    expect(LessonProgress::sole()->completed_at)->toBeNull();
 
-    expect($this->lessons->complete($this->member, 'eq', 80)->completed_at)->not->toBeNull();
+    passLesson($this->member, 'eq');
+    expect(LessonProgress::sole()->completed_at)->not->toBeNull();
 });
 
 it('refuses an unknown lesson when saving', function () {
@@ -80,7 +86,7 @@ it('refuses to save before the orientation is passed', function () {
 it('keeps progress separate per member', function () {
     $other = User::factory()->member($this->branch)->create();
     passOrientation($other);
-    $this->lessons->complete($other, 'feedback', 100);
+    passLesson($other, 'feedback');
 
     expect($this->lessons->summary($this->member)['done'])->toBe(0)
         ->and($this->lessons->summary($other)['done'])->toBe(1);

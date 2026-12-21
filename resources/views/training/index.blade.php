@@ -78,7 +78,7 @@
                 @foreach ($dash['progress'] as $key => $row)
                     <div class="flex items-center justify-between gap-3 py-2" data-score="{{ $key }}">
                         <dt class="text-text">{{ $row['lesson']->title }}</dt>
-                        <dd class="t-label shrink-0 text-muted">{{ $row['best_score'] !== null ? $row['best_score'].'%' : __('training.hub.no_score') }}</dd>
+                        <dd class="t-label shrink-0 text-muted">{{ $row['best_score'] > 0 ? $row['best_score'].'%' : __('training.hub.no_score') }}</dd>
                     </div>
                 @endforeach
             </dl>
@@ -162,9 +162,11 @@
                                     <span class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-sm">
                                         @if ($row['done'])
                                             <span class="inline-flex items-center gap-1 font-medium text-primary-dark dark:text-primary"><x-tabler-icon name="check" class="h-4 w-4" />{{ __('training.done') }}</span>
-                                            <span class="t-label text-muted">{{ __('training.best', ['score' => $row['best_score']]) }}</span>
+                                            @if ($row['best_score'] > 0 || $row['quiz_score'] !== null)
+                                                <span class="t-label text-muted">{{ __('training.best', ['score' => max($row['best_score'], $row['quiz_score'] ?? 0)]) }}</span>
+                                            @endif
                                             <span class="t-label text-muted">{{ __('training.hub.completed_on', ['date' => $row['completed_at']->translatedFormat('M j, Y')]) }}</span>
-                                        @elseif ($row['best_score'] !== null)
+                                        @elseif ($row['best_score'] > 0)
                                             <span class="t-label text-muted">{{ __('training.best', ['score' => $row['best_score']]) }}</span>
                                         @else
                                             <span class="text-muted">{{ __('training.not_started') }}</span>

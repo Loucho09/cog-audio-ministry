@@ -85,7 +85,7 @@ it('lists the guide as a Stage 2 lesson and sends the lesson link to the guide',
     $this->actingAs($this->member)->get(route('training.show', 'parametric-eq'))->assertRedirect(route('training.guide', 'parametric-eq'));
 });
 
-it('saves a guide score like a lesson and comes back to the guide', function () {
+it('saves a guide practice score and comes back to the guide without finishing the lesson', function () {
     passOrientation($this->member);
     $this->actingAs($this->member)->post(route('training.complete', 'parametric-eq'), ['score' => 50])
         ->assertRedirect(route('training.guide', 'parametric-eq'));
@@ -95,7 +95,7 @@ it('saves a guide score like a lesson and comes back to the guide', function () 
         ->assertRedirect(route('training.guide', 'parametric-eq'))
         ->assertSessionHas('status');
     $row = LessonProgress::sole();
-    expect($row->user_id)->toBe($this->member->id)->and($row->best_score)->toBe(85)->and($row->completed_at)->not->toBeNull();
+    expect($row->user_id)->toBe($this->member->id)->and($row->best_score)->toBe(85)->and($row->completed_at)->toBeNull();
 });
 
 it('lists every new guided lesson and opens each one once unlocked', function (string $key, string $title, string $firstStep) {
@@ -141,8 +141,11 @@ it('has a 3-question check and common mistakes for every guide', function () {
     foreach (array_keys(config('training.guides')) as $key) {
         $quiz = trans("training.guides.{$key}.quiz");
         expect($quiz)->toHaveCount(3, $key)->and(trans("training.guides.{$key}.mistakes"))->toBeArray()->not->toBeEmpty();
-        foreach ($quiz as $q) {
-            expect($q['options'])->toHaveKey($q['answer']);
+        // The answer key lives in config only, one right option per lang question.
+        $answers = config("training.lesson_quiz.{$key}");
+        expect($answers)->toHaveCount(count($quiz), $key);
+        foreach ($quiz as $i => $q) {
+            expect($q)->not->toHaveKey('answer')->and($q['options'])->toHaveKey($answers[$i]);
         }
         expect(trans("training.lessons.{$key}.title"))->not->toStartWith('training.')
             ->and(config("training.lessons.{$key}.minutes"))->toBeInt();
@@ -153,16 +156,16 @@ it('continues to the guide once the other lessons are done', function () {
     passOrientation($this->member);
     $lessons = app(TrainingLessons::class);
     foreach (['feedback', 'gain', 'mic', 'mute', 'signal-flow', 'eq'] as $key) {
-        $lessons->complete($this->member, $key, 100);
+        passLesson($this->member, $key);
     }
 
     expect($lessons->continueUrl($this->member))->toBe(route('training.guide', 'parametric-eq'));
 
     // Then the new guided lessons, in config order.
-    $lessons->complete($this->member, 'parametric-eq', 100);
+    passLesson($this->member, 'parametric-eq');
     expect($lessons->continueUrl($this->member))->toBe(route('training.guide', 'mixer-basics'));
-    $lessons->complete($this->member, 'mixer-basics', 100);
-    $lessons->complete($this->member, 'gain-staging', 100);
+    passLesson($this->member, 'mixer-basics');
+    passLesson($this->member, 'gain-staging');
     expect($lessons->continueUrl($this->member))->toBe(route('training.guide', 'feedback-killer'));
 });
 

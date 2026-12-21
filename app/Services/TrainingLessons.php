@@ -8,6 +8,7 @@ use App\Models\LessonProgress;
 use App\Models\OrientationProgress;
 use App\Models\User;
 use App\Support\Lesson;
+use App\Support\LessonQuizResult;
 use App\Support\OrientationResult;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -41,7 +42,10 @@ class TrainingLessons
     /**
      * One row per real lesson, keyed by lesson key.
      *
-     * @return Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon}>
+     * done = completed_at set (passing the server-scored questions; rows done before slice 1 keep theirs).
+     * best_score = the self-study practice score (client-reported); quiz_score / quiz_passed = the server-scored questions.
+     *
+     * @return Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, quiz_score: ?int, quiz_passed: bool}>
      */
     public function progressFor(User $member): Collection
     {
@@ -52,11 +56,14 @@ class TrainingLessons
             'done' => $rows->get($lesson->key)?->completed_at !== null,
             'best_score' => $rows->get($lesson->key)?->best_score,
             'completed_at' => $rows->get($lesson->key)?->completed_at,
+            'quiz_score' => $rows->get($lesson->key)?->quiz_score,
+            'quiz_passed' => $rows->get($lesson->key)?->quiz_passed_at !== null,
         ]]);
     }
 
     /**
-     * Saves a check result. Keeps the best score; the first pass (score >= pass mark) sets completed_at.
+     * Saves the self-study practice score (client-reported). Keeps the best score. Never completes the lesson:
+     * only passing the server-scored questions (submitLessonQuiz) sets completed_at.
      *
      * @throws UnknownLessonException
      * @throws OrientationRequiredException before the Stage 1 orientation is passed
@@ -72,15 +79,44 @@ class TrainingLessons
         return DB::transaction(function () use ($member, $key, $score) {
             $progress = $this->lockedRow(LessonProgress::class, ['user_id' => $member->id, 'lesson' => $key], ['branch_id' => $member->branch_id]);
             $progress->forceFill(['branch_id' => $member->branch_id, 'best_score' => max($progress->best_score ?? 0, $score)]);
-
-            if ($progress->completed_at === null && $score >= $this->passMark()) {
-                $progress->completed_at = now();
-            }
-
             $progress->save();
 
             return $progress;
         });
+    }
+
+    /**
+     * Scores a lesson's questions on the server against config training.lesson_quiz. Keeps the best quiz score;
+     * the first pass sets quiz_passed_at and completed_at (the lesson is done), which never clear. Missing or unknown
+     * answers count as wrong. Never touches best_score (the self-study practice score saved by complete()).
+     *
+     * @param  array<int|string, mixed>  $answers  question index => chosen option index
+     *
+     * @throws UnknownLessonException
+     * @throws OrientationRequiredException before the Stage 1 orientation is passed
+     */
+    public function submitLessonQuiz(User $member, string $key, array $answers): LessonQuizResult
+    {
+        $this->find($key);
+        if (! $this->practicalUnlocked($member)) {
+            throw new OrientationRequiredException;
+        }
+        $answerKey = config('training.lesson_quiz.'.$key) ?? throw new UnknownLessonException($key);
+        $correct = $this->countCorrect($answerKey, $answers);
+        $score = (int) round(100 * $correct / max(1, count($answerKey)));
+        $passed = $score >= $this->passMark();
+
+        DB::transaction(function () use ($member, $key, $score, $passed) {
+            $progress = $this->lockedRow(LessonProgress::class, ['user_id' => $member->id, 'lesson' => $key], ['branch_id' => $member->branch_id]);
+            $progress->forceFill(['branch_id' => $member->branch_id, 'quiz_score' => max($progress->quiz_score ?? 0, $score)]);
+            if ($passed) {
+                $progress->quiz_passed_at ??= now();
+                $progress->completed_at ??= now(); // rows done before the quiz existed keep their date
+            }
+            $progress->save();
+        });
+
+        return new LessonQuizResult($score, $passed, $correct, count($answerKey));
     }
 
     /** @return array{done: int, total: int} for the dashboard card */
@@ -215,7 +251,7 @@ class TrainingLessons
             }
 
             $key = config('training.orientation_quiz');
-            $right = collect($key)->filter(fn (int $answer, int $i) => is_scalar($answers[$i] ?? null) && (string) $answers[$i] === (string) $answer)->count();
+            $right = $this->countCorrect($key, $answers);
             $score = (int) round(100 * $right / max(1, count($key)));
             $passed = $score >= (int) config('training.orientation_pass');
 
@@ -270,8 +306,8 @@ class TrainingLessons
      *     steps_done: int, steps_total: int, percent: int,
      *     unlocked: bool,
      *     orientation: array{sections_read: list<string>, read: int, total: int, best_score: ?int, passed: bool, completed_at: ?Carbon},
-     *     summary: array{done: int, total: int},
-     *     progress: Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, url: ?string, locked: bool}>,
+     *     summary: array{done: int, total: int, quiz_passed: int},
+     *     progress: Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, quiz_score: ?int, quiz_passed: bool, url: ?string, locked: bool}>,
      *     groups: array{completed: Collection, next: Collection, pending: Collection},
      *     achievements: list<array{key: string, title: string, description: string, earned: bool}>,
      *     achievements_earned: int,
@@ -305,7 +341,7 @@ class TrainingLessons
             'percent' => intdiv(100 * $stepsDone, $stepsTotal),
             'unlocked' => $unlocked,
             'orientation' => $orientation,
-            'summary' => ['done' => $done, 'total' => $progress->count()],
+            'summary' => ['done' => $done, 'total' => $progress->count(), 'quiz_passed' => $progress->where('quiz_passed', true)->count()],
             'progress' => $progress,
             'groups' => [
                 'completed' => $progress->where('done', true),
@@ -365,6 +401,12 @@ class TrainingLessons
         $row = Model::unguarded(fn () => $model::query()->firstOrCreate($keys, $extra));
 
         return $model::query()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
+    }
+
+    /** @param  list<int>  $key  right option per question */
+    private function countCorrect(array $key, array $answers): int
+    {
+        return collect($key)->filter(fn (int $answer, int $i) => is_scalar($answers[$i] ?? null) && (string) $answers[$i] === (string) $answer)->count();
     }
 
     private function orientationRow(User $member): ?OrientationProgress
