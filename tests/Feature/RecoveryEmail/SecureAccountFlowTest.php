@@ -59,11 +59,11 @@ it('shows step 1 then step 2 for a temporary password', function () {
     $this->get(route('security.setup'))->assertOk()->assertSee(__('security.recovery.heading'));
 });
 
-it('requires 15+ characters and a password not seen in a leak, but no capitals or numbers', function () {
+it('requires mixed case, a number and a password not seen in a leak', function () {
     $user = newMember(['password' => Hash::make(flowPassword('temp')), 'must_change_password' => true]);
 
     $this->actingAs($user)->post(route('security.setup.password'), [
-        'current_password' => flowPassword('temp'), 'password' => 'Short-Pass-123', 'password_confirmation' => 'Short-Pass-123',
+        'current_password' => flowPassword('temp'), 'password' => 'alllowercase123', 'password_confirmation' => 'alllowercase123',
     ])->assertSessionHasErrors('password');
 
     $this->post(route('security.setup.password'), [
@@ -296,38 +296,4 @@ it('uses one named limiter for the recovery routes', function () {
     $this->post(route('security.setup.skip'))->assertStatus(429);
     $this->post(route('security.setup.recovery'), ['recovery_email' => 'a@example.org'])->assertStatus(429);
     $this->post(route('security.setup.resend'))->assertStatus(429);
-});
-
-describe('racket string card (first password)', function () {
-    it('shows the card with the live hint, and accepts a plain three-word passphrase', function () {
-        $user = newMember(['password' => Hash::make(flowPassword('temp')), 'must_change_password' => true]);
-
-        $this->actingAs($user)->get(route('security.setup'))->assertOk()
-            ->assertSee('data-racket', false)
-            ->assertSee("racketField({ mode: 'new'", false)
-            ->assertSee(__('auth.racket.hint_empty', ['min' => 15]));
-
-        $phrase = implode(' ', ['quiet', 'mixer', 'sunday', 'choir']);
-        $this->post(route('security.setup.password'), [
-            'current_password' => flowPassword('temp'), 'password' => $phrase, 'password_confirmation' => $phrase,
-        ])->assertRedirect(route('security.setup'));
-
-        expect($user->fresh()->must_change_password)->toBeFalse();
-    });
-
-    it('answers the card script with JSON: where to go on success, errors on 422', function () {
-        $user = newMember(['password' => Hash::make(flowPassword('temp')), 'must_change_password' => true]);
-        $json = ['Accept' => 'application/json', 'X-Login-Confirm' => '1'];
-
-        $this->actingAs($user)->post(route('security.setup.password'), [
-            'current_password' => flowPassword('temp'), 'password' => 'too short', 'password_confirmation' => 'too short',
-        ], $json)->assertStatus(422)->assertJsonValidationErrors('password');
-
-        $this->post(route('security.setup.password'), [
-            'current_password' => flowPassword('temp'), 'password' => flowPassword('new'), 'password_confirmation' => flowPassword('new'),
-        ], $json)->assertOk()->assertExactJson(['redirect' => route('security.setup')]);
-
-        expect($user->fresh()->must_change_password)->toBeFalse();
-        $this->get(route('security.setup'))->assertSee(__('security.password.saved'));
-    });
 });

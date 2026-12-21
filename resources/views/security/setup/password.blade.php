@@ -1,85 +1,66 @@
-{{-- "Secure your account" step 1: the member's first own password (in this app accounts come from an approved application,
-     so this is the "create your password" step). Racket string card: brain/Features/racket-string-login.md. --}}
-@php($min = \App\Http\Requests\Security\SetOwnPasswordRequest::MIN_LENGTH)
-<x-guest-layout :title="__('security.setup.title')" :immersive="true" :racket="true">
-    <div
-        class="rk-card"
-        data-racket
-        x-ignore
-        x-data="racketField({ mode: 'new', min: {{ $min }}, text: @js([
-            'empty' => __('auth.racket.hint_empty', ['min' => $min]),
-            'weak' => __('auth.racket.hint_weak'),
-            'weakOne' => __('auth.racket.hint_weak_one'),
-            'common' => __('auth.racket.hint_common'),
-            'strong' => __('auth.racket.hint_strong'),
-            'thrownShort' => __('auth.racket.thrown_short'),
-            'thrownCommon' => __('auth.racket.thrown_common'),
-            'done' => __('auth.racket.password_saved'),
-            'failed' => __('auth.racket.thrown_common'),
-        ]) })"
-    >
-        <div class="rk-fade">
-            @include('security.partials.steps', ['current' => 1])
+<x-guest-layout :title="__('security.setup.title')">
+    @include('security.partials.steps', ['current' => 1])
+
+    <h2 class="t-h2 text-text">{{ __('security.password.heading') }}</h2>
+    <p class="mt-2 text-sm text-body">{{ __('security.password.intro') }}</p>
+    <p class="mt-1 text-sm font-medium text-text">{{ __('auth.why_own_password_forced') }}</p>
+
+    <form method="POST" action="{{ route('security.setup.password') }}" class="mt-6 space-y-5" data-submit-guard>
+        @csrf
+        {{-- Hidden username so password managers know which account this password is for (no name: not submitted). --}}
+        <input type="text" autocomplete="username" value="{{ $user->email }}" hidden readonly>
+
+        <div>
+            <x-input-label for="current_password" :value="__('security.password.current')" />
+            <x-password-input id="current_password" name="current_password" autocomplete="current-password" required autofocus />
+            <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
         </div>
 
-        <header class="rk-head rk-fade">
-            <span class="rk-tile"><x-site.logo /></span>
-            <div>
-                <h1 id="page-title" class="rk-title">{{ __('security.password.heading') }}</h1>
-                <p class="rk-sub">{{ __('security.password.intro') }}</p>
+        {{-- Strength hint while typing (Alpine). Visual only, never blocks the submit; the server rules decide. --}}
+        @php($min = (int) config('ministry.password_min'))
+        <div
+            x-data="{
+                pw: '',
+                min: {{ $min }},
+                get checks() { return [this.pw.length >= this.min, /[a-z]/.test(this.pw) && /[A-Z]/.test(this.pw), /[0-9]/.test(this.pw)]; },
+                get met() { return this.checks.filter(Boolean).length; },
+                get hint() {
+                    if (this.pw === '') return '';
+                    if (! this.checks[0]) return @js(__('terms.password_strength.min', ['min' => $min]));
+                    if (! this.checks[1]) return @js(__('security.password.mixed'));
+                    if (! this.checks[2]) return @js(__('terms.password_strength.number'));
+                    return @js(__('terms.password_strength.good'));
+                },
+            }"
+            x-on:input="if ($event.target.id === 'password') pw = $event.target.value"
+        >
+            <x-input-label for="password" :value="__('security.password.new')" />
+            <x-password-input id="password" name="password" autocomplete="new-password" required aria-describedby="password-hint password-strength-text" />
+            <p id="password-hint" class="mt-1 text-sm text-body">{{ __('security.password.rules', ['min' => $min]) }}</p>
+            <div data-password-strength class="mt-2">
+                <span class="sr-only">{{ __('terms.password_strength.label') }}</span>
+                <div aria-hidden="true" class="grid grid-cols-3 gap-1.5">
+                    @foreach ([1, 2, 3] as $step)
+                        <span class="h-1.5 rounded-full bg-text/10 transition-colors duration-fast motion-reduce:transition-none" x-bind:class="met >= {{ $step }} && pw !== '' ? '!bg-primary' : ''"></span>
+                    @endforeach
+                </div>
+                <p id="password-strength-text" class="mt-1.5 min-h-5 font-mono text-xs text-body" aria-live="polite" x-text="hint"></p>
             </div>
-        </header>
-        <p class="rk-sub rk-fade">{{ __('auth.why_own_password_forced') }}</p>
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        </div>
 
-        <form method="POST" action="{{ route('security.setup.password') }}" class="rk-form" data-submit-guard x-on:submit="submit($event)">
-            @csrf
-            {{-- Hidden username so password managers know which account this password is for (no name: not submitted). --}}
-            <input type="text" autocomplete="username" value="{{ $user->email }}" hidden readonly>
+        <div>
+            <x-input-label for="password_confirmation" :value="__('security.password.confirm')" />
+            <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" required />
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        </div>
 
-            <div class="rk-fade">
-                <x-immersive.password-field
-                    id="current_password"
-                    name="current_password"
-                    :label="__('security.password.current')"
-                    autocomplete="current-password"
-                    :messages="$errors->get('current_password')"
-                    required
-                    autofocus
-                />
-                <p class="imm-login-error" x-show="errors.current_password" x-text="errors.current_password?.[0]" x-cloak></p>
-            </div>
-
-            <x-immersive.racket-password
-                id="password"
-                name="password"
-                :label="__('security.password.new')"
-                autocomplete="new-password"
-                :hint="__('auth.racket.hint_empty', ['min' => $min])"
-                :messages="$errors->get('password')"
-                required
-            />
-
-            <div class="rk-fade">
-                <x-immersive.password-field
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    :label="__('security.password.confirm')"
-                    autocomplete="new-password"
-                    :messages="$errors->get('password_confirmation')"
-                    required
-                />
-            </div>
-
-            <button type="submit" class="rk-submit group">
-                <span x-show="state !== 'done'">
-                    <x-loading-label :loading-text="__('security.setup.saving')">{{ __('security.password.save') }}</x-loading-label>
-                </span>
-                <span x-show="state === 'done'" x-cloak>{{ __('auth.racket.password_saved') }}</span>
-            </button>
-        </form>
-
-        <div class="rk-foot rk-fade">
+        {{-- Primary action sticks to the bottom on phones (inside the form so the keyboard never hides it). --}}
+        <div data-sticky-save class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse items-stretch gap-3 border-t border-border bg-surface px-6 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:border-0 sm:p-0 sm:pt-2">
             @include('security.partials.logout')
+            <x-button look="app" type="submit" class="w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+                <x-loading-label :loading-text="__('security.setup.saving')">{{ __('security.password.save') }}</x-loading-label>
+            </x-button>
         </div>
-    </div>
+    </form>
 </x-guest-layout>
