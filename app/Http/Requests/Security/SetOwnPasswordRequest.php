@@ -8,9 +8,6 @@ use Illuminate\Validation\Rules\Password;
 /** Step 1 of "Secure your account": replace the temporary password (brain/Features/recovery-email.md). */
 class SetOwnPasswordRequest extends FormRequest
 {
-    /** Long passphrases beat clever symbols: 15+ characters, nothing seen in a leak (owner, 2026-12-17; racket string card). */
-    public const MIN_LENGTH = 15;
-
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -23,7 +20,7 @@ class SetOwnPasswordRequest extends FormRequest
             'current_password' => ['required', 'current_password'],
             'password' => [
                 'required', 'confirmed', 'different:current_password',
-                Password::min(self::MIN_LENGTH)->uncompromised(),
+                Password::min((int) config('ministry.password_min'))->mixedCase()->numbers()->uncompromised(),
             ],
         ];
     }
@@ -39,7 +36,9 @@ class SetOwnPasswordRequest extends FormRequest
             'password.required' => $m('password_required'),
             'password.confirmed' => $m('password_confirmed'),
             'password.different' => $m('password_different'),
-            'password.min' => $m('password_min', ['min' => self::MIN_LENGTH]),
+            'password.min' => $m('password_min', ['min' => config('ministry.password_min')]),
+            'password.password.mixed' => __('security.password.mixed'),
+            'password.password.numbers' => $m('password_numbers'),
             'password.password.uncompromised' => __('security.password.uncompromised'),
         ];
     }

@@ -8,9 +8,6 @@
     'description' => null,
     // Let search engines list the page (immersive variant only; the public "Get the app" page). Default: noindex.
     'indexable' => false,
-    // Racket string card (immersive variant only; login and the first-password step): one centred card on a blurred
-    // photo of the app, no wordmark or verse beside it. See brain/Features/racket-string-login.md.
-    'racket' => false,
 ])
 
 @php
