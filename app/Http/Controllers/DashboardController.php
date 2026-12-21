@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AdminHome;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use App\Services\TrainingLessons;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
 use App\Support\SetupChecklist;
@@ -26,7 +27,7 @@ class DashboardController extends Controller
     /** The member pages in the menu, in menu order (route member.page). */
     public const PAGES = ['duties', 'days-off', 'training', 'announcements', 'invite', 'branch', 'me'];
 
-    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome) {}
+    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private TrainingLessons $lessons) {}
 
     public function __invoke(Request $request): View
     {
@@ -166,6 +167,9 @@ class DashboardController extends Controller
             'branch' => $branch,
             'serviceGroups' => $serviceGroups,
             'trainingSkills' => $this->training->currentSkills($user),
+            'lessonSummary' => $this->lessons->summary($user),
+            'orientationStatus' => $this->lessons->orientationStatus($user),
+            'trainingContinueUrl' => $this->lessons->continueUrl($user),
             'isAdmin' => $user->hasAdminAccess(),
         ];
     }
