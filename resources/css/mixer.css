@@ -96,6 +96,59 @@
     border-color: var(--mx-blue);
     color: var(--mx-blue);
 }
+.mx-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---- your song (free play only) ---- */
+.mx-song {
+    flex-basis: 100%;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--mx-line);
+    border-radius: 6px;
+    background: var(--mx-panel);
+}
+.mx-song-title {
+    font-family: theme('fontFamily.mono');
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mx-text);
+}
+.mx-song .mx-k {
+    color: #8ea6c8; /* 6.3:1 on --mx-panel; the base #6f8bb4 is only 4.5:1 there */
+}
+.mx-song-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.mx-song-name {
+    flex: 1 1 10rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: theme('fontFamily.mono');
+    font-size: 0.8125rem;
+    color: var(--mx-text);
+}
+.mx-select {
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0 2rem 0 0.75rem;
+    border: 1px solid var(--mx-line);
+    border-radius: 6px;
+    background-color: var(--mx-key);
+    color: var(--mx-text);
+    font-size: 0.875rem;
+    color-scheme: dark;
+}
 
 /* ---- layout ---- */
 .mx-top {

@@ -25,6 +25,41 @@
         <p class="mx-note" data-mx-no-audio hidden>{{ __($s.'no_audio') }}</p>
         <p class="mx-note" data-mx-reduced hidden>{{ __($s.'reduced') }}</p>
         <p class="sr-only" data-mx-status aria-live="polite"></p>
+
+        @if ($song ?? false)
+            {{-- Free play only (training/simulator). The file is played in the browser (ui.js) and never uploaded: no form, no name. --}}
+            @php
+                $ss = $s.'song.';
+                $songCh = ($channels->search(fn ($ch) => $ch['source'] === 'playback') ?: 0) + 1;
+            @endphp
+            <section class="mx-song" aria-labelledby="mx-song-title" data-mx-song
+                @foreach (['ready', 'checking', 'playing', 'paused', 'stopped', 'stopped_sound', 'ended', 'too_big', 'not_audio', 'too_long', 'bad_file'] as $key)
+                    data-msg-{{ str_replace('_', '-', $key) }}="{{ __($ss.$key) }}"
+                @endforeach>
+                <h2 class="mx-song-title" id="mx-song-title">{{ __($ss.'title') }}</h2>
+                <p class="mx-note">{{ __($ss.'note') }}</p>
+                <div class="mx-song-row">
+                    <input type="file" accept="audio/*" hidden data-mx-song-file>
+                    <button type="button" class="mx-btn" data-mx-song-pick>{{ __($ss.'pick') }}</button>
+                    <span class="mx-song-name" data-mx-song-name>{{ __($ss.'none') }}</span>
+                </div>
+                <div class="mx-song-row">
+                    <label class="mx-k" for="mx-song-ch">{{ __($ss.'channel') }}</label>
+                    <select class="mx-select" id="mx-song-ch" data-mx-song-ch>
+                        @foreach ($channels as $i => $ch)
+                            <option value="{{ $i + 1 }}" @selected($i + 1 === $songCh)>{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }} {{ $ch['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mx-song-row">
+                    <button type="button" class="mx-btn" data-mx-song-play data-mx-song-need disabled
+                        data-play="{{ __($ss.'play') }}" data-pause="{{ __($ss.'pause') }}">{{ __($ss.'play') }}</button>
+                    <button type="button" class="mx-btn" data-mx-song-stop data-mx-song-need disabled>{{ __($ss.'stop') }}</button>
+                    <button type="button" class="mx-btn" data-mx-song-loop aria-pressed="true">{{ __($ss.'loop') }}</button>
+                </div>
+                <p class="mx-note" data-mx-song-status role="status" aria-live="polite">{{ __($ss.'hint') }}</p>
+            </section>
+        @endif
     </div>
 
     <div class="mx-top">

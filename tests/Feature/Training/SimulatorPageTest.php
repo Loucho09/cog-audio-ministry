@@ -39,6 +39,36 @@ it('opens the mixer with every control marked for the guided mode', function (st
     expect(LessonProgress::count())->toBe(0);
 })->with(['member', 'branch-admin', 'super-admin']);
 
+it('offers "Your song" in free play only, played in the browser and never uploaded', function () {
+    passOrientation($this->member);
+
+    $this->actingAs($this->member)->get(route('training.simulator'))->assertOk()
+        ->assertSee('data-mx-song', false)
+        ->assertSee('type="file" accept="audio/*"', false)
+        ->assertSee('It is never uploaded.')
+        ->assertSee('<option value="14" selected', false) // Track: the first playback channel
+        ->assertDontSee('multipart/form-data', false);
+
+    // No route takes a song: the only writes under training are the known lesson and orientation ones.
+    $writes = collect(app('router')->getRoutes()->getRoutes())
+        ->filter(fn ($route) => array_diff($route->methods(), ['GET', 'HEAD']) !== [])
+        ->filter(fn ($route) => str_starts_with($route->uri(), 'training'))
+        ->map->uri()->sort()->values()->all();
+    expect($writes)->toBe([
+        'training/orientation/quiz',
+        'training/orientation/{section}/read',
+        'training/{lesson}/complete',
+        'training/{lesson}/quiz',
+    ]);
+
+    foreach (['parametric-eq', 'mixer-basics'] as $guide) {
+        $this->actingAs($this->member)->get(route('training.guide', $guide))->assertOk()
+            ->assertSee('data-mixer', false)
+            ->assertDontSee('data-mx-song', false)
+            ->assertDontSee('never uploaded');
+    }
+});
+
 it('links the mixer from the Stage 2 area once unlocked', function () {
     passOrientation($this->member);
     $this->actingAs($this->member)->get(route('training.index'))->assertOk()

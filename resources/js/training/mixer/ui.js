@@ -4,9 +4,10 @@
  * signal; sound (Web Audio, opt-in) follows the same model through real gain, filter and biquad nodes.
  * Returns the mixer so the guided mode (slice 4) can listen to its events.
  */
-import { createMixer } from './model.js';
+import { LINE_REF_GAIN, createMixer } from './model.js';
 import { OFF_DB, SOURCES, bandType, clamp, compReduction, dbToFader, dbToGain, faderToDb, meterPos, responseDb, ringToneDb } from './dsp.js';
 import { hasAudio, noise, startSound, stopSound } from '../audio';
+import { MAX_MB, MAX_MINUTES, songFileProblem, songLengthProblem } from './song.js';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = (n) => String(n).padStart(2, '0');
@@ -301,7 +302,8 @@ export function initMixer(root) {
             const dyn = ctx.createGain();
             const fader = ctx.createGain();
             fader.gain.value = 0;
-            let node = gen.connect(level).connect(hpf).connect(gate);
+            gen.connect(level);
+            let node = level.connect(hpf).connect(gate);
             eq.forEach((b) => (node = node.connect(b)));
             node.connect(dyn).connect(fader).connect(main);
             // Simulated feedback: a sine at the channel's ring frequency, silent until the model says it rings.
@@ -310,10 +312,11 @@ export function initMixer(root) {
             ringLevel.gain.value = 0;
             ring.connect(ringLevel).connect(fader);
             sources.push(ring);
-            return { level, hpf, gate, eq, dyn, fader, ring, ringLevel };
+            return { gen, level, hpf, gate, eq, dyn, fader, ring, ringLevel };
         });
         sound.nodes = { main, chans };
         sound.ctx = ctx;
+        if (song.active) attachSong();
         applyFilters();
         return sources;
     }
@@ -342,7 +345,8 @@ export function initMixer(root) {
         nodes.chans.forEach((n, i) => {
             const c = `ch${i + 1}`;
             const r = m.ch[i];
-            go(n.level.gain, dbToGain(Math.min(r.in.now, 0)));
+            // A song's samples already carry their level: only the gain relative to the line reference applies (not r.in.now, which would count it twice).
+            go(n.level.gain, song.el && i === song.ch ? dbToGain(get(`${c}.gain`) - LINE_REF_GAIN) : dbToGain(Math.min(r.in.now, 0)));
             go(n.gate.gain, dbToGain(r.gateGain));
             go(n.dyn.gain, get(`${c}.dyn.on`) ? dbToGain(get(`${c}.dyn.makeup`) - r.gr) : 1);
             go(n.fader.gain, mixer.audible(i) ? dbToGain(get(`${c}.fader`)) : 0);
@@ -364,12 +368,170 @@ export function initMixer(root) {
             if (sound.nodes) return stopSound();
             startSound(build, () => {
                 sound.nodes = null;
+                if (song.el) {
+                    detachSong();
+                    songSay('stopped_sound');
+                }
                 showSound(false);
                 say(root.dataset.msgSoundOff);
             });
             showSound(true);
             say(root.dataset.msgSoundOn);
             if (!running) setRunning(true);
+        });
+    }
+
+    // ---- your song (free play only): a file from the member's device played through one channel. Never uploaded:
+    // it stays a local blob URL on an <audio> element that is routed into the safe master (audio.js) before it plays.
+    const song = { root: $('[data-mx-song]'), url: null, pick: 0, ch: 0, at: 0, active: false, loop: true, el: null, src: null, an: null, buf: null };
+    const songSay = (key, extra = {}) => {
+        let text = song.root.dataset[`msg${key.replace(/(^|_)(\w)/g, (_, __, ch) => ch.toUpperCase())}`];
+        const vars = { number: song.ch + 1, name: defs[song.ch].name, mb: MAX_MB, minutes: MAX_MINUTES, ...extra };
+        for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`:${k}`, () => v); // a function: "$&" in a file name stays literal
+        song.root.querySelector('[data-mx-song-status]').textContent = text;
+    };
+    /** Routes the song into the desk. Any failure (no Web Audio node, bad URL) leaves the practice sound in place. */
+    function attachSong() {
+        try {
+            attachSongNodes();
+        } catch {
+            detachSong();
+            songSay('bad_file');
+        }
+    }
+    function attachSongNodes() {
+        const { ctx, nodes } = sound;
+        const el = new Audio(song.url);
+        el.loop = song.loop;
+        el.addEventListener('loadedmetadata', () => (el.currentTime = song.at), { once: true });
+        // Checked on every length change: some phones only learn the real length while playing.
+        el.addEventListener('durationchange', () => {
+            if (song.el === el && songLengthProblem(el.duration) === 'too_long') {
+                detachSong();
+                songSay('too_long');
+            }
+        });
+        el.addEventListener('error', () => {
+            if (song.el !== el) return; // detachSong() clearing the src is not a file error
+            detachSong();
+            songSay('bad_file');
+        });
+        el.addEventListener('play', () => showSong(true));
+        el.addEventListener('pause', () => showSong(false));
+        el.addEventListener('ended', () => songSay('ended'));
+        const src = ctx.createMediaElementSource(el); // from here the element is only heard through this desk and the limiter
+        const an = ctx.createAnalyser();
+        an.fftSize = 2048;
+        // Set before rewiring so detachSong() can undo a half-done route.
+        Object.assign(song, { el, src, an, buf: new Float32Array(an.fftSize) });
+        nodes.chans[song.ch].gen.disconnect();
+        src.connect(an).connect(nodes.chans[song.ch].level);
+    }
+    /** Back to the practice sound on the song channel; keeps the playback position for the next Play. */
+    function detachSong() {
+        song.active = false;
+        if (!song.el) return;
+        song.at = song.el.ended ? 0 : song.el.currentTime;
+        song.el.pause();
+        song.src.disconnect();
+        song.an.disconnect();
+        if (sound.nodes) sound.nodes.chans[song.ch].gen.connect(sound.nodes.chans[song.ch].level);
+        song.el.removeAttribute('src');
+        song.el.load();
+        song.el = song.src = song.an = null;
+        mixer.setExternalInput(song.ch, null);
+        showSong(false);
+    }
+    /** Level of the song right now (RMS over ~43 ms, dBFS): a mastered song sits near -14, so the default gain does not clip. */
+    function songDb() {
+        if (song.el.paused) return -Infinity;
+        song.an.getFloatTimeDomainData(song.buf);
+        let sum = 0;
+        for (const s of song.buf) sum += s * s;
+        return sum > 0 ? 10 * Math.log10(sum / song.buf.length) : -Infinity;
+    }
+    const showSong = (playing) => {
+        const btn = song.root.querySelector('[data-mx-song-play]');
+        btn.textContent = playing ? btn.dataset.pause : btn.dataset.play; // the label says the state: no aria-pressed too
+        if (playing) songSay('playing');
+    };
+    if (song.root && !hasAudio()) song.root.remove();
+    else if (song.root) {
+        const q = (s) => song.root.querySelector(s);
+        const file = q('[data-mx-song-file]');
+        q('[data-mx-song-pick]').addEventListener('click', () => file.click());
+        file.addEventListener('change', () => {
+            const f = file.files[0];
+            file.value = ''; // the same file can be picked again
+            if (!f) return;
+            const problem = songFileProblem(f);
+            if (problem) return songSay(problem);
+            songSay('checking');
+            const url = URL.createObjectURL(f);
+            const probe = new Audio(); // never played or connected: only reads the length
+            probe.preload = 'metadata';
+            let done = false;
+            const pick = ++song.pick;
+            const finish = (error) => {
+                if (done) return;
+                done = true;
+                probe.removeAttribute('src');
+                probe.load();
+                if (pick !== song.pick) return URL.revokeObjectURL(url); // a newer file was chosen meanwhile
+                if (error) {
+                    URL.revokeObjectURL(url);
+                    return songSay(error);
+                }
+                detachSong();
+                if (song.url) URL.revokeObjectURL(song.url);
+                Object.assign(song, { url, at: 0 });
+                q('[data-mx-song-name]').textContent = f.name;
+                song.root.querySelectorAll('[data-mx-song-need]').forEach((b) => (b.disabled = false));
+                songSay('ready', { file: f.name });
+            };
+            probe.addEventListener('loadedmetadata', () => finish(songLengthProblem(probe.duration)), { once: true });
+            probe.addEventListener('error', () => finish('bad_file'), { once: true });
+            probe.src = url;
+            probe.load();
+            // Some phones load no metadata before a tap on play: let the file through, attachSong() checks the length again.
+            setTimeout(() => finish(null), 8000);
+        });
+        q('[data-mx-song-play]').addEventListener('click', () => {
+            if (!song.url) return;
+            if (song.el && !song.el.paused) return song.el.pause(), songSay('paused');
+            song.active = true;
+            if (!sound.nodes) soundBtn.click(); // this tap is the user gesture the browser needs; build() attaches the song
+            else if (!song.el) attachSong();
+            song.el?.play().catch((error) => {
+                if (error.name === 'AbortError') return; // stopped before it started
+                detachSong();
+                songSay('bad_file');
+            });
+        });
+        q('[data-mx-song-stop]').addEventListener('click', () => {
+            detachSong();
+            song.at = 0;
+            songSay('stopped');
+        });
+        q('[data-mx-song-loop]').addEventListener('click', (e) => {
+            song.loop = !song.loop;
+            e.currentTarget.setAttribute('aria-pressed', String(song.loop));
+            if (song.el) song.el.loop = song.loop;
+        });
+        const chSelect = q('[data-mx-song-ch]');
+        song.ch = +chSelect.value - 1;
+        chSelect.addEventListener('change', () => {
+            const next = +chSelect.value - 1;
+            if (song.el) {
+                const { chans } = sound.nodes;
+                song.an.disconnect();
+                chans[song.ch].gen.connect(chans[song.ch].level);
+                mixer.setExternalInput(song.ch, null);
+                chans[next].gen.disconnect();
+                song.an.connect(chans[next].level);
+            }
+            song.ch = next;
+            if (song.el && !song.el.paused) songSay('playing');
         });
     }
 
@@ -462,6 +624,7 @@ export function initMixer(root) {
         if (!running) return;
         const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
         last = now;
+        if (song.el) mixer.setExternalInput(song.ch, songDb()); // the real song level drives meters, gate and compressor
         mixer.tick(dt);
         paintMeters();
         requestAnimationFrame(loop);
