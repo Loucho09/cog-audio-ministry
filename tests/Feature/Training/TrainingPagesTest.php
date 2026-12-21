@@ -92,7 +92,7 @@ it('lets admins take the lessons too', function (string $role) {
 
     $this->actingAs($admin)->get(route('training.guide', 'eq'))->assertOk();
     $this->actingAs($admin)->post(route('training.complete', 'eq'), ['score' => 100])->assertRedirect();
-    $this->actingAs($admin)->post(route('training.quiz', 'eq'), ['answers' => config('training.lesson_quiz.eq')])->assertRedirect();
+    $this->actingAs($admin)->post(route('training.quiz', 'eq'), quizBody('eq', ['answers' => config('training.lesson_quiz.eq')]))->assertRedirect();
     expect(LessonProgress::where('user_id', $admin->id)->sole()->completed_at)->not->toBeNull();
 })->with(['branch-admin', 'super-admin']);
 

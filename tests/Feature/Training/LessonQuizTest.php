@@ -98,9 +98,9 @@ it('saves through the route for the session member only and reports the server s
     $other = User::factory()->member(Branch::factory()->create())->create();
     passOrientation($user);
 
-    $this->actingAs($user)->post(route('training.quiz', 'parametric-eq'), [
+    $this->actingAs($user)->post(route('training.quiz', 'parametric-eq'), quizBody('parametric-eq', [
         'answers' => $this->right, 'user_id' => $other->id, 'quiz_score' => 5, 'quiz_passed_at' => '2020-01-01', 'score' => 0,
-    ])->assertRedirect(route('training.guide', 'parametric-eq'))
+    ]))->assertRedirect(route('training.guide', 'parametric-eq'))
         ->assertSessionHas('status', 'You got 3 of 3 right (100%). Questions passed. Lesson done.');
 
     $row = LessonProgress::sole();
@@ -111,7 +111,7 @@ it('saves through the route for the session member only and reports the server s
 
 it('tells the member to try again on a fail', function () {
     passOrientation($this->member);
-    $this->actingAs($this->member)->post(route('training.quiz', 'parametric-eq'), ['answers' => [2, 2, 0]])
+    $this->actingAs($this->member)->post(route('training.quiz', 'parametric-eq'), quizBody('parametric-eq', ['answers' => [2, 2, 0]]))
         ->assertSessionHas('status', 'You got 0 of 3 right (0%). Read the steps again and try once more.');
 });
 
@@ -124,7 +124,7 @@ it('answers 404 for an unknown lesson and 403 before the orientation', function 
 
 it('validates the answers', function (mixed $answers) {
     passOrientation($this->member);
-    $this->actingAs($this->member)->post(route('training.quiz', 'gain'), ['answers' => $answers])
+    $this->actingAs($this->member)->post(route('training.quiz', 'gain'), quizBody('gain', ['answers' => $answers]))
         ->assertSessionHasErrors();
     expect(LessonProgress::count())->toBe(0);
 })->with([
@@ -148,9 +148,9 @@ it('ignores a foreign user and branch in the quiz body', function () {
     $other = User::factory()->member($otherBranch)->create();
     passOrientation($this->member);
 
-    $this->actingAs($this->member)->post(route('training.quiz', 'gain'), [
+    $this->actingAs($this->member)->post(route('training.quiz', 'gain'), quizBody('gain', [
         'answers' => config('training.lesson_quiz.gain'), 'user_id' => $other->id, 'branch_id' => $otherBranch->id,
-    ])->assertRedirect();
+    ]))->assertRedirect();
 
     expect(LessonProgress::sole())->user_id->toBe($this->member->id)->branch_id->toBe($this->branch->id);
 });
@@ -160,9 +160,9 @@ it('answers 429 after 30 quiz posts in a minute', function () {
     $wrong = [9, 9, 9];
 
     for ($i = 0; $i < 30; $i++) {
-        $this->actingAs($this->member)->post(route('training.quiz', 'gain'), ['answers' => $wrong])->assertRedirect();
+        $this->actingAs($this->member)->post(route('training.quiz', 'gain'), quizBody('gain', ['answers' => $wrong]))->assertRedirect();
     }
-    $this->actingAs($this->member)->post(route('training.quiz', 'gain'), ['answers' => $wrong])->assertTooManyRequests();
+    $this->actingAs($this->member)->post(route('training.quiz', 'gain'), quizBody('gain', ['answers' => $wrong]))->assertTooManyRequests();
 });
 
 it('has a server answer for every lesson question, in step with the lang questions', function () {

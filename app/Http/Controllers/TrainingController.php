@@ -81,6 +81,8 @@ class TrainingController extends Controller
             'guide' => $definition,
             'lesson' => $this->lessons->find($guide),
             'progress' => $this->lessons->progressFor($request->user())[$guide],
+            'questions' => $this->lessons->questions($guide), // no answer key
+            'questionsVersion' => $this->lessons->questionsVersion($guide),
             'passMark' => $this->lessons->passMark(),
             'channels' => $this->channels(),
         ]);
@@ -104,6 +106,11 @@ class TrainingController extends Controller
     /** The lesson questions, scored on the server. The result never says which answers were right. */
     public function lessonQuiz(SubmitLessonQuizRequest $request, string $lesson): RedirectResponse
     {
+        $this->requireOrientation($request); // 403 before anything else, even for an out-of-date form
+        if ($request->questionsChanged()) {
+            return redirect()->to($this->lessons->lessonUrl($lesson))->with('status', __('training.guide.quiz_changed'));
+        }
+
         $result = $this->lessons->submitLessonQuiz($request->user(), $lesson, $request->validated('answers'));
         $words = ['right' => $result->correct, 'total' => $result->total, 'score' => $result->score];
 
