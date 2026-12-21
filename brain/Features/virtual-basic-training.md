@@ -1,5 +1,5 @@
 # Virtual basic training
-Status: in progress (v1 built in slices on `feature/virtual-basic-training`, all uncommitted; owner check and Audio Head content review pending)
+Status: in progress (v1 built in slices on `feature/virtual-basic-training`; member-home banner in commit `01fdd587`, not pushed; owner check and Audio Head content review pending)
 Phase: post-launch add-on to Phase 6 (see [[training-records]]); does not block `release/v1`
 Split: v1 is this note. v2 (admin and records) is in [[training-v1-v2-split]].
 Goal: every member can learn the basics of audio by doing, on their phone. Short lessons, each with a hands-on simulator or guided step, like the owner's reference video "help me stop the feedback" (find the ring on an EQ, drag a notch onto it, pause when the ringing drops).
@@ -28,7 +28,7 @@ Users: member. Visitors and applicants: no access (owner, 2026-12-21). Admins se
 - `GET /training/guide/{guide}`: guided lesson engine.
 - `POST` orientation read and quiz routes (`training.orientation.read`, `training.orientation.quiz`), throttled.
 - `POST` lesson complete (`training.complete`, throttled, as in the first spec). Confirm the path in `routes/web.php`.
-- Member home: "Basic training" card (unchanged).
+- `GET /dashboard` (member home): prominent training banner at the top. Data from `TrainingLessons::dashboard()` via `DashboardController`. Shown only to accounts that pass the same check as `/training`; admins never see the member home. States: not started (NEW tag, "Start training" to orientation); in progress (stage line, %, "N of 11 steps", progress bar, "Continue training"); all done (banner hidden). No dismiss button (revisit if annoying). Hooks: `data-training-banner`, `data-training-banner-link`. The small "Basic training" card (`data-basic-training`) stays lower on the page.
 - Replaced by the guide route: the earlier `GET /training/{lesson}` show page.
 
 ## Data changes
@@ -60,5 +60,11 @@ Member reads lessons and writes only own progress (`LessonProgressPolicy`). The 
 - Mixer: main L/R meters are mono, no pan, no bus master knobs, no gate key or mode, no soft knee.
 - Fader law comes from unofficial OSC docs and is not verified.
 - No cooldown on the orientation quiz (see above); lesson quiz questions may be too easy (TODO review).
+- `/my/{page}` menu pages also load full training progress (small extra cost).
+
+## Member notice (after deploy only)
+Owner ask 2026-12-21: members must notice the training in the dashboard. Post only once the release with `01fdd587` is live. Post an Announcement in Filament (`/admin/announcements`): audience "All branches", tick "Also email members", pin it. See [[announcements]].
+- Title: Virtual Basic Training is now open
+- Body: Every member can now learn the basics of audio on their phone. Open Basic training on your home screen, read the short orientation, pass the quiz, then practise on a real-looking mixer with a coach showing you each step. Each lesson takes about 5 to 8 minutes. Practise here first, before you touch the equipment on a service day.
 
 Tasks: [[virtual-basic-training-tasks]]. Decision: [[training-v1-v2-split]].
