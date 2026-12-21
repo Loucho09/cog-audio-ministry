@@ -25,7 +25,7 @@ Lighting is v2: there are no lighting controls to teach with. It is not in v1.
 Four slices, then content categories. Slice list and status: [[virtual-basic-training-tasks]].
 1. Server-side lesson quiz scoring (done, `feature/training-v2`). Replaces client-supplied quiz results.
 2. Content in the database + Filament editor (lesson text, quiz questions, order, publish). Mixer step definitions stay in code: predicate JSON is too fragile to edit. Done 2026-12-21. Editor is super-admin only, since lessons are global (branch admins get 403).
-3. Member and ministry progress views (branch-scoped in Filament).
+3. Member and ministry progress views (branch-scoped in Filament). Done 2026-12-21 (branch `feature/training-v2-progress`): member hub shows quiz and passed dates; admin page is read-only, super-admin sees all, branch admins see only their own branch.
 4. Certificates with verification code, public verify page, branch admin confirms the practical test, attempt cooldown.
 - Later, after Audio Head content: lighting, setup, live sound, vocals.
 

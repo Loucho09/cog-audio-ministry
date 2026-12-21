@@ -26,6 +26,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Admin-uploaded approved practice songs for the free-play mixer (added 2026-12-21; needs storage; member files stay never uploaded; see [[virtual-basic-training]] V2).
 - Orientation content editor in Filament (added 2026-12-21; orientation stays in code until built; see [[training-v1-v2-split]]).
 - Unpublished lessons keep their numbers (numbering follows position), so the hub can show a gap in numbers. Decide if numbers should renumber (added 2026-12-21; see [[virtual-basic-training]]).
+- `UserResource::getEloquentQuery` still has its own branch `where`; `User` now has the central `visibleTo` scope (v2 slice 3). Switch UserResource to it next time it changes (added 2026-12-21).
+- Training progress: no export yet (privacy: own branch only). Decide with the owner before adding one (added 2026-12-21).
 
 ## Needs owner: Android app (added 2026-12-12)
 - [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
