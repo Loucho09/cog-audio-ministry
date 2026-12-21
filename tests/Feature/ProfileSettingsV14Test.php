@@ -117,7 +117,7 @@ test('settings ignore a role or branch sneaked into the form', function () {
         ->and($user->fresh()->theme)->toBe('light');
 });
 
-test('the change password page renders the racket string card with its live hint', function () {
+test('the change password page renders the strength hint and the sticky save', function () {
     $user = User::factory()->member($this->branch)->create([
         'password' => Hash::make('temp-Pass-123'),
         'must_change_password' => true,
@@ -126,9 +126,10 @@ test('the change password page renders the racket string card with its live hint
     // Since the recovery-email feature the forced change lives on the "Secure your account" page.
     $this->actingAs($user)->get('/change-password')->assertRedirect(route('security.setup'));
     $this->get(route('security.setup'))->assertOk()
-        ->assertSee('data-racket', false)
-        ->assertSee('id="password-hint"', false)
+        ->assertSee('data-password-strength', false)
+        ->assertSee('id="password-strength-text"', false)
         ->assertSee('aria-live="polite"', false)
+        ->assertSee('data-sticky-save', false)
         ->assertSee('Save my password')
         ->assertSee('name="password"', false);
 });

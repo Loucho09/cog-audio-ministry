@@ -22,7 +22,7 @@ it('explains why a new password is needed and shows the rules before typing', fu
     $this->actingAs(tempUser())->get(route('security.setup'))
         ->assertOk()
         ->assertSee('For your safety, please set your own password before you start.')
-        ->assertSee(__('auth.racket.hint_empty', ['min' => 15]));
+        ->assertSee(__('security.password.rules', ['min' => 10]));
 });
 
 it('shows plain errors on the forced change screen', function () {
@@ -96,10 +96,11 @@ dataset('weak_passwords', [
     'no letters' => ['1234567890123', 'Add at least one letter to your password.'],
 ]);
 
-// The setup page asks for 15+ characters (a few words), not for capitals or numbers (racket string card, 2026-12-17).
+// The setup page also asks for capital and small letters (stricter than set-password).
 dataset('weak_setup_passwords', [
-    'too short' => ['Ab1', 'Make your password at least 15 characters long.'],
-    'one short of 15' => ['quiet mixer da', 'Make your password at least 15 characters long.'],
+    'too short' => ['Ab1', 'Make your password at least 10 characters long.'],
+    'no number' => ['abcdefghijkL', 'Add at least one number to your password.'],
+    'no letters' => ['1234567890123', 'Use at least one capital letter and one small letter.'],
 ]);
 
 it('gives plain weak-password messages on the forced change screen', function (string $password, string $message) {

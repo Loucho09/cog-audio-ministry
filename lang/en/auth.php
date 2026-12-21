@@ -32,20 +32,6 @@ return [
         'signed_in' => 'Signed in',
     ],
 
-    // Racket string password card (login and the first-password step; resources/js/immersive/racket-field.js).
-    'racket' => [
-        'login_title' => 'Log in to :name',
-        'welcome' => 'Welcome back',
-        'password_saved' => 'Password saved',
-        'hint_empty' => ':min+ characters, like 3 words',
-        'hint_weak' => 'Weak. Add :n more words.',
-        'hint_weak_one' => 'Weak. Add 1 more word.',
-        'hint_common' => 'Common pattern. Length beats symbols.',
-        'hint_strong' => 'Strong. Long beats clever.',
-        'thrown_short' => 'Thrown out: too short. Try 3 or 4 words.',
-        'thrown_common' => 'Thrown out: too common. Try 3 or 4 words.',
-    ],
-
     // Inside the app, when a link from outside opened the homepage (partials/app-link-choice).
     'app_choice' => [
         'heading' => 'Where would you like to go?',
