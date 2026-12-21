@@ -1,7 +1,7 @@
 # Virtual basic training
 Status: in progress (v1 slices 1-6b and 5b built on `feature/virtual-basic-training`; commits 606d0f58 to c2555809, slice 5b committed after this note; not pushed; whole-diff reviewer pass, owner checks and Audio Head content review pending)
 Phase: post-launch add-on to Phase 6 (see [[training-records]]); does not block `release/v1`
-Split: v1 is this note. v2 (admin and records) is in [[training-v1-v2-split]].
+Split: v1 is this note. v2 (admin and records) is in [[training-v1-v2-split]]; v2 plan and status in the "V2" section at the end.
 Goal: every member can learn the basics of audio by doing, on their phone. Short lessons, each with a hands-on simulator or guided step, like the owner's reference video "help me stop the feedback" (find the ring on an EQ, drag a notch onto it, pause when the ringing drops).
 Users: member. Visitors and applicants: no access (owner, 2026-12-21). Admins see the same as members. No editor in v1.
 
@@ -66,5 +66,13 @@ Member reads lessons and writes only own progress (`LessonProgressPolicy`). The 
 Owner ask 2026-12-21: members must notice the training in the dashboard. Post only once the release with `01fdd587` is live. Post an Announcement in Filament (`/admin/announcements`): audience "All branches", tick "Also email members", pin it. See [[announcements]].
 - Title: Virtual Basic Training is now open
 - Body: Every member can now learn the basics of audio on their phone. Open Basic training on your home screen, read the short orientation, pass the quiz, then practise on a real-looking mixer with a coach showing you each step. Each lesson takes about 5 to 8 minutes. Practise here first, before you touch the equipment on a service day.
+
+## V2 (admin and records)
+Plan approved 2026-12-21; branch `feature/training-v2`. Split and slices: [[training-v1-v2-split]], [[virtual-basic-training-tasks]].
+- **Lesson quiz scoring (slice 1, done):** `TrainingLessons::submitLessonQuiz(User, key, answers)` returns `LessonQuizResult` (score, passed, correct, total). Route `POST /training/{lesson}/quiz` (`training.quiz`, auth, verified, throttle 30/min). Answer key is server-only in `config('training.lesson_quiz')` (all 10 lessons; removed from lang). Requires exactly N answers keyed 0..N-1.
+- **Lesson DONE rule:** a passing server-scored quiz sets `completed_at`. `complete()` stores only the self-study practice `best_score` and no longer completes a lesson. Existing completed rows stay done (grandfathered). Hub shows the quiz score when there is no practice score.
+- **Data:** migration `2026_12_21_120000` adds nullable `lesson_progress.quiz_score` and `quiz_passed_at` (additive). Not yet run on the owner's local DB; must run on live.
+- **Limits:** guessing is cheap (3 questions x 3 options), so certificates need an attempt cooldown (slice 4). Lesson page two-form flow not yet checked in a browser.
+- **Scoring limit:** the server cannot verify mixer actions (browser only). Certificates never claim the simulator proved anything. Slice list: see the split note and tasks file (no copy here).
 
 Tasks: [[virtual-basic-training-tasks]]. Decision: [[training-v1-v2-split]].

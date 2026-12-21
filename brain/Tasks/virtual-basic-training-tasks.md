@@ -16,6 +16,15 @@ The first plan (7 tasks, 2026-12-21) is replaced by the slices below.
 - [ ] 8. Commit: owner says "commit" or at feature end. Before commit, check `git diff` for line-ending noise (Pint reportedly converted some touched files).
 - [ ] 9. After deploy only: post the member Announcement (wording and steps in [[virtual-basic-training]], "Member notice"). Owner action in Filament.
 
+## v2 slices (branch `feature/training-v2`, cut from `feature/virtual-basic-training`; plan approved 2026-12-21)
+Spec: [[virtual-basic-training]] (V2 section). Split: [[training-v1-v2-split]].
+- [x] 1. Server-side lesson quiz scoring. `TrainingLessons::submitLessonQuiz`, `LessonQuizResult`, answer key in `config/training.php` (`lesson_quiz`), route `training.quiz`, `SubmitLessonQuizRequest`. Passing sets `completed_at`. Migration `2026_12_21_120000` (quiz_score, quiz_passed_at) added, not yet run on the owner's local DB; run it there (after a backup) and on live. Committed next.
+- [ ] 2. Content in the database + Filament editor (lesson text, quiz questions, order, publish). Mixer step definitions stay in code.
+- [ ] 3. Progress views: member page, and branch/ministry view in Filament, branch-scoped.
+- [ ] 4. Certificates with verification code and public verify page. Branch admin confirms the practical test in Filament. Attempt cooldown on quizzes. The certificate must not claim the simulator proved anything.
+- Later (after Audio Head content): lighting, setup, live sound, vocals.
+- Owner checks for slice 1: migrate locally, then run the lesson quiz on `/training/guide/{guide}` in a browser (two-form flow not yet checked).
+
 ## Verification so far
 - Pest `tests/Feature/Training`: 163 passed.
 - Node `tests/js`: 47 pass, 6 skipped. Open check: `GuidePageTest` (run through Pest) asserts 0 skipped, so the skips must be resolved or explained before commit.
