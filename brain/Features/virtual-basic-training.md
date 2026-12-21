@@ -1,5 +1,5 @@
 # Virtual basic training
-Status: in progress (v1 built in slices on `feature/virtual-basic-training`; member-home banner in commit `01fdd587`, not pushed; owner check and Audio Head content review pending)
+Status: in progress (v1 slices 1-6b and 5b built on `feature/virtual-basic-training`; commits 606d0f58 to c2555809, slice 5b committed after this note; not pushed; whole-diff reviewer pass, owner checks and Audio Head content review pending)
 Phase: post-launch add-on to Phase 6 (see [[training-records]]); does not block `release/v1`
 Split: v1 is this note. v2 (admin and records) is in [[training-v1-v2-split]].
 Goal: every member can learn the basics of audio by doing, on their phone. Short lessons, each with a hands-on simulator or guided step, like the owner's reference video "help me stop the feedback" (find the ring on an EQ, drag a notch onto it, pause when the ringing drops).
@@ -17,8 +17,8 @@ Users: member. Visitors and applicants: no access (owner, 2026-12-21). Admins se
 ## Lessons
 - 11 steps: the orientation plus 10 lessons (see `config/training.php`).
 - Free-play mixer at `/training/simulator` (X32-style layout, built from general knowledge; the owner's reference image was not supplied).
-- Guided engine at `/training/guide/{guide}`. Guided lessons so far: mixer-basics, gain-staging, feedback-killer (new step types `meterPeak`, `ring`, `heard`; simulated ring with RING light), and the Parametric EQ guide (lesson 7).
-- Still on the old list, to move onto the new system in v1 task 5b: Mic technique, Signal flow and the other old lessons (see [[virtual-basic-training-tasks]]).
+- Guided engine at `/training/guide/{guide}`. All 10 lessons run on it (5b, 2026-12-21), same keys; saved progress kept. Old links redirect to `/training/guide/{key}`. Titles: 'Feedback: the quick fix', 'Gain for singers', 'EQ: mud and harshness' (beginner twins, summaries say 'Start here'); the older guided ones say 'Next level'. New step types: `meterPeak`, `ring`, `heard` (`settle()`: replay sets exactly those channels open; `heard {only:false}` = at least these channels heard).
+- ~~Still on the old list (Mic technique, Signal flow and the other old lessons)~~ Done in 5b (2026-12-21). Lighting is v2 (settled 2026-12-21, see [[training-v1-v2-split]]).
 - Coming soon (listed only): monitors, in-ear mixes, livestream audio, recording.
 
 ## Screens / routes

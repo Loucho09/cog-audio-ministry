@@ -1,5 +1,5 @@
 # Virtual basic training: tasks
-Spec: [[virtual-basic-training]]. Split: [[training-v1-v2-split]]. Branch: `feature/virtual-basic-training`. All work uncommitted; the owner commits after checking the diff.
+Spec: [[virtual-basic-training]]. Split: [[training-v1-v2-split]]. Branch: `feature/virtual-basic-training`. Commits: 606d0f58, 22af22d5, 01fdd587, 15fa6258, b7e89bbe, c2555809 (test fixes). Slice 5b is committed after this note. Owner pushes and merges.
 
 The first plan (7 tasks, 2026-12-21) is replaced by the slices below.
 
@@ -11,8 +11,8 @@ The first plan (7 tasks, 2026-12-21) is replaced by the slices below.
 - [x] 5a. Three guided lessons: mixer-basics, gain-staging, feedback-killer (new step types `meterPeak`, `ring`, `heard`; simulated ring; RING light).
 - [x] 6. Training dashboard at `/training`: `TrainingLessons::dashboard()`, 8 achievements, certificate placeholder note only.
 - [x] 6b. Member-home training banner at `/dashboard` (owner ask 2026-12-21: notice it). Commit `01fdd587` on branch, not pushed. Same access check as `/training`; admins excluded.
-- [ ] 5b. Move Mic technique, Signal flow and the other old lessons onto the new system. Add Lighting and Equipment categories (scope vs v2 to confirm, see [[training-v1-v2-split]]). Open decision: Lighting is listed in both this task and the v2 list; owner to confirm which one.
-- [ ] 7. Reviewer pass over the whole v1 diff; fix findings; record.
+- [x] 5b. Done 2026-12-21: Mic technique, Signal flow and the other old lessons run on the guided engine under the same keys (saved progress kept; 10 lessons, 11 steps). Old links redirect to `/training/guide/{key}`. Lighting moved to v2 (settled 2026-12-21). Equipment category: scope vs v2 still to confirm (see [[training-v1-v2-split]]).
+- [ ] 7. Reviewer pass over the whole v1 diff; fix findings; record. Done for 5b and 6b (2026-12-21); whole-diff pass still open.
 - [ ] 8. Commit: owner says "commit" or at feature end. Before commit, check `git diff` for line-ending noise (Pint reportedly converted some touched files).
 - [ ] 9. After deploy only: post the member Announcement (wording and steps in [[virtual-basic-training]], "Member notice"). Owner action in Filament.
 
@@ -35,6 +35,14 @@ The first plan (7 tasks, 2026-12-21) is replaced by the slices below.
 - Practical pointer reveals the target channel.
 - Achievement names and rules (`config/training.php`).
 - Mixer layout (built from general knowledge; owner's reference image not supplied) and the fader law (unofficial OSC docs, unverified).
+- Placeholder numbers in the 5b lessons: low cut 100-150 Hz, mud 200-500 Hz, harshness 2-4 kHz, feedback quick fix about -6 dB, Bus 1 as stage monitor.
+
+## Remaining for owner
+- Push and merge `feature/virtual-basic-training`.
+- Migrate `lesson_progress` and `orientation_progress` live.
+- Phone test; X32 reference image; Audio Head review (above).
+- Full security-audit skill before deploy.
+- Post the member announcement after deploy (task 9).
 
 ## Housekeeping (owner)
 - Stray empty file `C:\Users\Loucho\scratch_edit.php` outside the repo: delete by hand (agent delete not allowed).

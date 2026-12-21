@@ -9,7 +9,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - New-member scores panel shows 11 "No score yet" rows (empty state; collapse it).
 - EQ graph handles are not keyboard-reachable.
 - Training tabs lack roving tabindex.
-- v2 scope and the Lighting question: [[training-v1-v2-split]].
+- v2 scope: [[training-v1-v2-split]]. Lighting is v2 (settled 2026-12-21).
+- Dead-code cleanup (added 2026-12-21; delete needs owner OK): `resources/views/training/show.blade.php`, `training/lessons/*.blade.php`, `training/partials/audio-controls.blade.php`; `resources/js/training/index.js` and its import block in `resources/js/app.js` (~line 95); the view branch of `TrainingController::show`; old lang keys `lessons.*.sim_title/sim_note/notch/ring/found/searching/targets` and probably `lessons.*.steps/quiz` in `lang/en/training.php`.
+- `config/training.php` (~line 309) comment on `mute` still says "Every channel starts muted". Fix the comment (added 2026-12-21; see [[virtual-basic-training]]).
 
 ## Needs owner: Android app (added 2026-12-12)
 - [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
