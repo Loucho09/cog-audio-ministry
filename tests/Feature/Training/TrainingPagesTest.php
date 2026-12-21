@@ -102,19 +102,24 @@ it('blocks an account without a ministry role', function () {
 });
 
 it('shows a NEW banner with Start training to a member who has not started', function () {
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+    $response = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('data-training-banner', false)
         ->assertSee('Virtual Basic Training is open')
         ->assertSee('Start training')
-        ->assertSee('href="'.route('training.orientation'), false)
-        ->assertDontSee('data-basic-training', false);
+        ->assertSee('data-training-banner-link', false)
+        ->assertSee('href="'.route('training.orientation'), false);
+
+    expect($response->getContent())->not->toMatch('/data-basic-training[\s>]/');
 });
 
 it('puts the banner above every other card on the member home', function () {
-    $html = $this->actingAs($this->member)->get(route('dashboard'))->getContent();
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSeeInOrder(['data-training-banner', 'data-next-duty'], false);
+});
 
-    expect(strpos($html, 'data-training-banner'))->toBeInt()
-        ->toBeLessThan(strpos($html, 'data-next-duty'));
+it('shows the banner on the home only, not on the menu pages', function () {
+    $this->actingAs($this->member)->get(route('member.page', 'training'))->assertOk()
+        ->assertDontSee('data-training-banner', false);
 });
 
 it('shows the orientation progress in the banner until it is passed', function () {
@@ -122,6 +127,7 @@ it('shows the orientation progress in the banner until it is passed', function (
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('data-training-banner', false)
+        ->assertSee('Virtual Basic Training is open')
         ->assertSee('Pick up where you left off')
         ->assertSee('1 of 6 parts read')
         ->assertSee('0 of 11 steps')
@@ -146,22 +152,40 @@ it('shows the percentage and continues to the next lesson once orientation is pa
 
 it('drops the banner and shows the small card when every step is done', function () {
     passOrientation($this->member);
-    foreach (array_keys(config('training.lessons')) as $key) {
-        app(TrainingLessons::class)->complete($this->member, $key, 100);
+    $lessons = app(TrainingLessons::class);
+    foreach ($lessons->progressFor($this->member)->keys() as $key) {
+        $lessons->complete($this->member, $key, 100);
     }
 
-    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertDontSee('data-training-banner', false)
+    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('data-basic-training', false)
+        ->assertSee('data-basic-training-link', false)
         ->assertSee('All lessons done. Well done!')
-        ->assertSee('Open lessons');
+        ->assertSee('Open lessons')
+        ->getContent();
+
+    expect($html)->not->toMatch('/data-training-banner[\s>]/');
+});
+
+it('hides the small card when orientation is passed but no lessons are ready yet', function () {
+    passOrientation($this->member);
+    config(['training.lessons' => []]);
+
+    $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertDontSee('0 of 0')
+        ->getContent();
+
+    expect($html)->not->toMatch('/data-training-banner[\s>]/')
+        ->not->toMatch('/data-basic-training[\s>]/');
 });
 
 it('shows no training link to an account without a ministry role', function () {
     $nobody = User::factory()->create(['branch_id' => $this->branch->id]);
 
-    $this->actingAs($nobody)->get(route('dashboard'))->assertOk()
-        ->assertDontSee('data-training-banner', false)
-        ->assertDontSee('data-basic-training', false)
-        ->assertDontSee(route('training.orientation'), false);
+    $html = $this->actingAs($nobody)->get(route('dashboard'))->assertOk()
+        ->assertDontSee(route('training.orientation'), false)
+        ->getContent();
+
+    expect($html)->not->toMatch('/data-training-banner[\s>]/')
+        ->not->toMatch('/data-basic-training[\s>]/');
 });

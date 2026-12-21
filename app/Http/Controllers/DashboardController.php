@@ -41,7 +41,10 @@ class DashboardController extends Controller
             return $this->adminHome($request, $user);
         }
 
-        return view('dashboard', $this->memberData($user, $now, $greeting));
+        // Basic training banner/card: home only (menu pages don't show it); null for accounts that cannot open /training (same policy), so no link that answers 403.
+        $training = $user->can('create', LessonProgress::class) ? $this->lessons->dashboard($user) : null;
+
+        return view('dashboard', ['training' => $training] + $this->memberData($user, $now, $greeting));
     }
 
     /**
@@ -168,8 +171,6 @@ class DashboardController extends Controller
             'branch' => $branch,
             'serviceGroups' => $serviceGroups,
             'trainingSkills' => $this->training->currentSkills($user),
-            // Basic training banner/card: null for accounts that cannot open /training (same policy), so no link that answers 403.
-            'training' => $user->can('create', LessonProgress::class) ? $this->lessons->dashboard($user) : null,
             'isAdmin' => $user->hasAdminAccess(),
         ];
     }
