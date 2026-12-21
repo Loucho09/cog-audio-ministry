@@ -101,21 +101,67 @@ it('blocks an account without a ministry role', function () {
     expect(LessonProgress::count())->toBe(0);
 });
 
-it('shows the orientation state on the member home card until it is passed', function () {
+it('shows a NEW banner with Start training to a member who has not started', function () {
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('data-training-banner', false)
+        ->assertSee('Virtual Basic Training is open')
+        ->assertSee('Start training')
+        ->assertSee('href="'.route('training.orientation'), false)
+        ->assertDontSee('data-basic-training', false);
+});
+
+it('puts the banner above every other card on the member home', function () {
+    $html = $this->actingAs($this->member)->get(route('dashboard'))->getContent();
+
+    expect(strpos($html, 'data-training-banner'))->toBeInt()
+        ->toBeLessThan(strpos($html, 'data-next-duty'));
+});
+
+it('shows the orientation progress in the banner until it is passed', function () {
     app(TrainingLessons::class)->markSectionRead($this->member, 'intro');
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSee('data-basic-training', false)
+        ->assertSee('data-training-banner', false)
+        ->assertSee('Pick up where you left off')
         ->assertSee('1 of 6 parts read')
+        ->assertSee('0 of 11 steps')
+        ->assertSee('aria-valuenow="0"', false)
         ->assertSee('Continue training')
+        ->assertDontSee('Start training')
         ->assertSee(route('training.orientation').'#section-equipment', false);
 });
 
-it('shows lesson progress and continues to the next lesson once orientation is passed', function () {
+it('shows the percentage and continues to the next lesson once orientation is passed', function () {
     passOrientation($this->member);
     app(TrainingLessons::class)->complete($this->member, 'feedback', 100);
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertSee('18%')
+        ->assertSee('2 of 11 steps')
+        ->assertSee('aria-valuenow="18"', false)
         ->assertSee('1 of 10 done')
+        ->assertSee('Continue training')
         ->assertSee(route('training.show', 'gain'));
+});
+
+it('drops the banner and shows the small card when every step is done', function () {
+    passOrientation($this->member);
+    foreach (array_keys(config('training.lessons')) as $key) {
+        app(TrainingLessons::class)->complete($this->member, $key, 100);
+    }
+
+    $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
+        ->assertDontSee('data-training-banner', false)
+        ->assertSee('data-basic-training', false)
+        ->assertSee('All lessons done. Well done!')
+        ->assertSee('Open lessons');
+});
+
+it('shows no training link to an account without a ministry role', function () {
+    $nobody = User::factory()->create(['branch_id' => $this->branch->id]);
+
+    $this->actingAs($nobody)->get(route('dashboard'))->assertOk()
+        ->assertDontSee('data-training-banner', false)
+        ->assertDontSee('data-basic-training', false)
+        ->assertDontSee(route('training.orientation'), false);
 });
