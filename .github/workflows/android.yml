@@ -26,8 +26,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
       - name: Unit tests and a debug build
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest assembleDebug
+          # Google's download server sometimes answers 429 (too busy). Try once more after a pause.
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug \
+            || { sleep 60; ./gradlew --no-daemon testDebugUnitTest assembleDebug; }
