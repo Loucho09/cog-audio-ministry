@@ -92,3 +92,12 @@ it('passes the mixer model JavaScript tests', function () {
 
     expect($result->successful())->toBeTrue($result->output().$result->errorOutput());
 });
+
+it('links the mixer simulator from the Me page for members', function () {
+    $member = User::factory()->member(Branch::factory()->create())->create();
+
+    $this->actingAs($member)->get(route('member.page', 'me'))
+        ->assertOk()
+        ->assertSee('data-more-link="simulator"', false)
+        ->assertSee(route('training.simulator'), false);
+});
