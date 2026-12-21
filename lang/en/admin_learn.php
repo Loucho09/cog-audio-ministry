@@ -392,6 +392,32 @@ return [
                 'end' => ['title' => 'That is Training', 'body' => 'Keep it up to date, so you know who is ready for each role.'],
             ],
         ],
+        'training-lessons' => [
+            'name' => 'Training lessons',
+            'about' => 'The practice lessons members see in Basic training: their text and quiz questions. Super-admin only.',
+            'tips' => ['Turn a lesson off to hide it from members. Their saved progress is kept.', 'Drag the rows to change the order.'],
+            'remember' => ['A published lesson needs at least one active question.', 'Changing an answer only affects quizzes taken from then on.'],
+            'steps' => [
+                'intro' => ['title' => 'Training lessons', 'body' => 'Edit what members read and are asked in each practice lesson.'],
+                'list' => ['title' => 'The lessons', 'body' => 'One row per lesson. Use the switch to publish or hide it, and drag to reorder.'],
+                'actions' => ['title' => 'Edit', 'body' => 'Open a lesson to change its text and its quiz questions and answers.'],
+                'end' => ['title' => 'That is Training lessons', 'body' => 'Keep questions short and clear. Check the right answer twice.'],
+            ],
+        ],
+        'training-progress' => [
+            'name' => 'Training progress',
+            'about' => 'How far each member has got in Basic training, and the certificate step. You see your own branch.',
+            'tips' => ['Filter by status to find members who have not started.', 'Open View to see a member\'s lessons and quiz results.'],
+            'remember' => ['Confirm the practical only after you have watched the member do it.', 'Revoking a certificate is permanent.'],
+            'steps' => [
+                'intro' => ['title' => 'Training progress', 'body' => 'See who has started, who is in progress and who has finished.'],
+                'search' => ['title' => 'Search', 'body' => 'Find a member by name.'],
+                'filters' => ['title' => 'Filters', 'body' => 'Narrow the list by status, or by branch if you are the super-admin.'],
+                'list' => ['title' => 'The members', 'body' => 'Orientation, lessons done, quizzes passed, last training and certificate for each member.'],
+                'actions' => ['title' => 'Row actions', 'body' => 'View shows the detail. Confirm practical records that you saw the member do the practical test.'],
+                'end' => ['title' => 'That is Training progress', 'body' => 'A certificate is issued once every quiz is passed and the practical is confirmed.'],
+            ],
+        ],
         'skills' => [
             'name' => 'Skills',
             'about' => 'The skills members can learn, with a quick way to add training.',

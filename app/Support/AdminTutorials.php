@@ -6,6 +6,7 @@ use App\Filament\Pages\AppVersions;
 use App\Filament\Pages\FacebookLinks;
 use App\Filament\Pages\Overview;
 use App\Filament\Pages\Reports;
+use App\Filament\Pages\TrainingProgress;
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Filament\Resources\Branches\BranchResource;
 use App\Filament\Resources\DutyRoles\DutyRoleResource;
@@ -20,6 +21,7 @@ use App\Filament\Resources\Skills\SkillResource;
 use App\Filament\Resources\Supplies\SupplyResource;
 use App\Filament\Resources\TeamMembers\TeamMemberResource;
 use App\Filament\Resources\ThankYouNotes\ThankYouNoteResource;
+use App\Filament\Resources\TrainingLessons\TrainingLessonResource;
 use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AdminTutorialProgress;
@@ -109,6 +111,12 @@ final class AdminTutorials
         'training' => ['page' => TrainingRecordResource::class, 'steps' => [
             'intro' => null, 'header' => self::HEADER, 'search' => self::SEARCH, 'filters' => self::FILTERS, 'list' => self::LIST,
             'actions' => self::ROW, 'end' => null,
+        ]],
+        'training-lessons' => ['page' => TrainingLessonResource::class, 'steps' => [
+            'intro' => null, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
+        ]],
+        'training-progress' => ['page' => TrainingProgress::class, 'steps' => [
+            'intro' => null, 'search' => self::SEARCH, 'filters' => self::FILTERS, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,
         ]],
         'skills' => ['page' => SkillResource::class, 'steps' => [
             'intro' => null, 'header' => self::HEADER, 'list' => self::LIST, 'actions' => self::ROW, 'end' => null,

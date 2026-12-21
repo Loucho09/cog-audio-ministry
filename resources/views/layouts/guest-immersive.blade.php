@@ -44,9 +44,14 @@
             Skip to content
         </a>
 
-        {{-- Background: blue dust + cross of light. Decorative; stays empty (plain page colour) without JS. --}}
-        <canvas class="imm-gl" aria-hidden="true" data-imm-dust></canvas>
-        <div class="imm-vignette" aria-hidden="true"></div>
+        @if ($racket ?? false)
+            {{-- Background: a blurred, dimmed photo of the app's console (immersive.css, .rk-bg). Decorative. --}}
+            <div class="rk-bg" aria-hidden="true"></div>
+        @else
+            {{-- Background: blue dust + cross of light. Decorative; stays empty (plain page colour) without JS. --}}
+            <canvas class="imm-gl" aria-hidden="true" data-imm-dust></canvas>
+            <div class="imm-vignette" aria-hidden="true"></div>
+        @endif
 
         <div class="imm imm-login">
             <header class="imm-bar">
@@ -60,7 +65,8 @@
                 </div>
             </header>
 
-            <main id="main" class="imm-login-main">
+            <main id="main" @class(['imm-login-main', 'rk-main' => $racket ?? false])>
+                @unless ($racket ?? false)
                 {{-- Decorative intro: wordmark and verse (the page heading lives in the panel). --}}
                 <div class="imm-login-intro" aria-hidden="true">
                     <span class="imm-mono imm-login-k"><span class="imm-login-dot"></span>{{ __('auth.login.members_area') }}</span>
@@ -69,8 +75,9 @@
                         <p class="imm-login-verse">&ldquo;{{ $verse['text'] }}&rdquo;<span class="imm-ref imm-mono">{{ $verse['reference'] ?? '' }}</span></p>
                     @endif
                 </div>
+                @endunless
 
-                <section class="imm-login-panel" aria-labelledby="page-title">
+                <section @class(['imm-login-panel' => ! ($racket ?? false), 'rk-panel' => $racket ?? false]) aria-labelledby="page-title">
                     {{ $slot }}
                 </section>
             </main>
