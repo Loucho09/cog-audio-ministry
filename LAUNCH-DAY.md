@@ -119,6 +119,7 @@ chmod 640 .env
 ```bash
 php artisan migrate --force
 php artisan db:seed --force
+php artisan db:seed --class=TrainingContentSeeder --force   # optional: training lessons fall back to code, and /admin Training lessons adds missing rows itself
 ```
 
 The seeder adds branches, roles, services, skills and gallery/team placeholders. With `APP_ENV=production` it never adds demo accounts.

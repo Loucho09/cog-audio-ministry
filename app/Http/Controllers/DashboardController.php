@@ -7,6 +7,7 @@ use App\Enums\DutyStatus;
 use App\Models\Branch;
 use App\Models\DutyAssignment;
 use App\Models\DutySwap;
+use App\Models\LessonProgress;
 use App\Models\MemberUnavailability;
 use App\Models\User;
 use App\Services\AdminHome;
@@ -14,6 +15,8 @@ use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\ServingHistory;
 use App\Services\ThankYouNotes;
+use App\Services\TrainingCertificates;
+use App\Services\TrainingLessons;
 use App\Services\TrainingRecordService;
 use App\Support\MemberHome;
 use App\Support\SetupChecklist;
@@ -28,7 +31,7 @@ class DashboardController extends Controller
     /** The member pages in the menu, in menu order (route member.page). */
     public const PAGES = ['duties', 'days-off', 'training', 'announcements', 'invite', 'branch', 'me'];
 
-    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private ThankYouNotes $thanks, private ServingHistory $history) {}
+    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private ThankYouNotes $thanks, private ServingHistory $history, private TrainingLessons $lessons, private TrainingCertificates $certificates) {}
 
     public function __invoke(Request $request): View
     {
@@ -41,7 +44,13 @@ class DashboardController extends Controller
             return $this->adminHome($request, $user);
         }
 
-        return view('dashboard', $this->memberData($user, $now, $greeting) + ['thanksReceived' => $this->thanks->received($user)]);
+        // Basic training banner/card: home only (menu pages don't show it); null for accounts that cannot open /training (same policy), so no link that answers 403.
+        $training = $user->can('create', LessonProgress::class) ? $this->lessons->dashboard($user) : null;
+
+        // A revoked certificate hides the member-home certificate link (the training hub still explains it).
+        $revoked = $training !== null && (bool) $this->certificates->certificateFor($user)?->isRevoked();
+
+        return view('dashboard', ['training' => $training, 'certificateRevoked' => $revoked] + $this->memberData($user, $now, $greeting) + ['thanksReceived' => $this->thanks->received($user)]);
     }
 
     /**

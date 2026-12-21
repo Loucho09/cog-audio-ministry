@@ -4,6 +4,33 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Your song (added 2026-12-21; see [[virtual-basic-training]] V2)
+- Only Main is audible in the simulator; the 4 monitor buses and sends are not audible.
+- Feedback is a steady sine, not a growing squeal.
+- Song level: about -18 dB below file level (safety master 0.12). Owner may want it louder.
+- File input `accept="audio/*"` hides .m4a/.mp4 in some desktop pickers. The PHP test asserts the exact text; change both together.
+- A too-long file keeps Play enabled.
+- No pan or stereo.
+- Not verified yet: iOS Safari routing, by-ear quality, screen reader, the try/catch error path, light and dark mode.
+
+## Virtual basic training (added 2026-12-21; see [[virtual-basic-training]], [[virtual-basic-training-tasks]])
+- Every lesson card shows "CH 01" (bug).
+- New-member scores panel shows 11 "No score yet" rows (empty state; collapse it).
+- EQ graph handles are not keyboard-reachable.
+- Training tabs lack roving tabindex.
+- v2 scope: [[training-v1-v2-split]]. Lighting is v2 (settled 2026-12-21).
+- Dead-code cleanup (added 2026-12-21; delete needs owner OK): `resources/views/training/show.blade.php`, `training/lessons/*.blade.php`, `training/partials/audio-controls.blade.php`; `resources/js/training/index.js` and its import block in `resources/js/app.js` (~line 95); the view branch of `TrainingController::show`; old lang keys `lessons.*.sim_title/sim_note/notch/ring/found/searching/targets` and probably `lessons.*.steps/quiz` in `lang/en/training.php`.
+- Old `lessons.*.quiz` blocks in `lang/en/training.php` still hold the answers. Dead since 5b; delete in the dead-code cleanup above (v2 slice 1, 2026-12-21).
+- ~~Lesson quiz guessing is cheap (3 questions x 3 options). Attempt cooldown needed before certificates (v2 slice 4; see [[virtual-basic-training]]).~~ **Done 2026-12-21** (slice 4 cooldown).
+- Certificates: a quiz submit that hits the cooldown lock timeout shows the member a 500; add a friendly "try again" message (added 2026-12-21; see [[virtual-basic-training]] V2 slice 4).
+- Certificates: reinstate a revoked certificate. Today `user_id` unique blocks re-issue, so revoke is permanent; add a reinstate action only if the owner asks (added 2026-12-21; see [[training-v1-v2-split]]).
+- `config/training.php` (~line 309) comment on `mute` still says "Every channel starts muted". Fix the comment (added 2026-12-21; see [[virtual-basic-training]]).
+- Admin-uploaded approved practice songs for the free-play mixer (added 2026-12-21; needs storage; member files stay never uploaded; see [[virtual-basic-training]] V2).
+- Orientation content editor in Filament (added 2026-12-21; orientation stays in code until built; see [[training-v1-v2-split]]).
+- Unpublished lessons keep their numbers (numbering follows position), so the hub can show a gap in numbers. Decide if numbers should renumber (added 2026-12-21; see [[virtual-basic-training]]).
+- `UserResource::getEloquentQuery` still has its own branch `where`; `User` now has the central `visibleTo` scope (v2 slice 3). Switch UserResource to it next time it changes (added 2026-12-21).
+- Training progress: no export yet (privacy: own branch only). Decide with the owner before adding one (added 2026-12-21).
+
 ## Needs owner: Android app (added 2026-12-12)
 - [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
 - [ ] Test the app redirect on a phone: open the app signed out, tap the logo, expect login (see [[android-app]]).

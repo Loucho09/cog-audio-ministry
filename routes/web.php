@@ -39,6 +39,8 @@ use App\Http\Controllers\SetupCheckController;
 use App\Http\Controllers\SignInAsController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Controllers\ThankYouNoteController;
+use App\Http\Controllers\TrainingController;
+use App\Http\Controllers\VerifyCertificateController;
 use App\Http\Controllers\WalkthroughController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
@@ -99,11 +101,27 @@ Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms')
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
 Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->middleware('throttle:10,1')->name('join.inviters');
+// Public check of a printed training certificate (TrainingCertificates::verify). Unknown and malformed codes (any characters, even slashes) look the same.
+Route::get('/verify/{code}', VerifyCertificateController::class)->where('code', '.+')->middleware('throttle:20,1,certificate-verify')->name('certificates.verify');
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 // The member pages in the menu; the member home keeps only what needs the member now.
 Route::get('/my/{page}', [DashboardController::class, 'page'])->middleware(['auth', 'verified'])->whereIn('page', DashboardController::PAGES)->name('member.page');
+
+// Virtual basic training (TrainingLessons): unknown lesson keys are a 404 from the service.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
+    Route::get('/training/orientation', [TrainingController::class, 'orientation'])->name('training.orientation'); // above {lesson}
+    Route::post('/training/orientation/quiz', [TrainingController::class, 'submitQuiz'])->middleware('throttle:30,1')->name('training.orientation.quiz');
+    Route::post('/training/orientation/{section}/read', [TrainingController::class, 'readSection'])->middleware('throttle:30,1')->name('training.orientation.read');
+    Route::get('/training/simulator', [TrainingController::class, 'simulator'])->name('training.simulator'); // above {lesson}
+    Route::get('/training/certificate', [TrainingController::class, 'certificate'])->middleware('throttle:30,1,training-certificate')->name('training.certificate'); // above {lesson}
+    Route::get('/training/guide/{guide}', [TrainingController::class, 'guide'])->name('training.guide');
+    Route::get('/training/{lesson}', [TrainingController::class, 'show'])->name('training.show');
+    Route::post('/training/{lesson}/complete', [TrainingController::class, 'complete'])->middleware('throttle:30,1')->name('training.complete');
+    Route::post('/training/{lesson}/quiz', [TrainingController::class, 'lessonQuiz'])->middleware('throttle:30,1')->name('training.quiz'); // orientation/quiz is above
+});
 
 Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/duties/calendar/reset', [DutyCalendarController::class, 'reset'])->name('duties.calendar.reset');

@@ -7,8 +7,10 @@ use App\Models\DutyRole;
 use App\Models\DutySwap;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\AccountSecurity;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use App\Services\TrainingLessons;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -17,6 +19,34 @@ use Tests\TestCase;
 /*
 | Roster test helpers (shared by tests/Feature/Roster/*).
 */
+
+/** Account-security helper (shared by tests/Feature/RecoveryEmail/*). */
+function security(): AccountSecurity
+{
+    return app(AccountSecurity::class);
+}
+
+/** Training helper: passes the Stage 1 orientation through the public interface so the lessons open. */
+function passOrientation(User $member): void
+{
+    $lessons = app(TrainingLessons::class);
+    foreach (config('training.orientation_sections') as $section) {
+        $lessons->markSectionRead($member, $section);
+    }
+    $lessons->submitOrientationQuiz($member, config('training.orientation_quiz'));
+}
+
+/** Training helper: finishes a lesson the only way a member can, by passing its server-scored questions. */
+function passLesson(User $member, string $key): void
+{
+    app(TrainingLessons::class)->submitLessonQuiz($member, $key, config('training.lesson_quiz')[$key]);
+}
+
+/** A lesson quiz POST body with the current questions version (the guide form sends it as a hidden field). */
+function quizBody(string $key, array $body): array
+{
+    return $body + ['version' => app(TrainingLessons::class)->questionsVersion($key)];
+}
 
 /** Reports helper (shared by tests/Feature/Reports and tests/Feature/Admin/ReportsPageTest). */
 function reportDuty(Branch $branch, DutyStatus $status, ?User $user = null, ?DutyRole $role = null, ?CarbonImmutable $at = null, array $extra = []): DutyAssignment
