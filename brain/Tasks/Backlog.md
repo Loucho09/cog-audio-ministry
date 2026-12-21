@@ -11,6 +11,8 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Training tabs lack roving tabindex.
 - v2 scope: [[training-v1-v2-split]]. Lighting is v2 (settled 2026-12-21).
 - Dead-code cleanup (added 2026-12-21; delete needs owner OK): `resources/views/training/show.blade.php`, `training/lessons/*.blade.php`, `training/partials/audio-controls.blade.php`; `resources/js/training/index.js` and its import block in `resources/js/app.js` (~line 95); the view branch of `TrainingController::show`; old lang keys `lessons.*.sim_title/sim_note/notch/ring/found/searching/targets` and probably `lessons.*.steps/quiz` in `lang/en/training.php`.
+- Old `lessons.*.quiz` blocks in `lang/en/training.php` still hold the answers. Dead since 5b; delete in the dead-code cleanup above (v2 slice 1, 2026-12-21).
+- Lesson quiz guessing is cheap (3 questions x 3 options). Attempt cooldown needed before certificates (v2 slice 4; see [[virtual-basic-training]]).
 - `config/training.php` (~line 309) comment on `mute` still says "Every channel starts muted". Fix the comment (added 2026-12-21; see [[virtual-basic-training]]).
 
 ## Needs owner: Android app (added 2026-12-12)

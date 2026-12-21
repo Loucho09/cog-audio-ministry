@@ -1,5 +1,5 @@
 # Training: v1 / v2 split
-Status: decided 2026-12-21 (owner approved the split)
+Status: decided 2026-12-21 (owner approved the split); v2 plan approved 2026-12-21, slice 1 done on `feature/training-v2`
 Related: [[virtual-basic-training]], [[virtual-basic-training-tasks]], [[training-records]], [[Backlog]]
 
 ## Context
@@ -21,10 +21,13 @@ The member path can ship and be used now, without a database editor or certifica
 ## Settled 2026-12-21
 Lighting is v2: there are no lighting controls to teach with. It is not in v1.
 
-## v2 list (not started)
-- Filament editor for lessons, steps and quizzes.
-- Content, quizzes and uploads in the database.
-- Server-side scoring (replaces client-supplied lesson scores).
-- Member and ministry progress views.
-- Certificates with verification.
-- Remaining categories (lighting, setup, live sound, vocals).
+## v2 plan (approved 2026-12-21)
+Four slices, then content categories. Slice list and status: [[virtual-basic-training-tasks]].
+1. Server-side lesson quiz scoring (done, `feature/training-v2`). Replaces client-supplied quiz results.
+2. Content in the database + Filament editor (lesson text, quiz questions, order, publish). Mixer step definitions stay in code: predicate JSON is too fragile to edit.
+3. Member and ministry progress views (branch-scoped in Filament).
+4. Certificates with verification code, public verify page, branch admin confirms the practical test, attempt cooldown.
+- Later, after Audio Head content: lighting, setup, live sound, vocals.
+
+## Honest scoring limit (2026-12-21)
+The server cannot verify what a member did on the mixer; it runs in the browser. Certificates mean: orientation quiz passed, every lesson quiz passed server-side, and the Audio Head confirmed the practical test in Filament. No certificate claims the simulator proved anything.
