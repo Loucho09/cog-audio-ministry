@@ -1,0 +1,64 @@
+# Virtual basic training
+Status: in progress (v1 built in slices on `feature/virtual-basic-training`, all uncommitted; owner check and Audio Head content review pending)
+Phase: post-launch add-on to Phase 6 (see [[training-records]]); does not block `release/v1`
+Split: v1 is this note. v2 (admin and records) is in [[training-v1-v2-split]].
+Goal: every member can learn the basics of audio by doing, on their phone. Short lessons, each with a hands-on simulator or guided step, like the owner's reference video "help me stop the feedback" (find the ring on an EQ, drag a notch onto it, pause when the ringing drops).
+Users: member. Visitors and applicants: no access (owner, 2026-12-21). Admins see the same as members. No editor in v1.
+
+## Decisions
+1. **Members only, behind `auth` and `verified` middleware.** No public pages, no SEO. Open check: the app does not implement `MustVerifyEmail` (see [[Backlog]]), so confirm what `verified` does on these routes before launch.
+2. **Progress per member per lesson** (`lesson_progress`). Lessons are global; progress belongs to the user and carries `branch_id` copied from the user, for reports later.
+3. **v1 lessons and text live in code**: `config/training.php` (steps, guides, pass marks, achievement rules) and `lang/en/training.php` (text). No Filament editor in v1. Partly superseded for v2 by [[training-v1-v2-split]] (content moves to DB + Filament).
+4. **Simulators use the Web Audio API and plain JS modules**, no new packages. Respect reduced motion. The quiz works without audio.
+5. **No automatic `training_records`.** Trainer sign-off stays a human action in Filament.
+6. **Content review:** numbers and advice (EQ ranges, gain targets, pass marks) must be checked by the Audio Head before launch. Placeholders are marked `TODO review`. Never invent church-specific practice.
+7. **Orientation gate (2026-12-21):** practical lessons unlock only after the orientation is passed. Locked access returns 403 (`OrientationRequiredException`). Applies to all members, no grandfathering.
+
+## Lessons
+- 11 steps: the orientation plus 10 lessons (see `config/training.php`).
+- Free-play mixer at `/training/simulator` (X32-style layout, built from general knowledge; the owner's reference image was not supplied).
+- Guided engine at `/training/guide/{guide}`. Guided lessons so far: mixer-basics, gain-staging, feedback-killer (new step types `meterPeak`, `ring`, `heard`; simulated ring with RING light), and the Parametric EQ guide (lesson 7).
+- Still on the old list, to move onto the new system in v1 task 5b: Mic technique, Signal flow and the other old lessons (see [[virtual-basic-training-tasks]]).
+- Coming soon (listed only): monitors, in-ear mixes, livestream audio, recording.
+
+## Screens / routes
+- `GET /training` (`training.index`): member training dashboard (see below).
+- `GET /training/orientation`: orientation pages. Later stages stay locked until it is passed.
+- `GET /training/simulator`: free-play mixer.
+- `GET /training/guide/{guide}`: guided lesson engine.
+- `POST` orientation read and quiz routes (`training.orientation.read`, `training.orientation.quiz`), throttled.
+- `POST` lesson complete (`training.complete`, throttled, as in the first spec). Confirm the path in `routes/web.php`.
+- Member home: "Basic training" card (unchanged).
+- Replaced by the guide route: the earlier `GET /training/{lesson}` show page.
+
+## Data changes
+- `lesson_progress` (migration `2026_12_21_100000`): `user_id` (FK cascade), `branch_id` (FK, from user), `lesson` string 40, `best_score` tinyint 0-100, `completed_at` nullable, timestamps. Unique (`user_id`, `lesson`).
+- `orientation_progress` (migration `2026_12_21_110000`): per-member orientation progress. See the migration for columns.
+- No change to `users` or `training_records`.
+
+## Permissions
+Member reads lessons and writes only own progress (`LessonProgressPolicy`). The user comes from the session, never from input. Lesson and guide keys are validated against the config. The orientation gate is enforced in the `TrainingLessons` service (`complete()` included), not only in the UI.
+
+## Training dashboard
+- `/training` is the member's dashboard. All numbers come from `TrainingLessons::dashboard(User)`; the view only shows them.
+- Steps: orientation (passed) plus each lesson (done) = 11. The percent rounds down, so it shows 100 only when every step is done.
+- Overview card: stage, progress bar (`role="progressbar"`) and one main button: Start training (fresh), Continue training (`continueUrl`) or Open the mixer (all done). Side panel: assessment scores.
+- Orientation card and lessons, grouped Completed / In progress or next / Pending. Locked lessons are greyed, show the reason and have no link.
+- Achievements: 8, computed from progress (no table). Rules in `config/training.php`, wording TODO review.
+- Certificate: "coming soon" note only, no download (certificates are v2).
+- "Perfect score" counts lesson best scores only. A 100% orientation quiz does not earn it.
+- Layout: phone 360 is one column; tablet 768 is two columns; PC uses a 4+2 grid. Light and dark use tokens only.
+- The member-home card shows no percentage, so it cannot disagree with the dashboard.
+
+## Known limits
+- Lesson scores and lesson quiz answers are client-supplied (self-study). They must never feed certificates, reports or `training_records`. v2 scores server-side.
+- The orientation quiz has no cooldown beyond the route throttle.
+- The orientation gate applies to all members, with no grandfathering.
+- Resume restores ranged controls at mid-range, not the saved values.
+- The coach panel covers up to 45% of phone height.
+- The feedback ring lags about 1 s after a jump-scroll.
+- Mixer: main L/R meters are mono, no pan, no bus master knobs, no gate key or mode, no soft knee.
+- Fader law comes from unofficial OSC docs and is not verified.
+- No cooldown on the orientation quiz (see above); lesson quiz questions may be too easy (TODO review).
+
+Tasks: [[virtual-basic-training-tasks]]. Decision: [[training-v1-v2-split]].

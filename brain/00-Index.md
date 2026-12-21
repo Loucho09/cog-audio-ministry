@@ -12,6 +12,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[Glossary]]: plain words for things, statuses and tones (used by `lang/en/terms.php`)
 
 ## Decisions
+- [[training-v1-v2-split]]: virtual basic training split into v1 (member path, content in code) and v2 (admin, records, certificates) (2026-12-21)
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved
 - [[second-brief-merged]]: second brief merged 2026-11-24 (branch-admin role, DB-managed content, 360px, Inter); "chapters" naming not adopted
 - [[phase-order-roles-before-applications]]: why Phase 2 (roles) comes before Phase 3 (applications)
@@ -136,6 +137,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[android-app-decisions]]: one app with website and alarm, waiting codes as rows, alarm and phone messages independent, password re-hash accepted, alarm time rules, release key and download place (2026-12-12)
 
 ## Features
+- [[virtual-basic-training]]: member basic training (Phase 6 add-on, v1 in progress 2026-12-21, uncommitted on `feature/virtual-basic-training`; tasks in [[virtual-basic-training-tasks]])
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
 - [[service-spots]]: set default spots per service on the week board, with "same spots for others" and Undo (Phase 7 post-launch, built 2026-12-11 on `feature/service-spots`, committed, owner merges; tasks in [[service-spots-tasks]])
 - [[apply-flow-v2]]: 3-step Apply sheet, success screen, phone bottom sheet and desktop modal, local draft, roles JSON migration (Phase 3 follow-up, done 2026-11-30, merged to local main via `homepage-hero-redesign`, not pushed)

@@ -4,6 +4,13 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Virtual basic training (added 2026-12-21; see [[virtual-basic-training]], [[virtual-basic-training-tasks]])
+- Every lesson card shows "CH 01" (bug).
+- New-member scores panel shows 11 "No score yet" rows (empty state; collapse it).
+- EQ graph handles are not keyboard-reachable.
+- Training tabs lack roving tabindex.
+- v2 scope and the Lighting question: [[training-v1-v2-split]].
+
 ## Needs owner: Android app (added 2026-12-12)
 - [ ] Sign up for the Google limited distribution account, then register `online.cogaudioministry.app` with the signing key (see [[android-developer-verification]]).
 - [ ] Test the app redirect on a phone: open the app signed out, tap the logo, expect login (see [[android-app]]).
