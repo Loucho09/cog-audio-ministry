@@ -213,6 +213,12 @@ return [
             'not_audio' => 'That is not a sound file. Pick an MP3, M4A or WAV file.',
             'too_long' => 'That song is too long. Pick one under :minutes minutes.',
             'bad_file' => 'This file cannot be played on this device. Try an MP3 file.',
+            // Other ways in (brain/Features/mixer-song-sources.md).
+            'where' => "Use a song saved on your phone, like an MP3. In Files, look under Audio or Music. Songs in Spotify, YouTube Music or Apple Music are locked by those apps, so they can't be used here.",
+            'music' => 'From my Music',
+            'locked' => 'That song is locked by Apple Music. Pick a song you bought or copied to your iPhone.',
+            'denied' => 'COG Audio may not open your music yet. Allow it in your iPhone Settings, under COG Audio, then try again.',
+            'share_again' => 'Open the mixer once, then share the song again.',
         ],
         'tip_select' => 'Tap SEL on a channel (or a tile here), then use the knobs for that channel.',
         'tip_gain' => 'Set gain so the loudest parts never light the red clip light.',

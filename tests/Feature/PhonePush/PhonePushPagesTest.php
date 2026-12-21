@@ -85,10 +85,17 @@ test('the app file opens at login and its icons have the size they say', functio
     }
 });
 
+// Its one fetch handler only takes a song shared to the app (brain/Features/mixer-song-sources.md); tests/js/mixer-song-sources.test.mjs
+// runs it and checks that every other request is left alone.
 test('the service worker never touches or keeps pages', function () {
     $code = preg_replace('#/\*.*?\*/|//[^\n]*#s', '', file_get_contents(public_path('sw.js')));
 
-    expect($code)->not->toMatch('/[\'"]fetch[\'"]|caches|fetch\(/')->and($code)->toContain('showNotification');
+    expect(substr_count($code, 'respondWith('))->toBe(1)
+        ->and(substr_count($code, 'caches.'))->toBe(1)
+        ->and($code)->toContain("request.method !== 'POST' || request.url !== new URL(SHARE_PATH, self.location.origin).href) return;")
+        ->toContain('caches.open(SHARED_CACHE)')
+        ->not->toMatch('/fetch\(|clone\(\)/')
+        ->toContain('showNotification');
 });
 
 test('English and Tagalog have the same lines', function () {

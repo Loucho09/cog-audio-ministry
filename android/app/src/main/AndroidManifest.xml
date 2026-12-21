@@ -52,6 +52,16 @@
                     android:host="${siteHost}"
                     android:scheme="${siteScheme}" />
             </intent-filter>
+            <!-- "Share to COG Audio" for songs: Chrome posts the song to the site's share address, where the site's service worker keeps it
+                 on the phone for the mixer (brain/Features/mixer-song-sources.md). The JSON is made in build.gradle.kts. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.customtabs.trusted.METADATA_SHARE_TARGET"
+                android:resource="@string/share_target" />
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
                 android:value="${siteStartUrl}" />
