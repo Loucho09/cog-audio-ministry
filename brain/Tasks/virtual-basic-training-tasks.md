@@ -31,6 +31,7 @@ Spec: [[virtual-basic-training]] (V2 section). Split: [[training-v1-v2-split]].
 
 ## Owner checks pending
 - Browser and phone check: 360px, tablet, PC, light and dark (`/training`, `/training/orientation`, `/training/simulator`, `/training/guide/{guide}`).
+- Your song (2026-12-21, free-play mixer, not a numbered slice; see [[virtual-basic-training]] V2): built and browser-checked with a synthetic WAV. Owner to test a real MP3 (Amazing Grace), on a phone, and judge the level by ear.
 - Demo data (local only): Elias Thiel / member1@cogdasma.audio has orientation passed and parametric-eq done. Dev server: launch config `app-training` in `.claude/launch.json` (uncommitted).
 
 ## Audio Head content review (all `TODO review`)
