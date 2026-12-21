@@ -10,113 +10,115 @@
     $passwordErrors = $errors->get('password');
 @endphp
 
-{{-- Racket string login (brain/Features/racket-string-login.md): one card, centred on a blurred photo of the app
-     (layouts/guest-immersive, racket). The password field and its animations: components/immersive/racket-password and
-     resources/js/immersive/racket-field.js. Styles: the "Racket string" block in resources/css/immersive.css. --}}
-<x-guest-layout :title="__('Log in')" :description="__('Log in to the COG Audio Ministry member area to see your duties and schedule.')" :immersive="true" :racket="true">
-    <div
-        class="rk-card"
-        data-racket
-        x-ignore
-        x-data="racketField({ mode: 'login', text: @js(['done' => __('auth.racket.welcome'), 'failed' => __('auth.failed')]) })"
-    >
-        <header class="rk-head rk-fade">
-            <span class="rk-tile"><x-site.logo /></span>
+{{-- Immersive login (brain/Features/login-immersive.md): the panel content. Wordmark, verse, background and top bar
+     come from layouts/guest-immersive. Styles: the "Login page" block in resources/css/immersive.css. --}}
+<x-guest-layout :title="__('Log in')" :description="__('Log in to the COG Audio Ministry member area to see your duties and schedule.')" :immersive="true">
+    <h1 id="page-title" class="imm-login-h1">{{ __('auth.login.heading') }}</h1>
+    <p class="imm-login-lead">{{ __('auth.login.lead') }}</p>
+
+    <!-- Session Status (success alert) -->
+    @if (session('status'))
+        <div role="status" class="imm-login-alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            <span>{{ session('status') }}</span>
+        </div>
+    @endif
+
+    <!-- Throttle alert: shown above the form instead of under the email field -->
+    @if ($throttleMessage)
+        <div
+            role="alert"
+            class="imm-login-alert imm-login-alert-error"
+            x-data="{ remaining: {{ $retrySeconds }}, timer: null }"
+            x-init="timer = setInterval(() => { if (remaining > 0) { remaining--; } if (remaining <= 0) { clearInterval(timer); } }, 1000)"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
             <div>
-                <h1 id="page-title" class="rk-title">{{ __('auth.racket.login_title', ['name' => config('ministry.name')]) }}</h1>
-                <p class="rk-sub">{{ __('auth.login.lead') }}</p>
+                <p>{{ $throttleMessage }}</p>
+                @if ($retrySeconds > 0)
+                    <p class="imm-login-timer imm-mono" x-show="remaining > 0" x-cloak>
+                        {{ __('auth.login.time_left') }} <span x-text="remaining">{{ $retrySeconds }}</span>s
+                    </p>
+                @endif
             </div>
-        </header>
+        </div>
+    @endif
 
-        <!-- Session Status (success alert) -->
-        @if (session('status'))
-            <div role="status" class="imm-login-alert rk-fade">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                <span>{{ session('status') }}</span>
-            </div>
-        @endif
+    <form
+        method="POST"
+        action="{{ route('login') }}"
+        class="imm-login-form"
+        data-submit-guard
+        data-login-confirm
+    >
+        @csrf
 
-        <!-- Throttle alert: shown above the form instead of under the email field -->
-        @if ($throttleMessage)
-            <div
-                role="alert"
-                class="imm-login-alert imm-login-alert-error rk-fade"
-                x-data="{ remaining: {{ $retrySeconds }}, timer: null }"
-                x-init="timer = setInterval(() => { if (remaining > 0) { remaining--; } if (remaining <= 0) { clearInterval(timer); } }, 1000)"
+        <!-- Email Address -->
+        <div>
+            <label for="email" class="imm-login-label">{{ __('Email') }}</label>
+            <input
+                id="email" class="imm-login-input" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                @if ($emailFieldErrors) aria-invalid="true" aria-describedby="email-error" @endif
             >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-                </svg>
-                <div>
-                    <p>{{ $throttleMessage }}</p>
-                    @if ($retrySeconds > 0)
-                        <p class="imm-login-timer imm-mono" x-show="remaining > 0" x-cloak>
-                            {{ __('auth.login.time_left') }} <span x-text="remaining">{{ $retrySeconds }}</span>s
-                        </p>
-                    @endif
-                </div>
-            </div>
-        @endif
+            @if ($emailFieldErrors)
+                <ul id="email-error" class="imm-login-error">
+                    @foreach ($emailFieldErrors as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
 
-        <form method="POST" action="{{ route('login') }}" class="rk-form" data-submit-guard x-on:submit="submit($event)">
-            @csrf
+        <!-- Password (show/hide button and Caps Lock warning live in the shared field) -->
+        <x-immersive.password-field
+            id="password"
+            name="password"
+            :label="__('Password')"
+            autocomplete="current-password"
+            caps-id="caps-lock-warning"
+            :messages="$passwordErrors"
+            :motion="true"
+            :failed="filled($emailFieldErrors) || filled($passwordErrors)"
+            required
+        />
 
-            <!-- Email Address -->
-            <div class="rk-fade">
-                <label for="email" class="imm-login-label">{{ __('Email') }}</label>
-                <input
-                    id="email" class="imm-login-input" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                    @if ($emailFieldErrors) aria-invalid="true" aria-describedby="email-error" @endif
-                >
-                @if ($emailFieldErrors)
-                    <ul id="email-error" class="imm-login-error">
-                        @foreach ($emailFieldErrors as $message)
-                            <li>{{ $message }}</li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
+        <!-- Remember me + forgot password. Ticked by default (owner, 2026-12-13): people stay signed in, in the app too,
+             until they log out. Someone on a shared computer can untick it. After a failed try it keeps their choice. -->
+        <div class="imm-login-row">
+            <label for="remember_me" class="imm-login-check">
+                <input id="remember_me" type="checkbox" name="remember" @checked(session()->hasOldInput() ? old('remember') : true)>
+                <span>{{ __('Remember me') }}</span>
+            </label>
+            @if (Route::has('password.request'))
+                <a class="imm-login-link" href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a>
+            @endif
+        </div>
 
-            <!-- Password: the racket string (failed logins show their reason in the hint line) -->
-            <x-immersive.racket-password
-                id="password"
-                name="password"
-                :label="__('Password')"
-                autocomplete="current-password"
-                caps-id="caps-lock-warning"
-                :messages="$passwordErrors"
-                required
-            />
-
-            <!-- Remember me + forgot password. Ticked by default (owner, 2026-12-13): people stay signed in, in the app too,
-                 until they log out. Someone on a shared computer can untick it. After a failed try it keeps their choice. -->
-            <div class="imm-login-row rk-fade">
-                <label for="remember_me" class="imm-login-check">
-                    <input id="remember_me" type="checkbox" name="remember" @checked(session()->hasOldInput() ? old('remember') : true)>
-                    <span>{{ __('Remember me') }}</span>
-                </label>
-                @if (Route::has('password.request'))
-                    <a class="imm-login-link" href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a>
-                @endif
-            </div>
-
-            <button type="submit" class="rk-submit group">
-                <span x-show="state !== 'done'">
-                    <x-loading-label :loading-text="__('Signing in…')">{{ __('Log in') }}</x-loading-label>
+        <button type="submit" class="imm-login-submit group">
+            <x-loading-label :loading-text="__('Signing in…')">
+                <span class="imm-login-submit-label">
+                    {{ __('Log in') }}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </span>
-                <span x-show="state === 'done'" x-cloak>{{ __('auth.racket.welcome') }}</span>
-            </button>
-        </form>
+            </x-loading-label>
+            {{-- Shown by login-confirm.js only after the server accepts the login --}}
+            <span class="imm-login-done" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span>{{ __('auth.login.signed_in') }}</span>
+            </span>
+        </button>
+    </form>
 
-        <p class="rk-foot rk-fade">
-            {{ __('auth.login.not_member') }}
-            <a href="{{ route('join.create') }}">{{ __('auth.login.apply') }}</a>
-            {{-- Hidden inside the Android and iPhone apps (partials/app-shell-detect). --}}
-            <span class="imm-login-app" data-app-hide><a href="{{ route('app.get') }}">{{ __('auth.login.get_app') }}</a></span>
-        </p>
-    </div>
+    <p class="imm-login-foot">
+        {{ __('auth.login.not_member') }}
+        <a href="{{ route('join.create') }}">{{ __('auth.login.apply') }}</a>
+        {{-- Hidden inside the Android and iPhone apps (partials/app-shell-detect). --}}
+        <span class="imm-login-app" data-app-hide><a href="{{ route('app.get') }}">{{ __('auth.login.get_app') }}</a></span>
+    </p>
 
     {{-- Inside the app only, after "Always" was ticked on the link choice (partials/app-link-choice): undo it. --}}
     <p class="imm-app-choice-reset" data-app-choice-reset hidden>
