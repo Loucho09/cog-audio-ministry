@@ -7,7 +7,7 @@ On 2026-12-21 the owner pasted a much bigger brief: a full learning system. Cont
 
 ## Decision
 Split into two parts.
-- **v1 (member learning path):** [[virtual-basic-training]]. Content stays in code (`config/training.php`, `lang/en/training.php`). Member progress only. Orientation gate, free-play mixer, guided lessons, member dashboard with achievements. Remaining v1 work: task 5b (move the old lessons onto the new system; Lighting and Equipment categories) and the final review.
+- **v1 (member learning path):** [[virtual-basic-training]]. Content stays in code (`config/training.php`, `lang/en/training.php`). Member progress only. Orientation gate, free-play mixer, guided lessons, member dashboard with achievements. Task 5b done 2026-12-21. Remaining v1 work: the whole-diff reviewer pass (task 7).
 - **v2 (admin and records):** Filament editor, content in the database, quizzes stored and scored server-side, uploads, member and ministry progress views, certificates with verification, and the remaining categories.
 
 ## Why
@@ -18,8 +18,8 @@ The member path can ship and be used now, without a database editor or certifica
 - "Out of scope: certificates": moved to v2.
 - Old v1 lesson list (6 lessons): replaced by the 10 lessons in `config/training.php`.
 
-## Open question for the owner
-Lighting appears both in v1 (task 5b) and in the v2 list. Confirm which part goes where.
+## Settled 2026-12-21
+Lighting is v2: there are no lighting controls to teach with. It is not in v1.
 
 ## v2 list (not started)
 - Filament editor for lessons, steps and quizzes.
@@ -27,4 +27,4 @@ Lighting appears both in v1 (task 5b) and in the v2 list. Confirm which part goe
 - Server-side scoring (replaces client-supplied lesson scores).
 - Member and ministry progress views.
 - Certificates with verification.
-- Remaining categories (lighting, setup, live sound, vocals; see open question).
+- Remaining categories (lighting, setup, live sound, vocals).
