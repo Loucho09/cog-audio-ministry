@@ -231,10 +231,8 @@ return [
         'open' => 'Open lessons',
         'all_done' => 'All lessons done. Well done!',
         'orientation_note' => 'Start with the short orientation. The practice lessons open after its quiz.',
-        'continue' => 'Continue training',
         // Banner at the top of the member home until every step is done.
         'new' => 'New',
-        'banner_label' => 'Virtual Basic Training',
         'banner_title' => 'Virtual Basic Training is open',
         'banner_pitch' => 'Learn the basics of audio on your phone, then practise on a real-looking mixer.',
         'steps' => ':done of :total steps',

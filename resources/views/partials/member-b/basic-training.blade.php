@@ -8,17 +8,16 @@
         <p class="mh-mono mh-caps mh-train-kicker">
             @if ($fresh)
                 <span class="mh-train-new">{{ __('training.dashboard.new') }}</span>
-                {{ __('training.dashboard.banner_label') }}
             @elseif ($training['stage'] === 'orientation')
                 {{ __('training.hub.stage_orientation') }} · {{ __('training.orientation.progress', ['read' => $training['orientation']['read'], 'total' => $training['orientation']['total']]) }}
             @else
                 {{ __('training.hub.stage_practical') }} · {{ __('training.progress', $training['summary']) }}
             @endif
         </p>
-        <h2 id="training-banner-heading" class="mh-train-title">{{ $fresh ? __('training.dashboard.banner_title') : __('training.orientation.resume') }}</h2>
-        @if ($fresh)
-            <p class="ov-note">{{ __('training.dashboard.banner_pitch') }}</p>
-        @else
+        {{-- Same product title in every state, so the region keeps a meaningful accessible name. --}}
+        <h2 id="training-banner-heading" class="mh-train-title">{{ __('training.dashboard.banner_title') }}</h2>
+        <p class="ov-note">{{ $fresh ? __('training.dashboard.banner_pitch') : __('training.orientation.resume') }}</p>
+        @unless ($fresh)
             <p class="mh-train-steps">
                 <span class="mh-train-percent" aria-hidden="true">{{ __('training.hub.percent', ['percent' => $training['percent']]) }}</span>
                 <span>{{ __('training.dashboard.steps', ['done' => $training['steps_done'], 'total' => $training['steps_total']]) }}</span>
@@ -28,10 +27,10 @@
                 aria-valuetext="{{ __('training.hub.steps', ['done' => $training['steps_done'], 'total' => $training['steps_total']]) }}">
                 <div style="width: {{ $training['percent'] }}%"></div>
             </div>
-        @endif
+        @endunless
         <a href="{{ $training['continue_url'] }}" class="ov-btn mh-train-btn" data-training-banner-link>{{ $fresh ? __('training.hub.start') : __('training.hub.continue') }}</a>
     </section>
-@elseif ($training && $place === 'card' && $training['stage'] === 'done')
+@elseif ($training && $place === 'card' && $training['stage'] === 'done' && $training['summary']['total'] > 0)
     <section aria-labelledby="basic-training-heading" data-basic-training data-enter class="ov-card">
         <div class="ov-row">
             @include('partials.admin-home.ring', ['name' => 'heroicon-o-academic-cap'])
