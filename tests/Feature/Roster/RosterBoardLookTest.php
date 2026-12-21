@@ -44,11 +44,13 @@ it('loads the roster look only on the board and keeps the admin shell', function
 
     $html = $this->actingAs($this->admin)->get(($this->url)())->assertOk()->getContent();
 
-    expect($html)->toContain('resources/css/roster.css')->toContain('class="roster-ui"')
+    // Vite prints the source path in dev (public/hot) and a hashed build file otherwise.
+    expect($html)->toMatch('/resources\/css\/roster\.css|build\/assets\/roster-[\w-]+\.css/')->toContain('class="roster-ui"')
         ->toContain('data-admin-shell')->toContain('data-admin-bottom')
         ->and(file_get_contents(base_path('vite.config.js')))->toContain("'resources/css/roster.css'");
 
-    $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()->assertDontSee('resources/css/roster.css', false);
+    expect($this->actingAs($this->admin)->get(route('dashboard'))->assertOk()->getContent())
+        ->not->toMatch('/resources\/css\/roster\.css|build\/assets\/roster-[\w-]+\.css/');
 });
 
 it('shows the header, range with confirmed count, and a card with date tile, ring, preacher tag and the download toggle', function () {

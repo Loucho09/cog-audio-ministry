@@ -7,6 +7,7 @@ use App\Models\DutyRole;
 use App\Models\DutySwap;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\AccountSecurity;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
 use App\Services\TrainingLessons;
@@ -18,6 +19,12 @@ use Tests\TestCase;
 /*
 | Roster test helpers (shared by tests/Feature/Roster/*).
 */
+
+/** Account-security helper (shared by tests/Feature/RecoveryEmail/*). */
+function security(): AccountSecurity
+{
+    return app(AccountSecurity::class);
+}
 
 /** Training helper: passes the Stage 1 orientation through the public interface so the lessons open. */
 function passOrientation(User $member): void
