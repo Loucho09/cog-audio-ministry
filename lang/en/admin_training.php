@@ -1,0 +1,61 @@
+<?php
+
+// Admin "Training progress" page (App\Filament\Pages\TrainingProgress). Read-only.
+return [
+    'nav' => 'Training progress',
+    'lead' => 'How far each member and branch admin is in Basic training. You only see your own branch; super admins see every branch.',
+    'summary' => 'Summary',
+    'boxes' => [
+        'members' => 'Members',
+        'members_hint' => 'In this list',
+        'started' => 'Started',
+        'started_hint' => 'Opened the orientation',
+        'finished' => 'Finished',
+        'finished_hint' => 'Orientation and every lesson',
+        'average' => 'Average progress',
+        'average_hint' => 'Across these members',
+    ],
+    'columns' => [
+        'name' => 'Name',
+        'branch' => 'Branch',
+        'orientation' => 'Orientation',
+        'lessons' => 'Lessons done',
+        'quizzes' => 'Quizzes passed',
+        'last' => 'Last training',
+        'status' => 'Status',
+    ],
+    'status' => [
+        'not_started' => 'Not started',
+        'in_progress' => 'In progress',
+        'finished' => 'Finished',
+    ],
+    'orientation' => [
+        'not_started' => 'Not started',
+        'reading' => ':read of :total read',
+        'passed' => 'Passed, :score%',
+        'passed_on' => 'Passed on :date, best :score%',
+    ],
+    'of' => ':done of :total',
+    'no_branch' => 'No branch',
+    'never' => 'Never',
+    'filters' => [
+        'label' => 'Filters',
+        'branch' => 'Branch',
+        'status' => 'Status',
+    ],
+    'search' => 'Search name',
+    'empty' => 'No members to show',
+    'empty_body' => 'Members appear here once their account is approved. Try another filter if you set one.',
+    'view' => 'View',
+    'close' => 'Close',
+    'detail' => [
+        'heading' => ':name: training',
+        'lesson' => 'Lesson',
+        'practice' => 'Practice best',
+        'quiz' => 'Quiz',
+        'done' => 'Done',
+        'none' => '-',
+        'no_lessons' => 'No lessons are published yet.',
+        'note' => 'Practice scores are self-study on the member\'s phone. Only passing the questions finishes a lesson.',
+    ],
+];

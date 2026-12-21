@@ -139,7 +139,7 @@ class TrainingLessons
      * done = completed_at set (passing the server-scored questions; rows done before slice 1 keep theirs).
      * best_score = the self-study practice score (client-reported); quiz_score / quiz_passed = the server-scored questions.
      *
-     * @return Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, quiz_score: ?int, quiz_passed: bool}>
+     * @return Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, quiz_score: ?int, quiz_passed: bool, quiz_passed_at: ?Carbon}>
      */
     public function progressFor(User $member): Collection
     {
@@ -152,6 +152,7 @@ class TrainingLessons
             'completed_at' => $rows->get($lesson->key)?->completed_at,
             'quiz_score' => $rows->get($lesson->key)?->quiz_score,
             'quiz_passed' => $rows->get($lesson->key)?->quiz_passed_at !== null,
+            'quiz_passed_at' => $rows->get($lesson->key)?->quiz_passed_at,
         ]]);
     }
 
@@ -403,7 +404,7 @@ class TrainingLessons
      *     unlocked: bool,
      *     orientation: array{sections_read: list<string>, read: int, total: int, best_score: ?int, passed: bool, completed_at: ?Carbon},
      *     summary: array{done: int, total: int, quiz_passed: int},
-     *     progress: Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, quiz_score: ?int, quiz_passed: bool, url: ?string, locked: bool}>,
+     *     progress: Collection<string, array{lesson: Lesson, done: bool, best_score: ?int, completed_at: ?Carbon, quiz_score: ?int, quiz_passed: bool, quiz_passed_at: ?Carbon, url: ?string, locked: bool}>,
      *     groups: array{completed: Collection, next: Collection, pending: Collection},
      *     achievements: list<array{key: string, title: string, description: string, earned: bool}>,
      *     achievements_earned: int,

@@ -15,6 +15,7 @@ export default {
         './resources/views/filament/pages/overview.blade.php',
         './resources/views/filament/mobile-nav.blade.php',
         './resources/views/filament/pages/reports.blade.php',
+        './resources/views/filament/pages/training-progress-detail.blade.php',
         './resources/views/components/admin-shell.blade.php',
         './resources/views/components/admin-nav.blade.php',
         './resources/views/components/sign-in-as-banner.blade.php',

@@ -156,9 +156,24 @@ it('shows progress, groups, scores and badges partway through', function () {
         ->assertSee('Done '.now()->translatedFormat('M j, Y'))
         ->assertSee('data-score="mic"', false)
         ->assertSee('40%')
+        ->assertSee('Passed '.now()->translatedFormat('M j, Y')) // orientation passed date
+        ->assertSee('Quiz 100%, passed '.now()->translatedFormat('M j, Y'))
+        ->assertSee('data-quiz-score="feedback"', false)
+        ->assertDontSee('data-quiz-score="mic"', false) // practice only, no quiz yet
         ->assertSee('data-achievement="gain-control" data-earned="true"', false)
         ->assertSee('data-achievement="feedback-fighter" data-earned="false"', false)
         ->assertSee('4 of 8 earned');
+});
+
+it('shows a quiz score without a pass as not passed yet, never with a pass date', function () {
+    passOrientation($this->member);
+    $right = config('training.lesson_quiz.parametric-eq');
+    $this->lessons->submitLessonQuiz($this->member, 'parametric-eq', [0 => $right[0], 1 => 'x']); // 33%, below the pass mark
+
+    $this->actingAs($this->member)->get(route('training.index'))->assertOk()
+        ->assertSee('data-quiz-score="parametric-eq"', false)
+        ->assertSee('Quiz 33%, not passed yet')
+        ->assertDontSee('Quiz 33%, passed');
 });
 
 it('opens the dashboard for admins too, before and after orientation', function (string $role) {

@@ -75,12 +75,28 @@
             <dl class="mt-2 divide-y divide-border text-sm">
                 <div class="flex items-center justify-between gap-3 py-2">
                     <dt class="font-medium text-text">{{ __('training.hub.orientation_quiz') }}</dt>
-                    <dd class="t-label text-muted">{{ $orientation['best_score'] !== null ? $orientation['best_score'].'%' : __('training.hub.no_score') }}</dd>
+                    <dd class="t-label text-right text-muted">
+                        {{ $orientation['best_score'] !== null ? $orientation['best_score'].'%' : __('training.hub.no_score') }}
+                        @if ($orientation['passed'] && $orientation['completed_at'])
+                            <span class="block" data-orientation-passed-on>{{ __('training.hub.passed_on', ['date' => $orientation['completed_at']->translatedFormat('M j, Y')]) }}</span>
+                        @endif
+                    </dd>
                 </div>
                 @foreach ($dash['progress'] as $key => $row)
                     <div class="flex items-center justify-between gap-3 py-2" data-score="{{ $key }}">
                         <dt class="text-text">{{ $row['lesson']->title }}</dt>
-                        <dd class="t-label shrink-0 text-muted">{{ $row['best_score'] > 0 ? $row['best_score'].'%' : __('training.hub.no_score') }}</dd>
+                        <dd class="t-label shrink-0 text-right text-muted">
+                            @if ($row['best_score'] > 0)
+                                {{ $row['best_score'].'%' }}
+                            @elseif ($row['quiz_score'] === null)
+                                {{ __('training.hub.no_score') }}
+                            @endif
+                            @if ($row['quiz_score'] !== null)
+                                <span class="block" data-quiz-score="{{ $key }}">{{ $row['quiz_passed_at']
+                                    ? __('training.hub.quiz_passed_on', ['score' => $row['quiz_score'], 'date' => $row['quiz_passed_at']->translatedFormat('M j, Y')])
+                                    : __('training.hub.quiz_best', ['score' => $row['quiz_score']]) }}</span>
+                            @endif
+                        </dd>
                     </div>
                 @endforeach
             </dl>
