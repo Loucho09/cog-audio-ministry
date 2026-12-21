@@ -48,6 +48,8 @@
                     {{ __('training.hub.start_note') }}
                 @elseif ($dash['stage'] === 'done')
                     {{ __('training.hub.done_note') }}
+                @elseif ($target === null)
+                    {{ __('training.hub.no_lessons') }}
                 @elseif (($target['type'] ?? null) === 'lesson')
                     {{ __('training.hub.next_note', ['title' => $dash['progress'][$target['key']]['lesson']->title]) }}
                 @elseif (($target['type'] ?? null) === 'quiz')
@@ -59,7 +61,7 @@
             <p class="ov-note !mt-1">{{ __('training.hub.steps_note') }}</p>
             @if ($dash['stage'] === 'done')
                 <a href="{{ route('training.simulator') }}" class="ov-btn ov-btn-main mt-3" data-continue-link>{{ __('training.hub.done_button') }}</a>
-            @else
+            @elseif ($target !== null){{-- no lessons open: no button (it would only reload this page) --}}
                 <a href="{{ $dash['continue_url'] }}" class="ov-btn ov-btn-main mt-3" data-continue-link>{{ $fresh ? __('training.hub.start') : __('training.hub.continue') }}</a>
             @endif
         </section>

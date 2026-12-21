@@ -1,7 +1,8 @@
 <?php
 
 // Virtual basic training (brain/Features/virtual-basic-training.md). Lessons live in code: key => minutes.
-// Titles, steps and questions are in lang/en/training.php. Every lesson is a guided lesson (see 'guides').
+// Titles, steps and questions are in lang/en/training.php. Since v2 slice 2, titles, summaries, minutes and questions are
+// seeded into the training_lessons tables and edited in Filament; this file and lang are the seed and the empty-table fallback. Every lesson is a guided lesson (see 'guides').
 return [
     // A score at or above this marks a lesson done. TODO review: confirm with the Audio Head.
     'pass_mark' => 60,
@@ -473,8 +474,9 @@ return [
     // Right option index per question; question text is in lang/en/training.php (orientation.quiz). Never sent to the browser.
     'orientation_quiz' => [0, 1, 1, 0, 2],
 
-    // Right option index per lesson question (lang training.guides.<key>.quiz). Scored by TrainingLessons::submitLessonQuiz.
-    // Never sent to the browser. Keep the order in step with the lang questions.
+    // Right option index per lesson question (lang training.guides.<key>.quiz). Since v2 slice 2 this is only the seed for
+    // the training_quiz_questions table (TrainingContentSeeder) and the fallback while that table is empty; live answers
+    // are edited in Filament. Never sent to the browser. Keep the order in step with the lang questions.
     'lesson_quiz' => [
         'feedback' => [0, 1, 1],
         'gain' => [0, 1, 1],

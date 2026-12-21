@@ -2,7 +2,7 @@
      $place: 'top' (banner slot above the cards) or 'card' (small card slot lower down).
      Not started or in progress: the banner at the top of the page (fresh = NEW + Start training; else progress + Continue training).
      All done: the small card with Open lessons. One action each. --}}
-@if ($training && $place === 'top' && $training['stage'] !== 'done')
+@if ($training && $place === 'top' && $training['stage'] !== 'done' && ! ($training['unlocked'] && $training['summary']['total'] === 0))
     @php $fresh = $training['fresh']; @endphp
     <section aria-labelledby="training-banner-heading" data-training-banner data-enter class="ov-card mh-train">
         <p class="mh-mono mh-caps mh-train-kicker">

@@ -42,6 +42,12 @@ function passLesson(User $member, string $key): void
     app(TrainingLessons::class)->submitLessonQuiz($member, $key, config('training.lesson_quiz')[$key]);
 }
 
+/** A lesson quiz POST body with the current questions version (the guide form sends it as a hidden field). */
+function quizBody(string $key, array $body): array
+{
+    return $body + ['version' => app(TrainingLessons::class)->questionsVersion($key)];
+}
+
 /** Reports helper (shared by tests/Feature/Reports and tests/Feature/Admin/ReportsPageTest). */
 function reportDuty(Branch $branch, DutyStatus $status, ?User $user = null, ?DutyRole $role = null, ?CarbonImmutable $at = null, array $extra = []): DutyAssignment
 {

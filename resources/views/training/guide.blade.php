@@ -10,7 +10,6 @@
 @php
     $g = 'training.guide.';
     $lang = 'training.guides.'.$guide['id'].'.';
-    $quiz = trans($lang.'quiz');
     $total = count($guide['steps']);
 @endphp
 
@@ -82,7 +81,7 @@
         </div>
 
         {{-- After the steps: the practice score (self-study, from this device) and the questions, which the server scores.
-             The answer key stays on the server (config training.lesson_quiz); the page never says which answer was right. --}}
+             Questions come from TrainingLessons::questions (no answer key); the page never says which answer was right. --}}
         <section id="guide-check" class="ov-card" aria-labelledby="guide-check-heading" data-guide-check x-cloak x-show="done"
             x-data="{ done: false, steps: 0 }"
             @guide-done.window="done = true; steps = $event.detail.score"
@@ -117,12 +116,16 @@
                     <button type="submit" class="group ov-btn"><x-loading-label :loading-text="__('training.saving')">{{ __($g.'save_practice') }}</x-loading-label></button>
                 </form>
 
+                @if ($questions === [])
+                    <p class="ov-note mt-6">{{ __($g.'quiz_none') }}</p>
+                @else
                 <form method="POST" action="{{ route('training.quiz', $guide['id']) }}" class="mt-6" data-guide-quiz>
                     @csrf
+                    <input type="hidden" name="version" value="{{ $questionsVersion }}">{{-- questions changed meanwhile: sent back, not scored --}}
                     <h3 class="t-label text-muted">{{ __($g.'quiz_title') }}</h3>
                     <p class="ov-note !mt-2">{{ __($g.'quiz_note', ['mark' => $passMark]) }}</p>
                     <div class="mt-4 space-y-5">
-                        @foreach ($quiz as $q => $question)
+                        @foreach ($questions as $q => $question)
                             <fieldset data-question="{{ $q }}">
                                 <legend class="mb-2 font-medium text-text">{{ $q + 1 }}. {{ $question['q'] }}</legend>
                                 <div class="grid gap-2 sm:grid-cols-3">
@@ -138,6 +141,7 @@
                     </div>
                     <button type="submit" class="group ov-btn ov-btn-main mt-5"><x-loading-label :loading-text="__($g.'quiz_checking')">{{ __($g.'quiz_submit') }}</x-loading-label></button>
                 </form>
+                @endif
             </div>
         </section>
     </div>
