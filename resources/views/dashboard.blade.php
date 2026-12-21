@@ -70,6 +70,7 @@
         @include('partials.member-b.basic-training', ['place' => 'card'])
         @include('partials.member-b.photo-reminder')
         @include('partials.member-b.recovery-reminder')
+        @include('partials.member-b.thanks-received')
 
         @foreach ($news as $card)
             @include('partials.member-b.'.$card, ['width' => $width($card, $news), 'motion' => 'data-enter'])
@@ -78,4 +79,5 @@
         {{-- Every branch's services of the next week, compact (the same card as on My schedule). --}}
         @include('partials.member-b.upcoming-services', ['onHome' => true])
     </div>
+    <x-walkthrough tour="home" />
 </x-app-layout>

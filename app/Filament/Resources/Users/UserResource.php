@@ -14,9 +14,12 @@ use App\Filament\Support\Ring;
 use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\JoinApplication;
+use App\Models\ThankYouNote;
 use App\Models\User;
 use App\Notifications\WelcomeSetPassword;
 use App\Services\AccountSecurity;
+use App\Services\ServingHistory;
+use App\Services\ThankYouNotes;
 use App\Support\PhilippinePhone;
 use App\Support\ProfilePhoto;
 use App\Support\VolunteerPath;
@@ -29,6 +32,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -273,6 +277,38 @@ class UserResource extends Resource
             });
     }
 
+    /** "Say thanks": a thank-you note from the admin to a member of their branch (App\Services\ThankYouNotes, in their Alerts only). */
+    public static function sayThanksAction(): Action
+    {
+        return Action::make('sayThanks')
+            ->label(__('thanks.say_thanks'))
+            ->icon(Heroicon::OutlinedHeart)
+            ->modalHeading(fn (User $record) => __('thanks.say_thanks_to', ['name' => $record->name]))
+            ->modalDescription(fn (User $record) => __('thanks.form_lead', ['name' => $record->name]))
+            ->modalSubmitActionLabel(__('thanks.send'))
+            ->schema([
+                Textarea::make('body')
+                    ->label(__('thanks.body_label'))
+                    ->required()
+                    ->maxLength(ThankYouNote::MAX_LENGTH)
+                    ->rows(4),
+            ])
+            ->visible(fn (?User $record) => $record !== null && Gate::allows('create', [ThankYouNote::class, $record]))
+            ->action(function (User $record, array $data): void {
+                Gate::authorize('create', [ThankYouNote::class, $record]);
+
+                try {
+                    app(ThankYouNotes::class)->send(auth()->user(), $record, (string) $data['body']);
+                } catch (ValidationException $e) {
+                    Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+
+                    return;
+                }
+
+                Notification::make()->success()->title(__('thanks.sent', ['name' => $record->name]))->send();
+            });
+    }
+
     /**
      * Maps AssignRole's validation errors onto the Filament form fields.
      */
@@ -290,6 +326,7 @@ class UserResource extends Resource
             ->components([
                 Group::make([
                     Section::make('Profile')
+                        ->extraAttributes(['data-member-section' => 'profile'])
                         ->description('Their name and the email they sign in with.')
                         ->icon(Heroicon::OutlinedIdentification)
                         ->columns(2)
@@ -303,11 +340,19 @@ class UserResource extends Resource
                                 ->required()
                                 ->maxLength(255)
                                 ->unique(ignoreRecord: true)
+                                // A recovery email (anyone's) cannot become a sign-in email.
+                                ->rule(fn (?User $record) => function (string $attribute, mixed $value, \Closure $fail) use ($record): void {
+                                    $changed = $record === null || mb_strtolower((string) $value) !== mb_strtolower($record->email);
+                                    if ($changed && is_string($value) && app(AccountSecurity::class)->emailIsTaken($value, $record)) {
+                                        $fail(__('security.email_change.taken'));
+                                    }
+                                })
                                 ->prefixIcon(Heroicon::OutlinedEnvelope)
                                 ->helperText(fn () => self::isSuperAdmin() ? null : 'Only the super-admin can change an email.')
                                 ->disabled(fn () => ! self::isSuperAdmin()),
                         ]),
                     Section::make('Access')
+                        ->extraAttributes(['data-member-section' => 'access'])
                         ->description(fn (?User $record) => 'The branch and role decide what this person can see and manage.'
                             .($record?->regularDuties()->exists() ? ' '.__('roster.regulars.removal_hint') : ''))
                         ->icon(Heroicon::OutlinedShieldCheck)
@@ -339,6 +384,7 @@ class UserResource extends Resource
                         ]),
                     RegularDutiesSection::make(),
                     Section::make('Password')
+                        ->extraAttributes(['data-member-section' => 'password'])
                         ->description('How this person gets their first password.')
                         ->icon(Heroicon::OutlinedLockClosed)
                         ->visible(fn (string $operation) => $operation === 'create' && self::isSuperAdmin())
@@ -491,6 +537,8 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            // Served count as one subquery on the already branch-scoped query (App\Services\ServingHistory).
+            ->modifyQueryUsing(fn (Builder $query) => ServingHistory::withServedCount($query))
             // A real table (not Split/Stack) so every column lines up under its header,
             // whatever actions a row has. Less important columns hide on small screens.
             ->columns([
@@ -529,6 +577,13 @@ class UserResource extends Resource
                 StatusLook::pill(TextColumn::make('recovery_email_status'), fn ($state, User $record) => $record->hasVerifiedRecoveryEmail() ? StatusLook::Good : StatusLook::NeedsYou)
                     ->label(__('security.admin.column'))
                     ->state(fn (User $record) => self::recoveryLabel($record))
+                    ->visibleFrom('lg'),
+                TextColumn::make('served_count')
+                    ->label('Served')
+                    ->tooltip('Services served: accepted duties of services that already ended')
+                    ->numeric()
+                    ->extraAttributes(['class' => 'cog-mono'])
+                    ->sortable()
                     ->visibleFrom('lg'),
                 TextColumn::make('phone')
                     ->label(__('settings.contact.heading'))
@@ -597,6 +652,7 @@ class UserResource extends Resource
                     self::clearRecoveryEmailAction(),
                     self::pathStepAction('welcome'),
                     self::pathStepAction('shadow'),
+                    self::sayThanksAction(),
                 ])->tooltip('More actions'),
             ])
             ->toolbarActions([

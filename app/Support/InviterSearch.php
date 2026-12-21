@@ -3,12 +3,15 @@
 namespace App\Support;
 
 use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
 /**
  * "Who invited you?" on the public join form. Only members and branch admins can be picked, and only a short name
- * (first name, last initial, branch) ever leaves the server: no email, phone or Facebook link.
+ * (first name, last initial, branch) ever leaves the server: no email, phone, Facebook link or user id. Each match
+ * carries an encrypted token instead of the id (token / resolve).
  */
 final class InviterSearch
 {
@@ -16,7 +19,7 @@ final class InviterSearch
 
     public const LIMIT = 8;
 
-    /** @return list<array{id: int, label: string}> */
+    /** @return list<array{id: string, label: string}> */
     public static function search(string $query): array
     {
         $query = trim($query);
@@ -33,18 +36,34 @@ final class InviterSearch
             ->orderBy('name')
             ->limit(self::LIMIT)
             ->get(['id', 'name', 'branch_id'])
-            ->map(fn (User $user) => ['id' => (int) $user->id, 'label' => self::label($user)])
+            ->map(fn (User $user) => ['id' => self::token($user), 'label' => self::label($user)])
             ->all();
     }
 
-    /** The id when it is a member who may be picked, else null. */
-    public static function resolve(mixed $id): ?int
+    /** Opaque, tamper-proof stand-in for the user id that the join form sends back. */
+    public static function token(User $user): string
     {
-        if (! is_numeric($id) || (int) $id < 1) {
+        return Crypt::encryptString('inviter:'.$user->id);
+    }
+
+    /** The user id behind a token from search(), when it is a member who may be picked; else null (raw ids too). */
+    public static function resolve(mixed $token): ?int
+    {
+        if (! is_string($token) || $token === '' || strlen($token) > 1000) {
             return null;
         }
 
-        return self::eligible()->whereKey((int) $id)->exists() ? (int) $id : null;
+        try {
+            $plain = Crypt::decryptString($token);
+        } catch (DecryptException) {
+            return null;
+        }
+
+        if (! preg_match('/^inviter:(\d+)$/', $plain, $m) || (int) $m[1] < 1) {
+            return null;
+        }
+
+        return self::eligible()->whereKey((int) $m[1])->exists() ? (int) $m[1] : null;
     }
 
     public static function label(User $user): string

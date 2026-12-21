@@ -7,12 +7,13 @@ use App\Models\DutyAssignment;
 use App\Notifications\DutyReminder;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Notifications\DatabaseNotification;
 use Throwable;
 
 /** Sends the "tomorrow" and "soon" reminders for accepted member duties. Safe to run often and overlapped. */
 class DutyReminderService
 {
-    /** Rows that failed in the last run() (already reported and released for retry). */
+    /** Rows that failed in the last run() (already reported; released for retry unless the notice reached Alerts). */
     public int $failures = 0;
 
     /** @return int number of reminders sent */
@@ -44,6 +45,7 @@ class DutyReminderService
             foreach ($assignments as $assignment) {
                 $previousDay = $assignment->reminded_day_at;
                 $claimed = false;
+                $reminder = null;
 
                 try {
                     // Claim the row first (re-checking the rules) so an overlapping run cannot send twice.
@@ -58,14 +60,21 @@ class DutyReminderService
                         continue;
                     }
 
-                    $assignment->user->notify(new DutyReminder($assignment, $kind));
+                    $reminder = new DutyReminder($assignment, $kind);
+
+                    // An earlier run saved this notice but then failed (e.g. on mail): the member has it already.
+                    if ($this->inAlerts($reminder)) {
+                        continue;
+                    }
+
+                    $assignment->user->notify($reminder);
                     $sent++;
                 } catch (Throwable $e) {
                     $this->failures++;
                     report($e);
 
-                    if ($claimed) {
-                        // Release the claim so the next run retries this row.
+                    if ($claimed && ($reminder === null || ! $this->inAlerts($reminder))) {
+                        // Release the claim so the next run retries this row; keep it if the notice was saved, so it is sent once.
                         $release = [$column => null];
                         if ($kind === DutyReminder::SOON) {
                             $release['reminded_day_at'] = $previousDay;
@@ -77,5 +86,10 @@ class DutyReminderService
         });
 
         return $sent;
+    }
+
+    private function inAlerts(DutyReminder $reminder): bool
+    {
+        return DatabaseNotification::query()->whereKey($reminder->id)->exists();
     }
 }

@@ -14,6 +14,9 @@ return [
     'rules' => 'At least :min characters, with letters and numbers.',
     'rules_example' => 'Example: Marilag2026sound',
 
+    // Homepage header "Log in" button, PC and phone (components/immersive/layout.blade.php).
+    'log_in' => 'Log in',
+
     // Login page (immersive design, resources/views/auth/login.blade.php).
     'login' => [
         'members_area' => 'Members area',

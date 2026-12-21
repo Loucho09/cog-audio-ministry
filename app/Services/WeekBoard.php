@@ -21,6 +21,7 @@ use App\Support\Seat;
 use App\Support\WeekView;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -90,6 +91,20 @@ class WeekBoard
         $cards = $seats->groupBy(fn (Seat $seat) => $seat->event->id)
             ->map(fn (Collection $group) => ['event' => $group->first()->event, 'seats' => $group->values()])
             ->values();
+
+        // Events with no duty spots have no seats, but still belong on the board (to see, edit or delete them).
+        $spotless = Event::query()->where('branch_id', $branch->id)
+            ->where('starts_at', '>=', $monday)->where('starts_at', '<', $monday->addWeek())
+            ->whereDoesntHave('dutySlots')
+            ->get()
+            ->map(fn (Event $event) => ['event' => $event, 'seats' => collect()]);
+
+        if ($spotless->isNotEmpty()) {
+            $cards = $cards->concat($spotless)->sortBy(fn (array $card) => $card['event']->starts_at)->values();
+        }
+
+        // The edit sheet is filled from each event's spots.
+        EloquentCollection::make($cards->pluck('event'))->loadMissing('dutySlots:id,event_id,duty_role_id,quantity');
 
         $covers = DutySwap::query()->visibleTo($admin)->where('branch_id', $branch->id)->live()
             ->where('status', SwapStatus::Claimed->value)

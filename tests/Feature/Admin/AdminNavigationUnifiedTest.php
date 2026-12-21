@@ -131,7 +131,7 @@ it('offers a branch admin only what they may create in Add, always with Scan gea
     expect(BranchResource::canCreate())->toBeFalse()
         ->and(addItems($html))->toContain('add:event|Event')->toContain('add:announcement|Announcement')->toContain('add:scan|Scan gear')
         ->not->toContain('add:branch|Branch')
-        ->and($html)->toContain('href="'.EventResource::getUrl('create').'" data-add-item="event"')
+        ->and($html)->toContain('href="'.e(EventResource::addUrl()).'" data-add-item="event"')
         ->toContain('href="'.AnnouncementResource::getUrl('create').'" data-add-item="announcement"')
         ->toContain('href="'.route('equipment.scanner').'" data-add-item="scan"');
 

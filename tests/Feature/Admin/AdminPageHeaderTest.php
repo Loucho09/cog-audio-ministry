@@ -99,6 +99,7 @@ it('prints one number, one branch line and one title on every list page', functi
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->toContain('data-page-kicker>ALL BRANCHES<')->not->toContain('ADMIN · ');
 })->with(fn () => collect(glob(__DIR__.'/../../../app/Filament/Resources/*/Pages/List*.php'))
+    ->reject(fn (string $file) => str_contains($file, '/Events/')) // events live on the week board now (the list page redirects)
     ->mapWithKeys(function (string $file) {
         $resource = basename(dirname($file, 2));
         $class = "App\\Filament\\Resources\\{$resource}\\Pages\\".basename($file, '.php');

@@ -3,6 +3,7 @@
 use App\Models\Branch;
 use App\Models\JoinApplication;
 use App\Models\User;
+use App\Support\InviterSearch;
 use App\Support\Referral;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Notification;
@@ -29,7 +30,9 @@ function pickerJoin(array $o = []): array
 it('finds members by name and shows only a short name and branch', function () {
     $json = $this->getJson(route('join.inviters', ['q' => 'ros']))->assertOk()->json();
 
-    expect($json['results'])->toBe([['id' => $this->ross->id, 'label' => 'Ross R. · Dasma']])
+    expect($json['results'])->toHaveCount(1)
+        ->and($json['results'][0]['label'])->toBe('Ross R. · Dasma')
+        ->and(InviterSearch::resolve($json['results'][0]['id']))->toBe($this->ross->id)
         ->and(json_encode($json))->not->toContain('ross@example.com')->not->toContain('09170000000');
 });
 
@@ -41,7 +44,7 @@ it('needs at least 2 letters and never lists super-admins', function () {
 });
 
 it('credits the picked member', function () {
-    $this->post('/join', pickerJoin(['inviter_id' => $this->ross->id]))->assertRedirect(route('join.thanks'));
+    $this->post('/join', pickerJoin(['inviter_id' => InviterSearch::token($this->ross)]))->assertRedirect(route('join.thanks'));
 
     expect(JoinApplication::sole()->referred_by_user_id)->toBe($this->ross->id);
 });
@@ -49,7 +52,7 @@ it('credits the picked member', function () {
 it('stays optional and ignores someone who cannot be picked', function () {
     $boss = User::factory()->superAdmin()->create();
 
-    $this->post('/join', pickerJoin(['inviter_id' => $boss->id]))->assertSessionHasNoErrors()->assertRedirect(route('join.thanks'));
+    $this->post('/join', pickerJoin(['inviter_id' => InviterSearch::token($boss)]))->assertSessionHasNoErrors()->assertRedirect(route('join.thanks'));
 
     expect(JoinApplication::sole()->referred_by_user_id)->toBeNull();
 });
@@ -57,7 +60,7 @@ it('stays optional and ignores someone who cannot be picked', function () {
 it('lets an invite link win over the picker', function () {
     $other = User::factory()->member($this->branch)->create();
 
-    $this->post('/join', pickerJoin(['ref' => Referral::codeFor($other), 'inviter_id' => $this->ross->id]));
+    $this->post('/join', pickerJoin(['ref' => Referral::codeFor($other), 'inviter_id' => InviterSearch::token($this->ross)]));
 
     expect(JoinApplication::sole()->referred_by_user_id)->toBe($other->id);
 });
@@ -74,4 +77,27 @@ it('remembers an invite link on the device for 30 days', function () {
     }
 
     expect($node->isSuccessful())->toBeTrue($node->getOutput().$node->getErrorOutput());
+});
+
+it('never sends a user id to the browser, and ignores a raw or tampered id', function () {
+    $json = $this->getJson(route('join.inviters', ['q' => 'ros']))->assertOk()->json();
+    $token = $json['results'][0]['id'];
+
+    expect($token)->toBeString()->not->toBe((string) $this->ross->id);
+
+    $this->post('/join', pickerJoin(['inviter_id' => (string) $this->ross->id]))->assertSessionHasNoErrors();
+    $this->post('/join', pickerJoin(['email' => 'two@example.com', 'inviter_id' => strrev($token)]))->assertSessionHasNoErrors();
+    $this->post('/join', pickerJoin(['email' => 'three@example.com', 'inviter_id' => $token]))->assertSessionHasNoErrors();
+
+    expect(JoinApplication::where('email', 'juan@example.com')->value('referred_by_user_id'))->toBeNull()
+        ->and(JoinApplication::where('email', 'two@example.com')->value('referred_by_user_id'))->toBeNull()
+        ->and(JoinApplication::where('email', 'three@example.com')->value('referred_by_user_id'))->toBe($this->ross->id);
+});
+
+it('allows 10 name searches a minute from one visitor', function () {
+    foreach (range(1, 10) as $i) {
+        $this->getJson(route('join.inviters', ['q' => 'ros']))->assertOk();
+    }
+
+    $this->getJson(route('join.inviters', ['q' => 'ros']))->assertStatus(429);
 });

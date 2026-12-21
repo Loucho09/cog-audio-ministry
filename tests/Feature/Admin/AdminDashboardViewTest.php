@@ -72,7 +72,7 @@ test('empty states and links render for a quiet branch', function () {
         ->assertSee('Nothing needs you right now')
         ->assertSee('No services this week.')
         ->assertSee('Nothing has happened yet.')
-        ->assertSee('/admin/events/create', false)
+        ->assertSee('/roster?add=1', false)
         ->assertSee('/admin/join-applications', false)
         ->assertSee('/admin/duty-swaps', false);
 });

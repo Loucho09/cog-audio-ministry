@@ -41,6 +41,12 @@
                 url.searchParams.delete('cog_app_version');
                 history.replaceState(history.state, '', url.pathname + url.search + url.hash);
             }
+            // Android 0.3 and older never send their version. They open the site from our own app (referrer
+            // android-app://<package>, never the Google app's or the phone's browser), so count them as build 3.
+            var ownApp = @js('android-app://'.config('ministry.android.package'));
+            if (given === null && !sessionStorage.getItem('cog-app-version') && (document.referrer === ownApp || document.referrer.indexOf(ownApp + '/') === 0)) {
+                sessionStorage.setItem('cog-app-version', '3');
+            }
             var kept = sessionStorage.getItem('cog-app-version');
             return kept ? { platform: 'android', version: kept } : null;
         } catch (e) { return null; }

@@ -7,12 +7,26 @@
     @csrf
 </form>
 
+@if (filled($user->pending_email))
+    <form id="cancel-email-change" method="post" action="{{ route('profile.email.cancel') }}" data-submit-guard>
+        @csrf
+        @method('delete')
+    </form>
+@endif
+
 <form method="post" action="{{ route('profile.update') }}" class="ac-form" data-submit-guard>
     @csrf
     @method('patch')
 
     <x-account-field id="name" name="name" :label="__('Name')" :value="old('name', $user->name)" :messages="$errors->get('name')" required autocomplete="name" />
     <x-account-field id="email" name="email" type="email" :label="__('Email')" :value="old('email', $user->email)" :messages="$errors->get('email')" required autocomplete="username" />
+
+    @if (filled($user->pending_email))
+        <div class="ac-unverified" data-email-pending>
+            <p>{{ __('security.email_change.pending', ['email' => \App\Support\MaskedEmail::mask($user->pending_email)]) }}</p>
+            <button form="cancel-email-change" class="group ov-link"><x-loading-label :loading-text="__('Cancelling…')">{{ __('security.email_change.cancel') }}</x-loading-label></button>
+        </div>
+    @endif
 
     @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
         <div class="ac-unverified">

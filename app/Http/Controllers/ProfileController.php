@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateNotificationPreferencesRequest;
+use App\Models\User;
+use App\Services\AccountSecurity;
 use App\Support\ProfilePhoto;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProfileController extends Controller
 {
@@ -24,19 +28,50 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Update the user's profile information. The name saves at once; a new email only becomes
+     * the sign-in email after its confirm link is opened (AccountSecurity::requestEmailChange).
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, AccountSecurity $security): RedirectResponse
     {
-        $request->user()->fill($request->safe()->only(['name', 'email']));
+        $user = $request->user();
+        $user->fill($request->safe()->only(['name']))->save();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $email = (string) $request->validated('email');
+        if (mb_strtolower($email) === mb_strtolower($user->email)) {
+            return Redirect::route('profile.edit')->with('status', 'profile-updated');
         }
 
-        $request->user()->save();
+        try {
+            $security->requestEmailChange($user, $email);
+        } catch (ThrottleRequestsException $e) {
+            $seconds = (int) ($e->getHeaders()['Retry-After'] ?? 60);
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+            return Redirect::route('profile.edit')->withInput()->withErrors([
+                'email' => __('security.email_change.throttled', ['minutes' => max(1, (int) ceil($seconds / 60))]),
+            ]);
+        }
+
+        return Redirect::route('profile.edit')->with('status', 'email-change-sent');
+    }
+
+    /** Signed link from the new address. Only the account it was made for may use it. */
+    public function confirmEmail(Request $request, AccountSecurity $security, User $user, string $hash): Response
+    {
+        abort_unless($request->user()->is($user), 403);
+
+        $ok = $security->confirmEmailChange($user, $hash);
+
+        return response()->view('security.email-confirmed', [
+            'ok' => $ok,
+            'email' => $ok ? $user->email : null,
+        ], $ok ? 200 : 410);
+    }
+
+    public function cancelEmailChange(Request $request, AccountSecurity $security): RedirectResponse
+    {
+        $security->cancelEmailChange($request->user());
+
+        return Redirect::route('profile.edit')->with('status', 'email-change-cancelled');
     }
 
     /**

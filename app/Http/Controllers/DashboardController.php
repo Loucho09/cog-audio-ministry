@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Services\AdminHome;
 use App\Services\DutyRosterService;
 use App\Services\DutySwapService;
+use App\Services\ServingHistory;
+use App\Services\ThankYouNotes;
 use App\Services\TrainingCertificates;
 use App\Services\TrainingLessons;
 use App\Services\TrainingRecordService;
@@ -29,7 +31,7 @@ class DashboardController extends Controller
     /** The member pages in the menu, in menu order (route member.page). */
     public const PAGES = ['duties', 'days-off', 'training', 'announcements', 'invite', 'branch', 'me'];
 
-    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private TrainingLessons $lessons, private TrainingCertificates $certificates) {}
+    public function __construct(private DutyRosterService $roster, private TrainingRecordService $training, private MemberHome $home, private DutySwapService $swaps, private AdminHome $adminHome, private ThankYouNotes $thanks, private ServingHistory $history, private TrainingLessons $lessons, private TrainingCertificates $certificates) {}
 
     public function __invoke(Request $request): View
     {
@@ -48,7 +50,7 @@ class DashboardController extends Controller
         // A revoked certificate hides the member-home certificate link (the training hub still explains it).
         $revoked = $training !== null && (bool) $this->certificates->certificateFor($user)?->isRevoked();
 
-        return view('dashboard', ['training' => $training, 'certificateRevoked' => $revoked] + $this->memberData($user, $now, $greeting));
+        return view('dashboard', ['training' => $training, 'certificateRevoked' => $revoked] + $this->memberData($user, $now, $greeting) + ['thanksReceived' => $this->thanks->received($user)]);
     }
 
     /**
@@ -69,7 +71,16 @@ class DashboardController extends Controller
 
         $now = now()->toImmutable()->setTimezone(config('app.timezone'));
 
-        return view('member.page', ['page' => $page] + $this->memberData($user, $now, AdminHome::greeting($now)));
+        // Thank-you notes (App\Services\ThankYouNotes): who to thank on My schedule, the Thanks wall on My branch.
+        $thanks = match ($page) {
+            // My serving history (App\Services\ServingHistory): totals and the services served, 10 more per "Show more" (?served=2).
+            'duties' => ['thanksTeammates' => $this->thanks->teammates($user), 'servedTotals' => $this->history->totals($user),
+                'served' => $this->history->history($user, $request->integer('served', 1))],
+            'branch' => ['thanksWall' => $this->thanks->wall($user)],
+            default => [],
+        };
+
+        return view('member.page', ['page' => $page] + $thanks + $this->memberData($user, $now, AdminHome::greeting($now)));
     }
 
     /** Everything the member home and the member pages show. */

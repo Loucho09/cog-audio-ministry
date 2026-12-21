@@ -57,7 +57,7 @@ it('maps status colours: blue good, dark ink needs action, grey neutral, red pro
 it('draws the one admin nav on every admin page: brand text, page kicker, homepage link, bottom bar, no rail, no Filament top bar', function () {
     $branch = Branch::factory()->create(['name' => 'Alpha Branch']);
 
-    $html = $this->actingAs(User::factory()->branchAdmin($branch)->create())->get('/admin/events')
+    $html = $this->actingAs(User::factory()->branchAdmin($branch)->create())->get('/admin/announcements')
         ->assertOk()
         ->assertSee('data-admin-brand', false)
         ->assertSee('data-page-kicker', false)
@@ -75,7 +75,7 @@ it('draws the one admin nav on every admin page: brand text, page kicker, homepa
 // Filament builds the menu once per app instance, so each role gets its own test (one request each).
 function moreSheet(User $user): string
 {
-    return str(test()->actingAs($user)->get('/admin/events')->assertOk()->getContent())
+    return str(test()->actingAs($user)->get('/admin/announcements')->assertOk()->getContent())
         ->after('id="admin-more"')->toString();
 }
 

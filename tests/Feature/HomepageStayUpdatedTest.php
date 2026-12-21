@@ -13,7 +13,7 @@ it('shows the Facebook link and hides Messenger when its URL is empty', function
         ->assertOk()
         ->assertSee('id="contact"', false)
         ->assertSee('Follow us for service updates and ministry news')
-        ->assertSee('Follow us on Facebook')
+        ->assertSee('aria-label="example on Facebook (opens in a new tab)">example</a>', false)
         ->assertSee('https://www.facebook.com/example', false)
         ->assertDontSee('Message us on Messenger');
 
@@ -40,4 +40,11 @@ it('hides the links but keeps the contact section when both URLs are empty', fun
         ->assertSee('Address: coming soon')
         ->assertDontSee('Follow us on Facebook')
         ->assertDontSee('Message us on Messenger');
+});
+
+it('names the brand link with its visible text, Dasmariñas included, on the homepage and login', function () {
+    config(['ministry.name' => 'COG Audio Ministry', 'ministry.subheader' => 'Dasmariñas']);
+
+    $this->get('/')->assertOk()->assertSee('class="imm-brand" href="#top" aria-label="COG Audio Ministry Dasmariñas home"', false);
+    $this->get('/login')->assertOk()->assertSee('aria-label="COG Audio Ministry Dasmariñas home"', false);
 });

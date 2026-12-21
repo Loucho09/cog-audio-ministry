@@ -13,6 +13,7 @@
     --rx-muted: #5b6474;
     --rx-accent: #0284c7;
     --rx-accent-text: #0369a1;
+    --rx-accent-ink: #075985; /* 10px date tile day: 5.6:1 on the tile (0369a1 was 4.4:1) */
     --rx-line: rgba(15, 23, 42, 0.14);
     --rx-panel: rgba(243, 245, 248, 0.78);
     --rx-panel-b: rgba(15, 23, 42, 0.1);
@@ -35,6 +36,7 @@
     --rx-muted: #9aa3b2;
     --rx-accent: #38bdf8;
     --rx-accent-text: #38bdf8;
+    --rx-accent-ink: #38bdf8; /* 6.2:1 on the tile */
     --rx-line: rgba(226, 232, 240, 0.14);
     --rx-panel: rgba(17, 26, 46, 0.62);
     --rx-panel-b: rgba(226, 232, 240, 0.1);
@@ -528,12 +530,12 @@
 .roster-ui .rx-dtile small {
     font: 500 10px var(--rx-mono);
     letter-spacing: 0.12em;
-    color: var(--rx-muted);
+    color: var(--rx-body); /* 10px text: muted 5b6474 was 4.4:1 on the tile */
     text-transform: uppercase;
 }
 
 .roster-ui .rx-dtile small:first-child {
-    color: var(--rx-accent-text);
+    color: var(--rx-accent-ink);
 }
 
 .roster-ui .rx-dtile b {
@@ -855,7 +857,64 @@
 
 .roster-ui .rx-ev-foot {
     display: flex;
+    gap: 8px;
     padding: 12px 16px 16px;
+}
+
+/* Edit (before it starts): sits at the end of the card's foot. */
+.roster-ui .rx-ev-edit {
+    margin-left: auto;
+    gap: 6px;
+}
+
+.roster-ui .rx-ev-note {
+    margin: 0 16px 16px;
+    font-size: 13px;
+    color: var(--rx-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Edit sheet: the "Delete event" link and its two-tap check. */
+.roster-ui .rx-del {
+    padding-top: 4px;
+}
+
+.roster-ui .rx-del .rx-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.roster-ui .rx-del .rx-flash {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Month sheet: "Tell the regulars" as one big tap row. */
+.roster-ui .rx-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 14px;
+    border: 1px solid var(--rx-line);
+    border-radius: 16px;
+    background: var(--rx-chip);
+    cursor: pointer;
+}
+
+.roster-ui .rx-check input[type='checkbox'] {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--rx-accent);
+}
+
+/* Length pills: hours, then whole days on their own row. */
+.roster-ui .rx-lenrow .rx-seg2.is-days {
+    margin-left: auto;
 }
 
 .roster-ui .rx-pickme {
@@ -2569,8 +2628,13 @@
     }
 
     .roster-ui .rx-pickme {
+        flex: 1;
         width: 100%;
         justify-content: center;
+        min-height: 44px;
+    }
+
+    .roster-ui .rx-ev-edit {
         min-height: 44px;
     }
 
@@ -2756,6 +2820,11 @@
 
     .roster-ui .rx-lenrow .rx-seg2 button {
         padding: 6px 4px;
+    }
+
+    .roster-ui .rx-lenrow .rx-seg2.is-days {
+        margin-left: 0;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 

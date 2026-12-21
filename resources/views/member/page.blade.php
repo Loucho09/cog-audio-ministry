@@ -6,13 +6,13 @@
 
 <x-app-layout :title="__('member_pages.'.$page.'.title')">
     <div class="ov mh" data-member-page="{{ $page }}">
-        <header data-enter class="cog-head">
+        <div data-enter class="cog-head">
             <div class="cog-head-main">
                 <p class="cog-page-kicker mh-caps">{{ __('member_pages.kicker') }}</p>
                 <h1 class="cog-head-title">{{ __('member_pages.'.$page.'.title') }}</h1>
                 <p class="cog-head-sub">{{ __('member_pages.'.$page.'.lead') }}</p>
             </div>
-        </header>
+        </div>
 
         @if (session('status'))
             <x-account-flash>{{ session('status') }}</x-account-flash>
@@ -28,7 +28,9 @@
             @case('duties')
                 @include('partials.member-b.numbers')
                 @include('partials.member-b.duties')
+                @include('partials.member-b.thanks-teammates')
                 @include('partials.member-b.upcoming-services')
+                @include('partials.member-b.served-history')
                 @break
             @case('days-off')
                 @include('partials.member-b.availability')
@@ -44,6 +46,7 @@
                 @break
             @case('branch')
                 @include('partials.member-b.branch')
+                @include('partials.member-b.thanks-wall')
                 @break
             @default
                 @include('partials.member-b.shortcuts')
