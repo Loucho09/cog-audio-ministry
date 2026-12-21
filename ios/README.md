@@ -33,7 +33,8 @@ There is no Mac here. GitHub's Mac builds it: `.github/workflows/ios.yml` runs o
 - `COGAudio/Duty/AlarmTimes.swift`: the time rules, Foundation only.
 - `COGAudio/Duty/Pairing.swift`: the connect secret and `cogaudio://` links.
 - `COGAudio/Duty/PhoneAlarm.swift`: AlarmKit.
+- `COGAudio/Music/MusicPicker.swift`: "From my Music" on the mixer page: the `cogMusic` message handler, the music list, the .m4a copy and the `cogsong://` addresses. Rules (Foundation only, unit-tested) in `COGAudio/Music/MusicPick.swift` (`brain/Features/mixer-song-sources.md`).
 - `COGAudio/en.lproj`, `COGAudio/fil.lproj`: English and Tagalog words (Tagalog: TODO owner check).
 - `COGAudio/AlarmProof.swift`: empty, left from slice 1; can be deleted.
-- `COGAudioTests/`: unit tests of the time rules and the connect secret.
+- `COGAudioTests/`: unit tests of the time rules, the connect secret, the arrival answers and the music pick rules.
 - `COGAudioUITests/`: site opens on login; the alarm screen sets a test alarm.

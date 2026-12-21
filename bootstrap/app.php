@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SharedSongController;
 use App\Http\Middleware\BlockWhileSignedInAs;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\ForwardOldAddress;
@@ -16,6 +17,7 @@ use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
@@ -73,4 +75,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('app/*', 'api/*') || $request->expectsJson(),
         );
+
+        // A shared song bigger than the server takes fails before any route: the share fallback still sends the member to the mixer.
+        $exceptions->render(fn (PostTooLargeException $e, Request $request) => $request->is('training/simulator/share') ? SharedSongController::backToMixer() : null);
     })->create();

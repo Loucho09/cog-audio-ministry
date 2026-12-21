@@ -9,6 +9,7 @@ Opens the site in the phone's Chrome without an address bar, and rings the duty 
 - `duty/Site`: the only class that talks to the site. `duty/PhoneStore`: what the phone remembers. `duty/PhoneAlarm`: sets the alarm.
 - `alarm/`: what happens when the alarm goes off: ask the site, ring, Stop, Snooze.
 - `screen/`: the app icon (site), links into the app, the alarm screen.
+- "Share to COG Audio" for songs (mixer simulator): the `SEND` intent-filter and share target on `SiteActivity` in `AndroidManifest.xml`; the share JSON is made in `app/build.gradle.kts` (`site()`). The site's service worker keeps the song (`brain/Features/mixer-song-sources.md`).
 - Texts: `res/values` (English) and `res/values-fil` (Tagalog; Android treats "fil" and "tl" as the same).
 
 ## Build

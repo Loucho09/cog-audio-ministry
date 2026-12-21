@@ -23,6 +23,6 @@
             </div>
         </header>
 
-        @include('training.simulator.mixer', ['song' => true])
+        @include('training.simulator.mixer', ['song' => true, 'shareAgain' => $shareAgain])
     </div>
 </x-app-layout>
