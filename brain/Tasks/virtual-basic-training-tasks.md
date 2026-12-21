@@ -19,7 +19,7 @@ The first plan (7 tasks, 2026-12-21) is replaced by the slices below.
 ## v2 slices (branch `feature/training-v2`, cut from `feature/virtual-basic-training`; plan approved 2026-12-21)
 Spec: [[virtual-basic-training]] (V2 section). Split: [[training-v1-v2-split]].
 - [x] 1. Server-side lesson quiz scoring. `TrainingLessons::submitLessonQuiz`, `LessonQuizResult`, answer key in `config/training.php` (`lesson_quiz`), route `training.quiz`, `SubmitLessonQuizRequest`. Passing sets `completed_at`. Migration `2026_12_21_120000` (quiz_score, quiz_passed_at) added, not yet run on the owner's local DB; run it there (after a backup) and on live. Committed next.
-- [ ] 2. Content in the database + Filament editor (lesson text, quiz questions, order, publish). Mixer step definitions stay in code.
+- [x] 2. Done 2026-12-21: content in the database + super-admin Filament editor. Details in [[virtual-basic-training]] (V2). Mixer step definitions stay in code. Owner check: open `/admin/training-lessons` as super-admin and try an edit (repeater, right-answer labels, publish toggle, drag order, light/dark, phone). Migration `2026_12_21_130000` to run locally and live.
 - [ ] 3. Progress views: member page, and branch/ministry view in Filament, branch-scoped.
 - [ ] 4. Certificates with verification code and public verify page. Branch admin confirms the practical test in Filament. Attempt cooldown on quizzes. The certificate must not claim the simulator proved anything.
 - Later (after Audio Head content): lighting, setup, live sound, vocals.
