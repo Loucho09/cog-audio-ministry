@@ -1,0 +1,224 @@
+<?php
+
+// Practice songs (brain/Features/practice-songs.md): admins upload them in /admin, every signed-in account plays them in the mixer.
+
+use App\Filament\Resources\PracticeSongs\Pages\CreatePracticeSong;
+use App\Filament\Resources\PracticeSongs\Pages\EditPracticeSong;
+use App\Filament\Resources\PracticeSongs\Pages\ListPracticeSongs;
+use App\Models\Branch;
+use App\Models\PracticeSong;
+use App\Models\User;
+use App\Support\PhotoDisk;
+use Filament\Actions\DeleteAction;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
+use Tests\Support\FakeBucket;
+
+beforeEach(function () {
+    $this->withoutVite();
+    Storage::fake(PhotoDisk::name());
+    Filament::setCurrentPanel('admin');
+    $this->branchA = Branch::factory()->create();
+    $this->branchB = Branch::factory()->create();
+    $this->admin = User::factory()->branchAdmin($this->branchA)->create();
+    $this->member = User::factory()->member($this->branchA)->create();
+});
+
+function mp3(string $name = 'song.mp3', int $kb = 200): UploadedFile
+{
+    return UploadedFile::fake()->create($name, $kb, 'audio/mpeg');
+}
+
+/** A song with one stored file per channel, as the admin form leaves it. */
+function practiceSong(?Branch $branch, array $channels = ['track'], ?User $by = null): PracticeSong
+{
+    $song = PracticeSong::create(['title' => 'Song '.fake()->unique()->word(), 'branch_id' => $branch?->id, 'uploaded_by' => $by?->id]);
+    foreach ($channels as $i => $channel) {
+        $path = "practice-songs/{$song->id}/".Str::random(40).'.mp3';
+        PhotoDisk::get()->put($path, 'ID3 fake audio '.$channel);
+        $song->tracks()->create(['channel' => $channel, 'path' => $path, 'original_name' => $channel.'.mp3', 'size' => 16, 'mime' => 'audio/mpeg', 'sort' => $i + 1]);
+    }
+
+    return $song;
+}
+
+function createSong(array $tracks, string $title = 'Amazing Grace')
+{
+    $undo = Repeater::fake();
+    $page = Livewire::test(CreatePracticeSong::class)
+        ->fillForm(['title' => $title, 'artist' => 'Choir', 'tracks' => $tracks])
+        ->call('create');
+    $undo();
+
+    return $page;
+}
+
+it('lets super-admin and branch-admin open the list and add a song with tracks', function (string $role) {
+    $user = $role === 'super-admin' ? User::factory()->superAdmin()->create() : $this->admin;
+    $this->actingAs($user);
+
+    $this->get('/admin/practice-songs')->assertOk()->assertSee('Practice songs');
+    $this->get('/admin/practice-songs/create')->assertOk()->assertSee('One full song: put it on Track. Separate instruments: one file per channel.');
+
+    createSong([
+        ['path' => [mp3('lead.mp3')], 'channel' => 'vox1'],
+        ['path' => [UploadedFile::fake()->create('band.m4a', 300, 'audio/mp4')], 'channel' => 'track'],
+    ])->assertHasNoFormErrors();
+
+    $song = PracticeSong::with('tracks')->where('title', 'Amazing Grace')->firstOrFail();
+    expect($song->uploaded_by)->toBe($user->id)
+        ->and($song->branch_id)->toBe($user->branch_id)
+        ->and($song->tracks->pluck('channel')->all())->toBe(['vox1', 'track'])
+        ->and($song->tracks->pluck('original_name')->all())->toBe(['lead.mp3', 'band.m4a'])
+        ->and($song->tracks->pluck('mime')->all())->toBe(['audio/mpeg', 'audio/mp4'])
+        ->and($song->tracks[0]->size)->toBe(200 * 1024);
+    foreach ($song->tracks as $track) {
+        expect($track->path)->toMatch('#^practice-songs/'.$song->id.'/[A-Za-z0-9]{40}\.(mp3|m4a)$#');
+        Storage::disk(PhotoDisk::name())->assertExists($track->path);
+    }
+
+    Livewire::test(ListPracticeSongs::class)->assertCanSeeTableRecords([$song]);
+})->with(['super-admin', 'branch-admin']);
+
+it('starts a new song with one file on Track', function () {
+    $this->actingAs($this->admin);
+
+    $state = Livewire::test(CreatePracticeSong::class)->instance()->form->getRawState();
+    expect(array_column($state['tracks'], 'channel'))->toBe(['track']);
+});
+
+it('keeps members out of the admin pages', function () {
+    $this->actingAs($this->member);
+
+    $this->get('/admin/practice-songs')->assertRedirect(route('dashboard'));
+    expect($this->member->can('viewAny', PracticeSong::class))->toBeFalse()
+        ->and($this->member->can('create', PracticeSong::class))->toBeFalse();
+    Livewire::test(CreatePracticeSong::class)->assertForbidden();
+});
+
+it('lets a branch-admin change their own branch songs only', function () {
+    $own = practiceSong($this->branchA);
+    $mine = practiceSong($this->branchB, by: $this->admin);
+    $other = practiceSong($this->branchB);
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListPracticeSongs::class)->assertCanSeeTableRecords([$own, $mine, $other]); // shared with every branch
+    $this->get("/admin/practice-songs/{$other->id}/edit")->assertForbidden();
+    expect($this->admin->can('delete', $other))->toBeFalse()
+        ->and($this->admin->can('update', $mine))->toBeTrue()
+        ->and(User::factory()->superAdmin()->create()->can('delete', $other))->toBeTrue();
+
+    Livewire::test(EditPracticeSong::class, ['record' => $own->id])
+        ->fillForm(['title' => 'Renamed'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+    expect($own->fresh()->title)->toBe('Renamed')
+        ->and($own->tracks()->count())->toBe(1); // the unchanged file stays
+    Storage::disk(PhotoDisk::name())->assertExists($own->tracks()->first()->path);
+});
+
+it('rejects the wrong file type, files over 25 MB, a channel used twice and more than 16 files', function (array $tracks, string $error) {
+    // Livewire's own upload cap is raised to the same 25 MB (AppServiceProvider); lift it here so the field's own rule is what refuses.
+    expect(config('livewire.temporary_file_upload.rules'))->toBe(['required', 'file', 'max:25600']);
+    config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:40000']]);
+    $this->actingAs($this->admin);
+
+    createSong($tracks)->assertHasFormErrors([$error]);
+    expect(PracticeSong::count())->toBe(0)
+        ->and(Storage::disk(PhotoDisk::name())->allFiles())->toBe([]);
+})->with([
+    'wrong type' => fn () => [[['path' => [UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')], 'channel' => 'track']], 'tracks.0.path'],
+    'too big' => fn () => [[['path' => [mp3('huge.mp3', 25 * 1024 + 1)], 'channel' => 'track']], 'tracks.0.path'],
+    'channel twice' => fn () => [[['path' => [mp3()], 'channel' => 'kick'], ['path' => [mp3()], 'channel' => 'kick']], 'tracks.0.channel'],
+    'unknown channel' => fn () => [[['path' => [mp3()], 'channel' => 'drums']], 'tracks.0.channel'],
+    'over 16' => fn () => [array_map(fn ($ch) => ['path' => [mp3()], 'channel' => $ch], [...array_keys(config('training.simulator_channels')), 'track']), 'tracks'],
+]);
+
+it('removes the stored files when a song or one of its tracks is deleted', function () {
+    $song = practiceSong($this->branchA, ['vox1', 'bass', 'track']);
+    $paths = $song->tracks->pluck('path')->all();
+    $this->actingAs($this->admin);
+
+    Livewire::test(EditPracticeSong::class, ['record' => $song->id])
+        ->callAction(DeleteAction::class);
+
+    expect(PracticeSong::count())->toBe(0);
+    foreach ($paths as $path) {
+        Storage::disk(PhotoDisk::name())->assertMissing($path);
+    }
+
+    $other = practiceSong($this->branchA, ['vox1', 'bass']);
+    $gone = $other->tracks->first()->path;
+    $other->tracks->first()->delete();
+    Storage::disk(PhotoDisk::name())->assertMissing($gone);
+    Storage::disk(PhotoDisk::name())->assertExists($other->tracks->last()->path);
+});
+
+it('lists songs with tracks for any signed-in account, newest first', function () {
+    $this->getJson(route('training.simulator.songs'))->assertUnauthorized();
+
+    $old = practiceSong($this->branchB, ['vox1', 'track']);
+    $this->travel(1)->minute();
+    $new = practiceSong($this->branchA);
+    PracticeSong::create(['title' => 'Empty song']);
+
+    $json = $this->actingAs($this->member)->getJson(route('training.simulator.songs'))->assertOk()->json();
+
+    expect(array_column($json, 'id'))->toBe([$new->id, $old->id])
+        ->and($json[1]['tracks'])->toHaveCount(2)
+        ->and($json[1]['tracks'][0])->toMatchArray([
+            'channel' => 'vox1',
+            'url' => "/training/simulator/songs/{$old->id}/tracks/{$old->tracks[0]->id}",
+        ])
+        ->and($json[1]['tracks'][0])->not->toHaveKey('path');
+});
+
+it('streams a track to signed-in accounts only, and only from its own song', function () {
+    $song = practiceSong($this->branchA, ['vox1']);
+    $other = practiceSong($this->branchB, ['bass']);
+    $track = $song->tracks->first();
+    $url = route('training.simulator.songs.track', [$song, $track]);
+
+    $this->get($url)->assertRedirect(route('login'));
+
+    $response = $this->actingAs($this->member)->get($url)->assertOk();
+    expect($response->headers->get('Content-Type'))->toStartWith('audio/mpeg')
+        ->and($response->headers->get('Cache-Control'))->toContain('private')->toContain('max-age=3600')
+        ->and($response->streamedContent())->toBe('ID3 fake audio vox1');
+
+    $this->get(route('training.simulator.songs.track', [$song, $other->tracks->first()]))->assertNotFound();
+
+    PhotoDisk::get()->delete($track->path);
+    $this->get($url)->assertNotFound();
+});
+
+it('stores and streams tracks on a bucket without asking for per-file visibility', function () {
+    $bucket = FakeBucket::usePhotoDisk();
+    $this->actingAs($this->admin);
+
+    createSong([['path' => [mp3('full.mp3')], 'channel' => 'track']])->assertHasNoFormErrors();
+    $song = PracticeSong::firstOrFail();
+    $track = $song->tracks->first();
+
+    expect($bucket->files)->toHaveKey($track->path)
+        ->and($bucket->visibilityRequests)->toBe(0);
+    $this->actingAs($this->member)->get(route('training.simulator.songs.track', [$song, $track]))->assertOk();
+});
+
+it('shows the Church songs row in the free-play mixer only', function () {
+    passOrientation($this->member);
+
+    $this->actingAs($this->member)->get(route('training.simulator'))->assertOk()
+        ->assertSee('data-mx-church hidden', false)
+        ->assertSee('data-url="'.route('training.simulator.songs').'"', false)
+        ->assertSee('Church songs')
+        ->assertSee('data-msg-church-loading="Loading :count tracks (:mb MB)..."', false)
+        ->assertSee('data-mx-song-pick', false); // the file picker is still there
+
+    $this->actingAs($this->member)->get(route('training.guide', 'mixer-basics'))->assertOk()
+        ->assertDontSee('data-mx-church', false);
+});

@@ -33,7 +33,8 @@
                 $songCh = ($channels->search(fn ($ch) => $ch['source'] === 'playback') ?: 0) + 1;
             @endphp
             <section class="mx-song" aria-labelledby="mx-song-title" data-mx-song
-                @foreach (['ready', 'checking', 'playing', 'paused', 'stopped', 'stopped_sound', 'ended', 'too_big', 'not_audio', 'too_long', 'bad_file', 'locked', 'denied'] as $key)
+                @foreach (['ready', 'checking', 'playing', 'paused', 'stopped', 'stopped_sound', 'ended', 'too_big', 'not_audio', 'too_long', 'bad_file', 'locked', 'denied',
+                    'church_loading', 'church_loading_one', 'church_ready', 'church_playing', 'church_failed', 'church_too_big'] as $key)
                     data-msg-{{ str_replace('_', '-', $key) }}="{{ __($ss.$key) }}"
                 @endforeach>
                 <h2 class="mx-song-title" id="mx-song-title">{{ __($ss.'title') }}</h2>
@@ -44,6 +45,15 @@
                     {{-- iPhone app only: ui.js shows it when the app offers its music list (ios/COGAudio/Music). --}}
                     <button type="button" class="mx-btn" data-mx-song-music hidden>{{ __($ss.'music') }}</button>
                     <span class="mx-song-name" data-mx-song-name>{{ __($ss.'none') }}</span>
+                </div>
+                {{-- Church songs (brain/Features/practice-songs.md): added by admins, listed by ui.js from the JSON route; hidden while the list is empty. --}}
+                <div class="mx-song-row" data-mx-church hidden data-url="{{ route('training.simulator.songs') }}"
+                    data-keys="{{ json_encode(array_keys(config('training.simulator_channels'))) }}">
+                    <label class="mx-k" for="mx-church-song">{{ __($ss.'church') }}</label>
+                    <select class="mx-select" id="mx-church-song" data-mx-church-select>
+                        <option value="">{{ __($ss.'church_choose') }}</option>
+                    </select>
+                    <button type="button" class="mx-btn" data-mx-church-load>{{ __($ss.'church_load') }}</button>
                 </div>
                 <p class="mx-note" data-mx-song-where>{{ __($ss.'where') }}</p>
                 @if ($shareAgain ?? false)

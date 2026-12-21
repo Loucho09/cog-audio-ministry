@@ -1,0 +1,42 @@
+# Practice songs (church songs in the mixer)
+Status: in progress (built 2026-12-21 on `claude/mixer-admin-songs`, uncommitted; owner review and real-phone tests pending)
+Phase: 7 (post-launch)
+Goal: admins upload songs once, and every member can practise mixing them in the free-play mixer ([[virtual-basic-training]]), as one full song or as separate instruments, one file per channel.
+Users: super-admin, branch-admin (upload and manage) | every signed-in account (play)
+
+## Owner decisions (2026-12-21)
+- Super-admins and branch admins may upload.
+- Songs are shared with every branch: all signed-in members see all songs.
+- Storage cost is accepted.
+
+## Admin (`/admin/practice-songs`, Gear & Training)
+- `PracticeSongResource`: title (120), artist (optional, 120), a repeater of files: audio file (MP3 or M4A/AAC: `audio/mpeg`, `audio/mp3`, `audio/mp4`, `audio/x-m4a`, `audio/aac`, plus `audio/x-hx-aac-adts`, which is what PHP reads from a plain `.aac`) up to 25 MB, and the channel it plays on (the 16 mixer channel keys, labelled "14 Track"). 1 to 16 files, each channel once. The first file starts on Track; helper text: "One full song: put it on Track. Separate instruments: one file per channel."
+- Table: title, artist, number of files, added by, date; edit and delete. A guide in Help (`AdminTutorials` key `practice-songs`).
+- `PracticeSongPolicy`: viewAny/create for branch-admins (super-admin via `Gate::before`); update/delete for a branch-admin of the song's branch or the admin who uploaded it. Members: no admin access.
+- `uploaded_by` and `branch_id` come from the signed-in admin on create, never from the form.
+
+## Members (mixer, `training/simulator`)
+- `GET /training/simulator/songs` (`training.simulator.songs`, `throttle:60,1,practice-songs`): `[{id, title, artist, tracks: [{id, channel, size, url}]}]`, newest first, only songs with at least one file. Relative URLs.
+- `GET /training/simulator/songs/{song}/tracks/{track}` (`training.simulator.songs.track`, scoped binding, `throttle:240,1,practice-song-tracks`): streams the file from the photo disk with its stored type, `Cache-Control: private, max-age=3600`, `nosniff`. 404 for a track of another song or a missing file.
+- Both: `auth` + `verified`, any role, no orientation check (the mixer page itself still needs the orientation).
+- "Church songs" row in the song box (`mixer.blade.php`, free play only): a select filled from the JSON route and a Load button; hidden while the list is empty or does not load.
+- One file: loaded exactly like a picked file ("Your song"), on the file's channel.
+- Several files: fetched and decoded one at a time (mono, 32 kHz, `church-songs.js` `DECODE_RATE`), each checked with `songLengthProblem` (10 minutes), plus a 512 MB memory budget for all decoded tracks (about 70 track-minutes; `church_too_big`). All `AudioBufferSourceNode`s start at the same `AudioContext` time; each replaces its channel's practice sound like the single song. Play/Pause/Stop/Loop work on all of them; the "Play it on" channel select is disabled while a multi-file song is loaded. Every channel gets its practice sound back on Stop, when Sound is switched off, and when another song or file is loaded.
+- Pure helpers in `resources/js/training/mixer/church-songs.js` (`churchSongList`, `trackPlan`, `songLabel`, `loadingMessage`, `decodedSizeProblem`, `mixToMono`), tested in `tests/js/church-songs.test.mjs`.
+
+## Storage
+- `practice_songs` (title, artist, uploaded_by, branch_id) and `practice_song_tracks` (practice_song_id, channel, path, original_name, size, mime, sort; unique song + channel). Additive migration `2026_12_25_100000_create_practice_songs_tables.php`.
+- Files on the photo disk (`PHOTO_DISK`, `App\Support\PhotoDisk`) under `practice-songs/{song id}/`, 40 random characters + `.mp3`/`.m4a`/`.aac` (never the uploaded extension otherwise). No per-file visibility (bucket safe).
+- The upload field does not store files (`storeFiles(false)`); `App\Services\PracticeSongs::trackData` stores them under the song's folder and records name, size and type. A file is removed when its track is deleted or replaced; deleting a song deletes its tracks one by one, then the folder.
+- On the `public` disk the files are also reachable at `/storage/practice-songs/...` by their random name (like gallery photos); the app itself only links the signed-in route.
+
+## Limits and launch notes
+- 25 MB per file, 10 minutes, 16 files. Livewire's own upload cap is raised from 12 MB to 25 MB in `AppServiceProvider` (every Livewire upload field still has its own max).
+- Production PHP needs `upload_max_filesize` of at least 26M and `post_max_size` of at least 30M, or files over 8 MB fail to upload (`DEPLOY.md` says 8M/10M today).
+
+## Tests
+`tests/Feature/PracticeSongs/PracticeSongTest.php` (admin access, branch edit rights, validation, file cleanup, JSON list, streaming on the local disk and a bucket, mixer markup); `tests/Feature/Admin/AdminMenuTest.php` menu lists updated.
+
+## Out of scope
+Waveforms, per-track volume presets, Range requests (the mixer fetches whole files), seeding demo songs (no audio files in the repo).
+Tagalog: drafts in `lang/tl/training.php` (church_* lines) and `lang/tl/practice_songs.php`, all TODO owner check.
