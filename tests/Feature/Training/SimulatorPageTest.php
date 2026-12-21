@@ -49,7 +49,8 @@ it('offers "Your song" in free play only, played in the browser and never upload
         ->assertSee('<option value="14" selected', false) // Track: the first playback channel
         ->assertDontSee('multipart/form-data', false);
 
-    // No route takes a song: the only writes under training are the known lesson and orientation ones.
+    // No route takes a song: the only writes under training are the known lesson and orientation ones, and the share fallback, which never
+    // reads the song (tests/Feature/MixerSongSourcesTest.php).
     $writes = collect(app('router')->getRoutes()->getRoutes())
         ->filter(fn ($route) => array_diff($route->methods(), ['GET', 'HEAD']) !== [])
         ->filter(fn ($route) => str_starts_with($route->uri(), 'training'))
@@ -57,6 +58,7 @@ it('offers "Your song" in free play only, played in the browser and never upload
     expect($writes)->toBe([
         'training/orientation/quiz',
         'training/orientation/{section}/read',
+        'training/simulator/share',
         'training/{lesson}/complete',
         'training/{lesson}/quiz',
     ]);

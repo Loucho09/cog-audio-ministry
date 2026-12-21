@@ -69,6 +69,13 @@ fun ApplicationBuildType.site(origin: String) {
         "asset_statements",
         """[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"$origin\"}}]""",
     )
+    // "Share to COG Audio": the same share_target as public/app.webmanifest, with the full address (brain/Features/mixer-song-sources.md).
+    resValue(
+        "string",
+        "share_target",
+        """{\"action\":\"$origin/training/simulator/share\",\"method\":\"POST\",\"enctype\":\"multipart/form-data\",""" +
+            """\"params\":{\"files\":[{\"name\":\"song\",\"accept\":[\"audio/*\",\".mp3\",\".m4a\",\".wav\",\".aac\",\".ogg\"]}]}}""",
+    )
 }
 
 android {
@@ -80,8 +87,8 @@ android {
         applicationId = "online.cogaudioministry.app" // Can never change.
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
     }
 
     // The libraries bring texts in many languages. This app has two; "fil" is Android's name for Tagalog.

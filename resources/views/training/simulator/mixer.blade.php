@@ -33,7 +33,7 @@
                 $songCh = ($channels->search(fn ($ch) => $ch['source'] === 'playback') ?: 0) + 1;
             @endphp
             <section class="mx-song" aria-labelledby="mx-song-title" data-mx-song
-                @foreach (['ready', 'checking', 'playing', 'paused', 'stopped', 'stopped_sound', 'ended', 'too_big', 'not_audio', 'too_long', 'bad_file'] as $key)
+                @foreach (['ready', 'checking', 'playing', 'paused', 'stopped', 'stopped_sound', 'ended', 'too_big', 'not_audio', 'too_long', 'bad_file', 'locked', 'denied'] as $key)
                     data-msg-{{ str_replace('_', '-', $key) }}="{{ __($ss.$key) }}"
                 @endforeach>
                 <h2 class="mx-song-title" id="mx-song-title">{{ __($ss.'title') }}</h2>
@@ -41,8 +41,15 @@
                 <div class="mx-song-row">
                     <input type="file" accept="audio/*" hidden data-mx-song-file>
                     <button type="button" class="mx-btn" data-mx-song-pick>{{ __($ss.'pick') }}</button>
+                    {{-- iPhone app only: ui.js shows it when the app offers its music list (ios/COGAudio/Music). --}}
+                    <button type="button" class="mx-btn" data-mx-song-music hidden>{{ __($ss.'music') }}</button>
                     <span class="mx-song-name" data-mx-song-name>{{ __($ss.'none') }}</span>
                 </div>
+                <p class="mx-note" data-mx-song-where>{{ __($ss.'where') }}</p>
+                @if ($shareAgain ?? false)
+                    {{-- A song shared to the app reached the server (routes/app.php) because the service worker was not ready yet. --}}
+                    <p class="mx-note" data-mx-song-share-again>{{ __($ss.'share_again') }}</p>
+                @endif
                 <div class="mx-song-row">
                     <label class="mx-k" for="mx-song-ch">{{ __($ss.'channel') }}</label>
                     <select class="mx-select" id="mx-song-ch" data-mx-song-ch>

@@ -38,9 +38,11 @@ targets:
         NSLocationAlwaysAndWhenInUseUsageDescription: Choose Always so the church welcome also works while the app is closed. Your phone checks this by itself; the website never gets your location.
         ITSAppUsesNonExemptEncryption: false
         # Background refresh of the duty alarm times (BackgroundRefresh in COGAudioApp.swift).
+        # "From my Music" on the mixer page (Music/MusicPicker.swift).
+        NSAppleMusicUsageDescription: COG Audio opens your music so you can practise mixing a song you own. The song stays on your iPhone.
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [online.cogaudioministry.app.refresh]
-  # Unit tests of the time rules, the connect secret and the arrival answers. Compiles those files itself: no app needed to run them.
+  # Unit tests of the time rules, the connect secret, the arrival answers and the music pick rules. Compiles those files itself: no app needed to run them.
   COGAudioTests:
     type: bundle.unit-test
     platform: iOS
@@ -49,6 +51,7 @@ targets:
       - path: COGAudio/Duty/AlarmTimes.swift
       - path: COGAudio/Duty/Pairing.swift
       - path: COGAudio/Arrival/ArrivalAreas.swift
+      - path: COGAudio/Music/MusicPick.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: online.cogaudioministry.app.tests

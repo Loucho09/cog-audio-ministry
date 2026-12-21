@@ -1,7 +1,18 @@
 /*
- * Phone messages (brain/Features/phone-push.md). Shows a message and opens its page; nothing else. It has no "fetch" handler and keeps no
- * copies of pages, so signed-in pages never stay on the phone. Registered by resources/js/phone-push.js when someone taps "Turn on".
+ * Phone messages (brain/Features/phone-push.md): shows a message and opens its page. Registered by resources/js/phone-push.js when someone
+ * taps "Turn on", and by the mixer simulator page (resources/js/training/mixer/ui.js; registering asks for nothing and turns on no messages).
+ *
+ * Its one "fetch" handler takes only a song shared to the app (Android "Share to COG Audio", brain/Features/mixer-song-sources.md): a POST to
+ * SHARE_PATH. It keeps that one song in its own cache (SHARED_CACHE, one entry, replaced by the next share) until the mixer page reads and
+ * deletes it, and sends the page there. The song is never sent to the server. Every other request is left alone (no respondWith): it keeps no
+ * copies of pages, so signed-in pages never stay on the phone.
  */
+const SHARE_PATH = '/training/simulator/share';
+const MIXER_PATH = '/training/simulator';
+// Also in resources/js/training/mixer/song.js, which reads and deletes it.
+const SHARED_CACHE = 'cog-shared-song';
+const SHARED_KEY = '/training/simulator/shared-song';
+
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
@@ -56,4 +67,30 @@ async function open(url) {
     }
 
     return self.clients.openWindow(url);
+}
+
+self.addEventListener('fetch', (event) => {
+    const { request } = event;
+    if (request.method !== 'POST' || request.url !== new URL(SHARE_PATH, self.location.origin).href) return;
+
+    event.respondWith(keepSharedSong(request));
+});
+
+/** Keeps the shared song for the mixer page, then opens it there (303: the page is opened with GET). Never fails: no song, no flag. */
+async function keepSharedSong(request) {
+    const mixer = new URL(MIXER_PATH, self.location.origin);
+    try {
+        const song = (await request.formData()).get('song');
+        if (song && typeof song === 'object') {
+            // Content-Type comes from the file. "No type" (octet-stream in a form) is kept as none, so the page goes by the name (song.js).
+            const body = song.type === 'application/octet-stream' ? song.slice(0, song.size, '') : song;
+            const kept = new Response(body, { headers: { 'X-Song-Name': encodeURIComponent(song.name || '') } });
+            await (await caches.open(SHARED_CACHE)).put(SHARED_KEY, kept);
+            mixer.searchParams.set('shared', '1');
+        }
+    } catch {
+        // Not a form, or the phone has no room for it: the mixer opens without the song.
+    }
+
+    return Response.redirect(mixer.href, 303);
 }
