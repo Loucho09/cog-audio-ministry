@@ -101,8 +101,14 @@ function defaults(defs) {
 const meter = () => ({ now: -Infinity, lvl: -Infinity, peak: -Infinity, age: 0, clip: 0 });
 
 /**
+ * An external input (the member's own song) is line level: its samples already carry their level, so it is heard as-is
+ * at this gain, and each dB of gain above or below moves it one dB. The sound graph (ui.js) uses the same rule.
+ */
+export const LINE_REF_GAIN = 30;
+
+/**
  * createMixer(defs): defs = [{ source: 'vocal' | 'guitar' | ..., gain?, fader? }] (one per channel, see dsp SOURCES).
- * Returns { channels, getState, getParam, setParam, on, reset, tick, meters, audible, anySolo, filters }.
+ * Returns { channels, setExternalInput, getState, getParam, setParam, on, reset, tick, meters, audible, anySolo, filters }.
  */
 export function createMixer(defs) {
     defs.forEach((d) => {
@@ -121,7 +127,9 @@ export function createMixer(defs) {
         runtime = defs.map(() => ({ gate: { gain: 0, hold: 0, open: true }, comp: { gr: 0 }, in: meter(), out: meter(), key: -Infinity, pre: -Infinity, post: -Infinity }));
         runtime.main = meter();
         runtime.bus = Array.from({ length: BUSES }, meter);
+        external = defs.map(() => null);
     };
+    let external; // per channel: level at the input jack in dBFS (-Infinity = silent), or null = the simulated source
     fresh();
 
     const emit = (event) => listeners.forEach((fn) => fn(event));
@@ -203,7 +211,8 @@ export function createMixer(defs) {
             const r = runtime[i];
             const src = SOURCES[def.source];
             const { lowcut, eq } = filters(i);
-            const input = sourceDb(def.source, time + i * 0.37) + c.gain;
+            // An external song keeps the channel's source partials for the EQ meter math (an approximation); the speakers use real filters.
+            const input = external[i] !== null ? external[i] + c.gain - LINE_REF_GAIN : sourceDb(def.source, time + i * 0.37) + c.gain;
             meterStep(r.in, input, dt);
             // Order as on the desk: preamp (clips at 0 dBFS) > low cut > gate > EQ > compressor > fader.
             const cut = lowcut ? spectralDeltaDb(src.partials, [lowcut]) : 0;
@@ -242,8 +251,21 @@ export function createMixer(defs) {
         bus: runtime.bus,
     });
 
+    /**
+     * Feed channel i (0-based) from a real signal: db = its level now in dBFS before the preamp (-Infinity = silent),
+     * null = back to the simulated source. Called every frame, so it emits nothing; the next tick() uses it. Reset clears it.
+     */
+    function setExternalInput(i, db) {
+        if (!Number.isInteger(i) || i < 0 || i >= n) throw new Error(`Unknown channel: ${i}`);
+        if (db === null) return void (external[i] = null);
+        const v = Number(db);
+        if (Number.isNaN(v) || v === Infinity) throw new Error(`Bad level: ${db}`);
+        external[i] = v;
+    }
+
     return {
         channels: defs.map((d) => ({ ...d })),
+        setExternalInput,
         spec: (path) => spec(path, n),
         getState: () => structuredClone(state),
         getParam,

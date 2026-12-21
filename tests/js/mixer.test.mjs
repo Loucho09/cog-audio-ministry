@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { biquad, compReduction, dbToFader, faderToDb, gateCurve, magnitudeDb, sumDb } from '../../resources/js/training/mixer/dsp.js';
 import { createMixer } from '../../resources/js/training/mixer/model.js';
+import { songFileProblem, songLengthProblem } from '../../resources/js/training/mixer/song.js';
 
 const close = (a, b, eps = 1e-6, msg) => assert.ok(Math.abs(a - b) <= eps, msg ?? `${a} != ${b}`);
 const defs = [{ source: 'vocal' }, { source: 'guitar' }, { source: 'keys' }];
@@ -169,6 +170,71 @@ test('simulated feedback: rings only when set up, and a narrow cut on the ring s
     assert.equal(mx.meters().ch[1].ring, -Infinity, 'other channels are unaffected');
 });
 
+test('external input (own song): drives the input meter, gate and compressor; null and reset bring the source back', () => {
+    const mx = createMixer([{ source: 'playback' }, { source: 'keys' }]);
+    const plain = createMixer([{ source: 'playback' }, { source: 'keys' }]); // same clock, never fed: the simulated source to compare against
+    const both = (s) => (run(mx, s), run(plain, s));
+    const ch = (i = 0) => mx.meters().ch[i];
+    mx.setExternalInput(0, -14);
+    both(0.5);
+    close(ch().in.now, -14, 1e-9, 'default gain 30 dB: heard at the file level');
+    mx.setParam('ch1.gain', 36);
+    both(0.1);
+    close(ch().in.now, -8, 1e-9, '+6 dB of gain lifts it 6 dB');
+    close(ch(1).in.now, plain.meters().ch[1].in.now, 1e-9, 'other channels keep their source');
+    mx.setExternalInput(0, 3 + 30 - 36);
+    both(0.1);
+    assert.ok(ch().in.clip > 0, 'over 0 dBFS lights clip');
+
+    mx.setParam('ch1.gain', 30);
+    mx.setParam('ch1.gate.on', true);
+    mx.setParam('ch1.gate.thr', -30);
+    mx.setParam('ch1.gate.hold', 10);
+    mx.setParam('ch1.gate.release', 20);
+    mx.setExternalInput(0, -20);
+    both(0.3);
+    assert.equal(ch().gateOpen, true);
+    mx.setExternalInput(0, -45);
+    both(0.5);
+    assert.equal(ch().gateOpen, false, 'quiet part under the threshold: gate closes');
+    mx.setExternalInput(0, -Infinity);
+    both(0.5);
+    assert.equal(ch().in.now, -Infinity, 'paused song = silence, no NaN');
+    assert.equal(ch().gateOpen, false);
+
+    mx.setParam('ch1.gate.on', false);
+    mx.setParam('ch1.dyn.on', true);
+    mx.setParam('ch1.dyn.thr', -20);
+    mx.setParam('ch1.dyn.ratio', 4);
+    mx.setParam('ch1.dyn.attack', 0);
+    mx.setExternalInput(0, -8);
+    both(0.2);
+    assert.ok(ch().gr > 0, 'above the threshold: the compressor turns it down');
+    close(ch().gr, compReduction(ch().key, -20, 4), 1e-9);
+    mx.setExternalInput(0, -30);
+    mx.setParam('ch1.dyn.release', 5);
+    both(0.5);
+    close(ch().gr, 0, 1e-3, 'below the threshold: no reduction');
+
+    mx.setExternalInput(0, null);
+    both(0.2);
+    close(ch().in.now, plain.meters().ch[0].in.now, 1e-9, 'null: back to the simulated source');
+    assert.notEqual(ch().in.now, -14);
+    mx.setExternalInput(0, -14);
+    mx.reset();
+    mx.tick(1 / 60);
+    plain.tick(1 / 60);
+    close(ch().in.now, plain.meters().ch[0].in.now, 1e-9, 'reset clears the external input');
+
+    const events = [];
+    mx.on((e) => events.push(e.type));
+    mx.setExternalInput(0, -10);
+    assert.deepEqual(events, [], 'no events: it is set every frame');
+    for (const bad of [[-1, 0], [2, 0], [0.5, 0]]) assert.throws(() => mx.setExternalInput(...bad), /Unknown channel/);
+    assert.throws(() => mx.setExternalInput(0, 'loud'), /Bad level/);
+    assert.throws(() => mx.setExternalInput(0, Infinity), /Bad level/);
+});
+
 test('heard: audible, fader up and the main mix on', () => {
     const mx = createMixer(defs);
     const heard = () => mx.meters().ch.map((c) => c.heard);
@@ -180,4 +246,26 @@ test('heard: audible, fader up and the main mix on', () => {
     mx.setParam('ch2.solo', false);
     mx.setParam('main.mute', true);
     assert.deepEqual(heard(), [false, false, false]);
+});
+
+test('your song: file size, type and length limits', () => {
+    const mb = 1024 * 1024;
+    const file = (type, name = 'Amazing Grace.mp3', size = mb) => songFileProblem({ size, type, name });
+    assert.equal(file('audio/mpeg', 'a.mp3', 25 * mb), null, 'exactly 25 MB is allowed');
+    assert.equal(file('audio/mpeg', 'a.mp3', 25 * mb + 1), 'too_big');
+    for (const type of ['audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/ogg']) assert.equal(file(type, 'song'), null, type);
+    assert.equal(file('', 'Amazing Grace.MP3'), null, 'no type: trust an audio name');
+    assert.equal(file('', 'notes.pdf'), 'not_audio');
+    assert.equal(file('video/mp4', 'track.m4a'), null, 'audio-only MP4 tagged as video');
+    assert.equal(file('video/ogg', 'track.ogg'), null, 'audio-only Ogg tagged as video');
+    assert.equal(file('video/mp4', 'clip.mov'), 'not_audio');
+    assert.equal(file('video/ogg', 'track.m4a'), 'not_audio');
+    assert.equal(file('video/webm', 'track.weba'), 'not_audio');
+    assert.equal(file('image/png', 'cover.mp3'), 'not_audio', 'a real type wins over the name');
+
+    assert.equal(songLengthProblem(10 * 60), null, 'exactly 10 minutes is allowed');
+    assert.equal(songLengthProblem(10 * 60 + 1), 'too_long');
+    assert.equal(songLengthProblem(0.5), null);
+    assert.equal(songLengthProblem(NaN), 'bad_file');
+    assert.equal(songLengthProblem(Infinity), 'bad_file');
 });
