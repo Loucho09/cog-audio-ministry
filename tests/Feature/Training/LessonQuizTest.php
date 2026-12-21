@@ -64,6 +64,7 @@ it('keeps a lesson done before the quiz existed (grandfathered) and leaves its p
     expect($this->lessons->progressFor($this->member)['gain'])->done->toBeTrue()->quiz_score->toBeNull()->quiz_passed->toBeFalse();
 
     $this->lessons->submitLessonQuiz($this->member, 'gain', [9, 9, 9]);
+    $this->travel(61)->seconds(); // past the cooldown after a failed attempt
     passLesson($this->member, 'gain');
 
     $row = LessonProgress::sole();
@@ -112,7 +113,7 @@ it('saves through the route for the session member only and reports the server s
 it('tells the member to try again on a fail', function () {
     passOrientation($this->member);
     $this->actingAs($this->member)->post(route('training.quiz', 'parametric-eq'), quizBody('parametric-eq', ['answers' => [2, 2, 0]]))
-        ->assertSessionHas('status', 'You got 0 of 3 right (0%). Read the steps again and try once more.');
+        ->assertSessionHas('status', 'Not passed yet. You need 60% to pass. Read the steps again and try once more.'); // never the right count
 });
 
 it('answers 404 for an unknown lesson and 403 before the orientation', function () {
@@ -200,7 +201,7 @@ it('shows the best practice and quiz scores on the guide page', function () {
     $this->lessons->submitLessonQuiz($this->member, 'eq', [1, 0, 0]);
 
     $this->actingAs($this->member)->get(route('training.guide', 'eq'))->assertOk()
-        ->assertSee('Practice best 70%')->assertSee('Questions best 67%');
+        ->assertSee('Practice best 70%')->assertSee('Questions passed 67%'); // 2 of 3 passes; a fail never shows its %
 });
 
 it('counts passed quizzes on the training dashboard', function () {

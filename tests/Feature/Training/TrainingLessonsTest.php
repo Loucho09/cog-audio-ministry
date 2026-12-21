@@ -58,6 +58,7 @@ it('keeps the best practice score and the first done date', function () {
 
     $progress = $this->lessons->complete($this->member, 'mic', 40);
     $this->lessons->submitLessonQuiz($this->member, 'mic', [9, 9, 9]);
+    $this->travel(61)->seconds(); // past the cooldown after a failed attempt
     passLesson($this->member, 'mic');
 
     expect($progress->best_score)->toBe(100)
@@ -70,6 +71,7 @@ it('marks done later when a failed quiz is followed by a pass', function () {
     $this->lessons->submitLessonQuiz($this->member, 'eq', [9, 9, 9]);
     expect(LessonProgress::sole()->completed_at)->toBeNull();
 
+    $this->travel(61)->seconds(); // past the cooldown after a failed attempt
     passLesson($this->member, 'eq');
     expect(LessonProgress::sole()->completed_at)->not->toBeNull();
 });

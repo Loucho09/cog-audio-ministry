@@ -48,14 +48,15 @@ it('shows the quiz questions once every part is read, without the answer key', f
         ->assertDontSee('data-orientation-quiz-locked', false);
 });
 
-it('shows the score and a retry after a failed quiz', function () {
+it('shows the pass mark, never the score, and a retry after a failed quiz', function () {
     ($this->readAll)();
     $wrong = array_map(fn (int $a) => $a === 0 ? 1 : 0, config('training.orientation_quiz'));
 
     $this->actingAs($this->member)->followingRedirects()
         ->post(route('training.orientation.quiz'), ['answers' => $wrong])->assertOk()
         ->assertSee('data-orientation-result="fail"', false)
-        ->assertSee('You scored 0%. The pass mark is 70%.')
+        ->assertSee('Not passed yet. You need 70% to pass.')
+        ->assertDontSee('You scored')
         ->assertSee('Try the quiz again')
         ->assertSee('data-orientation-quiz-form', false)
         ->assertDontSee('data-orientation-unlocked', false);

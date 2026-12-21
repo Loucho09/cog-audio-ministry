@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OrientationRequiredException;
+use App\Exceptions\QuizCooldownException;
 use App\Http\Requests\CompleteLessonRequest;
 use App\Http\Requests\MarkOrientationSectionRequest;
 use App\Http\Requests\SubmitLessonQuizRequest;
 use App\Http\Requests\SubmitOrientationQuizRequest;
 use App\Models\LessonProgress;
+use App\Services\TrainingCertificates;
 use App\Services\TrainingLessons;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Gate;
 /** Virtual basic training (brain/Features/virtual-basic-training.md). All logic lives in TrainingLessons. */
 class TrainingController extends Controller
 {
-    public function __construct(private TrainingLessons $lessons) {}
+    public function __construct(private TrainingLessons $lessons, private TrainingCertificates $certificates) {}
 
     public function index(Request $request): View
     {
@@ -26,7 +28,26 @@ class TrainingController extends Controller
 
         return view('training.index', [
             'dash' => $this->lessons->dashboard($request->user()),
+            'certificate' => $this->certificates->certificateFor($request->user()),
             'comingSoon' => $this->lessons->all()->where('comingSoon', true),
+        ]);
+    }
+
+    /**
+     * The member's own certificate (print-friendly), or the checklist of what is still needed. Always the signed-in
+     * member: no id in the route. Deliberate side effect on a GET: issues here too, for members who became ready because
+     * a lesson was unpublished (no quiz pass to trigger it). Idempotent: never issues twice, never re-issues a revoked one.
+     */
+    public function certificate(Request $request): View
+    {
+        Gate::authorize('create', LessonProgress::class);
+        $member = $request->user();
+        $certificate = $this->certificates->certificateFor($member) ?? $this->certificates->issueIfReady($member);
+
+        return view('training.certificate', [
+            'certificate' => $certificate,
+            'eligibility' => $certificate === null ? $this->certificates->eligibility($member) : null,
+            'continueUrl' => $this->lessons->continueUrl($member),
         ]);
     }
 
@@ -111,11 +132,17 @@ class TrainingController extends Controller
             return redirect()->to($this->lessons->lessonUrl($lesson))->with('status', __('training.guide.quiz_changed'));
         }
 
-        $result = $this->lessons->submitLessonQuiz($request->user(), $lesson, $request->validated('answers'));
-        $words = ['right' => $result->correct, 'total' => $result->total, 'score' => $result->score];
+        $back = redirect()->to($this->lessons->lessonUrl($lesson));
+        try {
+            $result = $this->lessons->submitLessonQuiz($request->user(), $lesson, $request->validated('answers'));
+        } catch (QuizCooldownException $wait) {
+            return $back->with('status', $this->waitMessage($wait));
+        }
 
-        return redirect()->to($this->lessons->lessonUrl($lesson))
-            ->with('status', __($result->passed ? 'training.guide.quiz_pass' : 'training.guide.quiz_try', $words));
+        // A fail never says how many were right (that would help guessing); the score shows on a pass only.
+        return $back->with('status', $result->passed
+            ? __('training.guide.quiz_pass', ['right' => $result->correct, 'total' => $result->total, 'score' => $result->score])
+            : __('training.guide.quiz_try', ['mark' => $this->lessons->passMark()]));
     }
 
     public function readSection(MarkOrientationSectionRequest $request, string $section): RedirectResponse
@@ -130,15 +157,27 @@ class TrainingController extends Controller
 
     public function submitQuiz(SubmitOrientationQuizRequest $request): RedirectResponse
     {
-        $result = $this->lessons->submitOrientationQuiz($request->user(), $request->validated('answers'));
+        $back = redirect()->route('training.orientation')->withFragment('quiz');
+        try {
+            $result = $this->lessons->submitOrientationQuiz($request->user(), $request->validated('answers'));
+        } catch (QuizCooldownException $wait) {
+            return $back->with('status', $this->waitMessage($wait));
+        }
 
         $message = $result->passed
             ? __('training.orientation.saved_pass', ['score' => $result->score])
-            : __('training.orientation.saved_try', ['score' => $result->score]);
+            : __('training.orientation.saved_try', ['mark' => (int) config('training.orientation_pass')]);
 
-        return redirect()->route('training.orientation')->withFragment('quiz')
+        return $back
             ->with('status', $message)
             ->with('orientation_result', ['score' => $result->score, 'passed' => $result->passed]);
+    }
+
+    private function waitMessage(QuizCooldownException $wait): string
+    {
+        return $wait->seconds > 90
+            ? __('training.quiz_wait_minutes', ['minutes' => (int) ceil($wait->seconds / 60)])
+            : __('training.quiz_wait', ['seconds' => $wait->seconds]);
     }
 
     /** Mixer channel strips for the simulator partial (training/simulator/mixer.blade.php). */

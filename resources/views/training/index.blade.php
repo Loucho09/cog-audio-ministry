@@ -76,7 +76,8 @@
                 <div class="flex items-center justify-between gap-3 py-2">
                     <dt class="font-medium text-text">{{ __('training.hub.orientation_quiz') }}</dt>
                     <dd class="t-label text-right text-muted">
-                        {{ $orientation['best_score'] !== null ? $orientation['best_score'].'%' : __('training.hub.no_score') }}
+                        {{-- A failed score would tell how many answers were right: the % shows after a pass only. --}}
+                        {{ $orientation['passed'] ? $orientation['best_score'].'%' : ($orientation['best_score'] !== null ? __('training.hub.not_passed') : __('training.hub.no_score')) }}
                         @if ($orientation['passed'] && $orientation['completed_at'])
                             <span class="block" data-orientation-passed-on>{{ __('training.hub.passed_on', ['date' => $orientation['completed_at']->translatedFormat('M j, Y')]) }}</span>
                         @endif
@@ -94,7 +95,7 @@
                             @if ($row['quiz_score'] !== null)
                                 <span class="block" data-quiz-score="{{ $key }}">{{ $row['quiz_passed_at']
                                     ? __('training.hub.quiz_passed_on', ['score' => $row['quiz_score'], 'date' => $row['quiz_passed_at']->translatedFormat('M j, Y')])
-                                    : __('training.hub.quiz_best', ['score' => $row['quiz_score']]) }}</span>
+                                    : __('training.hub.quiz_best') }}</span>
                             @endif
                         </dd>
                     </div>
@@ -181,7 +182,7 @@
                                         @if ($row['done'])
                                             <span class="inline-flex items-center gap-1 font-medium text-primary-dark dark:text-primary"><x-tabler-icon name="check" class="h-4 w-4" />{{ __('training.done') }}</span>
                                             @if ($row['best_score'] > 0 || $row['quiz_score'] !== null)
-                                                <span class="t-label text-muted">{{ __('training.best', ['score' => max($row['best_score'], $row['quiz_score'] ?? 0)]) }}</span>
+                                                <span class="t-label text-muted">{{ __('training.best', ['score' => $row['quiz_passed'] ? max($row['best_score'], $row['quiz_score'] ?? 0) : $row['best_score']]) }}</span>
                                             @endif
                                             <span class="t-label text-muted">{{ __('training.hub.completed_on', ['date' => $row['completed_at']->translatedFormat('M j, Y')]) }}</span>
                                         @elseif ($row['best_score'] > 0)
@@ -232,12 +233,24 @@
             </ul>
         </section>
 
-        {{-- Certificates are v2 (server-scored). A note only, never a download. --}}
-        <section data-enter aria-labelledby="certificate-heading" data-training-certificate class="ov-card ov-third">
+        {{-- Certificate (TrainingCertificates). A link only once it is issued, or the questions are done and the practical is next. --}}
+        @php
+            $questionsDone = $unlocked && $dash['summary']['total'] > 0 && $dash['summary']['quiz_passed'] >= $dash['summary']['total'];
+            $certificateState = $certificate ? ($certificate->isRevoked() ? 'revoked' : 'issued') : ($questionsDone ? 'ready' : 'none');
+        @endphp
+        <section data-enter aria-labelledby="certificate-heading" data-training-certificate="{{ $certificateState }}" class="ov-card ov-third">
             <div class="ov-card-head">
                 <h2 id="certificate-heading" class="ov-title">{{ __('training.hub.certificate') }}</h2>
             </div>
-            <p class="ov-note">{{ __('training.hub.certificate_note') }}</p>
+            <p class="ov-note">{{ __(match ($certificateState) {
+                'issued' => 'training.hub.certificate_issued',
+                'revoked' => 'training.hub.certificate_revoked',
+                'ready' => 'training.hub.certificate_ready',
+                default => 'training.hub.certificate_note',
+            }) }}</p>
+            @if ($certificateState === 'issued' || $certificateState === 'ready')
+                <a href="{{ route('training.certificate') }}" class="ov-btn mt-3" data-training-certificate-link>{{ __($certificateState === 'issued' ? 'training.hub.certificate_open' : 'training.hub.certificate_status') }}</a>
+            @endif
         </section>
 
         <section data-enter aria-labelledby="soon-heading" class="ov-card">

@@ -46,7 +46,7 @@ class SeoController extends Controller
         } else {
             $disallow = [
                 '/admin', '/dashboard', '/roster', '/scan', '/e/', '/notifications', '/profile', '/settings', '/security',
-                '/report-problem', '/my-reports', '/login', '/forgot-password', '/reset-password', '/join/thanks', '/join/inviters',
+                '/report-problem', '/my-reports', '/login', '/forgot-password', '/reset-password', '/join/thanks', '/join/inviters', '/verify/',
             ];
             $body = "User-agent: *\n".collect($disallow)->map(fn ($p) => "Disallow: $p\n")->implode('')."\nSitemap: ".route('sitemap')."\n";
         }

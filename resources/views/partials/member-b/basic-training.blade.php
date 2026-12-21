@@ -38,6 +38,10 @@
                 <p class="mh-mono mh-caps">{{ __('training.progress', $training['summary']) }}</p>
                 <h2 id="basic-training-heading" class="ov-row-title">{{ __('training.dashboard.title') }}</h2>
                 <p class="ov-note">{{ __('training.dashboard.all_done') }}</p>
+                {{-- Small, secondary: the certificate page once every lesson's questions are passed (issued, or the practical is next). --}}
+                @if ($training['summary']['quiz_passed'] >= $training['summary']['total'] && ! ($certificateRevoked ?? false))
+                    <a href="{{ route('training.certificate') }}" class="ov-link mt-1 inline-flex min-h-11 items-center" data-basic-training-certificate>{{ __('training.dashboard.certificate') }}</a>
+                @endif
             </div>
             <a href="{{ $training['continue_url'] }}" class="ov-btn ov-row-btn" data-basic-training-link>{{ __('training.dashboard.open') }}</a>
         </div>

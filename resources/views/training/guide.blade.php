@@ -93,7 +93,8 @@
                         <span class="t-label text-muted">{{ __($g.'practice_best', ['score' => $progress['best_score']]) }}</span>
                     @endif
                     @if ($progress['quiz_score'] !== null)
-                        <span class="t-label text-muted">{{ __($g.'quiz_best', ['score' => $progress['quiz_score']]) }}</span>
+                        {{-- The % shows after a pass only: a failed score would tell how many answers were right. --}}
+                        <span class="t-label text-muted">{{ $progress['quiz_passed'] ? __($g.'quiz_passed', ['score' => $progress['quiz_score']]) : __($g.'quiz_best') }}</span>
                     @endif
                 </span>
             </div>

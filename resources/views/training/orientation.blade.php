@@ -122,11 +122,13 @@
                         @if ($result)
                             <div data-orientation-result="{{ $result['passed'] ? 'pass' : 'fail' }}" class="mb-4 rounded-console border border-border bg-background p-4">
                                 <p class="t-label text-muted">{{ __('training.orientation.result_title') }}</p>
-                                <p class="mt-1 text-lg font-semibold text-text">{{ __('training.orientation.result_score', ['score' => $result['score'], 'mark' => $passMark]) }}</p>
-                                @unless ($result['passed'])
-                                    <p class="mt-1 text-text">{{ __('training.orientation.result_fail') }}</p>
+                                {{-- The score shows on a pass only: a failed score would tell how many answers were right. --}}
+                                @if ($result['passed'])
+                                    <p class="mt-1 text-lg font-semibold text-text">{{ __('training.orientation.result_score', ['score' => $result['score'], 'mark' => $passMark]) }}</p>
+                                @else
+                                    <p class="mt-1 text-text">{{ __('training.orientation.result_fail', ['mark' => $passMark]) }}</p>
                                     <a href="#quiz-form" class="ov-btn mt-3">{{ __('training.orientation.retry') }}</a>
-                                @endunless
+                                @endif
                             </div>
                         @endif
 
