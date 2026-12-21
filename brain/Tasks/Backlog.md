@@ -4,6 +4,15 @@ Related: [[00-Index]], [[Roadmap]], [[second-brief-merged]]
 
 Parked ideas. Add them here instead of starting them mid-feature.
 
+## Your song (added 2026-12-21; see [[virtual-basic-training]] V2)
+- Only Main is audible in the simulator; the 4 monitor buses and sends are not audible.
+- Feedback is a steady sine, not a growing squeal.
+- Song level: about -18 dB below file level (safety master 0.12). Owner may want it louder.
+- File input `accept="audio/*"` hides .m4a/.mp4 in some desktop pickers. The PHP test asserts the exact text; change both together.
+- A too-long file keeps Play enabled.
+- No pan or stereo.
+- Not verified yet: iOS Safari routing, by-ear quality, screen reader, the try/catch error path, light and dark mode.
+
 ## Virtual basic training (added 2026-12-21; see [[virtual-basic-training]], [[virtual-basic-training-tasks]])
 - Every lesson card shows "CH 01" (bug).
 - New-member scores panel shows 11 "No score yet" rows (empty state; collapse it).
