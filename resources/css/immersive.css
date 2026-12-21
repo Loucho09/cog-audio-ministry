@@ -14,6 +14,7 @@ html.imm-html {
     --im-accent: #0284c7;
     --im-accent-text: #0369a1; /* small text on platinum: 4.5:1+ */
     --im-blue: #0369a1;
+    --im-blue-text: #075985; /* 11px readout on the chip: 5.6:1 (0369a1 was 4.4:1) */
     --im-live: #b91c1c;
     --im-line: rgba(15, 23, 42, 0.14);
     --im-panel: rgba(243, 245, 248, 0.78);
@@ -38,6 +39,7 @@ html.imm-html.dark {
     --im-accent: #38bdf8;
     --im-accent-text: #38bdf8;
     --im-blue: #7dd3fc;
+    --im-blue-text: #7dd3fc; /* 10:1 on the chip */
     --im-live: #fecaca;
     --im-line: rgba(226, 232, 240, 0.14);
     --im-panel: rgba(11, 17, 32, 0.62);
@@ -551,7 +553,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-readout .imm-on {
-    color: var(--im-blue);
+    color: var(--im-blue-text);
 }
 
 .imm-ctas {
@@ -3169,10 +3171,28 @@ form[data-login-done] .imm-pw-ring {
 
 .imm-app-steps {
     margin-top: 12px;
-    padding-left: 22px;
-    list-style: decimal;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: imm-app-step;
     font-size: 15px;
     color: var(--im-ink);
+}
+
+/* Own numbers ("1."), not the list marker: some phones drew the marker as "1 ." (QA L15). The <ol> has role="list" so
+   Safari still reads it as a list without the marker. */
+.imm-app-steps li {
+    position: relative;
+    padding-left: 22px;
+    counter-increment: imm-app-step;
+}
+
+.imm-app-steps li::before {
+    content: counter(imm-app-step) ".";
+    position: absolute;
+    left: 0;
+    letter-spacing: normal;
+    word-spacing: normal;
+    font-variant-numeric: tabular-nums;
 }
 
 .imm-app-steps li + li {

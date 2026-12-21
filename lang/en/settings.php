@@ -110,6 +110,8 @@ return [
                 'safari' => 'Open this page in Safari.',
                 'share' => 'Tap the Share button, then "Add to Home Screen".',
                 'open' => 'Open COG Audio from your home screen and sign in.',
+                'messages' => 'In Settings, tap "Turn on" under "This phone" and allow messages, for duty reminders (iOS 16.4 or later).',
+                'arrival' => 'Turn on Church arrival alerts and tap "Allow location" to get a welcome when you open the app at church.',
             ],
         ],
         'updates' => [

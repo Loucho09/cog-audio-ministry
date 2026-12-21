@@ -59,15 +59,12 @@ it('keeps the Save band sticky on phones only, as the card footer or a page-wide
         ->and($forms)->not->toContain('@media (max-width: 767px) {'."\n".'    .fi-main .fi-sc-form > .fi-grid:last-child');
 });
 
-it('renders an own-branch event edit page with the form and its actions for a branch admin', function () {
+it('sends an own-branch event edit link to that week on the board (events are edited there now)', function () {
     $event = s6dEvent($this->alpha);
 
     $this->actingAs(User::factory()->branchAdmin($this->alpha)->create())
         ->get(EventResource::getUrl('edit', ['record' => $event]))
-        ->assertOk()
-        ->assertSee('fi-sc-form', false)
-        ->assertSee('fi-sc-actions', false)
-        ->assertSee('fi-fo-repeater', false);
+        ->assertRedirect(EventResource::boardUrl($event));
 });
 
 it('never opens another branch event or join application for a branch admin', function () {
@@ -85,7 +82,7 @@ it('lets the super admin open any branch edit page and the join application deta
     $application = JoinApplication::factory()->pending()->create(['branch_id' => $this->bravo->id, 'full_name' => 'Ben Bravo']);
     $this->actingAs(User::factory()->superAdmin()->create());
 
-    $this->get(EventResource::getUrl('edit', ['record' => $event]))->assertOk()->assertSee('fi-sc-actions', false);
+    $this->get(EventResource::getUrl('edit', ['record' => $event]))->assertRedirect(EventResource::boardUrl($event));
     $this->get(JoinApplicationResource::getUrl('view', ['record' => $application]))
         ->assertOk()
         ->assertSee('fi-in-entry', false)

@@ -95,6 +95,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         return $this->hasMany(RegularDuty::class);
     }
 
+    /** The admin's own place in each admin page tutorial (App\Support\AdminTutorials). */
+    public function tutorialProgress(): HasMany
+    {
+        return $this->hasMany(AdminTutorialProgress::class);
+    }
+
     public function trainingRecords(): HasMany
     {
         return $this->hasMany(TrainingRecord::class);
@@ -200,6 +206,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     {
         return [
             'arrival_alerts' => 'boolean',
+            'tours_done' => 'array',
+            'admin_welcome_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',

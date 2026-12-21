@@ -27,6 +27,8 @@ export function lockScroll({ keep = null } = {}) {
     if (keep) {
         [...document.body.children].forEach((el) => {
             if (el === keep || el.contains(keep) || el.inert || el.tagName === 'SCRIPT' || el.tagName === 'TEMPLATE') return;
+            // A guide's card (walkthrough.js) stays usable while it shows a sheet.
+            if (el.hasAttribute?.('data-walkthrough-layer')) return;
             el.inert = true;
             inerted.push(el);
         });

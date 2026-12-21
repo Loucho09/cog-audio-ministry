@@ -106,6 +106,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Roster'),
                 NavigationGroup::make('Gear & Training'),
                 NavigationGroup::make('Setup')->collapsed(),
+                NavigationGroup::make('Help'),
             ])
             ->navigationItems([
                 NavigationItem::make('week-board')

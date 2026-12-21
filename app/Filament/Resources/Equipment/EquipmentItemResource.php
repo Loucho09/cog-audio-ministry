@@ -2,18 +2,21 @@
 
 namespace App\Filament\Resources\Equipment;
 
+use App\Enums\EquipmentCheckResult;
 use App\Enums\EquipmentStatus;
 use App\Enums\ReturnCondition;
 use App\Exceptions\Equipment\EquipmentLoanException;
 use App\Filament\Resources\Equipment\Pages\CreateEquipment;
 use App\Filament\Resources\Equipment\Pages\EditEquipment;
 use App\Filament\Resources\Equipment\Pages\ListEquipment;
+use App\Filament\Resources\Equipment\RelationManagers\ChecksRelationManager;
 use App\Filament\Resources\Equipment\RelationManagers\LoansRelationManager;
 use App\Filament\Support\EmptyText;
 use App\Filament\Support\NameColumn;
 use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\EquipmentItem;
+use App\Services\EquipmentChecks;
 use App\Services\EquipmentLoanService;
 use BackedEnum;
 use Closure;
@@ -34,6 +37,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -235,7 +239,40 @@ class EquipmentItemResource extends Resource
         return (int) $item->openLoan?->user_id === (int) $user->id || $user->can('update', $item);
     }
 
-    /** "Microphone · SN 12345": category, plus the serial (mono, muted) when one is set. */
+    /** OK / Needs repair + an optional note, for the row and bulk "Mark checked" actions. */
+    private static function checkFields(): array
+    {
+        return [
+            ToggleButtons::make('result')
+                ->label(__('gear_checks.how_is_it'))
+                ->options(collect(EquipmentCheckResult::cases())->mapWithKeys(fn (EquipmentCheckResult $r) => [$r->value => $r->label()])->all())
+                ->default(EquipmentCheckResult::Ok->value)
+                ->helperText(__('gear_checks.repair_hint'))
+                ->inline()
+                ->required()
+                ->rule(Rule::enum(EquipmentCheckResult::class)),
+            Textarea::make('note')->label(__('gear_checks.note'))->placeholder(__('gear_checks.note_hint'))->rows(3)->maxLength(500),
+        ];
+    }
+
+    private static function markChecked(EquipmentItem $item, array $data): void
+    {
+        app(EquipmentChecks::class)->markChecked(auth()->user(), $item, EquipmentCheckResult::from($data['result']), $data['note'] ?? null);
+    }
+
+    /** "Dec 27", "Overdue · Dec 13", "Never checked", "Checks after return" or "Not needed". */
+    private static function nextCheckLabel(EquipmentItem $record): string
+    {
+        $next = app(EquipmentChecks::class)->nextCheckAt($record);
+
+        return match (true) {
+            $next === null => $record->status === EquipmentStatus::Borrowed ? __('gear_checks.after_return') : __('gear_checks.not_needed'),
+            $record->last_checked_at === null => __('gear_checks.never'),
+            $next->isPast() || $next->equalTo(now()) => __('gear_checks.overdue', ['date' => $next->timezone(config('app.timezone'))->format('M j')]),
+            default => $next->timezone(config('app.timezone'))->format('M j'),
+        };
+    }
+
     /** An open loan whose due date has passed. Uses the eager-loaded openLoan (no extra query). */
     private static function isOverdue(EquipmentItem $record): bool
     {
@@ -305,6 +342,15 @@ class EquipmentItemResource extends Resource
                         : null)
                     ->visibleFrom('lg'),
                 TextColumn::make('location')->placeholder('-')->color('gray')->searchable()->visibleFrom('lg'),
+                StatusLook::pill(TextColumn::make('next_check'), fn ($state, EquipmentItem $record) => match (true) {
+                    app(EquipmentChecks::class)->isDue($record) => StatusLook::Late,
+                    $record->status === EquipmentStatus::Borrowed => StatusLook::Waiting,
+                    $record->status === EquipmentStatus::Retired => StatusLook::Off,
+                    default => StatusLook::Good,
+                })
+                    ->label(__('gear_checks.next_check'))
+                    ->state(fn (EquipmentItem $record) => self::nextCheckLabel($record))
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('last_checked_at', $direction)),
             ])
             ->defaultSort('name')
             ->searchPlaceholder('Search gear')
@@ -319,6 +365,9 @@ class EquipmentItemResource extends Resource
             ])
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
             ->filters([
+                Filter::make('due')
+                    ->label(__('gear_checks.filter_due'))
+                    ->query(fn (Builder $query) => app(EquipmentChecks::class)->due($query)),
                 SelectFilter::make('status')
                     ->options(self::statusOptions(EquipmentStatus::cases())),
                 SelectFilter::make('category')
@@ -342,6 +391,16 @@ class EquipmentItemResource extends Resource
                     ->outlined()
                     ->visible(fn (EquipmentItem $record) => $record->openLoan === null),
                 ActionGroup::make([
+                    Action::make('markChecked')
+                        ->label(__('gear_checks.mark'))
+                        ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                        ->authorize(fn (EquipmentItem $record): bool => (bool) auth()->user()?->can('check', $record))
+                        ->modalHeading(fn (EquipmentItem $record) => __('gear_checks.mark').': '.$record->name)
+                        ->schema(self::checkFields())
+                        ->action(function (array $data, EquipmentItem $record): void {
+                            self::markChecked($record, $data);
+                            Notification::make()->success()->title(__('gear_checks.saved'))->send();
+                        }),
                     Action::make('editItem')
                         ->label('Edit')
                         ->icon(Heroicon::OutlinedPencilSquare)
@@ -356,6 +415,17 @@ class EquipmentItemResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('markCheckedBulk')
+                        ->label(__('gear_checks.mark'))
+                        ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                        ->modalHeading(__('gear_checks.mark'))
+                        ->schema(self::checkFields())
+                        ->deselectRecordsAfterCompletion()
+                        // Rows come from the branch-scoped query; the service still checks each item.
+                        ->action(function (Collection $records, array $data): void {
+                            $records->each(fn (EquipmentItem $record) => self::markChecked($record, $data));
+                            Notification::make()->success()->title(trans_choice('gear_checks.saved_many', $records->count(), ['count' => $records->count()]))->send();
+                        }),
                     BulkAction::make('printQrLabels')
                         ->label('Print gear stickers')
                         ->icon(Heroicon::OutlinedQrCode)
@@ -377,6 +447,7 @@ class EquipmentItemResource extends Resource
     {
         return [
             LoansRelationManager::class,
+            ChecksRelationManager::class,
         ];
     }
 

@@ -23,6 +23,8 @@
 @import '../admin-menu.css';
 @import '../admin-head.css';
 @import '../admin-overview.css';
+@import '../walkthrough.css';
+@import '../admin-learn.css';
 @import './admin-lists.css';
 @import './admin-forms.css';
 @import './admin-reports.css';

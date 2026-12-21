@@ -4,6 +4,8 @@
      the old answers (marker field add_event) and shows each message under its question.
      Roster export S6: bare x-sheet with the roster look (kind cards, fields with icons, length pill, role steppers grid, live summary footer).
      Opened by any button that dispatches open-sheet with "add-event" (step 1, the add tile, the empty week).
+     Edit mode (the old Events page "Edit"): an event card's Edit button dispatches edit-event with the event's answers; the same
+     form then sends PATCH to roster.events.update, and "Delete event" (two taps) posts to roster.events.remove.
      Needs: $addEvent (RosterEvents::choices), $week, $weekHidden, $isSuper. --}}
 @php
     $tz = config('app.timezone');
@@ -20,6 +22,9 @@
         'defaultDate' => $defaultDate->toDateString(),
         'rolesUrl' => route('roster.roles.store'),
         'csrf' => csrf_token(),
+        'storeUrl' => route('roster.events.store'),
+        'updateUrl' => route('roster.events.update', ['event' => '__ID__']),
+        'removeUrl' => route('roster.events.remove', ['event' => '__ID__']),
         'board' => $weekHidden,
         'old' => $reopen ? [
             'kind' => old('kind'),
@@ -33,11 +38,14 @@
             'minutes' => old('minutes'),
             'slots' => array_filter((array) old('slots', []), 'is_numeric'),
             'notes' => old('notes'),
+            'edit_event' => old('edit_event'),
         ] : null,
-        't' => collect(['need_name', 'need_service', 'need_host', 'need_people', 'person', 'people', 'role_failed'])
-            ->mapWithKeys(fn ($key) => [$key => __('roster.sheet.'.$key)])->all() + ['new_event' => __('roster.ui.new_event')],
+        't' => collect(['need_name', 'need_service', 'need_host', 'need_people', 'person', 'people', 'role_failed', 'title', 'edit_title', 'submit', 'save'])
+            ->mapWithKeys(fn ($key) => [$key => __('roster.sheet.'.$key)])->all() + ['new_event' => __('roster.ui.new_event'), 'add_sub' => __('roster.ui.add_sub'), 'edit_sub' => __('roster.sheet.edit_sub')],
     ];
-    $durations = [60, 90, 120, 180, 240];
+    // Hours, then whole days for a camp or retreat (RosterEvents allows 30 minutes to 7 days).
+    $durations = [60, 90, 120, 180, 240, 360, 480, 720];
+    $days = [1440, 2880, 4320];
     $kinds = __('roster.sheet.kinds');
     $kindIcons = ['regular' => 'calendar', 'special' => 'star', 'ministry' => 'users'];
     // The numbered question titles without the old "1 · " prefix (the number is drawn as a dot).
@@ -46,12 +54,18 @@
 
 @php
     // After a validation error: open on load, then put focus on the first answer marked wrong (the dialog is still hidden when sheet.js first focuses).
-    $reopenInit = $reopen ? "\$nextTick(() => { show(); setTimeout(() => { if (open && ! panel()?.contains(document.activeElement)) (panel()?.querySelector('[aria-invalid=true]') ?? panel())?.focus() }, 120) })" : null;
+    // ?add=1 (Overview and the Events page "Add event"): open on load too, with fresh answers.
+    $openOnLoad = $reopen || request()->boolean('add');
+    $reopenInit = $openOnLoad ? "\$nextTick(() => { show(); setTimeout(() => { if (open && ! panel()?.contains(document.activeElement)) (panel()?.querySelector('[aria-invalid=true]') ?? panel())?.focus() }, 120) })" : null;
 @endphp
 <x-sheet id="add-event" bare size="l" :title="__('roster.sheet.title')" data-add-event-sheet :x-init="$reopenInit">
     <form method="POST" action="{{ route('roster.events.store') }}" data-submit-guard data-add-event-form
-        x-data="addEvent(@js($config))" class="flex min-h-0 flex-1 flex-col">
+        x-data="addEvent(@js($config))" x-bind:action="formAction"
+        x-on:edit-event.window="startEdit($event.detail)" x-on:open-sheet.window="$event.detail === 'add-event' && opened()"
+        class="flex min-h-0 flex-1 flex-col">
         @csrf
+        <input type="hidden" name="_method" value="PATCH" x-bind:disabled="! editId" disabled>
+        <input type="hidden" name="edit_event" x-bind:value="editId ?? ''" x-bind:disabled="! editId" disabled>
         <input type="hidden" name="add_event" value="1">
         @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
         <input type="hidden" name="kind" x-bind:value="kind" value="{{ old('kind', 'special') }}">
@@ -68,8 +82,8 @@
                 <span class="rx-mh-icon" aria-hidden="true"><x-tabler-icon name="calendar" class="h-5 w-5" /></span>
                 <div class="min-w-0">
                     <p class="rx-kick">{{ __('roster.sheet.label') }}</p>
-                    <h2 id="add-event-title">{{ __('roster.sheet.title') }}</h2>
-                    <p class="rx-mh-sub">{{ __('roster.ui.add_sub') }}</p>
+                    <h2 id="add-event-title" x-text="editId ? t.edit_title : t.title">{{ __('roster.sheet.title') }}</h2>
+                    <p class="rx-mh-sub" x-text="editId ? t.edit_sub : t.add_sub">{{ __('roster.ui.add_sub') }}</p>
                 </div>
             </div>
             <button type="button" class="rx-x" x-on:click="hide()" aria-label="{{ __('terms.sheet.close') }}"><x-tabler-icon name="x" class="h-[18px] w-[18px]" /></button>
@@ -77,11 +91,11 @@
 
         <div class="rx-mb" data-sheet-body>
             @if ($errors->any() && $reopen)
-                <p role="alert" class="rx-flash is-error !mb-0">{{ __('roster.sheet.check') }}</p>
+                <p role="alert" class="rx-flash is-error !mb-0">{{ $errors->first('event') ?: __('roster.sheet.check') }}</p>
             @endif
 
             {{-- 1 · What kind? --}}
-            <fieldset class="rx-qs">
+            <fieldset class="rx-qs" data-q="kind">
                 <legend class="rx-qn"><span aria-hidden="true">1</span>{{ $q('q_kind') }}</legend>
                 <div class="rx-kinds" role="radiogroup" aria-label="{{ $q('q_kind') }}">
                     @foreach ($kinds as $value => [$kindLabel, $kindHint])
@@ -99,7 +113,7 @@
             </fieldset>
 
             {{-- 2 · Which service? (regular) --}}
-            <fieldset class="rx-qs" x-show="kind === 'regular'" x-cloak>
+            <fieldset class="rx-qs" data-q="service" x-show="kind === 'regular'" x-cloak>
                 <legend class="rx-qn"><span aria-hidden="true">2</span>{{ $q('q_service') }}</legend>
                 @if ($addEvent['services'] === [])
                     <p class="rx-hint">{{ __('roster.sheet.no_services') }}</p>
@@ -118,11 +132,12 @@
 
             {{-- 2 · Name (special, ministry) + Hosted by (ministry) + Preacher (any kind; shown on the exported schedule) --}}
             <div class="rx-qs">
-                <div class="rx-qn" x-show="kind !== 'regular'"><span aria-hidden="true">2</span><label for="add-event-name">{{ $q('q_name') }}</label></div>
-                <div class="rx-field" x-show="kind !== 'regular'">
+                {{-- Editing a regular service: its name can be changed too, as on the old Events page. --}}
+                <div class="rx-qn" x-show="kind !== 'regular' || editId"><span aria-hidden="true">2</span><label for="add-event-name">{{ $q('q_name') }}</label></div>
+                <div class="rx-field" data-q="name" x-show="kind !== 'regular' || editId">
                     <x-tabler-icon name="star" class="h-5 w-5" />
                     <input id="add-event-name" name="name" type="text" maxlength="255" autocomplete="off" x-model="name"
-                        x-bind:disabled="kind === 'regular'"
+                        x-bind:disabled="kind === 'regular' && ! editId"
                         x-bind:placeholder="kind === 'ministry' ? @js(__('roster.sheet.name_ministry')) : @js(__('roster.sheet.name_special'))"
                         @error('name') aria-invalid="true" aria-describedby="add-event-name-error" @enderror
                         class="rx-input">
@@ -144,7 +159,7 @@
                 <div class="rx-field">
                     <x-tabler-icon name="microphone" class="h-[18px] w-[18px]" />
                     <input id="add-event-preacher" name="preacher" type="text" maxlength="60" autocomplete="off"
-                        value="{{ old('preacher') }}" placeholder="{{ __('roster.sheet.preacher') }}"
+                        x-model="preacher" placeholder="{{ __('roster.sheet.preacher') }}"
                         @error('preacher') aria-invalid="true" aria-describedby="add-event-preacher-error" @enderror
                         class="rx-input">
                 </div>
@@ -152,7 +167,7 @@
 
                 {{-- Slot (optional): its column name on the downloaded schedule. None keeps the automatic MAIN/MID or start time. --}}
                 <input type="hidden" name="slot_label" x-bind:value="slotLabel" value="{{ old('slot_label') }}">
-                <fieldset class="rx-qs">
+                <fieldset class="rx-qs" data-q="slot">
                     <legend id="add-event-slot" class="rx-hint">{{ __('roster.sheet.slot') }}</legend>
                     <div class="rx-chips" role="radiogroup" aria-labelledby="add-event-slot" aria-describedby="add-event-slot-hint" data-slot-pills>
                         <button type="button" role="radio" class="rx-chip" x-on:click="pickSlot('')"
@@ -178,7 +193,7 @@
             </div>
 
             {{-- 3 · When? --}}
-            <fieldset class="rx-qs">
+            <fieldset class="rx-qs" data-q="when">
                 <legend class="rx-qn"><span aria-hidden="true">3</span>{{ $q('q_when') }}</legend>
                 <div class="rx-two">
                     <div class="rx-field">
@@ -196,9 +211,9 @@
                 </div>
                 @error('date') <p class="rx-error">{{ $message }}</p> @enderror
                 @error('start_time') <p class="rx-error">{{ $message }}</p> @enderror
-                <div class="rx-lenrow">
+                <div class="rx-lenrow" role="radiogroup" aria-labelledby="add-event-length">
                     <span id="add-event-length" class="rx-hint">{{ __('roster.sheet.how_long') }}</span>
-                    <div class="rx-seg2" role="radiogroup" aria-labelledby="add-event-length">
+                    <div class="rx-seg2">
                         @foreach ($durations as $minutes)
                             @php $hours = $minutes / 60; @endphp
                             <button type="button" role="radio" x-on:click="minutes = {{ $minutes }}"
@@ -206,12 +221,19 @@
                                 aria-label="{{ $minutes === 60 ? __('roster.sheet.hour', ['count' => 1]) : __('roster.sheet.hours', ['count' => $hours]) }}">{{ rtrim(rtrim(number_format($hours, 1), '0'), '.') }}h</button>
                         @endforeach
                     </div>
+                    <div class="rx-seg2 is-days" data-length-days>
+                        @foreach ($days as $minutes)
+                            @php $count = $minutes / 1440; @endphp
+                            <button type="button" role="radio" x-on:click="minutes = {{ $minutes }}"
+                                x-bind:aria-checked="(minutes === {{ $minutes }}).toString()">{{ trans_choice('roster.sheet.'.($count === 1 ? 'day' : 'days'), $count, ['count' => $count]) }}</button>
+                        @endforeach
+                    </div>
                 </div>
                 @error('minutes') <p class="rx-error">{{ $message }}</p> @enderror
             </fieldset>
 
             {{-- 4 · Who serves? --}}
-            <fieldset class="rx-qs">
+            <fieldset class="rx-qs" data-q="who">
                 <legend class="rx-qn w-full"><span aria-hidden="true">4</span>{{ $q('q_who') }}<em class="rx-hint" x-text="people + ' ' + (people === 1 ? t.person : t.people)"></em></legend>
                 @include('roster.partials.role-steppers', [
                     'prefix' => 'add-event',
@@ -232,6 +254,18 @@
                 </div>
                 @error('notes') <p class="rx-error">{{ $message }}</p> @enderror
             </div>
+
+            {{-- Edit only: delete, two taps (the old Events page asked the same before deleting). --}}
+            <div x-show="editId" x-cloak class="rx-del" data-delete-event>
+                <button type="button" x-show="! confirmDelete" x-on:click="confirmDelete = true" class="rx-link !text-[var(--rx-accent-text)]">
+                    <x-tabler-icon name="trash" class="h-4 w-4" />{{ __('roster.sheet.delete') }}
+                </button>
+                <div x-show="confirmDelete" x-cloak role="alert" class="rx-flash is-error !mb-0 flex-wrap">
+                    <span class="w-full">{{ __('roster.sheet.delete_warn') }}</span>
+                    <button type="submit" form="delete-event-form" x-bind:formaction="deleteAction" formnovalidate class="rx-btn rx-btn-sm rx-btn-primary" data-delete-event-yes>{{ __('roster.sheet.delete_yes') }}</button>
+                    <button type="button" x-on:click="confirmDelete = false" class="rx-btn rx-btn-sm">{{ __('roster.sheet.keep') }}</button>
+                </div>
+            </div>
         </div>
 
         {{-- Footer: live summary + the one main action. --}}
@@ -245,8 +279,14 @@
                 </span>
             </div>
             <button type="submit" x-bind:disabled="! valid" data-add-event-submit class="rx-btn rx-btn-primary rx-btn-lg shrink-0">
-                <x-tabler-icon name="plus" class="h-4 w-4" />{{ __('roster.sheet.submit') }}
+                <x-tabler-icon name="plus" class="h-4 w-4" x-show="! editId" /><x-tabler-icon name="check" class="h-4 w-4" x-show="editId" x-cloak /><span x-text="editId ? t.save : t.submit">{{ __('roster.sheet.submit') }}</span>
             </button>
         </footer>
+    </form>
+    {{-- "Delete event": its own form (forms can't nest); the button above sends it to roster.events.remove for the event being edited. --}}
+    <form id="delete-event-form" method="POST" action="{{ route('roster.events.store') }}" data-submit-guard class="hidden">
+        @csrf
+        @method('DELETE')
+        @foreach ($weekHidden as $name => $value) <input type="hidden" name="{{ $name }}" value="{{ $value }}"> @endforeach
     </form>
 </x-sheet>

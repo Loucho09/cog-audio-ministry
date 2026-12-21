@@ -58,7 +58,7 @@ test('unfilled slots list the gap per role with an event link', function () {
 
     expect($unfilled)->toHaveCount(1)
         ->and($unfilled[0]['gaps'])->toBe(["{$role->name} 1 of 2"])
-        ->and($unfilled[0]['url'])->toContain('/admin');
+        ->and($unfilled[0]['url'])->toContain('/roster?week=');
 });
 
 test('full events and events beyond 14 days are not unfilled', function () {

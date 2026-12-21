@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AdminLearnController;
 use App\Http\Controllers\AlarmConnectController;
 use App\Http\Controllers\AnnouncementPinController;
+use App\Http\Controllers\ArrivalWebController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\ChurchController;
 use App\Http\Controllers\CoverApprovalController;
@@ -36,12 +38,15 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SetupCheckController;
 use App\Http\Controllers\SignInAsController;
 use App\Http\Controllers\SitePreviewController;
+use App\Http\Controllers\ThankYouNoteController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VerifyCertificateController;
+use App\Http\Controllers\WalkthroughController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\MarkSitePreview;
 use App\Http\Middleware\MinifyHtml;
 use App\Http\Middleware\RedirectAuthenticatedFromHome;
+use App\Support\Walkthrough;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -95,7 +100,7 @@ Route::view('/terms', 'legal.terms')->middleware('throttle:60,1')->name('terms')
 
 Route::get('/join', [JoinApplicationController::class, 'create'])->name('join.create');
 Route::post('/join', [JoinApplicationController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
-Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->middleware('throttle:30,1')->name('join.inviters');
+Route::get('/join/inviters', [JoinApplicationController::class, 'inviters'])->middleware('throttle:10,1')->name('join.inviters');
 // Public check of a printed training certificate (TrainingCertificates::verify). Unknown and malformed codes (any characters, even slashes) look the same.
 Route::get('/verify/{code}', VerifyCertificateController::class)->where('code', '.+')->middleware('throttle:20,1,certificate-verify')->name('certificates.verify');
 Route::get('/join/thanks', [JoinApplicationController::class, 'thanks'])->name('join.thanks');
@@ -130,6 +135,11 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])->group(function () {
     Route::post('/events/{event}/setup-checks', SetupCheckController::class)->whereNumber('event')->name('setup-checks.toggle');
     Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     Route::delete('/availability/{unavailability}', [AvailabilityController::class, 'destroy'])->whereNumber('unavailability')->name('availability.destroy');
+    // Thank-you notes (App\Services\ThankYouNotes keeps the 10-a-day limit per sender).
+    Route::get('/thanks/new', [ThankYouNoteController::class, 'create'])->name('thanks.create');
+    Route::post('/thanks', [ThankYouNoteController::class, 'store'])->name('thanks.store');
+    Route::post('/thanks/{note}/hide', [ThankYouNoteController::class, 'hide'])->whereNumber('note')->name('thanks.hide');
+    Route::delete('/thanks/{note}', [ThankYouNoteController::class, 'destroy'])->whereNumber('note')->name('thanks.destroy');
 });
 
 // Admin week board (simple duty flow). Policies check the branch; WeekBoard scopes every read.
@@ -143,6 +153,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/roster/send', [RosterBoardController::class, 'send'])->middleware('throttle:10,1')->name('roster.send');
     Route::post('/roster/events', [RosterEventController::class, 'store'])->middleware('throttle:30,1')->name('roster.events.store');
     Route::delete('/roster/events/{event}', [RosterEventController::class, 'destroy'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.destroy');
+    Route::patch('/roster/events/{event}', [RosterEventController::class, 'update'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.update');
+    Route::delete('/roster/events/{event}/remove', [RosterEventController::class, 'remove'])->whereNumber('event')->middleware('throttle:30,1')->name('roster.events.remove');
+    Route::post('/roster/month', [RosterEventController::class, 'createMonth'])->middleware('throttle:10,1')->name('roster.month');
     Route::post('/roster/roles', [RosterEventController::class, 'storeRole'])->middleware('throttle:30,1')->name('roster.roles.store');
     Route::post('/roster/service-spots', [ServiceSpotsController::class, 'store'])->middleware('throttle:30,1')->name('roster.service-spots.store');
     Route::post('/roster/service-spots/undo', [ServiceSpotsController::class, 'undo'])->middleware('throttle:30,1')->name('roster.service-spots.undo');
@@ -162,6 +175,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/e/{item:qr_token}', [EquipmentScanController::class, 'show'])->name('equipment.scan');
     Route::post('/e/{item:qr_token}/borrow', [EquipmentScanController::class, 'borrow'])->middleware('throttle:20,1')->name('equipment.borrow');
     Route::post('/e/{item:qr_token}/return', [EquipmentScanController::class, 'return'])->middleware('throttle:20,1')->name('equipment.return');
+    Route::post('/e/{item:qr_token}/check', [EquipmentScanController::class, 'check'])->middleware('throttle:20,1')->name('equipment.check');
 });
 
 // The Android app opens this page to connect its duty alarm. What the app itself calls is in routes/app.php.
@@ -181,6 +195,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/phone-push/test', [PhonePushController::class, 'test'])->middleware('throttle:5,1,phone-push-test')->name('phone-push.test');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:password-change')->name('profile.update');
+    // Sign-in email change (AccountSecurity::requestEmailChange): the signed link from the new address, and cancel.
+    Route::get('/profile/email/confirm/{user}/{hash}', [ProfileController::class, 'confirmEmail'])->whereNumber('user')->middleware(['signed', 'throttle:6,1'])->name('profile.email.confirm');
+    Route::delete('/profile/email/pending', [ProfileController::class, 'cancelEmailChange'])->middleware('throttle:10,1,email-change')->name('profile.email.cancel');
     Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])->middleware('throttle:30,1')->name('profile.notifications.update');
     Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.update');
     Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->middleware('throttle:10,1,profile-photo')->name('profile.photo.destroy');
@@ -192,6 +209,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/settings/phone', [SettingsController::class, 'updatePhone'])->middleware('throttle:30,1,phone')->name('settings.phone.update');
     Route::get('/settings/app', SettingsAppController::class)->name('settings.app');
     Route::patch('/settings/arrival-alerts', [SettingsController::class, 'updateArrivalAlerts'])->middleware('throttle:30,1,arrival')->name('settings.arrival.update');
+    Route::post('/arrival', ArrivalWebController::class)->middleware('throttle:20,1,arrival-web')->name('arrival.web');
+    // Admin learning center (App\Support\AdminTutorials): each admin saves only their own progress.
+    Route::post('/admin-learn/welcome', [AdminLearnController::class, 'welcome'])->middleware('throttle:20,1,admin-learn')->name('admin-learn.welcome');
+    Route::post('/admin-learn/restart-all', [AdminLearnController::class, 'restartAll'])->middleware('throttle:20,1,admin-learn')->name('admin-learn.restart-all');
+    Route::post('/admin-learn/{tutorial}/progress', [AdminLearnController::class, 'progress'])->middleware('throttle:120,1,admin-learn-step')->name('admin-learn.progress');
+    Route::post('/walkthrough/{tour}/done', WalkthroughController::class)->whereIn('tour', Walkthrough::TOURS)->middleware('throttle:20,1,walkthrough')->name('walkthrough.done');
     Route::patch('/settings/facebook', [SettingsController::class, 'updateFacebook'])->middleware('throttle:30,1,facebook')->name('settings.facebook.update');
     Route::get('/report-problem', [ProblemReportController::class, 'create'])->name('problem-report.create');
     Route::post('/report-problem', [ProblemReportController::class, 'store'])->middleware('throttle:5,10,problem-report')->name('problem-report.store');

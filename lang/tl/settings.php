@@ -81,6 +81,8 @@ return [
                 'safari' => 'Buksan ang page na ito sa Safari.', // TODO owner check
                 'share' => 'I-tap ang Share button, tapos ang "Add to Home Screen".', // TODO owner check
                 'open' => 'Buksan ang COG Audio mula sa home screen mo at mag-sign in.', // TODO owner check
+                'messages' => 'Sa Settings, i-tap ang "I-on" sa "Ang phone na ito" at payagan ang mga mensahe, para sa mga paalala ng duty (iOS 16.4 o mas bago).', // TODO owner check
+                'arrival' => 'I-on ang Church arrival alerts at i-tap ang "Payagan ang location" para mabati ka kapag binuksan mo ang app sa church.', // TODO owner check
             ],
         ],
         'updates' => [

@@ -6,7 +6,7 @@ use Filament\Facades\Filament;
 use Filament\Navigation\NavigationGroup;
 
 /*
- * The Filament admin menu (owner-approved 2026-12-04): six top items, then Roster, Gear & Training and Setup (collapsed, last).
+ * The Filament admin menu (owner-approved 2026-12-04): six top items, then Roster, Gear & Training, Setup (collapsed) and Help (Guides & Tutorials, added 2026-12-16).
  * Every item appears once. Branches is for the super-admin only.
  */
 
@@ -23,17 +23,19 @@ function adminMenu(User $user): array
 }
 
 $top = ['Overview', 'Week board', 'Join applications', 'Members', 'Facebook links', 'Announcements', 'Reports'];
-$roster = ['Events', 'Duty roles', 'Covers & swaps'];
+// Events live on the week board now (no menu item).
+$roster = ['Duty roles', 'Covers & swaps', 'Thank-you notes'];
 $gear = ['Gear', 'Training', 'Skills', 'Supplies'];
 
-it('shows the super-admin the full menu in order, with Setup collapsed and last', function () use ($top, $roster, $gear) {
+it('shows the super-admin the full menu in order, with Setup collapsed and Help (the guides) last', function () use ($top, $roster, $gear) {
     $menu = adminMenu(User::factory()->superAdmin()->create());
 
-    expect(array_keys($menu))->toBe(['', 'Roster', 'Gear & Training', 'Setup'])
+    expect(array_keys($menu))->toBe(['', 'Roster', 'Gear & Training', 'Setup', 'Help'])
         ->and($menu[''])->toBe($top)
         ->and($menu['Roster'])->toBe($roster)
         ->and($menu['Gear & Training'])->toBe([...$gear, 'Training lessons', 'Training progress']) // lesson editor: super-admin only
-        ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team', 'Member stories', 'Problem reports', 'App versions']);
+        ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team', 'Member stories', 'Problem reports', 'App versions'])
+        ->and($menu['Help'])->toBe(['Guides & Tutorials']);
 
     $labels = array_merge(...array_values($menu));
     expect($labels)->toBe(array_unique($labels));
@@ -41,7 +43,8 @@ it('shows the super-admin the full menu in order, with Setup collapsed and last'
     $groups = collect(Filament::getNavigation())->keyBy(fn (NavigationGroup $group): string => (string) $group->getLabel());
     expect($groups['Setup']->isCollapsed())->toBeTrue()
         ->and($groups['Roster']->isCollapsed())->toBeFalse()
-        ->and($groups['Gear & Training']->isCollapsed())->toBeFalse();
+        ->and($groups['Gear & Training']->isCollapsed())->toBeFalse()
+        ->and($groups['Help']->isCollapsed())->toBeFalse();
 });
 
 it('shows a branch-admin the same menu without Branches', function () use ($top, $roster, $gear) {
@@ -50,7 +53,8 @@ it('shows a branch-admin the same menu without Branches', function () use ($top,
     expect($menu[''])->toBe($top)
         ->and($menu['Roster'])->toBe($roster)
         ->and($menu['Gear & Training'])->toBe([...$gear, 'Training progress'])
-        ->and($menu['Setup'])->toBe(['Services', 'Gallery', 'Team']);
+        ->and($menu['Setup'])->toBe(['Services', 'Gallery', 'Team'])
+        ->and($menu['Help'])->toBe(['Guides & Tutorials']);
 });
 
 it('renders the sidebar labels in menu order', function () {
@@ -59,9 +63,10 @@ it('renders the sidebar labels in menu order', function () {
         ->assertOk()
         ->assertSeeInOrder([
             'Overview', 'Week board', 'Join applications', 'Members', 'Announcements', 'Reports',
-            'Roster', 'Events', 'Duty roles', 'Covers &amp; swaps',
+            'Roster', 'Duty roles', 'Covers &amp; swaps', 'Thank-you notes',
             'Gear &amp; Training', 'Gear', 'Training', 'Skills', 'Supplies',
             'Setup', 'Branches', 'Services', 'Gallery', 'Team',
+            'Help', 'Guides &amp; Tutorials',
         ], false);
 });
 

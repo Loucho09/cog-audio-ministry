@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
 use App\Support\Input;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,12 +25,21 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
+                'bail',
                 'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+                // Your own recovery email cannot also be your sign-in email. Another account's address
+                // gets no error here: AccountSecurity::requestEmailChange answers it like a free one
+                // and mails it nothing, so nobody can learn which addresses have accounts (QA M2/M6).
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $own = $this->user()->recovery_email;
+                    if ($this->emailChanged() && is_string($value) && filled($own) && mb_strtolower(trim($value)) === mb_strtolower($own)) {
+                        $fail(__('security.email_change.own_recovery'));
+                    }
+                },
             ],
             // Only needed when the email changes, so a stolen session cannot silently swap it.
             'current_password' => [

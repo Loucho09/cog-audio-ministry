@@ -412,6 +412,11 @@
     color: rgb(var(--color-text));
 }
 
+/* Alerts tabs: inactive text one step darker than muted (566070 was 4.5:1 on the grey track): 7.3:1 light, 10.3:1 dark. */
+.mh [data-inbox-tabs] > :not([aria-pressed='true']) {
+    color: rgb(var(--color-body));
+}
+
 .mh [data-inbox-tabs] > button svg {
     display: none;
 }
@@ -1469,6 +1474,7 @@
 }
 
 .mh .mh-you-yes {
+    /* Stays green on purpose (owner, 2026-12-17): 15803D is 5:1 light, 86EFAC passes dark. See brain/Decisions/serving-label-green.md. */
     color: rgb(var(--color-ok));
 }
 

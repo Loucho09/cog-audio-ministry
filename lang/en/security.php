@@ -42,7 +42,7 @@ return [
         'skipped' => 'Skipped for now. You can add a recovery email anytime in Settings.',
         'inbox_heading' => 'Check your inbox',
         'inbox_intro' => 'We sent a confirm link to :email. Open it within :minutes minutes.',
-        'inbox_spam' => 'Not there? Check your spam folder, or send it again.',
+        'inbox_spam' => 'Not there? Check your spam folder, or send it again. Still nothing after a few minutes? The address may already be used by another account, so try a different one.',
         'resend' => 'Send the link again',
         'resend_wait' => 'You can send it again in :seconds seconds.',
         'resent' => 'Sent. Check your inbox.',
@@ -107,8 +107,40 @@ return [
         'cleared' => 'Recovery email cleared.',
     ],
 
+    'email_change' => [
+        'pending' => 'Waiting for you to confirm :email. Until then, you still sign in with your current email.',
+        'cancel' => 'Cancel this change',
+        'sent' => 'We sent a confirm link to :email. Your sign-in email stays the same until you open it. Nothing after a few minutes? Check your spam folder. The address may also be used by another account, so try a different one.',
+        'cancelled' => 'Email change cancelled. Your sign-in email is unchanged.',
+        'changed' => 'Your sign-in email is now :email.',
+        'taken' => 'This email is already used by an account. Please use another one.',
+        'own_recovery' => 'This is your recovery email. Please use a different address to sign in.',
+        'throttled' => 'Too many emails. Please try again in :minutes minutes.',
+        'ok_title' => 'Sign-in email changed',
+        'ok_body' => 'From now on, you sign in with :email.',
+        'bad_title' => 'This link no longer works',
+        'bad_body' => 'It may have expired or been used already. You can ask for a new link on your Profile page.',
+        'continue' => 'Go to my profile',
+    ],
+
     'mail' => [
         'hello' => 'Hello :name,',
+        'email_confirm' => [
+            'subject' => 'Confirm your new sign-in email',
+            'intro' => 'You asked to use this email to sign in to your COG Audio Ministry account.',
+            'action' => 'Confirm this email',
+            'ignore' => 'If you did not ask for this, you can ignore this email. Nothing will change.',
+        ],
+        'email_requested' => [
+            'subject' => 'Someone asked to change your sign-in email',
+            'intro' => 'A change of the sign-in email on your COG Audio Ministry account to :email was asked for. It only happens once that address confirms it. Until then you keep signing in with this email.',
+            'not_you' => 'If you did not ask for this, please change your password and contact your branch admin right away.',
+        ],
+        'email_changed' => [
+            'subject' => 'Your sign-in email was changed',
+            'intro' => 'The sign-in email on your COG Audio Ministry account is now :email. This address no longer signs in.',
+            'not_you' => 'If you did not make this change, please contact your branch admin right away.',
+        ],
         'verify' => [
             'subject' => 'Confirm your recovery email',
             'intro' => 'You asked to use this email as the recovery email for your COG Audio Ministry account.',

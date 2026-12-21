@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Events\Pages;
 use App\Exceptions\RosterRuleViolation;
 use App\Filament\Concerns\ReturnsToResourceList;
 use App\Filament\Resources\Events\EventResource;
+use App\Http\Middleware\EventsLiveOnTheBoard;
 use App\Models\Event;
 use App\Services\DutyRosterService;
 use Filament\Actions\Action;
@@ -20,6 +21,9 @@ class EditEvent extends EditRecord
     use ReturnsToResourceList;
 
     protected static string $resource = EventResource::class;
+
+    /** Old links land on the week board, where events live now. */
+    protected static string|array $routeMiddleware = EventsLiveOnTheBoard::class;
 
     /** Slots are not a Filament relationship here; they save through the roster service. */
     protected function mutateFormDataBeforeFill(array $data): array

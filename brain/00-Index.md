@@ -89,6 +89,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[pin-live-only]]: only live announcements can be pinned; expired pins stay flagged but hidden (2026-12-03)
 - [[pin-visibility]]: all-branches pin first, then own branch; members cannot close pins (2026-12-03)
 - [[confirmed-pill-primary]]: "Confirmed" pill uses primary, not green (2026-12-03)
+- [[serving-label-green]]: member home "Serving" label (`.mh-you-yes`) stays green, owner's choice; passes AA (2026-12-17)
 - [[english-default-copy]]: all copy in English by default, no Tagalog in lang/en; Tagalog later via account settings (2026-12-03)
 - [[account-settings-interface]]: AccountSettings module (for, update, wantsEmail), email type map (2026-12-03)
 - [[account-settings-migration]]: users.locale, users.theme, users.notification_prefs (new columns only, 2026-12-03)
@@ -135,6 +136,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[iphone-app]]: iPhone app (website plus alarm, AlarmKit iOS 26+); slice 1 proof built on `feature/iphone-app`, waiting for the first GitHub Mac run (2026-12-12)
 - [[iphone-build-on-github-mac]]: no Mac, so iPhone builds run on a GitHub macOS runner with XcodeGen; no signing secrets yet (2026-12-12)
 - [[android-app-decisions]]: one app with website and alarm, waiting codes as rows, alarm and phone messages independent, password re-hash accepted, alarm time rules, release key and download place (2026-12-12)
+- [[app-routes-skip-password-gate]]: `/app/*` phone routes skip the "secure your account" gate; pairing is gated on the website and any password change unpairs every phone (2026-12-17)
 
 ## Features
 - [[virtual-basic-training]]: member basic training (Phase 6 add-on, v1 in progress 2026-12-21, uncommitted on `feature/virtual-basic-training`; tasks in [[virtual-basic-training-tasks]])
@@ -203,6 +205,9 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[team-and-photo-fix]]: Team section shows itself when someone is featured and published; photos on a bucket via `PHOTO_DISK` (Phase 7 post-launch fix, built and reviewed 2026-12-11 on `fix/team-and-photos`, committed; Owner merge and Laravel Cloud bucket pending)
 - [[regular-volunteers]]: a member is set once as a regular for a weekly service and duty; new services fill themselves and get one batch message (Phase 7 post-launch UX, built and reviewed 2026-12-11 on `feature/regular-volunteers`, on top of `fix/team-and-photos`; owner check pending; decisions [[regular-volunteers-decisions]])
 - [[phone-push]]: phone messages step 1: bell messages also go to the phone (web push, iPhone home-screen steps, one switch per phone) (Phase 7 post-launch, built and reviewed 2026-12-11 on `feature/phone-push`; real phone test on the live site pending; decisions [[phone-push-decisions]])
+- [[thank-you-notes]]: members thank a teammate they served with (last 14 days), admins thank any branch member; branch Thanks wall on My branch, "Thanks you got" on Home, Alerts only (no email), Roster → Thank-you notes to hide/unhide (Phase 7 post-launch, built 2026-12-18 on `claude/thank-you-notes`, uncommitted; owner review pending)
+- [[equipment-weekly-check]]: weekly gear check: due 7 days after the last check, Next check column, Due filter, Mark checked (list, bulk, QR page; OK or Needs repair), check history, Saturday 8 AM Alert to admins (no email) (Phase 7 post-launch, built 2026-12-20 on `claude/equipment-weekly-check`, uncommitted; owner review pending)
+- [[serving-history]]: "My serving history" on My schedule (totals all-time and this year, served services newest first, 10 + Show more) and a sortable Served column in admin Members; same served rule as the milestone thank-yous (Phase 7 post-launch, built 2026-12-20 on `claude/serving-history`, uncommitted; owner review pending)
 
 ## Reports
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
