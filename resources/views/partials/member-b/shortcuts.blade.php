@@ -12,6 +12,8 @@
         ],
         'team' => [
             ['url' => route('member.page', 'training'), 'label' => __('terms.home.my_training'), 'hint' => 'training', 'icon' => 'school'],
+            $me->can('create', \App\Models\LessonProgress::class)
+                ? ['url' => route('training.simulator'), 'label' => __('member_pages.simulator_link'), 'hint' => 'simulator', 'icon' => 'adjustments-horizontal'] : null,
             ['url' => route('member.page', 'announcements'), 'label' => __('member_pages.announcements_link'), 'hint' => 'announcements', 'icon' => 'speakerphone'],
             ['url' => route('member.page', 'invite'), 'label' => __('member_pages.invite_link'), 'hint' => 'invite', 'icon' => 'user-plus'],
             ['url' => route('member.page', 'branch'), 'label' => __('member_pages.branch_link'), 'hint' => 'branch', 'icon' => 'building-church'],
