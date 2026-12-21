@@ -9,7 +9,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -27,24 +26,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse|JsonResponse
     {
-        // The login page's script (resources/js/immersive/login-confirm.js) sends this header so it can show
-        // "Signed in" before moving on. Every other request (no script, other clients) gets the same redirects as before.
+        // The login card's script (resources/js/immersive/racket-field.js) sends X-Login-Confirm with Accept: application/json:
+        // a wrong password or a lockout then comes back as Laravel's normal 422 JSON (message + errors, nothing flashed),
+        // and a success as {redirect}. Every other request (no script, other clients) gets the same redirects as before.
         $confirm = $request->header('X-Login-Confirm') === '1';
 
-        try {
-            $request->authenticate();
-        } catch (ValidationException $exception) {
-            if (! $confirm) {
-                throw $exception;
-            }
-
-            // Same flash as a normal failed post; the page then loads the server-rendered error state.
-            $back = redirect()->route('login')
-                ->withInput($request->except('password'))
-                ->withErrors($exception->errors(), $exception->errorBag);
-
-            return response()->json(['redirect' => $back->getTargetUrl()], 422);
-        }
+        $request->authenticate();
 
         $request->session()->regenerate();
 

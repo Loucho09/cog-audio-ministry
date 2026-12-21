@@ -70,18 +70,28 @@ if (dustCanvas) {
     requestAnimationFrame(() => idle(startDust));
 }
 
-// Login password motion (components/immersive/password-field, motion on): a tiny chunk, only where the field asks for it.
-document.querySelectorAll('[data-pw-motion]').forEach((field) => {
-    import('./immersive/password-motion')
-        .then(({ initPasswordMotion }) => initPasswordMotion(field))
+// Racket string password field (auth/login, security/setup/password): its own chunk. The card is x-ignore until the
+// component is registered, then Alpine starts it. Without JS (or if this fails) the form posts normally.
+document.querySelectorAll('[data-racket]').forEach((card) => {
+    import('./immersive/racket-field')
+        .then(({ default: racketField }) => {
+            Alpine.data('racketField', racketField);
+            delete card._x_ignore;
+            Alpine.mutateDom(() => card.removeAttribute('x-ignore'));
+            Alpine.initTree(card);
+        })
         .catch((error) => console.error(error));
 });
 
-// Login confirm: the login post goes by fetch so the button can show "Signed in" once the server accepts it.
-document.querySelectorAll('form[data-login-confirm]').forEach((form) => {
-    import('./immersive/login-confirm')
-        .then(({ initLoginConfirm }) => initLoginConfirm(form))
-        .catch((error) => console.error(error));
+// Logout: the page fades out (300ms) before the post; the login card fades back in on load (immersive.css).
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !/\/logout$/.test(form.action) || form.dataset.leaving) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    event.preventDefault();
+    form.dataset.leaving = '1';
+    document.body.classList.add('rk-leaving');
+    setTimeout(() => form.submit(), 300);
 });
 
 // The controllable hero console (resources/js/console): its own chunk, on every device and with reduced motion too (the
