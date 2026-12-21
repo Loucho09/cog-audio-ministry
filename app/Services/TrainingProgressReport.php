@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\LessonProgress;
 use App\Models\OrientationProgress;
+use App\Models\TrainingCertificate;
+use App\Models\TrainingPracticalConfirmation;
 use App\Models\User;
 use App\Support\Lesson;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -22,6 +24,10 @@ use Illuminate\Support\Facades\Gate;
  *
  * Status: not_started = no orientation row and no saved published lesson; finished = orientation passed and every
  * published lesson done (needs at least one published lesson); in_progress = everything else.
+ *
+ * Certificate (slice 4, display only; TrainingCertificates decides issuing): issued / revoked from the certificate row;
+ * ready = orientation passed and every published lesson's questions passed, no certificate yet (waiting for the practical);
+ * none = not there yet.
  */
 class TrainingProgressReport
 {
@@ -67,7 +73,7 @@ class TrainingProgressReport
             ->when($status === 'not_started', fn (Builder $q) => $q->whereNotExists($orientation())->whereNotExists($lessons()))
             ->when($status === 'in_progress', fn (Builder $q) => $notFinished($started($q)))
             ->when($status === 'finished', $finished)
-            ->with('branch:id,name')
+            ->with(['branch:id,name', 'roles:id,name']) // roles: the certificate actions check them per row
             ->select('users.*')
             ->selectSub($lessons()->selectRaw('count(*)'), 'training_rows')
             ->selectSub($lessons()->whereNotNull('completed_at')->selectRaw('count(*)'), 'training_done')
@@ -76,6 +82,9 @@ class TrainingProgressReport
             ->selectSub($orientation()->select('sections_read'), 'orientation_sections')
             ->selectSub($orientation()->select('best_score'), 'orientation_score')
             ->selectSub($orientation()->select('completed_at'), 'orientation_passed_at')
+            ->selectSub(TrainingPracticalConfirmation::query()->whereColumn('training_practical_confirmations.user_id', 'users.id')->whereNull('revoked_at')->select('confirmed_at'), 'practical_confirmed_at')
+            ->selectSub(TrainingCertificate::query()->whereColumn('training_certificates.user_id', 'users.id')->select('id'), 'certificate_id')
+            ->selectSub(TrainingCertificate::query()->whereColumn('training_certificates.user_id', 'users.id')->select('revoked_at'), 'certificate_revoked_at')
             // Portable "greatest, ignoring nulls" (SQLite has no GREATEST; MySQL's returns null when one side is null).
             ->selectRaw("CASE WHEN {$lessonLast} IS NULL THEN {$orientationLast} WHEN {$orientationLast} IS NULL OR {$lessonLast} > {$orientationLast} THEN {$lessonLast} ELSE {$orientationLast} END AS training_last_activity", $total === 0 ? [] : [...$keys, ...$keys, ...$keys]);
     }
@@ -83,7 +92,7 @@ class TrainingProgressReport
     /**
      * One display row from a members() record. No queries.
      *
-     * @return array{status: string, orientation_read: int, orientation_total: int, orientation_passed: bool, orientation_score: ?int, orientation_passed_at: ?Carbon, done: int, total: int, quizzes: int, percent: int, last_activity: ?Carbon}
+     * @return array{status: string, orientation_read: int, orientation_total: int, orientation_passed: bool, orientation_score: ?int, orientation_passed_at: ?Carbon, done: int, total: int, quizzes: int, percent: int, last_activity: ?Carbon, certificate: 'none'|'ready'|'issued'|'revoked', practical_confirmed: bool}
      */
     public function row(User $member): array
     {
@@ -94,6 +103,7 @@ class TrainingProgressReport
         $sections = json_decode((string) $member->getAttribute('orientation_sections'), true);
         $last = $member->getAttribute('training_last_activity');
         $score = $member->getAttribute('orientation_score');
+        $quizzes = (int) $member->getAttribute('training_quizzes');
 
         return [
             'status' => ! $started ? 'not_started' : ($passed && $total > 0 && $done >= $total ? 'finished' : 'in_progress'),
@@ -104,10 +114,16 @@ class TrainingProgressReport
             'orientation_passed_at' => $passed ? Carbon::parse($member->getAttribute('orientation_passed_at')) : null,
             'done' => $done,
             'total' => $total,
-            'quizzes' => (int) $member->getAttribute('training_quizzes'),
+            'quizzes' => $quizzes,
             // Same floored percent as the member hub: steps = orientation + each published lesson.
             'percent' => intdiv(100 * (($passed ? 1 : 0) + $done), 1 + $total),
             'last_activity' => $last !== null ? Carbon::parse($last) : null,
+            'certificate' => match (true) {
+                $member->getAttribute('certificate_id') === null => $passed && $total > 0 && $quizzes >= $total ? 'ready' : 'none',
+                $member->getAttribute('certificate_revoked_at') !== null => 'revoked',
+                default => 'issued',
+            },
+            'practical_confirmed' => $member->getAttribute('practical_confirmed_at') !== null,
         ];
     }
 

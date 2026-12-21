@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\OrientationRequiredException;
+use App\Exceptions\QuizCooldownException;
 use App\Exceptions\UnknownLessonException;
 use App\Models\LessonProgress;
 use App\Models\OrientationProgress;
@@ -16,7 +17,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -190,6 +193,7 @@ class TrainingLessons
      *
      * @throws UnknownLessonException
      * @throws OrientationRequiredException before the Stage 1 orientation is passed
+     * @throws QuizCooldownException too soon after a failed attempt (see cooldown())
      */
     public function submitLessonQuiz(User $member, string $key, array $answers): LessonQuizResult
     {
@@ -197,22 +201,25 @@ class TrainingLessons
         if (! $this->practicalUnlocked($member)) {
             throw new OrientationRequiredException;
         }
-        $answerKey = array_column($this->content()[$key]['questions'], 'correct');
-        $correct = $this->countCorrect($answerKey, $answers);
-        $score = (int) round(100 * $correct / max(1, count($answerKey)));
-        $passed = $answerKey !== [] && $score >= $this->passMark();
 
-        DB::transaction(function () use ($member, $key, $score, $passed) {
-            $progress = $this->lockedRow(LessonProgress::class, ['user_id' => $member->id, 'lesson' => $key], ['branch_id' => $member->branch_id]);
-            $progress->forceFill(['branch_id' => $member->branch_id, 'quiz_score' => max($progress->quiz_score ?? 0, $score)]);
-            if ($passed) {
-                $progress->quiz_passed_at ??= now();
-                $progress->completed_at ??= now(); // rows done before the quiz existed keep their date
-            }
-            $progress->save();
+        return $this->guarded($member, $key, function () use ($member, $key, $answers) {
+            $answerKey = array_column($this->content()[$key]['questions'], 'correct');
+            $correct = $this->countCorrect($answerKey, $answers);
+            $score = (int) round(100 * $correct / max(1, count($answerKey)));
+            $passed = $answerKey !== [] && $score >= $this->passMark();
+
+            DB::transaction(function () use ($member, $key, $score, $passed) {
+                $progress = $this->lockedRow(LessonProgress::class, ['user_id' => $member->id, 'lesson' => $key], ['branch_id' => $member->branch_id]);
+                $progress->forceFill(['branch_id' => $member->branch_id, 'quiz_score' => max($progress->quiz_score ?? 0, $score)]);
+                if ($passed) {
+                    $progress->quiz_passed_at ??= now();
+                    $progress->completed_at ??= now(); // rows done before the quiz existed keep their date
+                }
+                $progress->save();
+            });
+
+            return new LessonQuizResult($score, $passed, $correct, count($answerKey));
         });
-
-        return new LessonQuizResult($score, $passed, $correct, count($answerKey));
     }
 
     /** @return array{done: int, total: int} for the dashboard card */
@@ -338,10 +345,11 @@ class TrainingLessons
      * @param  array<int|string, mixed>  $answers  question index => chosen option index
      *
      * @throws OrientationRequiredException when not every section is read yet
+     * @throws QuizCooldownException too soon after a failed attempt (see cooldown())
      */
     public function submitOrientationQuiz(User $member, array $answers): OrientationResult
     {
-        return DB::transaction(function () use ($member, $answers) {
+        return $this->guarded($member, 'orientation', fn () => DB::transaction(function () use ($member, $answers) {
             $row = $this->lockedRow(OrientationProgress::class, ['user_id' => $member->id]);
             if (count($this->readSections($row)) < count(config('training.orientation_sections'))) {
                 throw new OrientationRequiredException('Read every orientation section before the quiz.');
@@ -359,7 +367,63 @@ class TrainingLessons
             $row->save();
 
             return new OrientationResult($score, $passed);
+        }));
+    }
+
+    /**
+     * One quiz attempt at a time per member and quiz: the cooldown check, the scoring and the cooldown hit run under one
+     * lock, so two submits sent together cannot both be scored (the second waits, then meets the cooldown).
+     *
+     * @template T of LessonQuizResult|OrientationResult
+     *
+     * @param  \Closure(): T  $attempt
+     * @return T
+     *
+     * @throws QuizCooldownException
+     */
+    private function guarded(User $member, string $quiz, \Closure $attempt): LessonQuizResult|OrientationResult
+    {
+        return Cache::lock("training-quiz:{$member->id}:{$quiz}:lock", 10)->block(3, function () use ($member, $quiz, $attempt) {
+            $this->cooldown($member, $quiz);
+            $result = $attempt();
+            $this->afterAttempt($member, $quiz, $result->passed);
+
+            return $result;
         });
+    }
+
+    /**
+     * Guessing brake, per member and quiz (not per IP): after a failed attempt wait 60 seconds; after 5 failed attempts
+     * in an hour wait until that hour clears. Checked before scoring, so a blocked attempt is never scored.
+     *
+     * @throws QuizCooldownException
+     */
+    private function cooldown(User $member, string $quiz): void
+    {
+        $short = "training-quiz:{$member->id}:{$quiz}";
+        $wait = max(
+            RateLimiter::tooManyAttempts($short, 1) ? max(1, RateLimiter::availableIn($short)) : 0,
+            RateLimiter::tooManyAttempts($short.':hour', 5) ? max(1, RateLimiter::availableIn($short.':hour')) : 0,
+        );
+        if ($wait > 0) {
+            throw new QuizCooldownException($wait);
+        }
+    }
+
+    /** A fail starts the cooldown; a pass clears it and may issue the certificate. */
+    private function afterAttempt(User $member, string $quiz, bool $passed): void
+    {
+        $short = "training-quiz:{$member->id}:{$quiz}";
+        if (! $passed) {
+            RateLimiter::hit($short, 60);
+            RateLimiter::hit($short.':hour', 3600);
+
+            return;
+        }
+        RateLimiter::clear($short);
+        RateLimiter::clear($short.':hour');
+        // Resolved here, not injected: TrainingCertificates depends on this class.
+        app(TrainingCertificates::class)->issueIfReady($member);
     }
 
     public function practicalUnlocked(User $member): bool

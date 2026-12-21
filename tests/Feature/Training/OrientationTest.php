@@ -57,6 +57,7 @@ it('scores right and wrong answers on the server', function () {
     $wrong = array_map(fn (int $a) => $a === 0 ? 1 : 0, $key);
     $none = $this->lessons->submitOrientationQuiz($this->member, $wrong);
     expect($none->score)->toBe(0)->and($none->passed)->toBeFalse();
+    $this->travel(61)->seconds(); // past the cooldown after a failed attempt
 
     $partial = $this->lessons->submitOrientationQuiz($this->member, array_slice($key, 0, 3)); // 3 of 5, rest missing
     expect($partial->score)->toBe(60)->and($partial->passed)->toBeFalse()
@@ -80,6 +81,7 @@ it('keeps the first pass date and never un-completes', function () {
     $this->travelBack();
 
     $this->lessons->submitOrientationQuiz($this->member, []);
+    $this->travel(61)->seconds(); // past the cooldown after a failed attempt
     $this->lessons->submitOrientationQuiz($this->member, config('training.orientation_quiz'));
 
     expect(OrientationProgress::sole()->completed_at->equalTo($first))->toBeTrue()

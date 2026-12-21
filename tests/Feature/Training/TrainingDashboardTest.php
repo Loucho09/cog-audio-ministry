@@ -165,15 +165,15 @@ it('shows progress, groups, scores and badges partway through', function () {
         ->assertSee('4 of 8 earned');
 });
 
-it('shows a quiz score without a pass as not passed yet, never with a pass date', function () {
+it('shows a failed quiz as not passed yet, never its score or a pass date', function () {
     passOrientation($this->member);
     $right = config('training.lesson_quiz.parametric-eq');
     $this->lessons->submitLessonQuiz($this->member, 'parametric-eq', [0 => $right[0], 1 => 'x']); // 33%, below the pass mark
 
     $this->actingAs($this->member)->get(route('training.index'))->assertOk()
         ->assertSee('data-quiz-score="parametric-eq"', false)
-        ->assertSee('Quiz 33%, not passed yet')
-        ->assertDontSee('Quiz 33%, passed');
+        ->assertSee('Quiz not passed yet')
+        ->assertDontSee('33%');
 });
 
 it('opens the dashboard for admins too, before and after orientation', function (string $role) {
@@ -186,7 +186,8 @@ it('opens the dashboard for admins too, before and after orientation', function 
     $this->actingAs($admin)->get(route('training.index'))->assertOk()->assertSee('1 of 11 steps done')->assertSee('aria-valuenow="9"', false);
 })->with(['branch-admin', 'super-admin']);
 
-it('shows the certificate as a coming soon note only, never a download', function () {
+// Slice 4: once the questions are done, the card says the practical is next and links the certificate page (no download).
+it('shows the certificate card as waiting for the practical once every lesson is done', function () {
     passOrientation($this->member);
     foreach (array_keys(config('training.lessons')) as $key) {
         $this->lessons->complete($this->member, $key, 100);
@@ -196,11 +197,10 @@ it('shows the certificate as a coming soon note only, never a download', functio
     $html = $this->actingAs($this->member)->get(route('training.index'))->assertOk()
         ->assertSee('All done')
         ->assertSee('Open the mixer')
-        ->assertSee('It unlocks when all required training is complete.')
+        ->assertSee('Ask your branch admin to watch your practical in person.')
         ->getContent();
 
     preg_match('#<section[^>]*data-training-certificate.*?</section>#s', $html, $card);
-    expect($card[0])->not->toContain('<a ')->not->toContain('<button')
-        ->and(strtolower($card[0]))->not->toContain('download')
-        ->and($html)->not->toContain('certificate/download')->not->toContain('training/certificate');
+    expect($card[0])->toContain(route('training.certificate'))->not->toContain('<button')
+        ->and(strtolower($card[0]))->not->toContain('download');
 });

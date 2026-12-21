@@ -8,9 +8,12 @@ use App\Filament\Support\StatusLook;
 use App\Models\Branch;
 use App\Models\LessonProgress;
 use App\Models\User;
+use App\Services\TrainingCertificates;
 use App\Services\TrainingProgressReport;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -22,9 +25,10 @@ use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 /**
- * Admin "Training progress": read-only, one row per member or branch-admin account. All numbers come from App\Services\TrainingProgressReport,
+ * Admin "Training progress": one row per member or branch-admin account. All numbers come from App\Services\TrainingProgressReport,
  * which also applies the branch scope (own branch for branch-admins). Filters only pass their value to the service.
- * No edit, delete, bulk or export actions.
+ * The only writes are the certificate actions (slice 4): "Confirm practical" and the super-admin's "Revoke certificate",
+ * both authorised again inside App\Services\TrainingCertificates. No edit, delete, bulk or export actions.
  */
 class TrainingProgress extends Page implements HasTable
 {
@@ -109,6 +113,16 @@ class TrainingProgress extends Page implements HasTable
                     ->label(__('admin_training.columns.status'))
                     ->state(fn (User $record) => $this->row($record)['status'])
                     ->formatStateUsing(fn (string $state) => __('admin_training.status.'.$state)),
+                StatusLook::pill(TextColumn::make('training_certificate'), fn (string $state) => match ($state) {
+                    'issued' => StatusLook::Good,
+                    'ready' => StatusLook::NeedsYou,
+                    'revoked' => StatusLook::Problem,
+                    default => StatusLook::Off,
+                })
+                    ->label(__('admin_training.columns.certificate'))
+                    ->state(fn (User $record) => $this->row($record)['certificate'])
+                    ->formatStateUsing(fn (string $state) => __('admin_training.certificate.'.$state))
+                    ->visibleFrom('md'),
             ])
             ->defaultSort('training_last_activity', 'desc')
             ->searchPlaceholder(__('admin_training.search'))
@@ -136,6 +150,45 @@ class TrainingProgress extends Page implements HasTable
                     ]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel(__('admin_training.close')),
+                Action::make('confirmPractical')
+                    ->label(__('admin_training.certificate.confirm'))
+                    ->icon(null)
+                    ->color('primary')
+                    ->button()
+                    // Never on the admin's own row: nobody confirms their own practical (the service refuses it too).
+                    ->visible(fn (User $record) => $record->getKey() !== $this->viewer()->getKey()
+                        && ($this->isSuperAdmin() || $record->roles->contains('name', 'member')) // branch-admins confirm members only
+                        && $this->row($record)['certificate'] === 'ready' && ! $this->row($record)['practical_confirmed'])
+                    ->modalHeading(fn (User $record) => __('admin_training.certificate.confirm_heading', ['name' => $record->name]))
+                    ->modalDescription(__('admin_training.certificate.confirm_body'))
+                    ->modalSubmitActionLabel(__('admin_training.certificate.confirm'))
+                    ->schema([
+                        Textarea::make('note')->label(__('admin_training.certificate.note'))->maxLength(300)->rows(2),
+                    ])
+                    ->action(function (array $data, User $record): void {
+                        $issued = $this->certificates()->confirmPractical($this->viewer(), $record, $data['note'] ?? null);
+                        Notification::make()->success()->title(__($issued ? 'admin_training.certificate.issued_now' : 'admin_training.certificate.confirmed'))->send();
+                    }),
+                Action::make('revokeCertificate')
+                    ->label(__('admin_training.certificate.revoke'))
+                    ->icon(null)
+                    ->color('danger')
+                    ->link()
+                    ->visible(fn (User $record) => $this->isSuperAdmin() && $this->row($record)['certificate'] === 'issued')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (User $record) => __('admin_training.certificate.revoke_heading', ['name' => $record->name]))
+                    ->modalDescription(__('admin_training.certificate.revoke_body'))
+                    ->modalSubmitActionLabel(__('admin_training.certificate.revoke'))
+                    ->schema([
+                        Textarea::make('reason')->label(__('admin_training.certificate.reason'))->required()->maxLength(300)->rows(2),
+                    ])
+                    ->action(function (array $data, User $record): void {
+                        $certificate = $this->certificates()->certificateFor($record);
+                        if ($certificate !== null) {
+                            $this->certificates()->revoke($this->viewer(), $certificate, (string) $data['reason']);
+                        }
+                        Notification::make()->success()->title(__('admin_training.certificate.revoked_done'))->send();
+                    }),
             ])
             ->emptyStateIcon(Heroicon::OutlinedAcademicCap)
             ->emptyStateHeading(EmptyText::heading(__('admin_training.empty')))
@@ -179,6 +232,11 @@ class TrainingProgress extends Page implements HasTable
     private function report(): TrainingProgressReport
     {
         return $this->report ??= app(TrainingProgressReport::class);
+    }
+
+    private function certificates(): TrainingCertificates
+    {
+        return app(TrainingCertificates::class);
     }
 
     private function viewer(): User
