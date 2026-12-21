@@ -14,4 +14,10 @@ class LessonProgressPolicy
     {
         return $user->hasAnyRole(['member', 'branch-admin', 'super-admin']);
     }
+
+    /** Admin "Training progress" page. Which members they see is limited by User::visibleTo (own branch for branch-admins). */
+    public function viewAny(User $user): bool
+    {
+        return $user->hasAdminAccess();
+    }
 }

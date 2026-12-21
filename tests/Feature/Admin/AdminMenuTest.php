@@ -32,7 +32,7 @@ it('shows the super-admin the full menu in order, with Setup collapsed and last'
     expect(array_keys($menu))->toBe(['', 'Roster', 'Gear & Training', 'Setup'])
         ->and($menu[''])->toBe($top)
         ->and($menu['Roster'])->toBe($roster)
-        ->and($menu['Gear & Training'])->toBe([...$gear, 'Training lessons']) // lesson editor: super-admin only
+        ->and($menu['Gear & Training'])->toBe([...$gear, 'Training lessons', 'Training progress']) // lesson editor: super-admin only
         ->and($menu['Setup'])->toBe(['Branches', 'Services', 'Gallery', 'Team', 'Member stories', 'Problem reports', 'App versions']);
 
     $labels = array_merge(...array_values($menu));
@@ -49,7 +49,7 @@ it('shows a branch-admin the same menu without Branches', function () use ($top,
 
     expect($menu[''])->toBe($top)
         ->and($menu['Roster'])->toBe($roster)
-        ->and($menu['Gear & Training'])->toBe($gear)
+        ->and($menu['Gear & Training'])->toBe([...$gear, 'Training progress'])
         ->and($menu['Setup'])->toBe(['Services', 'Gallery', 'Team']);
 });
 
