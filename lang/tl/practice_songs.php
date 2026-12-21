@@ -1,0 +1,23 @@
+<?php
+
+// Tagalog drafts of lang/en/practice_songs.php. Every line: TODO owner check.
+
+return [
+    'nav' => 'Mga kantang pang-praktis', // TODO owner check
+    'new' => 'Magdagdag ng kanta', // TODO owner check
+    'title' => 'Pamagat ng kanta', // TODO owner check
+    'artist' => 'Mang-aawit', // TODO owner check
+    'artist_hint' => 'Hindi kailangan.', // TODO owner check
+    'tracks' => 'Mga file ng kanta', // TODO owner check
+    'tracks_hint' => 'Isang buong kanta: ilagay sa Track. Hiwa-hiwalay na instrumento: isang file bawat channel.', // TODO owner check
+    'add_track' => 'Magdagdag ng isa pang file', // TODO owner check
+    'file' => 'Audio file', // TODO owner check
+    'file_hint' => 'MP3 o M4A, hanggang 25 MB at 10 minuto. Sa pag-edit, hayaan lang para manatili ang kasalukuyang file.', // TODO owner check
+    'channel' => 'Tutugtog sa channel', // TODO owner check
+    'track_count' => 'Mga file', // TODO owner check
+    'uploader' => 'Idinagdag ni', // TODO owner check
+    'created' => 'Idinagdag', // TODO owner check
+    'search' => 'Maghanap ng kanta', // TODO owner check
+    'empty_heading' => 'Wala pang kantang pang-praktis', // TODO owner check
+    'empty_body' => 'Magdagdag ng kanta at mapapatugtog ito ng bawat miyembro sa mixer.', // TODO owner check
+];

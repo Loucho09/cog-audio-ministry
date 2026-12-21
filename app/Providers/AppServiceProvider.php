@@ -11,6 +11,7 @@ use App\Models\MemberUnavailability;
 use App\Models\ThankYouNote;
 use App\Models\User;
 use App\Services\DompdfScheduleRenderer;
+use App\Services\PracticeSongs;
 use App\Services\SignedInDevices;
 use App\Services\UnavailableScheduleRenderer;
 use App\Support\Input;
@@ -79,6 +80,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // After the package's own binding, so this one counts.
         $this->bindPushClient();
+
+        // Livewire's own upload cap is 12 MB; practice songs (PracticeSongResource) take up to 25 MB. Each field keeps its own maxSize.
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:'.PracticeSongs::MAX_KB]]);
 
         // Last sign-in, for the monthly "members we have not seen" list (App\Services\QuietMembers). A plain update, so no model events run.
         Event::listen(Login::class, function (Login $event) {
