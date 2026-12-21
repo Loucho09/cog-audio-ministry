@@ -5,6 +5,7 @@ use App\Http\Controllers\AppVersionCheckController;
 use App\Http\Controllers\AppVersionController;
 use App\Http\Controllers\ArrivalPhoneController;
 use App\Http\Controllers\AssetLinksController;
+use App\Http\Controllers\SharedSongController;
 use App\Http\Middleware\NeverStore;
 use Illuminate\Support\Facades\Route;
 
@@ -28,3 +29,7 @@ Route::middleware(NeverStore::class)->prefix('app')->name('app.')->group(functio
 Route::middleware(NeverStore::class)->get('/api/app/version-check', AppVersionCheckController::class)->middleware('throttle:app-version')->name('app.version-check');
 
 Route::get('/.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');
+
+// Android "Share to COG Audio" when the phone's service worker missed it: never reads the song, only sends the member to the mixer
+// (brain/Features/mixer-song-sources.md). Same address as share_target in public/app.webmanifest and in the Android app.
+Route::post('/training/simulator/share', SharedSongController::class)->middleware('throttle:20,1,song-share')->name('training.simulator.share');

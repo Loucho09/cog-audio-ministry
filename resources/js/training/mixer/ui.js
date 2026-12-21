@@ -7,7 +7,7 @@
 import { LINE_REF_GAIN, createMixer } from './model.js';
 import { OFF_DB, SOURCES, bandType, clamp, compReduction, dbToFader, dbToGain, faderToDb, meterPos, responseDb, ringToneDb } from './dsp.js';
 import { hasAudio, noise, startSound, stopSound } from '../audio';
-import { MAX_MB, MAX_MINUTES, songFileProblem, songLengthProblem } from './song.js';
+import { MAX_MB, MAX_MINUTES, musicAnswer, sharedFlag, songFileProblem, songLengthProblem, takeSharedSong } from './song.js';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = (n) => String(n).padStart(2, '0');
@@ -463,7 +463,10 @@ export function initMixer(root) {
         file.addEventListener('change', () => {
             const f = file.files[0];
             file.value = ''; // the same file can be picked again
-            if (!f) return;
+            if (f) loadSong(f);
+        });
+        /** Every way in (picked, shared to the app, iPhone music) goes through the same checks and messages. */
+        function loadSong(f) {
             const problem = songFileProblem(f);
             if (problem) return songSay(problem);
             songSay('checking');
@@ -495,7 +498,37 @@ export function initMixer(root) {
             probe.load();
             // Some phones load no metadata before a tap on play: let the file through, attachSong() checks the length again.
             setTimeout(() => finish(null), 8000);
-        });
+        }
+
+        // Other ways in (brain/Features/mixer-song-sources.md). The song stays on the device either way.
+        // Android "Share to COG Audio": public/sw.js keeps the song and opens this page with ?shared=1. The service worker must be
+        // running to catch a share, so this page registers it too. Registering asks for nothing and turns on no phone messages.
+        if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        const { flag, address } = sharedFlag(location.href);
+        if (flag !== null) history.replaceState(history.state, '', address);
+        if (flag === '1') takeSharedSong().then((f) => f && loadSong(f), () => songSay('bad_file'));
+
+        // iPhone app: "From my Music" (ios/COGAudio/Music). The app answers by calling window.cogMusicPicked.
+        const iphoneMusic = window.webkit?.messageHandlers?.cogMusic;
+        if (iphoneMusic) {
+            const music = q('[data-mx-song-music]');
+            music.hidden = false;
+            music.addEventListener('click', () => iphoneMusic.postMessage('pick'));
+            window.cogMusicPicked = async (answer) => {
+                const next = musicAnswer(answer);
+                if (!next) return;
+                if (next.problem) return songSay(next.problem);
+                songSay('checking');
+                try {
+                    const response = await fetch(next.url);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const blob = await response.blob();
+                    loadSong(new File([blob], next.name, { type: blob.type || 'audio/mp4' }));
+                } catch {
+                    songSay('bad_file');
+                }
+            };
+        }
         q('[data-mx-song-play]').addEventListener('click', () => {
             if (!song.url) return;
             if (song.el && !song.el.paused) return song.el.pause(), songSay('paused');

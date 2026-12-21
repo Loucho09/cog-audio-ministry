@@ -88,7 +88,11 @@ class TrainingController extends Controller
         Gate::authorize('create', LessonProgress::class);
         $this->requireOrientation($request);
 
-        return view('training.simulator', ['channels' => $this->channels()]);
+        return view('training.simulator', [
+            'channels' => $this->channels(),
+            // Set by the share fallback (SharedSongController): the song was lost, so the page asks to share it again.
+            'shareAgain' => $request->query('shared') === 'again',
+        ]);
     }
 
     /** A guided lesson on the mixer (resources/js/training/guide). Saved like any lesson, through complete(). */

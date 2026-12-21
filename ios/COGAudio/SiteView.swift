@@ -19,6 +19,10 @@ struct SiteView: UIViewRepresentable {
         // Lets the site tell the iPhone app apart from Safari (App\Support\IphoneApp::isApp), and which build it is, for its update prompts.
         let build = Int((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "") ?? 1
         config.applicationNameForUserAgent = "Mobile/15E148 COGAudioApp-iOS/\(build)"
+        // "From my Music" on the mixer page (Music/MusicPicker.swift): only our own pages may ask (checked there).
+        let music = MusicPicker(siteHost: Site.host, siteOrigin: Site.origin)
+        config.setURLSchemeHandler(music, forURLScheme: MusicPick.scheme)
+        config.userContentController.add(music, name: MusicPick.handlerName)
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
