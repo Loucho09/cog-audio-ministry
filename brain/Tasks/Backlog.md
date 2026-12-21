@@ -21,7 +21,9 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - v2 scope: [[training-v1-v2-split]]. Lighting is v2 (settled 2026-12-21).
 - Dead-code cleanup (added 2026-12-21; delete needs owner OK): `resources/views/training/show.blade.php`, `training/lessons/*.blade.php`, `training/partials/audio-controls.blade.php`; `resources/js/training/index.js` and its import block in `resources/js/app.js` (~line 95); the view branch of `TrainingController::show`; old lang keys `lessons.*.sim_title/sim_note/notch/ring/found/searching/targets` and probably `lessons.*.steps/quiz` in `lang/en/training.php`.
 - Old `lessons.*.quiz` blocks in `lang/en/training.php` still hold the answers. Dead since 5b; delete in the dead-code cleanup above (v2 slice 1, 2026-12-21).
-- Lesson quiz guessing is cheap (3 questions x 3 options). Attempt cooldown needed before certificates (v2 slice 4; see [[virtual-basic-training]]).
+- ~~Lesson quiz guessing is cheap (3 questions x 3 options). Attempt cooldown needed before certificates (v2 slice 4; see [[virtual-basic-training]]).~~ **Done 2026-12-21** (slice 4 cooldown).
+- Certificates: a quiz submit that hits the cooldown lock timeout shows the member a 500; add a friendly "try again" message (added 2026-12-21; see [[virtual-basic-training]] V2 slice 4).
+- Certificates: reinstate a revoked certificate. Today `user_id` unique blocks re-issue, so revoke is permanent; add a reinstate action only if the owner asks (added 2026-12-21; see [[training-v1-v2-split]]).
 - `config/training.php` (~line 309) comment on `mute` still says "Every channel starts muted". Fix the comment (added 2026-12-21; see [[virtual-basic-training]]).
 - Admin-uploaded approved practice songs for the free-play mixer (added 2026-12-21; needs storage; member files stay never uploaded; see [[virtual-basic-training]] V2).
 - Orientation content editor in Filament (added 2026-12-21; orientation stays in code until built; see [[training-v1-v2-split]]).
