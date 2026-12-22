@@ -6,13 +6,17 @@
  * Its "Loading page" message goes through the shared live region (live-region.js).
  */
 
-import { announce, clearAnnouncement, hasAnnouncement } from './live-region';
+import { announce, clearAnnouncement, hasAnnouncement } from './live-region.js';
 
 const SHOW_DELAY_MS = 150; // fast navigations never flash the bar
 const TRICKLE_INTERVAL_MS = 200;
 const TRICKLE_MAX = 0.9;
 const COMPLETE_FADE_MS = 200; // matches the opacity transition in the Blade component
 const STUCK_TIMEOUT_MS = 30000; // safety net: a navigation that never finishes (e.g. a download) hides the bar
+
+// A link to a file (calendar .ics, the Android .apk, a PDF) downloads or opens another app: no new page, so no pageshow
+// to finish the bar. Without this the bar sat at 90% for 30 seconds after "Add to calendar" or "Download the newest app".
+export const isFileUrl = (url) => /\.(ics|apk|pdf|csv|xlsx?|zip|mp3|m4a|aac)$/i.test(url.pathname);
 
 export function initPageProgress() {
     const root = document.querySelector('[data-page-progress]');
@@ -141,7 +145,7 @@ export function initPageProgress() {
         const url = new URL(link.href, window.location.href);
 
         // Only http(s) links on this origin. Drops mailto:, tel:, and external sites.
-        if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.origin !== window.location.origin) {
+        if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.origin !== window.location.origin || isFileUrl(url)) {
             return false;
         }
 
