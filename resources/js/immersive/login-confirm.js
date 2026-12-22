@@ -18,7 +18,6 @@ export function initLoginConfirm(form) {
             return;
         }
         event.preventDefault();
-        form.setAttribute('data-login-sending', '');
         send(form);
     });
 
@@ -26,7 +25,6 @@ export function initLoginConfirm(form) {
     window.addEventListener('pageshow', (event) => {
         if (event.persisted) {
             form.removeAttribute('data-login-done');
-            form.removeAttribute('data-login-sending');
         }
     });
 }
