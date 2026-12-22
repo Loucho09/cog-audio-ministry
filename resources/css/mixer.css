@@ -2,7 +2,8 @@
  * Mixer simulator (training/simulator.blade.php). Scoped visual exception (owner brief, virtual basic training slice 3):
  * the console looks like real mixer hardware, always dark in both site themes, so its colours are fixed values here,
  * kept to this file and the .mx scope. Still: flat panels, 1px borders, 6px radius, JetBrains Mono labels, no glow,
- * no emoji. LED colours: blue = on/selected, amber = solo and gate threshold, red = mute and clip. No green.
+ * no emoji. LED colours: blue = on/selected, amber = solo and gate threshold, red = mute and clip. Green only in the strip meters
+ * (green / yellow / red, owner 2026-12-22); no green anywhere else.
  */
 .mx {
     --mx-chassis: #17191d;
@@ -129,14 +130,143 @@
     min-width: 0;
 }
 .mx-song-name {
-    flex: 1 1 10rem;
+    display: block;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-family: theme('fontFamily.mono');
     font-size: 0.8125rem;
-    color: var(--mx-text);
+    color: var(--mx-lcd-text);
+}
+
+/* USB playback module: a faceplate with a port, a small screen, routing and transport keys. */
+.mx-usb {
+    gap: 0.75rem;
+    background: #23262b; /* faceplate, a shade lighter than the panels */
+}
+@media (min-width: 1024px) {
+    .mx-usb {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: start;
+    }
+}
+.mx-usb-face,
+.mx-usb-ctl {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.mx-usb-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+.mx-usb-port {
+    position: relative;
+    flex: none;
+    width: 2rem;
+    height: 0.875rem;
+    border: 2px solid #5d636c;
+    border-radius: 2px;
+    background: #0a0b0d;
+}
+.mx-usb-port::after {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    right: 0.25rem;
+    top: 0.125rem;
+    height: 0.25rem;
+    background: #3a3f47;
+}
+.mx-usb-tag,
+.mx-usb-out {
+    padding: 0.0625rem 0.375rem;
+    border: 1px solid var(--mx-line);
+    border-radius: 4px;
+    font-family: theme('fontFamily.mono');
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    color: var(--mx-muted);
+}
+.mx-usb-tag {
+    margin-left: auto;
+}
+.mx-usb-out {
+    color: var(--mx-blue);
+    border-color: #1e4a63;
+}
+.mx-usb-lcd {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--mx-lcd-line);
+    border-radius: 4px;
+    background: var(--mx-lcd);
+}
+.mx-usb-status {
+    font-family: theme('fontFamily.mono');
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: #8ea6c8;
+}
+.mx-usb-route {
+    padding: 0.375rem 0.5rem;
+    border: 1px dashed var(--mx-line);
+    border-radius: 6px;
+}
+.mx-usb-route .mx-select {
+    flex: 1 1 9rem;
+}
+.mx-usb-transport {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+.mx-tkey {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 0.5rem;
+    border-bottom-width: 3px; /* keycap edge */
+    font-family: theme('fontFamily.mono');
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.mx-tkey:not(:disabled):active {
+    border-bottom-width: 1px;
+    transform: translateY(2px);
+}
+.mx-tkey::before {
+    content: '';
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    background: currentColor;
+}
+.mx-tkey-play::before {
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.mx-tkey-play[data-playing] {
+    border-color: var(--mx-blue);
+    color: var(--mx-blue);
+}
+.mx-tkey-play[data-playing]::before {
+    clip-path: none;
+    background: linear-gradient(to right, currentColor 0 35%, transparent 35% 65%, currentColor 65%); /* pause bars */
+}
+.mx-tkey-loop::before {
+    content: '\21BB';
+    width: auto;
+    height: auto;
+    background: none;
+    font-size: 0.9375rem;
+    line-height: 1;
 }
 .mx-select {
     min-height: 2.75rem;
@@ -157,12 +287,21 @@
     min-width: 0;
 }
 @media (min-width: 1024px) {
-    .mx-top {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-        align-items: start;
+    /* PC (owner sketch, 2026-12-22): knob cards in one wide row on top, the screen full width under them, then the faders. */
+    .mx-panel {
+        order: -1;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr);
+        grid-template-areas:
+            'cfg gate dyn eq'
+            'cfg sends sends eq';
     }
-    .mx-lcd {
-        order: 2;
+    .mx-sec-cfg { grid-area: cfg; }
+    .mx-sec-gate { grid-area: gate; }
+    .mx-sec-dyn { grid-area: dyn; }
+    .mx-sec-sends { grid-area: sends; }
+    .mx-panel > .mx-sec-wide { grid-area: eq; }
+    .mx-graph {
+        max-height: 16rem; /* full-width screen: keep the EQ graph short enough to see the faders */
     }
     .mx-swipe {
         display: none;
@@ -318,10 +457,18 @@
     background: #3a2c0a;
     color: var(--mx-amber);
 }
+.mx-key-mute {
+    border-color: #7f1d1d;
+    background: #2a1414;
+    color: #fca5a5;
+}
+.mx-key-mute:hover {
+    color: #fecaca;
+}
 .mx-key-mute[aria-pressed='true'] {
     border-color: var(--mx-red);
-    background: #3d1414;
-    color: #fecaca;
+    background: #b91c1c;
+    color: #fff;
 }
 .mx-led {
     display: inline-block;
@@ -368,8 +515,8 @@
     height: var(--mx-fh);
 }
 .mx-meter-v .mx-meter-lit {
-    /* hard colour stops, not a blend: blue up to -6 dBFS, red above */
-    background: linear-gradient(to top, var(--mx-blue) 0 90%, var(--mx-red) 90% 100%);
+    /* strip meters: green, yellow, then red above -6 dBFS like real desk meters (owner, 2026-12-22); hard stops, not a blend */
+    background: linear-gradient(to top, #22c55e 0 70%, #facc15 70% 90%, var(--mx-red) 90% 100%);
     clip-path: inset(calc((1 - var(--lvl, 0)) * 100%) 0 0 0);
     -webkit-mask: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 4px);
     mask: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 4px);
@@ -408,13 +555,15 @@
 .mx-clip {
     padding: 0.125rem 0;
     border-radius: 4px;
-    background: #2a1414;
-    color: #6b2a2a;
+    border: 1px solid #7f1d1d;
+    background: #3d1414;
+    color: #f87171;
     font-size: 0.5625rem;
     letter-spacing: 0.1em;
     text-align: center;
 }
 .mx-clip.is-on {
+    border-color: var(--mx-red);
     background: var(--mx-red);
     color: #fff;
 }

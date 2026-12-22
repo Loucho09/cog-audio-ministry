@@ -13,6 +13,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 
 ## Decisions
 - [[training-v1-v2-split]]: virtual basic training split into v1 (member path, content in code) and v2 (admin, records, certificates) (2026-12-21)
+- [[mixer-meter-green-exception]]: mixer strip meters green/yellow/red (owner-approved exception to no-green, mixer strip meters only) (2026-12-22)
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved
 - [[second-brief-merged]]: second brief merged 2026-11-24 (branch-admin role, DB-managed content, 360px, Inter); "chapters" naming not adopted
 - [[phase-order-roles-before-applications]]: why Phase 2 (roles) comes before Phase 3 (applications)

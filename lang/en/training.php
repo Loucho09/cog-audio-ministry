@@ -193,6 +193,7 @@ return [
         // "Your song" panel (free play only): a file from the member's device, played in the browser, never uploaded.
         'song' => [
             'title' => 'Your song',
+            'usb' => 'USB',
             'note' => 'Play a song from your phone or computer (for example an MP3 of Amazing Grace) through one channel, then move its knobs and fader to hear the change. The file stays on your device. It is never uploaded.',
             'pick' => 'Choose a song',
             'none' => 'No song chosen',
