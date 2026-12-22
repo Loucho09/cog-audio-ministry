@@ -68,6 +68,11 @@ export default {
             // One radius token for the homepage: flat cards, buttons and strips.
             borderRadius: {
                 console: '6px',
+                // Shared public radius steps (tokens.css).
+                xs: 'var(--r-xs)',
+                sm: 'var(--r-sm)',
+                md: 'var(--r-md)',
+                pill: 'var(--r-pill)',
                 // App shell "V14 mix" (member + admin pages only). Values live in tokens.css.
                 card: 'var(--radius-card)',
                 inner: 'var(--radius-inner)',
@@ -75,6 +80,8 @@ export default {
             boxShadow: {
                 card: 'var(--shadow-card)',
                 lift: 'var(--shadow-lift)',
+                e1: 'var(--e-1)',
+                e2: 'var(--e-2)',
             },
             transitionDuration: {
                 fast: 'var(--motion-fast)',

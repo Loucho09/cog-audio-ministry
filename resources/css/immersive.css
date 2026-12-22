@@ -23,8 +23,6 @@ html.imm-html {
     --im-btn-bg: #0f172a;
     --im-btn-ink: #f8fafc;
     --im-pad: clamp(20px, 5vw, 72px);
-    --im-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-    --im-r: 16px;
     background: var(--im-bg);
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 72px;
@@ -60,7 +58,7 @@ html.imm-html.dark {
     color: var(--im-ink);
     line-height: 1.55;
     overflow-x: hidden;
-    transition: background 0.5s, color 0.5s;
+    transition: background var(--t-slow), color var(--t-slow);
 }
 
 .imm a {
@@ -74,7 +72,7 @@ html.imm-html.dark {
 
 .imm-mono {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -114,7 +112,7 @@ html.imm-html.dark {
     align-items: center;
     gap: 12px;
     padding: 14px var(--im-pad);
-    transition: background 0.4s, border-color 0.4s;
+    transition: background var(--t-base), border-color var(--t-base);
     border-bottom: 1px solid transparent;
 }
 
@@ -154,7 +152,7 @@ html.imm-html.dark {
 
 .imm-brand b {
     font-weight: 600;
-    font-size: 15px;
+    font-size: var(--fs-sm);
     line-height: 1.1;
     white-space: nowrap;
     display: block;
@@ -163,7 +161,7 @@ html.imm-html.dark {
 .imm-brand small {
     display: block;
     color: var(--im-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
 }
 
 .imm-nav {
@@ -173,7 +171,7 @@ html.imm-html.dark {
 
 .imm-nav a {
     text-decoration: none;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
     padding: 10px 0;
 }
@@ -203,12 +201,12 @@ html.imm-html.dark {
     min-height: 44px;
     min-width: 44px;
     padding: 0 16px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--im-line);
     background: var(--im-chip);
     color: var(--im-ink);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
@@ -254,7 +252,7 @@ html.imm-html.dark {
     }
 
     .imm-brand b {
-        font-size: 14px;
+        font-size: var(--fs-sm);
         white-space: normal;
     }
 }
@@ -285,15 +283,15 @@ html.imm-html.dark {
 .imm-rail a span {
     opacity: 0;
     transform: translateX(6px);
-    transition: 0.3s var(--im-ease);
-    font-size: 11px;
+    transition: var(--t-base) var(--ease-out);
+    font-size: var(--fs-xs);
 }
 
 .imm-rail a i {
     width: 14px;
     height: 2px;
     background: var(--im-line);
-    transition: 0.3s var(--im-ease);
+    transition: var(--t-base) var(--ease-out);
 }
 
 .imm-rail a.imm-on i {
@@ -360,7 +358,7 @@ html.imm-html.dark {
 html.imm-ready .imm-card {
     opacity: 0;
     transform: translateY(40px);
-    transition: opacity 1.1s var(--im-ease), transform 1.1s var(--im-ease);
+    transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out);
 }
 
 html.imm-ready .imm-ch.imm-in .imm-card {
@@ -375,7 +373,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 .imm-panel {
     background: var(--im-panel);
     border: 1px solid var(--im-panel-b);
-    border-radius: var(--im-r);
+    border-radius: var(--r-md);
     padding: clamp(22px, 3vw, 40px);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -389,7 +387,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 
 .imm-card p {
     color: var(--im-body);
-    font-size: clamp(16px, 1.3vw, 18px);
+    font-size: var(--fs-base);
     margin-top: 16px;
     max-width: 52ch;
 }
@@ -401,7 +399,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 .imm-card p.imm-verse {
     font-style: italic;
     color: var(--im-ink);
-    font-size: clamp(19px, 2vw, 26px);
+    font-size: var(--fs-xl);
     line-height: 1.35;
 }
 
@@ -475,7 +473,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-dot[data-state='live'] {
-    animation: imm-pulse 1.6s infinite;
+    animation: imm-pulse calc(var(--loop-unit) * 16) infinite;
 }
 
 .imm-wm {
@@ -506,7 +504,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 .imm-tagline {
     font-weight: 600;
     margin-top: 16px;
-    font-size: clamp(16px, 1.6vw, 20px);
+    font-size: var(--fs-lg);
 }
 
 .imm-verse-h {
@@ -516,7 +514,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     padding-left: 14px;
     font-style: italic;
     color: var(--im-ink);
-    font-size: clamp(15px, 1.5vw, 19px);
+    font-size: var(--fs-base);
 }
 
 .imm-verse-h figcaption {
@@ -543,9 +541,9 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 
 .imm-readout span {
     border: 1px solid var(--im-line);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     padding: 6px 12px;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     color: var(--im-body);
     background: var(--im-chip);
     -webkit-backdrop-filter: blur(6px);
@@ -569,7 +567,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     gap: 10px;
     min-height: 48px;
     padding: 0 22px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--im-line);
     color: var(--im-ink);
     font-weight: 700;
@@ -592,7 +590,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 
 @media (max-width: 767px) {
     .imm-verse-h {
-        font-size: 15px;
+        font-size: var(--fs-sm);
         margin-top: 10px;
         padding-left: 12px;
     }
@@ -649,9 +647,9 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 .imm-logo-card img {
     width: clamp(110px, 14vw, 168px);
     height: auto;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     border: 1px solid var(--im-line);
-    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--e-2);
     flex: none;
 }
 
@@ -733,7 +731,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 
 .imm-stats dt {
     color: var(--im-muted);
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 .imm-vm {
@@ -745,27 +743,27 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 
 .imm-vm article {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 14px 16px;
     background: var(--im-chip);
 }
 
 .imm-vm .imm-mono {
     color: var(--im-accent-text);
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 .imm-vm h3 {
     display: block;
     margin-top: 4px;
-    font-size: 16px;
+    font-size: var(--fs-base);
     font-weight: 700;
 }
 
 .imm-card .imm-vm p {
     margin: 6px 0 0;
     color: var(--im-body);
-    font-size: 15px;
+    font-size: var(--fs-sm);
     line-height: 1.5;
 }
 
@@ -799,14 +797,14 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 .imm-roles h3 {
     display: block;
     font-weight: 600;
-    font-size: 18px;
+    font-size: var(--fs-lg);
     letter-spacing: -0.01em;
 }
 
 .imm-roles p.imm-small,
 .imm-card .imm-roles p {
     color: var(--im-muted);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     margin-top: 2px;
 }
 
@@ -820,7 +818,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
 }
 
 .imm-next {
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 22px;
     background: var(--im-btn-bg);
     color: var(--im-btn-ink);
@@ -831,7 +829,7 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     align-items: center;
     gap: 8px;
     color: #fca5a5;
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 html.dark .imm-next .imm-live {
@@ -860,7 +858,7 @@ html.dark .imm-next .imm-live {
     min-height: 44px;
     margin-top: 6px;
     margin-right: 14px;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -898,7 +896,7 @@ html.dark .imm-next .imm-live {
     gap: 2px 10px;
     font-family: 'JetBrains Mono', monospace;
     color: var(--im-blue);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     text-align: right;
 }
 
@@ -963,7 +961,7 @@ html.dark .imm-next .imm-live {
 
 .imm-note {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 18px;
     background: var(--im-chip);
     display: flex;
@@ -975,7 +973,7 @@ html.dark .imm-next .imm-live {
 
 .imm-note .imm-mono {
     color: var(--im-muted);
-    font-size: 11px;
+    font-size: var(--fs-xs);
     display: flex;
     justify-content: space-between;
     gap: 8px;
@@ -986,12 +984,12 @@ html.dark .imm-next .imm-live {
 }
 
 .imm-note h3 {
-    font-size: 18px;
+    font-size: var(--fs-lg);
     overflow-wrap: anywhere;
 }
 
 .imm-card .imm-note p {
-    font-size: 15px;
+    font-size: var(--fs-sm);
     margin-top: 0;
     overflow-wrap: anywhere;
 }
@@ -999,7 +997,7 @@ html.dark .imm-next .imm-live {
 .imm-card .imm-note p.imm-br {
     margin-top: auto;
     color: var(--im-blue);
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 @media (max-width: 860px) {
@@ -1020,7 +1018,7 @@ html.dark .imm-next .imm-live {
 .imm-lmap {
     position: relative;
     height: 460px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     overflow: hidden;
     border: 1px solid var(--im-line);
     background: var(--im-chip);
@@ -1045,7 +1043,7 @@ html.dark .imm-next .imm-live {
     bottom: 0;
     font: 500 11px system-ui, sans-serif;
     padding: 4px 9px;
-    border-top-left-radius: 6px;
+    border-top-left-radius: var(--r-sm);
     background: color-mix(in srgb, var(--im-bg) 82%, transparent);
     color: var(--im-muted);
 }
@@ -1067,16 +1065,16 @@ html.dark .imm-next .imm-live {
     gap: 8px;
     min-height: 44px;
     padding: 4px 14px 4px 4px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--im-line);
     background: var(--im-chip);
     color: var(--im-ink);
     font-family: inherit;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color var(--t-base), box-shadow var(--t-base);
 }
 
 .imm-cchips button img {
@@ -1109,7 +1107,7 @@ html.dark .imm-next .imm-live {
 .imm-gmap {
     position: relative;
     aspect-ratio: 16 / 11;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     overflow: hidden;
     border: 1px solid var(--im-line);
     background: var(--im-chip);
@@ -1127,7 +1125,7 @@ html.dark .imm-next .imm-live {
 
 .imm-card .imm-gmap p.imm-todo {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--fs-sm);
 }
 
 html.dark .imm-gmap iframe {
@@ -1136,7 +1134,7 @@ html.dark .imm-gmap iframe {
 
 .imm-cbox {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 16px;
     background: var(--im-chip);
 }
@@ -1155,19 +1153,19 @@ html.dark .imm-gmap iframe {
 .imm-pvh img {
     width: 96px;
     height: 96px;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     object-fit: cover;
     border: 1px solid var(--im-line);
 }
 
 .imm-cbox .imm-mono {
     color: var(--im-muted);
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 .imm-cbox b {
     display: block;
-    font-size: 22px;
+    font-size: var(--fs-xl);
     letter-spacing: -0.02em;
     margin: 4px 0;
     overflow-wrap: anywhere;
@@ -1175,7 +1173,7 @@ html.dark .imm-gmap iframe {
 
 .imm-card .imm-cbox p {
     color: var(--im-body);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     line-height: 1.5;
     margin-top: 0;
 }
@@ -1191,11 +1189,11 @@ html.dark .imm-gmap iframe {
     margin-top: 12px;
     min-height: 44px;
     padding: 0 16px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     background: var(--im-btn-bg);
     color: var(--im-btn-ink);
     text-decoration: none;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     text-shadow: none;
 }
@@ -1219,7 +1217,7 @@ html.dark .imm-gmap iframe {
     gap: 6px;
     min-height: 44px;
     color: var(--im-accent-text);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -1228,7 +1226,7 @@ html.dark .imm-gmap iframe {
 .imm-clinks a:focus-visible {
     outline: 2px solid var(--im-accent);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
 }
 
 @media (max-width: 860px) {
@@ -1263,12 +1261,12 @@ html.dark .imm-gmap iframe {
 
 .imm-gal figure {
     position: relative;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     overflow: hidden;
     aspect-ratio: 4 / 5;
     border: 1px solid var(--im-line);
     transform: perspective(900px) rotateY(var(--ry, 0deg)) translateZ(0);
-    transition: transform 0.6s var(--im-ease);
+    transition: transform var(--t-slow) var(--ease-out);
 }
 
 .imm-gal figure:hover {
@@ -1289,7 +1287,7 @@ html.dark .imm-gmap iframe {
     padding: 0;
     border: 0;
     background: none;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     cursor: zoom-in;
     color: inherit;
 }
@@ -1309,8 +1307,8 @@ html.dark .imm-gmap iframe {
     background: rgba(11, 17, 32, 0.72);
     color: #e2e8f0;
     padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 11px;
+    border-radius: var(--r-sm);
+    font-size: var(--fs-xs);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1326,7 +1324,7 @@ html.dark .imm-gmap iframe {
     background: var(--im-chip);
     text-align: left;
     color: var(--im-muted);
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 @media (max-width: 700px) {
@@ -1350,7 +1348,7 @@ html.dark .imm-gmap iframe {
 
 .imm-stories li {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 16px;
     background: var(--im-chip);
     min-width: 0;
@@ -1377,7 +1375,7 @@ html.dark .imm-gmap iframe {
 
 .imm-team li {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 14px;
     background: var(--im-chip);
     min-width: 0;
@@ -1385,12 +1383,12 @@ html.dark .imm-gmap iframe {
 
 .imm-team .imm-ph {
     aspect-ratio: 1;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     background: var(--im-line);
     display: grid;
     place-items: center;
     color: var(--im-muted);
-    font-size: 11px;
+    font-size: var(--fs-xs);
     margin-bottom: 10px;
     text-align: center;
     overflow: hidden;
@@ -1404,13 +1402,13 @@ html.dark .imm-gmap iframe {
 
 .imm-team h3 {
     display: block;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     overflow-wrap: anywhere;
 }
 
 .imm-card .imm-team p {
     color: var(--im-muted);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     margin-top: 2px;
 }
 
@@ -1432,12 +1430,12 @@ html.dark .imm-gmap iframe {
 
 .imm-pick button {
     font: inherit;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--im-ink);
     background: var(--im-chip);
     border: 1px solid var(--im-line);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     padding: 10px 16px;
     cursor: pointer;
     min-height: 44px;
@@ -1455,11 +1453,11 @@ html.dark .imm-gmap iframe {
     gap: 12px;
     margin-top: 26px;
     padding: 20px 30px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: var(--im-btn-bg);
     color: var(--im-btn-ink);
     font-weight: 800;
-    font-size: 18px;
+    font-size: var(--fs-lg);
     text-decoration: none;
     position: relative;
 }
@@ -1472,9 +1470,9 @@ html.dark .imm-gmap iframe {
     content: '';
     position: absolute;
     inset: -6px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--im-accent);
-    animation: imm-halo 2.4s infinite var(--im-ease);
+    animation: imm-halo calc(var(--loop-unit) * 24) infinite var(--ease-out);
     pointer-events: none;
 }
 
@@ -1506,14 +1504,14 @@ html.dark .imm-gmap iframe {
 
 .imm-steps .imm-mono {
     color: var(--im-accent-text);
-    font-size: 11px;
+    font-size: var(--fs-xs);
 }
 
 .imm-steps b {
     display: block;
     font-weight: 600;
     margin-top: 6px;
-    font-size: 15px;
+    font-size: var(--fs-sm);
 }
 
 @media (max-width: 640px) {
@@ -1534,7 +1532,7 @@ html.dark .imm-gmap iframe {
 .imm-contact > div,
 .imm-contact > address {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 18px;
     background: var(--im-chip);
     font-style: normal;
@@ -1543,7 +1541,7 @@ html.dark .imm-gmap iframe {
 
 .imm-contact .imm-mono {
     color: var(--im-muted);
-    font-size: 11px;
+    font-size: var(--fs-xs);
     display: block;
     margin-bottom: 6px;
 }
@@ -1567,7 +1565,7 @@ html.dark .imm-gmap iframe {
     height: 280px;
     margin-top: 16px;
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
 }
 
 @media (max-width: 760px) {
@@ -1587,7 +1585,7 @@ html.dark .imm-gmap iframe {
         radial-gradient(60% 120% at 12% 0%, color-mix(in srgb, var(--im-accent) 7%, transparent), transparent 70%),
         color-mix(in srgb, var(--im-bg) 85%, transparent);
     color: var(--im-muted);
-    font-size: 14px;
+    font-size: var(--fs-sm);
 }
 
 .imm-footer-top {
@@ -1624,7 +1622,7 @@ html.dark .imm-gmap iframe {
     align-items: center;
     padding-top: 6px;
     border-top: 1px solid var(--im-line);
-    font-size: 13px;
+    font-size: var(--fs-sm);
 }
 
 .imm-footer-end {
@@ -1639,7 +1637,7 @@ html.dark .imm-gmap iframe {
     gap: 6px;
     min-height: 44px;
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition: color var(--t-base) ease;
 }
 
 .imm-footer a:hover,
@@ -1792,7 +1790,7 @@ html.imm-html.dark {
 .imm-roles li {
     display: block;
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 16px;
     background: var(--im-chip);
 }
@@ -1825,7 +1823,7 @@ html.imm-html.dark {
     flex-direction: column;
     gap: 6px;
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 16px;
     background: var(--im-chip);
     align-items: flex-start;
@@ -1866,7 +1864,7 @@ html.imm-html.dark {
 
 .imm-steps li {
     border: 1px solid var(--im-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 14px 16px;
     background: var(--im-chip);
 }
@@ -1963,9 +1961,9 @@ html:not(.dark) .imm-panel {
     gap: 14px;
     min-height: 58px;
     padding: 0 26px 0 18px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     font-weight: 700;
-    font-size: 17px;
+    font-size: var(--fs-base);
     text-decoration: none;
     outline: none;
 }
@@ -1994,7 +1992,7 @@ html.dark .imm-jbtn {
 .imm-jbtn .imm-jring {
     position: absolute;
     inset: 0;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     overflow: hidden;
     z-index: -2;
     background: var(--jt);
@@ -2009,27 +2007,27 @@ html.dark .imm-jbtn {
     aspect-ratio: 1;
     translate: -50% -50%;
     background: conic-gradient(from 0deg, transparent 0 28%, var(--jc1) 38%, var(--jc2) 42%, var(--jtip) 44%, transparent 46%, transparent 78%, var(--jc1) 88%, var(--jc2) 92%, var(--jtip) 94%, transparent 96%);
-    animation: imm-jspin 4s linear infinite;
+    animation: imm-jspin calc(var(--loop-unit) * 40) linear infinite;
 }
 
 .imm-jbtn .imm-jface {
     position: absolute;
     inset: 2px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: var(--jface);
     z-index: -1;
-    transition: background 0.3s;
+    transition: background var(--t-base);
 }
 
 .imm-jbtn::after {
     content: '';
     position: absolute;
     inset: -6px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     z-index: -3;
     background: #38bdf8;
     opacity: var(--jhalo);
-    transition: opacity 0.3s;
+    transition: opacity var(--t-base);
     pointer-events: none;
 }
 
@@ -2041,7 +2039,7 @@ html.dark .imm-jbtn {
     padding-right: 14px;
     border-right: 1px solid var(--jdiv);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     font-weight: 500;
     letter-spacing: 0.1em;
     color: var(--jopen);
@@ -2060,7 +2058,7 @@ html.dark .imm-jbtn {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    animation: imm-jpulse 1.6s ease-out infinite;
+    animation: imm-jpulse calc(var(--loop-unit) * 16) ease-out infinite;
 }
 
 .imm-jbtn .imm-jlbl {
@@ -2072,17 +2070,17 @@ html.dark .imm-jbtn {
 
 .imm-jbtn .imm-jlbl span {
     display: block;
-    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform var(--t-base) var(--ease-out);
 }
 
 .imm-jbtn .imm-jarrow {
     color: var(--jarrow);
-    transition: transform 0.3s, color 0.3s;
+    transition: transform var(--t-base), color var(--t-base);
 }
 
 .imm-jbtn:hover .imm-jring::before,
 .imm-jbtn:focus-visible .imm-jring::before {
-    animation-duration: 1.3s;
+    animation-duration: calc(var(--loop-unit) * 13);
 }
 
 .imm-jbtn:hover .imm-jface,
@@ -2165,7 +2163,7 @@ html.dark .imm-jbtn:focus-visible::after {
 }
 
 .imm-ctas .imm-btn {
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     min-height: 52px;
 }
 
@@ -2187,17 +2185,17 @@ html.dark .imm-jbtn:focus-visible::after {
 /* Owner decision: the Join button keeps its light even with reduced motion (app.css shortens every animation then). */
 @media (prefers-reduced-motion: reduce) {
     .imm-jbtn .imm-jring::before {
-        animation-duration: 4s !important;
+        animation-duration: calc(var(--loop-unit) * 40) !important;
         animation-iteration-count: infinite !important;
     }
 
     .imm-jbtn:hover .imm-jring::before,
     .imm-jbtn:focus-visible .imm-jring::before {
-        animation-duration: 1.3s !important;
+        animation-duration: calc(var(--loop-unit) * 13) !important;
     }
 
     .imm-jbtn .imm-jopen b::after {
-        animation-duration: 1.6s !important;
+        animation-duration: calc(var(--loop-unit) * 16) !important;
         animation-iteration-count: infinite !important;
     }
 
@@ -2241,7 +2239,7 @@ html.imm-html.tfade .imm-bar,
 html.imm-html.tfade .imm-pill,
 html.imm-html.tfade .imm-btn,
 html.imm-html.tfade .imm-readout span {
-    transition: background-color 0.4s, color 0.4s, border-color 0.4s !important;
+    transition: background-color var(--t-base), color var(--t-base), border-color var(--t-base) !important;
 }
 
 /* ---------- Login page (layouts/guest-immersive + auth/login; docs/design/login-immersive/login.html) ---------- */
@@ -2305,7 +2303,7 @@ html.dark .imm-login {
     margin-top: 44px;
     max-width: 40ch;
     font-style: italic;
-    font-size: clamp(18px, 1.8vw, 24px);
+    font-size: var(--fs-xl);
     line-height: 1.35;
     color: var(--im-ink);
 }
@@ -2323,7 +2321,7 @@ html.dark .imm-login {
     .imm-login-verse {
         margin-top: 32px;
         margin-inline: auto;
-        font-size: 17px;
+        font-size: var(--fs-base);
     }
 }
 
@@ -2345,7 +2343,7 @@ html.dark .imm-login {
     justify-self: center;
     background: var(--im-login-panel);
     border: 1px solid var(--im-panel-b);
-    border-radius: var(--im-r);
+    border-radius: var(--r-md);
     padding: clamp(22px, 3vw, 40px);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -2361,7 +2359,7 @@ html.dark .imm-login {
 .imm-login-lead {
     color: var(--im-body);
     margin-top: 10px;
-    font-size: 15px;
+    font-size: var(--fs-sm);
 }
 
 /* Alerts: session status (blue) and throttle (red, same as the homepage LIVE red) */
@@ -2371,11 +2369,11 @@ html.dark .imm-login {
     gap: 12px;
     margin-top: 20px;
     padding: 12px 16px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     border: 1px solid color-mix(in srgb, var(--im-accent) 55%, transparent);
     background: color-mix(in srgb, var(--im-accent) 10%, transparent);
     color: var(--im-ink);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 500;
 }
 
@@ -2398,7 +2396,7 @@ html.dark .imm-login {
 
 .imm-login-timer {
     margin-top: 6px;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     color: var(--im-body);
 }
 
@@ -2411,7 +2409,7 @@ html.dark .imm-login {
 
 .imm-login-label {
     display: block;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     margin-bottom: 6px;
     color: var(--im-ink);
@@ -2426,14 +2424,14 @@ html.dark .imm-login {
     width: 100%;
     min-height: 50px;
     padding: 0 18px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--im-login-field-b);
     background: var(--im-login-field);
     color: var(--im-ink);
     font: inherit;
-    font-size: 16px;
+    font-size: var(--fs-base);
     box-shadow: none;
-    transition: border-color 0.2s;
+    transition: border-color var(--t-base);
 }
 
 .imm-login .imm-login-input.imm-login-input-eye {
@@ -2465,14 +2463,14 @@ html.dark .imm-login {
     transform: translateY(-50%);
     width: 44px;
     height: 44px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 0;
     background: none;
     color: var(--im-muted);
     cursor: pointer;
     display: grid;
     place-items: center;
-    transition: opacity 0.2s;
+    transition: opacity var(--t-base);
 }
 
 .imm-login-eye:hover {
@@ -2497,7 +2495,7 @@ html.dark .imm-login {
     right: 18px;
     top: calc(100% + 5px);
     height: 2px;
-    border-radius: 2px;
+    border-radius: var(--r-xs);
     background: color-mix(in srgb, var(--im-muted) 30%, transparent);
     transform-origin: left center;
     pointer-events: none;
@@ -2511,7 +2509,7 @@ html.dark .imm-login {
     background: var(--im-accent);
     transform: scaleX(var(--pw-fill, 0));
     transform-origin: left center;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+    transition: transform var(--t-base) var(--ease-out), background-color var(--t-base);
 }
 
 .imm-pw-bad .imm-pw-line::after {
@@ -2542,11 +2540,11 @@ html.dark .imm-login {
 /* A wrong password: the line tips, the dots drop onto it with a small bounce, then roll down the slope as one
    train, speeding up like a falling ball, and run off the end. The front dot leaves first. */
 .imm-pw-failing .imm-pw-line {
-    animation: imm-pw-tilt 1.9s forwards;
+    animation: imm-pw-tilt calc(var(--t-slow) * 3.1667) forwards;
 }
 
 @keyframes imm-pw-tilt {
-    0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    0% { transform: rotate(0); animation-timing-function: var(--ease-out); }
     16% { transform: rotate(7deg); }
     78% { transform: rotate(7deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
     100% { transform: rotate(0); }
@@ -2555,13 +2553,13 @@ html.dark .imm-login {
 .imm-pw-failing .imm-pw-dot {
     opacity: 0;
     animation:
-        imm-pw-drop 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) forwards,
-        imm-pw-roll 1.05s cubic-bezier(0.55, 0, 0.85, 0.5) forwards,
-        imm-pw-fade 1.05s linear forwards;
+        imm-pw-drop calc(var(--t-slow) * 0.6333) var(--ease-spring) forwards,
+        imm-pw-roll calc(var(--t-slow) * 1.75) cubic-bezier(0.55, 0, 0.85, 0.5) forwards,
+        imm-pw-fade calc(var(--t-slow) * 1.75) linear forwards;
     animation-delay:
-        calc((9 - var(--i)) * 12ms),
-        calc(0.36s + (9 - var(--i)) * 28ms),
-        calc(0.36s + (9 - var(--i)) * 28ms);
+        calc((9 - var(--i)) * var(--t-slow) * 0.02),
+        calc(var(--t-slow) * 0.6 + (9 - var(--i)) * var(--t-slow) * 0.0467),
+        calc(var(--t-slow) * 0.6 + (9 - var(--i)) * var(--t-slow) * 0.0467);
 }
 
 @keyframes imm-pw-drop {
@@ -2580,7 +2578,7 @@ html.dark .imm-login {
 
 .imm-login-error {
     margin-top: 8px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-live);
 }
 
@@ -2588,7 +2586,7 @@ html.dark .imm-login {
 .imm-login-hint {
     margin-top: 8px;
     min-height: 1.25rem;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
 }
 
@@ -2606,7 +2604,7 @@ html.dark .imm-login {
 .imm .imm-login-alert-title {
     letter-spacing: normal;
     line-height: 1.3;
-    font-size: 16px;
+    font-size: var(--fs-base);
     font-weight: 700;
     color: var(--im-ink);
     margin-bottom: 2px;
@@ -2625,7 +2623,7 @@ html.dark .imm-login {
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
     cursor: pointer;
 }
@@ -2634,7 +2632,7 @@ html.dark .imm-login {
 .imm-login .imm-login-check input {
     width: 20px;
     height: 20px;
-    border-radius: 5px;
+    border-radius: var(--r-sm);
     border: 1px solid var(--im-login-field-b);
     background-color: var(--im-login-field);
     color: var(--im-accent-text);
@@ -2664,7 +2662,7 @@ html.dark .imm-login .imm-login-check input:checked {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--im-accent-text);
     text-decoration: none;
@@ -2682,15 +2680,15 @@ html.dark .imm-login .imm-login-check input:checked {
     width: 100%;
     min-height: 52px;
     padding: 0 22px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--im-btn-bg);
     background: var(--im-btn-bg);
     color: var(--im-btn-ink);
     font: inherit;
-    font-size: 16px;
+    font-size: var(--fs-base);
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.2s var(--im-ease);
+    transition: transform var(--t-base) var(--ease-out);
 }
 
 .imm-login-submit:hover {
@@ -2718,7 +2716,7 @@ html.dark .imm-login .imm-login-check input:checked {
     margin-top: 24px;
     padding-top: 20px;
     border-top: 1px solid var(--im-line);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
     text-align: center;
 }
@@ -2736,11 +2734,11 @@ html.dark .imm-login .imm-login-check input:checked {
 /* Entrance: the intro fades up; the panel only slides (never hidden), so the heading paints at once. */
 @media (prefers-reduced-motion: no-preference) {
     .imm-login-intro {
-        animation: imm-login-rise 1s var(--im-ease) both;
+        animation: imm-login-rise var(--t-slow) var(--ease-out) both;
     }
 
     .imm-login-panel {
-        animation: imm-login-slide 0.9s var(--im-ease) 0.1s both;
+        animation: imm-login-slide var(--t-slow) var(--ease-out) var(--t-fast) both;
     }
 }
 
@@ -2782,7 +2780,7 @@ html.dark .imm-login .imm-login-check input:checked {
 .imm-login .imm-login-input {
     outline: 2px solid transparent;
     outline-offset: 2px;
-    transition: border-color 0.25s var(--im-ease), outline-color 0.25s var(--im-ease), box-shadow 0.25s var(--im-ease);
+    transition: border-color var(--t-base) var(--ease-out), outline-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
 }
 
 .imm-login .imm-login-input:focus {
@@ -2798,7 +2796,7 @@ html.dark .imm-login .imm-login-check input:checked {
 
 .imm-login-submit {
     position: relative;
-    transition: transform 0.18s var(--im-ease), box-shadow 0.2s var(--im-ease), background-color 0.25s, border-color 0.25s;
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-base) var(--ease-out), background-color var(--t-base), border-color var(--t-base);
 }
 
 .imm-login-submit:hover:not(:disabled) {
@@ -2843,11 +2841,11 @@ form[data-login-done] .imm-login-done {
 }
 
 form[data-login-done] .imm-login-done path {
-    animation: imm-login-check 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    animation: imm-login-check calc(var(--t-slow) * 0.75) var(--ease-out) calc(var(--t-slow) * 0.0833) forwards;
 }
 
 form[data-login-done] .imm-login-done span {
-    animation: imm-login-note 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: imm-login-note var(--t-base) var(--ease-out) both;
 }
 
 @keyframes imm-login-check {
@@ -2892,32 +2890,32 @@ form[data-login-done] .imm-login-done span {
 .imm-pw-curve-mask {
     stroke-dasharray: 1;
     stroke-dashoffset: calc(1 - var(--pw-f, 0));
-    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: stroke-dashoffset var(--t-slow) var(--ease-out);
 }
 
 .imm-pw-curve-fill {
     stroke: var(--pw-c);
-    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
+    transition: stroke-dashoffset var(--t-slow) var(--ease-out), stroke var(--t-base);
     filter: drop-shadow(0 0 3px var(--pw-c));
 }
 
 .imm-pw-spark {
     fill: var(--pw-c);
     filter: drop-shadow(0 0 3px var(--pw-c));
-    transition: fill 0.3s;
+    transition: fill var(--t-base);
 }
 
 .imm-pw-strength-text {
     min-height: 1.5em;
     margin-top: 4px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
 }
 
 .imm-pw-strength-text b {
     color: var(--pw-c);
     font-weight: 700;
-    transition: color 0.3s;
+    transition: color var(--t-base);
 }
 
 .imm-pw-strength-text > span {
@@ -2927,16 +2925,16 @@ form[data-login-done] .imm-login-done span {
 @media (prefers-reduced-motion: no-preference) {
     .imm-login-panel:has(.imm-login-form) {
         animation-name: imm-login-card;
-        animation-duration: 0.7s;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        animation-duration: var(--t-slow);
+        animation-timing-function: var(--ease-out);
     }
 
     .imm-login-panel:has(.imm-login-form)::before {
-        animation: imm-login-glow 4.5s ease-in-out 0.8s infinite alternate;
+        animation: imm-login-glow calc(var(--loop-unit) * 45) ease-in-out calc(var(--t-slow) * 1.3333) infinite alternate;
     }
 
     .imm-pw-strength-text > span {
-        animation: imm-login-note 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: imm-login-note var(--t-base) var(--ease-out) both;
     }
 }
 
@@ -2998,7 +2996,7 @@ form[data-login-done] .imm-login-done span {
     width: 100%;
     max-width: 420px;
     padding: 24px 22px 18px;
-    border-radius: var(--im-r);
+    border-radius: var(--r-md);
     border: 1px solid var(--im-panel-b);
     background: var(--im-bg);
     color: var(--im-ink);
@@ -3006,14 +3004,14 @@ form[data-login-done] .imm-login-done span {
 }
 
 .imm-app-choice-h {
-    font-size: 20px;
+    font-size: var(--fs-xl);
     font-weight: 800;
     line-height: 1.25;
 }
 
 .imm-app-choice-lead {
     margin-top: 6px;
-    font-size: 15px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
 }
 
@@ -3029,7 +3027,7 @@ form[data-login-done] .imm-login-done span {
     gap: 10px;
     min-height: 44px;
     margin-top: 8px;
-    font-size: 15px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
     cursor: pointer;
 }
@@ -3043,7 +3041,7 @@ form[data-login-done] .imm-login-done span {
 .imm-app-choice-reset {
     margin-top: 12px;
     text-align: center;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
 }
 
@@ -3062,7 +3060,7 @@ form[data-login-done] .imm-login-done span {
 
 @media (prefers-reduced-motion: no-preference) {
     .app-choose .imm-app-choice-card {
-        animation: imm-login-card 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: imm-login-card var(--t-slow) var(--ease-out) both;
     }
 }
 
@@ -3092,7 +3090,7 @@ form[data-login-done] .imm-login-done span {
 
 /* ".imm" in front: the general ".imm h2" (big display heading) and ".imm a" (color: inherit) rules must not win here. */
 .imm .imm-app-h2 {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     line-height: 1.4;
     letter-spacing: 0.08em;
@@ -3105,7 +3103,7 @@ form[data-login-done] .imm-login-done span {
     padding-left: 0;
     list-style: none;
     counter-reset: imm-app-step;
-    font-size: 15px;
+    font-size: var(--fs-sm);
     color: var(--im-ink);
 }
 
@@ -3132,7 +3130,7 @@ form[data-login-done] .imm-login-done span {
 
 .imm-app-note {
     margin-top: 10px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-body);
 }
 
@@ -3144,7 +3142,7 @@ form[data-login-done] .imm-login-done span {
 
 .imm-app-url {
     margin-top: 8px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--im-ink);
     overflow-wrap: anywhere;
 }

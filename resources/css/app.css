@@ -20,24 +20,26 @@
    Weights are left to utilities (font-semibold, font-bold, ...). */
 @layer components {
     .t-display {
-        font-size: clamp(2.75rem, 1.75rem + 4.2vw, 5.5rem);
+        font-size: var(--fs-display);
         line-height: 0.95;
         letter-spacing: -0.025em;
     }
 
     .t-h2 {
-        font-size: clamp(2rem, 1.375rem + 2.65vw, 3.5rem);
+        font-size: var(--fs-2xl);
         line-height: 1.05;
         letter-spacing: -0.02em;
     }
 
     .t-lead {
-        font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+        font-size: var(--fs-lg);
         line-height: 1.625;
     }
 
     .t-label {
-        @apply font-mono text-xs uppercase;
+        @apply font-mono uppercase;
+        font-size: var(--fs-xs);
+        line-height: 1rem;
         letter-spacing: 0.12em;
     }
 
