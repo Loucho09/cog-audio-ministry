@@ -21,7 +21,7 @@
                 <li id="role-{{ $key }}" data-serve-role="{{ $key }}">
                     <span class="imm-mono" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
                     <div>
-                        <h2>{{ $role['title'] }}</h2>
+                        <h2 id="title-{{ $key }}">{{ $role['title'] }}</h2>
                         <p>{{ $role['line'] }}</p>
                     </div>
                     <div class="imm-serve-actions"
@@ -30,8 +30,8 @@
                              if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
                              try { await navigator.clipboard.writeText(data.url); this.copied = true; setTimeout(() => this.copied = false, 2000); } catch (e) {}
                          } }">
-                        <a class="imm-btn imm-solid" href="{{ $applyUrl }}">Apply</a>
-                        <button class="imm-btn" type="button" x-on:click="share()">
+                        <a class="imm-btn imm-solid" id="apply-{{ $key }}" aria-labelledby="apply-{{ $key }} title-{{ $key }}" href="{{ $applyUrl }}">Apply</a>
+                        <button class="imm-btn" id="share-{{ $key }}" aria-labelledby="share-{{ $key }} title-{{ $key }}" type="button" x-on:click="share()">
                             <span x-show="! copied">Share</span>
                             <span x-show="copied" x-cloak>Link copied</span>
                         </button>

@@ -12,6 +12,10 @@ it('lists every way to serve as a row with apply and share', function () {
         expect($row[0])->toContain(e($role['title']))
             ->toContain('href="'.e(route('join.create', ['role' => $key])).'"')
             ->toContain('x-on:click="share()"');
+        // Each control is named by itself plus the role heading ("Apply Livestream"), not just "Apply".
+        expect($row[0])->toContain('id="title-'.$key.'"')
+            ->toContain('id="apply-'.$key.'" aria-labelledby="apply-'.$key.' title-'.$key.'"')
+            ->toContain('id="share-'.$key.'" aria-labelledby="share-'.$key.' title-'.$key.'"');
     }
 
     expect(substr_count(strtolower($html), 'no experience needed'))->toBe(1)
