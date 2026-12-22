@@ -288,3 +288,13 @@ it('answers a member, a pending request and a new email the same way, with no ac
     expect($member)->toBe($new)->and($pending)->toBe($new)
         ->and(json_encode($member))->not->toContain(GENERIC_DUPLICATE);
 });
+
+it('explains why Continue is disabled and exposes the step', function () {
+    $html = $this->get(route('join.create'))->assertOk()->getContent();
+
+    expect($html)
+        ->toMatch('/<button[^>]*data-join-next[^>]*aria-describedby="join-why"/')
+        ->toMatch('/<p id="join-why"[^>]*>Please choose at least one place to serve\.<\/p>/')
+        ->toMatch('/role="progressbar"[^>]*aria-labelledby="join-step"[^>]*aria-valuemin="1"[^>]*aria-valuemax="3"[^>]*aria-valuenow="1"/')
+        ->toMatch('/<h1>Join the Audio Ministry<\/h1>/');
+});

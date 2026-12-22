@@ -52,7 +52,7 @@
         {{-- Header: step, title, helper line, close (sheet only), 3-part progress. --}}
         <div class="join-head" @if ($sheet) :inert="confirming" @endif>
             <div class="flex items-start justify-between gap-4">
-                <p class="js-eyebrow" aria-live="polite">
+                <p id="join-step" class="js-eyebrow" aria-live="polite">
                     <span x-show="!done">Step <span x-text="step"></span> of 3</span>
                     <span x-show="done" x-cloak>Application sent</span>
                 </p>
@@ -64,9 +64,9 @@
             </div>
             <h2 id="join-form-title" class="js-title" x-text="done ? {{ \Illuminate\Support\Js::from(__('join.thanks_name')) }}.replace(':name', () => firstName) :({{ \Illuminate\Support\Js::from($stepTitles) }})[step]">{{ $stepTitles[1] }}</h2>
             <p class="js-helper" x-show="!done" x-text="({{ \Illuminate\Support\Js::from($stepHelp) }})[step]">{{ $stepHelp[1] }}</p>
-            <div class="js-progress" x-show="!done" aria-hidden="true">
+            <div class="js-progress" x-show="!done" role="progressbar" aria-labelledby="join-step" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" :aria-valuenow="step">
                 @foreach ([1, 2, 3] as $n)
-                    <span :data-on="step >= {{ $n }} ? 'true' : 'false'"></span>
+                    <span data-on="{{ $n === 1 ? 'true' : 'false' }}" :data-on="step >= {{ $n }} ? 'true' : 'false'">0{{ $n }}</span>
                 @endforeach
             </div>
         </div>
@@ -241,8 +241,10 @@
 
             {{-- Footer: sticky on the sheet. BACK 88px, CONTINUE flex 1 (48px). Disabled until the step is valid. --}}
             <div class="join-foot">
+                {{-- Why CONTINUE is disabled: the first missing answer, in the form's own words. Empty once the step is valid. --}}
+                <p id="join-why" x-cloak x-text="stepHint()" class="js-why">Please choose at least one place to serve.</p>
                 <button type="button" data-join-back x-show="step > 1" x-cloak @click="back()" class="js-btn js-btn-ghost">&larr; BACK</button>
-                <button type="submit" data-join-next :disabled="submitting || !stepValid(step)" :aria-busy="submitting ? 'true' : 'false'" class="js-btn js-btn-primary">
+                <button type="submit" data-join-next aria-describedby="join-why" :disabled="submitting || !stepValid(step)" :aria-busy="submitting ? 'true' : 'false'" class="js-btn js-btn-primary">
                     <span x-show="step < 3">CONTINUE &rarr;</span>
                     <span x-show="step === 3 && !submitting" x-cloak>SEND APPLICATION</span>
                     <span x-show="submitting" x-cloak>Sending&hellip;</span>

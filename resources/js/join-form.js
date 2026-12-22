@@ -625,6 +625,12 @@ export default (config) => {
             return STEP_FIELDS[step].every((field) => !this.fieldError(field));
         },
 
+        /** Why CONTINUE is disabled: the first failing rule of the step, unless that field already shows its error. */
+        stepHint() {
+            const field = STEP_FIELDS[this.step].find((name) => this.fieldError(name));
+            return field && !this.errors[field] ? this.fieldError(field) : '';
+        },
+
         error(field) {
             return this.errors[field] ?? '';
         },

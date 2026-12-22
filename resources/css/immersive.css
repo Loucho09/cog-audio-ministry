@@ -3214,6 +3214,36 @@ form[data-login-done] .imm-login-done span {
     }
 }
 
+/* ---------- Join and thank-you: one readable column under the page opening ---------- */
+.imm-join {
+    max-width: calc(760px + 2 * var(--im-pad));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .imm-join .join-card,
+    .imm-join-note {
+        animation: imm-rise var(--t-slow) var(--ease-out) var(--t-fast) both;
+    }
+}
+
+.imm-join-note {
+    margin-top: calc(var(--sec-y) / 2);
+    color: var(--im-body);
+}
+
+.imm-join-note p {
+    margin-bottom: 16px;
+}
+
+/* No text halo on the solid button (the .imm-panel text guard would make it glow). */
+.imm-join-note .imm-btn {
+    text-shadow: none;
+}
+
+.imm-join-note strong {
+    color: var(--im-ink);
+}
+
 /* ---------- Ways to serve: full-width numbered rows with actions (its own class: the homepage .imm-roles are cards) ---------- */
 .imm-serve {
     list-style: none;

@@ -9,11 +9,12 @@
     :og-image-alt="$share['image_alt']"
     :app-shell="true"
 >
-    <section data-app-pad class="mx-auto w-full max-w-2xl px-4 pb-16 pt-28 sm:px-6">
-        <h1 class="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">Join the Audio Ministry</h1>
-        <p class="mt-3 text-base text-body">
-            Thank you for your heart to serve. Fill in the form below and the leaders of the branch you choose will review your application. If you are approved, you will receive an email to set up your account.
-        </p>
+    <div data-app-pad class="imm-page imm-join">
+        <x-immersive.page-head
+            :kicker="config('ministry.name')"
+            title="Join the Audio Ministry"
+            lead="Thank you for your heart to serve. Fill in the form below and the leaders of the branch you choose will review your application. If you are approved, you will receive an email to set up your account."
+        />
 
         @if ($errors->any())
             <div role="alert" class="mt-6 rounded-console border border-live/40 bg-live-tint/50 p-4 text-sm font-medium text-live dark:bg-live-tint/30">
@@ -25,5 +26,5 @@
         <x-join.scope :sheet="false" class="mt-8">
             <x-join.form :sheet="false" />
         </x-join.scope>
-    </section>
+    </div>
 </x-public-layout>

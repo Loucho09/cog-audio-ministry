@@ -1078,7 +1078,7 @@ html:not(.dark) .hero-grain {
     --js-input: 248 250 252;
     --js-text: 15 23 42;
     --js-body: 51 65 85;
-    --js-muted: 100 116 139;
+    --js-muted: 91 100 116;
     --js-ph: 130 143 160;
     --js-accent: 2 132 199;
     --js-signal: 14 165 233;
@@ -1139,7 +1139,7 @@ html:not(.dark) .hero-grain {
     flex-direction: column;
     height: 93%;
     overflow: hidden;
-    border-radius: 22px 22px 0 0;
+    border-radius: var(--r-md) var(--r-md) 0 0;
     background: rgb(var(--js-sheet));
     color: rgb(var(--js-text));
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
@@ -1166,7 +1166,7 @@ html:not(.dark) .hero-grain {
         width: min(560px, calc(100% - 2rem));
         height: auto;
         max-height: min(86dvh, calc(var(--vv-h, 100dvh) - 2rem));
-        border-radius: 6px;
+        border-radius: var(--r-md);
         transform: translate(-50%, -50%);
         animation: join-modal-in 200ms ease-out;
     }
@@ -1187,7 +1187,7 @@ html:not(.dark) .hero-grain {
     display: block;
     width: 38px;
     height: 4px;
-    border-radius: 9999px;
+    border-radius: var(--r-pill);
     background: rgb(var(--js-border));
 }
 
@@ -1219,7 +1219,7 @@ html:not(.dark) .hero-grain {
     width: 2.25rem;
     height: 2.25rem;
     margin: -0.25rem -0.25rem 0 0;
-    border-radius: 9999px;
+    border-radius: var(--r-pill);
     border: 1px solid rgb(var(--js-border));
     background: transparent;
     color: rgb(var(--js-body));
@@ -1254,14 +1254,17 @@ html:not(.dark) .hero-grain {
 }
 
 .js-progress span {
-    height: 4px;
-    border-radius: 9999px;
-    background: rgb(var(--js-border));
-    transition: background-color 300ms ease;
+    padding-top: 0.25rem;
+    border-top: 1px solid rgb(var(--js-border));
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: var(--fs-xs);
+    color: rgb(var(--js-muted));
+    transition: border-color var(--t-base), color var(--t-base);
 }
 
 .js-progress span[data-on='true'] {
-    background: rgb(var(--js-accent));
+    border-top-color: rgb(var(--js-accent));
+    color: rgb(var(--js-text));
 }
 
 /* Body scrolls by itself; the footer stays put. */
@@ -1290,6 +1293,7 @@ html:not(.dark) .hero-grain {
 .join-foot {
     flex: none;
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.75rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
     border-top: 1px solid rgb(var(--js-border));
@@ -1302,19 +1306,19 @@ html:not(.dark) .hero-grain {
     }
 }
 
-/* Inline card (/join page): no overlay, no scroll area, no sticky footer. */
+/* Inline card (/join page): no overlay, no scroll area, no sticky footer. Same glass panel as the homepage chapters. */
 .join-card {
-    border: 1px solid rgb(var(--js-border));
-    border-radius: 6px;
-    background: rgb(var(--js-card));
+    border: 1px solid var(--im-panel-b);
+    border-radius: var(--r-md);
+    background: var(--im-panel);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     color: rgb(var(--js-text));
-    padding: 1.25rem;
+    padding: var(--pad);
 }
 
-@media (min-width: 640px) {
-    .join-card {
-        padding: 1.75rem;
-    }
+.join-card .join-head {
+    padding: 0 0 1rem;
 }
 
 .join-card .join-body {
@@ -1338,7 +1342,7 @@ html:not(.dark) .hero-grain {
     height: 48px;
     min-height: 48px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--r-pill);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 0.8125rem;
     font-weight: 700;
@@ -1359,9 +1363,21 @@ html:not(.dark) .hero-grain {
     color: #ffffff;
 }
 
-.js-btn-primary:disabled {
-    opacity: 0.4;
+.js-btn-primary:disabled:not([aria-busy='true']) {
+    background: rgb(var(--js-border));
+    color: rgb(var(--js-body));
     cursor: not-allowed;
+}
+
+/* Why CONTINUE is disabled: its own line above the buttons. */
+.js-why {
+    flex-basis: 100%;
+    font-size: var(--fs-sm);
+    color: rgb(var(--js-body));
+}
+
+.js-why:empty {
+    display: none;
 }
 
 .js-btn-primary[aria-busy='true'] {
@@ -1382,7 +1398,7 @@ html:not(.dark) .hero-grain {
     flex: none;
     width: 8px;
     height: 8px;
-    border-radius: 9999px;
+    border-radius: var(--r-pill);
     background: rgb(var(--js-signal));
 }
 
@@ -1391,7 +1407,7 @@ html:not(.dark) .hero-grain {
     min-height: 44px;
     padding: 0 0.5rem;
     margin-right: -0.5rem;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: transparent;
     color: rgb(var(--js-accent));
     font-size: 0.875rem;
@@ -1413,7 +1429,7 @@ html:not(.dark) .hero-grain {
     margin-bottom: 1rem;
     padding: 0 0.75rem;
     border: 1px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-input));
 }
 
@@ -1443,7 +1459,7 @@ html:not(.dark) .hero-grain {
     max-width: 400px;
     padding: 1.25rem;
     border: 1px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-sheet));
     color: rgb(var(--js-text));
 }
@@ -1493,7 +1509,7 @@ html:not(.dark) .hero-grain {
     max-width: 420px;
     padding: 0.375rem 1rem;
     border: 1px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-sheet));
     color: rgb(var(--js-text));
     pointer-events: auto;
@@ -1547,7 +1563,7 @@ html:not(.dark) .hero-grain {
     min-height: 48px;
     padding: 0 0.875rem;
     border: 1.5px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-input));
     color: rgb(var(--js-text));
     font-family: inherit;
@@ -1588,7 +1604,7 @@ textarea.js-input {
     min-height: 48px;
     padding: 0 0.875rem;
     border: 1.5px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-input));
 }
 
@@ -1647,7 +1663,7 @@ textarea.js-input {
     margin-top: 1rem;
     padding: 0.625rem 0.875rem;
     border: 1px solid rgb(var(--js-error));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     font-size: 0.875rem;
     font-weight: 500;
     color: rgb(var(--js-error));
@@ -1690,7 +1706,7 @@ fieldset {
     min-height: 64px;
     padding: 0.75rem;
     border: 1.5px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-card));
     cursor: pointer;
     transition: border-color 150ms ease, background-color 150ms ease;
@@ -1703,7 +1719,7 @@ fieldset {
     justify-content: center;
     width: 38px;
     height: 38px;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: rgb(var(--js-sel));
     color: rgb(var(--js-accent));
 }
@@ -1731,7 +1747,7 @@ fieldset {
     height: 22px;
     margin-left: auto;
     border: 1.5px solid rgb(var(--js-border));
-    border-radius: 9999px;
+    border-radius: var(--r-pill);
     color: rgb(var(--js-check-ink));
 }
 
@@ -1776,7 +1792,7 @@ fieldset {
     min-height: 40px;
     padding: 0.5rem 0.875rem;
     border: 1.5px solid rgb(var(--js-border));
-    border-radius: 9999px;
+    border-radius: var(--r-pill);
     background: rgb(var(--js-card));
     color: rgb(var(--js-body));
     font-size: 0.875rem;
@@ -1831,7 +1847,7 @@ fieldset {
     width: 68px;
     height: 68px;
     margin: 0 auto 0.875rem;
-    border-radius: 9999px;
+    border-radius: var(--r-pill);
     background: rgb(var(--js-ok-tint));
     color: rgb(var(--js-ok));
 }
@@ -1873,7 +1889,7 @@ fieldset {
     margin-top: 0.5rem;
     padding: 0.25rem 0.875rem;
     border: 1px solid rgb(var(--js-border));
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     text-align: left;
 }
 
