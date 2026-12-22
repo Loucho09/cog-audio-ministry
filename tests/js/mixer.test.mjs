@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { biquad, compReduction, dbToFader, faderToDb, gateCurve, magnitudeDb, sumDb } from '../../resources/js/training/mixer/dsp.js';
-import { createMixer } from '../../resources/js/training/mixer/model.js';
+import { createMixer, sectionSwitch } from '../../resources/js/training/mixer/model.js';
 import { songFileProblem, songLengthProblem } from '../../resources/js/training/mixer/song.js';
 
 const close = (a, b, eps = 1e-6, msg) => assert.ok(Math.abs(a - b) <= eps, msg ?? `${a} != ${b}`);
@@ -268,4 +268,13 @@ test('your song: file size, type and length limits', () => {
     assert.equal(songLengthProblem(0.5), null);
     assert.equal(songLengthProblem(NaN), 'bad_file');
     assert.equal(songLengthProblem(Infinity), 'bad_file');
+});
+
+test('sectionSwitch: gate, dynamics and low-cut knobs know their ON switch, other controls have none', () => {
+    const mx = createMixer(defs);
+    for (const [path, on] of [['ch2.gate.thr', 'ch2.gate.on'], ['ch1.dyn.ratio', 'ch1.dyn.on'], ['ch3.lowcut.freq', 'ch3.lowcut.on']]) {
+        assert.equal(sectionSwitch(path), on);
+        assert.equal(mx.getParam(on), false, `${on} starts off, so its knobs would do nothing`);
+    }
+    for (const path of ['ch1.gate.on', 'ch1.gain', 'ch1.fader', 'ch1.eq.band1.gain', 'ch1.send1.level', 'main.fader']) assert.equal(sectionSwitch(path), null, path);
 });

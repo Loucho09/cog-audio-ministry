@@ -214,6 +214,8 @@ return [
             'not_audio' => 'That is not a sound file. Pick an MP3, M4A or WAV file.',
             'too_long' => 'That song is too long. Pick one under :minutes minutes.',
             'bad_file' => 'This file cannot be played on this device. Try an MP3 file.',
+            'target_on' => 'The knobs now change :channel. To change another channel, tap SEL on it.',
+            'target_off' => 'The song does not play on :channel, so its knobs change nothing you hear. Tap SEL on a song channel: :channels.',
             // Other ways in (brain/Features/mixer-song-sources.md).
             'where' => "Use a song saved on your phone, like an MP3. In Files, look under Audio or Music. Songs in Spotify, YouTube Music or Apple Music are locked by those apps, so they can't be used here.",
             'music' => 'From my Music',
