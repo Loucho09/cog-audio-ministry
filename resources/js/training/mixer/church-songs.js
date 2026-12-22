@@ -3,8 +3,10 @@
  * Pure helpers, tested in tests/js/church-songs.test.mjs. The playing itself is in ui.js.
  */
 
-// Tracks are decoded to mono at this rate: a mixer channel is mono, and 32 kHz keeps everything up to 16 kHz.
+// Tracks are decoded to mono: a mixer channel is mono. Normally at the device's own rate, so the treble stays whole; a song that would
+// take more than FULL_RATE_MB that way (about 5 minutes with 6 parts) is decoded at this lower rate, with duller treble.
 export const DECODE_RATE = 32000;
+export const FULL_RATE_MB = 350;
 // shortcut: one fixed memory budget for every device (about 70 track-minutes); use navigator.deviceMemory if phones still struggle.
 export const MAX_DECODED_MB = 512;
 
@@ -45,11 +47,14 @@ export function loadingMessage(tracks) {
     return { key: tracks.length === 1 ? 'church_loading_one' : 'church_loading', count: tracks.length, mb };
 }
 
-/** Memory the decoded tracks take (mono 32-bit samples at DECODE_RATE), in MB. */
-export const decodedMb = (seconds) => (seconds * DECODE_RATE * 4) / 1024 / 1024;
+/** Memory the decoded tracks take (mono 32-bit samples), in MB. */
+export const decodedMb = (seconds, rate = DECODE_RATE) => (seconds * rate * 4) / 1024 / 1024;
+
+/** The rate to decode a song at: the device's own, or DECODE_RATE when all tracks together (total seconds) would take too much memory. */
+export const decodeRate = (totalSeconds, deviceRate) => (decodedMb(totalSeconds, deviceRate) > FULL_RATE_MB ? DECODE_RATE : deviceRate);
 
 /** 'church_too_big' when all tracks together (total seconds) would not fit the memory budget, else null. */
-export const decodedSizeProblem = (totalSeconds) => (decodedMb(totalSeconds) > MAX_DECODED_MB ? 'church_too_big' : null);
+export const decodedSizeProblem = (totalSeconds, rate = DECODE_RATE) => (decodedMb(totalSeconds, rate) > MAX_DECODED_MB ? 'church_too_big' : null);
 
 /** The average of a decoded file's channels (Float32Arrays of one length), as one mono channel. */
 export function mixToMono(channels) {

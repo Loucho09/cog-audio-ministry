@@ -5,10 +5,19 @@
  */
 const MASTER = 0.12; // soft by default; the limiter catches any peak
 const CEILING = 0.4; // about -8 dBFS: nothing louder ever reaches the speakers, whatever the faders say
+const KNEE = 0.3; // clean up to here
 
 let current = null;
 
 export const hasAudio = () => typeof window !== 'undefined' && Boolean(window.AudioContext || window.webkitAudioContext);
+
+/** The sample rate this device plays at. A song decoded at another rate is resampled on the fly, which dulls the treble. */
+export function deviceRate() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const { sampleRate } = ctx;
+    ctx.close().catch(() => {});
+    return sampleRate;
+}
 
 /** Starts a sound. build(ctx, input) wires its sources into input and returns the nodes to stop. */
 export function startSound(build, onStop) {
@@ -24,10 +33,14 @@ export function startSound(build, onStop) {
     limiter.attack.value = 0.002;
     limiter.release.value = 0.1;
     // The compressor lets fast peaks through and cannot stop a desk pushed to the top, so a soft clip (tanh) caps
-    // the output at CEILING. Near-linear for normal levels; anything over 1 is held at the curve's end.
+    // the output at CEILING. Up to KNEE it changes nothing, so normal levels stay clean; anything over 1 is held at the curve's end.
     const ceiling = ctx.createWaveShaper();
     const curve = new Float32Array(1025);
-    for (let i = 0; i < curve.length; i++) curve[i] = CEILING * Math.tanh((i / 512 - 1) / CEILING);
+    for (let i = 0; i < curve.length; i++) {
+        const x = i / 512 - 1;
+        const over = Math.abs(x) - KNEE;
+        curve[i] = over <= 0 ? x : Math.sign(x) * (KNEE + (CEILING - KNEE) * Math.tanh(over / (CEILING - KNEE)));
+    }
     ceiling.curve = curve;
     master.connect(limiter).connect(ceiling).connect(ctx.destination);
 

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
     MAX_DECODED_MB,
     churchSongList,
+    decodeRate,
     decodedMb,
     decodedSizeProblem,
     loadingMessage,
@@ -88,6 +89,12 @@ test('decodedSizeProblem stops songs that would not fit in memory', () => {
     assert.equal(decodedSizeProblem(5 * 60 * 8), null); // 8 tracks of 5 minutes
     assert.ok(decodedMb(5 * 60 * 8) < MAX_DECODED_MB);
     assert.equal(decodedSizeProblem(10 * 60 * 16), 'church_too_big'); // 16 tracks of 10 minutes
+});
+
+test('decodeRate keeps the device rate (full treble) unless the song would take too much memory', () => {
+    assert.equal(decodeRate(6 * 4.5 * 60, 48000), 48000); // 6 parts of 4.5 minutes
+    assert.equal(decodeRate(6 * 8 * 60, 48000), 32000); // 6 parts of 8 minutes
+    assert.equal(decodedSizeProblem(5 * 60 * 14, 48000), 'church_too_big', 'the budget counts the rate used');
 });
 
 test('mixToMono averages the channels', () => {
