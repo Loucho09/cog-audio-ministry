@@ -1,7 +1,7 @@
 /**
  * Login password motion (components/immersive/password-field, motion on). Styles: "Password motion" in immersive.css.
  * - Typing: the line under the field fills with the password length.
- * - Log in: the dots gather to the middle and become a spinning ring until the next page opens.
+ * - Log in: nothing here. The loading and "Signed in" states live on the submit button only.
  * - After a wrong email or password: dots drop onto the line, it tilts red and they slide off. The field stays empty.
  * Only decoration: the real input, its dots, the form and the submit are untouched. Reduced motion: the line only.
  * Phones: the on-screen keyboard must not hide the line. The page scrolls just enough to show it, and the
@@ -57,12 +57,6 @@ export function initPasswordMotion(field) {
         });
     };
 
-    const reset = () => {
-        field.classList.remove('imm-pw-sending', 'imm-pw-failing');
-        box.replaceChildren();
-        fill();
-    };
-
     input.addEventListener('input', () => {
         field.classList.remove('imm-pw-bad');
         fill();
@@ -73,29 +67,6 @@ export function initPasswordMotion(field) {
     const revealWhileTyping = () => document.activeElement === input && setTimeout(reveal, 300);
     input.addEventListener('focus', revealWhileTyping);
     window.visualViewport?.addEventListener('resize', revealWhileTyping);
-
-    // Back/forward cache: the page comes back as it was left, so drop the ring.
-    window.addEventListener('pageshow', (event) => event.persisted && reset());
-
-    input.form?.addEventListener('submit', (event) => {
-        // After the other submit handlers: a blocked (double) submit or an empty field gets no motion.
-        setTimeout(() => {
-            // login-confirm.js cancels the native post to send it itself; that one still gets the motion.
-            const sentByScript = input.form.hasAttribute('data-login-sending');
-            if ((event.defaultPrevented && !sentByScript) || reduced() || input.value === '') {
-                return;
-            }
-            reset();
-            const middle = field.clientWidth / 2;
-            dots(input.value.length).forEach((dot) => {
-                dot.style.setProperty('--tx', `${middle - parseFloat(dot.style.left)}px`);
-            });
-            const ring = document.createElement('span');
-            ring.className = 'imm-pw-ring';
-            box.append(ring);
-            field.classList.add('imm-pw-sending');
-        }, 0);
-    });
 
     if (field.hasAttribute('data-pw-failed')) {
         field.classList.add('imm-pw-bad');
