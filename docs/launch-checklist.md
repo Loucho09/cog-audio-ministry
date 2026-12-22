@@ -14,7 +14,7 @@ Replace `<your-domain>`, `<db-name>`, `<db-user>` and `/var/www/cog-audio` with 
 ## Server and domain
 
 - [ ] **LD 1** PHP version and extensions OK, repo cloned, `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build` (or upload `public/build`).
-- [ ] PHP limits: `upload_max_filesize = 8M`, `post_max_size = 10M`, `memory_limit = 256M`.
+- [ ] PHP limits: `upload_max_filesize = 26M`, `post_max_size = 30M`, `memory_limit = 256M`.
 - [ ] **LD 2** DNS `A` record points to the server; document root is `/var/www/cog-audio/public`.
 - [ ] **LD 2** Let's Encrypt certificate (`certbot`), `http://` redirects to `https://`. (The app also forces HTTPS when `APP_ENV=production`.)
 - [ ] **LD 3** Empty MySQL database `utf8mb4_unicode_ci` with its own user (not `root`).

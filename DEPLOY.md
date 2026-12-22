@@ -31,12 +31,12 @@ php -m
 Set these in `php.ini` (or the host's PHP panel):
 
 ```ini
-upload_max_filesize = 8M
-post_max_size = 10M
+upload_max_filesize = 26M
+post_max_size = 30M
 memory_limit = 256M
 ```
 
-`upload_max_filesize` must be at least 4M. Gallery uploads are up to 4MB. Restart PHP-FPM after changing it.
+`upload_max_filesize` must be at least 26M: practice songs are up to 25 MB per file. Several files picked together are still sent one file per request, so `post_max_size` only has to fit one. The web server's own limit (Nginx `client_max_body_size`) must be at least 30M too. Restart PHP-FPM after changing it.
 
 ## 3. First deploy
 
