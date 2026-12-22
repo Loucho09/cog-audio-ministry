@@ -10,6 +10,7 @@ use App\Models\PracticeSong;
 use App\Models\User;
 use App\Support\PhotoDisk;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Http\UploadedFile;
@@ -83,6 +84,75 @@ it('lets super-admin and branch-admin open the list and add a song with tracks',
 
     Livewire::test(ListPracticeSongs::class)->assertCanSeeTableRecords([$song]);
 })->with(['super-admin', 'branch-admin']);
+
+it('adds all parts of a song at once and reads each channel from the file name', function (array $names, array $channels) {
+    $this->actingAs($this->admin);
+
+    $page = Livewire::test(CreatePracticeSong::class)
+        ->fillForm(['title' => 'Yahweh Oh'])
+        ->callAction(TestAction::make('addParts')->schemaComponent('tracks'), ['files' => array_map(fn (string $name) => mp3($name), array_reverse($names))])
+        ->assertHasNoFormErrors()
+        ->assertSee($names); // each row says which file it holds
+
+    expect(array_column($page->instance()->form->getRawState()['tracks'], 'channel'))->toBe($channels) // the empty first row is gone
+        ->and(PracticeSong::count())->toBe(0); // nothing is saved before the admin has checked the channels
+
+    if (in_array(null, $channels, true)) {
+        $page->call('create')->assertHasFormErrors();
+        expect(PracticeSong::count())->toBe(0);
+
+        return;
+    }
+
+    $page->call('create')->assertHasNoFormErrors();
+    $song = PracticeSong::with('tracks')->firstOrFail();
+    expect($song->tracks->pluck('channel')->all())->toBe($channels)
+        ->and($song->tracks->pluck('original_name')->all())->toBe($names);
+    foreach ($song->tracks as $track) {
+        Storage::disk(PhotoDisk::name())->assertExists($track->path);
+    }
+})->with([
+    'channel names' => [
+        ['01 Vox 1 - yahweh-oh.mp3', '07 El Gtr - yahweh-oh.mp3', '08_Bass_-_yahweh-oh.mp3', '09 Keys.mp3', '12 Hi-hat - yahweh-oh.mp3', '14 Track - yahweh-oh.mp3'],
+        ['vox1', 'elgtr', 'bass', 'keys', 'hat', 'track'],
+    ],
+    'song splitter names' => [
+        ['bass.mp3', 'drums.mp3', 'guitar.mp3', 'other.mp3', 'piano.mp3', 'vocals.mp3'],
+        ['bass', 'oh', 'elgtr', 'track', 'keys', 'vox1'],
+    ],
+    'unclear and repeated names are left to the admin' => [
+        ['03 Drums.mp3', '09 Keys - a.mp3', '09 Keys - b.mp3', 'my song.mp3'],
+        [null, 'keys', null, null],
+    ],
+]);
+
+it('keeps the files a song already has when more parts are added', function () {
+    $song = practiceSong($this->branchA, ['bass']);
+    $path = $song->tracks->first()->path;
+    $this->actingAs($this->admin);
+
+    Livewire::test(EditPracticeSong::class, ['record' => $song->id])
+        ->callAction(TestAction::make('addParts')->schemaComponent('tracks'), ['files' => [mp3('piano.mp3')]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($song->fresh()->tracks->pluck('channel')->all())->toBe(['bass', 'keys'])
+        ->and($song->fresh()->tracks->first()->path)->toBe($path);
+    Storage::disk(PhotoDisk::name())->assertExists($path);
+});
+
+it('never drops a saved track whose file is missing when more parts are added', function () {
+    $song = practiceSong($this->branchA, ['bass']);
+    Storage::disk(PhotoDisk::name())->delete($song->tracks->first()->path);
+    $this->actingAs($this->admin);
+
+    Livewire::test(EditPracticeSong::class, ['record' => $song->id])
+        ->callAction(TestAction::make('addParts')->schemaComponent('tracks'), ['files' => [mp3('piano.mp3')]])
+        ->call('save')
+        ->assertHasFormErrors();
+
+    expect($song->fresh()->tracks->pluck('channel')->all())->toBe(['bass']);
+});
 
 it('starts a new song with one file on Track', function () {
     $this->actingAs($this->admin);
