@@ -2490,8 +2490,7 @@ html.dark .imm-login {
 }
 
 /* ---------- Password motion (login; components/immersive/password-field motion, resources/js/immersive/password-motion.js) ----------
-   A line under the field fills as you type. Log in: the dots gather into a spinning ring. A wrong password: the dots
-   slide off a tilted red line. Decoration only (aria-hidden); the real input stays in place. */
+   A line under the field fills as you type. A wrong password: the dots slide off a tilted red line. Decoration only (aria-hidden); the real input stays in place. */
 .imm-pw-line {
     position: absolute;
     left: 18px;
@@ -2520,10 +2519,6 @@ html.dark .imm-login {
     transform: scaleX(1);
 }
 
-.imm-pw-sending .imm-pw-line::after {
-    transform: scaleX(1);
-}
-
 .imm-pw-dots {
     position: absolute;
     inset: 0;
@@ -2540,63 +2535,8 @@ html.dark .imm-login {
     background: var(--im-ink);
 }
 
-/* The real dots hide while the drawn ones move (also over browser autofill). */
-.imm-pw-sending .imm-login-input {
-    color: transparent;
-    caret-color: transparent;
-    -webkit-text-fill-color: transparent;
-}
-
-.imm-pw-sending .imm-pw-dot,
 .imm-pw-failing .imm-pw-dot {
     will-change: transform, translate, opacity;
-}
-
-/* Log in: each dot glides to the middle along one eased path (translate) while a small wave lifts it on the way
-   (transform), then they merge into the ring. Two animations on two properties, so the glide never stops mid-way. */
-.imm-pw-sending .imm-pw-dot {
-    animation:
-        imm-pw-glide 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards,
-        imm-pw-wave 0.7s ease-in-out forwards;
-    animation-delay: calc(var(--i) * 12ms);
-}
-
-@keyframes imm-pw-glide {
-    to { translate: var(--tx) 0; }
-}
-
-@keyframes imm-pw-wave {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    40% { transform: translateY(-7px) scale(1.15); opacity: 1; }
-    80% { transform: translateY(0) scale(0.9); opacity: 1; }
-    100% { transform: translateY(0) scale(0.5); opacity: 0; }
-}
-
-.imm-pw-ring {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 22px;
-    height: 22px;
-    margin: -11px 0 0 -11px;
-    border-radius: 50%;
-    border: 2.5px solid var(--im-accent);
-    border-top-color: transparent;
-    box-shadow: 0 0 14px color-mix(in srgb, var(--im-accent) 55%, transparent);
-    opacity: 0;
-    scale: 0.2;
-    animation:
-        imm-pw-ring-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s forwards,
-        imm-pw-spin 0.9s linear 0.6s infinite;
-}
-
-@keyframes imm-pw-ring-in {
-    from { opacity: 0; scale: 0.2; }
-    to { opacity: 1; scale: 1; }
-}
-
-@keyframes imm-pw-spin {
-    to { transform: rotate(360deg); }
 }
 
 /* A wrong password: the line tips, the dots drop onto it with a small bounce, then roll down the slope as one
@@ -2921,15 +2861,6 @@ form[data-login-done] .imm-login-done span {
         opacity: 0;
         transform: translateX(-6px);
     }
-}
-
-/* The ring in the password field closes and stops once signed in. */
-form[data-login-done] .imm-pw-ring {
-    animation: none;
-    opacity: 1;
-    scale: 1;
-    border-color: var(--im-accent);
-    transition: border-color 0.3s;
 }
 
 /* Password strength curve: fills by the site's three rules, with light running along the filled part. */
