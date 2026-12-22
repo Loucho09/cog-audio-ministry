@@ -38,7 +38,7 @@ npm run build
 
 No Node on the server? Run `npm ci && npm run build` on your computer and upload the `public/build` folder.
 
-PHP settings (host panel or `php.ini`): `upload_max_filesize = 8M`, `post_max_size = 10M`, `memory_limit = 256M`.
+PHP settings (host panel or `php.ini`): `upload_max_filesize = 26M`, `post_max_size = 30M`, `memory_limit = 256M`.
 
 ### 2. Domain and HTTPS
 
