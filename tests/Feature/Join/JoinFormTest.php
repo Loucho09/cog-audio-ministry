@@ -294,7 +294,7 @@ it('explains why Continue is disabled and exposes the step', function () {
 
     expect($html)
         ->toMatch('/<button[^>]*data-join-next[^>]*aria-describedby="join-why"/')
-        ->toMatch('/<p id="join-why"[^>]*>Please choose at least one place to serve\.<\/p>/')
+        ->toMatch('/<p id="join-why"[^>]*x-text="stepHint\(\)"[^>]*>Please choose at least one place to serve\.<\/p>/')
         ->toMatch('/role="progressbar"[^>]*aria-labelledby="join-step"[^>]*aria-valuemin="1"[^>]*aria-valuemax="3"[^>]*aria-valuenow="1"/')
         ->toMatch('/<h1>Join the Audio Ministry<\/h1>/');
 });
