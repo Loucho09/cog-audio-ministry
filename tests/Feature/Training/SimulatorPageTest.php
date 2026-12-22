@@ -90,7 +90,7 @@ it('passes the mixer model JavaScript tests', function () {
         $this->markTestSkipped('Node is not installed.');
     }
 
-    $result = Process::path(base_path())->run('node --test tests/js/mixer.test.mjs');
+    $result = Process::path(base_path())->run('node --test tests/js/mixer.test.mjs tests/js/dynamics-worklet.test.mjs');
 
     expect($result->successful())->toBeTrue($result->output().$result->errorOutput());
 });
