@@ -461,6 +461,7 @@ export function initMixer(root) {
     const showSong = (playing) => {
         const btn = song.root.querySelector('[data-mx-song-play]');
         btn.textContent = playing ? btn.dataset.pause : btn.dataset.play; // the label says the state: no aria-pressed too
+        btn.toggleAttribute('data-playing', playing); // swaps the play/pause icon (mixer.css)
         if (playing) songSay(multi.tracks ? 'church_playing' : 'playing', { title: multi.title, count: multi.tracks?.length });
     };
 
