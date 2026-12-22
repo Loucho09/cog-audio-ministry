@@ -106,6 +106,9 @@ const meter = () => ({ now: -Infinity, lvl: -Infinity, peak: -Infinity, age: 0, 
  */
 export const LINE_REF_GAIN = 30;
 
+/** The ON switch of the section a gate, dynamics or low-cut knob belongs to; null for every other control. These sections start off. */
+export const sectionSwitch = (path) => (/^ch\d+\.(gate|dyn|lowcut)\.(?!on$)/.test(path) ? path.replace(/[^.]+$/, 'on') : null);
+
 /**
  * createMixer(defs): defs = [{ source: 'vocal' | 'guitar' | ..., gain?, fader? }] (one per channel, see dsp SOURCES).
  * Returns { channels, setExternalInput, getState, getParam, setParam, on, reset, tick, meters, audible, anySolo, filters }.

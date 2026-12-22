@@ -6,6 +6,8 @@
 return [
     'simulator' => [
         'song' => [
+            'target_on' => 'Ang :channel ang binabago ng mga knob ngayon. Para sa ibang channel, i-tap ang SEL nito.', // TODO owner check
+            'target_off' => 'Hindi tumutugtog ang kanta sa :channel, kaya walang maririnig na pagbabago sa mga knob nito. I-tap ang SEL sa channel ng kanta: :channels.', // TODO owner check
             'where' => 'Gumamit ng kantang naka-save sa phone mo, gaya ng MP3. Sa Files, tingnan sa Audio o Music. Naka-lock ng Spotify, YouTube Music o Apple Music ang mga kanta nila, kaya hindi sila magagamit dito.', // TODO owner check
             'music' => 'Mula sa Music ko', // TODO owner check
             'locked' => 'Naka-lock ng Apple Music ang kantang iyan. Pumili ng kantang binili mo o kinopya sa iPhone mo.', // TODO owner check

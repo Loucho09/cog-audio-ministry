@@ -104,6 +104,10 @@
             <div class="mx-lcd-head">
                 <span class="mx-scribble" data-mx-selname data-color="{{ $channels[0]['color'] }}">CH 01 · {{ $channels[0]['name'] }}</span>
                 <span class="mx-solo-flag" data-mx-solo-flag hidden>{{ __($s.'solo_active') }}</span>
+                @if ($song ?? false)
+                    {{-- Which channel the knobs change while a song is on the desk (ui.js fills and shows it). --}}
+                    <p class="mx-song-target" data-mx-song-target data-on="{{ __($s.'song.target_on') }}" data-off="{{ __($s.'song.target_off') }}" aria-live="polite" hidden></p>
+                @endif
             </div>
 
             <div class="mx-page" role="tabpanel" id="mx-page-home" aria-labelledby="mx-tab-home" data-page="home">
