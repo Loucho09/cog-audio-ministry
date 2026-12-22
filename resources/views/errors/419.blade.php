@@ -10,7 +10,7 @@
     @if (request()->isMethod('GET'))
         <a
             href="{{ request()->fullUrl() }}"
-            class="inline-flex min-h-12 items-center justify-center rounded-console border border-control px-6 font-mono text-sm font-medium uppercase tracking-[0.12em] text-text hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="err-btn"
         >Refresh and try again</a>
     @endif
 @endsection

@@ -56,3 +56,20 @@ it('lists the new pages in the sitemap and footer', function () {
     $this->get(route('serve'))->assertSee(route('privacy'), false);
     $this->get('/')->assertSee(route('serve'), false);
 });
+
+it('gives legal pages a table of contents', function (string $route) {
+    $page = new DOMDocument;
+    @$page->loadHTML($this->get(route($route))->assertOk()->getContent());
+    $xpath = new DOMXPath($page);
+
+    $headings = $xpath->query('//main//h2[@id]');
+    expect($headings->length)->toBeGreaterThan(0)
+        ->and($xpath->query('//main//h2')->length)->toBe($headings->length);
+
+    foreach ($headings as $heading) {
+        $links = $xpath->query('//nav[@aria-label="On this page"]//a[@href="#'.$heading->getAttribute('id').'"]');
+
+        expect($links->length)->toBeGreaterThan(0)
+            ->and(trim($links->item(0)->textContent))->toBe(trim($heading->textContent));
+    }
+})->with(['privacy', 'terms']);

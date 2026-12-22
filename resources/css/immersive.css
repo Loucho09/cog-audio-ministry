@@ -3525,3 +3525,91 @@ form[data-login-done] .imm-login-done span {
     align-items: center;
     min-height: 44px;
 }
+
+/* ---------- Legal pages (components/legal-page): a reading column with its table of contents ---------- */
+.imm-legal .imm-head {
+    margin-top: calc(var(--sec-y) / 2);
+}
+
+.imm-legal-grid {
+    display: grid;
+    gap: var(--pad);
+    margin-top: var(--pad);
+}
+
+.imm-toc {
+    border-block: 1px solid var(--im-line);
+}
+
+.imm-toc ul {
+    list-style: none;
+}
+
+.imm-toc summary {
+    min-height: 48px;
+    align-content: center;
+    cursor: pointer;
+}
+
+.imm .imm-toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--im-accent-text);
+    text-decoration: none;
+}
+
+.imm .imm-toc a:hover {
+    text-decoration: underline;
+}
+
+.imm-toc-wide {
+    display: none;
+}
+
+.imm-legal-text {
+    max-width: 68ch;
+    color: var(--im-body);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+}
+
+.imm .imm-legal-text h2 {
+    color: var(--im-ink);
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.imm-legal-text p {
+    margin-top: 8px;
+}
+
+.imm-legal-text p + h2 {
+    margin-top: var(--pad);
+    padding-top: var(--pad);
+    border-top: 1px solid var(--im-line);
+}
+
+@media (min-width: 1024px) {
+    .imm-legal-grid {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: calc(var(--pad) * 2);
+        align-items: start;
+    }
+
+    .imm-toc {
+        position: sticky;
+        top: 96px;
+    }
+
+    .imm-toc details {
+        display: none;
+    }
+
+    .imm-toc-wide {
+        display: block;
+        padding-block: 8px;
+    }
+}

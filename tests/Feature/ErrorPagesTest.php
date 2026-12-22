@@ -79,3 +79,27 @@ test('the 500 page still renders when the Vite build is missing (bad deploy)', f
         ->assertSee('Something went wrong on our side')
         ->assertDontSee('/build/assets/', false);
 });
+
+test('error pages offer home and back', function () {
+    config(['app.debug' => false]);
+
+    $this->get('/this-page-does-not-exist-anywhere')
+        ->assertSee('href="'.route('home').'"', false)
+        ->assertSee('data-err-back', false)
+        ->assertSee('Go back');
+});
+
+test('error pages carry their own styles, in the same Platinum and navy as the site', function () {
+    $html = (string) $this->view('errors.404');
+    $immersive = file_get_contents(resource_path('css/immersive.css'));
+
+    expect($html)->not->toContain('/build/assets/');
+
+    preg_match_all('/--im-(?:bg|ink|body|accent|accent-text): (#[0-9a-f]{6});/', $html, $matches);
+
+    expect($matches[0])->toHaveCount(10);
+
+    foreach ($matches[0] as $declaration) {
+        expect($immersive)->toContain($declaration);
+    }
+});
