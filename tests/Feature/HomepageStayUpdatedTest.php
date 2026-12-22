@@ -45,6 +45,7 @@ it('hides the links but keeps the contact section when both URLs are empty', fun
 it('names the brand link with its visible text, Dasmariñas included, on the homepage and login', function () {
     config(['ministry.name' => 'COG Audio Ministry', 'ministry.subheader' => 'Dasmariñas']);
 
-    $this->get('/')->assertOk()->assertSee('class="imm-brand" href="#top" aria-label="COG Audio Ministry Dasmariñas home"', false);
-    $this->get('/login')->assertOk()->assertSee('aria-label="COG Audio Ministry Dasmariñas home"', false);
+    $this->get('/')->assertOk()->assertSee('class="imm-brand" href="#top">', false)
+        ->assertSeeText('COG Audio Ministry Dasmariñas home');
+    $this->get('/login')->assertOk()->assertSeeText('COG Audio Ministry Dasmariñas home');
 });

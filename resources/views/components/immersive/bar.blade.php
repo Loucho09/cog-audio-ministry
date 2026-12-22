@@ -20,9 +20,9 @@
 @endphp
 
 <header class="imm-bar{{ $home ? '' : ' imm-solid-bar' }}" data-imm-bar>
-    <a class="imm-brand" href="{{ $home ? '#top' : $userHome ?? route('home') }}" aria-label="{{ $siteName }} {{ config('ministry.subheader') }} home"@if (! $home) data-brand-link @endif>
+    <a class="imm-brand" href="{{ $home ? '#top' : $userHome ?? route('home') }}"@if (! $home) data-brand-link @endif>
         <x-site.logo />
-        <span><b>{{ $siteName }}</b><small>{{ config('ministry.subheader') }}</small></span>
+        <span><b>{{ $siteName }}</b> <small>{{ config('ministry.subheader') }}</small><span class="sr-only"> home</span></span>
     </a>
     <nav class="imm-nav" aria-label="Sections">
         @foreach ($links as $link)
