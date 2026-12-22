@@ -4,64 +4,74 @@ namespace App\Filament\Resources\PracticeSongs\Pages;
 
 use App\Filament\Concerns\ReturnsToResourceList;
 use App\Filament\Resources\PracticeSongs\PracticeSongResource;
+use App\Models\PracticeSong;
 use App\Services\PracticeSongs;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 
+/**
+ * Besides the form: "Choose song folder" (filament/practice-song-folder.blade.php) calls startFolder, sends each file to
+ * PracticeSongController::storePart, then calls finishFolder, or cancelFolder when a file could not be sent.
+ */
 class CreatePracticeSong extends CreateRecord
 {
     use ReturnsToResourceList;
 
     protected static string $resource = PracticeSongResource::class;
 
-    /** Files of the picked song folder while they upload (filament/practice-song-folder.blade.php). The form's own rules check them on save. */
-    public array $folder = [];
-
-    /** The title the last folder gave. */
+    /** The song a folder is being sent to. */
     #[Locked]
-    public ?string $folderTitle = null;
+    public ?int $folderSongId = null;
 
     /**
-     * Every file of the folder is here: fill the title and one row per file, then save the song. When a name does not say its
-     * channel, nothing is saved: the returned message asks the admin to choose that channel in the form.
+     * Checks the file names before anything is sent, then makes the song.
+     *
+     * @return array{problem: string}|array{url: string}
      */
-    public function addFolder(string $name): ?string
+    public function startFolder(string $folder, array $names): array
     {
-        $files = array_values(array_filter($this->folder, fn ($file) => $file instanceof UploadedFile));
-        $this->folder = [];
+        $this->authorizeAccess();
+        $this->cancelFolder(); // an earlier try whose own cancel did not arrive
 
-        if ($files === []) {
-            return null;
-        }
-
-        // Said here because the upload box, and so its own error, is hidden on rows that show a file name.
-        $bad = array_filter($files, fn (UploadedFile $file) => ! in_array($file->getMimeType(), PracticeSongs::MIMES, true));
-
-        if ($bad !== []) {
-            return __('practice_songs.folder_bad', ['names' => implode(', ', array_map(fn (UploadedFile $file) => $file->getClientOriginalName(), $bad))]);
-        }
-
-        // The folder is the whole song: choosing another one replaces the rows, and the title unless the admin typed it.
         $songs = app(PracticeSongs::class);
-        $rows = $songs->rowsFromFiles($files);
-        $this->form->getFlatFields()['tracks']->state($rows);
+        $names = array_values(array_filter($names, is_string(...)));
+        $unclear = $songs->namesWithoutChannel($names);
 
-        if (in_array($this->data['title'] ?? null, [null, '', $this->folderTitle], true)) {
-            $this->data['title'] = $this->folderTitle = $songs->titleFromFiles($files, $name);
+        if ($names === [] || $unclear !== []) {
+            return ['problem' => $names === [] ? __('practice_songs.folder_none') : __('practice_songs.folder_check', ['names' => implode(', ', $unclear)])];
         }
 
-        $unclear = array_filter($rows, fn (array $row) => blank($row['channel'] ?? null));
+        $typed = fn (string $key): string => Str::limit(trim((string) (is_string($value = $this->data[$key] ?? null) ? $value : '')), 120, '');
 
-        if ($unclear !== []) {
-            $names = array_map(fn (array $row) => collect($row['path'])->first()->getClientOriginalName(), $unclear);
+        $title = $typed('title') ?: $songs->titleFromNames($names, $folder);
 
-            return __('practice_songs.folder_check', ['names' => implode(', ', $names)]);
+        if ($title === '') { // files picked without a folder, with names such as "vocals.mp3"
+            return ['problem' => __('practice_songs.folder_title')];
         }
 
-        $this->create();
+        $song = PracticeSong::create($this->mutateFormDataBeforeCreate([
+            'title' => $title,
+            'artist' => $typed('artist') ?: null,
+        ]));
+        $this->folderSongId = $song->id;
 
-        return null;
+        return ['url' => route('practice-songs.parts.store', $song, absolute: false)];
+    }
+
+    /** Every part is stored: back to the list. */
+    public function finishFolder(): void
+    {
+        $this->record = PracticeSong::findOrFail($this->folderSongId);
+        $this->getCreatedNotification()?->send();
+        $this->redirect($this->getRedirectUrl());
+    }
+
+    /** A part could not be sent: a song with missing parts must not stay in the mixer. */
+    public function cancelFolder(): void
+    {
+        PracticeSong::find($this->folderSongId)?->delete();
+        $this->folderSongId = null;
     }
 
     /** Always the signed-in admin and their branch, never form input. */
