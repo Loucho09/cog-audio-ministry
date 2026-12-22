@@ -407,7 +407,7 @@ return [
         'practice-songs' => [
             'name' => 'Practice songs',
             'about' => 'Songs members can play in the mixer simulator. Every branch sees every song; you change your own branch\'s songs.',
-            'tips' => ['One full song: put the file on Track.', 'Separate instruments: use Add all parts at once, then check the channels. All files must be the same length.'],
+            'tips' => ['One full song: put the file on Track.', 'Separate instruments: use Choose song folder. Each file goes to its channel by its name. All files must be the same length.'],
             'remember' => ['MP3 or M4A, up to 25 MB and 10 minutes per file.', 'Deleting a song removes its files too.'],
             'steps' => [
                 'intro' => ['title' => 'Practice songs', 'body' => 'Add songs the members can practise mixing on.'],
