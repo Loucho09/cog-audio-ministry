@@ -24,6 +24,12 @@ class PracticeSongs
     /** Accepted types. audio/x-hx-aac-adts is what PHP reads from a plain .aac file. */
     public const MIMES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/x-hx-aac-adts'];
 
+    /** Marks a file that came from "Add all parts at once" in the form state, so its row can show the name. */
+    public const PART_KEY = 'part-';
+
+    /** What the free song splitter calls its six files, and the channel each one plays on. */
+    private const SPLITTER_NAMES = ['vocals' => 'vox1', 'guitar' => 'elgtr', 'bass' => 'bass', 'piano' => 'keys', 'drums' => 'oh', 'other' => 'track'];
+
     public static function directoryFor(PracticeSong $song): string
     {
         return self::DIRECTORY.'/'.$song->getKey();
@@ -35,6 +41,42 @@ class PracticeSongs
         return collect(array_keys(config('training.simulator_channels')))
             ->mapWithKeys(fn (string $key, int $i) => [$key => str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT).' '.__('training.simulator.channels.'.$key)])
             ->all();
+    }
+
+    /**
+     * Files picked together, as new rows for the song form, in name order. The channel is read from each name and never given twice:
+     * a name that says nothing, or a channel already in $taken, leaves it empty for the admin to choose.
+     *
+     * @param  array<UploadedFile>  $files
+     * @param  array<string>  $taken
+     */
+    public function rowsFromFiles(array $files, array $taken = []): array
+    {
+        $rows = [];
+        usort($files, fn (UploadedFile $a, UploadedFile $b) => strnatcasecmp($a->getClientOriginalName(), $b->getClientOriginalName())); // uploads finish in any order
+
+        foreach ($files as $file) {
+            $channel = $this->channelFromName($file->getClientOriginalName());
+            $channel = in_array($channel, $taken, true) ? null : $channel;
+            $taken[] = $channel;
+            $rows[(string) Str::uuid()] = ['path' => [self::PART_KEY.Str::uuid() => $file], 'channel' => $channel];
+        }
+
+        return $rows;
+    }
+
+    /** "07 El Gtr - Song.mp3" (number and name as in the channel list) or a song splitter's own name, such as "guitar.mp3". */
+    private function channelFromName(string $name): ?string
+    {
+        $name = Str::slug(pathinfo($name, PATHINFO_FILENAME));
+
+        foreach ($this->channelOptions() as $key => $label) {
+            if (str_starts_with($name.'-', Str::slug($label).'-')) {
+                return $key;
+            }
+        }
+
+        return self::SPLITTER_NAMES[$name] ?? null;
     }
 
     /**

@@ -11,6 +11,7 @@ Users: super-admin, branch-admin (upload and manage) | every signed-in account (
 
 ## Admin (`/admin/practice-songs`, Gear & Training)
 - `PracticeSongResource`: title (120), artist (optional, 120), a repeater of files: audio file (MP3 or M4A/AAC: `audio/mpeg`, `audio/mp3`, `audio/mp4`, `audio/x-m4a`, `audio/aac`, plus `audio/x-hx-aac-adts`, which is what PHP reads from a plain `.aac`) up to 25 MB, and the channel it plays on (the 16 mixer channel keys, labelled "14 Track"). 1 to 16 files, each channel once. The first file starts on Track; helper text: "One full song: put it on Track. Separate instruments: one file per channel."
+- "Add all parts at once" (2026-12-22): a button on the file list that takes every part of one song together. `PracticeSongs::rowsFromFiles` makes one row per file, in name order, and reads the channel from the name: the channel list's own label ("07 El Gtr - Song.mp3") or a song splitter's name (`vocals`, `guitar`, `bass`, `piano`, `drums`, `other`). An unknown name or a channel already used is left empty for the admin. Nothing is saved until the song is saved. Added rows show the file name instead of the upload box; to change one, delete the row and add it again.
 - Table: title, artist, number of files, added by, date; edit and delete. A guide in Help (`AdminTutorials` key `practice-songs`).
 - `PracticeSongPolicy`: viewAny/create for branch-admins (super-admin via `Gate::before`); update/delete for a branch-admin of the song's branch or the admin who uploaded it. Members: no admin access.
 - `uploaded_by` and `branch_id` come from the signed-in admin on create, never from the form.
@@ -32,10 +33,10 @@ Users: super-admin, branch-admin (upload and manage) | every signed-in account (
 
 ## Limits and launch notes
 - 25 MB per file, 10 minutes, 16 files. Livewire's own upload cap is raised from 12 MB to 25 MB in `AppServiceProvider` (every Livewire upload field still has its own max).
-- Production PHP needs `upload_max_filesize` of at least 26M and `post_max_size` of at least 30M, or files over 8 MB fail to upload (`DEPLOY.md` says 8M/10M today).
+- Files picked together are still sent one per request, so the server limits only have to fit one file: `upload_max_filesize` 26M, `post_max_size` 30M, web server body limit 30M (`DEPLOY.md`). The live server's own limits are not checked yet.
 
 ## Tests
-`tests/Feature/PracticeSongs/PracticeSongTest.php` (admin access, branch edit rights, validation, file cleanup, JSON list, streaming on the local disk and a bucket, mixer markup); `tests/Feature/Admin/AdminMenuTest.php` menu lists updated.
+`tests/Feature/PracticeSongs/PracticeSongTest.php` (admin access, adding all parts at once, branch edit rights, validation, file cleanup, JSON list, streaming on the local disk and a bucket, mixer markup); `tests/Feature/Admin/AdminMenuTest.php` menu lists updated.
 
 ## Out of scope
 Waveforms, per-track volume presets, Range requests (the mixer fetches whole files), seeding demo songs (no audio files in the repo).

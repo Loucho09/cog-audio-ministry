@@ -11,6 +11,11 @@ return [
     'tracks' => 'Mga file ng kanta', // TODO owner check
     'tracks_hint' => 'Isang buong kanta: ilagay sa Track. Hiwa-hiwalay na instrumento: isang file bawat channel.', // TODO owner check
     'add_track' => 'Magdagdag ng isa pang file', // TODO owner check
+    'add_parts' => 'Idagdag lahat ng parte nang sabay', // TODO owner check
+    'add_parts_hint' => 'Piliin nang sabay ang bawat parte ng isang kanta. Ang channel ay pinipili mula sa pangalan ng file, tulad ng "07 El Gtr - Song.mp3" o "guitar.mp3". Tingnan ang mga channel, tapos i-save ang kanta.', // TODO owner check
+    'add_parts_files' => 'Mga parte ng kanta', // TODO owner check
+    'add_parts_files_hint' => 'MP3 o M4A, hanggang 25 MB at 10 minuto bawat isa.', // TODO owner check
+    'add_parts_submit' => 'Idagdag ang mga parteng ito', // TODO owner check
     'file' => 'Audio file', // TODO owner check
     'file_hint' => 'MP3 o M4A, hanggang 25 MB at 10 minuto. Sa pag-edit, hayaan lang para manatili ang kasalukuyang file.', // TODO owner check
     'channel' => 'Tutugtog sa channel', // TODO owner check
