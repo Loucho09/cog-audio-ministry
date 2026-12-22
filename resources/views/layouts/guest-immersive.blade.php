@@ -10,7 +10,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="imm-html">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
         @include('partials.app-shell-detect')
         <meta name="csrf-token" content="{{ csrf_token() }}">
         @unless ($indexable ?? false)

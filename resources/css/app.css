@@ -2031,3 +2031,10 @@ html.theme-transition *::after {
 .dark .photo-tone img {
     filter: saturate(0.82) contrast(1.03) brightness(0.9);
 }
+
+/* viewport-fit=cover (layouts/app, admin-layout) lets env(safe-area-inset-*) work for the bottom bars; keep page text
+   clear of a phone's notch when it is turned sideways. 0 everywhere else. */
+body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
