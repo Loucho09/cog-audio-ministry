@@ -202,14 +202,12 @@ it('keeps the preview banner on other public pages', function () {
         ->assertHeader('X-Robots-Tag', 'noindex');
 });
 
-it('keeps the header in place during the admin preview (the banner sits above it)', function () {
+it('keeps the header below the preview banner during the admin preview', function () {
     $this->actingAs($this->admin)->post(route('site-preview.start'));
 
     $this->get(route('join.create'))
         ->assertOk()
-        ->assertSee('data-preview-banner', false)
-        ->assertSee('canHide: false', false)
-        ->assertDontSee('canHide: true', false);
+        ->assertSeeInOrder(['data-preview-banner', 'imm-preview', 'class="imm-bar'], false);
 });
 
 it('ends the preview after 30 minutes', function () {

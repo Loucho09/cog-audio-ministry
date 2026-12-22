@@ -1,7 +1,7 @@
 @props([
     'title' => null,
     'description' => null,
-    // Navbar floats over a dark hero and turns solid on scroll. Defaults to true on the homepage only.
+    // Unused since the shared header is always solid; kept so existing calls stay valid.
     'transparentNav' => null,
     // Share preview overrides (Facebook, Messenger, X). Pages that leave them out keep the site defaults below.
     'ogTitle' => null,
@@ -18,7 +18,6 @@
     $siteName = config('ministry.name');
     $pageTitle = $title ? $title.' | '.$siteName : $siteName;
     $metaDescription = filled($description) ? $description : $siteName.', '.config('ministry.subheader').'.';
-    $transparentNav = $transparentNav ?? request()->routeIs('home');
     $shareTitle = $ogTitle ?? $pageTitle;
     $shareDescription = $ogDescription ?? $metaDescription;
     $shareImage = $ogImage ?? asset('images/cover-1200.webp');
@@ -27,7 +26,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="en" class="scroll-pt-20 motion-safe:scroll-smooth">
+<html lang="en" class="imm-html">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
@@ -76,7 +75,7 @@
         <link rel="preload" href="{{ asset('fonts/ministry/allison-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         <!-- Scripts / Styles -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css', 'resources/css/immersive.css', 'resources/js/app.js'])
 
         <!-- Hide Alpine-controlled elements until Alpine initialises -->
         <style>[x-cloak] { display: none !important; }</style>
@@ -90,7 +89,7 @@
         @endif
         <x-app-version-check />
     </head>
-    <body class="flex min-h-screen flex-col bg-background font-sans text-text antialiased">
+    <body class="imm-body flex min-h-screen flex-col font-sans antialiased">
         <x-site.page-progress />
 
         <a
@@ -104,6 +103,9 @@
             <x-site.preview-banner />
         @endif
 
+        {{-- Ground: drifting dust behind the page (resources/js/immersive/login-dust.js). Decorative. --}}
+        <canvas class="imm-gl" aria-hidden="true" data-imm-dust></canvas>
+
         @if ($appShell)
             <header data-app-only data-app-bar class="sticky top-0 z-50 items-center gap-3 border-b border-border bg-background/95 px-4 pb-3 backdrop-blur" style="padding-top: max(0.75rem, env(safe-area-inset-top))">
                 <a href="{{ route('login') }}" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text hover:bg-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="{{ __('join.app.back') }}">
@@ -112,20 +114,21 @@
                 <span class="truncate text-base font-semibold text-text">{{ $title ?? $siteName }}</span>
             </header>
             <div data-app-hide>
-                <x-site.navbar :transparent="$transparentNav" :offset="$sitePreview" />
+                <div class="imm {{ $sitePreview ? 'imm-preview' : '' }}"><x-immersive.bar /></div>
             </div>
         @else
-            <x-site.navbar :transparent="$transparentNav" :offset="$sitePreview" />
+            <div class="imm {{ $sitePreview ? 'imm-preview' : '' }}"><x-immersive.bar /></div>
         @endif
 
-        <main id="main" class="flex-1">
+        {{-- relative without a z-index: above the canvas, and page dialogs still stack over the header. --}}
+        <main id="main" class="relative flex-1">
             {{ $slot }}
         </main>
 
         @if ($appShell)
-            <div data-app-hide><x-site.footer /></div>
+            <div data-app-hide><div class="imm"><x-immersive.footer /></div></div>
         @else
-            <x-site.footer />
+            <div class="imm"><x-immersive.footer /></div>
         @endif
 
         @if (request()->routeIs('home'))

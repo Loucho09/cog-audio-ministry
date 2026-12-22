@@ -15,7 +15,7 @@ it('keeps the website menu and footer in the page for normal browsers', function
     $this->get(route('join.create'))
         ->assertOk()
         ->assertSee('Member Login')
-        ->assertSee('We serve behind the sound.');
+        ->assertSee('<footer class="imm-footer">', false);
 });
 
 it('gives the thank-you page the same phone app look', function () {

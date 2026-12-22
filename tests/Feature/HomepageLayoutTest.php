@@ -60,16 +60,14 @@ it('shows a Member Login link to /login for guests', function () {
         ->assertSee('Member Login');
 });
 
-it('shows the user menu instead of Member Login for signed-in users on public pages', function () {
+it('shows Dashboard instead of the login links for signed-in users on public pages', function () {
     // `/` itself redirects signed-in users (see AuthDashboardRedirectTest); other public pages keep the header.
-    $user = User::factory()->member(Branch::factory()->create())->create(['name' => 'Ana Cruz']);
+    $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)
         ->get(route('join.create'))
         ->assertOk()
-        ->assertSee('Ana Cruz')
         ->assertSee('Dashboard')
-        ->assertSee('Log out')
         ->assertDontSee('Member Login');
 });
 
@@ -101,44 +99,6 @@ it('renders a skip link to the main landmark', function () {
         ->assertSee('href="#main"', false)
         ->assertSee('Skip to content')
         ->assertSee('id="main"', false);
-});
-
-it('wires the hamburger to the mobile menu with aria state on the shared public layout', function () {
-    // The homepage has its own immersive header (no hamburger); the shared navbar serves every other public page.
-    $this->get(route('join.create'))
-        ->assertOk()
-        ->assertSee('aria-controls="mobile-menu"', false)
-        ->assertSee('id="mobile-menu"', false)
-        ->assertSee(':aria-expanded="open.toString()"', false);
-});
-
-// Shared public navbar (phone menu, header hide): the immersive homepage has its own header, so these check /join.
-it('renders the phone menu full screen with channel labels and member login inside', function () {
-    $html = $this->get(route('join.create'))->assertOk()->getContent();
-
-    expect($html)
-        ->toContain('data-menu-panel')
-        ->toContain('h-[calc(100dvh-4rem)]')
-        ->toContain('CH 01')
-        ->toContain('x-ref="firstMenuLink"')
-        ->toContain('$scrollLock.lock({ keep: $el })');
-
-    // The login link sits inside the full-screen menu panel itself (phones), not only in the header.
-    $start = strpos($html, 'id="mobile-menu"');
-    $panel = substr($html, $start, strpos($html, '</header>', $start) - $start);
-    expect($panel)->toContain('href="'.route('login').'"')
-        ->toContain('Member Login');
-});
-
-it('shows Member Login in the header from tablet width and hides the header on scroll down below xl', function () {
-    $html = $this->get(route('join.create'))->assertOk()->getContent();
-
-    expect($html)
-        ->toContain('hidden md:inline-flex')
-        ->toContain(':data-hide="(hide && !open).toString()"')
-        ->toContain('max-xl:data-[hide=true]:-translate-y-full')
-        ->toContain('@scroll.window.passive="onScroll()"')
-        ->toContain('canHide: true');
 });
 
 it('hides the Messenger link when messenger_url is null', function () {

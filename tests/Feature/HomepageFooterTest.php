@@ -19,7 +19,10 @@ it('keeps every footer link with the wordmark and the bottom row', function () {
         ->toContain('href="#contact"')
         ->toContain('href="#top"')
         ->toContain('Back to the mixer')
-        ->toContain('&copy; '.e(config('ministry.name')));
+        ->toContain('&copy; '.e(config('ministry.name')))
+        // Contact block (config/ministry.php).
+        ->toContain('href="'.config('ministry.facebook_url').'"')
+        ->toContain('href="mailto:'.config('ministry.email').'"');
 
     expect(is_file(public_path('images/logo-wordmark.webp')))->toBeTrue();
 });

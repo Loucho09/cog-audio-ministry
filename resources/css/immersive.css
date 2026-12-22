@@ -1,6 +1,6 @@
 /*
- * Homepage only: the immersive 3D design (docs/design/homepage-immersive/3d.html, brain/Decisions/homepage-immersive-3d.md).
- * Loaded by components/immersive/layout. Every selector is scoped (imm- prefix, html.imm-html or .imm) so nothing here
+ * The immersive look: homepage, login, and the shared public header, footer and ground. Design (docs/design/homepage-immersive/3d.html, brain/Decisions/homepage-immersive-3d.md).
+ * Loaded by components/immersive/layout, components/public-layout and layouts/guest-immersive. Every selector is scoped (imm- prefix, html.imm-html or .imm) so nothing here
  * can reach other pages or the join form modal (teleported to <body>, outside .imm).
  */
 
@@ -1612,6 +1612,16 @@ html.dark .imm-gmap iframe {
     display: flex;
     flex-wrap: wrap;
     gap: 0 22px;
+}
+
+.imm-footer-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 22px;
+    padding-bottom: 6px;
+    font-style: normal;
+    overflow-wrap: anywhere;
 }
 
 .imm-footer-bar {
