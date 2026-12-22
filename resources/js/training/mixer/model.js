@@ -128,8 +128,10 @@ export function createMixer(defs) {
         runtime.main = meter();
         runtime.bus = Array.from({ length: BUSES }, meter);
         external = defs.map(() => null);
+        measured = defs.map(() => null);
     };
     let external; // per channel: level at the input jack in dBFS (-Infinity = silent), or null = the simulated source
+    let measured; // per channel: what the real gate and compressor did (dynamics.worklet.js), or null = worked out here
     fresh();
 
     const emit = (event) => listeners.forEach((fn) => fn(event));
@@ -218,9 +220,17 @@ export function createMixer(defs) {
             const cut = lowcut ? spectralDeltaDb(src.partials, [lowcut]) : 0;
             let x = Math.min(input, 0) + cut;
             r.key = x;
-            x += c.gate.on ? gateStep(r.gate, x, c.gate, dt) : ((r.gate.gain = 0), (r.gate.open = true), 0);
-            x += spectralDeltaDb(src.partials, lowcut ? [lowcut, ...eq] : eq) - cut;
-            x += c.dyn.on ? c.dyn.makeup - compStep(r.comp, x, c.dyn, dt) : ((r.comp.gr = 0), 0);
+            if (measured[i]) {
+                const { gate, comp } = measured[i];
+                r.key = gate.key;
+                Object.assign(r.gate, { gain: gate.gain, open: gate.open });
+                r.comp.gr = -comp.gain;
+                x = comp.key + comp.gain + (c.dyn.on ? c.dyn.makeup : 0);
+            } else {
+                x += c.gate.on ? gateStep(r.gate, x, c.gate, dt) : ((r.gate.gain = 0), (r.gate.open = true), 0);
+                x += spectralDeltaDb(src.partials, lowcut ? [lowcut, ...eq] : eq) - cut;
+                x += c.dyn.on ? c.dyn.makeup - compStep(r.comp, x, c.dyn, dt) : ((r.comp.gr = 0), 0);
+            }
             r.pre = x;
             r.post = c.mute || (solo && !c.solo) || c.fader <= OFF_DB ? -Infinity : x + c.fader;
             const ring = ringLoop(i);
@@ -254,9 +264,11 @@ export function createMixer(defs) {
     /**
      * Feed channel i (0-based) from a real signal: db = its level now in dBFS before the preamp (-Infinity = silent),
      * null = back to the simulated source. Called every frame, so it emits nothing; the next tick() uses it. Reset clears it.
+     * strip = { gate, comp }: the last reports of the real gate and compressor ({ key, gain, open }), so the meters show what is heard.
      */
-    function setExternalInput(i, db) {
+    function setExternalInput(i, db, strip = null) {
         if (!Number.isInteger(i) || i < 0 || i >= n) throw new Error(`Unknown channel: ${i}`);
+        measured[i] = db === null ? null : strip;
         if (db === null) return void (external[i] = null);
         const v = Number(db);
         if (Number.isNaN(v) || v === Infinity) throw new Error(`Bad level: ${db}`);

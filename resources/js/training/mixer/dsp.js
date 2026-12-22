@@ -134,7 +134,8 @@ export function gateStep(g, keyDb, p, dt) {
     } else {
         g.open = false;
     }
-    g.gain = approach(g.gain, g.open ? 0 : -p.range, dt, (g.open ? p.attack : p.release) / 1000);
+    // Opens in gain and closes in dB, as gates do: opening in dB would leave the first note nearly silent for several attack times.
+    g.gain = g.open ? 20 * Math.log10(approach(10 ** (g.gain / 20), 1, dt, p.attack / 1000)) : approach(g.gain, -p.range, dt, p.release / 1000);
     return g.gain;
 }
 
