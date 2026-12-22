@@ -4,7 +4,7 @@
  * signal; sound (Web Audio, opt-in) follows the same model through real gain, filter and biquad nodes.
  * Returns the mixer so the guided mode (slice 4) can listen to its events.
  */
-import { LINE_REF_GAIN, createMixer } from './model.js';
+import { LINE_REF_GAIN, createMixer, sectionSwitch } from './model.js';
 import { OFF_DB, SOURCES, bandType, clamp, compReduction, dbToFader, dbToGain, faderToDb, meterPos, responseDb, ringToneDb } from './dsp.js';
 import { deviceRate, hasAudio, noise, startSound, stopSound } from '../audio';
 import dynamicsUrl from './dynamics.worklet.js?worker&url';
@@ -144,6 +144,7 @@ export function initMixer(root) {
         const name = $('[data-mx-selname]');
         name.textContent = `CH ${pad(n)} · ${defs[n - 1].name}`;
         name.dataset.color = defs[n - 1].color;
+        paintSongTarget();
         const solo = mixer.anySolo();
         $('[data-mx-solo-flag]').hidden = !solo;
         $('[data-mx-solo-led]').classList.toggle('is-on', solo);
@@ -158,13 +159,23 @@ export function initMixer(root) {
             console.error(error);
         }
     }
+    /**
+     * A knob or fader moved by hand. Free play: a gate, dynamics or low-cut knob also switches its section on, so every knob is heard
+     * (owner, 2026-12-22). In the lessons the member does that step, as on a real desk.
+     */
+    function turn(path, value) {
+        const before = mixer.getParam(path);
+        set(path, value);
+        const on = song.root && sectionSwitch(path);
+        if (on && mixer.getParam(path) !== before) set(on, true); // a press that moves nothing leaves the switch alone
+    }
     const nudge = (el, dir, big) => {
         const path = pathOf(el);
         if (qShelf(path)) return;
         const s = mixer.spec(path);
         const v = mixer.getParam(path);
-        if (s.scale === 'lin' && s.step) return set(path, v + dir * s.step * (big ? 10 : 1));
-        set(path, fromNorm(s, toNorm(s, v) + dir * (big ? 0.1 : 0.01)));
+        if (s.scale === 'lin' && s.step) return turn(path, v + dir * s.step * (big ? 10 : 1));
+        turn(path, fromNorm(s, toNorm(s, v) + dir * (big ? 0.1 : 0.01)));
     };
 
     root.addEventListener('click', (e) => {
@@ -188,8 +199,8 @@ export function initMixer(root) {
         const s = mixer.spec(path);
         const keys = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 1, PageDown: -1 };
         if (e.key in keys) nudge(el, keys[e.key], e.key.startsWith('Page') || e.shiftKey);
-        else if (e.key === 'Home') set(path, s.min);
-        else if (e.key === 'End') set(path, s.max);
+        else if (e.key === 'Home') turn(path, s.min);
+        else if (e.key === 'End') turn(path, s.max);
         else return;
         e.preventDefault();
     });
@@ -243,7 +254,7 @@ export function initMixer(root) {
             const d = touch ? clamp(lastY - ev.clientY, -MAX_STEP, MAX_STEP) : lastY - ev.clientY;
             lastY = ev.clientY;
             n = clamp(n + d / span, 0, 1);
-            set(path, fromNorm(s, n));
+            turn(path, fromNorm(s, n));
         };
         const noScroll = (ev) => ev.preventDefault(); // a grabbed control keeps the page still
         const up = () => {
@@ -583,12 +594,29 @@ export function initMixer(root) {
         btn.textContent = playing ? btn.dataset.pause : btn.dataset.play; // the label says the state: no aria-pressed too
         btn.toggleAttribute('data-playing', playing); // swaps the play/pause icon (mixer.css)
         if (playing) songSay(multi.tracks ? 'church_playing' : 'playing', { title: multi.title, count: multi.tracks?.length });
+        queuePaint(); // the line that says which channel the knobs change
     };
 
     // ---- church songs with one file per channel (brain/Features/practice-songs.md). Decoded tracks start at one AudioContext time so
     // they stay in step; each replaces its channel's practice sound, like the song above. A one-file church song uses the song above.
     const multi = { title: '', tracks: null, live: [], at: 0, startAt: 0, duration: 0, playing: false, run: 0 };
     const songOn = (i) => (song.el && i === song.ch) || multi.live.some((t) => t.ch === i);
+    /** The knobs act on the selected channel, and a song is silent everywhere but on its own channels: so the desk goes to one of them. */
+    function selectSongChannel() {
+        const chans = multi.tracks ? multi.tracks.map((t) => t.ch + 1) : [song.ch + 1];
+        if (!chans.includes(sel())) set('sel', chans[0]);
+        queuePaint();
+    }
+    /** While a song is on the desk: which channel the knobs change, or where to go when the song is not on it. */
+    function paintSongTarget() {
+        const el = $('[data-mx-song-target]');
+        if (!el) return;
+        const label = (i) => `${pad(i + 1)} ${defs[i].name}`;
+        const on = defs.map((_, i) => i).filter(songOn);
+        el.hidden = on.length === 0;
+        const text = on.length === 0 ? '' : el.dataset[on.includes(sel() - 1) ? 'on' : 'off'].replaceAll(':channels', on.map(label).join(', ')).replaceAll(':channel', label(sel() - 1));
+        if (el.textContent !== text) el.textContent = text; // a live region: only a change is read out
+    }
     function attachMulti() {
         const { ctx, nodes } = sound;
         for (const { ch } of multi.tracks) {
@@ -709,6 +737,7 @@ export function initMixer(root) {
                 Object.assign(song, { url, at: 0 });
                 q('[data-mx-song-name]').textContent = f.name;
                 song.root.querySelectorAll('[data-mx-song-need]').forEach((b) => (b.disabled = false));
+                selectSongChannel();
                 songSay('ready', { file: f.name });
             };
             probe.addEventListener('loadedmetadata', () => finish(songLengthProblem(probe.duration)), { once: true });
@@ -789,6 +818,7 @@ export function initMixer(root) {
                 realStrip(next);
             }
             song.ch = next;
+            selectSongChannel();
             if (song.el && !song.el.paused) songSay('playing');
         });
 
@@ -850,6 +880,7 @@ export function initMixer(root) {
                 chSelect.disabled = true; // each track has its own channel
                 q('[data-mx-song-name]').textContent = songLabel(chosen);
                 song.root.querySelectorAll('[data-mx-song-need]').forEach((b) => (b.disabled = false));
+                selectSongChannel();
                 songSay('church_ready', { title: chosen.title, count: tracks.length });
             } catch {
                 if (pick === song.pick) songSay('church_failed');
@@ -993,6 +1024,7 @@ export function initMixer(root) {
     });
     $('[data-mx-reset]').addEventListener('click', () => {
         mixer.reset();
+        if (song.url || multi.tracks) selectSongChannel(); // a reset goes back to channel 1
         say(root.dataset.msgReset);
     });
     $('[data-mx-reduced]').hidden = !reducedMotion();

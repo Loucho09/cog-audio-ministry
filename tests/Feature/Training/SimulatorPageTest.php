@@ -47,6 +47,7 @@ it('offers "Your song" in free play only, played in the browser and never upload
         ->assertSee('type="file" accept="audio/*"', false)
         ->assertSee('It is never uploaded.')
         ->assertSee('<option value="14" selected', false) // Track: the first playback channel
+        ->assertSee('data-mx-song-target', false) // says which channel the knobs change while a song plays
         ->assertDontSee('multipart/form-data', false);
 
     // No route takes a song: the only writes under training are the known lesson and orientation ones, and the share fallback, which never
