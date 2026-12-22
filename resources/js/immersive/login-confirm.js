@@ -59,5 +59,5 @@ async function send(form) {
 
     form.setAttribute('data-login-done', '');
     announce(form.querySelector('.imm-login-done span')?.textContent.trim() || 'Signed in');
-    setTimeout(() => window.location.assign(target), reduced() ? 250 : 750);
+    setTimeout(() => window.location.assign(target), reduced() ? 250 : 500); // the drawn check ends at 0.5s (immersive.css, imm-login-check)
 }
