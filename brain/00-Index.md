@@ -12,6 +12,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[Glossary]]: plain words for things, statuses and tones (used by `lang/en/terms.php`)
 
 ## Decisions
+- [[public-site-immersive-look]]: immersive Platinum look on every public page and every plain-card guest page; console rules stay for member area and /admin (owner, 2026-12-22)
 - [[training-v1-v2-split]]: virtual basic training split into v1 (member path, content in code) and v2 (admin, records, certificates) (2026-12-21)
 - [[mixer-meter-green-exception]]: mixer strip meters green/yellow/red (owner-approved exception to no-green, mixer strip meters only) (2026-12-22)
 - [[new-project-brief-adopted]]: new brief replaces old 9-phase plan; branches/roles/Filament/packages approved

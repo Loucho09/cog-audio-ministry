@@ -15,7 +15,7 @@ This exception covers `/login` ONLY.
 - Pill buttons and inputs, 16px panel radius.
 
 ## What stays the same
-- Forgot password, reset, confirm, verify, change-password and set-password pages keep the console rules and their old look.
+- Forgot password, reset, confirm, verify, change-password and set-password pages keep the console rules and their old look. (superseded 2026-12-22 by [[public-site-immersive-look]])
 - The login behaviour is unchanged (status messages, throttle countdown, aria, show/hide password, caps lock, remember me, submit guard).
 - Text and errors keep the accessibility rules. The error red is the LIVE red token.
 - No invented content. The verse comes from `config/ministry.php` (`ministry.scripture.login`, Psalm 33:3).
