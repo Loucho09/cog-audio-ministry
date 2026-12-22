@@ -68,10 +68,8 @@ export default {
             // One radius token for the homepage: flat cards, buttons and strips.
             borderRadius: {
                 console: '6px',
-                // Shared public radius steps (tokens.css).
+                // Shared public radius steps (tokens.css). sm and md keep Tailwind's defaults; public CSS reads --r-sm / --r-md directly.
                 xs: 'var(--r-xs)',
-                sm: 'var(--r-sm)',
-                md: 'var(--r-md)',
                 pill: 'var(--r-pill)',
                 // App shell "V14 mix" (member + admin pages only). Values live in tokens.css.
                 card: 'var(--radius-card)',
