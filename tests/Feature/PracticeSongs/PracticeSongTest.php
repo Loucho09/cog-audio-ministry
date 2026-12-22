@@ -5,6 +5,7 @@
 use App\Filament\Resources\PracticeSongs\Pages\CreatePracticeSong;
 use App\Filament\Resources\PracticeSongs\Pages\EditPracticeSong;
 use App\Filament\Resources\PracticeSongs\Pages\ListPracticeSongs;
+use App\Filament\Resources\PracticeSongs\PracticeSongResource;
 use App\Models\Branch;
 use App\Models\PracticeSong;
 use App\Models\User;
@@ -127,72 +128,86 @@ it('adds all parts of a song at once and reads each channel from the file name',
 ]);
 
 it('saves a song from its folder in one step, with the title and channels read from the names', function (array $names, string $folder, string $title) {
+    $bucket = FakeBucket::usePhotoDisk(); // as on Laravel Cloud: each part must be stored by its own request
     $this->actingAs($this->admin);
 
-    $page = Livewire::test(CreatePracticeSong::class)->assertSee('Choose song folder');
-    foreach ($names as $i => $name) {
-        $page->set('folder.'.$i, mp3($name));
+    $page = Livewire::test(CreatePracticeSong::class)->assertSee('Choose song folder')->call('startFolder', $folder, $names);
+    $song = PracticeSong::sole();
+    foreach ([...$names, $names[0]] as $name) { // the first part again, as after a lost answer
+        $this->postJson("/admin/practice-songs/{$song->id}/parts", ['file' => mp3($name)])->assertOk();
     }
-    $page->call('addFolder', $folder)->assertHasNoFormErrors()->assertRedirect();
+    $page->call('finishFolder')->assertRedirect(PracticeSongResource::getUrl('index'));
 
-    $song = PracticeSong::with('tracks')->sole();
     expect($song->title)->toBe($title)
         ->and($song->uploaded_by)->toBe($this->admin->id)
         ->and($song->branch_id)->toBe($this->branchA->id)
-        ->and($song->tracks->pluck('channel')->sort()->values()->all())->toBe(['bass', 'keys', 'vox1']);
-    foreach ($song->tracks as $track) {
-        Storage::disk(PhotoDisk::name())->assertExists($track->path);
-    }
+        ->and($song->tracks()->pluck('channel')->all())->toBe(['vox1', 'bass', 'keys'])
+        ->and(collect(array_keys($bucket->files))->sort()->values()->all())->toBe($song->tracks()->pluck('path')->sort()->values()->all());
 })->with([
     'title in the file names' => [['09 Keys - yahweh-oh.mp3', '01 Vox 1 - yahweh-oh.mp3', '08 Bass - yahweh-oh.mp3'], 'Downloads', 'Yahweh Oh'],
     'title from the folder' => [['vocals.mp3', 'bass.mp3', 'piano.mp3'], 'House of the Lord', 'House of the Lord'],
 ]);
 
-it('keeps the form open when a file in the folder does not say its channel, and keeps a typed title', function () {
+it('says which names give no channel before anything is sent', function () {
     $this->actingAs($this->admin);
 
-    $page = Livewire::test(CreatePracticeSong::class)
-        ->fillForm(['title' => 'My title'])
-        ->set('folder.0', mp3('bass.mp3'))
-        ->set('folder.1', mp3('strings.mp3'))
-        ->call('addFolder', 'song')
-        ->assertReturned('Not saved yet. Choose the channel for: strings.mp3. Then press Create.')
-        ->assertNoRedirect();
+    $page = Livewire::test(CreatePracticeSong::class)->call('startFolder', 'song', ['bass.mp3', 'strings.mp3', '08 Bass.mp3']);
 
-    $state = $page->instance()->form->getRawState();
-    expect(PracticeSong::count())->toBe(0)
-        ->and($state['title'])->toBe('My title')
-        ->and(array_column($state['tracks'], 'channel'))->toBe(['bass', null]);
+    expect(data_get($page->effects, 'returns.0.problem'))->toContain('strings.mp3, 08 Bass.mp3')->not->toContain('bass.mp3,')
+        ->and(PracticeSong::count())->toBe(0);
 });
 
-it('replaces the rows and its own title when another folder is chosen', function () {
+it('asks for a title when the files say none', function () {
     $this->actingAs($this->admin);
 
-    Livewire::test(CreatePracticeSong::class)
-        ->set('folder.0', mp3('strings.mp3'))
-        ->call('addFolder', 'wrong-song')
-        ->assertNoRedirect()
-        ->set('folder.0', mp3('bass.mp3'))
-        ->call('addFolder', 'right-song')
-        ->assertRedirect();
+    $page = Livewire::test(CreatePracticeSong::class)->call('startFolder', '', ['vocals.mp3', 'bass.mp3']);
 
-    expect(PracticeSong::with('tracks')->sole())
-        ->title->toBe('Right Song')
-        ->tracks->pluck('original_name')->all()->toBe(['bass.mp3']);
+    expect(data_get($page->effects, 'returns.0.problem'))->toBe('Type the song title first, then choose the files again.')
+        ->and(PracticeSong::count())->toBe(0);
 });
 
-it('checks the files of a folder like any other upload', function () {
+it('never saves a part that the photo disk refused, and keeps the earlier file', function () {
+    $song = practiceSong($this->branchA, ['bass']);
+    $path = $song->tracks->first()->path;
+    $disk = Mockery::mock(PhotoDisk::get())->makePartial();
+    $disk->shouldReceive('putFileAs')->andReturn(false);
+    Storage::set(PhotoDisk::name(), $disk);
+
+    $this->actingAs($this->admin)->postJson("/admin/practice-songs/{$song->id}/parts", ['file' => mp3('bass.mp3')])->assertServerError();
+
+    expect($song->tracks()->sole()->path)->toBe($path)
+        ->and($disk->exists($path))->toBeTrue();
+});
+
+it('removes the song when its folder could not be sent, and keeps a typed title', function () {
     $this->actingAs($this->admin);
 
-    Livewire::test(CreatePracticeSong::class)
-        ->set('folder.0', UploadedFile::fake()->create('bass.pdf', 10, 'application/pdf'))
-        ->call('addFolder', 'song')
-        ->assertReturned('Not saved. These files are not MP3 or M4A audio, or they are damaged: bass.pdf')
-        ->assertNoRedirect();
-    Livewire::test(CreatePracticeSong::class)->set('folder', ['practice-songs/1/other.mp3'])->call('addFolder', 'song')->assertNoRedirect();
+    $page = Livewire::test(CreatePracticeSong::class)->fillForm(['title' => 'My title'])->call('startFolder', 'song', ['bass.mp3', 'piano.mp3']);
+    $song = PracticeSong::sole();
+    expect($song->title)->toBe('My title');
+    $this->postJson("/admin/practice-songs/{$song->id}/parts", ['file' => mp3('bass.mp3')])->assertOk();
+
+    $page->call('cancelFolder');
 
     expect(PracticeSong::count())->toBe(0)
         ->and(Storage::disk(PhotoDisk::name())->allFiles('practice-songs'))->toBe([]);
+});
+
+it('takes a song part only from an admin who may change the song, and only a real audio file', function () {
+    $song = practiceSong($this->branchB, ['vox1']);
+    $url = "/admin/practice-songs/{$song->id}/parts";
+
+    $this->postJson($url, ['file' => mp3('bass.mp3')])->assertUnauthorized();
+    $this->actingAs($this->member)->postJson($url, ['file' => mp3('bass.mp3')])->assertForbidden();
+    $this->actingAs($this->admin)->postJson($url, ['file' => mp3('bass.mp3')])->assertForbidden(); // another branch's song
+
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $this->postJson($url, ['file' => UploadedFile::fake()->create('bass.mp3', 10, 'application/pdf')])->assertUnprocessable();
+    $this->postJson($url, ['file' => mp3('bass.mp3', 25 * 1024 + 1)])->assertUnprocessable();
+    $this->postJson($url, ['file' => mp3('strings.mp3')])->assertUnprocessable();
+    $tooBig = new UploadedFile(__FILE__, 'bass.mp3', 'audio/mpeg', UPLOAD_ERR_INI_SIZE, true);
+    $this->postJson($url, ['file' => $tooBig])->assertStatus(413); // the server's own limit, not a damaged file
+    expect($song->tracks()->pluck('channel')->all())->toBe(['vox1']);
 });
 
 it('keeps the files a song already has when more parts are added', function () {

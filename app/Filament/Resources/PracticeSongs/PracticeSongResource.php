@@ -70,7 +70,7 @@ class PracticeSongResource extends Resource
         return $schema
             ->columns(1)
             ->components([
-                View::make('filament.practice-song-folder')->visibleOn('create'), // calls CreatePracticeSong::addFolder
+                View::make('filament.practice-song-folder')->visibleOn('create'), // calls CreatePracticeSong::startFolder
                 TextInput::make('title')->label($t('title'))->required()->maxLength(120),
                 TextInput::make('artist')->label($t('artist'))->helperText($t('artist_hint'))->maxLength(120),
                 Repeater::make('tracks')

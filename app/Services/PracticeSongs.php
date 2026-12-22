@@ -7,6 +7,7 @@ use App\Models\PracticeSongTrack;
 use App\Support\PhotoDisk;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Practice songs for the mixer simulator (brain/Features/practice-songs.md). Admins upload them in Filament
@@ -69,14 +70,47 @@ class PracticeSongs
      * The song's title for files picked together: what follows " - " when every name ends the same ("07 El Gtr - yahweh-oh.mp3"),
      * else the folder's name. "yahweh-oh" becomes "Yahweh Oh"; a name already written with spaces or capitals stays as it is.
      *
-     * @param  array<UploadedFile>  $files
+     * @param  array<string>  $names
      */
-    public function titleFromFiles(array $files, string $folder): string
+    public function titleFromNames(array $names, string $folder): string
     {
-        $endings = array_unique(array_map(fn (UploadedFile $file) => Str::after(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), ' - '), $files));
-        $title = trim(count($files) > 1 && count($endings) === 1 ? reset($endings) : $folder);
+        $endings = array_unique(array_map(fn (string $name) => Str::after(pathinfo($name, PATHINFO_FILENAME), ' - '), $names));
+        $title = trim(count($endings) === 1 ? reset($endings) : $folder);
 
         return Str::limit(preg_match('/[\sA-Z]/', $title) ? $title : Str::headline($title), 120, '');
+    }
+
+    /**
+     * Files whose name gives no channel, or one that another file already has.
+     *
+     * @param  array<string>  $names
+     * @return array<string>
+     */
+    public function namesWithoutChannel(array $names): array
+    {
+        $taken = [];
+
+        return array_values(array_filter($names, function (string $name) use (&$taken): bool {
+            $channel = $this->channelFromName($name);
+            $unclear = $channel === null || in_array($channel, $taken, true);
+            $taken[] = $channel;
+
+            return $unclear;
+        }));
+    }
+
+    /** Stores one part of a picked folder on the channel its name says. Sending the same part again replaces it. Null when the name says no channel. */
+    public function storePart(PracticeSong $song, UploadedFile $file): ?PracticeSongTrack
+    {
+        $channel = $this->channelFromName($file->getClientOriginalName());
+
+        if ($channel === null) {
+            return null;
+        }
+
+        $sort = array_search($channel, array_keys($this->channelOptions()), true) + 1; // desk order: parts arrive in any order
+
+        return $song->tracks()->updateOrCreate(['channel' => $channel], $this->trackData($song, ['path' => $file, 'sort' => $sort]));
     }
 
     /** "07 El Gtr - Song.mp3" (number and name as in the channel list) or a song splitter's own name, such as "guitar.mp3". */
@@ -109,8 +143,12 @@ class PracticeSongs
 
         $mime = $file->getMimeType();
 
+        // The disks answer false instead of throwing. Without this a failed write would leave a silent channel.
+        $path = $file->storeAs(self::directoryFor($song), Str::random(40).'.'.$this->extension($file, $mime), ['disk' => PhotoDisk::name()]);
+        throw_unless($path, RuntimeException::class, 'The practice song file could not be stored on the photo disk.');
+
         return $data + [
-            'path' => $file->storeAs(self::directoryFor($song), Str::random(40).'.'.$this->extension($file, $mime), ['disk' => PhotoDisk::name()]),
+            'path' => $path,
             'original_name' => Str::limit($file->getClientOriginalName(), 250, ''),
             'size' => $file->getSize(),
             'mime' => $mime,
