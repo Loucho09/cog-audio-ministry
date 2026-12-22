@@ -47,7 +47,7 @@ Owner brief 2026-12-22 ("$100,000 premium cinematic experience"): lift the visua
 - Owner reviews each slice; slices stay uncommitted until the owner says "commit" (anti-overwhelm protocol).
 
 ## Brand decision this design needs (owner approved the approach on 2026-12-22)
-The immersive Platinum look, today allowed only on `/` and `/login` (plus forgot/reset password and Get the app via `guest-immersive`), extends to **every public page**: `/serve`, `/churches`, `/churches/{slug}`, `/join`, `/join/thanks`, `/privacy`, `/terms`, the error pages, and the remaining guest auth pages (verify email, confirm password, change password). Recorded as `brain/Decisions/public-site-immersive-look.md`. The console rules keep applying to the member area and `/admin` (v2 only aligns shared values there; it does not move them to the immersive look).
+The immersive Platinum look, today allowed only on `/` and `/login` (plus forgot/reset password and Get the app via `guest-immersive`), extends to **every public page**: `/serve`, `/churches`, `/churches/{slug}`, `/join`, `/join/thanks`, `/privacy`, `/terms`, the error pages, and every remaining plain-card guest page: verify email, confirm password, change password, the secure-account setup steps (`security/setup/password`, `recovery`, `inbox`), `security/verified`, `security/email-confirmed` and the public certificate check `/verify/{code}` (owner, 2026-12-22: "include all of them"). Recorded as `brain/Decisions/public-site-immersive-look.md`. The console rules keep applying to the member area and `/admin` (v2 only aligns shared values there; it does not move them to the immersive look).
 
 ## Approaches considered
 - **A. Unify, then polish (chosen by the owner).** One public look and one set of shared values first, then page-group polish. Fixes the biggest problem first; needs the brand decision above.
@@ -81,7 +81,7 @@ One component for every inner public page: mono kicker (`Ways to serve`, `Our ch
 - **`/join`** (3-step form): form panel uses the shared radius and controls; the stepper becomes the mono hairline progress used on the homepage; the disabled "Continue" stops looking washed out (clear disabled style with a hint of why). Field errors appear inline with a short shake-free highlight; success screen gets the same entrance as page openings. Form logic, validation and honeypot unchanged.
 - **`/join/thanks`**, **`/privacy`**, **`/terms`**: long-form reading layout (68ch column, sticky mono table of contents on desktop for the legal pages).
 - **Error pages** (`errors/layout`): same chrome-less Platinum ground, big mono status code, one sentence, two actions (Home, Go back).
-- **Guest auth pages** (verify email, confirm password, change password): move to the existing `guest-immersive` variant like login.
+- **Guest pages** (verify email, confirm password, change password, the three secure-account setup steps, the two verified/confirmed pages, the certificate check): move to the existing `guest-immersive` variant like login (`:immersive="true"` on `x-guest-layout`). Forms, validation and the secure-account gate are unchanged.
 
 ### 5. Homepage polish
 - Rhythm: not every chapter is a panel. Statement chapters (Hearing, Praise) become open type on the ground; data chapters (Services, Churches, Join) keep panels. Alternating alignment stays deliberate (left / right / full).
