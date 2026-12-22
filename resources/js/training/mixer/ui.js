@@ -900,10 +900,18 @@ export function initMixer(root) {
 
     let running = false;
     let last = 0;
+    let hushed = false;
+    /** While a song is on the desk (also when paused), only the song is heard: every other channel is silent, and so are its meters. */
+    function hushPractice() {
+        const on = Boolean(song.el || multi.live.length);
+        if (on || hushed) defs.forEach((_, i) => songOn(i) || mixer.setExternalInput(i, on ? -Infinity : null));
+        hushed = on;
+    }
     const loop = (now) => {
         if (!running) return;
         const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
         last = now;
+        hushPractice();
         if (song.el) feedSong(song.ch, songDb()); // the real song level drives the meters (and, without the worklet, the gate and compressor)
         for (const t of multi.live) feedSong(t.ch, multi.playing ? rmsDb(t.an, t.buf) : -Infinity);
         mixer.tick(dt);
