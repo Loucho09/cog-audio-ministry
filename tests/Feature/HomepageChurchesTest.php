@@ -189,3 +189,43 @@ it('announces the chosen church in a small live region, not on the map preview',
         ->assertSee('id="churches-preview" data-churches-preview>', false)
         ->assertSee('Use the buttons below to choose a church.');
 });
+
+it('features the main church and links each church panel', function () {
+    (new BranchSeeder)->run();
+
+    $doc = new DOMDocument;
+    @$doc->loadHTML('<?xml encoding="utf-8">'.$this->get('/churches')->assertOk()->getContent());
+    $xpath = new DOMXPath($doc);
+    $panels = $xpath->query('//main//a[@data-church-card] | //*[contains(@class,"imm-page")]//a[@data-church-card]');
+    $main = Branch::mainBranch();
+
+    expect($panels->length)->toBe(4)
+        ->and($panels->item(0)->getAttribute('data-church-card'))->toBe($main->slug)
+        ->and($panels->item(0)->hasAttribute('data-main-church'))->toBeTrue()
+        ->and($xpath->query('//*[@data-main-church]')->length)->toBe(1)
+        ->and($xpath->query('//*[contains(text(),"See COG")]')->length)->toBe(0);
+
+    foreach (Branch::all() as $church) {
+        $links = $xpath->query('//a[@href="'.route('churches.show', $church).'"][contains(., "'.$church->name.'")]');
+        expect($links->length)->toBe(1);
+    }
+});
+
+it('leaves empty church details out of a church page without placeholder text', function () {
+    Branch::factory()->create(['name' => 'Bare Church', 'slug' => 'bare', 'address' => null, 'map_url' => null, 'facebook_url' => null]);
+
+    $this->get('/churches/bare')->assertOk()
+        ->assertDontSee('id="church-where"', false)
+        ->assertDontSee('id="church-services"', false)
+        ->assertDontSee('to be added')
+        ->assertDontSee('listed soon');
+});
+
+it('names the church in its directions and Facebook buttons', function () {
+    (new BranchSeeder)->run();
+
+    $this->get('/churches/trece')->assertOk()
+        ->assertSee('aria-labelledby="church-directions church-name"', false)
+        ->assertSee('aria-labelledby="church-facebook church-name"', false)
+        ->assertSee('<span id="church-name">COG Trece</span>', false);
+});

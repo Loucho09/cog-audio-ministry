@@ -3274,3 +3274,224 @@ form[data-login-done] .imm-login-done span {
         font-size: var(--fs-2xl);
     }
 }
+
+/* ---------- Our churches: the main church as a feature panel, the others in an equal-height row ---------- */
+.imm-churches {
+    display: grid;
+    gap: var(--gutter);
+    list-style: none;
+    margin-top: calc(var(--sec-y) / 2);
+}
+
+.imm .imm-church {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    height: 100%;
+    padding: var(--pad);
+    border: 1px solid var(--im-line);
+    border-radius: var(--r-md);
+    background: var(--im-panel);
+    text-decoration: none;
+    transition: border-color var(--t-base);
+}
+
+.imm .imm-church:hover {
+    border-color: var(--im-accent);
+}
+
+.imm .imm-church img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--im-bg);
+}
+
+.imm .imm-church .imm-k {
+    margin-bottom: 8px;
+}
+
+.imm .imm-church h2 {
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.imm-church p {
+    color: var(--im-body);
+    margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+    .imm .imm-churches-main .imm-church {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--pad);
+    }
+
+    .imm .imm-churches-main img {
+        width: 144px;
+        height: 144px;
+    }
+
+    .imm .imm-churches-main h2 {
+        font-size: var(--fs-2xl);
+    }
+}
+
+@media (min-width: 1024px) {
+    .imm-churches {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .imm-churches-main {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- One church page ---------- */
+.imm-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    list-style: none;
+    margin-bottom: 16px;
+    color: var(--im-muted);
+}
+
+.imm-crumbs li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.imm .imm-church-logo {
+    width: clamp(110px, 14vw, 168px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid var(--im-line);
+}
+
+/* The logo leads on phones; beside the title from 900px, in a column only as wide as itself. */
+[data-church-page] .imm-head > div:last-child {
+    order: -1;
+}
+
+@media (min-width: 900px) {
+    [data-church-page] .imm-head-split {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-church-page] .imm-head > div:last-child {
+        order: 0;
+    }
+}
+
+.imm-church-also {
+    color: var(--im-muted);
+    font-size: var(--fs-sm);
+    margin-top: 12px;
+}
+
+.imm-church-split {
+    display: grid;
+    gap: calc(var(--sec-y) / 2) var(--pad);
+    margin-top: calc(var(--sec-y) / 2);
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .imm-church-split-two {
+        grid-template-columns: 1fr 2fr;
+    }
+}
+
+.imm :is(.imm-church-split, .imm-church-block) h2 {
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.imm-church-where {
+    border: 1px solid var(--im-line);
+    border-radius: var(--r-md);
+    background: var(--im-panel);
+    padding: var(--pad);
+}
+
+.imm-church-where address {
+    color: var(--im-body);
+    font-style: normal;
+    margin-top: 8px;
+}
+
+.imm-church-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.imm-church-times {
+    list-style: none;
+    margin-top: 12px;
+    border-top: 1px solid var(--im-line);
+}
+
+.imm-church-times li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--im-line);
+}
+
+.imm-church-times .imm-mono {
+    color: var(--im-blue-text);
+}
+
+.imm-church-block {
+    margin-top: calc(var(--sec-y) / 2);
+    padding-top: var(--pad);
+    border-top: 1px solid var(--im-line);
+}
+
+.imm-church-block p {
+    color: var(--im-body);
+    margin-top: 8px;
+    max-width: 52ch;
+}
+
+.imm-church-after {
+    margin-top: calc(var(--sec-y) / 2);
+    color: var(--im-body);
+}
+
+.imm .imm-church-text a {
+    color: var(--im-blue-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.imm-church-others {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    list-style: none;
+    margin-top: 8px;
+}
+
+.imm-church-others a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}

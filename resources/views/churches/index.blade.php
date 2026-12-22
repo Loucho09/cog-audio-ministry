@@ -1,4 +1,4 @@
-{{-- Public list of the churches the ministry serves (ChurchController@index), one card per branch, each linking to its page. --}}
+{{-- Public list of the churches the ministry serves (ChurchController@index), one panel per branch, each linking to its page. --}}
 @push('structured-data')
     <script type="application/ld+json">{!! \App\Support\StructuredData::encode(\App\Support\StructuredData::breadcrumbs([
         ['Home', route('home')],
@@ -11,43 +11,40 @@
     description="The COG Audio Ministry serves the sound, stage, and livestream at {{ $churches->pluck('name')->join(', ', ' and ') ?: 'our churches' }} in Cavite. Find each church's address and service times."
     :transparent-nav="false"
 >
-    <section class="mx-auto w-full max-w-5xl px-4 pb-20 pt-32 sm:px-6">
-        <h1 class="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">Our churches</h1>
-        <p class="mt-4 max-w-2xl text-base text-body">
-            The COG Audio Ministry serves the sound, stage, and livestream at these Church of God churches in Cavite. One team, serving together.
-        </p>
+    <div class="imm imm-page">
+        <x-immersive.page-head
+            :kicker="config('ministry.name')"
+            title="Our churches"
+            lead="The COG Audio Ministry serves the sound, stage, and livestream at these Church of God churches in Cavite. One team, serving together."
+        />
 
         @if ($churches->isEmpty())
-            <p class="mt-10 text-body">Churches will be listed soon.</p>
+            <p class="imm-church-after">Churches will be listed soon.</p>
         @else
-            <ul class="mt-10 grid gap-5 sm:grid-cols-2" role="list">
+            {{-- Main church first (controller order); its panel spans the row. The whole panel is the link. --}}
+            <ul class="imm-churches" role="list">
                 @foreach ($churches as $church)
-                    <li class="flex flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm" data-church-card="{{ $church->slug }}">
-                        <div class="flex items-center gap-4">
-                            <img src="{{ $church->logoUrl() }}" alt="{{ $church->name }} logo" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 shrink-0 rounded-full bg-background object-cover">
-                            <div class="min-w-0">
+                    <li @class(['imm-churches-main' => $church->is_main])>
+                        <a class="imm-church" href="{{ route('churches.show', $church) }}" data-church-card="{{ $church->slug }}" @if ($church->is_main) data-main-church @endif>
+                            <img src="{{ $church->logoUrl() }}" alt="" width="96" height="96" loading="lazy" decoding="async">
+                            <div>
                                 @if ($church->is_main)
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-primary-dark dark:text-primary">Main church</p>
+                                    <span class="imm-k imm-mono">Main church</span>
                                 @endif
-                                <h2 class="text-lg font-bold text-text">
-                                    <a href="{{ route('churches.show', $church) }}" class="hover:underline focus-visible:underline">{{ $church->name }}</a>
-                                </h2>
+                                <h2>{{ $church->name }}</h2>
+                                @if (filled($church->address))
+                                    <p>{{ $church->address }}</p>
+                                @endif
                             </div>
-                        </div>
-                        @if (filled($church->address))
-                            <p class="mt-4 text-sm text-body">{{ $church->address }}</p>
-                        @endif
-                        <div class="mt-auto flex flex-wrap gap-2 pt-5">
-                            <x-site.button :href="route('churches.show', $church)">See {{ $church->name }}</x-site.button>
-                        </div>
+                        </a>
                     </li>
                 @endforeach
             </ul>
         @endif
 
-        <p class="mt-12 text-base text-body">
-            Want to serve? <a href="{{ route('serve') }}" class="font-semibold text-primary-dark underline underline-offset-2 dark:text-primary">See the ways to serve</a>
-            or <a href="{{ route('join.create') }}" class="font-semibold text-primary-dark underline underline-offset-2 dark:text-primary">apply to join</a>. No experience needed.
+        <p class="imm-church-after imm-church-text">
+            Want to serve? <a href="{{ route('serve') }}">See the ways to serve</a>
+            or <a href="{{ route('join.create') }}">apply to join</a>. No experience needed.
         </p>
-    </section>
+    </div>
 </x-public-layout>

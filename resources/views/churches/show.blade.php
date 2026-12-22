@@ -5,7 +5,8 @@
     $also = \App\Support\ChurchPages::alsoKnownAs($church);
     $directions = $church->safeMapUrl()
         ?? ($church->hasCoordinates() ? 'https://www.google.com/maps/search/?api=1&query='.$church->latitude.','.$church->longitude : null);
-    $linkClasses = 'font-semibold text-primary-dark underline underline-offset-2 dark:text-primary';
+    $facebook = $church->safeFacebookUrl();
+    $hasWhere = filled($church->address) || $directions || $facebook;
 @endphp
 
 @push('structured-data')
@@ -22,85 +23,85 @@
     :description="\App\Support\ChurchPages::description($church)"
     :transparent-nav="false"
 >
-    <article class="mx-auto w-full max-w-4xl px-4 pb-20 pt-32 sm:px-6" data-church-page="{{ $church->slug }}">
-        <nav aria-label="Breadcrumb" class="text-sm text-muted">
-            <ol class="flex flex-wrap items-center gap-2">
-                <li><a href="{{ route('home') }}" class="hover:underline">Home</a></li>
+    <article class="imm imm-page" data-church-page="{{ $church->slug }}">
+        <nav class="imm-crumbs imm-mono" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ route('home') }}">Home</a></li>
                 <li aria-hidden="true">/</li>
-                <li><a href="{{ route('churches.index') }}" class="hover:underline">Our churches</a></li>
+                <li><a href="{{ route('churches.index') }}">Our churches</a></li>
                 <li aria-hidden="true">/</li>
-                <li aria-current="page" class="text-text">{{ $church->name }}</li>
+                <li aria-current="page"><span id="church-name">{{ $church->name }}</span></li>
             </ol>
         </nav>
 
-        <header class="mt-6 flex items-center gap-5">
-            <img src="{{ $church->logoUrl() }}" alt="{{ $church->name }} logo" width="80" height="80" decoding="async" class="h-20 w-20 shrink-0 rounded-full bg-surface object-cover shadow-sm">
-            <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-wide text-primary-dark dark:text-primary">{{ $church->is_main ? 'Main church' : 'Church' }}{{ $city ? ' · '.$city.', Cavite' : '' }}</p>
-                <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-text sm:text-4xl">{{ $church->name }} Audio Ministry</h1>
+        <x-immersive.page-head
+            :kicker="($church->is_main ? 'Main church' : 'Church').($city ? ' · '.$city.', Cavite' : '')"
+            :title="$church->name.' Audio Ministry'"
+            :lead="'The COG Audio Ministry cares for the sound, stage, and livestream at '.$church->name.($city ? ' in '.$city.', Cavite' : '').', so worship can be heard and shared by everyone in the room and at home.'"
+        >
+            <x-slot:aside>
+                <img class="imm-church-logo" src="{{ $church->logoUrl() }}" alt="{{ $church->name }} logo" width="160" height="160" decoding="async">
+            </x-slot:aside>
+        </x-immersive.page-head>
+
+        @if ($also)
+            <p class="imm-church-also">Also known as {{ implode(', ', $also) }}.</p>
+        @endif
+
+        @if ($hasWhere || $services->isNotEmpty())
+            <div @class(['imm-church-split', 'imm-church-split-two' => $hasWhere && $services->isNotEmpty()])>
+                @if ($hasWhere)
+                    <section class="imm-church-where" aria-labelledby="church-where">
+                        <h2 id="church-where">Where we are</h2>
+                        @if (filled($church->address))
+                            <address>{{ $church->address }}</address>
+                        @endif
+                        @if ($directions || $facebook)
+                            <div class="imm-church-actions">
+                                @if ($directions)
+                                    <a class="imm-btn imm-solid" id="church-directions" aria-labelledby="church-directions church-name" href="{{ $directions }}" target="_blank" rel="noopener">Get directions</a>
+                                @endif
+                                @if ($facebook)
+                                    <a class="imm-btn" id="church-facebook" aria-labelledby="church-facebook church-name" href="{{ $facebook }}" target="_blank" rel="noopener">Facebook page</a>
+                                @endif
+                            </div>
+                        @endif
+                    </section>
+                @endif
+
+                @if ($services->isNotEmpty())
+                    <section aria-labelledby="church-services">
+                        <h2 id="church-services">Weekly services</h2>
+                        <ul class="imm-church-times" role="list">
+                            @foreach ($services as $service)
+                                <li>
+                                    <b>{{ $service['name'] }}</b>
+                                    <span class="imm-mono">{{ $service['day'] }}s, {{ $service['time'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
             </div>
-        </header>
+        @endif
 
-        <p class="mt-6 max-w-2xl text-base text-body">
-            The COG Audio Ministry cares for the sound, stage, and livestream at {{ $church->name }}{{ $city ? ' in '.$city.', Cavite' : '' }},
-            so worship can be heard and shared by everyone in the room and at home.
-            @if ($also)
-                <span class="block mt-2 text-sm text-muted">Also known as {{ implode(', ', $also) }}.</span>
-            @endif
-        </p>
-
-        <div class="mt-10 grid gap-5 sm:grid-cols-2">
-            <section class="rounded-2xl border border-border bg-surface p-6 shadow-sm" aria-labelledby="church-where">
-                <h2 id="church-where" class="text-lg font-bold text-text">Where we are</h2>
-                @if (filled($church->address))
-                    <address class="mt-3 text-sm not-italic text-body">{{ $church->address }}</address>
-                @else
-                    <p class="mt-3 text-sm text-muted">Address to be added.</p>
-                @endif
-                <div class="mt-5 flex flex-wrap gap-2">
-                    @if ($directions)
-                        <x-site.button :href="$directions" target="_blank" rel="noopener">Get directions</x-site.button>
-                    @endif
-                    @if ($church->safeFacebookUrl())
-                        <x-site.button variant="secondary" :href="$church->safeFacebookUrl()" target="_blank" rel="noopener">Facebook page</x-site.button>
-                    @endif
-                </div>
-            </section>
-
-            <section class="rounded-2xl border border-border bg-surface p-6 shadow-sm" aria-labelledby="church-services">
-                <h2 id="church-services" class="text-lg font-bold text-text">Weekly services</h2>
-                @if ($services->isEmpty())
-                    <p class="mt-3 text-sm text-muted">Service times will be listed soon.</p>
-                @else
-                    <ul class="mt-3 divide-y divide-border text-sm" role="list">
-                        @foreach ($services as $service)
-                            <li class="flex flex-wrap justify-between gap-2 py-2">
-                                <span class="font-semibold text-text">{{ $service['name'] }}</span>
-                                <span class="text-body">{{ $service['day'] }}s, {{ $service['time'] }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </section>
-        </div>
-
-        <section class="mt-10 rounded-2xl border border-border bg-surface p-6 shadow-sm" aria-labelledby="church-join">
-            <h2 id="church-join" class="text-lg font-bold text-text">Serve with the audio team at {{ $church->name }}</h2>
-            <p class="mt-2 text-sm text-body">Sound, stage, and livestream. No experience needed. Pick what interests you and we will teach you the rest.</p>
-            <div class="mt-5 flex flex-wrap gap-2">
-                <x-site.button :href="route('join.create')">Apply to join</x-site.button>
-                <x-site.button variant="secondary" :href="route('serve')">Ways to serve</x-site.button>
+        <section class="imm-church-block" aria-labelledby="church-join">
+            <h2 id="church-join">Serve with the audio team at {{ $church->name }}</h2>
+            <p>Sound, stage, and livestream. No experience needed. Pick what interests you and we will teach you the rest.</p>
+            <div class="imm-church-actions">
+                <a class="imm-btn imm-solid" href="{{ route('join.create') }}">Apply to join</a>
+                <a class="imm-btn" href="{{ route('serve') }}">Ways to serve</a>
             </div>
         </section>
 
         @if ($others->isNotEmpty())
-            <nav class="mt-10" aria-labelledby="church-others">
-                <h2 id="church-others" class="text-lg font-bold text-text">Our other churches</h2>
-                <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm" role="list">
+            <nav class="imm-church-block imm-church-text" aria-labelledby="church-others">
+                <h2 id="church-others">Our other churches</h2>
+                <ul class="imm-church-others" role="list">
                     @foreach ($others as $other)
-                        <li><a href="{{ route('churches.show', $other) }}" class="{{ $linkClasses }}">{{ $other->name }}</a></li>
+                        <li><a href="{{ route('churches.show', $other) }}">{{ $other->name }}</a></li>
                     @endforeach
-                    <li><a href="{{ route('churches.index') }}" class="{{ $linkClasses }}">All churches</a></li>
+                    <li><a href="{{ route('churches.index') }}">All churches</a></li>
                 </ul>
             </nav>
         @endif
