@@ -28,3 +28,12 @@ it('gives the thank-you page the same phone app look', function () {
 it('leaves other public pages unchanged', function () {
     $this->get(route('home'))->assertOk()->assertDontSee('data-app-bar', false);
 });
+
+// The phone app hides [data-app-hide]: the site header and footer must each sit directly inside their own wrapper.
+it('wraps both the site header and footer so the phone app hides them', function (string $route) {
+    $html = $this->get(route($route))->assertOk()->getContent();
+
+    expect($html)
+        ->toMatch('/<div data-app-hide>\s*<div class="imm[^"]*">\s*<header class="imm-bar/')
+        ->toMatch('/<div data-app-hide>\s*<div class="imm[^"]*">\s*<footer class="imm-footer/');
+})->with(['join.create', 'join.thanks']);
