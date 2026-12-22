@@ -20,6 +20,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -69,6 +70,7 @@ class PracticeSongResource extends Resource
         return $schema
             ->columns(1)
             ->components([
+                View::make('filament.practice-song-folder')->visibleOn('create'), // calls CreatePracticeSong::addFolder
                 TextInput::make('title')->label($t('title'))->required()->maxLength(120),
                 TextInput::make('artist')->label($t('artist'))->helperText($t('artist_hint'))->maxLength(120),
                 Repeater::make('tracks')

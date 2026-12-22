@@ -65,6 +65,20 @@ class PracticeSongs
         return $rows;
     }
 
+    /**
+     * The song's title for files picked together: what follows " - " when every name ends the same ("07 El Gtr - yahweh-oh.mp3"),
+     * else the folder's name. "yahweh-oh" becomes "Yahweh Oh"; a name already written with spaces or capitals stays as it is.
+     *
+     * @param  array<UploadedFile>  $files
+     */
+    public function titleFromFiles(array $files, string $folder): string
+    {
+        $endings = array_unique(array_map(fn (UploadedFile $file) => Str::after(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), ' - '), $files));
+        $title = trim(count($files) > 1 && count($endings) === 1 ? reset($endings) : $folder);
+
+        return Str::limit(preg_match('/[\sA-Z]/', $title) ? $title : Str::headline($title), 120, '');
+    }
+
     /** "07 El Gtr - Song.mp3" (number and name as in the channel list) or a song splitter's own name, such as "guitar.mp3". */
     private function channelFromName(string $name): ?string
     {

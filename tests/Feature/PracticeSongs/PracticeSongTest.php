@@ -126,6 +126,75 @@ it('adds all parts of a song at once and reads each channel from the file name',
     ],
 ]);
 
+it('saves a song from its folder in one step, with the title and channels read from the names', function (array $names, string $folder, string $title) {
+    $this->actingAs($this->admin);
+
+    $page = Livewire::test(CreatePracticeSong::class)->assertSee('Choose song folder');
+    foreach ($names as $i => $name) {
+        $page->set('folder.'.$i, mp3($name));
+    }
+    $page->call('addFolder', $folder)->assertHasNoFormErrors()->assertRedirect();
+
+    $song = PracticeSong::with('tracks')->sole();
+    expect($song->title)->toBe($title)
+        ->and($song->uploaded_by)->toBe($this->admin->id)
+        ->and($song->branch_id)->toBe($this->branchA->id)
+        ->and($song->tracks->pluck('channel')->sort()->values()->all())->toBe(['bass', 'keys', 'vox1']);
+    foreach ($song->tracks as $track) {
+        Storage::disk(PhotoDisk::name())->assertExists($track->path);
+    }
+})->with([
+    'title in the file names' => [['09 Keys - yahweh-oh.mp3', '01 Vox 1 - yahweh-oh.mp3', '08 Bass - yahweh-oh.mp3'], 'Downloads', 'Yahweh Oh'],
+    'title from the folder' => [['vocals.mp3', 'bass.mp3', 'piano.mp3'], 'House of the Lord', 'House of the Lord'],
+]);
+
+it('keeps the form open when a file in the folder does not say its channel, and keeps a typed title', function () {
+    $this->actingAs($this->admin);
+
+    $page = Livewire::test(CreatePracticeSong::class)
+        ->fillForm(['title' => 'My title'])
+        ->set('folder.0', mp3('bass.mp3'))
+        ->set('folder.1', mp3('strings.mp3'))
+        ->call('addFolder', 'song')
+        ->assertReturned('Not saved yet. Choose the channel for: strings.mp3. Then press Create.')
+        ->assertNoRedirect();
+
+    $state = $page->instance()->form->getRawState();
+    expect(PracticeSong::count())->toBe(0)
+        ->and($state['title'])->toBe('My title')
+        ->and(array_column($state['tracks'], 'channel'))->toBe(['bass', null]);
+});
+
+it('replaces the rows and its own title when another folder is chosen', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreatePracticeSong::class)
+        ->set('folder.0', mp3('strings.mp3'))
+        ->call('addFolder', 'wrong-song')
+        ->assertNoRedirect()
+        ->set('folder.0', mp3('bass.mp3'))
+        ->call('addFolder', 'right-song')
+        ->assertRedirect();
+
+    expect(PracticeSong::with('tracks')->sole())
+        ->title->toBe('Right Song')
+        ->tracks->pluck('original_name')->all()->toBe(['bass.mp3']);
+});
+
+it('checks the files of a folder like any other upload', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreatePracticeSong::class)
+        ->set('folder.0', UploadedFile::fake()->create('bass.pdf', 10, 'application/pdf'))
+        ->call('addFolder', 'song')
+        ->assertReturned('Not saved. These files are not MP3 or M4A audio, or they are damaged: bass.pdf')
+        ->assertNoRedirect();
+    Livewire::test(CreatePracticeSong::class)->set('folder', ['practice-songs/1/other.mp3'])->call('addFolder', 'song')->assertNoRedirect();
+
+    expect(PracticeSong::count())->toBe(0)
+        ->and(Storage::disk(PhotoDisk::name())->allFiles('practice-songs'))->toBe([]);
+});
+
 it('keeps the files a song already has when more parts are added', function () {
     $song = practiceSong($this->branchA, ['bass']);
     $path = $song->tracks->first()->path;
