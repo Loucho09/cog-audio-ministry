@@ -146,9 +146,10 @@ it('shows the percentage and continues to the next lesson once orientation is pa
 
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
         ->assertSee('18%')
-        ->assertSee('2 of 11 steps')
+        ->assertSee('Stage 2 · Practice lessons · 2 of 11 steps') // the label and the bar count the same steps
+        ->assertSee('<span>2 of 11 steps</span>', false)
         ->assertSee('aria-valuenow="18"', false)
-        ->assertSee('1 of 10 done')
+        ->assertDontSee('1 of 10 done')
         ->assertSee('Continue training')
         ->assertSee(route('training.guide', 'gain'));
 });

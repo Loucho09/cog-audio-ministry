@@ -11,7 +11,8 @@
             @elseif ($training['stage'] === 'orientation')
                 {{ __('training.hub.stage_orientation') }} · {{ __('training.orientation.progress', ['read' => $training['orientation']['read'], 'total' => $training['orientation']['total']]) }}
             @else
-                {{ __('training.hub.stage_practical') }} · {{ __('training.progress', $training['summary']) }}
+                {{-- Same step count as the bar below (orientation + lessons), so the two never disagree. --}}
+                {{ __('training.hub.stage_practical') }} · {{ __('training.dashboard.steps', ['done' => $training['steps_done'], 'total' => $training['steps_total']]) }}
             @endif
         </p>
         {{-- Same product title in every state, so the region keeps a meaningful accessible name. --}}
