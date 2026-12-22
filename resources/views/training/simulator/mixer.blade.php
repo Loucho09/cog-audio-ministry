@@ -32,49 +32,62 @@
                 $ss = $s.'song.';
                 $songCh = ($channels->search(fn ($ch) => $ch['source'] === 'playback') ?: 0) + 1;
             @endphp
-            <section class="mx-song" aria-labelledby="mx-song-title" data-mx-song
+            <section class="mx-song mx-usb" aria-labelledby="mx-song-title" data-mx-song
                 @foreach (['ready', 'checking', 'playing', 'paused', 'stopped', 'stopped_sound', 'ended', 'too_big', 'not_audio', 'too_long', 'bad_file', 'locked', 'denied',
                     'church_loading', 'church_loading_one', 'church_ready', 'church_playing', 'church_failed', 'church_too_big'] as $key)
                     data-msg-{{ str_replace('_', '-', $key) }}="{{ __($ss.$key) }}"
                 @endforeach>
-                <h2 class="mx-song-title" id="mx-song-title">{{ __($ss.'title') }}</h2>
-                <p class="mx-note">{{ __($ss.'note') }}</p>
-                <div class="mx-song-row">
-                    <input type="file" accept="audio/*" hidden data-mx-song-file>
-                    <button type="button" class="mx-btn" data-mx-song-pick>{{ __($ss.'pick') }}</button>
-                    {{-- iPhone app only: ui.js shows it when the app offers its music list (ios/COGAudio/Music). --}}
-                    <button type="button" class="mx-btn" data-mx-song-music hidden>{{ __($ss.'music') }}</button>
-                    <span class="mx-song-name" data-mx-song-name>{{ __($ss.'none') }}</span>
+                {{-- Styled as a desk's USB playback module: port + screen on the left, source, routing and transport keys on the right. --}}
+                <div class="mx-usb-face">
+                    <div class="mx-usb-head">
+                        <span class="mx-usb-port" aria-hidden="true"></span>
+                        <h2 class="mx-song-title" id="mx-song-title">{{ __($ss.'title') }}</h2>
+                        <span class="mx-usb-tag" aria-hidden="true">{{ __($ss.'usb') }}</span>
+                    </div>
+                    <div class="mx-usb-lcd">
+                        <span class="mx-song-name" data-mx-song-name>{{ __($ss.'none') }}</span>
+                        <p class="mx-usb-status" data-mx-song-status role="status" aria-live="polite">{{ __($ss.'hint') }}</p>
+                    </div>
+                    <p class="mx-note">{{ __($ss.'note') }}</p>
                 </div>
-                {{-- Church songs (brain/Features/practice-songs.md): added by admins, listed by ui.js from the JSON route; hidden while the list is empty. --}}
-                <div class="mx-song-row" data-mx-church hidden data-url="{{ route('training.simulator.songs') }}"
-                    data-keys="{{ json_encode(array_keys(config('training.simulator_channels'))) }}">
-                    <label class="mx-k" for="mx-church-song">{{ __($ss.'church') }}</label>
-                    <select class="mx-select" id="mx-church-song" data-mx-church-select>
-                        <option value="">{{ __($ss.'church_choose') }}</option>
-                    </select>
-                    <button type="button" class="mx-btn" data-mx-church-load>{{ __($ss.'church_load') }}</button>
+                <div class="mx-usb-ctl">
+                    <div class="mx-song-row">
+                        <input type="file" accept="audio/*" hidden data-mx-song-file>
+                        <button type="button" class="mx-btn" data-mx-song-pick>{{ __($ss.'pick') }}</button>
+                        {{-- iPhone app only: ui.js shows it when the app offers its music list (ios/COGAudio/Music). --}}
+                        <button type="button" class="mx-btn" data-mx-song-music hidden>{{ __($ss.'music') }}</button>
+                    </div>
+                    {{-- Church songs (brain/Features/practice-songs.md): added by admins, listed by ui.js from the JSON route; hidden while the list is empty. --}}
+                    <div class="mx-song-row" data-mx-church hidden data-url="{{ route('training.simulator.songs') }}"
+                        data-keys="{{ json_encode(array_keys(config('training.simulator_channels'))) }}">
+                        <label class="mx-k" for="mx-church-song">{{ __($ss.'church') }}</label>
+                        <select class="mx-select" id="mx-church-song" data-mx-church-select>
+                            <option value="">{{ __($ss.'church_choose') }}</option>
+                        </select>
+                        <button type="button" class="mx-btn" data-mx-church-load>{{ __($ss.'church_load') }}</button>
+                    </div>
+                    <p class="mx-note" data-mx-song-where>{{ __($ss.'where') }}</p>
+                    @if ($shareAgain ?? false)
+                        {{-- A song shared to the app reached the server (routes/app.php) because the service worker was not ready yet. --}}
+                        <p class="mx-note" data-mx-song-share-again>{{ __($ss.'share_again') }}</p>
+                    @endif
+                    {{-- Routing: the USB output feeds one channel strip. --}}
+                    <div class="mx-song-row mx-usb-route">
+                        <span class="mx-usb-out" aria-hidden="true">{{ __($ss.'usb') }} &rarr;</span>
+                        <label class="mx-k" for="mx-song-ch">{{ __($ss.'channel') }}</label>
+                        <select class="mx-select" id="mx-song-ch" data-mx-song-ch>
+                            @foreach ($channels as $i => $ch)
+                                <option value="{{ $i + 1 }}" @selected($i + 1 === $songCh)>{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }} {{ $ch['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mx-usb-transport">
+                        <button type="button" class="mx-btn mx-tkey mx-tkey-play" data-mx-song-play data-mx-song-need disabled
+                            data-play="{{ __($ss.'play') }}" data-pause="{{ __($ss.'pause') }}">{{ __($ss.'play') }}</button>
+                        <button type="button" class="mx-btn mx-tkey mx-tkey-stop" data-mx-song-stop data-mx-song-need disabled>{{ __($ss.'stop') }}</button>
+                        <button type="button" class="mx-btn mx-tkey mx-tkey-loop" data-mx-song-loop aria-pressed="true">{{ __($ss.'loop') }}</button>
+                    </div>
                 </div>
-                <p class="mx-note" data-mx-song-where>{{ __($ss.'where') }}</p>
-                @if ($shareAgain ?? false)
-                    {{-- A song shared to the app reached the server (routes/app.php) because the service worker was not ready yet. --}}
-                    <p class="mx-note" data-mx-song-share-again>{{ __($ss.'share_again') }}</p>
-                @endif
-                <div class="mx-song-row">
-                    <label class="mx-k" for="mx-song-ch">{{ __($ss.'channel') }}</label>
-                    <select class="mx-select" id="mx-song-ch" data-mx-song-ch>
-                        @foreach ($channels as $i => $ch)
-                            <option value="{{ $i + 1 }}" @selected($i + 1 === $songCh)>{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }} {{ $ch['name'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="mx-song-row">
-                    <button type="button" class="mx-btn" data-mx-song-play data-mx-song-need disabled
-                        data-play="{{ __($ss.'play') }}" data-pause="{{ __($ss.'pause') }}">{{ __($ss.'play') }}</button>
-                    <button type="button" class="mx-btn" data-mx-song-stop data-mx-song-need disabled>{{ __($ss.'stop') }}</button>
-                    <button type="button" class="mx-btn" data-mx-song-loop aria-pressed="true">{{ __($ss.'loop') }}</button>
-                </div>
-                <p class="mx-note" data-mx-song-status role="status" aria-live="polite">{{ __($ss.'hint') }}</p>
             </section>
         @endif
     </div>
@@ -207,7 +220,7 @@
 
         {{-- Selected channel: one set of knobs for whichever channel is selected. --}}
         <section class="mx-panel" aria-label="{{ __($s.'selected_channel') }}">
-            <div class="mx-sec">
+            <div class="mx-sec mx-sec-cfg">
                 <h2 class="mx-sec-title">{{ __($s.'config') }}</h2>
                 <div class="mx-knobs">
                     @include('training.simulator.knob', ['leaf' => 'gain', 'label' => __($s.'gain')])
@@ -216,7 +229,7 @@
                 </div>
             </div>
 
-            <div class="mx-sec">
+            <div class="mx-sec mx-sec-gate">
                 <h2 class="mx-sec-title">{{ __($s.'gate') }} <span class="mx-led" data-mx-gate-led aria-hidden="true"></span></h2>
                 <div class="mx-knobs">
                     <button type="button" class="mx-key" data-kind="toggle" data-ctl="ch1.gate.on" data-leaf="gate.on" aria-pressed="false" aria-label="{{ __($s.'gate') }} {{ __($s.'on') }}">{{ __($s.'on') }}</button>
@@ -226,7 +239,7 @@
                 </div>
             </div>
 
-            <div class="mx-sec">
+            <div class="mx-sec mx-sec-dyn">
                 <h2 class="mx-sec-title">{{ __($s.'dyn') }} <span class="mx-meter mx-meter-h mx-meter-gr" data-meter="sel.gr" aria-hidden="true"><span class="mx-meter-lit"></span></span></h2>
                 <div class="mx-knobs">
                     <button type="button" class="mx-key" data-kind="toggle" data-ctl="ch1.dyn.on" data-leaf="dyn.on" aria-pressed="false" aria-label="{{ __($s.'dyn') }} {{ __($s.'on') }}">{{ __($s.'on') }}</button>
@@ -236,7 +249,7 @@
                 </div>
             </div>
 
-            <div class="mx-sec">
+            <div class="mx-sec mx-sec-sends">
                 <h2 class="mx-sec-title">{{ __($s.'sends') }}</h2>
                 <div class="mx-knobs mx-knobs-4">
                     @foreach ([1, 2, 3, 4] as $b)
