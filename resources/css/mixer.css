@@ -374,8 +374,9 @@
     padding: 0.125rem 0;
     border-radius: 6px;
     cursor: ns-resize;
-    touch-action: none;
+    touch-action: pan-x pan-y; /* a swipe scrolls the page; hold still to turn (ui.js) */
     user-select: none;
+    -webkit-touch-callout: none;
 }
 .mx-knob svg {
     width: 2.5rem;
@@ -675,8 +676,9 @@
     height: var(--mx-fh);
     border-radius: 4px;
     cursor: ns-resize;
-    touch-action: pan-x; /* sideways swipes scroll the bank, up and down moves the fader */
+    touch-action: pan-x pan-y; /* a swipe scrolls; hold still to move the fader (ui.js) */
     user-select: none;
+    -webkit-touch-callout: none;
 }
 .mx-fader-scale {
     position: absolute;

@@ -209,29 +209,88 @@ export function initMixer(root) {
     );
 
     // Vertical drag, relative to where it started (a touch never jumps the fader). Knobs: 160 px = full turn.
-    root.addEventListener('pointerdown', (e) => {
-        const el = e.target.closest(SLIDER);
-        if (!el || e.button > 0) return;
+    // Touch safety for live use (owner, 2026-12-22): a latched control ignores other fingers, waits for a clear
+    // up/down move past a small dead zone (sideways lets go), and caps each step so a glitchy jump can't spike the level.
+    const DEAD_ZONE = 6; // px a latched finger may wobble without changing anything
+    const MAX_STEP = 24; // px of travel counted per touch move
+    const drag = (el, pointerId, y0, x0, touch) => {
         const path = pathOf(el);
-        if (qShelf(path)) return;
         const s = mixer.spec(path);
         const span = el.dataset.kind === 'fader' ? el.querySelector('[data-track]').clientHeight : 160;
-        const y0 = e.clientY;
-        const n0 = toNorm(s, mixer.getParam(path));
-        if (e.pointerType === 'mouse') e.preventDefault();
+        let n = toNorm(s, mixer.getParam(path));
+        let lastY = y0;
+        let locked = !touch; // mouse and pen move at once
         el.focus({ preventScroll: true });
-        el.setPointerCapture(e.pointerId);
+        try {
+            el.setPointerCapture(pointerId);
+        } catch {
+            return; // the finger already lifted
+        }
         el.classList.add('is-drag');
-        const move = (ev) => set(path, fromNorm(s, n0 + (y0 - ev.clientY) / span));
+        if (touch) navigator.vibrate?.(12); // latched: a short buzz says the control is held
+        const move = (ev) => {
+            if (ev.pointerId !== pointerId) return; // a second finger never moves this control
+            if (!locked) {
+                const dx = ev.clientX - x0;
+                const dy = ev.clientY - y0;
+                if (Math.hypot(dx, dy) < DEAD_ZONE) return;
+                if (Math.abs(dx) > Math.abs(dy)) return up(); // sideways: not meant for this control
+                locked = true;
+                lastY = ev.clientY;
+                return;
+            }
+            const d = touch ? clamp(lastY - ev.clientY, -MAX_STEP, MAX_STEP) : lastY - ev.clientY;
+            lastY = ev.clientY;
+            n = clamp(n + d / span, 0, 1);
+            set(path, fromNorm(s, n));
+        };
+        const noScroll = (ev) => ev.preventDefault(); // a grabbed control keeps the page still
         const up = () => {
             el.classList.remove('is-drag');
             el.removeEventListener('pointermove', move);
             el.removeEventListener('pointerup', up);
             el.removeEventListener('pointercancel', up);
+            el.removeEventListener('touchmove', noScroll);
         };
         el.addEventListener('pointermove', move);
         el.addEventListener('pointerup', up);
         el.addEventListener('pointercancel', up);
+        el.addEventListener('touchmove', noScroll, { passive: false });
+    };
+    root.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest(SLIDER);
+        if (!el || e.button > 0 || qShelf(pathOf(el))) return;
+        if (e.pointerType !== 'touch') {
+            if (e.pointerType === 'mouse') e.preventDefault();
+            return drag(el, e.pointerId, e.clientY, e.clientX, false);
+        }
+        // Touch: hold still ~250 ms to grab; a finger that moves first is scrolling the page (owner, 2026-12-22).
+        const x0 = e.clientX;
+        let x = x0;
+        let y = e.clientY;
+        const watch = (ev) => {
+            if (ev.pointerId !== e.pointerId) return;
+            x = ev.clientX;
+            y = ev.clientY;
+            if (Math.hypot(ev.clientX - x0, ev.clientY - e.clientY) > 8) stop();
+        };
+        const stop = () => {
+            clearTimeout(timer);
+            el.removeEventListener('pointermove', watch);
+            el.removeEventListener('pointerup', stop);
+            el.removeEventListener('pointercancel', stop);
+        };
+        const timer = setTimeout(() => {
+            stop();
+            drag(el, e.pointerId, y, x, true);
+        }, 250);
+        el.addEventListener('pointermove', watch);
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointercancel', stop);
+    });
+    // A long press on a knob or fader must not open the phone's menu.
+    root.addEventListener('contextmenu', (e) => {
+        if (e.target.closest(SLIDER)) e.preventDefault();
     });
 
     // EQ handles: drag sets the band's frequency and gain together.
