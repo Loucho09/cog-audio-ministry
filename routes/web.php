@@ -173,6 +173,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/admin/equipment/labels', EquipmentLabelController::class)->name('equipment.labels');
+    Route::post('/admin/practice-songs/{song}/parts', [PracticeSongController::class, 'storePart'])->whereNumber('song')->middleware('throttle:120,1,practice-song-parts')->name('practice-songs.parts.store');
     Route::get('/admin/join-poster', JoinPosterController::class)->middleware('throttle:30,1')->name('join.poster');
     Route::get('/scan', [EquipmentScannerController::class, 'index'])->name('equipment.scanner');
     Route::post('/scan/code', [EquipmentScannerController::class, 'code'])->middleware('throttle:10,1')->name('equipment.scanner.code');
