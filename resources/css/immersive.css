@@ -3161,3 +3161,116 @@ form[data-login-done] .imm-login-done span {
 .imm-login-app {
     display: block;
 }
+
+/* ---------- Inner page opening (components/immersive/page-head) ---------- */
+.imm-page {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: calc(72px + var(--sec-y) / 2) var(--im-pad) var(--sec-y);
+}
+
+.imm-head {
+    display: grid;
+    gap: var(--gutter);
+}
+
+.imm-head h1 {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    font-size: var(--fs-2xl);
+}
+
+.imm-head-lead {
+    color: var(--im-body);
+    font-size: var(--fs-lg);
+    margin-top: 16px;
+    max-width: 52ch;
+}
+
+@media (min-width: 768px) {
+    .imm-head h1 {
+        font-size: var(--fs-display);
+    }
+}
+
+@media (min-width: 900px) {
+    .imm-head-split {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: end;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .imm-head > * {
+        animation: imm-rise var(--t-slow) var(--ease-out) both;
+    }
+}
+
+@keyframes imm-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+/* ---------- Ways to serve: full-width numbered rows with actions (its own class: the homepage .imm-roles are cards) ---------- */
+.imm-serve {
+    list-style: none;
+    margin-top: calc(var(--sec-y) / 2);
+    border-top: 1px solid var(--im-line);
+}
+
+.imm-serve li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px 8px;
+    padding: var(--pad) 0;
+    border-bottom: 1px solid var(--im-line);
+}
+
+.imm-serve li > .imm-mono {
+    color: var(--im-blue-text);
+    padding-top: 4px;
+}
+
+.imm .imm-serve h2 {
+    font-size: var(--fs-xl);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.imm-serve p {
+    color: var(--im-body);
+    margin-top: 4px;
+}
+
+.imm-serve-actions {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (min-width: 768px) {
+    /* Fixed action column so Apply and Share line up down the list, also while Share reads "Link copied". */
+    .imm-serve li {
+        grid-template-columns: 64px minmax(0, 1fr) 256px;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .imm-serve li > .imm-mono {
+        padding-top: 0;
+    }
+
+    .imm-serve-actions {
+        grid-column: 3;
+    }
+}
+
+@media (min-width: 1024px) {
+    .imm .imm-serve h2 {
+        font-size: var(--fs-2xl);
+    }
+}

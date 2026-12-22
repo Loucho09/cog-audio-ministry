@@ -1,16 +1,30 @@
 <?php
 
-it('shows a card for every way to serve with apply and share', function () {
+use Illuminate\Support\Facades\Blade;
+
+it('lists every way to serve as a row with apply and share', function () {
     $roles = require resource_path('views/components/join/role-meta.php');
 
-    $response = $this->get(route('serve'))->assertOk()->assertSee('No experience needed');
+    $html = $this->get(route('serve'))->assertOk()->getContent();
 
     foreach ($roles as $key => $role) {
-        $response->assertSee($role['title'])
-            ->assertSee('data-serve-role="'.$key.'"', false)
-            ->assertSee(e(route('join.create', ['role' => $key])), false);
+        expect(preg_match('#<li[^>]*data-serve-role="'.$key.'".*?</li>#s', $html, $row))->toBe(1);
+        expect($row[0])->toContain(e($role['title']))
+            ->toContain('href="'.e(route('join.create', ['role' => $key])).'"')
+            ->toContain('x-on:click="share()"');
     }
-    $response->assertSee('Share');
+
+    expect(substr_count(strtolower($html), 'no experience needed'))->toBe(1)
+        ->and(substr_count($html, '<h1'))->toBe(1);
+});
+
+it('renders a page opening with an optional verse and aside', function () {
+    $html = Blade::render('<x-immersive.page-head kicker="K" title="T" :verse="$verse"><x-slot:aside>Side</x-slot:aside></x-immersive.page-head>', [
+        'verse' => ['text' => 'Sample verse', 'reference' => 'Ref 1:1'],
+    ]);
+
+    expect($html)->toContain('Sample verse')->toContain('Ref 1:1')->toContain('Side')
+        ->and(substr_count($html, '<h1'))->toBe(1);
 });
 
 it('shows the privacy and terms drafts marked for review', function (string $route, string $heading) {
