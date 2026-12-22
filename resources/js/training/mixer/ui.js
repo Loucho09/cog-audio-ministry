@@ -6,9 +6,10 @@
  */
 import { LINE_REF_GAIN, createMixer } from './model.js';
 import { OFF_DB, SOURCES, bandType, clamp, compReduction, dbToFader, dbToGain, faderToDb, meterPos, responseDb, ringToneDb } from './dsp.js';
-import { hasAudio, noise, startSound, stopSound } from '../audio';
+import { deviceRate, hasAudio, noise, startSound, stopSound } from '../audio';
+import dynamicsUrl from './dynamics.worklet.js?worker&url';
 import { MAX_MB, MAX_MINUTES, musicAnswer, sharedFlag, songFileProblem, songLengthProblem, takeSharedSong } from './song.js';
-import { DECODE_RATE, churchSongList, decodedSizeProblem, loadingMessage, mixToMono, songLabel } from './church-songs.js';
+import { churchSongList, decodeRate, decodedSizeProblem, loadingMessage, mixToMono, songLabel } from './church-songs.js';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = (n) => String(n).padStart(2, '0');
@@ -313,13 +314,70 @@ export function initMixer(root) {
             ringLevel.gain.value = 0;
             ring.connect(ringLevel).connect(fader);
             sources.push(ring);
-            return { gen, level, hpf, gate, eq, dyn, fader, ring, ringLevel };
+            return { gen, level, hpf, gate, eq, dyn, fader, ring, ringLevel, real: null };
         });
         sound.nodes = { main, chans };
         sound.ctx = ctx;
         if (song.active) attachSong();
         applyFilters();
+        // Only for songs, and only once it has loaded; without it (an old browser) the gate and compressor follow the model's meters.
+        ctx.audioWorklet?.addModule(dynamicsUrl).then(
+            () => {
+                if (sound.ctx !== ctx || !sound.nodes) return;
+                sound.dynamics = true;
+                defs.forEach((_, i) => songOn(i) && realStrip(i));
+            },
+            () => {},
+        );
         return sources;
+    }
+    /** A song channel gets what a real channel has: a preamp that clips at 0 dBFS, and a gate and compressor that hear the song itself. */
+    function realStrip(i) {
+        const { ctx, nodes } = sound;
+        const n = nodes.chans[i];
+        if (!sound.dynamics || n.real) return;
+        const clip = ctx.createWaveShaper();
+        clip.curve = new Float32Array([-1, 0, 1]); // straight up to full scale, flat above it
+        const real = { clip };
+        for (const kind of ['gate', 'comp']) {
+            const fx = new AudioWorkletNode(ctx, 'mx-dynamics', { processorOptions: { kind } });
+            fx.port.onmessage = ({ data }) => (real[kind].last = data);
+            real[kind] = { fx, last: { key: -Infinity, gain: 0, open: true } };
+        }
+        n.level.disconnect();
+        n.level.connect(clip).connect(n.hpf);
+        n.hpf.disconnect();
+        n.hpf.connect(real.gate.fx).connect(n.gate);
+        n.eq[3].disconnect();
+        n.eq[3].connect(real.comp.fx).connect(n.dyn);
+        n.real = real;
+        applyDynamics();
+    }
+    /** Back to the plain strip of a practice sound. */
+    function plainStrip(i) {
+        const n = sound.nodes?.chans[i];
+        if (!n?.real) return;
+        const { clip, gate, comp } = n.real;
+        for (const [from, fx, to] of [[n.level, clip, n.hpf], [n.hpf, gate.fx, n.gate], [n.eq[3], comp.fx, n.dyn]]) {
+            from.disconnect();
+            fx.disconnect();
+            from.connect(to);
+            fx.port?.postMessage(null);
+        }
+        n.real = null;
+    }
+    function applyDynamics() {
+        sound.nodes?.chans.forEach(({ real }, i) => {
+            if (!real) return;
+            const { gate, dyn } = mixer.getState()[`ch${i + 1}`];
+            real.gate.fx.port.postMessage(gate);
+            real.comp.fx.port.postMessage(dyn);
+        });
+    }
+    /** The song's level on channel i for the model, with what its real gate and compressor are doing. */
+    function feedSong(i, db) {
+        const real = sound.nodes?.chans[i].real;
+        mixer.setExternalInput(i, db, real ? { gate: real.gate.last, comp: real.comp.last } : null);
     }
     /** Filters follow the state (on change); levels follow the meters (every frame). */
     function applyFilters() {
@@ -348,8 +406,8 @@ export function initMixer(root) {
             const r = m.ch[i];
             // A song's samples already carry their level: only the gain relative to the line reference applies (not r.in.now, which would count it twice).
             go(n.level.gain, songOn(i) ? dbToGain(get(`${c}.gain`) - LINE_REF_GAIN) : dbToGain(Math.min(r.in.now, 0)));
-            go(n.gate.gain, dbToGain(r.gateGain));
-            go(n.dyn.gain, get(`${c}.dyn.on`) ? dbToGain(get(`${c}.dyn.makeup`) - r.gr) : 1);
+            go(n.gate.gain, n.real ? 1 : dbToGain(r.gateGain));
+            go(n.dyn.gain, !n.real && get(`${c}.dyn.on`) ? dbToGain(get(`${c}.dyn.makeup`) - r.gr) : 1);
             go(n.fader.gain, mixer.audible(i) ? dbToGain(get(`${c}.fader`)) : 0);
             go(n.ringLevel.gain, r.ring > 0 ? 0.15 * dbToGain(ringToneDb(r.ring)) : 0);
         });
@@ -369,6 +427,7 @@ export function initMixer(root) {
             if (sound.nodes) return stopSound();
             startSound(build, () => {
                 sound.nodes = null;
+                sound.dynamics = false;
                 if (song.el) {
                     detachSong();
                     songSay('stopped_sound');
@@ -432,6 +491,7 @@ export function initMixer(root) {
         Object.assign(song, { el, src, an, buf: new Float32Array(an.fftSize) });
         nodes.chans[song.ch].gen.disconnect();
         src.connect(an).connect(nodes.chans[song.ch].level);
+        realStrip(song.ch);
     }
     /** Back to the practice sound on the song channel; keeps the playback position for the next Play. */
     function detachSong() {
@@ -441,6 +501,7 @@ export function initMixer(root) {
         song.el.pause();
         song.src.disconnect();
         song.an.disconnect();
+        plainStrip(song.ch);
         if (sound.nodes) sound.nodes.chans[song.ch].gen.connect(sound.nodes.chans[song.ch].level);
         song.el.removeAttribute('src');
         song.el.load();
@@ -477,6 +538,7 @@ export function initMixer(root) {
             multi.live.push({ ch, an, src: null, buf: new Float32Array(an.fftSize) }); // before rewiring, so detachMulti() can undo
             nodes.chans[ch].gen.disconnect();
             an.connect(nodes.chans[ch].level);
+            realStrip(ch);
         }
     }
     function playMulti() {
@@ -530,16 +592,17 @@ export function initMixer(root) {
         multi.playing = false;
         for (const t of multi.live) {
             t.an.disconnect();
+            plainStrip(t.ch);
             if (sound.nodes) sound.nodes.chans[t.ch].gen.connect(sound.nodes.chans[t.ch].level);
             mixer.setExternalInput(t.ch, null);
         }
         multi.live = [];
         showSong(false);
     }
-    /** Decoded at DECODE_RATE and mixed to mono, like a channel on a real desk; keeps memory low on phones. */
-    async function decodeTrack(data) {
+    /** Decoded at the given rate and mixed to mono, like a channel on a real desk. */
+    async function decodeTrack(data, rate) {
         const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        const ctx = new Offline(1, 1, DECODE_RATE);
+        const ctx = new Offline(1, 1, rate);
         const decoded = await new Promise((resolve, reject) => ctx.decodeAudioData(data, resolve, reject)?.catch?.(reject));
         if (decoded.numberOfChannels === 1) return decoded;
         const mono = ctx.createBuffer(1, decoded.length, decoded.sampleRate);
@@ -659,10 +722,12 @@ export function initMixer(root) {
             if (song.el) {
                 const { chans } = sound.nodes;
                 song.an.disconnect();
+                plainStrip(song.ch);
                 chans[song.ch].gen.connect(chans[song.ch].level);
                 mixer.setExternalInput(song.ch, null);
                 chans[next].gen.disconnect();
                 song.an.connect(chans[next].level);
+                realStrip(next);
             }
             song.ch = next;
             if (song.el && !song.el.paused) songSay('playing');
@@ -700,21 +765,28 @@ export function initMixer(root) {
                     song.ch = ch;
                     return loadSong(new File([blob], chosen.title, { type: blob.type }));
                 }
-                const tracks = [];
-                let seconds = 0;
-                for (const { ch, url } of chosen.tracks) {
-                    // One at a time: only one undecoded file is ever held.
-                    const buf = await decodeTrack(await fetchTrack(url, 'arrayBuffer'));
-                    if (pick !== song.pick) return;
-                    seconds += buf.duration;
-                    const problem = songLengthProblem(buf.duration) || decodedSizeProblem(seconds);
-                    if (problem) return songSay(problem);
-                    tracks.push({ ch, buf });
-                }
+                // The song before this one goes first: two decoded songs at once can be too much for a phone.
                 detachSong();
                 clearMulti();
                 if (song.url) URL.revokeObjectURL(song.url);
                 song.url = null;
+                song.root.querySelectorAll('[data-mx-song-need]').forEach((b) => (b.disabled = true));
+                const tracks = [];
+                let seconds = 0;
+                let rate = deviceRate();
+                for (const { ch, url } of chosen.tracks) {
+                    // One at a time: only one undecoded file is ever held.
+                    const data = await fetchTrack(url, 'arrayBuffer');
+                    let buf = await decodeTrack(tracks.length ? data : data.slice(0), rate); // decoding empties data
+                    // The first part tells how long the song is, so how much memory all parts will take.
+                    const fits = tracks.length ? rate : decodeRate(buf.duration * chosen.tracks.length, rate);
+                    if (fits !== rate) buf = await decodeTrack(data, (rate = fits));
+                    if (pick !== song.pick) return;
+                    seconds += buf.duration;
+                    const problem = songLengthProblem(buf.duration) || decodedSizeProblem(seconds, rate);
+                    if (problem) return songSay(problem);
+                    tracks.push({ ch, buf });
+                }
                 Object.assign(multi, { title: chosen.title, tracks, duration: Math.max(...tracks.map((t) => t.buf.duration)) });
                 chSelect.disabled = true; // each track has its own channel
                 q('[data-mx-song-name]').textContent = songLabel(chosen);
@@ -828,12 +900,20 @@ export function initMixer(root) {
 
     let running = false;
     let last = 0;
+    let hushed = false;
+    /** While a song is on the desk (also when paused), only the song is heard: every other channel is silent, and so are its meters. */
+    function hushPractice() {
+        const on = Boolean(song.el || multi.live.length);
+        if (on || hushed) defs.forEach((_, i) => songOn(i) || mixer.setExternalInput(i, on ? -Infinity : null));
+        hushed = on;
+    }
     const loop = (now) => {
         if (!running) return;
         const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
         last = now;
-        if (song.el) mixer.setExternalInput(song.ch, songDb()); // the real song level drives meters, gate and compressor
-        for (const t of multi.live) mixer.setExternalInput(t.ch, multi.playing ? rmsDb(t.an, t.buf) : -Infinity);
+        hushPractice();
+        if (song.el) feedSong(song.ch, songDb()); // the real song level drives the meters (and, without the worklet, the gate and compressor)
+        for (const t of multi.live) feedSong(t.ch, multi.playing ? rmsDb(t.an, t.buf) : -Infinity);
         mixer.tick(dt);
         paintMeters();
         requestAnimationFrame(loop);
@@ -872,6 +952,7 @@ export function initMixer(root) {
         if (e.type === 'tick') return; // the meter loop paints those
         queuePaint();
         if (e.type === 'reset' || /\.(eq|lowcut)\.|\.ring$/.test(e.path ?? '')) applyFilters();
+        if (e.type === 'reset' || /\.(gate|dyn)\./.test(e.path ?? '')) applyDynamics();
         if (e.path === 'sel') say(root.dataset.msgSelected.replace(':number', e.value).replace(':name', defs[e.value - 1].name));
         if (!running) paintMeters();
     });
