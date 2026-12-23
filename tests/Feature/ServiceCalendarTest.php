@@ -40,6 +40,41 @@ it('serves an ics file', function () {
         ->and(preg_match('/(?<!\r)\n/', $body))->toBe(0);
 });
 
+it('opens Google Calendar with the event filled in on Android', function () {
+    $service = calService($this->branch, ['starts_on' => '2027-01-10', 'ends_on' => '2027-03-31']);
+
+    $response = $this->withHeader('User-Agent', 'Mozilla/5.0 (Linux; Android 10; K) Chrome/142.0.0.0 Mobile Safari/537.36')
+        ->get(route('services.calendar', $service));
+
+    $response->assertRedirect()->assertHeader('Vary', 'User-Agent');
+    $url = $response->headers->get('Location');
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+    expect($url)->toStartWith('https://calendar.google.com/calendar/render?')
+        ->and($query)->toBe([
+            'action' => 'TEMPLATE',
+            'text' => 'Revival Night',
+            'dates' => '20270115T190000/20270115T203000',
+            'ctz' => 'Asia/Manila',
+            'recur' => 'RRULE:FREQ=WEEKLY;BYDAY=FR;UNTIL=20270331T155959Z',
+            'location' => $this->branch->address ?: 'COG Dasma',
+            'details' => 'Revival Night at COG Dasma',
+        ]);
+});
+
+it('opens the file instead of downloading it on iPhone, with a file name for computers', function () {
+    $response = $this->withHeader('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1')
+        ->get(route('services.calendar', calService($this->branch)));
+
+    $response->assertOk()->assertHeader('Content-Disposition', 'inline; filename="revival-night-friday.ics"');
+});
+
+it('gives Android a 404 for an ended service too', function () {
+    $ended = calService($this->branch, ['ends_on' => '2026-11-01']);
+
+    $this->withHeader('User-Agent', 'Linux; Android 10')->get(route('services.calendar', $ended))->assertNotFound();
+});
+
 it('starts a paused service on its starts_on week', function () {
     $service = calService($this->branch, ['starts_on' => '2027-01-10']);
 
