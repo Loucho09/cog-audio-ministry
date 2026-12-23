@@ -18,7 +18,8 @@
 @if ($sheet)
 <template x-teleport="body">
 @endif
-<div x-ref="root" x-show="open" x-cloak class="join-sheet {{ $sheet ? 'join-root z-join-overlay' : '' }}">
+{{-- Inline card (/join): painted before Alpine runs (no x-cloak), or the footer jumps when it appears. --}}
+<div x-ref="root" @if ($sheet) x-show="open" x-cloak @endif class="join-sheet {{ $sheet ? 'join-root z-join-overlay' : '' }}">
     @if ($sheet)
         {{-- Overlay: tap closes (asks first when answers are filled in). --}}
         <div data-join-backdrop aria-hidden="true" class="join-backdrop" @click="requestClose()"></div>
@@ -91,7 +92,7 @@
                 </div>
 
                 {{-- STEP 1: roles (multi-select cards) --}}
-                <div data-step="1" x-show="step === 1" x-cloak>
+                <div data-step="1" x-show="step === 1" @if ($sheet || $errors->any()) x-cloak @endif>
                     <div role="group" aria-labelledby="join-form-title" aria-describedby="join-err-roles" class="js-roles">
                         @foreach ($roleMeta as $value => $meta)
                             <label class="js-opt">

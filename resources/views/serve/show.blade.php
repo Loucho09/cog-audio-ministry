@@ -35,6 +35,7 @@
                             <span x-show="! copied">Share</span>
                             <span x-show="copied" x-cloak>Link copied</span>
                         </button>
+                        <span class="sr-only" role="status" x-text="copied ? 'Link copied' : ''"></span>
                     </div>
                 </li>
             @endforeach

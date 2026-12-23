@@ -37,3 +37,18 @@ it('wraps both the site header and footer so the phone app hides them', function
         ->toMatch('/<div data-app-hide>\s*<div class="imm[^"]*">\s*<header class="imm-bar/')
         ->toMatch('/<div data-app-hide>\s*<div class="imm[^"]*">\s*<footer class="imm-footer/');
 })->with(['join.create', 'join.thanks']);
+
+it('gives the thank-you page the public focus and press styles, but not the join form', function () {
+    expect($this->get(route('join.thanks'))->getContent())->toContain('class="imm imm-page imm-join"')
+        ->and($this->get(route('join.create'))->getContent())->not->toContain('class="imm imm-page imm-join"');
+});
+
+it('paints the inline join card and its first step before JavaScript runs, so the footer does not jump', function () {
+    $html = $this->get(route('join.create'))->getContent();
+
+    expect($html)->toContain('<div x-ref="root"  class="join-sheet ')
+        ->toContain('<div data-step="1" x-show="step === 1" >');
+
+    // The homepage sheet stays hidden until Alpine opens it.
+    expect($this->get(route('home'))->getContent())->toContain('<div x-ref="root"  x-show="open" x-cloak  class="join-sheet ');
+});

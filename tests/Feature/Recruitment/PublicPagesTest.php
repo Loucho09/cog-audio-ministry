@@ -73,3 +73,7 @@ it('gives legal pages a table of contents', function (string $route) {
             ->and(trim($links->item(0)->textContent))->toBe(trim($heading->textContent));
     }
 })->with(['privacy', 'terms']);
+
+it('announces a copied share link to screen readers', function () {
+    $this->get(route('serve'))->assertSee('<span class="sr-only" role="status" x-text="copied ? \'Link copied\' : \'\'"></span>', false);
+});

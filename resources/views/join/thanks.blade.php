@@ -4,7 +4,7 @@
     :transparent-nav="false"
     :app-shell="true"
 >
-    <div data-app-pad class="imm-page imm-join">
+    <div data-app-pad class="imm imm-page imm-join">
         <x-immersive.page-head
             :kicker="config('ministry.name')"
             title="Thank you for applying"

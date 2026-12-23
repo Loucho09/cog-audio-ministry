@@ -103,3 +103,13 @@ test('error pages carry their own styles, in the same Platinum and navy as the s
         expect($immersive)->toContain($declaration);
     }
 });
+
+it('preloads only the font weights the error page declares', function () {
+    $html = $this->get('/no-such-page')->assertNotFound()->getContent();
+
+    preg_match_all('#rel="preload" href="[^"]*/([a-z0-9-]+\.woff2)"#', $html, $preloads);
+    expect($preloads[1])->not->toBeEmpty();
+    foreach ($preloads[1] as $file) {
+        expect($html)->toMatch('#src: url\(\'[^\']*'.preg_quote($file, '#').'\'\)#');
+    }
+});

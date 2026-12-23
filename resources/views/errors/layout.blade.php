@@ -34,7 +34,6 @@
 
         <!-- Fonts: self-hosted (see app.css). Only the faces these pages use are preloaded. -->
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-        <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/ministry/jetbrains-mono-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         {{-- Self-contained: no @vite, so a bad deploy still shows a styled page. The --im-* values mirror immersive.css

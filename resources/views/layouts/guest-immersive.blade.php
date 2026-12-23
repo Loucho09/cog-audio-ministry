@@ -68,7 +68,10 @@
             <main id="main" class="imm-login-main">
                 {{-- Decorative intro: wordmark and verse (the page heading lives in the panel). --}}
                 <div class="imm-login-intro" aria-hidden="true">
-                    <span class="imm-mono imm-login-k"><span class="imm-login-dot"></span>{{ __('auth.login.members_area') }}</span>
+                    {{-- The certificate check is for the public, not members. --}}
+                    @unless (request()->routeIs('certificates.verify'))
+                        <span class="imm-mono imm-login-k"><span class="imm-login-dot"></span>{{ __('auth.login.members_area') }}</span>
+                    @endunless
                     <div class="imm-wm imm-login-wm"><span class="imm-cog">COG</span><span class="imm-aud">Audio</span></div>
                     @if (filled($verse['text'] ?? null))
                         <p class="imm-login-verse">&ldquo;{{ $verse['text'] }}&rdquo;<span class="imm-ref imm-mono">{{ $verse['reference'] ?? '' }}</span></p>

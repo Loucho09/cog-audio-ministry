@@ -1937,7 +1937,7 @@ html.imm-html.dark {
 }
 
 /* Text guard: at 50% glass, bright particles can pass behind words, so text gets a soft halo of the page colour */
-:is(.imm-panel, .imm-open .imm-card) :is(h2, h3, p, small, b, dt, dd, .imm-mono, .imm-ref, .imm-todo, a) {
+:is(.imm-panel, .imm-open .imm-card) :is(h2, h3, p, small, b, dt, dd, .imm-mono, .imm-ref, .imm-todo, a):not(:where(.imm-btn)) {
     text-shadow: 0 0 12px var(--im-bg), 0 0 3px var(--im-bg);
 }
 
@@ -3351,11 +3351,6 @@ form[data-login-done] .imm-login-done span {
 
 .imm-join-note p {
     margin-bottom: 16px;
-}
-
-/* No text halo on the solid button (the .imm-panel text guard would make it glow). */
-.imm-join-note .imm-btn {
-    text-shadow: none;
 }
 
 .imm-join-note strong {

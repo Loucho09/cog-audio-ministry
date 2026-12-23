@@ -99,7 +99,10 @@ it('shows both sign-in email confirm results in the public look', function () {
 });
 
 it('shows the certificate check, found and not found, in the public look', function () {
-    assertImmersive($this->get(route('certificates.verify', 'ABCDEFGHJKMN'))->assertNotFound()->assertSee('data-verify-status="not_found"', false)->getContent());
+    assertImmersive($this->get(route('certificates.verify', 'ABCDEFGHJKMN'))->assertNotFound()->assertSee('data-verify-status="not_found"', false)
+        ->assertDontSee(__('auth.login.members_area'))->getContent());
+    // Members-only pages keep the label.
+    $this->get(route('login'))->assertSee(__('auth.login.members_area'));
 
     $this->seed(TrainingContentSeeder::class);
     $branch = Branch::factory()->create(['name' => 'Home branch']);
