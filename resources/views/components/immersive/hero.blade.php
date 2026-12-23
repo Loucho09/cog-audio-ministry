@@ -1,7 +1,7 @@
 {{-- Chapter 00, the Mixer. The copy sits over the 3D mixing desk of light (scene shape 0) with the cross above it.
      Next service: first paint from the server; resources/js/home/next-service.js refreshes it every minute (Manila time). --}}
 @props(['nextService' => null, 'slots' => []])
-{{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'clock' => '9:00 AM', 'live' => bool] from ServiceSchedule::nextOccurrence(). --}}
+{{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'clock' => '9:00 AM', 'live' => bool, 'date' => ?string] from ServiceSchedule::nextOccurrence(). --}}
 
 @php
     $watchUrl = config('ministry.livestream_url');
@@ -23,7 +23,7 @@
                 @if ($live && $watchUrl) href="{{ $watchUrl }}" target="_blank" rel="noopener noreferrer" @endif
             >
                 <span class="imm-dot" aria-hidden="true" data-hero-next-dot data-state="{{ $live ? 'live' : 'next' }}"></span>
-                <span data-hero-next-text>{{ $live ? 'LIVE NOW · '.$nextService['clock'].' SERVICE'.($watchUrl ? ' · WATCH →' : '') : 'NEXT · '.$nextService['label'] }}</span>
+                <span data-hero-next-text>{{ $live ? 'LIVE NOW · '.$nextService['clock'].' SERVICE'.($watchUrl ? ' · WATCH →' : '') : 'NEXT · '.$nextService['label'].($nextService['date'] ? ' · '.$nextService['date'] : '') }}</span>
             </a>
         @else
             <p class="imm-k imm-mono">Church of God &middot; {{ config('ministry.subheader') }}</p>

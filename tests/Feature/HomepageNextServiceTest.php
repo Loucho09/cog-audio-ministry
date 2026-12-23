@@ -138,3 +138,36 @@ it('shows LIVE NOW with the livestream link at Sunday 5:32 PM for the 5:30 PM se
         ->and($html)->toContain('href="https://www.facebook.com/COGAudioDasma/live"')
         ->and($html)->toContain('data-hero-next');
 });
+
+it('never shows a paused service as next while another one is running', function () {
+    $this->travelTo(manila('2026-12-23 12:00')); // Wednesday
+    $branch = Branch::factory()->create(['is_main' => true]);
+    $base = ['branch_id' => $branch->id, 'is_active' => true, 'ends_on' => null];
+    Service::factory()->create([...$base, 'day_of_week' => 3, 'start_time' => '18:00:00', 'name' => 'Audio Fellowship', 'starts_on' => '2027-02-03']);
+    $sunday = Service::factory()->create([...$base, 'day_of_week' => 0, 'start_time' => '09:00:00', 'name' => 'Sunday Service', 'starts_on' => null]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('NEXT · SUN 9:00 AM<')
+        ->and($html)->toContain('<span data-nc-name>Sunday Service</span>')
+        ->and($html)->toContain('data-nc-ics href="'.route('services.calendar', $sunday).'"')
+        ->and($html)->toContain('data-from="2027-02-03"');
+});
+
+it('shows the date when every service is paused', function () {
+    $this->travelTo(manila('2026-12-23 12:00'));
+    $branch = Branch::factory()->create(['is_main' => true]);
+    Service::factory()->create(['branch_id' => $branch->id, 'is_active' => true, 'day_of_week' => 3, 'start_time' => '18:00:00', 'name' => 'Audio Fellowship', 'starts_on' => '2027-02-03', 'ends_on' => null]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('NEXT · WED 6:00 PM · Feb 3')
+        ->and($html)->toContain('<span data-nc-day>Wednesday, Feb 3</span>');
+});
+
+it('skips a service whose last date is over', function () {
+    $line = ['day' => 'Wednesday', 'times' => ['6:00 PM'], 'windows' => [['from' => null, 'until' => '2026-12-23']]];
+
+    expect(ServiceSchedule::nextOccurrence(weekly($line), manila('2026-12-23 19:00'))['live'])->toBeTrue()
+        ->and(ServiceSchedule::nextOccurrence(weekly($line), manila('2026-12-23 20:00')))->toBeNull();
+});
