@@ -215,3 +215,25 @@ it('shows a signed-in admin in site preview a Dashboard pill to their home inste
         ->and($xpath->evaluate("string($mobile/@href)"))->toBe(HomeRedirect::url($admin))
         ->and(trim($xpath->evaluate("string($mobile)")))->toBe('Dashboard');
 });
+
+it('sets the statement chapters on open ground', function () {
+    $xpath = immersiveXPath($this->get('/')->assertOk()->getContent());
+    $section = fn (string $id) => $xpath->query("//section[@id='{$id}']")->item(0);
+
+    foreach (['hearing', 'praise'] as $id) {
+        expect($section($id)->getAttribute('data-variant'))->toBe('open')
+            ->and($xpath->query("//section[@id='{$id}']//*[contains(@class, 'imm-panel')]")->length)->toBe(0);
+    }
+
+    foreach (['services', 'churches', 'join'] as $id) {
+        expect($section($id)->getAttribute('data-variant'))->toBe('panel');
+    }
+});
+
+it('never ships the gallery hidden: the reveal state is added by JavaScript only', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('imm-gal')
+        ->not->toContain('imm-await')
+        ->not->toContain('clip-path');
+});

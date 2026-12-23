@@ -39,7 +39,7 @@
     <x-immersive.church />
     <x-immersive.about :n="$n('about')" :services-per-week="$servicesPerWeek" :churches-count="$churches->count()" />
 
-    <x-immersive.chapter id="hearing" name="Hearing" shape="3" align="right" labelledby="hearing-title">
+    <x-immersive.chapter variant="open" id="hearing" name="Hearing" shape="3" align="right" labelledby="hearing-title">
         <span class="imm-k imm-mono">{{ $n('hearing') }} &middot; Faith comes from hearing</span>
         <div class="imm-cols imm-end"><div>
         <h2 id="hearing-title">So the message has to be <span class="imm-blue">heard</span>.</h2>
@@ -58,7 +58,7 @@
     <x-immersive.team :n="$n('team')" :members="$teamMembers" />
     <x-immersive.stories :n="$n('stories')" :stories="$memberStories" />
 
-    <x-immersive.chapter id="praise" name="His praise" shape="10" labelledby="praise-title">
+    <x-immersive.chapter variant="open" id="praise" name="His praise" shape="10" labelledby="praise-title">
         <span class="imm-k imm-mono">{{ $n('praise') }} &middot; Why we do it</span>
         <div class="imm-cols imm-end"><div>
         <h2 id="praise-title">God is good. <span class="imm-accent">Let it be heard.</span></h2>

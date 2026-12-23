@@ -1883,8 +1883,47 @@ html.imm-html.dark {
     justify-content: flex-start;
 }
 
+/* Open chapters (hearing, praise): no card. A soft-edged wash of the page colour keeps the words readable. */
+.imm-open {
+    overflow: clip; /* the blurred backing must not add sideways scroll */
+}
+
+.imm-open .imm-card {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(22px, 3.4vw, 44px);
+}
+
+.imm-open .imm-card::before {
+    content: '';
+    position: absolute;
+    inset: -20px -14px; /* wider than the text, so the soft edge falls outside the words */
+    z-index: -1;
+    background: color-mix(in srgb, var(--im-bg) 90%, transparent);
+    filter: blur(28px);
+}
+
+/* Gallery: frames wipe in once (classes added by resources/js/immersive/gallery-reveal.js only). */
+.imm-gal.imm-await > li {
+    clip-path: inset(0 0 100% 0);
+}
+
+.imm-gal.imm-wipe > li {
+    animation: imm-wipe var(--t-slow) var(--ease-out);
+}
+
+@keyframes imm-wipe {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
 /* Text guard: at 50% glass, bright particles can pass behind words, so text gets a soft halo of the page colour */
-.imm-panel :is(h2, h3, p, small, b, dt, dd, .imm-mono, .imm-ref, .imm-todo, a) {
+:is(.imm-panel, .imm-open .imm-card) :is(h2, h3, p, small, b, dt, dd, .imm-mono, .imm-ref, .imm-todo, a) {
     text-shadow: 0 0 12px var(--im-bg), 0 0 3px var(--im-bg);
 }
 
@@ -1893,12 +1932,12 @@ html.imm-html.dark {
 }
 
 /* inner boxes hold the small text, so they are more solid than the 50% card */
-html.dark .imm-panel {
+html.dark :is(.imm-panel, .imm-open .imm-card) {
     --im-muted: #a3abb9;
     --im-chip: rgba(11, 17, 32, 0.62);
 }
 
-html:not(.dark) .imm-panel {
+html:not(.dark) :is(.imm-panel, .imm-open .imm-card) {
     --im-muted: #4b5563;
     --im-chip: rgba(243, 245, 248, 0.7);
 }
@@ -1943,7 +1982,8 @@ html:not(.dark) .imm-panel {
         grid-row: auto;
     }
 
-    .imm-panel {
+    .imm-panel,
+    .imm-open .imm-card {
         padding: 22px;
     }
 }

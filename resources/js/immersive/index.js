@@ -5,6 +5,7 @@
  */
 
 import { initChurches } from './churches';
+import { revealGallery } from './gallery-reveal';
 
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -260,6 +261,7 @@ export function initImmersive(root) {
         () => initBar(root),
         () => initThemeSwitch(root),
         () => initReveal(chapters),
+        () => revealGallery(root.querySelector('.imm-gal')),
         () => initCounters(root),
         () => initMarquee(root),
         () => initChurches(root),

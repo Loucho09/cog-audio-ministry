@@ -24,6 +24,7 @@ import {
     Vector3,
     WebGLRenderer,
 } from 'three';
+import { seedPlacement } from './seed-placement';
 
 const SHAPES = 13;
 const CROSS_Y = 3.3, CROSS_S = 0.85; // crossbar height and cross size (owner-tuned)
@@ -220,7 +221,7 @@ function particleMaterial(uniforms) {
         blending: AdditiveBlending,
         vertexShader: `
             ${attrs} attribute vec4 col;
-            uniform float uT, uA, uB, uMix, uPx, uLight, uCS; uniform vec2 uMouse;
+            uniform float uT, uA, uB, uMix, uPx, uLight, uCS, uSeedOn; uniform vec2 uMouse; uniform vec3 uSeed;
             varying vec3 vC; varying float vA;
             void main(){
                 float seed = col.w;
@@ -258,6 +259,12 @@ function particleMaterial(uniforms) {
                 pos.z += sin(t * .9 + pos.x * .5) * .05 * w1;
                 vec4 mv = modelViewMatrix * vec4(pos, 1.);
                 gl_Position = projectionMatrix * mv;
+                // wide screens: the About seed (shape 2) shrinks into the margin beside the panel (uSeed: x, scale, alpha)
+                float seedW = w2 * uSeedOn;
+                vec4 sc = projectionMatrix * viewMatrix * vec4(0., .6, 0., 1.);
+                vec2 scn = sc.xy / sc.w;
+                vec2 moved = vec2(uSeed.x, scn.y) + (gl_Position.xy / gl_Position.w - scn) * uSeed.y;
+                gl_Position.xy = mix(gl_Position.xy, moved * gl_Position.w, seedW);
                 vec2 sp = gl_Position.xy / gl_Position.w;
                 float md = 0.; // no cursor push (owner: removed the 'black hole' around the cursor)
                 gl_PointSize = (1.4 + seed * 2.2) * (1. + md * 1.5 + isCap * w0 * .6 + isCross * .7) * uPx * (8. / -mv.z) * (1. + uLight * .25);
@@ -275,7 +282,7 @@ function particleMaterial(uniforms) {
                 float a = (.35 + seed * .65) * (.55 + w0 * .55 + w2 * .35 + w10 * .35 + w1 * .45 + isCap * w0 * .5) * mix(1., 1.8, uLight);
                 a *= mix(1., mix(.07, 1.2, lit), isMeter * w0);
                 a *= 1. + isCross * (.9 + .35 * sin(t * 1.4));
-                vA = a;
+                vA = a * mix(1., uSeed.z, seedW);
             }`,
         fragmentShader: `
             varying vec3 vC; varying float vA;
@@ -321,6 +328,8 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
         uLight: { value: 0 },
         uCS: { value: 1 },
         uMouse: { value: new Vector2(9, 9) },
+        uSeed: { value: new Vector3() },
+        uSeedOn: { value: 0 },
     };
     const mat = particleMaterial(uni);
     const points = new Points(geo, mat);
@@ -448,6 +457,13 @@ export async function startScene(canvas, { chapters, getProgress, reduce }) {
         camera.updateProjectionMatrix();
         applyCross();
         const wide = camera.aspect > 1.1;
+        const card = chapters.find((c) => c.dataset.shape === '2')?.querySelector('.imm-card');
+        uni.uSeedOn.value = wide && card ? 1 : 0;
+        if (card) {
+            // offset*, not getBoundingClientRect: the reveal transform must not count.
+            const seed = seedPlacement(window.innerWidth, window.innerHeight, card.offsetLeft + card.offsetWidth);
+            uni.uSeed.value.set(seed.x, seed.scale, seed.alpha);
+        }
         // Push the scene away from the text: left text -> scene right, and so on. Phones: scene above the text.
         keys.forEach((k, i) => {
             k.l.copy(k.lb);
