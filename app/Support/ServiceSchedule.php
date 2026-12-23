@@ -50,10 +50,11 @@ class ServiceSchedule
 
     /**
      * The weekly slot the hero should show: the one that is live now (start up to LIVE_MINUTES ago), else the next one,
-     * in Manila time. Slots with a malformed day or time are skipped. Null when nothing usable is scheduled.
+     * in Manila time. A paused service counts from its starts_on, an ended one not at all. Slots with a malformed day or time are skipped. Null when nothing usable is scheduled.
+     * 'label' is e.g. "SUN 9:00 AM"; 'date' ("Feb 3") is set only when it is a week or more away.
      *
-     * @param  iterable<int, array{day?: mixed, times?: mixed}>  $weekly  The 'weekly' lines from build().
-     * @return array{label: string, clock: string, live: bool, starts_at: CarbonImmutable}|null label is e.g. "SUN 9:00 AM".
+     * @param  iterable<int, array{day?: mixed, times?: mixed, windows?: mixed}>  $weekly  The 'weekly' lines from build().
+     * @return array{label: string, clock: string, live: bool, starts_at: CarbonImmutable, date: ?string}|null
      */
     public static function nextOccurrence(iterable $weekly, CarbonImmutable $now, int $liveMinutes = self::LIVE_MINUTES): ?array
     {
@@ -67,7 +68,7 @@ class ServiceSchedule
                 continue;
             }
 
-            foreach ($line['times'] as $time) {
+            foreach ($line['times'] as $i => $time) {
                 try {
                     $at = CarbonImmutable::createFromFormat('!g:i A', trim((string) $time), self::TIMEZONE);
                 } catch (\Throwable) {
@@ -84,12 +85,21 @@ class ServiceSchedule
                     $when = $when->addWeek();
                 }
 
+                $window = $line['windows'][$i] ?? null;
+                while (isset($window['from']) && $when->format('Y-m-d') < $window['from']) {
+                    $when = $when->addWeek();
+                }
+                if (isset($window['until']) && $when->format('Y-m-d') > $window['until']) {
+                    continue;
+                }
+
                 if ($best === null || $when->lessThan($best['starts_at'])) {
                     $best = [
                         'label' => strtoupper(substr(self::WEEKDAYS[$dow], 0, 3)).' '.$at->format('g:i A'),
                         'clock' => $at->format('g:i A'),
                         'live' => $when->lessThanOrEqualTo($now),
                         'starts_at' => $when,
+                        'date' => $when->greaterThanOrEqualTo($now->addWeek()) ? $when->format('M j') : null,
                     ];
                 }
             }
@@ -102,7 +112,7 @@ class ServiceSchedule
      * Weekly slots as plain data for the hero's client-side refresh: day 0-6 (Sunday = 0), 24h time, labels.
      *
      * @param  iterable<int, array{day?: mixed, times?: mixed}>  $weekly
-     * @return array<int, array{day: int, time: string, label: string, clock: string}>
+     * @return array<int, array{day: int, time: string, label: string, clock: string, from: ?string, until: ?string}>
      */
     public static function slots(iterable $weekly): array
     {
@@ -114,7 +124,7 @@ class ServiceSchedule
                 continue;
             }
 
-            foreach ($line['times'] as $time) {
+            foreach ($line['times'] as $i => $time) {
                 try {
                     $at = CarbonImmutable::createFromFormat('!g:i A', trim((string) $time), self::TIMEZONE);
                 } catch (\Throwable) {
@@ -126,6 +136,8 @@ class ServiceSchedule
                         'time' => $at->format('H:i'),
                         'label' => strtoupper(substr(self::WEEKDAYS[$dow], 0, 3)).' '.$at->format('g:i A'),
                         'clock' => $at->format('g:i A'),
+                        'from' => $line['windows'][$i]['from'] ?? null,
+                        'until' => $line['windows'][$i]['until'] ?? null,
                     ];
                 }
             }
@@ -151,7 +163,9 @@ class ServiceSchedule
      * Optional keys: 'note' (one note for the whole line) or, when services on a
      * line differ, 'notes' (list of ['time' => label, 'note' => text]).
      *
-     * @return Collection<int, array{day: string, name: string, times: array<int, string>, calendar_urls: array<int, string>, service_ids: array<int, int>, text: string, note?: string, notes?: array<int, array{time: string, note: string}>}>
+     * 'windows' holds each time's first and last date (Y-m-d or null).
+     *
+     * @return Collection<int, array{day: string, name: string, times: array<int, string>, windows: array<int, array{from: ?string, until: ?string}>, calendar_urls: array<int, string>, service_ids: array<int, int>, text: string, note?: string, notes?: array<int, array{time: string, note: string}>}>
      */
     private static function weekly(?Branch $branch, CarbonImmutable $today): Collection
     {
@@ -179,6 +193,7 @@ class ServiceSchedule
                     'day' => $day,
                     'name' => $service->name,
                     'times' => $times,
+                    'windows' => $items->map(fn (Service $s) => ['from' => $s->starts_on?->format('Y-m-d'), 'until' => $s->ends_on?->format('Y-m-d')])->values()->all(),
                     'calendar_urls' => $items->map(fn (Service $s) => route('services.calendar', $s))->values()->all(),
                     'service_ids' => $items->map(fn (Service $s) => $s->id)->values()->all(),
                     'text' => $day.': '.$service->name.', '.implode(', ', $times),

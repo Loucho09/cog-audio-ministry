@@ -45,15 +45,7 @@ class ServiceIcs
         $now = $now ?? CarbonImmutable::now(self::tz());
         $start = self::firstStart($service, $now) ?? $now;
         $end = $start->addMinutes(self::DURATION_MINUTES);
-        $branch = $service->branch;
-
-        $rrule = 'FREQ=WEEKLY;BYDAY='.self::BYDAY[$service->day_of_week];
-        if ($service->ends_on !== null) {
-            $until = CarbonImmutable::parse($service->ends_on->format('Y-m-d').' 23:59:59', self::tz())->utc();
-            $rrule .= ';UNTIL='.$until->format('Ymd\THis\Z');
-        }
-
-        $location = filled($branch?->address) ? $branch->address : $branch?->name;
+        $location = self::location($service);
         $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost';
 
         $lines = [
@@ -76,7 +68,7 @@ class ServiceIcs
             'DTSTAMP:'.$now->utc()->format('Ymd\THis\Z'),
             'DTSTART;TZID='.self::tz().':'.$start->format('Ymd\THis'),
             'DTEND;TZID='.self::tz().':'.$end->format('Ymd\THis'),
-            'RRULE:'.$rrule,
+            'RRULE:'.self::rrule($service),
             'SUMMARY:'.self::escape($service->name),
         ];
 
@@ -84,11 +76,49 @@ class ServiceIcs
             $lines[] = 'LOCATION:'.self::escape($location);
         }
 
-        $lines[] = 'DESCRIPTION:'.self::escape($service->name.($branch ? ' at '.$branch->name : ''));
+        $lines[] = 'DESCRIPTION:'.self::escape(self::description($service));
         $lines[] = 'END:VEVENT';
         $lines[] = 'END:VCALENDAR';
 
         return implode("\r\n", array_map(self::fold(...), $lines))."\r\n";
+    }
+
+    /** The same weekly event as build(), as a filled-in "new event" page in Google Calendar. */
+    public static function googleUrl(Service $service, ?CarbonImmutable $now = null): string
+    {
+        $now = $now ?? CarbonImmutable::now(self::tz());
+        $start = self::firstStart($service, $now) ?? $now;
+
+        return 'https://calendar.google.com/calendar/render?'.http_build_query([
+            'action' => 'TEMPLATE',
+            'text' => $service->name,
+            'dates' => $start->format('Ymd\THis').'/'.$start->addMinutes(self::DURATION_MINUTES)->format('Ymd\THis'),
+            'ctz' => self::tz(),
+            'recur' => 'RRULE:'.self::rrule($service),
+            'location' => self::location($service),
+            'details' => self::description($service),
+        ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    private static function rrule(Service $service): string
+    {
+        $rrule = 'FREQ=WEEKLY;BYDAY='.self::BYDAY[$service->day_of_week];
+        if ($service->ends_on !== null) {
+            $until = CarbonImmutable::parse($service->ends_on->format('Y-m-d').' 23:59:59', self::tz())->utc();
+            $rrule .= ';UNTIL='.$until->format('Ymd\THis\Z');
+        }
+
+        return $rrule;
+    }
+
+    private static function location(Service $service): ?string
+    {
+        return filled($service->branch?->address) ? $service->branch->address : $service->branch?->name;
+    }
+
+    private static function description(Service $service): string
+    {
+        return $service->name.($service->branch ? ' at '.$service->branch->name : '');
     }
 
     /** First occurrence on/after max(today, starts_on), in Manila time; null if past ends_on. */

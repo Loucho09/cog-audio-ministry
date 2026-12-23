@@ -36,3 +36,8 @@ Notes / decisions: [[service-date-window]], [[homepage-sections]]
 - Weekly list filters with `ServiceIcs::available` (same rule as the .ics link). A service whose last weekday before `ends_on` has passed is dropped, so no calendar link 404s.
 - "Last service <date>" shows the final matching weekday on or before `ends_on`, not `ends_on` itself.
 - Covered by 3 tests in `tests/Feature/ServiceScheduleTest.php`. Reviewer: no must-fix issues.
+
+## Update 2026-12-23: calendar button and paused services
+- `services.calendar` on Android redirects to Google Calendar with the event filled in (`ServiceIcs::googleUrl`): Android browsers only download an `.ics`. Everyone else still gets the `.ics`, now `inline` so Safari on iPhone can open it directly. Detected by User-Agent on the server, so every link got it without view changes.
+- The hero line and the Next service card skip a paused service (`starts_on`) and an ended one (`ends_on`), on the server (`ServiceSchedule::nextOccurrence`) and in `next-service.js`. If the next service is a week or more away, both show its date (e.g. "Wednesday, Feb 3").
+- TODO: owner check on a real Android phone (Brave) and an iPhone.

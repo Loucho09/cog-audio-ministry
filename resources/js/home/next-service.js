@@ -5,45 +5,62 @@ const ZONE = 'Asia/Manila';
 const DEFAULT_LIVE_MINUTES = 90;
 const REFRESH_MS = 60000;
 const WEEK_MINUTES = 7 * 24 * 60;
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone: ZONE,
-    weekday: 'short',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
 });
 
-function manilaNow() {
-    const parts = Object.fromEntries(formatter.formatToParts(new Date()).map((p) => [p.type, p.value]));
+// Manila wall-clock time in minutes since 1970-01-01, so a date like "2027-02-03" compares directly.
+const minutesOf = (date) => Date.parse(date) / 60000;
 
-    const day = DAYS.indexOf(parts.weekday);
-    // An unexpected weekday label (a locale quirk): no answer, so callers leave the page as the server rendered it.
-    return day === -1 ? null : day * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
+export function manilaNow(at = new Date()) {
+    const p = Object.fromEntries(formatter.formatToParts(at).map((part) => [part.type, Number(part.value)]));
+
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) / 60000;
+}
+
+const weekdayOf = (now) => new Date(now * 60000).getUTCDay();
+
+// The live or next start of a weekly slot. A paused service (from) starts later; an ended one (until) gives null.
+export function nextStart({ day, time, from, until }, now, liveMinutes) {
+    const [h, m] = time.split(':').map(Number);
+    const midnight = now - (now % 1440);
+    let start = midnight + (Number(day) - weekdayOf(now) - 7) * 1440 + h * 60 + m;
+
+    while (start + liveMinutes <= now || (from && start < minutesOf(from))) start += WEEK_MINUTES;
+
+    return until && start >= minutesOf(until) + 1440 ? null : start;
+}
+
+// "Feb 3" when the start is a week or more away, so a paused service never looks like this week's.
+export function farDate(start, now) {
+    if (start - now < WEEK_MINUTES) return '';
+    return new Date(start * 60000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
 }
 
 function update(slots, liveMinutes, card) {
     const now = manilaNow();
-    if (now === null) return;
-    const today = Math.floor(now / 1440);
     let best = null;
 
     slots.forEach((slot) => {
-        const [h, m] = slot.dataset.time.split(':').map(Number);
-        const day = Number(slot.dataset.day);
-        const start = day * 1440 + h * 60 + m;
-        const sinceStart = (now - start + WEEK_MINUTES) % WEEK_MINUTES;
-        const live = sinceStart < liveMinutes;
-        const untilStart = (start - now + WEEK_MINUTES) % WEEK_MINUTES;
-        const distance = live ? -1 : untilStart;
-        // Earlier today and already over: marked past (dimmed) until the day ends.
-        const past = !live && day === today && now >= start + liveMinutes;
+        const { day, time, from } = slot.dataset;
+        const start = nextStart(slot.dataset, now, liveMinutes);
+        const live = start !== null && start <= now;
+        // Earlier today and already over: marked past (dimmed) until the day ends. Paused services were not held.
+        const [h, m] = time.split(':').map(Number);
+        const over = now % 1440 >= h * 60 + m + liveMinutes;
+        const past = Number(day) === weekdayOf(now) && over && !(from && now < minutesOf(from));
 
         slot.removeAttribute('data-state');
         slot.dataset.past = past ? 'true' : 'false';
-        if (best === null || distance < best.distance) {
-            best = { slot, distance, live };
+        if (start !== null && (best === null || start < best.start)) {
+            best = { slot, start, live, date: farDate(start, now) };
         }
     });
 
@@ -75,7 +92,7 @@ function updateCard(card, best) {
     card.dataset.state = best.live ? 'live' : 'next';
     set('[data-nc-badge]', best.live ? 'Live now' : 'Next service');
     set('[data-nc-time]', dataset.clock);
-    set('[data-nc-day]', dataset.dayName);
+    set('[data-nc-day]', best.date ? `${dataset.dayName}, ${best.date}` : dataset.dayName);
     set('[data-nc-name]', dataset.name);
 
     const ics = card.querySelector('[data-nc-ics]');
@@ -95,15 +112,13 @@ function updateHero(hero, liveMinutes) {
     }
 
     const now = manilaNow();
-    if (now === null) return;
     let best = null;
 
     slots.forEach((slot) => {
-        const [h, m] = slot.time.split(':').map(Number);
-        const start = slot.day * 1440 + h * 60 + m;
-        const live = (now - start + WEEK_MINUTES) % WEEK_MINUTES < liveMinutes;
-        const distance = live ? -1 : (start - now + WEEK_MINUTES) % WEEK_MINUTES;
-        if (best === null || distance < best.distance) best = { slot, distance, live };
+        const start = nextStart(slot, now, liveMinutes);
+        if (start !== null && (best === null || start < best.start)) {
+            best = { slot, start, live: start <= now, date: farDate(start, now) };
+        }
     });
 
     if (!best) return;
@@ -114,7 +129,7 @@ function updateHero(hero, liveMinutes) {
     hero.querySelector('[data-hero-next-dot]')?.setAttribute('data-state', state);
     hero.querySelector('[data-hero-next-text]').textContent = best.live
         ? `LIVE NOW · ${best.slot.clock} SERVICE${url ? ' · WATCH →' : ''}`
-        : `NEXT · ${best.slot.label}`;
+        : `NEXT · ${best.slot.label}${best.date ? ` · ${best.date}` : ''}`;
 
     if (best.live && url) {
         hero.setAttribute('href', url);

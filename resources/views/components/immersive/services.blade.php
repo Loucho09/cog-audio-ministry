@@ -25,6 +25,7 @@
                 'time24' => \Carbon\CarbonImmutable::parse($time)->format('H:i'),
                 'name' => $line['name'],
                 'url' => $line['calendar_urls'][$i] ?? null,
+                'window' => $line['windows'][$i] ?? [],
                 'note' => collect($line['notes'] ?? [])->firstWhere('time', $time)['note'] ?? null,
             ])->values(),
         ];
@@ -39,7 +40,7 @@
         : null;
     $isLive = (bool) ($nextOccurrence['live'] ?? false);
 
-    $slotAttrs = fn (array $s) => 'data-day="'.$s['dow'].'" data-time="'.$s['time24'].'" data-name="'.e($s['name']).'" data-day-name="'.e($s['day']).'" data-clock="'.e($s['time']).'" data-ics="'.e((string) $s['url']).'"';
+    $slotAttrs = fn (array $s) => 'data-day="'.$s['dow'].'" data-time="'.$s['time24'].'" data-name="'.e($s['name']).'" data-day-name="'.e($s['day']).'" data-clock="'.e($s['time']).'" data-ics="'.e((string) $s['url']).'" data-from="'.e($s['window']['from'] ?? '').'" data-until="'.e($s['window']['until'] ?? '').'"';
 @endphp
 
 <x-immersive.chapter id="services" name="Services" shape="5" align="right" :wide="true" labelledby="services-title" data-live-minutes="{{ \App\Support\ServiceSchedule::LIVE_MINUTES }}">
@@ -54,7 +55,7 @@
                 <article class="imm-next" data-next-card data-state="{{ $isLive ? 'live' : 'next' }}" data-watch-url="{{ $watchUrl }}" aria-labelledby="next-card-title">
                     <span class="imm-live imm-mono"><span class="imm-dot" aria-hidden="true"></span><span id="next-card-title" data-nc-badge>{{ $isLive ? 'Live now' : 'Next service' }}</span></span>
                     <b data-nc-time>{{ $nextSlot['time'] }}</b>
-                    <p><span data-nc-day>{{ $nextSlot['day'] }}</span> &middot; <span data-nc-name>{{ $nextSlot['name'] }}</span></p>
+                    <p><span data-nc-day>{{ $nextSlot['day'] }}{{ $nextOccurrence['date'] ? ', '.$nextOccurrence['date'] : '' }}</span> &middot; <span data-nc-name>{{ $nextSlot['name'] }}</span></p>
                     <p class="imm-mono" style="font-size: 11px">Manila time{{ $branch ? ' · '.$branch->name : '' }}</p>
                     <div>
                         <a data-nc-watch href="{{ $watchUrl }}" target="_blank" rel="noopener noreferrer" class="imm-mono" @if (! $isLive || ! $watchUrl) hidden @endif>Watch live &rarr;<span class="sr-only"> (opens in a new tab)</span></a>
