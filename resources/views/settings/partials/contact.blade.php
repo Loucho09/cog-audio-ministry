@@ -9,7 +9,7 @@
     @if (in_array($phoneStatus, ['saved', 'cleared'], true))
         <x-account-flash class="ac-flash-in">{{ __('settings.contact.'.$phoneStatus) }}</x-account-flash>
     @endif
-    <x-edit-row :label="__('settings.contact.heading')" :open="$errors->getBag('phone')->any()">
+    <x-edit-row :label="__('settings.contact.heading')" :open="$errors->getBag('phone')->any()" hash="contact" :saved="filled($phoneStatus)">
         <x-slot:value><span data-phone-current>{{ $hasPhone ? \App\Support\PhilippinePhone::format($user->phone) : __('settings.contact.none') }}</span></x-slot:value>
         <p class="ov-note">{{ __('settings.contact.intro') }}</p>
         <form method="POST" action="{{ route('settings.phone.update') }}" class="ac-form" data-submit-guard>

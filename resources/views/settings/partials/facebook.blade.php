@@ -9,7 +9,7 @@
     @if (in_array($facebookStatus, ['saved', 'cleared'], true))
         <x-account-flash class="ac-flash-in">{{ __('settings.facebook.'.$facebookStatus) }}</x-account-flash>
     @endif
-    <x-edit-row :label="__('settings.facebook.heading')" :open="$errors->getBag('facebook')->any()">
+    <x-edit-row :label="__('settings.facebook.heading')" :open="$errors->getBag('facebook')->any()" hash="facebook" :saved="filled($facebookStatus)">
         <x-slot:value><span data-facebook-current>{{ $hasFacebook ? preg_replace('~^https://(www\.)?~', '', $user->facebook_url) : __('settings.facebook.none') }}</span></x-slot:value>
         <p class="ov-note">{{ __('settings.facebook.intro') }}</p>
         @if ($hasFacebook && str_starts_with($user->facebook_url, 'https://'))

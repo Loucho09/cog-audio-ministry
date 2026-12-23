@@ -9,7 +9,6 @@ return [
     'invite' => ['title' => 'Invite a friend', 'lead' => 'Share your own join link with someone who would like to serve.'],
     'branch' => ['title' => 'My branch', 'lead' => 'Your branch and how to reach it.'],
     'me' => ['title' => 'Me', 'lead' => 'Your profile and every other page for members.'],
-    'kicker' => 'Member',
     'menu' => 'Member pages',
     'announcements_link' => 'Announcements',
     'invite_link' => 'Invite a friend',

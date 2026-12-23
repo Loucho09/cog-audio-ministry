@@ -207,3 +207,14 @@ test('profile uses plain words instead of the starter-kit copy', function () {
         ->assertDontSee('resources and data')
         ->assertDontSee('assignments, swaps');
 });
+
+test('a link to one part of the profile opens its form, but not right after saving it', function () {
+    $user = User::factory()->create();
+    $opens = fn (string $hash) => "location.hash === '#{$hash}'";
+
+    $this->actingAs($user)->get(route('profile.edit'))
+        ->assertSee($opens('photo'), false)->assertSee($opens('contact'), false)->assertSee($opens('facebook'), false);
+
+    $this->withSession(['status' => 'photo-updated', 'phone_status' => 'saved', 'facebook_status' => 'saved'])->get(route('profile.edit'))
+        ->assertDontSee($opens('photo'), false)->assertDontSee($opens('contact'), false)->assertDontSee($opens('facebook'), false);
+});

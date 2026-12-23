@@ -86,7 +86,7 @@
             </dl>
 
             {{-- Own photo: jpg, png or webp. It is cut to a small square. --}}
-            <x-edit-row id="photo" class="ac-edit-plain" :label="__('terms.profile_page.photo')" :action="$photoUrl ? __('terms.profile_page.photo_change') : __('terms.profile_page.photo_add')" :open="$errors->photo->any()">
+            <x-edit-row id="photo" hash="photo" :saved="in_array(session('status'), ['photo-updated', 'photo-removed'], true)" class="ac-edit-plain" :label="__('terms.profile_page.photo')" :action="$photoUrl ? __('terms.profile_page.photo_change') : __('terms.profile_page.photo_add')" :open="$errors->photo->any()">
                 <form method="POST" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data" class="ac-form" data-submit-guard data-profile-photo-form>
                     @csrf
                     <x-account-field id="photo-file" name="photo" type="file" :label="$photoUrl ? __('terms.profile_page.photo_change') : __('terms.profile_page.photo_add')"
