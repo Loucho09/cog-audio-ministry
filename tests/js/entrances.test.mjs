@@ -74,6 +74,24 @@ test('reduced motion or no IntersectionObserver: nothing is observed or hidden',
     }
 });
 
+test('the app page-entrance attribute [data-enter] is left alone, and no section means no observer', () => {
+    const [app, own] = [fakeElement(), fakeElement()];
+    const win = fakeWindow();
+    const bySelector = { '[data-enter]': [app], '[data-imm-enter]': [own] };
+    initEntrances({ querySelectorAll: (s) => bySelector[s] ?? [] }, win);
+    assert.deepEqual(win.observed, [own]);
+
+    let built = 0;
+    const idle = fakeWindow();
+    idle.IntersectionObserver = class {
+        constructor() {
+            built++;
+        }
+    };
+    initEntrances(docWith(), idle);
+    assert.equal(built, 0);
+});
+
 test('the login header turns solid only once the page is scrolled', () => {
     const bar = fakeElement();
     const win = fakeWindow();

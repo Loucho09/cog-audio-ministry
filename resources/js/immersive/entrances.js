@@ -1,10 +1,11 @@
 /**
- * One entrance per [data-enter] section on the inner public pages (styles: "Inner page entrances" in immersive.css).
+ * One entrance per [data-imm-enter] section on the inner public pages ([data-enter] is the app's own, app-motion.css) (styles: "Inner page entrances" in immersive.css).
  * The hidden start state comes from the observer's own first report, and only for a section still below the screen:
  * no JS, reduced motion, no IntersectionObserver or an observer that never fires leave everything visible.
  */
 export function initEntrances(doc = document, win = window) {
-    if (!win.IntersectionObserver || win.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sections = doc.querySelectorAll('[data-imm-enter]');
+    if (!sections.length || !win.IntersectionObserver || win.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const io = new win.IntersectionObserver((entries) => {
         entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
@@ -17,7 +18,7 @@ export function initEntrances(doc = document, win = window) {
         });
     });
 
-    doc.querySelectorAll('[data-enter]').forEach((section) => io.observe(section));
+    sections.forEach((section) => io.observe(section));
 }
 
 /** The login header has no ground at the top of the page; it turns solid once content scrolls under it. */

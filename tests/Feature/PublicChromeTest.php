@@ -89,6 +89,8 @@ it('marks the inner page sections that enter once', function () {
     Branch::factory()->create(['slug' => 'test-church']);
 
     foreach (['/serve', '/churches', '/churches/test-church'] as $path) {
-        $this->get($path)->assertSee('data-enter', false);
+        // Its own attribute: [data-enter] belongs to the app's page entrance (app-motion.css).
+        $html = $this->get($path)->assertSee('data-imm-enter', false)->getContent();
+        expect($html)->not->toMatch('/\sdata-enter[\s=>]/');
     }
 });

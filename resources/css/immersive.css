@@ -3734,11 +3734,11 @@ form[data-login-done] .imm-login-done span {
 
 /* ---------- Inner page entrances (classes added by resources/js/immersive/entrances.js only) ---------- */
 @media screen and (prefers-reduced-motion: no-preference) {
-    .imm-await {
+    [data-imm-enter].imm-await {
         opacity: 0;
     }
 
-    .imm-in {
+    [data-imm-enter].imm-in {
         animation: imm-rise var(--t-slow) var(--ease-out) backwards;
     }
 }

@@ -49,7 +49,7 @@
         @endif
 
         @if ($hasWhere || $services->isNotEmpty())
-            <div @class(['imm-church-split', 'imm-church-split-two' => $hasWhere && $services->isNotEmpty()]) data-enter>
+            <div @class(['imm-church-split', 'imm-church-split-two' => $hasWhere && $services->isNotEmpty()]) data-imm-enter>
                 @if ($hasWhere)
                     <section class="imm-church-where" aria-labelledby="church-where">
                         <h2 id="church-where">Where we are</h2>
@@ -85,7 +85,7 @@
             </div>
         @endif
 
-        <section class="imm-church-block" aria-labelledby="church-join" data-enter>
+        <section class="imm-church-block" aria-labelledby="church-join" data-imm-enter>
             <h2 id="church-join">Serve with the audio team at {{ $church->name }}</h2>
             <p>Sound, stage, and livestream. No experience needed. Pick what interests you and we will teach you the rest.</p>
             <div class="imm-church-actions">
@@ -95,7 +95,7 @@
         </section>
 
         @if ($others->isNotEmpty())
-            <nav class="imm-church-block imm-church-text" aria-labelledby="church-others" data-enter>
+            <nav class="imm-church-block imm-church-text" aria-labelledby="church-others" data-imm-enter>
                 <h2 id="church-others">Our other churches</h2>
                 <ul class="imm-church-others" role="list">
                     @foreach ($others as $other)

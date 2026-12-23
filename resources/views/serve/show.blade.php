@@ -18,7 +18,7 @@
         <ol class="imm-serve" role="list">
             @foreach ($roles as $key => $role)
                 @php($applyUrl = route('join.create', ['role' => $key]))
-                <li id="role-{{ $key }}" data-serve-role="{{ $key }}" data-enter>
+                <li id="role-{{ $key }}" data-serve-role="{{ $key }}" data-imm-enter>
                     <span class="imm-mono" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
                     <div>
                         <h2 id="title-{{ $key }}">{{ $role['title'] }}</h2>
