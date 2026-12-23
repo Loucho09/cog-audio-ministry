@@ -97,15 +97,6 @@ test('login shows the throttle message as an alert with a countdown, not under t
     $this->assertGuest();
 });
 
-test('other auth pages keep the plain layout', function () {
-    $this->actingAs(User::factory()->create())
-        ->get(route('password.confirm'))
-        ->assertOk()
-        ->assertDontSee('imm-html', false)
-        ->assertDontSee('data-imm-dust', false)
-        ->assertSee('Back to homepage');
-});
-
 it('gives the login password field its motion line, and the failed-login slide only after a wrong password', function () {
     $this->get('/login')->assertOk()
         ->assertSee('data-pw-motion', false)

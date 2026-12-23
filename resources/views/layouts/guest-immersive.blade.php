@@ -1,4 +1,4 @@
-{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by the login, forgot password, reset password and "Get the app" pages.
+{{-- Immersive variant of layouts/guest (<x-guest-layout immersive>), used by every guest page (login, password, account security, certificate check and "Get the app").
      Same look as the homepage (components/immersive/layout, resources/css/immersive.css): platinum light mode (Clean Minimalist Light), navy
      dark mode, blue dust and a soft cross of light (resources/js/immersive/login-dust.js, a small 2D canvas loaded after
      first paint), a frosted panel for the page content. The exception is recorded in brain/Decisions/homepage-immersive-3d.md.

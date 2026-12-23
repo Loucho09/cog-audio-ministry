@@ -2,32 +2,32 @@
 
 use App\Models\User;
 
-// V14 S4e (brain/Decisions/app-redesign-v14-mix.md): confirm password and verify email in the guest auth card with app pills.
+// Confirm password and verify email in the immersive guest panel with pill buttons.
 
-test('confirm password renders the auth card with a pill button and show/hide password', function () {
+test('confirm password renders the panel with a pill button and show/hide password', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)->get('/confirm-password')->assertOk()
-        ->assertSee('rounded-console border border-text/15 bg-surface', false)
+        ->assertSee('imm-login-panel', false)
         ->assertSee('action="'.route('password.confirm').'"', false)
-        ->assertSee('rounded-full', false)
+        ->assertSee('imm-login-submit', false)
         ->assertSee('aria-controls="password"', false)
         ->assertSee('name="password"', false)
         ->assertSee('name="_token"', false)
         ->assertSee('Confirm');
 });
 
-test('verify email renders the auth card with resend and log out pills', function () {
+test('verify email renders the panel with resend and log out pills', function () {
     $user = User::factory()->unverified()->create();
 
     $response = $this->actingAs($user)->get('/verify-email')->assertOk()
-        ->assertSee('rounded-console border border-text/15 bg-surface', false)
+        ->assertSee('imm-login-panel', false)
         ->assertSee('action="'.route('verification.send').'"', false)
         ->assertSee('action="'.route('logout').'"', false)
         ->assertSee('Resend Verification Email')
         ->assertSee('Log Out');
 
-    expect(substr_count($response->getContent(), 'rounded-full'))->toBeGreaterThanOrEqual(2)
+    expect($response->getContent())->toContain('imm-login-submit')
         ->and(substr_count($response->getContent(), 'name="_token"'))->toBeGreaterThanOrEqual(2);
 });
 

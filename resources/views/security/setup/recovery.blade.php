@@ -1,45 +1,71 @@
-<x-guest-layout :title="__('security.setup.title')">
-    @include('security.partials.steps', ['current' => 2])
+<x-guest-layout :title="__('security.setup.title')" :immersive="true">
+    <h1 id="page-title" class="imm-login-h1">{{ __('security.setup.title') }}</h1>
 
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <div class="mt-6">
+        @include('security.partials.steps', ['current' => 2])
+    </div>
 
-    <h2 class="t-h2 text-text">{{ __('security.recovery.heading') }}</h2>
-    <p class="mt-2 text-sm text-body">{{ __('security.recovery.intro') }}</p>
-    @if ($user->isAdminRole())
-        <p class="mt-2 text-sm text-body">{{ __('security.recovery.admin_note') }}</p>
+    @if (session('status'))
+        <div role="status" class="imm-login-alert mb-5">{{ session('status') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('security.setup.recovery') }}" class="mt-6 space-y-5" data-submit-guard>
+    <h2 class="imm-login-h2">{{ __('security.recovery.heading') }}</h2>
+    <p class="imm-login-lead">{{ __('security.recovery.intro') }}</p>
+    @if ($user->isAdminRole())
+        <p class="imm-login-lead">{{ __('security.recovery.admin_note') }}</p>
+    @endif
+
+    <form method="POST" action="{{ route('security.setup.recovery') }}" class="imm-login-form" data-submit-guard>
         @csrf
         <div>
-            <x-input-label for="recovery_email" :value="__('security.recovery.label')" />
-            <x-text-input id="recovery_email" name="recovery_email" type="email" inputmode="email" autocomplete="email"
-                :value="old('recovery_email', $user->pending_recovery_email)" required autofocus maxlength="255" aria-describedby="recovery-hint" />
-            <p id="recovery-hint" class="mt-1 text-sm text-body">{{ __('security.recovery.hint') }}</p>
-            <x-input-error :messages="$errors->get('recovery_email')" class="mt-2" aria-live="polite" />
+            <label for="recovery_email" class="imm-login-label">{{ __('security.recovery.label') }}</label>
+            <input
+                id="recovery_email" class="imm-login-input" name="recovery_email" type="email" inputmode="email" autocomplete="email"
+                value="{{ old('recovery_email', $user->pending_recovery_email) }}" required autofocus maxlength="255"
+                @error('recovery_email') aria-invalid="true" aria-describedby="recovery-hint recovery_email-error" @else aria-describedby="recovery-hint" @enderror
+            >
+            <p id="recovery-hint" class="imm-login-hint">{{ __('security.recovery.hint') }}</p>
+            @if ($errors->has('recovery_email'))
+                <ul id="recovery_email-error" class="imm-login-error" aria-live="polite">
+                    @foreach ($errors->get('recovery_email') as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
         @if ($needsPassword)
             <div>
-                <x-input-label for="current_password" :value="__('security.recovery.current_password')" />
-                <x-text-input id="current_password" name="current_password" type="password" autocomplete="current-password" required aria-describedby="current-password-hint" />
-                <p id="current-password-hint" class="mt-1 text-sm text-body">{{ __('security.recovery.current_password_hint') }}</p>
-                <x-input-error :messages="$errors->get('current_password')" class="mt-2" aria-live="polite" />
+                <label for="current_password" class="imm-login-label">{{ __('security.recovery.current_password') }}</label>
+                <input
+                    id="current_password" class="imm-login-input" name="current_password" type="password" autocomplete="current-password" required
+                    @error('current_password') aria-invalid="true" aria-describedby="current-password-hint current_password-error" @else aria-describedby="current-password-hint" @enderror
+                >
+                <p id="current-password-hint" class="imm-login-hint">{{ __('security.recovery.current_password_hint') }}</p>
+                @if ($errors->has('current_password'))
+                    <ul id="current_password-error" class="imm-login-error" aria-live="polite">
+                        @foreach ($errors->get('current_password') as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         @endif
 
-        <div data-sticky-save class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse items-stretch gap-3 border-t border-border bg-surface px-6 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:border-0 sm:p-0 sm:pt-2">
+        <div data-sticky-save class="imm-login-sticky">
             @include('security.partials.logout')
-            <x-button look="app" type="submit" class="w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto">
-                <x-loading-label :loading-text="__('security.setup.sending')">{{ __('security.recovery.send') }}</x-loading-label>
-            </x-button>
+            <button type="submit" class="imm-login-submit group">
+                <x-loading-label :loading-text="__('security.setup.sending')">
+                    <span class="imm-login-submit-label">{{ __('security.recovery.send') }}</span>
+                </x-loading-label>
+            </button>
         </div>
     </form>
 
     @if ($canSkip)
         <form method="POST" action="{{ route('security.setup.skip') }}" class="mt-4 text-center" data-submit-guard>
             @csrf
-            <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm text-text/70 underline hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="submit" class="imm-login-link justify-center">
                 {{ __('security.recovery.skip') }}
             </button>
         </form>

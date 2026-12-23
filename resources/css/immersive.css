@@ -2372,6 +2372,84 @@ html.dark .imm-login {
     font-size: var(--fs-sm);
 }
 
+/* Step heading under the panel's h1 (secure-account steps, certificate not found). Scoped under .imm so it beats `.imm h2`. */
+.imm .imm-login-h2 {
+    margin-top: 24px;
+    font-size: var(--fs-xl);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+/* A link styled as the main button (beats `.imm a`). */
+.imm a.imm-login-submit {
+    margin-top: 0;
+    color: var(--im-btn-ink);
+    text-decoration: none;
+}
+
+/* Resend while its countdown runs: waiting is not loading. */
+.imm-login-submit.imm-login-submit-wait:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Save row: sticks to the bottom of the screen on phones, inside the form so the keyboard never hides it. */
+.imm-login-sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+    margin-inline: -22px;
+    padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--im-line);
+    background: var(--im-bg);
+}
+
+@media (min-width: 640px) {
+    .imm-login-sticky {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        margin-inline: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .imm-login-sticky .imm-login-submit {
+        width: auto;
+    }
+}
+
+/* Certificate check: status badge and the printed fields. */
+.imm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--im-accent);
+    border-radius: var(--r-pill);
+    color: var(--im-accent-text);
+}
+
+.imm-badge-bad {
+    border-color: var(--im-live);
+    color: var(--im-live);
+}
+
+.imm-facts {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.imm-facts dt {
+    color: var(--im-muted);
+}
+
 /* Alerts: session status (blue) and throttle (red, same as the homepage LIVE red) */
 .imm-login-alert {
     display: flex;
