@@ -480,3 +480,17 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Create the month's services automatically (today one button a month).
 - Rotation or turns between regulars (owner chose no turns for now).
 - Test-order problem (seen once, 2026-12-11): `tests/Feature/Mail/ConsoleMailTest.php:32` failed when `QaFull/CrossBranchTest` ("forging ?branch= on the overview") ran before it. Passes alone and in the normal order.
+
+## Parked from site unify and polish v1 (2026-12-23)
+See [[site-unify-polish]].
+- OWNER: update CLAUDE.md brand section; the immersive look now covers every public page and plain-card guest page ([[public-site-immersive-look]]); it still says "/ AND /login ONLY".
+- OWNER decision: pre-existing bug, Log out does nothing on the forced password and recovery setup steps (logout form nested inside the step form in `security/setup/password.blade.php` and `recovery.blade.php`; fix = move the include below `</form>`).
+- v2: member area, roster and `/admin` adopt the shared tokens; Training locked-lesson grouping.
+- v2 cleanup: one panel class, one section-heading class, one action-row class (duplicated CSS across serve/churches/join); token-multiple durations (`calc(var(--t-slow) * N)`) to named exceptions.
+- Delete candidates (ask owner): `x-site.navbar`, `x-site.footer`, `auth/change-password` view, plain-card branch of `layouts/guest`.
+- `tests/e2e/join_modal.py` and `auth_redirect.py` still drive the removed `#mobile-menu`.
+- Signed-in members no longer get Profile/Log out in the public header (only Dashboard); owner to confirm (ruling R7).
+- No map on church pages (R11); orange draft notice on legal pages; `ChurchPages::description` promises service times even when none; page-head kicker repeats the ministry name.
+- Member `/dashboard`: `.mh-you-yes` contrast 4.07:1 (pre-existing) and label-content-name-mismatch.
+- Homepage About 3D shape shrinks to a dot at 1440; shader matrix tidy in `scene.js`.
+- /join before the page script loads: "Step  of 3" (empty step number; fix `<span x-text="step">1</span>`), Continue enabled, and an empty card after a failed post.

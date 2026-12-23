@@ -141,6 +141,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[app-routes-skip-password-gate]]: `/app/*` phone routes skip the "secure your account" gate; pairing is gated on the website and any password change unpairs every phone (2026-12-17)
 
 ## Features
+- [[site-unify-polish]]: one immersive look and shared style values across public and guest pages (v1 done 2026-12-23 on `claude/confident-ritchie-iqryvk`, not merged; owner check pending; tasks in [[site-unify-polish-tasks]])
 - [[virtual-basic-training]]: member basic training (Phase 6 add-on, v1 in progress 2026-12-21, uncommitted on `feature/virtual-basic-training`; tasks in [[virtual-basic-training-tasks]])
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
 - [[service-spots]]: set default spots per service on the week board, with "same spots for others" and Undo (Phase 7 post-launch, built 2026-12-11 on `feature/service-spots`, committed, owner merges; tasks in [[service-spots-tasks]])

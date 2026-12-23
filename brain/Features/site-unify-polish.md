@@ -1,5 +1,5 @@
 # Site unify and polish
-Status: planned (design awaiting owner approval)
+Status: done (v1), 2026-12-23, branch claude/confident-ritchie-iqryvk, not merged
 Phase: 7 follow-up (post-launch UX)
 Goal: make the whole site feel like one carefully designed product. v1 brings every public page into the homepage's look and polishes it; v2 polishes the member area and `/admin` on the same shared style values.
 Users: visitor (v1), member, branch-admin, super-admin (v2)
@@ -9,6 +9,22 @@ Permissions: none changed. No routes, policies, validation or business logic cha
 Out of scope: new features, new content, new packages, Filament internals, emails, the Android app, the phone app shell behaviour (kept as is).
 Tasks: [[site-unify-polish-tasks]] (written after this design is approved)
 Notes / decisions: [[public-site-immersive-look]] (new decision, recorded on approval), [[homepage-immersive-3d]], [[clean-platinum-theme]], [[login-immersive-exception]]
+
+## v1 result
+Shipped:
+- Shared tokens (`tokens.css`); one header and footer; `page-head`
+- `/serve` editorial list; churches with featured main church; join form and thanks page
+- Legal reading layout with "On this page"; calmer standalone error pages
+- Nine guest pages on the immersive look
+- Homepage: open chapters, gallery reveal, About shape kept clear of the figures
+- Inner-page entrances, view-transition names, press and focus states
+
+Audit (HEAD 522f6f3, before the final fix wave):
+- Sweep clean on all public and guest pages, 360-1440, light and dark (axe at 390 and 1440 only). It missed a text glow on the `/join/thanks` button, sent to the fix wave.
+- Lighthouse mobile perf medians: `/serve` 100, `/churches` 100, `/privacy` 100, `/join` 81 (CLS on font load, pre-existing).
+- Final fix wave (commit e868189, 2026-12-23): /join layout shift fixed (CLS 0.405 → 0; the cause was the join card hidden until Alpine ran, not the font); Lighthouse mobile /join 100 and 100. Also: no text glow on the /join/thanks button, blue focus ring there, "Link copied" announced to screen readers, "Members area" label hidden on /verify/{code}, dead font preload removed from error pages. Small leftovers in [[Backlog]]: /join shows "Step  of 3" and an enabled Continue until the page script loads.
+- `/` 76 before, 74.5 after (within local noise). Owner re-measures on production.
+- Accessibility and best practices 100. SEO 69 locally only because robots blocks non-production.
 
 ## Why
 Owner brief 2026-12-22 ("$100,000 premium cinematic experience"): lift the visual quality of the existing site without rebuilding it, keep its identity, content and features. The audit on 2026-12-22 (160 screenshots, phone/tablet/desktop, light/dark) found:

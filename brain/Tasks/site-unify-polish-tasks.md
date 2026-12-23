@@ -1,5 +1,19 @@
 # Site unify and polish v1 Implementation Plan
 
+## Status (2026-12-23)
+Spec: [[site-unify-polish]]. Branch `claude/confident-ritchie-iqryvk`, not merged. Step boxes below are the original plan; owner checks have not happened (commits made per task so the owner can review at the end).
+- [x] 1 Shared style values
+- [x] 2 One public chrome
+- [x] 3 Page opening and Ways to serve
+- [x] 4 Our churches
+- [x] 5 Join form and thank-you page
+- [x] 6 Reading and error pages
+- [x] 7 Guest pages
+- [x] 8 Homepage polish
+- [x] 9 Motion and interaction
+- [x] 10 Final audit and record, except owner steps (before/after sheets, check, merge)
+- Final fix wave done (e868189): all 7 audit/review fixes confirmed by re-review; full suite green apart from known environment failures.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Every public page shares the homepage's immersive Platinum look, style values come from one token set, and each public page is art-directed and choreographed.
