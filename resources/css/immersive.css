@@ -588,6 +588,20 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     border-color: var(--im-accent);
 }
 
+/* Press (public buttons and pills). Focus ring: `.imm :focus-visible` above. */
+.imm .imm-btn,
+.imm .imm-pill {
+    transition: transform var(--t-fast) var(--ease-out), border-color var(--t-base);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .imm .imm-btn:active,
+    .imm .imm-pill:active,
+    .imm-login-submit:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+}
+
 @media (max-width: 767px) {
     .imm-verse-h {
         font-size: var(--fs-sm);
@@ -2919,10 +2933,6 @@ html.dark .imm-login .imm-login-check input:checked {
     box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--im-accent) 70%, transparent);
 }
 
-.imm-login-submit:active:not(:disabled) {
-    transform: scale(0.97);
-}
-
 /* Signed in: the server said yes, so the button turns accent and draws a check before the page moves on. */
 .imm-login-done {
     display: none;
@@ -3308,7 +3318,9 @@ form[data-login-done] .imm-login-done span {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .imm-head > * {
+    /* Not the h1: it paints at once, and the page transition carries it (an ancestor fade would blink it). */
+    .imm-head > div > :not(h1),
+    .imm-head > div ~ div {
         animation: imm-rise var(--t-slow) var(--ease-out) both;
     }
 }
@@ -3717,5 +3729,51 @@ form[data-login-done] .imm-login-done span {
     .imm-toc-wide {
         display: block;
         padding-block: 8px;
+    }
+}
+
+/* ---------- Inner page entrances (classes added by resources/js/immersive/entrances.js only) ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .imm-await {
+        opacity: 0;
+    }
+
+    .imm-in {
+        animation: imm-rise var(--t-slow) var(--ease-out) backwards;
+    }
+}
+
+/* ---------- Page transitions: the header and the page title are carried across (root fade: app.css) ----------
+   Public pages only (they alone load this file). One .imm-bar and one title per page: a repeated name cancels the
+   transition. The homepage h1 is screen-reader only, so it has no name. */
+.imm-bar {
+    view-transition-name: imm-bar;
+}
+
+.imm-head h1,
+.imm-login-h1 {
+    view-transition-name: imm-title;
+}
+
+/* The theme switches also use view transitions: there the header and title stay part of the page being revealed. */
+html.vt :is(.imm-bar, h1),
+html.theme-wipe :is(.imm-bar, h1) {
+    view-transition-name: none;
+}
+
+::view-transition-group(imm-bar),
+::view-transition-group(imm-title),
+::view-transition-old(imm-bar),
+::view-transition-new(imm-bar),
+::view-transition-old(imm-title),
+::view-transition-new(imm-title) {
+    animation-duration: var(--t-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
     }
 }

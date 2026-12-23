@@ -72,3 +72,23 @@ it('puts the preview banner above the header', function () {
         ->get('/serve')->assertOk()
         ->assertSeeInOrder(['data-preview-banner', 'imm-preview', 'class="imm-bar', 'href="'.route('login').'"'], false);
 });
+
+// Entrances start hidden only from JavaScript (resources/js/immersive/entrances.js), so no-JS visitors see everything.
+it('never hides public content in server HTML', function (string $path) {
+    $branch = Branch::factory()->create(['slug' => 'test-church']);
+
+    $html = $this->get($path)->assertOk()->getContent();
+
+    expect($html)
+        ->not->toMatch('/style="[^"]*opacity:\s*0(?![.\d])/')
+        ->not->toMatch('/class="[^"]*\b(imm-await|reveal-ready)\b/')
+        ->not->toContain('data-reveal');
+})->with(['/', '/serve', '/churches', '/churches/test-church', '/join', '/join/thanks', '/privacy', '/terms', '/login', '/forgot-password']);
+
+it('marks the inner page sections that enter once', function () {
+    Branch::factory()->create(['slug' => 'test-church']);
+
+    foreach (['/serve', '/churches', '/churches/test-church'] as $path) {
+        $this->get($path)->assertSee('data-enter', false);
+    }
+});

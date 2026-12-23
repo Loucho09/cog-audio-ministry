@@ -124,3 +124,9 @@ it('renders the old change password view in the public look', function () {
 
     assertImmersive($html, [route('password.change.store'), route('logout')], ['current_password', 'password', 'password_confirmation']);
 });
+
+it('gives the guest header a solid ground where content scrolls under it', function () {
+    $this->get('/forgot-password')->assertSee('class="imm-bar imm-solid-bar"', false)->assertDontSee('data-imm-bar-scroll', false);
+    // Login looks unchanged at the top; resources/js/immersive/entrances.js makes it solid on scroll.
+    $this->get('/login')->assertSee('class="imm-bar" data-imm-bar-scroll', false);
+});

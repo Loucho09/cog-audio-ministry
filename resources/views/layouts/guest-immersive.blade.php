@@ -49,7 +49,12 @@
         <div class="imm-vignette" aria-hidden="true"></div>
 
         <div class="imm imm-login">
-            <header class="imm-bar">
+            {{-- Solid so content never runs through it; login stays clear at the top (resources/js/immersive/entrances.js). --}}
+            @if (request()->routeIs('login'))
+                <header class="imm-bar" data-imm-bar-scroll>
+            @else
+                <header class="imm-bar imm-solid-bar">
+            @endif
                 <a class="imm-brand" href="{{ route('home') }}">
                     <x-site.logo />
                     <span><b>{{ $siteName }}</b> <small>{{ config('ministry.subheader') }}</small><span class="sr-only"> home</span></span>

@@ -22,7 +22,7 @@
             <p class="imm-church-after">Churches will be listed soon.</p>
         @else
             {{-- Main church first (controller order); its panel spans the row. The whole panel is the link. --}}
-            <ul class="imm-churches" role="list">
+            <ul class="imm-churches" role="list" data-enter>
                 @foreach ($churches as $church)
                     <li @class(['imm-churches-main' => $church->is_main])>
                         <a class="imm-church" href="{{ route('churches.show', $church) }}" data-church-card="{{ $church->slug }}" @if ($church->is_main) data-main-church @endif>
@@ -42,7 +42,7 @@
             </ul>
         @endif
 
-        <p class="imm-church-after imm-church-text">
+        <p class="imm-church-after imm-church-text" data-enter>
             Want to serve? <a href="{{ route('serve') }}">See the ways to serve</a>
             or <a href="{{ route('join.create') }}">apply to join</a>. No experience needed.
         </p>
