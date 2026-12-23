@@ -2393,33 +2393,21 @@ html.dark .imm-login {
     opacity: 0.6;
 }
 
-/* Save row: sticks to the bottom of the screen on phones, inside the form so the keyboard never hides it. */
-.imm-login-sticky {
-    position: sticky;
-    bottom: 0;
-    z-index: 10;
+/* Save row of the setup forms: right after the last field, so it never covers one. Actions stack on phones (main one first). */
+.imm-login-actions {
     display: flex;
     flex-direction: column-reverse;
     gap: 8px;
-    margin-inline: -22px;
-    padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--im-line);
-    background: var(--im-bg);
 }
 
 @media (min-width: 640px) {
-    .imm-login-sticky {
-        position: static;
+    .imm-login-actions {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        margin-inline: 0;
-        padding: 0;
-        border: 0;
-        background: none;
     }
 
-    .imm-login-sticky .imm-login-submit {
+    .imm-login-actions .imm-login-submit {
         width: auto;
     }
 }

@@ -69,8 +69,8 @@
             autocomplete="new-password" required
         />
 
-        {{-- Primary action sticks to the bottom on phones (inside the form so the keyboard never hides it). --}}
-        <div data-sticky-save class="imm-login-sticky">
+        {{-- Form actions: in the flow after the last field, so they never cover one. --}}
+        <div data-sticky-save class="imm-login-actions">
             @include('security.partials.logout')
             <button type="submit" class="imm-login-submit group">
                 <x-loading-label :loading-text="__('security.setup.saving')">

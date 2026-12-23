@@ -52,7 +52,7 @@
             </div>
         @endif
 
-        <div data-sticky-save class="imm-login-sticky">
+        <div data-sticky-save class="imm-login-actions">
             @include('security.partials.logout')
             <button type="submit" class="imm-login-submit group">
                 <x-loading-label :loading-text="__('security.setup.sending')">

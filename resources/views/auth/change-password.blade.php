@@ -67,8 +67,8 @@
             required
         />
 
-        {{-- Save: sticks to the bottom of the screen on phone (sticky inside the form, so the keyboard never hides it). --}}
-        <div data-sticky-save class="imm-login-sticky">
+        {{-- Save: in the flow after the last field, so it never covers one. --}}
+        <div data-sticky-save class="imm-login-actions">
             <button type="submit" form="logout-form" class="imm-login-link group justify-center disabled:cursor-wait disabled:opacity-70">
                 <x-loading-label :loading-text="__('Logging out…')">{{ __('Log out') }}</x-loading-label>
             </button>
