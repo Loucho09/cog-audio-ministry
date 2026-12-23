@@ -1,4 +1,5 @@
 # Member home layout per device
+> Card, order and arrow rules for member pages replaced by [[members-premium-look-decision]] (2026-12-23).
 Date: 2026-12-03
 Status: accepted
 Related: [[member-dashboard-b]], [[simple-ux-member-home]], [[dashboards]]

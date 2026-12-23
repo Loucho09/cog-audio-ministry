@@ -494,3 +494,6 @@ See [[site-unify-polish]].
 - Member `/dashboard`: `.mh-you-yes` contrast 4.07:1 (pre-existing) and label-content-name-mismatch.
 - Homepage About 3D shape shrinks to a dot at 1440; shader matrix tidy in `scene.js`.
 - /join before the page script loads: "Step  of 3" (empty step number; fix `<span x-text="step">1</span>`), Continue enabled, and an empty card after a failed post.
+
+## Parked: New homepage look (added 2026-12-23)
+- Owner's words: they don't like the current homepage's colours and section layout. On 2026-12-23 the owner asked to stash the new design and leave the homepage unchanged. Mockup: https://claude.ai/artifact/K2sVvGz7i37ys9mxjpid9i

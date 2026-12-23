@@ -1,4 +1,5 @@
 # Accounts redesign look (Platinum)
+> Member pages: card, order and arrow rules replaced by [[members-premium-look-decision]] (2026-12-23).
 Date: 2026-12-11
 Status: built on `feature/accounts-platinum`, waiting for the owner's check and merge. Choices marked "without the owner" need the owner's OK.
 Related: [[accounts-platinum]], [[accounts-platinum-tasks]], [[clean-platinum-theme]], [[admin-home-design-lock]], [[app-redesign-v14-mix]], [[tagalog-strings]]

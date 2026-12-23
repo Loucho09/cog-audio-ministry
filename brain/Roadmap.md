@@ -267,6 +267,7 @@ Final report: [[release-v1]]. Run choices: [[release-v1-run-decisions]]. Progres
 - Homepage (2026-12-08): immersive homepage synced to the approved reference `docs/design/homepage-immersive/3d.html` (see [[homepage-immersive]], [[homepage-immersive-3d]]). Merged into `feature/app-redesign-v14` 2026-12-08 (theme-switch blink fix and VS Code browser crossfade included); owner browser check pending.
 - Homepage churches map (2026-12-08): "map of light" with OSM map, live Google preview and branch map fields in Filament. Done, committed 2c2b38a on `feature/app-redesign-v14`; not pushed or merged; owner check pending. See [[homepage-churches-map]].
 - Post-launch UX (2026-12-23): Site unify and polish v1 (public pages) done on `claude/confident-ritchie-iqryvk`, not merged; owner check pending. See [[site-unify-polish]], [[public-site-immersive-look]].
+- Post-launch UX (2026-12-23): Members' area premium look built on `claude/confident-ritchie-iqryvk`, not merged; owner approved the look 2026-12-23. See [[members-premium-look]], decision [[members-premium-look]].
 
 ### Tasks
 - Accessibility, SEO (meta per page, Open Graph, sitemap), and performance pass. Target Lighthouse 90+

@@ -12,6 +12,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[Glossary]]: plain words for things, statuses and tones (used by `lang/en/terms.php`)
 
 ## Decisions
+- [[members-premium-look-decision]]: members' area premium look approved 2026-12-23 (navy panel, white cards, pill buttons, two columns on PC); replaces card, order and arrow rules of [[accounts-platinum-look]] and [[member-home-layout]] on member pages (2026-12-23)
 - [[public-site-immersive-look]]: immersive Platinum look on every public page and every plain-card guest page; console rules stay for member area and /admin (owner, 2026-12-22)
 - [[training-v1-v2-split]]: virtual basic training split into v1 (member path, content in code) and v2 (admin, records, certificates) (2026-12-21)
 - [[mixer-meter-green-exception]]: mixer strip meters green/yellow/red (owner-approved exception to no-green, mixer strip meters only) (2026-12-22)
@@ -141,6 +142,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[app-routes-skip-password-gate]]: `/app/*` phone routes skip the "secure your account" gate; pairing is gated on the website and any password change unpairs every phone (2026-12-17)
 
 ## Features
+- [[members-premium-look]]: members' area premium look (Phase 7 post-launch UX, done 2026-12-23 on `claude/confident-ritchie-iqryvk`, not merged; decision [[members-premium-look-decision]]; tasks all ticked in the feature note)
 - [[site-unify-polish]]: one immersive look and shared style values across public and guest pages (v1 done 2026-12-23 on `claude/confident-ritchie-iqryvk`, not merged; owner check pending; tasks in [[site-unify-polish-tasks]])
 - [[virtual-basic-training]]: member basic training (Phase 6 add-on, v1 in progress 2026-12-21, uncommitted on `feature/virtual-basic-training`; tasks in [[virtual-basic-training-tasks]])
 - [[roster-export]]: Week board refresh, multi-select picker, preacher field, PDF/PNG/CSV schedule export (Phase 7 post-launch, built 2026-12-10, committed through e508fa9, owner check pending; tasks in [[roster-export-tasks]])
