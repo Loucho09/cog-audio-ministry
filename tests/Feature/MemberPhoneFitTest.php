@@ -20,13 +20,13 @@ it('keeps the member page fixes for small phones', function () {
     expect(file_get_contents(resource_path('views/layouts/app.blade.php')))->toContain('pb-[calc(7rem+env(safe-area-inset-bottom))]');
 });
 
-it('puts the reply tag on a duty that needs an answer, and Can\'t make it / Accept side by side, with the reasons panel after them', function () {
+it('puts the reply tag on a duty that needs an answer, and Yes, I\'ll serve / I can\'t side by side, with the reasons panel after them', function () {
     $html = view('components.duty-row', [
         'duty' => tap(DutyAssignment::factory()->create(['status' => DutyStatus::Assigned]))->load('event.branch', 'dutyRole', 'swaps'),
         'answerUrl' => '/dashboard#todo-heading',
     ])->render();
 
     expect($html)->toMatch('/class="mh-tag mh-tag-warn"[^>]*data-duty-status="assigned"|data-duty-status="assigned"[^>]*class="mh-tag mh-tag-warn"/')
-        ->toMatch('/class="mh-duty-acts mh-two">\s*<button [^>]*>Can&#039;t make it<\/button>\s*<form method="POST" action="[^"]*duties[^"]*accept/s')
+        ->toMatch('/class="mh-duty-acts mh-two">\s*<form method="POST" action="[^"]*duties[^"]*accept.*?<\/form>\s*<button [^>]*>I can&#039;t<\/button>/s')
         ->toContain('class="mh-panel"');
 });

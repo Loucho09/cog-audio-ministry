@@ -161,12 +161,12 @@ test('a member with duty history gets a friendly refusal instead of an error', f
     expect($user->fresh())->not->toBeNull();
 });
 
-// V14 mix (brain/Decisions/app-redesign-v14-mix.md) replaced the flat console cards on this page with the app card.
-test('profile cards are Platinum line cards and show the role in plain words', function () {
+// Navy panel on Profile: brain/Features/members-premium-look.md.
+test('profile leads with the navy panel and show the role in plain words', function () {
     $user = User::factory()->member(Branch::factory()->create())->create();
 
     $this->actingAs($user)->get('/profile')->assertOk()
-        ->assertSee('<section data-enter data-profile-header aria-labelledby="account-summary-heading" class="ov-card ov-half">', false)
+        ->assertSee('<section data-enter data-profile-header aria-labelledby="account-summary-heading" class="ov-card mh-navy ac-me">', false)
         ->assertDontSee('data-card="app"', false)
         ->assertSeeInOrder(['data-role-chip', 'Member'], false);
 });

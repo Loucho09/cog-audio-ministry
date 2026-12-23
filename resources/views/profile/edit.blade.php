@@ -1,6 +1,5 @@
-{{-- Profile (accounts Platinum S7): who you are (photo, dates) and your skills and duties (members) or branch (admins),
-     then each form in its own card, phone and Facebook included. Phone: one column. Tablet and PC: two cards in
-     a row, as tall as each other. Every form keeps its fields, routes and messages. --}}
+{{-- Profile (brain/Features/members-premium-look.md): who you are in the navy panel, then your details, skills and duties (members) or branch
+     (admins), emails and devices. Values show first; each form opens with its Edit button (x-edit-row). Phone and tablet: one column. --}}
 @php
     $roles = $user->getRoleNames()->map(fn ($role) => \Illuminate\Support\Str::headline($role));
     $isAdmin = $user->isAdminRole();
@@ -50,150 +49,145 @@
         <x-account-flash error>{{ __('terms.account.check_boxes') }}</x-account-flash>
     @endif
 
-    <section data-enter data-profile-header aria-labelledby="account-summary-heading" class="ov-card ov-half">
-        <h2 id="account-summary-heading" class="sr-only">{{ __('Account summary') }}</h2>
-        <div class="ac-who">
+    <div class="mh-cols mh-cols-start">
+        {{-- Who you are: photo, name, role and branch, then the dates. The photo form opens under it. --}}
+        <section data-enter data-profile-header aria-labelledby="account-summary-heading" class="ov-card mh-navy ac-me">
+            <h2 id="account-summary-heading" class="sr-only">{{ __('Account summary') }}</h2>
             @if ($photoUrl)
-                <img data-profile-photo-img src="{{ $photoUrl }}" alt="" width="56" height="56" class="ac-initials ac-photo">
+                <img data-profile-photo-img src="{{ $photoUrl }}" alt="" width="112" height="112" class="ac-initials ac-photo">
             @else
                 <span aria-hidden="true" class="ac-initials">{{ \App\Support\Initials::of($user->name) }}</span>
             @endif
-            <div class="ov-row-text">
-                <p class="ov-title">{{ $user->name }}</p>
-                <p class="ov-note">{{ $user->email }}</p>
-            </div>
-        </div>
-        <dl class="ac-facts">
-            <div>
-                <dt>{{ __('terms.profile_page.branch') }}</dt>
-                <dd data-profile-branch>{{ $user->branch?->name ?? __('terms.profile_page.no_branch') }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('terms.profile_page.roles') }}</dt>
-                <dd>
-                    @forelse ($roles as $role)
-                        <span data-role-chip>{{ $role }}</span>@if (! $loop->last), @endif
-                    @empty
-                        —
-                    @endforelse
-                </dd>
-            </div>
-            <div>
-                <dt>{{ __('terms.profile_page.member_since') }}</dt>
-                <dd data-profile-since>{{ $user->created_at?->timezone($tz)->format('M j, Y') ?? '—' }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('terms.profile_page.last_sign_in') }}</dt>
-                <dd data-profile-last-sign-in>{{ $user->last_seen_at?->timezone($tz)->format('M j, Y · g:i A') ?? __('terms.profile_page.not_yet') }}</dd>
-            </div>
-        </dl>
+            <p class="ac-me-name">{{ $user->name }}</p>
+            <p class="ac-me-role"><span class="sr-only">{{ __('terms.profile_page.roles') }}: </span>@forelse ($roles as $role)<span data-role-chip>{{ $role }}</span>@if (! $loop->last), @endif @empty — @endforelse · <span class="sr-only">{{ __('terms.profile_page.branch') }}: </span><span data-profile-branch>{{ $user->branch?->name ?? __('terms.profile_page.no_branch') }}</span></p>
 
-        {{-- Own photo: jpg, png or webp. It is cut to a small square. --}}
-        <form id="photo" method="POST" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data" class="ac-form" data-submit-guard data-profile-photo-form>
-            @csrf
-            <x-account-field id="photo-file" name="photo" type="file" :label="$photoUrl ? __('terms.profile_page.photo_change') : __('terms.profile_page.photo_add')"
-                :hint="__('terms.profile_page.photo_hint')" :messages="$errors->getBag('photo')->get('photo')" accept="image/jpeg,image/png,image/webp" required />
-            <div class="mh-actions"><x-account-save :saving="__('terms.profile_page.photo_saving')">{{ __('terms.profile_page.photo_save') }}</x-account-save></div>
-        </form>
-        @if ($photoUrl)
-            <form method="POST" action="{{ route('profile.photo.destroy') }}" class="ac-form" data-submit-guard data-profile-photo-remove>
-                @csrf
-                @method('DELETE')
-                <div class="mh-actions"><x-account-save :main="false" :saving="__('terms.profile_page.photo_removing')">{{ __('terms.profile_page.photo_remove') }}</x-account-save></div>
-            </form>
-        @endif
-    </section>
+            @unless ($isAdmin)
+                <dl class="ac-me-numbers">
+                    <div data-profile-served>
+                        <dt>{{ __('terms.profile_page.served_this_year') }}</dt>
+                        <dd aria-label="{{ trans_choice('terms.profile_page.served_count', $servedThisYear, ['count' => $servedThisYear]) }}">{{ $servedThisYear }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ __('terms.profile_page.skills_heading') }}</dt>
+                        <dd>{{ $skills->count() }}</dd>
+                    </div>
+                </dl>
+            @endunless
 
-    @if ($isAdmin)
-    {{-- Admins: the branch they run, in place of skills. --}}
-    <section data-enter data-profile-branch-card aria-labelledby="profile-branch-heading" class="ov-card ov-half">
-        <div class="ov-card-head">
-            <h2 id="profile-branch-heading" class="ov-title">{{ __('terms.profile_page.branch_heading') }}</h2>
-        </div>
-        <p class="ov-row-title" data-profile-runs>
-            {{ $user->hasRole('super-admin') ? __('terms.profile_page.all_branches') : ($user->branch?->name ?? __('terms.profile_page.no_branch')) }}
-        </p>
-        <p class="ov-note">{{ $user->hasRole('super-admin') ? __('terms.profile_page.super_admin_note') : __('terms.profile_page.branch_admin_note') }}</p>
-    </section>
-    @else
-    {{-- Skills: existing training records only (read-only here). --}}
-    <section data-enter aria-labelledby="profile-skills-heading" class="ov-card ov-half">
-        <div class="ov-card-head">
-            <h2 id="profile-skills-heading" class="ov-title">{{ __('terms.profile_page.skills_heading') }}</h2>
-        </div>
-        @if ($skills->isEmpty())
-            <p class="ov-empty">{{ __('terms.profile_page.skills_empty') }}</p>
-        @else
-            <ul class="ov-rows ov-rows-lined mh-rows" data-skill-chips>
-                @foreach ($skills as $row)
-                    @php
-                        [$look, $icon] = match ($row['level']->value) {
-                            'solo' => ['ov-status-yes', 'heroicon-o-check'],
-                            'assisted' => ['ov-status-need', 'heroicon-o-user'],
-                            default => ['', 'heroicon-o-clock'],
-                        };
-                    @endphp
-                    <li class="ov-row">
-                        @include('partials.admin-home.ring', ['name' => 'heroicon-o-academic-cap'])
-                        <div class="ov-row-text"><p class="ov-row-title">{{ $row['skill']->name }}</p></div>
-                        <span class="ov-status {{ $look }}">{{ svg($icon, '', ['aria-hidden' => 'true']) }}<span class="sr-only">{{ __('Level') }}: </span>{{ $row['level']->label() }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
+            <dl class="ac-facts">
+                <div>
+                    <dt>{{ __('terms.profile_page.member_since') }}</dt>
+                    <dd data-profile-since>{{ $user->created_at?->timezone($tz)->format('M j, Y') ?? '—' }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('terms.profile_page.last_sign_in') }}</dt>
+                    <dd data-profile-last-sign-in>{{ $user->last_seen_at?->timezone($tz)->format('M j, Y · g:i A') ?? __('terms.profile_page.not_yet') }}</dd>
+                </div>
+            </dl>
 
-    {{-- Members: next accepted duty and duties served this year (dashboard has the full list). --}}
-    <section data-enter data-profile-duties aria-labelledby="profile-duties-heading" class="ov-card ov-half">
-        <div class="ov-card-head">
-            <h2 id="profile-duties-heading" class="ov-title">{{ __('terms.profile_page.duties_heading') }}</h2>
-        </div>
-        <dl class="ac-facts">
-            <div>
-                <dt>{{ __('terms.profile_page.next_duty') }}</dt>
-                <dd data-profile-next-duty>
+            {{-- Own photo: jpg, png or webp. It is cut to a small square. --}}
+            <x-edit-row id="photo" class="ac-edit-plain" :label="__('terms.profile_page.photo')" :action="$photoUrl ? __('terms.profile_page.photo_change') : __('terms.profile_page.photo_add')" :open="$errors->photo->any()">
+                <form method="POST" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data" class="ac-form" data-submit-guard data-profile-photo-form>
+                    @csrf
+                    <x-account-field id="photo-file" name="photo" type="file" :label="$photoUrl ? __('terms.profile_page.photo_change') : __('terms.profile_page.photo_add')"
+                        :hint="__('terms.profile_page.photo_hint')" :messages="$errors->getBag('photo')->get('photo')" accept="image/jpeg,image/png,image/webp" required />
+                    <div class="mh-actions"><x-account-save :saving="__('terms.profile_page.photo_saving')">{{ __('terms.profile_page.photo_save') }}</x-account-save></div>
+                </form>
+                @if ($photoUrl)
+                    <form method="POST" action="{{ route('profile.photo.destroy') }}" class="ac-form" data-submit-guard data-profile-photo-remove>
+                        @csrf
+                        @method('DELETE')
+                        <div class="mh-actions"><x-account-save :main="false" :saving="__('terms.profile_page.photo_removing')">{{ __('terms.profile_page.photo_remove') }}</x-account-save></div>
+                    </form>
+                @endif
+            </x-edit-row>
+        </section>
+
+        <div class="mh-main">
+            {{-- One line per detail; Edit opens its form. Wrong entries open their form again. --}}
+            <section data-enter aria-labelledby="details-heading" class="ov-card">
+                @include('profile.partials.update-profile-information-form')
+                @include('profile.partials.update-password-form')
+                @include('settings.partials.contact')
+                @include('settings.partials.facebook')
+            </section>
+
+            @if ($isAdmin)
+            {{-- Admins: the branch they run, in place of skills. --}}
+            <section data-enter data-profile-branch-card aria-labelledby="profile-branch-heading" class="ov-card">
+                <div class="ov-card-head">
+                    <h2 id="profile-branch-heading" class="ov-title">{{ __('terms.profile_page.branch_heading') }}</h2>
+                </div>
+                <p class="ov-row-title" data-profile-runs>
+                    {{ $user->hasRole('super-admin') ? __('terms.profile_page.all_branches') : ($user->branch?->name ?? __('terms.profile_page.no_branch')) }}
+                </p>
+                <p class="ov-note">{{ $user->hasRole('super-admin') ? __('terms.profile_page.super_admin_note') : __('terms.profile_page.branch_admin_note') }}</p>
+            </section>
+            @else
+            {{-- Skills: existing training records only (read-only here). --}}
+            <section data-enter aria-labelledby="profile-skills-heading" class="ov-card">
+                <div class="ov-card-head">
+                    <h2 id="profile-skills-heading" class="ov-title">{{ __('terms.profile_page.skills_heading') }}</h2>
+                </div>
+                @if ($skills->isEmpty())
+                    <p class="ov-empty">{{ __('terms.profile_page.skills_empty') }}</p>
+                @else
+                    <ul class="ov-rows ov-rows-lined mh-rows" data-skill-chips>
+                        @foreach ($skills as $row)
+                            @php
+                                [$look, $icon] = match ($row['level']->value) {
+                                    'solo' => ['ov-status-yes', 'heroicon-o-check'],
+                                    'assisted' => ['ov-status-need', 'heroicon-o-user'],
+                                    default => ['', 'heroicon-o-clock'],
+                                };
+                            @endphp
+                            <li class="ov-row">
+                                <div class="ov-row-text"><p class="ov-row-title">{{ $row['skill']->name }}</p></div>
+                                <span class="ov-status {{ $look }}">{{ svg($icon, '', ['aria-hidden' => 'true']) }}<span class="sr-only">{{ __('Level') }}: </span>{{ $row['level']->label() }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+
+            {{-- Members: their next accepted duty. My schedule has the full list. --}}
+            <section data-enter data-profile-duties aria-labelledby="profile-duties-heading" class="ov-card">
+                <div class="ov-card-head">
+                    <h2 id="profile-duties-heading" class="ov-title">{{ __('terms.profile_page.duties_heading') }}</h2>
+                    <a href="{{ route('member.page', 'duties') }}#duties-heading" class="ov-link">{{ __('terms.profile_page.see_duties') }}</a>
+                </div>
+                <div data-profile-next-duty>
                     @if ($nextDuty)
-                        {{ $nextDuty->event->name }} · {{ $nextDuty->dutyRole->name }}<br>
-                        <span class="ov-note">{{ $nextDuty->event->starts_at->timezone($tz)->format('D, M j · g:i A') }}@if ($nextDuty->event->branch) · {{ $nextDuty->event->branch->name }}@endif</span>
+                        @php($start = $nextDuty->event->starts_at->copy()->timezone($tz))
+                        <div class="mh-service">
+                            <x-duty-date :at="$start" />
+                            <div class="ov-row-text">
+                                <p class="ov-row-title">{{ $nextDuty->event->name }} · {{ $nextDuty->dutyRole->name }}</p>
+                                <p class="ov-row-hint">{{ $start->format('D, M j · g:i A') }}@if ($nextDuty->event->branch) · {{ $nextDuty->event->branch->name }}@endif</p>
+                            </div>
+                        </div>
                     @else
-                        {{ __('terms.profile_page.no_next_duty') }}
+                        <p class="ov-empty">{{ __('terms.profile_page.no_next_duty') }}</p>
                     @endif
-                </dd>
-            </div>
-            <div>
-                <dt>{{ __('terms.profile_page.served_this_year') }}</dt>
-                <dd data-profile-served>{{ trans_choice('terms.profile_page.served_count', $servedThisYear, ['count' => $servedThisYear]) }}</dd>
-            </div>
-        </dl>
-        <p class="ov-note"><a href="{{ route('member.page', 'duties') }}#duties-heading" class="underline">{{ __('terms.profile_page.see_duties') }}</a></p>
-    </section>
+                </div>
+            </section>
+            @endif
 
-    @endif
+            <section data-enter aria-labelledby="emails-heading" class="ov-card">
+                @include('profile.partials.update-notifications-form')
+            </section>
 
-    <section data-enter aria-labelledby="details-heading" class="ov-card ov-half">
-        @include('profile.partials.update-profile-information-form')
-    </section>
+            @if (\App\Services\SignedInDevices::enabled() && ! \App\Support\SignInAs::active())
+                <section data-enter id="devices" data-profile-devices aria-labelledby="devices-heading" class="ov-card">
+                    @include('profile.partials.signed-in-devices')
+                </section>
+            @endif
 
-    <section data-enter aria-labelledby="password-heading" class="ov-card ov-half">
-        @include('profile.partials.update-password-form')
-    </section>
-
-    @if (\App\Services\SignedInDevices::enabled() && ! \App\Support\SignInAs::active())
-        <section data-enter id="devices" data-profile-devices aria-labelledby="devices-heading" class="ov-card">
-            @include('profile.partials.signed-in-devices')
-        </section>
-    @endif
-
-    @include('settings.partials.contact')
-    @include('settings.partials.facebook')
-
-    <section data-enter aria-labelledby="emails-heading" @class(['ov-card', 'ov-half' => ! $isAdmin])>
-        @include('profile.partials.update-notifications-form')
-    </section>
-
-    @if ($user->canSelfDelete())
-        <section data-enter aria-labelledby="delete-heading" class="ov-card">
-            @include('profile.partials.delete-user-form')
-        </section>
-    @endif
+            @if ($user->canSelfDelete())
+                <section data-enter aria-labelledby="delete-heading" class="ov-card">
+                    @include('profile.partials.delete-user-form')
+                </section>
+            @endif
+        </div>
+    </div>
 </x-account-page>

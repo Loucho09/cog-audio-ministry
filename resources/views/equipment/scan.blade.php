@@ -15,7 +15,7 @@
     };
 @endphp
 
-<x-account-page :title="$item->name.' · Equipment'" :heading="$item->name" :kicker="$item->category">
+<x-account-page :title="$item->name.' · Equipment'" :heading="$item->name" :sub="$item->category">
     @if (session('status'))
         <x-account-flash>{{ session('status') }}</x-account-flash>
     @endif
@@ -65,7 +65,7 @@
                 <p class="ov-note ac-hint">{{ __('terms.gear.borrow_hint') }}</p>
                 <form method="POST" action="{{ route('equipment.borrow', $item) }}" x-data="{ busy: false }" @submit="busy = true" @pageshow.window="busy = false" class="mh-actions ac-bottom">
                     @csrf
-                    <button type="submit" x-bind:disabled="busy" class="ov-btn ov-btn-main ov-btn-arrow">{{ __('terms.things.borrow') }}</button>
+                    <button type="submit" x-bind:disabled="busy" class="ov-btn ov-btn-main">{{ __('terms.things.borrow') }}</button>
                 </form>
                 @break
 

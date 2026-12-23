@@ -13,11 +13,12 @@
     $limit = 5;
 @endphp
 <section data-reveal aria-labelledby="duties-heading" class="mh-plain" x-data="{ tab: 'all' }">
-    <div class="ov-card-head">
-        <h2 id="duties-heading" class="ov-title">{{ __('My upcoming duties') }}</h2>
+    {{-- Said once for screen readers; the page title and the tabs show the same to the eye. --}}
+    <div class="sr-only">
+        <h2 id="duties-heading">{{ __('My upcoming duties') }}</h2>
         @if ($listed->isNotEmpty())
             {{-- The duties of the next 7 days are counted here, so they are not listed a second time in a "This week" card. --}}
-            <span class="ov-note mh-nowrap" data-duties-count>{{ trans_choice('terms.home.duties_count', $listed->count(), ['count' => $listed->count()]) }}@if ($weekIds->isNotEmpty()) · <span data-week-count>{{ trans_choice('terms.home.week_count', $weekIds->count(), ['count' => $weekIds->count()]) }}</span>@endif</span>
+            <span data-duties-count>{{ trans_choice('terms.home.duties_count', $listed->count(), ['count' => $listed->count()]) }}@if ($weekIds->isNotEmpty()) · <span data-week-count>{{ trans_choice('terms.home.week_count', $weekIds->count(), ['count' => $weekIds->count()]) }}</span>@endif</span>
         @endif
     </div>
 
@@ -39,7 +40,8 @@
                 @php
                     $inWeek = $group->whereIn('id', $weekIds)->count();
                 @endphp
-                <h3 class="mh-group-label" data-duty-group="{{ $key }}" @if ($inWeek === 0) x-show="tab === 'all'" @endif>{{ __('terms.home.group_'.$key) }} · <span x-show="tab === 'all'">{{ $group->count() }}</span><span x-show="tab === 'week'" x-cloak>{{ $inWeek }}</span></h3>
+                <div class="ov-card" data-duty-group="{{ $key }}" @if ($inWeek === 0) x-show="tab === 'all'" @endif>
+                <h3 class="ov-title">{{ __('terms.home.group_'.$key) }} <span class="mh-count"><span x-show="tab === 'all'">{{ $group->count() }}</span><span x-show="tab === 'week'" x-cloak>{{ $inWeek }}</span></span></h3>
                 <ul class="mh-duty-list">
                     @foreach ($key === 'reply' ? $group : $group->take($limit) as $duty)
                         <li @unless ($weekIds->contains($duty->id)) x-show="tab === 'all'" @endunless><x-duty-row :duty="$duty" :cover-people="$coverPeople[$duty->id] ?? null" :answer-url="$answerUrl($duty)" /></li>
@@ -55,6 +57,7 @@
                         </ul>
                     </details>
                 @endif
+                </div>
             @endforeach
         @endif
 

@@ -25,7 +25,7 @@ it('lists own upcoming duties and not others or past ones', function () {
     $this->actingAs($me)->get('/dashboard')
         ->assertOk()
         ->assertSee('Sunday Service Mine')
-        ->assertSee('Accept: Sunday Service Mine')
+        ->assertSee('Yes, I\'ll serve: Sunday Service Mine')
         ->assertDontSee('Someone Elses Event')
         ->assertDontSee('Long Gone Event');
 });

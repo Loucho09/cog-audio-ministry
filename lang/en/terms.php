@@ -228,8 +228,6 @@ return [
         'arrive' => 'arrive :time',
         'yes' => "Yes, I'll serve",
         'cant' => "I can't",
-        'cant_make_it' => "Can't make it",
-        'accept' => 'Accept',
         'sorry' => "Sorry you can't make it. Why? (optional)",
         'told' => 'Your admin is told right away so they can find someone.',
         'ask_cover' => 'Ask someone to cover',

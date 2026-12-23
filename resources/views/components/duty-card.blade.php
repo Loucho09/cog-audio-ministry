@@ -21,9 +21,10 @@
     @if ($lead)
         <x-duty-when :duty="$duty" />
     @else
+        <x-duty-date :at="$start" />
         <div class="ov-row-text">
-            <p class="ov-row-title"><time datetime="{{ $event->starts_at->toIso8601String() }}">{{ $start->format('D, M j · g:i A') }}</time></p>
-            <p class="ov-row-hint">{{ $event->name }} · {{ $duty->dutyRole->name }}</p>
+            <p class="ov-row-title">{{ $event->name }}</p>
+            <p class="ov-row-hint"><span class="sr-only">{{ $start->format('D, M j') }} · </span>{{ $start->format('g:i A') }} · {{ $duty->dutyRole->name }}</p>
             <p class="ov-row-hint">{{ ucfirst(\App\Support\DutyDay::away($event->starts_at)) }} · {{ __('terms.duty_card.arrive', ['time' => $arrive->format('g:i A')]) }} · {{ $event->branch->name }}</p>
             <x-event-kind-badge :event="$event" class="mt-1" />
         </div>
@@ -33,7 +34,7 @@
         @unless ($duty->isAutoAccepted())
             <form method="POST" action="{{ route('duties.accept', $duty) }}" data-submit-guard>
                 @csrf
-                <button type="submit" aria-label="{{ __('terms.duty_card.yes') }}: {{ $event->name }}" @class(['group ov-btn ov-btn-main', 'ov-btn-arrow' => $lead])><x-loading-label :loading-text="__('Saving…')">{{ __('terms.duty_card.yes') }}</x-loading-label></button>
+                <button type="submit" aria-label="{{ __('terms.duty_card.yes') }}: {{ $event->name }}" class="group ov-btn ov-btn-main"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.duty_card.yes') }}</x-loading-label></button>
             </form>
         @endunless
         <button type="button" x-ref="cant" x-on:click="go('cant', 'sorry')" x-bind:aria-expanded="(step !== 'ask').toString()" aria-expanded="false" aria-label="{{ __('terms.duty_card.cant') }}: {{ $event->name }}" class="ov-btn">{{ __('terms.duty_card.cant') }}</button>

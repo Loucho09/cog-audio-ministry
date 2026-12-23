@@ -6,7 +6,7 @@
     <p class="ov-note ov-card-sub">{{ trans_choice('terms.home.gear_count', $home->borrowed->count(), ['count' => $home->borrowed->count()]) }}</p>
     <ul class="ov-rows ov-rows-lined ov-rows-plain mh-rows">
         @foreach ($home->borrowed as $loan)
-            <li class="ov-row">
+            <li class="ov-row mh-beside">
                 @include('partials.admin-home.ring', ['name' => 'heroicon-o-microphone'])
                 <div class="ov-row-text">
                     <p class="ov-row-title">{{ $loan->item->name }}</p>

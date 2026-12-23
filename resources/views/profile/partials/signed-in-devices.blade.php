@@ -8,8 +8,15 @@
 </div>
 <p class="ov-note ov-card-sub">{{ __('terms.devices.lead') }}</p>
 
-<ul class="ac-devices" data-devices-list>
-    @forelse ($devices as $device)
+@php([$shown, $rest] = [$devices->take(5), $devices->slice(5)])
+@foreach ([$shown, $rest] as $group)
+    @continue($loop->last && $rest->isEmpty())
+    @if ($loop->last)
+        <details class="mh-more">
+            <summary class="ov-link"><span data-closed>{{ __('Show all (:count)', ['count' => $devices->count()]) }}</span><span data-open>{{ __('Show fewer') }}</span></summary>
+    @endif
+    <ul class="ac-devices" @if ($loop->first) data-devices-list @endif>
+    @forelse ($group as $device)
         @php($here = $device->key === $currentKey)
         @php($seen = $device->last_active_at === null || $device->last_active_at->gt(now()->subMinutes(\App\Services\SignedInDevices::TOUCH_MINUTES)) ? __('terms.devices.active_now') : __('terms.devices.active_ago', ['when' => $device->last_active_at->diffForHumans()]))
         <li data-device @if ($here) data-device-current @endif>
@@ -29,7 +36,11 @@
     @empty
         <li class="ov-empty">{{ __('terms.devices.none_yet') }}</li>
     @endforelse
-</ul>
+    </ul>
+    @if ($loop->last)
+        </details>
+    @endif
+@endforeach
 
 <p class="ov-note ac-hint">{{ __('terms.devices.note') }}</p>
 

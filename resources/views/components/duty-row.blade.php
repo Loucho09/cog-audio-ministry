@@ -1,7 +1,7 @@
 {{-- One duty card of "My upcoming duties": date block, service, time and branch, small tags (role, status) and its buttons.
-     Waiting for an answer ($answerUrl set): role and "Reply needed" tags, then "Can't make it" and "Accept" side by side (the same forms
+     Waiting for an answer ($answerUrl set): role and "Reply needed" tags, then "Yes, I'll serve" and "I can't" side by side (the same forms
      as x-duty-card). Answered: the status on the right. Accepted: "Ask someone to cover" opens the cover form
-     under the row (Alpine, UI state only). Accepted automatically: "I can't" opens the same panel as the card (x-duty-cant). A live cover request shows its steps. $coverPeople = free teammates, null = cannot ask for cover.
+     under the row (Alpine, UI state only). Accepted automatically: "I can't" opens the same panel as the card (x-duty-cant). A live cover request links to its steps in the side column (x-cover-tracker). $coverPeople = free teammates, null = cannot ask for cover.
      Look: .mh-duty-item in resources/css/member-home.css. --}}
 @props(['duty', 'coverPeople' => null, 'answerUrl' => null])
 
@@ -18,7 +18,7 @@
     open: false, step: 'ask', who: 'everyone', reason: '',
     go(step, focus) { this.step = step; this.$nextTick(() => this.$refs[focus].focus()) },
 }" data-duty-row="{{ $duty->id }}" @class(['mh-duty-item', 'mh-duty-reply' => $answerUrl])>
-    <time datetime="{{ $event->starts_at->toIso8601String() }}" class="mh-dateblock" aria-hidden="true"><span>{{ $start->format('M') }}</span><b>{{ $start->format('j') }}</b><span>{{ $start->format('D') }}</span></time>
+    <x-duty-date :at="$start" />
     <div class="ov-row-text">
         <p class="ov-row-title">{{ $event->name }}</p>
         <p class="ov-row-hint"><span class="sr-only">{{ $start->format('D, M j') }} · </span>{{ $start->format('g:i A') }} · {{ $event->branch->name }}</p>
@@ -40,11 +40,11 @@
     @if ($answerUrl)
         {{-- Same as x-duty-card: Yes posts accept; I can't opens x-duty-cant under the card. --}}
         <div x-show="step === 'ask'" class="mh-duty-acts mh-two">
-            <button type="button" x-ref="cant" x-on:click="go('cant', 'sorry')" x-bind:aria-expanded="(step !== 'ask').toString()" aria-expanded="false" aria-label="{{ __('terms.duty_card.cant_make_it') }}: {{ $what }}" class="ov-btn">{{ __('terms.duty_card.cant_make_it') }}</button>
             <form method="POST" action="{{ route('duties.accept', $duty) }}" data-submit-guard>
                 @csrf
-                <button type="submit" aria-label="{{ __('terms.duty_card.accept') }}: {{ $what }}" class="group ov-btn ov-btn-main"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.duty_card.accept') }}</x-loading-label></button>
+                <button type="submit" aria-label="{{ __('terms.duty_card.yes') }}: {{ $what }}" class="group ov-btn ov-btn-main"><x-loading-label :loading-text="__('Saving…')">{{ __('terms.duty_card.yes') }}</x-loading-label></button>
             </form>
+            <button type="button" x-ref="cant" x-on:click="go('cant', 'sorry')" x-bind:aria-expanded="(step !== 'ask').toString()" aria-expanded="false" aria-label="{{ __('terms.duty_card.cant') }}: {{ $what }}" class="ov-btn">{{ __('terms.duty_card.cant') }}</button>
         </div>
         <x-duty-cant :duty="$duty" :cover-people="$coverPeople ?? collect()" id-prefix="cover-person-row" />
     @elseif ($canDecline)
@@ -63,7 +63,7 @@
     @endif
 
     @if ($swap)
-        <x-cover-tracker :swap="$swap" class="mh-panel" />
+        <a href="#cover-request-{{ $swap->id }}" class="ov-link mh-duty-acts">{{ __('terms.duty_card.your_cover') }}</a>
     @elseif ($duty->status === \App\Enums\DutyStatus::SwapRequested)
         <p class="ov-note mh-panel">{{ __("No one could cover in time. You're still on this duty.") }}</p>
     @endif

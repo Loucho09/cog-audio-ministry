@@ -33,7 +33,7 @@
             @csrf
             <x-account-field id="code" name="code" :label="__('terms.gear.code_label')" :value="old('code')" :messages="$errors->get('code')"
                 placeholder="EQ-0012" maxlength="20" autocomplete="off" enterkeyhint="go" autocapitalize="characters" spellcheck="false" required />
-            <div class="mh-actions"><button type="submit" x-bind:disabled="busy" class="ov-btn ov-btn-main ov-btn-arrow">{{ __('terms.gear.find_item') }}</button></div>
+            <div class="mh-actions"><button type="submit" x-bind:disabled="busy" class="ov-btn ov-btn-main">{{ __('terms.gear.find_item') }}</button></div>
         </form>
 
         <details class="mh-more ac-help" open>

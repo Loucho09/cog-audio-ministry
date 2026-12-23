@@ -2,9 +2,9 @@
     "Your cover request": three steps (Asked, <name> said yes, Admin OK) and the plain promise that the member
     is still on duty until the admin approves. Step is read from the swap status: open = waiting for a yes,
     claimed = waiting for the admin. The member can cancel while it is open or claimed.
-    Props: swap (DutySwap with claimedBy and requestedUser loaded).
+    Props: swap (DutySwap with claimedBy and requestedUser loaded), compact (steps and promise only, for the next duty panel).
 --}}
-@props(['swap'])
+@props(['swap', 'compact' => false])
 
 @php
     $claimed = $swap->status === \App\Enums\SwapStatus::Claimed;
@@ -18,11 +18,14 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'mh-tracker']) }} data-cover-tracker="{{ $swap->id }}">
-    <h3 class="mh-panel-title">{{ __('terms.duty_card.your_cover') }}</h3>
+    @unless ($compact)
+        <h3 class="mh-panel-title">{{ __('terms.duty_card.your_cover') }}</h3>
+        {{ $slot }}
+    @endunless
     <x-step-tracker class="mt-4" :steps="$steps" :current="$current" :label="__('terms.duty_card.your_cover')" />
     <p class="ov-note mt-4">{{ __('terms.duty_card.still_on_duty') }}</p>
 
-    @if ((int) $swap->offered_by === (int) auth()->id())
+    @if (! $compact && (int) $swap->offered_by === (int) auth()->id())
         <div class="mh-actions">
             @if ($swap->requested_user_id !== null && $swap->status === \App\Enums\SwapStatus::Open)
                 <form method="POST" action="{{ route('swaps.ask-everyone', $swap) }}" data-submit-guard>

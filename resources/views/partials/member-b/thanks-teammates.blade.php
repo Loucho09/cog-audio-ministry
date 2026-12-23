@@ -11,7 +11,7 @@
             <h3 class="mh-group-label">{{ $row['event']->name }} · <time datetime="{{ $row['event']->starts_at->toIso8601String() }}">{{ $row['event']->starts_at->timezone(config('app.timezone'))->format('D, M j') }}</time></h3>
             <ul class="ov-rows ov-rows-lined mh-rows">
                 @foreach ($row['people'] as $person)
-                    <li class="ov-row">
+                    <li class="ov-row mh-beside">
                         @include('partials.admin-home.ring', ['name' => 'heroicon-o-heart'])
                         <div class="ov-row-text">
                             <p class="ov-row-title">{{ $person->name }}</p>

@@ -105,6 +105,7 @@
         </div>
     </form>
 
+    <div class="ac-pack">
     {{-- Get or update the COG Audio app (Settings > The COG Audio app). --}}
     <section data-enter aria-labelledby="app-card-heading" class="ov-card ov-half" data-settings-app-card>
         <h2 id="app-card-heading" class="ov-title">{{ __('settings.app.card_heading') }}</h2>
@@ -151,5 +152,6 @@
         <p><a href="{{ route('profile.edit') }}#contact" class="ov-btn" data-contact-moved-link>{{ __('terms.profile_page.open_profile') }}</a></p>
     </section>
     @include('settings.partials.security')
+    </div>
     <x-walkthrough tour="settings" />
 </x-account-page>

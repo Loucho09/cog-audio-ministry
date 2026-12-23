@@ -1,6 +1,6 @@
 {{-- Basic training on the member home. $training = TrainingLessons::dashboard() or null (no access: nothing shows).
-     $place: 'top' (banner slot above the cards) or 'card' (small card slot lower down).
-     Not started or in progress: the banner at the top of the page (fresh = NEW + Start training; else progress + Continue training).
+     $place: 'top' (the banner card in the side column) or 'card' (small card slot lower down).
+     Not started or in progress: the banner card (fresh = NEW + Start training; else progress + Continue training).
      All done: the small card with Open lessons. One action each. --}}
 @if ($training && $place === 'top' && $training['stage'] !== 'done' && ! ($training['unlocked'] && $training['summary']['total'] === 0))
     @php $fresh = $training['fresh']; @endphp

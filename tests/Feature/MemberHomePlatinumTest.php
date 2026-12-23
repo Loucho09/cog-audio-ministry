@@ -144,7 +144,7 @@ it('asks for the answer in the next duty card, with the reasons and the cover fo
     $card = platinumCard($this->actingAs($this->member)->get(route('dashboard'))->assertOk()->getContent(), 'data-next-duty');
 
     expect($card)->toContain('data-duty-status="assigned"')->toContain('Reply needed')
-        ->toContain('Sun, Dec 13')->toContain('7:00 PM')->toContain('Call time 6:30 PM')
+        ->toContain('Sun, Dec 13')->toContain('7:00 PM')->toContain('arrive 6:30 PM')
         ->toContain('id="reply-heading"')
         ->toContain('action="'.route('duties.accept', $duty).'"')
         ->toContain('action="'.route('duties.decline', $duty).'"')
@@ -186,12 +186,12 @@ it('never offers a declined duty as the next duty', function () {
     expect($card)->toContain('No duty coming up.')->not->toContain('Declined Night');
 });
 
-it('puts the duties to answer before a next duty that is already answered', function () {
+it('leads with the next duty, then the duties to answer', function () {
     platinumDuty($this->member, DutyStatus::Accepted, 1, 'Answered Night');
     $waiting = platinumDuty($this->member, DutyStatus::Assigned, 6, 'Waiting Service');
 
     $html = $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSeeInOrder(['data-todo-now', 'data-next-duty'], false)->getContent();
+        ->assertSeeInOrder(['data-next-duty', 'data-todo-now'], false)->getContent();
 
     expect(platinumCard($html, 'data-todo-now'))->toContain('id="reply-heading"')->toContain('data-duty-card="'.$waiting->id.'"')
         ->and(substr_count($html, 'id="reply-heading"'))->toBe(1);

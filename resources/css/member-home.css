@@ -53,13 +53,6 @@
     color: rgb(var(--color-muted));
 }
 
-/* ---- Widths: three cards in a row (the first is a full row on tablet) ---- */
-@media (min-width: 1024px) {
-    .mh > .mh-third-first {
-        grid-column: span 2;
-    }
-}
-
 /* Rows with several lines: no height limit. */
 .mh .mh-rows > li {
     max-height: none;
@@ -122,43 +115,26 @@
 }
 
 /* ---- A duty: big date (Next duty card) or one row ---- */
-.mh .mh-fill,
-.mh .mh-fill > .mh-duty {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-}
-
 .mh .mh-duty > * {
     margin-block: 0;
 }
 
 .mh .mh-when {
-    display: block;
     margin-top: 0.25rem;
 }
 
 .mh .mh-when-date {
     display: block;
-    font-size: clamp(2.125rem, 5vw, 3.25rem);
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
     color: rgb(var(--color-text));
 }
 
 .mh .mh-when-time {
     display: block;
-    margin-top: 0.375rem;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 1.375rem;
-    line-height: 1.3;
-    color: var(--ov-accent-text);
 }
 
 .mh .mh-when-what {
-    margin-block: 0.5rem 0.125rem;
-    font-size: 1.0625rem;
     font-weight: 600;
     overflow-wrap: anywhere;
     color: rgb(var(--color-text));
@@ -201,7 +177,6 @@
 }
 
 .mh .mh-duty-list {
-    display: grid;
     gap: 0.625rem;
     margin: 0;
     padding: 0;
@@ -242,34 +217,14 @@
     display: grid;
     justify-items: center;
     align-content: center;
-    width: 3rem;
-    min-height: 3.5rem;
-    border-radius: 0.75rem;
     background-color: rgb(var(--color-text) / 0.05);
-    line-height: 1.1;
-    color: rgb(var(--color-muted));
 }
 
 .mh .mh-duty-reply .mh-dateblock {
     background-color: rgb(var(--color-primary) / 0.12);
-    color: var(--ov-accent-text);
-}
-
-.mh .mh-dateblock span {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.mh .mh-dateblock span:last-child {
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 500;
 }
 
 .mh .mh-dateblock b {
-    font-size: 1.375rem;
     font-weight: 700;
     color: rgb(var(--color-text));
 }
@@ -332,7 +287,6 @@
 
 /* Waiting for an answer: I can't | Yes, I'll serve, equal halves. */
 .mh .mh-duty-acts.mh-two {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -340,26 +294,14 @@
     width: 100%;
 }
 
-.mh .mh-duty-acts .ov-btn {
-    min-height: 2.5rem;
-    border-radius: 0.75rem;
-    font-size: 0.9375rem;
-}
-
 .mh .mh-duty-acts > .mh-ask {
     width: auto;
-    min-height: 2.25rem;
-    padding: 0 0.875rem;
-    font-size: 0.875rem;
 }
 
 /* Needs your reply · 2, Coming up · 3 */
 .mh .mh-group-label {
     margin: 0.25rem 0 0;
-    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: rgb(var(--color-muted));
 }
 
@@ -376,12 +318,8 @@
 
 /* ---- Tabs: Upcoming / This week / Branches on My schedule, All / Unread on Alerts. One grey track, the chosen one white. ---- */
 .mh :is(.mh-tabs, [data-inbox-tabs]) {
-    display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: 0.875rem;
     background-color: rgb(var(--color-text) / 0.07);
 }
 
@@ -389,27 +327,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.5rem;
-    min-width: 0;
-    padding: 0 0.5rem;
     border: 0;
-    border-radius: 0.625rem;
     background: transparent;
     box-shadow: none;
-    font-size: 0.875rem;
-    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: rgb(var(--color-muted));
     text-decoration: none;
 }
 
 .mh :is(.mh-tabs, [data-inbox-tabs]) > [aria-pressed='true'] {
     background-color: rgb(var(--color-surface));
-    box-shadow: 0 1px 3px rgb(var(--color-text) / 0.12);
     font-weight: 600;
-    color: rgb(var(--color-text));
 }
 
 /* Alerts tabs: inactive text one step darker than muted (566070 was 4.5:1 on the grey track): 7.3:1 light, 10.3:1 dark. */
@@ -434,37 +363,6 @@
 .mh .mh-actions .ov-btn {
     width: 100%;
     height: 100%;
-    min-height: 2.75rem;
-}
-
-/* In the Next duty card the buttons sit at the bottom, so they line up with the card beside it. */
-.mh .mh-fill > .mh-actions,
-.mh .mh-fill > .mh-duty > .mh-actions {
-    margin-top: auto;
-    padding-top: 1rem;
-}
-
-.mh .mh-fill .mh-answer .ov-btn {
-    min-height: 3rem;
-}
-
-@media (min-width: 640px) {
-    .mh .mh-actions {
-        max-width: 29rem;
-    }
-
-    .mh .mh-actions:has(> :only-child),
-    .mh form.mh-actions:has(> .ov-btn:only-of-type) {
-        max-width: 14.25rem;
-    }
-
-    .mh .mh-actions-small {
-        max-width: 18rem;
-    }
-
-    .mh .mh-actions-small:has(> :only-child) {
-        max-width: 8.75rem;
-    }
 }
 
 @media (max-width: 639.98px) {
@@ -876,22 +774,6 @@
     color: var(--ov-accent-text);
 }
 
-/* ---- Number boxes: three in a row at every size; on phones the number stands over its label ---- */
-.mh .mh-boxes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-
-@media (max-width: 767.98px) {
-    .mh .mh-boxes .ov-ring {
-        display: none;
-    }
-
-    .mh .mh-boxes .ov-box {
-        align-items: flex-start;
-    }
-}
-
 /* ---- Show all, Declined ---- */
 .mh .mh-more {
     border-top: 1px solid var(--ov-hair);
@@ -957,13 +839,6 @@
 @media (min-width: 1024px) {
     .mh .mh-links {
         grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-}
-
-/* A member page in the menu (member/page.blade.php) shows one card, so a half-width card (My branch, Invite a friend) takes the full row. */
-@media (min-width: 1024px) {
-    .ov[data-member-page] > .ov-half {
-        grid-column: 1 / -1;
     }
 }
 
@@ -1093,10 +968,6 @@
         padding-inline: 1.125rem;
     }
 
-    /* Yes / I can't on the duty cards: touch size, not taller. */
-    .mh .mh-fill .mh-answer .ov-btn {
-        min-height: 2.5rem;
-    }
 }
 
 /* Very small phones: three buttons in one row would squeeze their words, so they go two to a row. */
@@ -1224,12 +1095,6 @@
 
 /* ==== Member UI refresh (owner's mockup "COG Audio Ministry UI refresh preview", Dec 13): light cards, small tags, a dark "Your next
    duty" card, shortcut tiles, compact services, centred empty and error cards. Last in the file so it wins over the older looks. ==== */
-.mh .cog-head.mh-hello .cog-head-title,
-.mh[data-member-page] > .cog-head .cog-head-title,
-.mh.ac > .cog-head .cog-head-title {
-    font-size: 1.75rem;
-    line-height: 1.15;
-}
 
 .mh[data-member-page='duties'] > .cog-head .cog-page-kicker,
 .mh.ac > .cog-head .cog-page-kicker {
@@ -1269,11 +1134,6 @@
     display: none;
 }
 
-.mh .mh-duty-item > .mh-duty-pill.ov-status-yes {
-    background-color: rgb(var(--color-ok-tint));
-    color: rgb(var(--color-ok));
-}
-
 .mh .mh-duty-item > .mh-duty-pill.ov-status-need {
     background-color: rgb(var(--color-warn-tint));
     color: rgb(var(--color-warn));
@@ -1282,183 +1142,6 @@
 .mh .mh-duty-item > .mh-duty-pill.ov-status-no {
     background-color: rgb(var(--color-live-tint));
     color: rgb(var(--color-live));
-}
-
-.mh .mh-duty-acts.mh-two > :is(button, form) .ov-btn,
-.mh .mh-duty-acts.mh-two > .ov-btn {
-    min-height: 2.75rem;
-    border-radius: 0.875rem;
-    font-weight: 600;
-}
-
-.mh .mh-duty-acts.mh-two .ov-btn-main,
-.mh .mh-next-acts .ov-btn {
-    background-color: rgb(var(--color-console));
-    border-color: rgb(var(--color-console));
-    color: rgb(var(--color-hero-dock-ink));
-}
-
-/* Number boxes on My schedule: small white boxes, the number over its label. */
-.mh .mh-boxes {
-    gap: 0.5rem;
-}
-
-.mh .mh-boxes .ov-box {
-    display: block;
-    padding: 0.75rem;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: 1rem;
-    background-color: rgb(var(--color-surface));
-    box-shadow: none;
-}
-
-.mh .mh-boxes .ov-ring {
-    display: none;
-}
-
-.mh .mh-boxes .ov-box-number {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.mh .mh-boxes .ov-box-label {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    color: rgb(var(--color-muted));
-}
-
-/* Your next duty: dark card, white words, Can't make it (outline) | Accept (white). */
-.mh .mh-next-dark {
-    border-color: rgb(var(--color-console));
-    background-color: rgb(var(--color-console));
-    color: rgb(var(--color-hero-dock-ink));
-    --ov-pad: 1rem;
-}
-
-.mh .mh-next-dark .ov-title {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(var(--color-hero-dock-ink) / 0.75);
-}
-
-.mh .mh-next {
-    display: grid;
-    gap: 0.25rem;
-}
-
-.mh .mh-next-title {
-    margin: 0.25rem 0 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: rgb(var(--color-hero-dock-ink));
-}
-
-.mh .mh-next-when {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: rgb(var(--color-hero-dock-ink) / 0.85);
-}
-
-.mh .mh-next-note {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: rgb(var(--color-hero-dock-ink) / 0.7);
-}
-
-.mh .mh-next-acts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-}
-
-.mh .mh-next-acts :is(form, .ov-btn) {
-    width: 100%;
-}
-
-.mh .mh-next-acts .ov-btn {
-    min-height: 2.75rem;
-    border-radius: 0.875rem;
-    border: 1px solid rgb(var(--color-hero-dock-ink) / 0.3);
-    font-size: 0.9375rem;
-    font-weight: 600;
-}
-
-.mh .mh-next-acts .ov-btn-main {
-    border-color: rgb(var(--color-surface));
-    background-color: rgb(var(--color-surface));
-    color: rgb(var(--color-text));
-}
-
-.dark .mh .mh-next-acts .ov-btn-main {
-    background-color: rgb(var(--color-hero-dock-ink));
-    color: rgb(var(--color-console));
-}
-
-.mh .mh-next-dark .mh-panel {
-    margin-top: 0.75rem;
-    padding: 0.75rem;
-    border-radius: 0.875rem;
-    background-color: rgb(var(--color-surface));
-    color: rgb(var(--color-text));
-}
-
-/* Shortcut tiles: Report, Invite and Swap duty, three in a row; no wider than a phone row on big screens. */
-.mh .mh-tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    max-width: 30rem;
-    gap: 0.5rem;
-}
-
-.mh .mh-tile {
-    display: grid;
-    justify-items: center;
-    gap: 0.375rem;
-    min-width: 0;
-    padding: 0.875rem 0.25rem 0.75rem;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: 1rem;
-    background-color: rgb(var(--color-surface));
-    font-size: 0.8125rem;
-    line-height: 1.2;
-    text-align: center;
-    color: rgb(var(--color-text));
-    text-decoration: none;
-}
-
-.mh .mh-tile svg {
-    width: 1.375rem;
-    height: 1.375rem;
-    color: var(--ov-accent-text);
-}
-
-.mh .mh-tile span {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-/* Services: short day | service, date, time and branch | You. */
-.mh .mh-service {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.25rem 0.75rem;
-    padding-block: 0.625rem;
-}
-
-.mh .mh-service-day {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ov-accent-text);
 }
 
 .mh .mh-service .mh-time {
@@ -1537,15 +1220,10 @@
     justify-content: center;
     gap: 0.5rem;
     width: 100%;
-    min-height: 2.75rem;
-    border-radius: 0.875rem;
-    font-weight: 600;
 }
 
 .mh .mh-state-acts .ov-btn-main {
     border-color: rgb(var(--color-console));
-    background-color: rgb(var(--color-console));
-    color: rgb(var(--color-hero-dock-ink));
 }
 
 .mh .mh-state-acts .ov-btn svg {
@@ -1565,17 +1243,12 @@
 
 .mh .mh-alert-list {
     display: grid;
-    gap: 0.5rem;
     margin: 0;
-    padding: 0;
     list-style: none;
 }
 
 .mh .mh-alert-list .ov-row {
     width: 100%;
-    padding: 0.75rem;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: 1rem;
     background-color: rgb(var(--color-surface));
     text-align: start;
 }
@@ -1651,35 +1324,698 @@
     height: 1.25rem;
 }
 
-/* Basic training banner (partials/member-b/basic-training.blade.php): first on the member home until every step is done.
-   Blue line and one full-width blue button so it stands out from the plain cards; no fill, no glow. */
-.mh .mh-train {
-    display: grid;
-    gap: 0.5rem;
-    border-color: var(--ov-accent);
+/* ==== The members' premium look (approved 2026-12-23, pictures in docs/design/members-premium, rules in
+   brain/Features/members-premium-look.md). Last in the file so it wins over the older looks: one navy panel leads each page, white cards
+   with a soft shadow, date rows, pill buttons, two columns on PC. ==== */
+.mh {
+    --ov-pad: 1.25rem;
+    --mh-shadow: 0 1px 2px rgb(var(--color-text) / 0.05), 0 12px 32px rgb(var(--color-text) / 0.05);
+
+    gap: 1.25rem;
+    max-width: 75rem;
 }
 
-.mh .mh-train-kicker {
+.dark .mh {
+    --mh-shadow: none;
+}
+
+.mh .ov-card {
+    border: 1px solid rgb(var(--color-surface)); /* same as the card; dark mode draws the edge */
+    border-radius: 1.25rem;
+    background-color: rgb(var(--color-surface));
+    box-shadow: var(--mh-shadow);
+}
+
+.dark .mh .ov-card {
+    border-color: rgb(var(--color-border));
+}
+
+.mh .ov-card-head {
+    margin-bottom: 0.75rem;
+}
+
+.mh .ov-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.mh .mh-count {
+    margin-inline-start: 0.375rem;
+    font-weight: 500;
+    color: rgb(var(--color-muted));
+}
+
+/* ---- Page title ---- */
+.mh > .cog-head {
+    margin-block: 0.75rem 0.25rem;
+}
+
+.mh .cog-head .cog-head-title,
+.mh .cog-head.mh-hello .cog-head-title,
+.mh[data-member-page] > .cog-head .cog-head-title,
+.mh.ac > .cog-head .cog-head-title {
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+}
+
+.mh .cog-head .cog-head-sub {
+    font-size: 1.0625rem;
+    color: rgb(var(--color-muted));
+}
+
+/* ---- Two columns on PC. The services card stands under the main column, beside a long side column. ---- */
+.mh .mh-cols,
+.mh :is(.mh-main, .mh-side) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .mh {
+        --ov-pad: 1.75rem;
+
+        gap: 1.5rem;
+    }
+
+    .mh :is(.mh-cols, .mh-main, .mh-side) {
+        gap: 1.5rem;
+    }
+
+    .mh .mh-cols {
+        grid-template-columns: minmax(0, 1fr) 23rem;
+        grid-template-rows: auto 1fr;
+        align-items: start;
+    }
+
+    .mh .mh-cols.mh-cols-start {
+        grid-template-columns: 23rem minmax(0, 1fr);
+    }
+
+    .mh .mh-cols > .mh-side {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+    }
+
+    .mh .mh-cols.mh-cols-start > * {
+        grid-row: 1;
+        grid-column: auto;
+    }
+
+    .mh .mh-side .ov-card:not(.mh-navy) {
+        --ov-pad: 1.5rem;
+    }
+}
+
+/* A page with one short card: the title stays where it is on every page, the card keeps a readable width. */
+@media (min-width: 1024px) {
+    .mh:is([data-member-page='days-off'], [data-member-page='training'], [data-member-page='announcements'], [data-member-page='invite'], [data-member-page='branch']) > .ov-card {
+        grid-column: 1 / -1;
+        max-width: 50rem;
+    }
+}
+
+/* ---- The navy panel: the same parts, with the dark theme's colors in both themes ---- */
+.mh .mh-navy {
+    --color-background: 15 23 42;
+    --color-surface: 30 41 59;
+    --color-text: 255 255 255;
+    --color-body: 226 232 240;
+    --color-muted: 184 196 210;
+    --color-border: 51 65 85;
+    --color-primary: 56 189 248;
+    --color-primary-dark: 56 189 248;
+    --color-live: 254 202 202;
+    --color-button: 56 189 248;
+    --color-warn: 255 255 255;
+    --color-warn-tint: 51 65 85;
+    --ov-accent: rgb(var(--color-primary));
+    --ov-accent-text: rgb(var(--color-primary));
+    --ov-line: rgb(var(--color-text) / 0.3);
+    --ov-hair: rgb(var(--color-text) / 0.15);
+    --head-accent-text: rgb(var(--color-primary));
+
+    border-color: rgb(var(--color-console));
+    background-color: rgb(var(--color-console));
+    color: rgb(var(--color-body));
+}
+
+.dark .mh .mh-navy {
+    border-color: rgb(var(--color-border));
+}
+
+.mh .mh-navy .ov-card-head > .ov-title,
+.mh .mh-navy .mh-tracker > .mh-panel-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: rgb(var(--color-primary));
+}
+
+.mh .mh-navy-date {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-hero {
+    padding: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .mh .mh-hero {
+        padding: 2.25rem 2.5rem;
+        border-radius: 1.5rem;
+    }
+}
+
+.mh .mh-when {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-block: 0.75rem 1.25rem;
+}
+
+.mh .mh-when-date {
+    font-size: clamp(3rem, 1.75rem + 4.6vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+}
+
+.mh .mh-when-time {
+    margin-top: 0;
+    font-size: clamp(1.625rem, 1.1rem + 1.9vw, 2.5rem);
+    line-height: 1.1;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-when-what {
+    margin-block: 0 0.25rem;
+    font-size: 1.125rem;
+}
+
+.mh .mh-hero .ov-note {
+    font-size: 0.9375rem;
+}
+
+.mh .mh-hero .mh-actions {
+    margin-top: 1.5rem;
+}
+
+/* Cover steps: a bar per step. A tick, the bold word and the hidden words say the state as well as the color. */
+.mh .mh-hero .mh-tracker {
+    margin-top: 1.5rem;
+}
+
+.mh .mh-tracker > .ov-note:last-of-type {
+    margin-top: 1.25rem;
+}
+
+.mh .mh-tracker ol {
+    display: flex;
+    flex-direction: row;
     gap: 0.5rem;
-    margin: 0;
+}
+
+.mh .mh-tracker li {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.625rem 0 0;
+    border-top: 3px solid rgb(var(--color-muted) / 0.4);
+    text-align: start;
+}
+
+.mh .mh-tracker li:is([aria-current='step'], :has(~ [aria-current='step'])) {
+    border-top-color: rgb(var(--color-primary));
+}
+
+.mh .mh-tracker li > span {
+    padding-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.mh .mh-tracker li > span:not(:last-child) {
+    display: none;
+}
+
+.mh .mh-tracker li:has(~ [aria-current='step']) > span:last-child::before {
+    content: '\2713\00a0' / '';
+}
+
+/* ---- Rows that start with a date ---- */
+.mh .mh-dateblock,
+.mh .mh-duty-reply .mh-dateblock {
+    width: 3.25rem;
+    min-height: 0;
+    border-radius: 0;
+    background: none;
+    line-height: 1.15;
+    color: rgb(var(--color-muted));
+}
+
+.mh .mh-dateblock span,
+.mh .mh-dateblock span:last-child {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.mh .mh-dateblock span:first-child {
+    font-weight: 600;
     color: var(--ov-accent-text);
 }
 
+.mh .mh-dateblock b {
+    font-size: 1.75rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+.mh .ov-row-title {
+    font-size: 1.0625rem;
+}
+
+.mh .mh-side .ov-row-title {
+    font-size: 1rem;
+}
+
+.mh .mh-duty-list {
+    display: block;
+}
+
+.mh .mh-duty-list > li + li,
+.mh .mh-more > .mh-duty-list > li {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.mh :is(.mh-duty-item, .mh-duty-item:not(.mh-duty-reply), .mh-duty-row, .mh-service) {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 1rem 0;
+    border-width: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.mh .mh-rows > .mh-service + .mh-service,
+.mh .mh-more > .mh-rows > .mh-service {
+    border-top-width: 1px;
+}
+
+.mh .ov-card > .ov-rows > li:first-child {
+    border-top: 0;
+}
+
+.mh :is(.mh-duty-item, .mh-duty-row) > :is(.mh-duty-acts, .mh-answer) {
+    grid-column: 1 / -1;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+}
+
+/* Yes, I'll serve is longer than I can't: each button is as wide as its words, together they fill the row on phones. */
+.mh .mh-duty-acts.mh-two,
+.mh .mh-duty-row > .mh-answer {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+}
+
+.mh .mh-duty-acts.mh-two > *,
+.mh .mh-duty-row > .mh-answer > * {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+.mh .mh-duty-acts.mh-two .ov-btn,
+.mh .mh-duty-row > .mh-answer .ov-btn {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+    .mh :is(.mh-duty-item, .mh-duty-item:not(.mh-duty-reply)) {
+        grid-template-columns: 3.25rem minmax(0, 1fr) auto auto;
+        column-gap: 1.25rem;
+    }
+
+    .mh :is(.mh-duty-item, .mh-duty-row) > :is(.mh-duty-acts, .mh-answer) {
+        grid-column: auto;
+    }
+
+    .mh .mh-duty-reply > .mh-duty-acts {
+        grid-column: 3 / -1;
+    }
+
+    .mh .mh-duty-acts.mh-two > *,
+    .mh .mh-duty-acts.mh-two :is(.ov-btn, form),
+    .mh .mh-duty-row > .mh-answer :is(.ov-btn, form) {
+        flex: none;
+        width: auto;
+    }
+}
+
+.mh .mh-duty-item > .mh-duty-pill {
+    justify-self: end;
+}
+
+/* Phone: the status and the button stand under the words, so a long service name keeps its line. */
+@media (max-width: 639.98px) {
+    .mh .mh-duty-item:not(.mh-duty-reply) > :not(.mh-dateblock, .ov-row-text) {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+
+    .mh .mh-duty-item:not(.mh-duty-reply) > .mh-panel {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+    }
+}
+
+.mh .mh-duty-item > .mh-duty-pill.ov-status-yes {
+    background-color: rgb(var(--color-primary) / 0.12);
+    color: var(--ov-accent-text);
+}
+
+.mh .mh-duty-item > .ov-link {
+    justify-self: start;
+}
+
+/* ---- Buttons: pills, one height ---- */
+.mh .ov-btn,
+.mh .mh-actions .ov-btn,
+.mh .mh-duty-acts .ov-btn,
+.mh .mh-duty-acts.mh-two .ov-btn,
+.mh .mh-duty-acts > .mh-ask,
+.mh .mh-state-acts .ov-btn {
+    min-height: 2.75rem;
+    padding: 0.25rem 1.25rem;
+    border: 0;
+    border-radius: 9999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.mh .ov-row-btn {
+    width: auto;
+}
+
+.mh .ov-btn-main,
+.mh .mh-duty-acts.mh-two .ov-btn-main,
+.mh .mh-state-acts .ov-btn-main {
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-background));
+}
+
+.mh .ov-btn-main:hover,
+.mh .mh-duty-acts.mh-two .ov-btn-main:hover,
+.mh .mh-state-acts .ov-btn-main:hover {
+    background-color: rgb(var(--color-text) / 0.86);
+}
+
+/* Phone: a third button gets its own line, not half of one. */
+@media (max-width: 639.98px) {
+    .mh .mh-actions > :nth-child(3):last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+.mh .ov-card[data-duty-group] + .ov-card[data-duty-group] {
+    margin-top: 1.25rem;
+}
+
+/* Buttons under a text are as wide as their words from tablet on. */
+@media (min-width: 640px) {
+    .mh .mh-actions,
+    .mh .mh-actions:has(> :only-child),
+    .mh form.mh-actions:has(> .ov-btn:only-of-type),
+    .mh .mh-actions-small,
+    .mh .mh-actions-small:has(> :only-child) {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: none;
+    }
+
+    .mh .mh-actions .ov-btn {
+        width: auto;
+        height: auto;
+    }
+}
+
+/* Side column: the button stands under the words, which keep the full width. A short row keeps its button beside the words. */
+.mh .mh-side .ov-row:not(.mh-beside):has(> :is(.ov-row-btn, form)) {
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.mh .mh-side .ov-row:not(.mh-beside) > :is(.ov-row-btn, form) {
+    grid-column: 2;
+    justify-self: start;
+}
+
+.mh .ov-row.mh-beside:has(> .ov-row-btn) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.mh .ov-row.mh-beside > .ov-row-btn {
+    grid-column: 3;
+}
+
+/* ---- Numbers beside the title of My schedule: plain figures, a line between them ---- */
+.mh .mh-boxes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+}
+
+.mh .mh-boxes .ov-box {
+    display: block;
+    padding: 0 1rem;
+    border: 0;
+    border-inline-start: 1px solid var(--ov-line);
+    border-radius: 0;
+    background: none;
+}
+
+.mh .mh-boxes .ov-box:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+}
+
+.mh .mh-boxes .ov-ring {
+    display: none;
+}
+
+.mh .mh-boxes .ov-box-number {
+    font-size: 2.25rem;
+    line-height: 1;
+}
+
+.mh .mh-boxes .ov-box-label {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(var(--color-muted));
+}
+
+@media (min-width: 1024px) {
+    .mh .mh-boxes {
+        width: 32rem;
+    }
+
+    .mh .mh-boxes .ov-box {
+        padding-inline: 1.75rem;
+    }
+}
+
+/* ---- Tabs: words on a line, the chosen one underlined ---- */
+.mh :is(.mh-tabs, [data-inbox-tabs]) {
+    display: flex;
+    gap: 1.75rem;
+    padding: 0;
+    border-bottom: 1px solid var(--ov-hair);
+    border-radius: 0;
+    background: none;
+}
+
+.mh :is(.mh-tabs, [data-inbox-tabs]) > :is(button, a) {
+    min-height: 3rem;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: rgb(var(--color-muted));
+}
+
+.mh :is(.mh-tabs, [data-inbox-tabs]) > :is(button, a):hover {
+    background: none;
+    color: rgb(var(--color-text));
+}
+
+.mh :is(.mh-tabs, [data-inbox-tabs]) > [aria-pressed='true'] {
+    border-bottom-color: var(--ov-accent-text);
+    background: none;
+    box-shadow: none;
+    color: rgb(var(--color-text));
+}
+
+/* ---- Shortcut links, reminders, training ---- */
+.mh .mh-quick {
+    display: grid;
+    padding-inline: 0.25rem;
+}
+
+.mh .mh-quick-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    font-weight: 600;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-quick-link + .mh-quick-link {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.mh .mh-quick-link > svg:first-child {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--ov-accent-text);
+}
+
+.mh .mh-quick-link > span {
+    flex: 1;
+}
+
+.mh .mh-quick-link:hover > span {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.mh .mh-quick-link:focus-visible {
+    outline: 2px solid var(--ov-accent-text);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}
+
+.mh .mh-hero-percent {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem);
+    line-height: 1;
+    color: rgb(var(--color-text));
+}
+
+.mh [data-training-overview] .ov-title {
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: rgb(var(--color-text));
+}
+
+.mh [data-training-overview] .ov-card-head {
+    flex-wrap: nowrap;
+}
+
+.mh [data-training-overview] .mh-train-bar {
+    margin-block: 0.75rem 0.25rem;
+}
+
+/* On the training pages a button in a card is as wide as its words. */
+.mh[data-training-index] .ov-card > .ov-btn {
+    align-self: flex-start;
+    margin-top: 1.25rem;
+}
+
+.mh[data-training-index] .mh-group-label {
+    margin-top: 1rem;
+}
+
+/* Lessons: numbered rows. */
+.mh .mh-lesson {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.875rem;
+    color: rgb(var(--color-text));
+}
+
+.mh .mh-lessons > li + li,
+.mh .mh-lesson-last {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.mh .mh-lesson-last {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mh .mh-lesson .ov-row-text > span {
+    display: block;
+}
+
+.mh .mh-lesson-number {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 1.125rem;
+    color: var(--ov-accent-text);
+}
+
+.mh [data-lesson-locked] .mh-lesson-number {
+    color: rgb(var(--color-muted));
+}
+
+.mh .mh-lesson-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: rgb(var(--color-muted));
+}
+
+.mh a.mh-lesson:hover .ov-row-title {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.mh a.mh-lesson:focus-visible {
+    outline: 2px solid var(--ov-accent-text);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}
+
+.mh .mh-train {
+    display: grid;
+    gap: 0.625rem;
+}
+
 .mh .mh-train-new {
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--ov-accent-text);
-    border-radius: 0.375rem;
     font-weight: 700;
 }
 
 .mh .mh-train-title {
     margin: 0;
-    font-size: 1.375rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     color: rgb(var(--color-text));
 }
 
@@ -1688,21 +2024,21 @@
     align-items: baseline;
     gap: 0.75rem;
     margin: 0;
-    color: rgb(var(--color-muted));
     font-size: 0.875rem;
+    color: rgb(var(--color-muted));
 }
 
 .mh .mh-train-percent {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 1.5rem;
-    font-weight: 600;
+    font-weight: 500;
     color: rgb(var(--color-text));
 }
 
 .mh .mh-train-bar {
     height: 0.375rem;
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: 9999px;
     background-color: rgb(var(--color-text) / 0.12);
 }
 
@@ -1711,27 +2047,37 @@
     background-color: var(--ov-accent);
 }
 
-.mh .mh-train .mh-train-btn {
-    width: 100%;
-    min-height: 2.75rem;
+.mh .mh-train-btn {
+    justify-self: start;
     margin-top: 0.25rem;
+}
+
+/* Alerts: one white list per day. */
+.mh .mh-alert-list {
+    gap: 0;
+    padding: 0.25rem 1.25rem;
+    border-radius: 1.25rem;
+    background-color: rgb(var(--color-surface));
+    box-shadow: var(--mh-shadow);
+}
+
+.mh .mh-alert-list > li + li {
+    border-top: 1px solid var(--ov-hair);
+}
+
+.mh .mh-alert-list .ov-row {
+    padding: 1rem 0;
     border: 0;
-    border-radius: 0.875rem;
-    background-color: var(--ov-accent-text);
-    color: var(--head-on-accent);
-    font-size: 1rem;
-    font-weight: 600;
+    border-radius: 0;
+    background: none;
 }
 
-.mh .mh-train .mh-train-btn:hover {
-    opacity: 0.9;
+.mh [data-served-total] {
+    margin-top: 1rem;
 }
 
-@media (min-width: 768px) {
-    .mh .mh-train .mh-train-btn {
-        justify-self: start;
-        width: auto;
-        min-width: 14rem;
-        padding: 0 1.5rem;
-    }
+.mh .mh-group-label {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-transform: none;
 }

@@ -66,7 +66,6 @@ it('shows every account page in the one account look with the menu of the role',
     expect($html)->toContain('<body class="cog-platinum')
         ->toContain('<div class="ov mh ac">')
         ->toContain('<h1 class="cog-head-title">'.$title.'</h1>')
-        ->toContain('class="cog-page-kicker"')
         ->toContain('class="ov-card')
         ->not->toContain('data-card="app"')
         ->and(substr_count($html, '<h1'))->toBe(1)
@@ -244,11 +243,11 @@ it('lists every coming duty with one button: answer, or ask for cover', function
     $row = fn (DutyAssignment $duty) => str($card)->after('data-duty-row="'.$duty->id.'"')->before('</li>')->toString();
 
     expect($card)->toContain('3 coming up')
-        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Reply needed')->toContain('action="'.route('duties.accept', $next).'"')->toContain('Can&#039;t make it')
+        ->and($row($next))->toContain('First Service')->toContain('Wed, Dec 9')->toContain('7:00 PM')->toContain('Reply needed')->toContain('action="'.route('duties.accept', $next).'"')->toContain('Yes, I&#039;ll serve')->toContain('I can&#039;t')
         ->and($row($later))->toContain('action="'.route('duties.accept', $later).'"')
         ->and($row($accepted))->toContain('Accepted')->toContain('action="'.route('swaps.ask', $accepted).'"')->not->toContain('href="#');
 
-    // Duties that need a reply are answered on the card (Accept / Can't make it, as on Home); answered ones keep one cover button.
+    // Duties that need a reply are answered on the card (Yes, I'll serve / I can't, as on Home); answered ones keep one cover button.
     expect(substr_count($html, 'id="duties-heading"'))->toBe(1)
         ->and(substr_count($row($accepted), 'mh-ask'))->toBe(1);
     foreach ([$next, $later] as $duty) {

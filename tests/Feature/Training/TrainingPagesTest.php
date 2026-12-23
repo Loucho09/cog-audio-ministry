@@ -115,9 +115,9 @@ it('shows a NEW banner with Start training to a member who has not started', fun
     expect($response->getContent())->not->toMatch('/data-basic-training[\s>]/');
 });
 
-it('puts the banner above every other card on the member home', function () {
+it('shows the banner beside the next duty, which leads the member home', function () {
     $this->actingAs($this->member)->get(route('dashboard'))->assertOk()
-        ->assertSeeInOrder(['data-training-banner', 'data-next-duty'], false);
+        ->assertSeeInOrder(['data-next-duty', 'data-training-banner'], false);
 });
 
 it('shows the banner on the home only, not on the menu pages', function () {
