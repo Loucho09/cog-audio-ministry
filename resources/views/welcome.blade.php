@@ -34,7 +34,7 @@
     full-title="COG Audio Ministry | Church of God Audio Team in Cavite"
     :description="$searchDescription"
 >
-    <x-immersive.hero :next-service="$nextService" :slots="$nextServiceSlots" />
+    <x-immersive.hero :next-service="$nextService" :slots="$nextServiceSlots" :church="$branch" />
     <x-immersive.marquee />
     <x-immersive.church />
     <x-immersive.about :n="$n('about')" :services-per-week="$servicesPerWeek" :churches-count="$churches->count()" />
