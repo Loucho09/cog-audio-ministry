@@ -1,7 +1,6 @@
 {{-- Chapter 00, the Mixer. The copy sits over the 3D mixing desk of light (scene shape 0) with the cross above it.
      Next service: first paint from the server; resources/js/home/next-service.js refreshes it every minute (Manila time). --}}
-@props(['nextService' => null, 'slots' => [], 'church' => null])
-{{-- $church: the main branch (or null). Its address shows under the tagline, so people searching for our location find it first. --}}
+@props(['nextService' => null, 'slots' => []])
 {{-- $nextService: null or ['label' => 'SUN 9:00 AM', 'clock' => '9:00 AM', 'live' => bool, 'date' => ?string] from ServiceSchedule::nextOccurrence(). --}}
 
 @php
@@ -48,16 +47,6 @@
             </figure>
         @endif
 
-        @if (filled($church?->address))
-            <address class="imm-where">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                <span><b>{{ $church->name }}</b> &middot; {{ $church->address }}</span>
-                @if ($url = $church->directionsUrl())
-                    <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="Get directions to {{ $church->name }} (opens in a new tab)">Directions &rarr;</a>
-                @endif
-                <a href="#churches">All churches</a>
-            </address>
-        @endif
     </div>
 
     <div class="imm-hero-dock">

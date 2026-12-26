@@ -12,7 +12,7 @@ Tasks: slices below
 Notes / decisions: [[homepage-immersive-3d]]. Mobile header follow-up (below 768px Login/Dashboard pill, 2026-12-09): [[mobile-header-login]]
 
 ## Design note
-- Screens: one long page of 13 chapters over a fixed three.js canvas: Mixer (hero), Church of God, About, Hearing, What we do, Services, Notices (only when there are public notices), Churches, Gallery, Team (only when `show_team` is on), His praise, Join, Contact, then the footer.
+- Screens: one long page of 13 chapters over a fixed three.js canvas: Mixer (hero), Church of God, About, Churches, Services, Hearing, What we do, Notices (only when there are public notices), Gallery, Team (only when `show_team` is on), His praise, Join, Contact, then the footer. Churches and Services sit right after About (owner, 2026-12-26: people search for our location and service times).
 - Phone 360px: one column, text low on the screen with the scene above it; header shows logo, theme, Join (Log in also in the footer); no rail; fewer particles.
 - Tablet 768px: one column, wider panels; two-column grids inside panels (services, churches, gallery).
 - PC 1280px: header nav links, chapter rail on the right, panels left/right/centre with the scene pushed to the other side.

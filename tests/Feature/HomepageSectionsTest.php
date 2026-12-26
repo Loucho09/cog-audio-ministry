@@ -128,9 +128,9 @@ it('renders every homepage chapter in the story order with its chapter label', f
     }
 
     // Notices (no public notices here) and Team (flag off by default) are not in this list.
-    expect($ids)->toBe(['top', 'cog', 'about', 'hearing', 'what-we-do', 'services', 'churches', 'gallery', 'praise', 'join', 'contact']);
+    expect($ids)->toBe(['top', 'cog', 'about', 'churches', 'services', 'hearing', 'what-we-do', 'gallery', 'praise', 'join', 'contact']);
 
-    foreach (['01 · About', '02 · Faith comes from hearing', '03 · What we do', '04 · Services', '05 · Our churches', '06 · Gallery', '07 · Why we do it', '08 · Join', '09 · Contact'] as $label) {
+    foreach (['01 · About', '02 · Our churches', '03 · Services', '04 · Faith comes from hearing', '05 · What we do', '06 · Gallery', '07 · Why we do it', '08 · Join', '09 · Contact'] as $label) {
         expect($xpath->evaluate('count(//main//span[normalize-space()="'.$label.'"])'))->toBe(1.0);
     }
 
