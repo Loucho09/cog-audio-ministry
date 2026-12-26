@@ -526,6 +526,38 @@ html.imm-ready .imm-ch.imm-in .imm-card {
     margin-top: 4px;
 }
 
+.imm-where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    max-width: 52ch;
+    margin-top: 14px;
+    font-style: normal;
+    font-size: 15px;
+    color: var(--im-ink);
+}
+
+.imm-where svg {
+    color: var(--im-accent);
+    flex: none;
+}
+
+.imm-where span {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.imm-where a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--im-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .imm-hero-dock {
     position: relative;
     z-index: 5;

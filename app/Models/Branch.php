@@ -83,6 +83,18 @@ class Branch extends Model
         return self::isAllowedMapUrl($this->map_url) ? trim((string) $this->map_url) : null;
     }
 
+    /** Directions link: the saved Google Maps link, else the pin, else a search for the address; null when none is set. */
+    public function directionsUrl(): ?string
+    {
+        if ($url = $this->safeMapUrl()) {
+            return $url;
+        }
+
+        $query = $this->hasCoordinates() ? $this->latitude.','.$this->longitude : rawurlencode(trim((string) $this->address));
+
+        return $query === '' ? null : 'https://www.google.com/maps/search/?api=1&query='.$query;
+    }
+
     /** Public logo URL from a safe relative public path; otherwise the default Church of God logo. */
     public function logoUrl(): string
     {

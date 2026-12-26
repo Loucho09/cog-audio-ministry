@@ -13,8 +13,7 @@
     $pinned = $ordered->filter(fn ($church) => $church->hasCoordinates())->count();
     $first = $ordered->first();
     $embed = fn ($church) => 'https://maps.google.com/maps?q='.$church->latitude.','.$church->longitude.'&z=16&t=m&output=embed';
-    $directions = fn ($church) => $church->safeMapUrl()
-        ?? ($church->hasCoordinates() ? 'https://www.google.com/maps/search/?api=1&query='.$church->latitude.','.$church->longitude : null);
+    $directions = fn ($church) => $church->directionsUrl();
 @endphp
 
 <x-immersive.chapter id="churches" name="Churches" shape="7" labelledby="churches-title">
