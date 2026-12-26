@@ -78,8 +78,8 @@ it('gives every chapter a 3D shape and a rail name, in the story order', functio
 
     // Notices (no public notices) and Team (nobody featured) are not rendered here.
     expect($shapes)->toBe([
-        'top' => 0, 'cog' => 1, 'about' => 2, 'hearing' => 3, 'what-we-do' => 4, 'services' => 5,
-        'churches' => 7, 'gallery' => 8, 'praise' => 10, 'join' => 11, 'contact' => 12,
+        'top' => 0, 'cog' => 1, 'about' => 2, 'churches' => 7, 'services' => 5, 'hearing' => 3,
+        'what-we-do' => 4, 'gallery' => 8, 'praise' => 10, 'join' => 11, 'contact' => 12,
     ]);
 });
 
@@ -89,8 +89,8 @@ it('numbers the chapters without gaps when notices are shown', function () {
     $xpath = immersiveXPath($this->get('/')->assertOk()->getContent());
 
     expect((int) $xpath->evaluate('string(//*[@id="notices"]/@data-shape)'))->toBe(6)
-        ->and($xpath->evaluate('count(//span[normalize-space()="05 · Notices"])'))->toBe(1.0)
-        ->and($xpath->evaluate('count(//span[normalize-space()="06 · Our churches"])'))->toBe(1.0);
+        ->and($xpath->evaluate('count(//span[normalize-space()="06 · Notices"])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//span[normalize-space()="02 · Our churches"])'))->toBe(1.0);
 });
 
 it('keeps the working join form with its honeypot on the homepage', function () {

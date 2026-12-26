@@ -4,9 +4,9 @@
 @php
     // Chapter numbers follow the chapters that are actually shown (Notices and Team can be hidden).
     $numbered = array_values(array_filter([
-        'about', 'hearing', 'what', 'services',
+        'about', 'churches', 'services', 'hearing', 'what',
         $announcements->isNotEmpty() ? 'notices' : null,
-        'churches', 'gallery',
+        'gallery',
         $teamMembers->isNotEmpty() ? 'team' : null,
         $memberStories->isNotEmpty() ? 'stories' : null,
         'praise', 'join', 'contact',
@@ -34,10 +34,13 @@
     full-title="COG Audio Ministry | Church of God Audio Team in Cavite"
     :description="$searchDescription"
 >
-    <x-immersive.hero :next-service="$nextService" :slots="$nextServiceSlots" :church="$branch" />
+    <x-immersive.hero :next-service="$nextService" :slots="$nextServiceSlots" />
     <x-immersive.marquee />
     <x-immersive.church />
     <x-immersive.about :n="$n('about')" :services-per-week="$servicesPerWeek" :churches-count="$churches->count()" />
+
+    <x-immersive.churches :n="$n('churches')" :churches="$churches" />
+    <x-immersive.services :n="$n('services')" :branch="$branch" :schedule="$schedule" />
 
     <x-immersive.chapter id="hearing" name="Hearing" shape="3" align="right" labelledby="hearing-title">
         <span class="imm-k imm-mono">{{ $n('hearing') }} &middot; Faith comes from hearing</span>
@@ -51,9 +54,7 @@
     </x-immersive.chapter>
 
     <x-immersive.what-we-do :n="$n('what')" />
-    <x-immersive.services :n="$n('services')" :branch="$branch" :schedule="$schedule" />
     <x-immersive.notices :n="$n('notices')" :announcements="$announcements" :churches="$churches" />
-    <x-immersive.churches :n="$n('churches')" :churches="$churches" />
     <x-immersive.gallery :n="$n('gallery')" :images="$galleryImages" />
     <x-immersive.team :n="$n('team')" :members="$teamMembers" />
     <x-immersive.stories :n="$n('stories')" :stories="$memberStories" />
