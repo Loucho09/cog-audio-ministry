@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Support\Timebox;
 
 class JoinApplicationController extends Controller
 {
@@ -39,12 +40,9 @@ class JoinApplicationController extends Controller
         return response()->json(['results' => InviterSearch::search(is_string($query) ? Str::limit($query, 60, '') : '')]);
     }
 
-    public function store(StoreJoinApplicationRequest $request, NotifyStaffOfJoinApplication $notifyStaff): RedirectResponse|JsonResponse
+    public function store(StoreJoinApplicationRequest $request, NotifyStaffOfJoinApplication $notifyStaff, Timebox $timebox): RedirectResponse|JsonResponse
     {
         // The honeypot is handled in the form request, before validation.
-        // The lock stops two simultaneous submits with one email from both passing the duplicate check.
-        $email = $request->validated('email');
-
         // Admin "View site" preview: the form is checked as usual, but nothing is saved or sent.
         if (SitePreview::active($request)) {
             return $request->expectsJson()
@@ -58,12 +56,31 @@ class JoinApplicationController extends Controller
                 : redirect()->route('join.thanks')->with('preview_notice', SitePreview::NOTHING_SENT);
         }
 
+        // Same minimum time for a taken and a new email, like a failed login: the answer's speed must not reveal who has an account.
+        $timebox->call(fn () => $this->saveAndNotify($request, $notifyStaff), (int) config('auth.timebox_duration'));
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => StoreJoinApplicationRequest::successMessage(),
+                'first_name' => Str::before((string) $request->validated('full_name'), ' '),
+                'contact_number' => StoreJoinApplicationRequest::displayNumber($request->validated('contact_number')),
+            ], 201);
+        }
+
+        return redirect()->route('join.thanks');
+    }
+
+    private function saveAndNotify(StoreJoinApplicationRequest $request, NotifyStaffOfJoinApplication $notifyStaff): void
+    {
+        $email = $request->validated('email');
         $ten = $request->validated('contact_number');
         $roles = array_values($request->validated('roles'));
 
         // A signed invite link wins; otherwise the member picked in "Who invited you?" (App\Support\InviterSearch).
         $referrer = Referral::resolve($request->validated('ref')) ?? InviterSearch::resolve($request->validated('inviter_id'));
 
+        // The lock stops two simultaneous submits with one email from both passing the duplicate check.
         $saved = Cache::lock('join-application:'.$email, 10)->block(5, function () use ($request, $email, $ten, $roles, $referrer) {
             if (StoreJoinApplicationRequest::emailTaken($email)) {
                 return false;
@@ -110,17 +127,6 @@ class JoinApplicationController extends Controller
                 Log::info('Join applicant mail limit reached; application saved without the applicant email', ['id' => $saved->id]);
             }
         }
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'ok' => true,
-                'message' => StoreJoinApplicationRequest::successMessage(),
-                'first_name' => Str::before((string) $request->validated('full_name'), ' '),
-                'contact_number' => StoreJoinApplicationRequest::displayNumber($ten),
-            ], 201);
-        }
-
-        return redirect()->route('join.thanks');
     }
 
     /** Applicant mail per address: once a day. */

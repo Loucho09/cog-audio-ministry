@@ -214,6 +214,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 
 ## Reports
 - [[break-it-test-2026-12-28]]: the 19 break tests from the owner's video, four fixes, two items left in the Backlog (2026-12-28)
+- [[security-attacks-test-2026-12-28]]: the 18 security attacks from the owner's picture, login and join timing fixed, PHP packages updated; owner to check `TRUSTED_PROXIES` on the live site (2026-12-28)
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
 - [[release-v1-progress]]: release v1 run progress log (2026-12-04)
 - [[prod-rehearsal-2026-12-05]]: local production rehearsal of LAUNCH-DAY.md steps (2026-12-05)
