@@ -213,6 +213,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[practice-songs]]: admins upload church songs (one full song on Track, or one file per channel, up to 16) in `/admin/practice-songs`; every member plays them under Church songs in the mixer, multi-file songs in sync on their own channels (owner decisions 2026-12-21; built on `claude/mixer-admin-songs`, uncommitted; owner review and real-phone tests pending)
 
 ## Reports
+- [[break-it-test-2026-12-28]]: the 19 break tests from the owner's video, four fixes, two items left in the Backlog (2026-12-28)
 - [[release-v1]]: release v1 final report, `release/v1` run (2026-12-04; written by the main session)
 - [[release-v1-progress]]: release v1 run progress log (2026-12-04)
 - [[prod-rehearsal-2026-12-05]]: local production rehearsal of LAUNCH-DAY.md steps (2026-12-05)
