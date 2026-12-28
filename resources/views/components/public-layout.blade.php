@@ -21,7 +21,8 @@
     $transparentNav = $transparentNav ?? request()->routeIs('home');
     $shareTitle = $ogTitle ?? $pageTitle;
     $shareDescription = $ogDescription ?? $metaDescription;
-    $shareImage = $ogImage ?? asset('images/cover-1200.webp');
+    $shareImageAlt = $ogImageAlt ?? 'A sound console with the COG Audio logo and the words: Serving together with heart and harmony.';
+    $shareImage = $ogImage ?? asset('images/og-site.jpg');
     // Admin "View site as visitor" mode: banner on top, guest header and content below (App\Support\SitePreview).
     $sitePreview = \App\Support\SitePreview::active();
 @endphp
@@ -52,14 +53,10 @@
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ $ogUrl ?? url()->current() }}">
         <meta property="og:image" content="{{ $shareImage }}">
-        @if ($ogImage)
-            <meta property="og:image:type" content="image/jpeg">
-            <meta property="og:image:width" content="1200">
-            <meta property="og:image:height" content="630">
-        @endif
-        @if ($ogImageAlt)
-            <meta property="og:image:alt" content="{{ $ogImageAlt }}">
-        @endif
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="{{ $shareImageAlt }}">
         <meta property="og:site_name" content="{{ $siteName }}">
 
         <!-- Twitter / X -->
