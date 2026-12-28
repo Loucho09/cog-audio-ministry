@@ -480,3 +480,7 @@ Skipped during the unattended V14 run because the brief says to ask first. See [
 - Create the month's services automatically (today one button a month).
 - Rotation or turns between regulars (owner chose no turns for now).
 - Test-order problem (seen once, 2026-12-11): `tests/Feature/Mail/ConsoleMailTest.php:32` failed when `QaFull/CrossBranchTest` ("forging ?branch= on the overview") ran before it. Passes alone and in the normal order.
+
+## From the "19 ways to break it" test (added 2026-12-28; see [[break-it-test-2026-12-28]])
+- Very large text (200%): the bottom menu labels overlap, the bell covers the ministry name, and the homepage top buttons run off the screen.
+- Tagalog: many sentences are still English on Home, Settings, Profile, Training, Scan and Report a problem. The owner approves the wording. See [[tagalog-strings]].

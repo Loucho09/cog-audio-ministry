@@ -2158,6 +2158,13 @@ html.dark .imm-jbtn:focus-visible::after {
     }
 }
 
+/* Folded phones (280px): the label needs the room more than the OPEN mark. */
+@media (max-width: 319px) {
+    .imm-jbtn .imm-jopen {
+        display: none;
+    }
+}
+
 @media (min-width: 640px) {
     .imm-jbtn .imm-jl {
         display: contents;
