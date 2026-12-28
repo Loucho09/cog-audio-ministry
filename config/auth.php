@@ -122,4 +122,18 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Timebox Duration
+    |--------------------------------------------------------------------------
+    |
+    | The least time, in microseconds, that a failed login and a join form
+    | submit take, so their speed never shows whether an email has an account.
+    | shortcut: must stay longer than one password check (about 250 ms with
+    | BCRYPT_ROUNDS=12); raise it if the server is slower or the rounds go up.
+    |
+    */
+
+    'timebox_duration' => 500000,
+
 ];
