@@ -8,7 +8,7 @@
  * to section 1 of filament/admin-skin.css (AdminPanelSkinTest checks this). RGB triples like tokens.css.
  *
  * Sizes: below 1024px a slim top bar + the bottom bar; from 1024px one row with the pill bar. 1024-1239 drops the brand text,
- * 1024-1079 also moves the last main items (data-narrow) into More. The member menu is short: it keeps its brand text.
+ * 1024-1365 also moves the last main items (data-narrow) into More. The member menu is short: it keeps its brand text.
  */
 .an-nav {
     --color-background: 228 232 237;
@@ -448,7 +448,8 @@ html.an-lock {
     }
 }
 
-@media (min-width: 1024px) and (max-width: 1079.98px) {
+/* All items need up to 1338px (99+ badges); 1366 less a scrollbar still fits them. */
+@media (min-width: 1024px) and (max-width: 1365.98px) {
     .an-nav .an-pills [data-narrow] {
         display: none;
     }

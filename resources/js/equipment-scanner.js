@@ -148,7 +148,18 @@ export default function equipmentScanner({ origin }) {
                 if (current !== run) {
                     return;
                 }
-                this.state = this.errorState(error);
+                let state = this.errorState(error);
+                if (state === 'nocamera') {
+                    // qr-scanner says "Camera not found" for every failure, so ask the browser for the real reason.
+                    state = await navigator.mediaDevices.getUserMedia({ video: true }).then((stream) => {
+                        stream.getTracks().forEach((track) => track.stop());
+                        return 'error';
+                    }, (reason) => this.errorState(reason));
+                    if (current !== run) {
+                        return;
+                    }
+                }
+                this.state = state;
                 announce(this.status);
             }
         },

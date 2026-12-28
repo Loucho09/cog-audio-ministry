@@ -34,6 +34,7 @@ const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'facebook_u
 const SHEET_LAYOUT = '(max-width: 639.98px)';
 const DRAG_CLOSE = 80;
 const TOAST_MS = 6000;
+const SEND_TIMEOUT_MS = 30000; // same as submit-guard.js; sending again is safe, the server saves one application per email
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE = /^9\d{9}$/;
 // Same hosts as App\Support\FacebookUrl; the server does the full check.
@@ -689,10 +690,14 @@ export default (config) => {
 
             this.submitting = true;
             this.formError = '';
+            // Not AbortSignal.timeout(): older phones do not have it, and every send would fail there.
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
 
             try {
                 const response = await fetch(config.action, {
                     method: 'POST',
+                    signal: controller.signal,
                     headers: {
                         Accept: 'application/json',
                         'Content-Type': 'application/json',
@@ -746,6 +751,7 @@ export default (config) => {
             } catch {
                 this.formError = 'We could not reach the server. Please check your connection and try again.';
             } finally {
+                clearTimeout(timer);
                 this.submitting = false;
             }
         },
