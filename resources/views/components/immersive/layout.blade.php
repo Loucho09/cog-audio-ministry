@@ -47,13 +47,17 @@
         <meta property="og:description" content="{{ $metaDescription }}">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ asset('images/cover-1200.webp') }}">
+        <meta property="og:image" content="{{ asset('images/og-site.jpg') }}">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="A sound console with the COG Audio logo and the words: Serving together with heart and harmony.">
         <meta property="og:site_name" content="{{ $siteName }}">
 
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $pageTitle }}">
         <meta name="twitter:description" content="{{ $metaDescription }}">
-        <meta name="twitter:image" content="{{ asset('images/cover-1200.webp') }}">
+        <meta name="twitter:image" content="{{ asset('images/og-site.jpg') }}">
 
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/ministry/schibsted-grotesk-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>

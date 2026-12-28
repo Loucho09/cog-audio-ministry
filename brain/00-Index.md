@@ -151,6 +151,7 @@ Claude Code reads this note first, then only the notes relevant to the task.
 - [[hero-master-fix]]: hero bug fixes, 100svh per breakpoint, light/dark palette site-wide (Phase 1 follow-up, superseded / done via later hero work, merged to main; tasks in [[hero-master-fix-tasks]]; absorbed mobile-pass slice 3)
 - [[homepage-redesign]]: "console at night, but clean" homepage: 3D dLive-style hero, CH 01 to CH 07 sections, GSAP/Lenis motion (Phase 1 rework, done 2026-11-27, merged to main, owner browser check pending)
 - [[public-layout]]: navbar, footer, theme tokens, placeholder home page (Phase 1, done)
+- [[link-preview]]: share card for Messenger, Facebook and X, real photo with the logo, one for the site and one for Join (done 2026-12-28)
 - [[homepage-sections]]: ~~homepage sections as Blade components~~ (superseded 2026-11-27 by [[homepage-redesign]]) (Phase 1; tasks in [[homepage-sections-tasks]])
 - [[dark-mode]]: light/dark theme toggle on public pages (Phase 1, done, merged to main; owner check pending; added 2026-11-24)
 - [[homepage-hooks]]: impact strip, "One sound, many churches", stay updated, ~~FAQ hidden from homepage~~ (obsolete: FAQ removed, see [[faq-removed]]) (Phase 1, done, merged to main, owner browser check pending; tasks in [[homepage-hooks-tasks]])

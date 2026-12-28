@@ -64,6 +64,6 @@ return [
     'share' => [
         'title' => 'Join the :name',
         'description' => 'No experience needed. Serve with the sound, stage and livestream team. Tap to apply.',
-        'image_alt' => 'A sound console in the booth with the COG Audio logo',
+        'image_alt' => 'A sound console with the COG Audio logo and the words: Join the audio team. No experience needed.',
     ],
 ];

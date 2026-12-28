@@ -21,7 +21,7 @@ class JoinSharePreview
             'title' => __('join.share.title', ['name' => config('ministry.name')]),
             'description' => __('join.share.description'),
             'url' => $url,
-            'image' => asset('images/og-join.jpg'),
+            'image' => asset('images/og-join-team.jpg'),
             'image_alt' => __('join.share.image_alt'),
         ];
     }
