@@ -106,7 +106,6 @@ return [
 
     // Admin week board (App\Services\WeekBoard, resources/views/roster/board.blade.php).
     'board' => [
-        'visiting' => 'Visiting: :name',
         'label' => 'Roster',
         'week_of' => 'Week of :date',
         'spots_empty' => ':count spot still empty|:count spots still empty',

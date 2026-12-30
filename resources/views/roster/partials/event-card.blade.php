@@ -61,9 +61,6 @@
         @if (filled($kindLabel))
             <span data-kind-badge="{{ $event->kind->value }}" class="rx-tag is-special">{{ $kindLabel }}</span>
         @endif
-        @foreach (($visitors ?? [])[$event->id] ?? [] as $visitor)
-            <span data-visitor class="rx-tag"><x-tabler-icon name="user-plus" class="h-3 w-3" />{{ __('terms.board.visiting', ['name' => $visitor]) }}</span>
-        @endforeach
         @if (filled($event->preacher))
             <span data-preacher class="rx-tag"><x-tabler-icon name="microphone" class="h-3 w-3" /><span class="sr-only">{{ __('roster.ui.preacher') }}:</span>{{ $event->preacher }}</span>
         @endif

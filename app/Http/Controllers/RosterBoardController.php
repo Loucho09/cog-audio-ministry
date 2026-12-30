@@ -17,7 +17,6 @@ use App\Services\DutyRosterService;
 use App\Services\RosterEvents;
 use App\Services\WeekBoard;
 use App\Support\AdminLinks;
-use App\Support\RosterVisitors;
 use App\Support\Seat;
 use App\Support\WeekView;
 use Closure;
@@ -52,8 +51,6 @@ class RosterBoardController extends Controller
             'week' => $week,
             'branches' => AdminLinks::switcherBranches($user),
             'picker' => $this->picker($request, $week),
-            // Try-a-Sunday: applicants visiting each event (event id => names).
-            'visitors' => RosterVisitors::forWeek($week),
             // "Add event" sheet: the branch's services and duty roles, only for admins who may add events.
             'addEvent' => Gate::allows('create', Event::class) ? $events->choices($user, $week->branch) : null,
             // The admin shell (x-admin-nav), Week board marked active. The branch was checked by WeekBoard::week.

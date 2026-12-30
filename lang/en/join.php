@@ -25,7 +25,6 @@ return [
         'branch_required' => 'Please choose your church.',
         'branch_exists' => 'Please choose your church from the list.',
         'availability' => 'Please pick at least one time you are free.',
-        'visit_service' => 'Please pick one of the listed services to visit, or choose "No, I\'m ready to join".',
         'note_max' => 'Please keep your note under :max characters.',
     ],
 

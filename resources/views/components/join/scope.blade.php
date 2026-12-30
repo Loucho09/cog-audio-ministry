@@ -11,7 +11,7 @@
 @php
     // Server state for the Alpine component (resources/js/join-form.js): choices, old input after a no-JS failed post,
     // and the validation errors (first message per field).
-    $old = collect(['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'visit_service_id', 'experience', 'message', 'heard_from'])
+    $old = collect(['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'experience', 'message', 'heard_from'])
         ->mapWithKeys(fn ($key) => [$key => (string) old($key, '')])
         ->all();
 

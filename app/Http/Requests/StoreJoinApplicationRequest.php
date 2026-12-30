@@ -110,8 +110,6 @@ class StoreJoinApplicationRequest extends FormRequest
             'experience' => ['required', Rule::enum(JoinExperience::class)],
             'available_services' => ['nullable', 'array', 'max:50'],
             'available_services.*' => ['integer', 'distinct', Rule::exists('services', 'id')->where('is_active', true)->where('branch_id', $this->integer('branch_id'))],
-            // Try-a-Sunday: one active service of the chosen church to visit first (optional).
-            'visit_service_id' => ['nullable', 'integer', Rule::exists('services', 'id')->where('is_active', true)->where('branch_id', $this->integer('branch_id'))],
             'message' => ['nullable', 'string', 'max:500'],
             'heard_from' => ['nullable', Rule::enum(HeardFrom::class)],
             'consent' => ['accepted'],
@@ -147,8 +145,6 @@ class StoreJoinApplicationRequest extends FormRequest
             'branch_id.required' => $m('branch_required'),
             'branch_id.exists' => $m('branch_exists'),
             'message.max' => $m('note_max', ['max' => 500]),
-            'visit_service_id.integer' => $m('visit_service'),
-            'visit_service_id.exists' => $m('visit_service'),
         ];
     }
 
