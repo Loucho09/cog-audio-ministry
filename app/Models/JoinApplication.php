@@ -27,7 +27,7 @@ class JoinApplication extends Model
     /** status, reviewed_by, reviewed_at and user_id are set by the review action only. */
     protected $fillable = [
         'branch_id', 'full_name', 'age', 'contact_number', 'email', 'facebook_url',
-        'consented_at', 'role', 'roles', 'experience', 'available_services', 'special_events', 'message', 'heard_from',
+        'consented_at', 'role', 'roles', 'experience', 'available_services', 'visit_service_id', 'special_events', 'message', 'heard_from',
     ];
 
     protected function casts(): array
@@ -128,6 +128,25 @@ class JoinApplication extends Model
         $ids = $this->available_services ?? [];
 
         return $ids === [] ? [] : Service::whereIn('id', $ids)->orderBy('sort_order')->pluck('name')->all();
+    }
+
+    /** Try-a-Sunday: the service the applicant wants to visit first, if any. */
+    public function visitService(): BelongsTo
+    {
+        return $this->belongsTo(Service::class, 'visit_service_id');
+    }
+
+    /** "Sunday Service · Sun, Jan 4, 7:30 AM": the visit service and its next date after the application, or null. */
+    public function visitLabel(): ?string
+    {
+        $service = $this->visitService;
+        if (! $service) {
+            return null;
+        }
+
+        $next = $service->nextOccurrence($this->created_at);
+
+        return $next ? $service->name.' · '.$next->format('D, M j, g:i A') : $service->name;
     }
 
     public function isPending(): bool

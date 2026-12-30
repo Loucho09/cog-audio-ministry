@@ -89,7 +89,7 @@ class JoinApplicationController extends Controller
             $application = new JoinApplication([
                 ...$request->safe()->only([
                     'full_name', 'age', 'email', 'facebook_url',
-                    'branch_id', 'experience', 'available_services', 'special_events', 'message', 'heard_from',
+                    'branch_id', 'experience', 'available_services', 'visit_service_id', 'special_events', 'message', 'heard_from',
                 ]),
                 'contact_number' => StoreJoinApplicationRequest::storedNumber($ten),
                 'roles' => $roles,

@@ -83,6 +83,7 @@ class NewJoinApplication extends Notification implements ShouldQueue
             ->fact('Wants to serve in', $application->rolesLabel())
             ->fact('Experience', $application->experienceLabel())
             ->fact('Available for', implode(', ', $application->availabilityLabels()))
+            ->fact('Wants to visit first', $application->visitLabel())
             ->fact('Message', $application->message)
             ->fact('Heard about us from', $application->heardFromLabel())
             ->fact('Invited by', $application->referrer?->name)
