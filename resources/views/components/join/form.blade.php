@@ -177,6 +177,19 @@
                         <p id="join-err-availability" x-show="error('availability')" x-text="error('availability')" class="js-error"></p>
                     </fieldset>
 
+                    {{-- Try-a-Sunday: optional visit to watch the team at one service before joining. --}}
+                    <div data-join-visit x-show="visibleServices.length > 0">
+                        <label for="join-visit_service_id" class="js-label">Want to visit first? <span class="js-muted-note">optional</span></label>
+                        <select id="join-visit_service_id" name="visit_service_id" x-model="data.visit_service_id" @change="touch('visit_service_id')" :aria-invalid="error('visit_service_id') ? 'true' : 'false'" aria-describedby="join-hint-visit_service_id join-err-visit_service_id" class="js-input">
+                            <option value="">No, I'm ready to join</option>
+                            <template x-for="service in visibleServices" :key="service.id">
+                                <option :value="String(service.id)" x-text="service.label" :selected="String(service.id) === data.visit_service_id"></option>
+                            </template>
+                        </select>
+                        <p id="join-hint-visit_service_id" x-show="!error('visit_service_id')" class="js-hint">Pick a service to sit with the audio team and watch how it works. No experience needed.</p>
+                        <p id="join-err-visit_service_id" x-show="error('visit_service_id')" x-text="error('visit_service_id')" class="js-error"></p>
+                    </div>
+
                     <fieldset aria-describedby="join-err-experience">
                         <legend class="js-label">Your experience</legend>
                         <div class="js-chips">

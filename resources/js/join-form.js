@@ -25,12 +25,12 @@ import { lockScroll, unlockScroll } from './scroll-lock';
 const STEP_FIELDS = {
     1: ['roles'],
     2: ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id'],
-    3: ['availability', 'experience', 'message', 'consent'],
+    3: ['availability', 'visit_service_id', 'experience', 'message', 'consent'],
 };
 
 const DRAFT_KEY = 'cog-join-draft';
 const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
-const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'available_services', 'special_events', 'experience', 'message', 'heard_from', 'consent'];
+const DRAFT_KEYS = ['roles', 'full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'available_services', 'visit_service_id', 'special_events', 'experience', 'message', 'heard_from', 'consent'];
 const SHEET_LAYOUT = '(max-width: 639.98px)';
 const DRAG_CLOSE = 80;
 const TOAST_MS = 6000;
@@ -66,6 +66,7 @@ const blank = () => ({
     facebook_url: '',
     branch_id: '',
     available_services: [],
+    visit_service_id: '',
     special_events: false,
     experience: '',
     message: '',
@@ -530,7 +531,7 @@ export default (config) => {
                     return;
                 }
                 if (Array.isArray(draft.roles)) this.data.roles = draft.roles.filter((role) => this.roles.includes(role));
-                ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'experience', 'message', 'heard_from'].forEach((key) => {
+                ['full_name', 'contact_number', 'email', 'facebook_url', 'branch_id', 'visit_service_id', 'experience', 'message', 'heard_from'].forEach((key) => {
                     if (typeof draft[key] === 'string') this.data[key] = draft[key];
                 });
                 if (Array.isArray(draft.available_services)) this.data.available_services = draft.available_services.map(String);
@@ -643,6 +644,7 @@ export default (config) => {
             const allowed = new Set(this.visibleServices.map((service) => String(service.id)));
             const kept = this.data.available_services.filter((id) => allowed.has(String(id)));
             if (kept.length !== this.data.available_services.length) this.data.available_services = kept;
+            if (this.data.visit_service_id && !allowed.has(String(this.data.visit_service_id))) this.data.visit_service_id = '';
         },
 
         firstErrorStep() {
@@ -712,6 +714,7 @@ export default (config) => {
                         facebook_url: this.data.facebook_url.trim(),
                         branch_id: this.data.branch_id,
                         available_services: this.data.available_services.map(Number),
+                        visit_service_id: this.data.visit_service_id ? Number(this.data.visit_service_id) : null,
                         special_events: this.data.special_events,
                         experience: this.data.experience,
                         message: this.data.message,

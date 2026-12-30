@@ -239,6 +239,10 @@ class JoinApplicationResource extends Resource
                                 ->label('Available services')
                                 ->state(fn (JoinApplication $record) => implode(', ', $record->availabilityLabels()))
                                 ->placeholder('Not provided'),
+                            TextEntry::make('visit_label')
+                                ->label('Wants to visit first')
+                                ->state(fn (JoinApplication $record) => $record->visitLabel())
+                                ->placeholder('No visit asked'),
                             TextEntry::make('referrer.name')
                                 ->label('Invited by')
                                 ->placeholder('No one'),

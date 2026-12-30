@@ -40,6 +40,7 @@ class ApplicationReceived extends Notification implements ShouldQueue
             ->fact('Church', $application->branch?->name)
             ->fact('Wants to serve in', $application->rolesLabel())
             ->fact('Mobile', $application->contact_number)
+            ->fact('Visit first', $application->visitLabel())
             ->line('A team leader from your church will message you within the week. If you are approved, you will get another email to set up your account.')
             ->line('Until then, you are always welcome to visit the audio booth after a service and say hello.')
             ->line('If you did not apply, you can ignore this email.');
