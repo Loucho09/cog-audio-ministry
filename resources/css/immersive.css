@@ -3101,6 +3101,10 @@ form[data-login-done] .imm-login-done span {
     text-align: left;
 }
 
+#what-we-do-title .imm-blue {
+    white-space: nowrap;
+}
+
 .imm-roles {
     display: grid;
     grid-auto-rows: 1fr;
