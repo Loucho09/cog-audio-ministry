@@ -1,11 +1,11 @@
 {{-- Join: everything opens around the viewer (scene shape 11). Reuses the working apply form: <x-join.scope> (Alpine
      joinForm, resources/js/join-form.js) and <x-join.form> (a modal teleported to <body>, styled as on the rest of the
      site). Opens from the Apply button, the role chips, and links like /#join?role=sound. No-JS: the button goes to /join. --}}
-@props(['n' => '10', 'churches' => null, 'schedule' => null])
+@props(['n' => '10', 'churches' => null, 'schedule' => null, 'services' => null])
 
 @php
     $branchOptions = $churches ? \App\Support\JoinFormOptions::branches($churches) : null;
-    $serviceOptions = $schedule ? \App\Support\JoinFormOptions::services($schedule['weekly'], optional($churches?->first(fn ($b) => $b->is_main))->id) : null;
+    $serviceOptions = $services; // null: <x-join.scope> loads them itself
     $roleMeta = require resource_path('views/components/join/role-meta.php');
 @endphp
 

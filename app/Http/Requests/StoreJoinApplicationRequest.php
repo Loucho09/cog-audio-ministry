@@ -89,8 +89,8 @@ class StoreJoinApplicationRequest extends FormRequest
     }
 
     /**
-     * available_services must belong to the chosen branch (the form only lists the main branch's services, and hides
-     * the field for other branches, so a service id from another branch is a tampered request).
+     * available_services must belong to the chosen branch (the form only lists the chosen church's services, so a
+     * service id from another branch is a tampered request).
      *
      * @return array<string, mixed>
      */

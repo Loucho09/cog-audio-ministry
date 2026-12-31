@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
  * Choices for the join form (homepage sheet and /join page): branches ("church") and the active services
  * an applicant can offer to serve at. Both pages read the same lists so they stay in sync.
  *
- * Only the main branch's services are listed (the homepage never shows other branches' services).
+ * Every church's active services are listed; the form filters them by the chosen church.
  */
 class JoinFormOptions
 {
@@ -34,31 +34,14 @@ class JoinFormOptions
     }
 
     /**
-     * Active services of the main branch, labelled by day and time, e.g. "Sunday · 7:30 AM · Sunday Service".
-     * The homepage passes its weekly schedule lines (ServiceSchedule::build) so no extra query runs.
+     * Active services of every church, labelled by day and time, e.g. "Sunday · 7:30 AM · Sunday Service".
+     * The form shows only the chosen church's services (by branch_id).
      *
-     * @param  iterable<int, array<string, mixed>>|null  $weekly
      * @return array<int, array{id: int, branch_id: int, label: string}>
      */
-    public static function services(?iterable $weekly = null, ?int $branchId = null): array
+    public static function services(): array
     {
-        if ($weekly !== null) {
-            // No main branch yet: there are no services to offer (never a branch id of 0).
-            if ($branchId === null) {
-                return [];
-            }
-
-            return collect($weekly)->flatMap(function (array $line) use ($branchId) {
-                return collect($line['times'] ?? [])->map(fn (string $time, int $i) => isset($line['service_ids'][$i]) ? [
-                    'id' => $line['service_ids'][$i],
-                    'branch_id' => $branchId,
-                    'label' => $line['day'].' · '.$time.' · '.$line['name'],
-                    'sort' => array_search($line['day'], self::WEEKDAYS, true) * 10000 + (int) CarbonImmutable::parse($time)->format('Hi'),
-                ] : null);
-            })->filter()->sortBy('sort')->map(fn (array $s) => collect($s)->except('sort')->all())->values()->all();
-        }
-
-        return Service::query()->active()->ordered()->whereHas('branch', fn ($q) => $q->where('is_main', true))->get()
+        return Service::query()->active()->ordered()->has('branch')->get()
             ->sortBy(fn (Service $s) => sprintf('%d-%s', $s->day_of_week, $s->start_time))
             ->map(fn (Service $s) => [
                 'id' => $s->id,

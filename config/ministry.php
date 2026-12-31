@@ -67,10 +67,11 @@ return [
         'login' => ['text' => 'Sing to him a new song; play skillfully, and shout for joy.', 'reference' => 'Psalm 33:3'],
     ],
 
-    'facebook_url' => $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),
+    // An empty or non-https env value falls back to the ministry's page, so the link never goes missing.
+    'facebook_url' => $httpsUrl(env('MINISTRY_FACEBOOK_URL')) ?? 'https://www.facebook.com/COGAudioDasma',
 
     // Where the hero "WATCH" link goes while a service is live. Defaults to the Facebook page.
-    'livestream_url' => $httpsUrl(env('MINISTRY_LIVESTREAM_URL')) ?? $httpsUrl(env('MINISTRY_FACEBOOK_URL', 'https://www.facebook.com/COGAudioDasma')),
+    'livestream_url' => $httpsUrl(env('MINISTRY_LIVESTREAM_URL')) ?? $httpsUrl(env('MINISTRY_FACEBOOK_URL')) ?? 'https://www.facebook.com/COGAudioDasma',
 
     'email' => $validEmail(env('MINISTRY_EMAIL', 'cogdasmaaudio@gmail.com')),
 

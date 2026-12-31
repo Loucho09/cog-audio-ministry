@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Notifications\ApplicationReceived;
 use App\Notifications\NewJoinApplication;
+use App\Support\JoinFormOptions;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Carbon;
@@ -90,4 +91,22 @@ it('offers the visit choice on the join page', function () {
     $this->get(route('join.create'))->assertOk()
         ->assertSee('id="join-visit_service_id"', false)
         ->assertSee("No, I'm ready to join", false);
+});
+
+it('offers every church its own services and saves a visit at a church that is not the main one', function () {
+    Notification::fake();
+    $trece = Branch::factory()->create(['name' => 'COG Trece', 'is_main' => false]);
+    $treceService = Service::factory()->create(['branch_id' => $trece->id, 'name' => 'Trece Worship', 'day_of_week' => 0, 'start_time' => '09:00:00']);
+
+    expect(collect(JoinFormOptions::services())->pluck('branch_id', 'id')->all())
+        ->toBe([$this->service->id => $this->branch->id, $treceService->id => $trece->id]);
+    $this->get('/')->assertOk()->assertSee('Trece Worship', false);
+
+    $this->post('/join', visitJoin(['branch_id' => $trece->id, 'visit_service_id' => $treceService->id, 'available_services' => [$treceService->id]]))
+        ->assertSessionHasNoErrors();
+    expect(JoinApplication::sole()->visitLabel())->toBe('Trece Worship · Sun, Dec 13, 9:00 AM');
+});
+
+it('falls back to the ministry Facebook page when the setting is empty', function () {
+    expect(config('ministry.facebook_url'))->toBe('https://www.facebook.com/COGAudioDasma');
 });
