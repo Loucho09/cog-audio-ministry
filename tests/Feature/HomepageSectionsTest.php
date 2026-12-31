@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\JoinRole;
+
 // Parses the homepage HTML into a DOMXPath. HTML5 tags (section, picture, source)
 // are not known to libxml, but they still parse as elements. Parser warnings are
 // captured internally so they do not fail the test.
@@ -59,6 +61,28 @@ it('renders the about section as an anchor target with its heading and the what-
         ->and(homepageText($xpath, '//section[@id="about"]//h2'))->toBe('Every service has a crew you never see.')
         ->and($xpath->query('//section[@id="what-we-do"][@aria-labelledby="what-we-do-title"]')->length)->toBe(1)
         ->and($xpath->query('//section[@id="what-we-do"]//h3')->length)->toBe(5);
+});
+
+it('opens the join form with the matching role from each role in what we do', function () {
+    $xpath = homepageXPath($this->get('/')->assertOk()->getContent());
+
+    $roles = [];
+    foreach ($xpath->query('//section[@id="what-we-do"]//li/a') as $link) {
+        $key = $link->getAttribute('data-role');
+        $roles[trim($xpath->evaluate('string(.//h3)', $link))] = $key;
+
+        // Without JavaScript the link goes to the full apply page with the role picked.
+        expect($link->getAttribute('href'))->toBe(route('join.create', ['role' => $key]))
+            ->and(JoinRole::tryFrom($key))->not->toBeNull();
+    }
+
+    expect($roles)->toBe([
+        'Stage' => 'stage',
+        'Front of House' => 'sound',
+        'Monitors' => 'sound',
+        'Livestream' => 'livestream',
+        'Recording' => 'recording',
+    ])->and($xpath->query('//section[@id="what-we-do"]//a[@href="'.route('join.create').'"]')->length)->toBe(1);
 });
 
 it('shows the vision and mission placeholders in the about section when the config text is empty', function () {
