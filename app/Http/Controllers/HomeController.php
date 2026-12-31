@@ -7,9 +7,9 @@ use App\Models\Announcement;
 use App\Models\Branch;
 use App\Models\GalleryImage;
 use App\Models\MemberStory;
-use App\Models\Service;
 use App\Support\GalleryThumbnail;
 use App\Support\HomepageTeam;
+use App\Support\JoinFormOptions;
 use App\Support\ServiceSchedule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -45,8 +45,9 @@ class HomeController extends Controller
             ])
             ->values();
 
-        // Weekly services of the main branch (one count query; occurrences above are capped at 4).
-        $servicesPerWeek = $branch ? Service::query()->active()->where('branch_id', $branch->id)->count() : 0;
+        // One query: every church's active services for the join form; the main branch's count comes from the same list.
+        $joinServices = JoinFormOptions::services();
+        $servicesPerWeek = $branch ? collect($joinServices)->where('branch_id', $branch->id)->count() : 0;
 
         // One cheap query: public, live, pinned first (branch names come from $churches).
         $announcements = Announcement::query()->live()->publicSite()->with('branch:id,name')->ordered()->limit(3)->get();
@@ -64,6 +65,7 @@ class HomeController extends Controller
             'announcements' => $announcements,
             'servicesPerWeek' => $servicesPerWeek,
             'churches' => $churches,
+            'joinServices' => $joinServices,
             'branch' => $branch,
             'schedule' => $schedule,
             'nextService' => ServiceSchedule::nextOccurrence($schedule['weekly'], $now),

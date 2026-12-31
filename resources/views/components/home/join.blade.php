@@ -7,7 +7,7 @@
 
 @php
     $branchOptions = $churches ? \App\Support\JoinFormOptions::branches($churches) : null;
-    $serviceOptions = $schedule ? \App\Support\JoinFormOptions::services($schedule['weekly'], optional($churches?->first(fn ($b) => $b->is_main))->id) : null;
+    $serviceOptions = $schedule ? \App\Support\JoinFormOptions::services() : null;
     $roleMeta = require resource_path('views/components/join/role-meta.php');
 @endphp
 

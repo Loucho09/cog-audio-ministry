@@ -72,6 +72,6 @@
         </div><p>Every fader we move points here. We are not the message. We just make sure nothing gets in its way.</p></div>
     </x-immersive.chapter>
 
-    <x-immersive.join :n="$n('join')" :churches="$churches" :schedule="$schedule" />
+    <x-immersive.join :n="$n('join')" :churches="$churches" :schedule="$schedule" :services="$joinServices ?? null" />
     <x-immersive.contact :n="$n('contact')" />
 </x-immersive.layout>

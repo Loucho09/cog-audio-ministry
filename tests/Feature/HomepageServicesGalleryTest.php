@@ -55,7 +55,7 @@ it('hides inactive services', function () {
     $this->get('/')->assertDontSee('Empowered Night');
 });
 
-it('hides other branches services', function () {
+it('hides other branches services from the timetable', function () {
     seedServices();
     $trece = Branch::where('slug', 'trece')->first();
     Service::factory()->create([
@@ -65,7 +65,11 @@ it('hides other branches services', function () {
         'start_time' => '18:00:00',
     ]);
 
-    $this->get('/')->assertDontSee('Trece Special Gathering');
+    // The weekly timetable shows the main church only; the join form may list it once Trece is picked.
+    $html = $this->get('/')->assertOk()->getContent();
+    $start = strpos($html, 'id="services"');
+    expect($start)->not->toBeFalse()
+        ->and(substr($html, $start, strpos($html, '</section>', $start) - $start))->not->toContain('Trece Special Gathering');
 });
 
 it('shows the services empty state when no branch exists', function () {
