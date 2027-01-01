@@ -1,7 +1,13 @@
 {{-- Homepage intro (owner's "COG Audio intro" design): equalizer bars turn into "COG", "Audio" is handwritten,
      then the black panel lifts away as equalizer columns while the logo flies into the hero wordmark ([data-intro-logo]).
      Plays once per browser tab session, never with reduced motion. Skip button, click or Escape ends it early.
-     Self-contained (inline CSS/JS) and placed first in <body> so it covers the page before the first paint. --}}
+     Self-contained (inline CSS/JS) and placed first in <body> so it covers the page before the first paint.
+     app-only: on the pages the Android/iPhone app opens on (login, member dashboard, admin), it plays only inside the app.
+     One "seen" mark per tab session covers the site and the app, so a refresh or the next page never replays it. --}}
+@props(['appOnly' => false])
+@if ($appOnly)
+    @include('partials.app-shell-detect')
+@endif
 <style>
   .cog-intro{position:fixed;inset:0;z-index:9999;display:none;place-items:center;overflow:hidden}
   .cog-intro.on{display:grid}
@@ -19,6 +25,7 @@
   .cog-lock{overflow:hidden}
   /* the landing box hugs the wordmark, so the logo lands on the letters and not the middle of the column */
   [data-intro-logo]{width:fit-content}
+  @media (max-width:1023.98px){.imm-login-wm[data-intro-logo]{margin-inline:auto}}
 </style>
 <div class="cog-intro" id="cogIntro">
   <div class="grain"></div>
@@ -155,8 +162,10 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on')) exit(); });
 
   // once per browser tab session, and never for people who turned motion off
+  // skipped: outside the app on app-only pages, and on the homepage while the app sends a guest on to the login page
+  const skip = window.cogAppRedirecting || (@js($appOnly) && !document.documentElement.classList.contains('in-app'));
   let seen = false;
-  try { seen = sessionStorage.getItem('cog-intro-seen') === '1'; sessionStorage.setItem('cog-intro-seen', '1'); } catch {}
-  if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+  try { seen = sessionStorage.getItem('cog-intro-seen') === '1'; if (!skip) sessionStorage.setItem('cog-intro-seen', '1'); } catch {}
+  if (!skip && !seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
 }
 </script>
