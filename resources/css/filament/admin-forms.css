@@ -31,11 +31,13 @@
     border-top: 0;
 }
 
-/* PC: the cards beside each other (form and summary) end at the same height. */
+/* PC: the cards beside each other (form and summary) end at the same height. minmax(0, 1fr): a long card description wraps in its
+   column; an auto column grew to the one-line text, so the card ran under the summary card (branch edit page, Arrival welcome). */
 @media (min-width: 1024px) {
     .fi-main .fi-sc-form :is(.fi-grid-col, .fi-sc-component, .fi-sc-component > div:not([class]), .fi-sc-section):has(> * .fi-section:not(.fi-section-not-contained)),
     .fi-main .fi-sc-form .fi-sc-section:has(> .fi-section) {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

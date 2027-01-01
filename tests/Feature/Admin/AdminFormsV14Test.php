@@ -47,6 +47,12 @@ it('styles forms through the skin with tokens only: phone 16px, errors, upload, 
         ->and(preg_match('/#[0-9a-fA-F]{3,8}\b/', $s6d.$this->css))->toBe(0);
 });
 
+it('keeps a long card description inside its column beside the summary card', function () {
+    $forms = file_get_contents(resource_path('css/filament/admin-forms.css'));
+
+    expect($forms)->toMatch('/display: grid;\s+grid-template-columns: minmax\(0, 1fr\);/');
+});
+
 it('keeps the Save band sticky on phones only, as the card footer or a page-wide band', function () {
     $forms = file_get_contents(resource_path('css/filament/admin-forms.css'));
     $sticky = str($forms)->after('Phone (below 640px): the buttons stay in view')->before('/* Delete in the edit header')->toString();
