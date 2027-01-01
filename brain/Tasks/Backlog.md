@@ -193,7 +193,7 @@ Parked ideas. Add them here instead of starting them mid-feature.
 - Delete unused poster/frame images (same item as the 2026-11-29 entry above; owner OK first) (added 2026-11-29; see [[hero-css-console]])
 - Lighthouse mobile on `artisan serve` (no gzip) is about 73 (median of 73/52/74); gzip static snapshot is 85. Consider precompressed assets or a perf pass in Phase 7 (added 2026-11-29; see [[homepage-full-improvement]], [[homepage-full-improvement-decisions]])
 - Join form success copy "We'll message you within the week" needs owner confirmation (added 2026-11-29; see [[homepage-full-improvement]])
-- Pending content TODOs from the homepage improvement (added 2026-11-29; see [[homepage-full-improvement]]): vision and mission (`ministry.vision`, `ministry.mission`), team list, `years_serving` stat, Messenger link, real photos (address done 2027-01-01: Contact uses the COG Dasma address)
+- Pending content TODOs from the homepage improvement (added 2026-11-29; see [[homepage-full-improvement]]): vision and mission (`ministry.vision`, `ministry.mission`), team list, `years_serving` stat, real photos (done 2027-01-01: Contact uses the COG Dasma address and `https://m.me/COGAudioDasma`)
 - `/join` without JavaScript has no services checkboxes (added 2026-11-29; see [[homepage-full-improvement]])
 - Console strips under the desktop headline copy are not clickable (acceptable for now) (added 2026-11-29; see [[hero-css-console]])
 - Audit 2026-11-29 leftovers (overnight audit; small, not fixed):
