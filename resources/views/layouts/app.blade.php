@@ -39,6 +39,7 @@
         <x-app-version-check />
     </head>
     <body class="cog-platinum flex min-h-screen flex-col bg-background font-sans text-text antialiased">
+        <x-immersive.intro app-only />
         <x-site.page-progress />
 
         <a

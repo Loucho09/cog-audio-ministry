@@ -38,6 +38,7 @@
         <x-app-version-check />
     </head>
     <body class="imm-body font-sans antialiased">
+        <x-immersive.intro app-only />
         <x-site.page-progress />
 
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-console focus:bg-primary-dark focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-accent">
@@ -64,7 +65,7 @@
                 {{-- Decorative intro: wordmark and verse (the page heading lives in the panel). --}}
                 <div class="imm-login-intro" aria-hidden="true">
                     <span class="imm-mono imm-login-k"><span class="imm-login-dot"></span>{{ __('auth.login.members_area') }}</span>
-                    <div class="imm-wm imm-login-wm"><span class="imm-cog">COG</span><span class="imm-aud">Audio</span></div>
+                    <div class="imm-wm imm-login-wm" data-intro-logo><span class="imm-cog">COG</span><span class="imm-aud">Audio</span></div>
                     @if (filled($verse['text'] ?? null))
                         <p class="imm-login-verse">&ldquo;{{ $verse['text'] }}&rdquo;<span class="imm-ref imm-mono">{{ $verse['reference'] ?? '' }}</span></p>
                     @endif

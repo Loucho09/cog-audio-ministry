@@ -93,6 +93,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => app(Vite::class)('resources/css/member-home.css'), scopes: [CreateAnnouncement::class, EditAnnouncement::class])
             // The one admin navigation (top row, bottom bar, More and Add pop-ups) on every panel page except the login page.
             ->renderHook(PanelsRenderHook::BODY_START, fn () => auth()->check() ? Blade::render('<x-admin-nav />') : '')
+            // The opening intro when the Android/iPhone app opens on the admin panel (components/immersive/intro).
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => Blade::render('<x-immersive.intro app-only />'))
             ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.page-kicker'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.live-notices'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

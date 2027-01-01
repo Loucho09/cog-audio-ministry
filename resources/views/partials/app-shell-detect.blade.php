@@ -33,6 +33,7 @@
         } else if (fromApp && !siteMode && pick !== 'login') {
             document.documentElement.classList.add('app-choose');
         } else if (!siteMode) {
+            window.cogAppRedirecting = true; // the homepage intro waits for the login page (components/immersive/intro)
             location.replace(@js(route('login')));
         }
     }
