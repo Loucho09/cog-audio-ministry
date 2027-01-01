@@ -24,7 +24,7 @@ class ServiceSeeder extends Seeder
             [3, '19:00', 'Salvation Night', '2027-01-06'],
             [6, '17:30', 'Empowered Night', null],
         ];
-        foreach (['05:30', '07:30', '11:30', '13:30', '15:30', '17:30', '19:30'] as $time) {
+        foreach (['05:30', '07:30', '09:30', '11:30', '13:30', '15:30', '17:30', '19:30'] as $time) {
             $schedule[] = [0, $time, 'Sunday Service', null];
         }
 
