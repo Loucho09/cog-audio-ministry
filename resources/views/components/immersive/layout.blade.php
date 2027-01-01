@@ -74,6 +74,8 @@
         <x-app-version-check />
     </head>
     <body class="imm-body font-sans antialiased">
+        {{-- Opening intro (components/immersive/intro): first in <body> so it covers the page before the first paint. --}}
+        <x-immersive.intro />
         <x-site.page-progress />
         @include('partials.app-link-choice')
 
