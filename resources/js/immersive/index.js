@@ -251,7 +251,10 @@ function initStage(chapters, getProgress) {
 
     // Let the first paint (text) happen before the 3D code is fetched and the particles are built.
     const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
-    requestAnimationFrame(() => idle(start));
+    const go = () => requestAnimationFrame(() => idle(start));
+    // Building the particles during the opening intro (components/immersive/intro) makes the intro stutter.
+    if (window.cogIntroPlaying) window.addEventListener('cog-intro:done', go, { once: true });
+    else go();
 }
 
 export function initImmersive(root) {
