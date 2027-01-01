@@ -55,7 +55,7 @@ Start from `cp .env.example .env`, then `php artisan key:generate`. After editin
 | `MINISTRY_FACEBOOK_URL` | Facebook page URL |
 | `MINISTRY_LIVESTREAM_URL` | empty (uses Facebook) or live link |
 | `MINISTRY_MESSENGER_URL` | empty until known (hides the link) |
-| `MINISTRY_ADDRESS` | empty until confirmed (hides the map) |
+| `MINISTRY_ADDRESS` | empty (uses COG Dasma's address) |
 | `MINISTRY_VISION` / `MINISTRY_MISSION` | empty shows "Coming soon" |
 | `MINISTRY_YEARS_SERVING` | empty hides the stat |
 | `MINISTRY_SHOW_TEAM` | `false` until the team list is ready |

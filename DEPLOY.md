@@ -164,7 +164,7 @@ Ministry settings (all optional, empty hides the matching link or section):
 | `MINISTRY_FACEBOOK_URL` | Facebook link. Must start with `https://`. |
 | `MINISTRY_LIVESTREAM_URL` | Where the WATCH link goes when live. Defaults to Facebook. |
 | `MINISTRY_MESSENGER_URL` | Messenger link. TODO: owner to provide. |
-| `MINISTRY_ADDRESS` | Church address. The map shows only when filled. TODO: owner to provide. |
+| `MINISTRY_ADDRESS` | Church address for Contact, its map and the footer. Empty uses COG Dasma's address. |
 | `MINISTRY_VISION`, `MINISTRY_MISSION` | About section text. TODO: owner to provide. |
 | `MINISTRY_YEARS_SERVING` | Number. Empty hides the stat. TODO: owner to provide. |
 

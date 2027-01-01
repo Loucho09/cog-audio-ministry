@@ -40,7 +40,7 @@ Slices:
    - ~~Hero "Join Us" button now points to `#join`.~~ Obsolete 2026-11-25: points to `join.create`.
    - ~~FAQ section is hidden when there are no published FAQs.~~ (obsolete: FAQ removed, see [[faq-removed]])
    - Contact items are hidden when their config value is null.
-   - Map is a Google Maps iframe embed (no API key), shown only when `MINISTRY_ADDRESS` is set.
+   - Map is a Google Maps iframe embed (no API key), shown when `ministry.address` is set (since 2027-01-01 it defaults to COG Dasma's address, the same as /churches).
    - Meet the Team is behind `ministry.show_team` (default OFF).
    - Owner-confirm copy added (pending owner sign-off): Join Us heading and body, including the Tagalog line "Halina at sumama sa amin!"; Contact intro "We would love to hear from you."
    - Status stays "in progress" until the mobile (360px) and dark-mode browser check is done. Blocked on MySQL being connected.

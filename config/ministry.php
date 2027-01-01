@@ -78,8 +78,9 @@ return [
     // TODO: owner to provide the Messenger link.
     'messenger_url' => $httpsUrl(env('MINISTRY_MESSENGER_URL')),
 
-    // TODO: owner to provide the church address (the map shows only when filled in).
-    'address' => env('MINISTRY_ADDRESS') ?: null,
+    // COG Dasma's address, the same as on /churches (BranchSeeder). An empty env value uses it too, so Contact, its map,
+    // the footer and "Get directions" always have it. If the church moves, change it here and in Filament > Branches.
+    'address' => env('MINISTRY_ADDRESS') ?: 'Marilag Subdivision, Aguinaldo Hwy, Dasmariñas, 4114 Cavite',
 
     // Max branch-admin accounts per branch. 'default' applies unless the branch slug
     // is listed under 'branches'. Change here; no code change needed.

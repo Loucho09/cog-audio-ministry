@@ -103,7 +103,7 @@ Set every line below. Anything not listed: keep the `.env.example` value.
 | `MINISTRY_FACEBOOK_URL` | the Facebook page (`https://...`) |
 | `MINISTRY_LIVESTREAM_URL` | empty (uses Facebook) or the live link |
 | `MINISTRY_MESSENGER_URL` | empty until you have it (hides the link) |
-| `MINISTRY_ADDRESS` | empty until confirmed (hides the map) |
+| `MINISTRY_ADDRESS` | empty (uses COG Dasma's address) |
 | `MINISTRY_VISION` / `MINISTRY_MISSION` | empty shows "Coming soon" |
 | `MINISTRY_YEARS_SERVING` | empty hides the stat |
 | `PHOTO_DISK` | `public` on your own server. On Laravel Cloud: `photos`, the disk name of a public bucket (see `DEPLOY.md`, "Photos on Laravel Cloud") |

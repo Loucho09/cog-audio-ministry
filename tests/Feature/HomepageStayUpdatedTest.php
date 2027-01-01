@@ -30,7 +30,7 @@ it('shows the Messenger button when its URL is set', function () {
 });
 
 it('hides the links but keeps the contact section when both URLs are empty', function () {
-    config(['ministry.facebook_url' => null, 'ministry.messenger_url' => null]);
+    config(['ministry.facebook_url' => null, 'ministry.messenger_url' => null, 'ministry.address' => null]);
 
     $this->get('/')
         ->assertOk()
