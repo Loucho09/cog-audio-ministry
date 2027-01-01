@@ -76,6 +76,12 @@ it('encodes special characters in the map address', function () {
         ->assertDontSee('q=Lot 1 & 2', false);
 });
 
+it('links Messenger to the ministry page by default', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('href="https://m.me/COGAudioDasma"', false)
+        ->assertDontSee('Messenger: coming soon');
+});
+
 it('hides the Messenger link when null and shows it when set', function () {
     config()->set('ministry.messenger_url', null);
     $this->get('/')->assertOk()->assertDontSee('>Messenger<', false);

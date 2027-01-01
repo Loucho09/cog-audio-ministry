@@ -75,8 +75,8 @@ return [
 
     'email' => $validEmail(env('MINISTRY_EMAIL', 'cogdasmaaudio@gmail.com')),
 
-    // TODO: owner to provide the Messenger link.
-    'messenger_url' => $httpsUrl(env('MINISTRY_MESSENGER_URL')),
+    // Opens a chat with the Facebook page above. An empty or non-https env value falls back to it.
+    'messenger_url' => $httpsUrl(env('MINISTRY_MESSENGER_URL')) ?? 'https://m.me/COGAudioDasma',
 
     // COG Dasma's address, the same as on /churches (BranchSeeder). An empty env value uses it too, so Contact, its map,
     // the footer and "Get directions" always have it. If the church moves, change it here and in Filament > Branches.

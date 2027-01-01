@@ -161,7 +161,7 @@ it('shows the Messenger link when messenger_url is an https URL', function () {
 it('drops a javascript: messenger URL when the config file loads', function () {
     $config = loadMinistryConfigWithEnv(['MINISTRY_MESSENGER_URL' => 'javascript:alert(1)']);
 
-    expect($config['messenger_url'])->toBeNull();
+    expect($config['messenger_url'])->toBe('https://m.me/COGAudioDasma');
 });
 
 it('keeps an https messenger URL when the config file loads', function () {

@@ -102,7 +102,7 @@ Set every line below. Anything not listed: keep the `.env.example` value.
 | `MINISTRY_EMAIL` | public contact email (for example `cogdasmaaudio@gmail.com`) |
 | `MINISTRY_FACEBOOK_URL` | the Facebook page (`https://...`) |
 | `MINISTRY_LIVESTREAM_URL` | empty (uses Facebook) or the live link |
-| `MINISTRY_MESSENGER_URL` | empty until you have it (hides the link) |
+| `MINISTRY_MESSENGER_URL` | empty (uses `https://m.me/COGAudioDasma`) |
 | `MINISTRY_ADDRESS` | empty (uses COG Dasma's address) |
 | `MINISTRY_VISION` / `MINISTRY_MISSION` | empty shows "Coming soon" |
 | `MINISTRY_YEARS_SERVING` | empty hides the stat |

@@ -54,7 +54,7 @@ Start from `cp .env.example .env`, then `php artisan key:generate`. After editin
 | `MINISTRY_EMAIL` | public contact email |
 | `MINISTRY_FACEBOOK_URL` | Facebook page URL |
 | `MINISTRY_LIVESTREAM_URL` | empty (uses Facebook) or live link |
-| `MINISTRY_MESSENGER_URL` | empty until known (hides the link) |
+| `MINISTRY_MESSENGER_URL` | empty (uses `https://m.me/COGAudioDasma`) |
 | `MINISTRY_ADDRESS` | empty (uses COG Dasma's address) |
 | `MINISTRY_VISION` / `MINISTRY_MISSION` | empty shows "Coming soon" |
 | `MINISTRY_YEARS_SERVING` | empty hides the stat |
