@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\TeamMember;
+use Database\Seeders\BranchSeeder;
 
 beforeEach(fn () => $this->withoutVite());
 
@@ -52,6 +54,18 @@ it('shows the map only when an address is set', function () {
         ->assertSee('maps.google.com/maps?q='.urlencode('123 Sample St, Dasmariñas'), false)
         ->assertSee('loading="lazy"', false)
         ->assertSee('referrerpolicy="no-referrer-when-downgrade"', false);
+});
+
+it('shows the same COG Dasma address in Contact as on the churches page', function () {
+    (new BranchSeeder)->run();
+    $address = Branch::query()->where('is_main', true)->value('address');
+
+    expect(config('ministry.address'))->toBe($address);
+
+    $this->get('/')->assertOk()
+        ->assertDontSee('Address: coming soon')
+        ->assertSee('maps.google.com/maps?q='.urlencode($address), false);
+    $this->get('/churches')->assertOk()->assertSee($address);
 });
 
 it('encodes special characters in the map address', function () {

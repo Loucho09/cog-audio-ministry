@@ -156,6 +156,7 @@ it('hides the map but keeps the chips when no church has coordinates', function 
 });
 
 it('does not render a non-https map link or an unsafe logo path', function () {
+    config(['ministry.address' => null]); // its own "Get directions" link is not what this checks
     Branch::factory()->create([
         'name' => 'Odd Church', 'slug' => 'odd', 'is_main' => true,
         'map_url' => 'javascript:alert(1)', 'logo_path' => 'javascript:alert(2)',
