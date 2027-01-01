@@ -32,7 +32,7 @@
         {{-- The h1 is the full name as plain text for screen readers; the visible wordmark is aria-hidden
              ("COG" Montserrat 800, "Audio" Allison, brain/Decisions/hero-wordmark-fonts.md). --}}
         <h1 id="hero-title" class="sr-only">{{ config('ministry.name') }}</h1>
-        <div class="imm-wm" aria-hidden="true">
+        <div class="imm-wm" aria-hidden="true" data-intro-logo>
             <span class="imm-cog font-logo">COG</span><span class="imm-aud font-script">Audio</span>
         </div>
 
