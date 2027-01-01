@@ -22,7 +22,7 @@ Behaviour:
 - Homepage: spotlight card for the next service with "Add to calendar" and "Get directions"; one compact card per day for the next 7 days (multiple times as chips); no "later" list.
 - Weekly schedule folded behind a toggle, today highlighted. Each time chip is the calendar link (calendar icon inside the chip). Separate icon buttons were too cluttered on Sunday (7 times).
 - Add-to-calendar: hand-built `.ics` in `app/Support/ServiceIcs.php` (no package). Weekly RRULE, TZID Asia/Manila (TZNAME PHT). DTSTART is the first occurrence on or after max(today, `starts_on`). UNTIL comes from `ends_on`. Fixed 90-minute duration (TODO owner to confirm real length). LOCATION = branch address, else branch name.
-- Get directions link: `app/Support/Directions.php` builds the link from `config('ministry.address')`, the same source as the Contact map. Hidden while the address is empty (TODO address).
+- Get directions link: `app/Support/Directions.php` builds the link from `config('ministry.address')`, the same source as the Contact map. Since 2027-01-01 the address defaults to COG Dasma's.
 - Visual check at 360px, light and dark: done (slices A to E).
 Out of scope:
 - Single cancelled dates (one-off exceptions). Parked in [[Backlog]].
