@@ -142,7 +142,7 @@ it('shows real weekly summary lines with the weekday', function () {
         ->assertSeeInOrder(['Saturday', 'Empowered Night', '5:30 PM'])
         ->assertSeeInOrder(['Tuesday', 'Revival Night', '7:00 PM'])
         ->assertSee('Sunday', false)
-        ->assertSeeInOrder(['Sunday', 'Sunday Service', '5:30 AM', '7:30 AM', '11:30 AM']);
+        ->assertSeeInOrder(['Sunday', 'Sunday Service', '5:30 AM', '7:30 AM', '9:30 AM', '11:30 AM']);
 });
 
 it('puts a single real photo in the lightbox without prev and next', function () {

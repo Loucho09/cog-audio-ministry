@@ -30,9 +30,9 @@ it('runs the seeders', function () {
     expect(Branch::count())->toBe(4)
         ->and(Branch::main()->count())->toBe(1)
         ->and(Branch::mainBranch()->slug)->toBe('dasma')
-        ->and(Service::count())->toBe(11)
-        ->and(Service::where('branch_id', Branch::mainBranch()->id)->count())->toBe(11)
-        ->and(Service::where('name', 'Sunday Service')->count())->toBe(7)
+        ->and(Service::count())->toBe(12)
+        ->and(Service::where('branch_id', Branch::mainBranch()->id)->count())->toBe(12)
+        ->and(Service::where('name', 'Sunday Service')->count())->toBe(8)
         ->and(GalleryImage::published()->count())->toBe($expectedGallery)
         ->and(TeamMember::count())->toBe(0);
 });
@@ -41,7 +41,7 @@ it('keeps admin edits when seeders re-run and is idempotent', function () {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    expect(Service::count())->toBe(11)
+    expect(Service::count())->toBe(12)
         ->and(User::where('email', 'superadmin@cogdasma.audio')->count())->toBe(1);
 });
 
