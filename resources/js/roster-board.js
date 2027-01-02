@@ -174,7 +174,8 @@ export function rosterBoard(config) {
 
 export function rosterPicker(config) {
     return {
-        open: config.open,
+        // Not "open": this sits inside <x-sheet>, whose open/hide() would then read and clear this value, so the X never closed.
+        spots: config.spots,
         q: '',
         filter: 'all',
         picked: [],
@@ -195,7 +196,7 @@ export function rosterPicker(config) {
         },
 
         get full() {
-            return this.picked.length >= this.open;
+            return this.picked.length >= this.spots;
         },
 
         toggle(event, person) {
