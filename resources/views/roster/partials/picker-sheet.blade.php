@@ -22,7 +22,7 @@
     ];
     $filters = ['all' => __('roster.ui.everyone'), 'free' => __('roster.ui.free_day'), 'serving' => __('roster.ui.serving_day')];
     $pickerConfig = [
-        'open' => $open,
+        'spots' => $open,
         't' => [
             'pick' => __('roster.ui.pick'),
             'addOne' => __('roster.ui.add_name', ['name' => ':name']),
